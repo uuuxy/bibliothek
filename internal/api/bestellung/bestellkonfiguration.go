@@ -12,6 +12,8 @@ import (
 // Bestellwesens richtet.
 type bestellKonfiguration struct {
 	PreiseErfassen bool `json:"preise_erfassen"`
+	// BestellrueckfrageAktiv: Vor dem Senden fragt ein Fenster mit Adresse, Exemplaren und Summe.
+	BestellrueckfrageAktiv bool `json:"bestellrueckfrage_aktiv"`
 	// BestelllinkOhneAdresse: Es gibt einen Hauptlieferanten, aber keine öffentliche
 	// Adresse — seine Bestellmails gehen also ohne Bestätigungs-Link raus.
 	//
@@ -46,6 +48,7 @@ func (t *Tueren) BestellKonfiguration(einstellungsAbfragen *repository.Einstellu
 
 		tuer.AntworteJSON(w, http.StatusOK, bestellKonfiguration{
 			PreiseErfassen:         einstellungen.PreiseErfassen,
+			BestellrueckfrageAktiv: einstellungen.BestellrueckfrageAktiv,
 			BestelllinkOhneAdresse: hauptlieferant && einstellungen.AdresseFuerLinks() == "",
 		})
 		return nil

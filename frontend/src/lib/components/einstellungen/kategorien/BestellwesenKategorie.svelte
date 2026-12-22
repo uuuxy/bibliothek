@@ -1,8 +1,8 @@
 <script>
 	/**
 	 * @component BestellwesenKategorie
-	 * Zwei Schalter, die entscheiden, womit das Bestellwesen überhaupt arbeitet: ob
-	 * es Bedarf meldet und ob es mit Geld rechnet.
+	 * Drei Schalter, die entscheiden, womit das Bestellwesen überhaupt arbeitet: ob
+	 * es Bedarf meldet, ob es mit Geld rechnet und ob es vor dem Senden fragt.
 	 */
 	import Feld from '../../ui/Feld.svelte';
 	import KategorieRahmen from '../KategorieRahmen.svelte';
@@ -24,17 +24,20 @@
 	const geladen = {
 		bestellbedarf_warnung_aktiv: start.bestellbedarf_warnung_aktiv ?? true,
 		preise_erfassen: start.preise_erfassen ?? true,
+		bestellrueckfrage_aktiv: start.bestellrueckfrage_aktiv ?? true,
 		bestelllink_gueltigkeit_tage: start.bestelllink_gueltigkeit_tage ?? 21
 	};
 	let warnungAktiv = $state(geladen.bestellbedarf_warnung_aktiv);
 	let preiseErfassen = $state(geladen.preise_erfassen);
+	let rueckfrage = $state(geladen.bestellrueckfrage_aktiv);
 	let linkTage = $state(geladen.bestelllink_gueltigkeit_tage);
 
 	const eingabe = () => ({
 		geladen,
 		felder: {
 			bestellbedarf_warnung_aktiv: warnungAktiv,
-			preise_erfassen: preiseErfassen
+			preise_erfassen: preiseErfassen,
+			bestellrueckfrage_aktiv: rueckfrage
 		},
 		zahlen: [
 			{
@@ -49,7 +52,7 @@
 
 <KategorieRahmen
 	titel="Bestellwesen"
-	kurz="Ob fehlende Lernmittel gemeldet werden und ob mit Preisen gearbeitet wird"
+	kurz="Ob fehlende Lernmittel gemeldet werden, ob mit Preisen gearbeitet wird und ob vor dem Senden gefragt wird"
 	{eingabe}
 	{onSaved}
 >
@@ -63,6 +66,11 @@
 			Preise an = Preisfeld im Warenkorb, Betragsspalten in der Historie, Berichte mit Summen. Aus =
 			dieselben Listen zählen Exemplare. Bereits erfasste Beträge bleiben gespeichert und erscheinen
 			wieder, sobald der Schalter zurückgelegt wird.
+		</p>
+		<p>
+			Vor dem Senden fragen an = ein Fenster nennt Adresse, Exemplare und Summe, und erst
+			„Bestellung senden“ schickt die Mail an den Händler. Aus = „Bestellung auslösen“ schickt sie
+			sofort.
 		</p>
 	{/snippet}
 
@@ -85,6 +93,16 @@
 				</span>
 			</div>
 			<Switch bind:checked={preiseErfassen} etikett="Preise im Bestellwesen umschalten" />
+		</div>
+
+		<div class="flex items-start justify-between gap-4 border-t border-outline-variant pt-6">
+			<div class="flex flex-col gap-1">
+				<span class="text-sm font-medium text-on-surface">Vor dem Senden fragen</span>
+				<span class="text-sm text-on-surface-variant">
+					Ein Fenster nennt Adresse, Exemplare und Summe, bevor die Mail an den Händler geht
+				</span>
+			</div>
+			<Switch bind:checked={rueckfrage} etikett="Rückfrage vor dem Senden umschalten" />
 		</div>
 
 		<div class="border-t border-outline-variant pt-6">

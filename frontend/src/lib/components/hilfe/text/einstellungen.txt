@@ -34,10 +34,11 @@
 * Wer als ehemalig markiert ist, steht hier nicht mehr und bekommt keine Mahnliste. Trag für die Klasse jemand anderen ein.
 * Von Hand brauchst du nur, wen der Import nicht findet: Die Lehrkraft braucht ein aktives Konto mit Schuladresse unter demselben Namen. Wer fehlt, steht in der Vorschau unter „Klassenleitungen ohne Konto“.
 ## Bestellwesen | Einstellungen › Bestellwesen | manage_school_settings
-~ Bedarf, Preise, Link
+~ Bedarf, Preise, Link, Rückfrage
 @ karte ebestellwesen
 = Bestellbedarf-Warnung: Meldet Schulbücher, die nicht reichen.
 = Preise erfassen: Aus heißt, es werden Exemplare gezählt statt Euro.
+= Vor dem Senden fragen: An heißt, vor der Mail an den Händler nennt ein Fenster Adresse, Exemplare und Summe. Vorgabe an.
 = Bestätigungs-Link gültig: Wie viele Tage der Händler bestätigen kann.
 ## Lieferanten | Einstellungen › Lieferanten | view_orders+manage_suppliers
 ~ Händler, Buchhandlung, Kundennummer

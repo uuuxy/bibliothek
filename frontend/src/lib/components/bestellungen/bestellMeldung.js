@@ -8,10 +8,11 @@ export const ZAHLWORT = { 2: 'zwei', 3: 'drei' };
 
 /**
  * Die Rückfrage vor dem Senden. Die Mail an den Händler lässt sich nicht zurückholen; das Fenster
- * nennt deshalb Lieferant, Exemplare, Summe und die Adresse, an die sie geht (M3 Dialogs: „Basic
- * dialogs can give people the ability to provide confirmation of a choice before committing to
- * it“). Ohne Preiserfassung fehlt die Summe wie in der Zusammenfassung.
- * @param {{ selectedSupplier: { name: string, email: string } | null, gruppen: unknown[], total: number, totalQty: number, preiseErfassen: boolean }} stand
+ * nennt deshalb in Zeilen die Adresse, an die sie geht, die Exemplare und die Summe, bei mehreren
+ * Töpfen je Topf eine Zeile, denn je Topf geht eine Mail hinaus (M3 Dialogs: „Basic dialogs can
+ * give people the ability to provide confirmation of a choice before committing to it“). Ohne
+ * Preiserfassung fehlt die Summe wie in der Zusammenfassung.
+ * @param {{ selectedSupplier: { name: string, email: string } | null, gruppen: { label: string, menge: number, netto: number }[], total: number, totalQty: number, preiseErfassen: boolean }} stand
  * @returns {import('../../stores/bestaetigung.svelte.js').Rueckfrage}
  */
 export function bestellFrage({
@@ -21,17 +22,33 @@ export function bestellFrage({
 	totalQty,
 	preiseErfassen
 }) {
-	const mails = gruppen.length;
-	const exemplare = anzahlText(totalQty, 'Exemplar', 'Exemplare');
-	const was = preiseErfassen ? `${exemplare} für ${formatEuro(total)}` : exemplare;
-	const wohin =
-		mails > 1
-			? `in ${ZAHLWORT[mails] ?? mails} Mails an ${lieferant?.email}, je Topf eine`
-			: `per Mail an ${lieferant?.email}`;
+	const an = { name: 'An', wert: lieferant?.email ?? '' };
+	if (gruppen.length > 1) {
+		const zahl = ZAHLWORT[gruppen.length] ?? String(gruppen.length);
+		return {
+			titel: `Bestellungen an ${lieferant?.name} senden?`,
+			text: `${zahl[0].toUpperCase()}${zahl.slice(1)} Mails, je Topf eine`,
+			zeilen: [
+				an,
+				...gruppen.map((g) => {
+					const exemplare = anzahlText(g.menge, 'Exemplar', 'Exemplare');
+					return {
+						name: g.label,
+						wert: preiseErfassen ? `${exemplare} · ${formatEuro(g.netto)}` : exemplare
+					};
+				})
+			],
+			aktion: 'Bestellungen senden'
+		};
+	}
 	return {
-		titel: `${mails > 1 ? 'Bestellungen' : 'Bestellung'} an ${lieferant?.name} senden?`,
-		text: `${was}, ${wohin}`,
-		aktion: mails > 1 ? 'Bestellungen senden' : 'Bestellung senden'
+		titel: `Bestellung an ${lieferant?.name} senden?`,
+		zeilen: [
+			an,
+			{ name: 'Umfang', wert: anzahlText(totalQty, 'Exemplar', 'Exemplare') },
+			...(preiseErfassen ? [{ name: 'Summe', wert: formatEuro(total) }] : [])
+		],
+		aktion: 'Bestellung senden'
 	};
 }
 

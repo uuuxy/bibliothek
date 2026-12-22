@@ -907,28 +907,35 @@
 		"bild": {
 			"name": "k-ebestellwesen",
 			"b": 708,
-			"h": 503
+			"h": 596
 		},
 		"stellen": {
 			"Bestellbedarf-Warnung": {
 				"x": 92.09,
-				"y": 23.86,
+				"y": 20.13,
 				"b": 7.34,
-				"h": 6.36,
+				"h": 5.37,
 				"ecke": "unten"
 			},
 			"Preise erfassen": {
 				"x": 92.09,
-				"y": 42.35,
+				"y": 35.74,
 				"b": 7.34,
-				"h": 6.36,
+				"h": 5.37,
+				"ecke": "unten"
+			},
+			"Vor dem Senden fragen": {
+				"x": 92.09,
+				"y": 51.34,
+				"b": 7.34,
+				"h": 5.37,
 				"ecke": "unten"
 			},
 			"Bestätigungs-Link gültig": {
 				"x": 0.56,
-				"y": 66,
+				"y": 71.31,
 				"b": 18.08,
-				"h": 7.16,
+				"h": 6.04,
 				"ecke": "rechts"
 			}
 		}

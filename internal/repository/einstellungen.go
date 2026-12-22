@@ -50,6 +50,10 @@ type SystemEinstellungen struct {
 	// summierten Historie und Berichte Nullen, und eine Spalte voller 0,00 EUR sieht aus wie
 	// ein Nachweis.
 	PreiseErfassen bool `json:"preise_erfassen"`
+	// BestellrueckfrageAktiv entscheidet, ob vor dem Senden einer Bestellung ein Fenster Adresse,
+	// Exemplare und Summe nennt. Die Mail an den Händler lässt sich nicht zurückholen; aus heißt,
+	// „Bestellung auslösen“ sendet sofort.
+	BestellrueckfrageAktiv bool `json:"bestellrueckfrage_aktiv"`
 	// Name und Anschrift der Schule stehen im Kopf der Briefe.
 	SchuleName    string `json:"schule_name"`
 	SchuleStrasse string `json:"schule_strasse"`
@@ -166,6 +170,8 @@ func einstellungenVorgabe() *SystemEinstellungen {
 		BestelllinkGueltigkeitTage: bestelllink.TageVorgabe,
 		// An: Wer Preise führt, soll sie nach einem Update nicht vermissen.
 		PreiseErfassen: true,
+		// An: Die Mail an den Händler lässt sich nicht zurückholen.
+		BestellrueckfrageAktiv: true,
 		// Die Angaben des Musterschreibens, wie sie der Brief druckt (BescheidAngabenAus): Die
 		// Maske zeigt so, wohin die Eltern zahlen sollen, statt leerer Felder.
 		BescheidZahlstelle:     bescheidZahlstelleVorgabe,
@@ -235,6 +241,9 @@ func setzeEinstellung(e *SystemEinstellungen, schluessel string, wert *string) {
 		// Gegen „false" geprüft statt für „true": Die Vorgabe ist an, und ein fehlender oder
 		// unlesbarer Wert darf die Preise nicht abschalten.
 		e.PreiseErfassen = wert == nil || *wert != "false"
+	case "bestellrueckfrage_aktiv":
+		// Ebenso: Ein unlesbarer Wert schaltet die Rückfrage vor der Mail an den Händler nicht ab.
+		e.BestellrueckfrageAktiv = wert == nil || *wert != "false"
 	case "schule_name":
 		setzeStringRoh(wert, &e.SchuleName)
 	case "schule_strasse":

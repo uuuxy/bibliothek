@@ -26,6 +26,7 @@ import { AUSSONDERUNGSGRUENDE, GRUND_VORGABE } from '../utils/aussonderungsgruen
  * @typedef {{
  *   titel: string,
  *   text?: string,
+ *   zeilen?: { name: string, wert: string }[],
  *   aktion?: string,
  *   abbruch?: string,
  *   gefaehrlich?: boolean,

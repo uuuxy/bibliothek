@@ -95,3 +95,33 @@ func TestBestellKonfiguration_FolgtDerEinstellungDerPreise(t *testing.T) {
 		t.Error("Preise sind eingeschaltet, der Warenkorb zeigt kein Preisfeld")
 	}
 }
+
+// Die Rückfrage vor dem Senden hat dieselbe Vorgabe wie die Preise: ohne Eintrag an, nur „false“
+// schaltet sie ab.
+func TestBestellKonfiguration_FolgtDerEinstellungDerRueckfrage(t *testing.T) {
+	pool := pgtest.Pool(t)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	ohneEintrag := `DELETE FROM system_einstellungen WHERE schluessel = 'bestellrueckfrage_aktiv'`
+	pgtest.RaeumeAuf(t, pool, ohneEintrag)
+	t.Cleanup(func() { pgtest.RaeumeAuf(t, pool, ohneEintrag) })
+	setze := func(wert string) {
+		t.Helper()
+		if _, err := pool.Exec(t.Context(), `
+			INSERT INTO system_einstellungen (schluessel, wert) VALUES ('bestellrueckfrage_aktiv', $1)
+			ON CONFLICT (schluessel) DO UPDATE SET wert = EXCLUDED.wert`, wert); err != nil {
+			t.Fatalf("bestellrueckfrage_aktiv setzen: %v", err)
+		}
+	}
+
+	if !ladeBestellKonfiguration(t, srv, pool).BestellrueckfrageAktiv {
+		t.Error("ohne Eintrag sendet „Bestellung auslösen“ ohne Rückfrage; die Vorgabe ist „an“")
+	}
+	setze("false")
+	if ladeBestellKonfiguration(t, srv, pool).BestellrueckfrageAktiv {
+		t.Error("die Rückfrage ist abgeschaltet, die Bestellseite fragt trotzdem")
+	}
+	setze("kaputt")
+	if !ladeBestellKonfiguration(t, srv, pool).BestellrueckfrageAktiv {
+		t.Error("ein unlesbarer Wert hat die Rückfrage abgeschaltet")
+	}
+}

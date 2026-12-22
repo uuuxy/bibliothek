@@ -19,8 +19,10 @@
 
 	// Die Mail an den Händler lässt sich nicht zurückholen: Erst zeigt das Fenster, was hinausgeht,
 	// und bestellt wird nur, was es zeigte. Den Warenkorb teilen alle, die bestellen dürfen; ändert
-	// ihn ein anderer Rechner, solange das Fenster offen ist, geht nichts hinaus.
+	// ihn ein anderer Rechner, solange das Fenster offen ist, geht nichts hinaus. Ist die Rückfrage
+	// abgeschaltet (Einstellungen › Bestellwesen), sendet der Knopf sofort.
 	async function ausloesen() {
+		if (!bestellStore.rueckfrage) return bestellStore.submitOrder();
 		const frage = bestellFrage(bestellStore);
 		const gezeigt = JSON.stringify(frage);
 		const nochGleich = () => {

@@ -88,9 +88,10 @@ class BestellStore {
 	set attachBarcodes(an) {
 		this.#barcodeWahl = { lieferant: this.selectedSupplierId, an };
 	}
-	/** Systemeinstellung: Arbeitet das Bestellwesen mit Preisen? Vorgabe an wie im Backend, sonst
-	 * verschwänden Preisfeld und Beträge, bis die Antwort da ist. */
+	/** Systemeinstellungen, Vorgabe an wie im Backend: Arbeitet das Bestellwesen mit Preisen (sonst
+	 * verschwänden Preisfeld und Beträge, bis die Antwort da ist)? Fragt es vor dem Senden? */
 	preiseErfassen = $state(true);
+	rueckfrage = $state(true);
 	/** Es gibt einen Hauptlieferanten, aber keine öffentliche Adresse: Seine Bestellmails gehen ohne
 	 * Bestätigungs-Link hinaus. Vorgabe aus, sonst blitzte die Warnung beim Öffnen auf. */
 	bestelllinkOhneAdresse = $state(false);
@@ -205,15 +206,14 @@ class BestellStore {
 		return kam;
 	}
 
-	/**
-	 * Anzeige-Regeln des Bestellwesens laden. Bei einem Fehler, den apiGet meldet, bleiben die Werte
+	/** Anzeige-Regeln des Bestellwesens laden. Bei einem Fehler, den apiGet meldet, bleiben die Werte
 	 * stehen: Fiele bestelllinkOhneAdresse auf `false`, verschwände der Hinweis darauf
-	 * (BestelllinkHinweis), und die nächsten Bestellmails gingen ohne Bestätigungs-Link hinaus.
-	 */
+	 * (BestelllinkHinweis), und die nächsten Bestellmails gingen ohne Bestätigungs-Link hinaus. */
 	async loadKonfiguration() {
 		try {
 			const daten = await apiGet('/api/bestellungen/konfiguration');
 			this.preiseErfassen = daten?.preise_erfassen ?? true;
+			this.rueckfrage = daten?.bestellrueckfrage_aktiv ?? true;
 			this.bestelllinkOhneAdresse = daten?.bestelllink_ohne_adresse ?? false;
 			this.nichtGeladen = { ...this.nichtGeladen, konfiguration: '' };
 			return true;

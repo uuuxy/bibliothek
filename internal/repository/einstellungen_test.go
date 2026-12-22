@@ -57,7 +57,7 @@ func TestEinstellungenSchreibe_PatchSchreibtNurMitgeschickteFelder(t *testing.T)
 		t.Fatalf("nur die zwei mitgeschickten Schlüssel dürfen ins Upsert, geschrieben wurden: %v", schluessel.got)
 	}
 	for _, k := range []string{
-		"ferien_leseclub_aktiv", "bestellbedarf_warnung_aktiv", "preise_erfassen",
+		"ferien_leseclub_aktiv", "bestellbedarf_warnung_aktiv", "preise_erfassen", "bestellrueckfrage_aktiv",
 		"frist_buch_tage", "frist_medien_tage", "max_ausleihen_schueler",
 		"max_overdue_days", "max_overdue_items", "lmf_eingangsjahrgaenge",
 		"schule_name", "schule_strasse", "schule_plz", "schule_ort",

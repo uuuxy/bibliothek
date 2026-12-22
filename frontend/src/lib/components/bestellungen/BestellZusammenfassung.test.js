@@ -9,7 +9,8 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
 import { warenkorb } from '../../stores/warenkorb.svelte.js';
-import { apiPost } from '../../apiFetch.js';
+import { apiGet, apiPost } from '../../apiFetch.js';
+import { formatEuro } from '../../utils/format.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import BestellZusammenfassung from './BestellZusammenfassung.svelte';
 import BestaetigungsDialog from '../ui/BestaetigungsDialog.svelte';
@@ -124,9 +125,16 @@ describe('Bestellung auslösen: erst die Rückfrage', () => {
 		warenkorb.positionen = [];
 		bestellStore.suppliers = [];
 		bestellStore.selectedSupplierId = '';
+		bestellStore.rueckfrage = true;
 	});
 
 	const gesendet = () => vi.mocked(apiPost).mock.calls.some(([url]) => url === '/api/bestellungen');
+	/** Die Zeilen des Fensters als [Bezeichnung, Wert]. @param {HTMLElement} dialog */
+	const zeilen = (dialog) =>
+		[...dialog.querySelectorAll('dt')].map((dt) => [
+			dt.textContent,
+			dt.nextElementSibling?.textContent
+		]);
 	async function oeffne() {
 		render(BestellZusammenfassung);
 		render(BestaetigungsDialog);
@@ -134,12 +142,14 @@ describe('Bestellung auslösen: erst die Rückfrage', () => {
 		return screen.findByRole('dialog');
 	}
 
-	it('nennt Lieferant, Exemplare, Summe und Adresse; „Abbrechen“ schickt nichts', async () => {
+	it('nennt in Zeilen Adresse, Exemplare und Summe; „Abbrechen“ schickt nichts', async () => {
 		const dialog = await oeffne();
 		expect(within(dialog).getByRole('heading').textContent).toBe('Bestellung an Haupt senden?');
-		expect(
-			within(dialog).getByText('3 Exemplare für 65,87 €, per Mail an bestellung@haupt.example')
-		).toBeTruthy();
+		expect(zeilen(dialog)).toEqual([
+			['An', 'bestellung@haupt.example'],
+			['Umfang', '3 Exemplare'],
+			['Summe', formatEuro(65.87)]
+		]);
 		const abbrechen = within(dialog).getByRole('button', { name: 'Abbrechen' });
 		await waitFor(() => expect(document.activeElement).toBe(abbrechen));
 
@@ -192,20 +202,41 @@ describe('Bestellung auslösen: erst die Rückfrage', () => {
 		toast.mockRestore();
 	});
 
-	it('nennt bei zwei Töpfen die zwei Mails', async () => {
+	it('nennt bei zwei Töpfen die zwei Mails und je Topf Exemplare und Summe', async () => {
 		warenkorb.positionen = [
 			{ ...BUCH, menge: 3, preis: 24.95 },
 			{ ...BUCH, id: 't2', titel: 'Momo', menge: 2, preis: 14, mittel: 'spende' }
 		];
 		const dialog = await oeffne();
 		expect(within(dialog).getByRole('heading').textContent).toBe('Bestellungen an Haupt senden?');
-		expect(
-			within(dialog).getByText(
-				'5 Exemplare für 91,07 €, in zwei Mails an bestellung@haupt.example, je Topf eine'
-			)
-		).toBeTruthy();
+		expect(within(dialog).getByText('Zwei Mails, je Topf eine')).toBeTruthy();
+		expect(zeilen(dialog)).toEqual([
+			['An', 'bestellung@haupt.example'],
+			['Lernmittelfreiheit', `3 Exemplare · ${formatEuro(65.87)}`],
+			['Spende', `2 Exemplare · ${formatEuro(25.2)}`]
+		]);
 		expect(within(dialog).getByRole('button', { name: 'Bestellungen senden' })).toBeTruthy();
 		await fireEvent.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
 		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+	});
+
+	// Einstellungen › Bestellwesen, „Vor dem Senden fragen“: Die Bestellseite liest den Schalter aus
+	// ihrer Konfiguration, ohne Eintrag fragt sie.
+	it('ohne Rückfrage aus den Einstellungen sendet der Knopf sofort', async () => {
+		vi.mocked(apiGet).mockResolvedValueOnce({ bestellrueckfrage_aktiv: false });
+		expect(await bestellStore.loadKonfiguration()).toBe(true);
+		expect(bestellStore.rueckfrage).toBe(false);
+		render(BestellZusammenfassung);
+		render(BestaetigungsDialog);
+		await fireEvent.click(screen.getByRole('button', { name: /Bestellung auslösen/ }));
+		await waitFor(() => expect(gesendet()).toBe(true));
+		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	it('fragt, wenn die Konfiguration den Schalter nicht nennt', async () => {
+		bestellStore.rueckfrage = false;
+		vi.mocked(apiGet).mockResolvedValueOnce({});
+		expect(await bestellStore.loadKonfiguration()).toBe(true);
+		expect(bestellStore.rueckfrage).toBe(true);
 	});
 });

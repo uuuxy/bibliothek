@@ -128,3 +128,27 @@ describe('BestaetigungsDialog: Fokus beim Öffnen', () => {
 		bestaetigungStore.antworten(null);
 	});
 });
+
+// Was eine Aktion betrifft, steht in Zeilen: links die Bezeichnung, rechts der Wert. Als Liste aus
+// Begriff und Wert liest ein Bildschirmleser die Paare zusammen.
+describe('BestaetigungsDialog: Zeilen', () => {
+	it('zeigt Bezeichnung und Wert als Begriff und Erklärung', () => {
+		const screen = render(BestaetigungsDialog, {
+			frage: {
+				titel: 'Bestellung an Musterbuch senden?',
+				aktion: 'Bestellung senden',
+				abbruch: 'Abbrechen',
+				zeilen: [
+					{ name: 'An', wert: 'bestellung@muster.example' },
+					{ name: 'Umfang', wert: '1 Exemplar' }
+				]
+			},
+			onantwort: () => {}
+		});
+		expect(screen.getAllByRole('term').map((e) => e.textContent)).toEqual(['An', 'Umfang']);
+		expect(screen.getAllByRole('definition').map((e) => e.textContent)).toEqual([
+			'bestellung@muster.example',
+			'1 Exemplar'
+		]);
+	});
+});

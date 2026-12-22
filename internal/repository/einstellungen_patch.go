@@ -37,6 +37,7 @@ type EinstellungenPatch struct {
 	BestellbedarfWarnungAktiv  *bool `json:"bestellbedarf_warnung_aktiv,omitempty" recht:"manage_school_settings"`
 	BestelllinkGueltigkeitTage *int  `json:"bestelllink_gueltigkeit_tage,omitempty" recht:"manage_school_settings"`
 	PreiseErfassen             *bool `json:"preise_erfassen,omitempty" recht:"manage_school_settings"`
+	BestellrueckfrageAktiv     *bool `json:"bestellrueckfrage_aktiv,omitempty" recht:"manage_school_settings"`
 
 	// Name, Anschrift und Eigentumsvermerk schickt nur die Kategorie „Schule". Leer heißt dort
 	// leer, damit sich ein falscher Vermerk entfernen lässt.
@@ -153,6 +154,7 @@ func paareAusPatch(p *EinstellungenPatch) [][2]string {
 
 	s.schalter("bestellbedarf_warnung_aktiv", p.BestellbedarfWarnungAktiv)
 	s.schalter("preise_erfassen", p.PreiseErfassen)
+	s.schalter("bestellrueckfrage_aktiv", p.BestellrueckfrageAktiv)
 
 	s.text("schule_name", p.SchuleName)
 	s.text("schule_strasse", p.SchuleStrasse)

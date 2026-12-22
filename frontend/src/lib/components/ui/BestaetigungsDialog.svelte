@@ -2,7 +2,9 @@
 
      Hängt einmal in App.svelte und zeigt, was stores/bestaetigung.svelte.js gerade
      fragt. Aufbau nach M3: Überschrift, erklärender Text, Aktionen rechts — Abbrechen
-     als Text-Button, die Aktion gefüllt; bei `gefaehrlich` in der Fehlerfarbe.
+     als Text-Button, die Aktion gefüllt; bei `gefaehrlich` in der Fehlerfarbe. Mit `zeilen`
+     steht darunter, was die Aktion betrifft, links die Bezeichnung, rechts der Wert (M3: „Dialog
+     containers … hold the dialog’s headline, text, buttons, and list items“).
 
      Fokus: Beim Öffnen steht er auf dem linken Knopf, „Abbrechen“ (M3, Dialogs, Accessibility:
      „focus should automatically land on the first interactive element“), auch unter einer Auswahl
@@ -82,6 +84,14 @@
 				<p class="text-sm leading-relaxed whitespace-pre-line text-on-surface-variant">
 					{frage.text}
 				</p>
+			{/if}
+			{#if frage.zeilen?.length}
+				<dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
+					{#each frage.zeilen as zeile (zeile.name)}
+						<dt class="text-on-surface-variant">{zeile.name}</dt>
+						<dd class="wrap-break-word text-on-surface tabular-nums">{zeile.wert}</dd>
+					{/each}
+				</dl>
 			{/if}
 			{#if frage.auswahl}
 				<fieldset class="space-y-2">
