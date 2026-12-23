@@ -115,7 +115,7 @@ describe('TrefferPruefung: die Art des Buchs', () => {
 		expect(vi.mocked(bestellStore.addToCart).mock.calls[0][0].ist_lernmittel).toBe(false);
 	});
 
-	// Ein abgebrochener Titel stünde sonst als Schulbuch ohne Exemplar im Portal des Kollegiums.
+	// Ein abgebrochener Titel bliebe sonst als Schulbuch zurück, das niemand bestellt hat.
 	it('speichert den Vorschlag nicht, wenn jemand abbricht', async () => {
 		const screen = fenster({ ...titel, lernmittel_vorschlag: true });
 

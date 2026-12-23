@@ -103,6 +103,18 @@ describe('PortalSchulbuecher: das Seitenblatt', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Schließen' }));
 		expect(screen.queryByRole('complementary')).toBeNull();
 	});
+
+	// Ein Buch, das nur bestellt ist, steht mit da. Ohne das Zeichen sähe es aus wie eines, das
+	// die Schule nicht hat, und jemand bestellte es ein zweites Mal.
+	it('ein nur bestelltes Buch trägt auf der Kachel „30 bestellt“', async () => {
+		const nurBestellt = { ...BUCH, gesamt: 0, verfuegbar: 0, imZulauf: 30 };
+		vi.mocked(apiFetch).mockResolvedValue(serverAntwort(200, { ...LISTE, titel: [nurBestellt] }));
+		const screen = render(PortalSchulbuecher);
+		await fireEvent.click(await screen.findByRole('button', { name: /Mathematik/ }));
+
+		const raster = await screen.findByTestId('schulbuecher-raster');
+		expect(raster.querySelector('[data-chip]')?.textContent?.trim()).toBe('30 bestellt');
+	});
 });
 
 // Dieselben Bausteine wie in den anderen Reitern: die Suchpille mit Lupe, der Ladekreis und

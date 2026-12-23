@@ -74,7 +74,7 @@ Nur, was kein Test leisten kann.
 - [x] Bestellungen: Über dem Warenkorb, den alle teilen, steht „Deine Bestellung“. (5.272)
 - [x] Wareneingang: Bucht man die Titel einer Bestellung einzeln ein, nennen die Meldung und
   „Etiketten drucken“ nur die Exemplare des letzten Klicks. (5.281)
-- [ ] Mein Portal, Reiter „Schulbücher“: Er führt auch Schulbücher auf, von denen es kein Exemplar gibt.
+- [x] Mein Portal, Reiter „Schulbücher“: Er führt auch Schulbücher auf, von denen es kein Exemplar gibt.
   (5.285)
 - [x] Titelmaske: Ein neues Schulbuch steht nach dem Nachschlagen der ISBN auf „Bibliothek“. (5.286)
 
@@ -131,16 +131,6 @@ das Update den Stand am Server auch nach dem Umschreiben.
   den Text an den Support schreibe ich.
 
 Nächster Schritt: deine Antwort auf die Frage, dann deine Meldung, dass die IT eingespielt hat.
-
-### 5.285 Mein Portal: Schulbücher ohne Exemplar
-
-Der Reiter „Schulbücher“ (`internal/repository/lernmittel_bestand.go`) zählt und zeigt jeden Titel, der
-Lernmittel ist, auch wenn es kein Exemplar gibt und keins bestellt ist; die Zahlen je Fach und das PDF
-lesen dieselben Zeilen. Katalogliste und Suche lassen solche Titel weg (`sqlTitelHatExemplar`,
-FACHKONZEPT §13).
-
-Nächster Schritt: entscheiden, ob der Reiter derselben Regel folgt. Vorschlag: ja; ein Buch bleibt
-stehen, solange eine seiner Auflagen ein Exemplar hat oder eins bestellt ist.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 

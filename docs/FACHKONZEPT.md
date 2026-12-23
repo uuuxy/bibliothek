@@ -1033,13 +1033,14 @@ das Jahr für einen Druck änderbar.
 Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
 
 - **Titel ohne Exemplar stehen in keinem Katalog** (Antwort der Schule auf die Sichtung vom
-  16.09.2026): Katalogliste (`GET /api/books`), Theken-Suche und Aktionssuche der Omnibox zeigen nur
-  Titel mit mindestens einem nicht ausgesonderten Exemplar, der Zulauf zählt als vorhanden; ein
-  Prädikat, `repository.sqlTitelHatExemplar`. Der Titel bleibt in der Tabelle, sonst legte ihn jemand
-  ein zweites Mal an: Die Titel-Verwaltung erreicht ihn über „Ohne Exemplare“ (`?bestand=ohne`,
-  dasselbe Prädikat verneint). Öffentlicher Katalog und Monitor haben eine engere Regel
-  (`OeffentlichSichtbar`: kein Lernmittel, kein Zulauf); _Mein Portal_ zeigt auch Lernmittel und
-  bestellte Titel (§4.2).
+  16.09.2026): Katalogliste (`GET /api/books`), Theken-Suche, Aktionssuche der Omnibox und der
+  Portal-Reiter „Schulbücher“ samt PDF zeigen nur Titel mit mindestens einem nicht ausgesonderten
+  Exemplar, der Zulauf zählt als vorhanden; ein Prädikat, `repository.sqlTitelHatExemplar`. Bei
+  zusammengefassten Auflagen genügt im Portal-Reiter das Exemplar einer Auflage. Der Titel bleibt in
+  der Tabelle, sonst legte ihn jemand ein zweites Mal an: Die Titel-Verwaltung erreicht ihn über
+  „Ohne Exemplare“ (`?bestand=ohne`, dasselbe Prädikat verneint). Öffentlicher Katalog und Monitor
+  haben eine engere Regel (`OeffentlichSichtbar`: kein Lernmittel, kein Zulauf); _Mein Portal_ zeigt
+  auch Lernmittel und bestellte Titel (§4.2).
   - **Anlegen:** Trägt die ISBN schon ein Titel, antwortet die Dublettenkontrolle mit 409 und nennt ihn
     (`vorhanden`), beim Anlegen und beim Ändern. Die Maske fragt schon bei der Eingabe der ISBN, mit
     derselben Abfrage wie das Speichern (`GET /api/books/vorhanden`), und bietet „Vorhandenen Titel

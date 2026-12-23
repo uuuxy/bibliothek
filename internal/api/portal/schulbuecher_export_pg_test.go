@@ -28,6 +28,7 @@ func TestPortalLernmittelExport_FachUndFilterGeltenUndStehenImKopf(t *testing.T)
 	// Das Fach eines Titels verweist auf die Systematik; die Titel fallen deshalb vor ihren Fächern.
 	raeume := func() {
 		for _, sql := range []string{
+			`DELETE FROM buecher_exemplare WHERE barcode_id LIKE 'EXPORTPROBE-%'`,
 			`DELETE FROM buecher_titel WHERE titel LIKE 'Exportprobe%'`,
 			`DELETE FROM systematik_kategorien WHERE kuerzel LIKE 'EXPORTPROBE-%'`,
 		} {
@@ -50,6 +51,13 @@ func TestPortalLernmittelExport_FachUndFilterGeltenUndStehenImKopf(t *testing.T)
 			('Exportprobe Globus',    'Exportprobe Erdkunde', true, 7, 7, 'Gymnasium'),
 			('Exportprobe Optik',     'Exportprobe Physik',   true, 7, 7, NULL)`); err != nil {
 		t.Fatalf("Probe-Titel anlegen: %v", err)
+	}
+	// Ohne Exemplar stünde keiner davon in der Liste.
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO buecher_exemplare (titel_id, barcode_id)
+		SELECT id, 'EXPORTPROBE-' || row_number() OVER (ORDER BY titel) FROM buecher_titel
+		WHERE titel LIKE 'Exportprobe%'`); err != nil {
+		t.Fatalf("Probe-Exemplare anlegen: %v", err)
 	}
 
 	exportiere := func(adresse string) (*httptest.ResponseRecorder, []string) {

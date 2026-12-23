@@ -7,7 +7,7 @@ import (
 )
 
 // Schulbücher je Fach für das Portal des Kollegiums: Die Fachsprecher wollen wissen, wie viele
-// Mathebücher die Schule hat. Grundlage ist allein der Schalter der Lernmittel
+// Mathebücher die Schule hat. Grundlage ist der Schalter der Lernmittel
 // (buecher_titel.ist_lernmittel) und das Fach (buecher_titel.subject, Fremdschlüssel auf
 // systematik_kategorien). Gezählt wird wie bei den Klassensätzen (LadeKlassensatzGruppen): gesamt
 // = nicht ausgesondert und nicht nur bestellt; verliehen = offene Ausleihe; verfügbar =
@@ -111,8 +111,9 @@ const lernmittelJoins = `
 // die Aufschlüsselung je Auflage. Die Filter ($1, $2 und die Suche ab $start) wählen die Bücher: Trifft eine Auflage,
 // gehört das Buch dazu. Gezählt wird über alle Auflagen des Buchs, die Schulbücher sind, und
 // oben steht die neueste getroffene, nach einer ISBN also genau diese. Ein Titel ohne Werk ist
-// über COALESCE(werk_id, id) sein eigenes Buch: Für ihn ändert sich nichts. Liste, Zahlen je
-// Fach und PDF lesen dieselben Zeilen.
+// über COALESCE(werk_id, id) sein eigenes Buch: Für ihn ändert sich nichts. Ein Buch, von dem
+// keine Auflage ein Exemplar hat, fehlt wie in jedem Katalog; bestellt zählt als vorhanden
+// (sqlTitelHatExemplar). Liste, Zahlen je Fach und PDF lesen dieselben Zeilen.
 func lernmittelJeBuchSQL(suche string, start int) (string, []any) {
 	neueste := sqlNeuesteAuflageZuerst("t")
 	filter, args := lernmittelFilterSQL(suche, start)
@@ -124,7 +125,8 @@ func lernmittelJeBuchSQL(suche string, start int) (string, []any) {
 			       COALESCE(b.jahrgang_bis, 0) AS jahrgang_bis, COALESCE(b.track, '') AS track,
 			       COALESCE(TO_CHAR(b.last_counted, 'DD.MM.YYYY'), '') AS gezaehlt,
 			       b.auflage, b.erscheinungsjahr, b.erstellt_am,` + lernmittelZaehlung + `,
-			       (true ` + filter + `) AS getroffen` + lernmittelJoins + `
+			       (true ` + filter + `) AS getroffen,
+			       ` + sqlTitelHatExemplar("b") + ` AS hat_exemplar` + lernmittelJoins + `
 			GROUP BY b.id
 		),
 		buch AS (
@@ -135,7 +137,7 @@ func lernmittelJeBuchSQL(suche string, start int) (string, []any) {
 			           ORDER BY ` + neueste + `) AS auflagen
 			FROM titel t
 			GROUP BY t.buch
-			HAVING bool_or(t.getroffen)
+			HAVING bool_or(t.getroffen) AND bool_or(t.hat_exemplar)
 		),
 		vertreter AS (
 			SELECT DISTINCT ON (t.buch) t.* FROM titel t WHERE t.getroffen ORDER BY t.buch, ` + neueste + `

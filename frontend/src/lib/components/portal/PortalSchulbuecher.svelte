@@ -9,7 +9,8 @@
 	 *
 	 * Gefiltert wird serverseitig (Jahrgang, Schulzweig, Suchtext): Sonst zeigten die
 	 * Zahlen am Fach und die PDF-Datei etwas anderes als die Liste darunter.
-	 * Grundlage ist allein die Angabe „Lernmittel" am Titel; Daten über die Portal-Tür
+	 * Grundlage ist die Angabe „Lernmittel" am Titel; ein Buch, das weder da noch bestellt ist,
+	 * fehlt wie im Katalog. Daten über die Portal-Tür
 	 * /api/portal/lernmittel (Anmeldung genügt, kein view_books).
 	 */
 	import { onDestroy, onMount } from 'svelte';
@@ -164,7 +165,7 @@
 		<p class="py-4 text-sm text-on-surface-variant">
 			{suche.trim() || jahrgang || zweig
 				? 'Keine Schulbücher passen zu dieser Auswahl'
-				: 'Noch keine Schulbücher markiert, die Angabe „Lernmittel“ am Titel entscheidet'}
+				: 'Noch keine Schulbücher im Bestand, die Angabe „Lernmittel“ am Titel entscheidet'}
 		</p>
 	{:else}
 		<div data-testid="schulbuecher-faecher">

@@ -116,8 +116,8 @@ _Ausleihe (Theke)_.
   („Klasse 7“, „Klassen 7–10“), nicht aus „Band 2“ oder „Green Line 5“. Bleiben beide Felder leer,
   ist der Jahrgang unbekannt: Der Titel liegt in keiner Inventur nach Klasse und steht im Portal
   unter keinem Jahrgang. Nur eines von beiden lässt sich nicht speichern.
-- **Titel ohne Exemplar** stehen in keinem Katalog und keiner Trefferliste; ein bestelltes Exemplar
-  zählt schon.
+- **Titel ohne Exemplar** stehen in keinem Katalog, keiner Trefferliste und nicht unter
+  _Mein Portal → Schulbücher_; ein bestelltes Exemplar zählt schon.
 - **Signatur:** Das Feld zeigt neben dem Vorschlag bis zu zwei Cover. Gewählt kommen die ersten drei
   Buchstaben des Nachnamens dazu („Kri / Bie“), bei einem Buch ohne Autor die des Titels ohne
   Artikel am Anfang; das Feld bleibt änderbar (§13).
@@ -438,7 +438,7 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   Zusammenführen dazu (_Leserdatei → Vielleicht doppelt_); was auf einen Fachbereich ausgeliehen ist,
   steht nur bei ihm.
 - **Schulbücher:** Gezählt wird nur, was als Lernmittel geführt ist; zusammengefasste Auflagen sind eine
-  Zeile. Den **Schulzweig** pflegt die Bibliothek am Buch: Leer heißt „gilt für alle Zweige“, solche
+  Zeile. Ein Buch, das nur bestellt ist, steht mit da und trägt „30 bestellt“ statt des Bestands. Den **Schulzweig** pflegt die Bibliothek am Buch: Leer heißt „gilt für alle Zweige“, solche
   Bücher erscheinen unter jedem Zweig-Filter; die bisherige Bibliothekssoftware hat ihn nicht mitgeliefert. Der Kopf des PDF
   nennt den Ausschnitt. Ein Coverbild von außerhalb erscheint im PDF nicht, gedruckt wird nur, was
   auf dem Server liegt.
