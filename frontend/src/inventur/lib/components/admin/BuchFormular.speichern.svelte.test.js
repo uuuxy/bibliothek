@@ -100,6 +100,70 @@ describe('BuchFormular: Speichern während der ISBN-Abfrage', () => {
 		expect(beimSpeichern).toEqual(['Green Line 3', false]);
 	});
 
+	// Speichert der Klick nicht, legt er auch die Art nicht fest: Sonst ginge das Schulbuch beim
+	// zweiten Klick als Bibliotheksbuch hinaus, ohne den Satz unter der ISBN.
+	describe('der Klick speichert nicht, die Vorauswahl „Lernmittel“ bleibt', () => {
+		const schulbuch = async () =>
+			antwort(200, { title: 'Green Line 3', lernmittelVorschlag: true });
+		beforeEach(() => {
+			Element.prototype.scrollIntoView = vi.fn();
+			server({ vorhanden: null }, schulbuch);
+		});
+		/** @param {import('@testing-library/svelte').RenderResult<any>} screen */
+		const erwarteVorauswahl = async (screen) => {
+			await screen.findByText('Laut DNB ein Schulbuch, „Lernmittel“ ist vorgewählt');
+			expect(screen.getByRole('button', { name: 'Lernmittel' }).ariaPressed).toBe('true');
+		};
+
+		it('ISBN getippt und gleich „Speichern“, die Signatur fehlt noch', async () => {
+			const formular = $state({ ...leeresBuchFormular(), isbn: ISBN });
+			const onSave = vi.fn();
+
+			const screen = await verlasseIsbnUndSpeichere(formular, onSave);
+			await waitFor(() => expect(document.activeElement?.id).toBe('buch-signatur'));
+
+			await erwarteVorauswahl(screen);
+			expect(onSave, 'beim Klick stand „Bibliothek“ da, ohne Signatur').not.toHaveBeenCalled();
+
+			await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+			await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+			expect(formular.istLernmittel).toBe(true);
+		});
+
+		it('„Speichern“ in der leeren Maske, danach die ISBN', async () => {
+			const formular = $state(leeresBuchFormular());
+			const onSave = vi.fn();
+
+			const screen = await verlasseIsbnUndSpeichere(formular, onSave);
+			await waitFor(() => expect(document.activeElement?.id).toBe('buch-titel'));
+			const feld = screen.getByLabelText('ISBN');
+			await fireEvent.input(feld, { target: { value: ISBN } });
+			await fireEvent.blur(feld);
+
+			await erwarteVorauswahl(screen);
+			expect(onSave).not.toHaveBeenCalled();
+		});
+	});
+
+	it('„Lernmittel“, von Hand gewählt, während die Abfrage läuft, geht so hinaus', async () => {
+		/** @type {() => void} */
+		let antworte = () => {};
+		const dienste = new Promise((gibFrei) => (antworte = () => gibFrei(undefined)));
+		server({ vorhanden: null }, async () => {
+			await dienste;
+			return antwort(200, { title: 'Green Line 3', lernmittelVorschlag: true });
+		});
+		const formular = $state({ ...leeresBuchFormular(), isbn: ISBN, signatur: 'Eng 3' });
+		const onSave = vi.fn();
+
+		const screen = await verlasseIsbnUndSpeichere(formular, onSave);
+		await fireEvent.click(screen.getByRole('button', { name: 'Lernmittel' }));
+		antworte();
+
+		await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+		expect(formular.istLernmittel).toBe(true);
+	});
+
 	it('speichert nicht, wenn die Abfrage nach einem vorhandenen Titel gefragt hat', async () => {
 		server({
 			vorhanden: { id: 'titel-1', title: 'Green Line 3', ohneExemplar: false },

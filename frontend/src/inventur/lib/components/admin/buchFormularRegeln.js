@@ -58,6 +58,17 @@ export function signaturFehlt(formular) {
 }
 
 /**
+ * Pflicht sind der Titel und am neuen Bibliotheksbuch die Signatur, die ISBN nicht: Zeitschriften,
+ * Spiele und alte Bücher tragen keine.
+ * @param {{ id?: string|null, title?: string|null, istLernmittel?: boolean, signatur?: string|null }} formular
+ * @returns {string|null} die id des ersten leeren Pflichtfelds, null, wenn keins fehlt
+ */
+export function leeresPflichtfeld(formular) {
+	if (!(formular.title ?? '').trim()) return 'buch-titel';
+	return signaturFehlt(formular) ? 'buch-signatur' : null;
+}
+
+/**
  * Setzt die Art des Buchs. Ein Mehrjahresband gibt es nur am Lernmittel: Sein Kästchen steht nur
  * dort, und der Server weist es am Bibliotheksbuch ab.
  * @param {any} formular

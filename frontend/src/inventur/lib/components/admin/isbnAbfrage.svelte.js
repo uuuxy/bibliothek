@@ -163,6 +163,10 @@ export function erzeugeIsbnAbfrage(maske, dnbVorschlag) {
 			// Der Satz zur Vorauswahl gilt nur, solange sie steht.
 			return ausgang?.text === SCHULBUCH.text && !maske()?.istLernmittel ? null : ausgang;
 		},
+		/** Steht „Lernmittel" da, weil die Abfrage es vorgewählt hat? */
+		get artVorgewaehlt() {
+			return Boolean(uebernommen.istLernmittel && maske()?.istLernmittel);
+		},
 		/** Die ISBN wurde geändert: Der Satz zur vorigen gilt nicht mehr. */
 		vergissAusgang() {
 			ausgang = null;

@@ -6,7 +6,7 @@
 	import BuchExemplareListe from './BuchExemplareListe.svelte';
 	import TitelZusammenfuehren from './TitelZusammenfuehren.svelte';
 	import TitelZusammenfuehrenDialog from './TitelZusammenfuehrenDialog.svelte';
-	import { signaturFehlt } from './buchFormularRegeln.js';
+	import { leeresPflichtfeld, setzeArt } from './buchFormularRegeln.js';
 	import Button from '../../../../lib/components/ui/Button.svelte';
 	import { erzeugeDialogAnfrage } from '../../../../lib/components/ui/dialogAnfrage.svelte.js';
 	import { erzeugeDnbSchlagwortVorschlag } from '../../../../lib/utils/dnbSchlagwortVorschlag.svelte.js';
@@ -69,9 +69,8 @@
 
 	let zusammenfuehrenOffen = $state(false);
 
-	// Pflicht sind der Titel und am neuen Bibliotheksbuch die Signatur, die ISBN nicht:
-	// Zeitschriften, Spiele und alte Bücher tragen keine. Ein Pflichtfeld zeigt seinen Fehler
-	// erst, wenn ein Klick auf „Speichern" es leer vorgefunden hat.
+	// Ein Pflichtfeld zeigt seinen Fehler erst, wenn ein Klick auf „Speichern" es leer vorgefunden
+	// hat. Der Knopf bleibt bedienbar: Der Klick führt zum Feld, das den Grund nennt.
 	let verlangt = $state(false);
 
 	/** Die Mitte des Fensters, weil der Kopf der Maske oben stehen bleibt. @param {string} id */
@@ -82,17 +81,18 @@
 	}
 
 	// Ein Klick auf „Speichern" verlässt das ISBN-Feld und stößt dessen Abfrage an. Gespeichert wird
-	// erst mit ihren Angaben: Der Server trägt nichts nach. Die Art gilt, wie sie beim Klick dasteht.
+	// erst mit ihren Angaben: Der Server trägt nichts nach. Die Art gilt, wie sie beim Klick dasteht;
+	// „Lernmittel", danach vorgewählt, bleibt nur in der Maske stehen, wenn der Klick nicht speichert.
 	// Fragt die Abfrage nach einem vorhandenen Titel, entscheidet die Antwort darauf, nicht dieser
 	// Klick. Wer in der Zeit schließt, hat verworfen; onSave speicherte sonst, was dann offen ist.
 	async function speichern() {
-		formular.istLernmittel ??= false;
+		const vorher = abfrage.artVorgewaehlt;
 		if ((await abfrage.ruht()) || !nochOffen()) return;
-		// Der Knopf bleibt bedienbar: Fehlt ein Pflichtfeld, führt der Klick zum Feld, das den
-		// Grund nennt.
+		const zuSpaet = abfrage.artVorgewaehlt && !vorher;
 		verlangt = true;
-		if (!(formular.title ?? '').trim()) return fuehreZu('buch-titel');
-		if (signaturFehlt(formular)) return fuehreZu('buch-signatur');
+		const leer = leeresPflichtfeld(zuSpaet ? { ...formular, istLernmittel: false } : formular);
+		if (leer) return fuehreZu(leer);
+		if (zuSpaet) setzeArt(formular, false);
 		onSave();
 	}
 </script>
