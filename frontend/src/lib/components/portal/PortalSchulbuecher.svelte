@@ -24,7 +24,7 @@
 	import SchulbuchBlatt from './SchulbuchBlatt.svelte';
 	import { SEITENBLATT_PLATZ } from '../ui/Seitenblatt.svelte';
 
-	/** @type {{ fach: string, titel: number, gesamt: number, verliehen: number, verfuegbar: number }[]} */
+	/** @type {{ fach: string, titel: number, gesamt: number, verliehen: number, verfuegbar: number, imZulauf: number }[]} */
 	let faecher = $state.raw([]);
 	/** @type {any[]} */
 	let titel = $state.raw([]);

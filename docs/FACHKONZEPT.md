@@ -1091,9 +1091,9 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
     Medienkatalog (eine Kachel je Buch, oben die getroffene oder die neueste Auflage, Bestand als
     Summe, Aufschlüsselung beim Zeigen; erst die Anzeige fasst zusammen, weil Titel-Verwaltung und
     Zuordnen-Dialog jede Auflage einzeln brauchen, `buecherJeBuch`) und im Portal-Reiter
-    „Schulbücher“ (die Fach-Zahlen zählen Bücher; das PDF setzt die Aufschlüsselung unter den Titel,
-    `auflagenBeschriftung` in `internal/pdf/schulbuecher.go` ist der Zwilling der Browser-Regel, beide
-    lesen die Prüffälle aus `auflagenText.faelle.json`).
+    „Schulbücher“ (die Fach-Zahlen zählen Bücher; das PDF setzt unter den Titel, was bestellt ist,
+    und die Aufschlüsselung; `auflagenBeschriftung` in `internal/pdf/schulbuecher.go` ist der Zwilling
+    der Browser-Regel, beide lesen die Prüffälle aus `auflagenText.faelle.json`).
   - **An der Theke:** Bekommt ein Kind eine andere Auflage, als Kinder seiner Klasse sie gerade haben
     (nur offene Ausleihen aktiver Kinder), trägt die Antwort `auflagen_hinweis`: Klasse und Auflagen
     mit der Zahl der Kinder, keine Namen. Die Theke blitzt orange und zeigt die Zeile über dem Konto

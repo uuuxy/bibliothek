@@ -20,6 +20,9 @@ type FachBestand struct {
 	Gesamt     int    `json:"gesamt"`
 	Verliehen  int    `json:"verliehen"`
 	Verfuegbar int    `json:"verfuegbar"`
+	// ImZulauf zählt wie LernmittelTitel.ImZulauf. Die Karte nennt es, wenn vom Fach noch nichts
+	// da ist.
+	ImZulauf int `json:"imZulauf"`
 }
 
 // LernmittelTitel ist ein Schulbuch in der Liste eines Fachs, mit denselben Schlüsseln in JSON
@@ -155,7 +158,8 @@ func lernmittelJeBuchSQL(suche string, start int) (string, []any) {
 func (a *TitelAbfragen) LadeLernmittelFaecher(ctx context.Context, f LernmittelFilter) ([]FachBestand, error) {
 	jeBuch, suchArgs := lernmittelJeBuchSQL(f.Suche, 3)
 	zeilen, err := a.pool.Query(ctx, `
-		SELECT subject, COUNT(*) AS titel, SUM(gesamt)::int, SUM(verliehen)::int, SUM(verfuegbar)::int
+		SELECT subject, COUNT(*) AS titel, SUM(gesamt)::int, SUM(verliehen)::int, SUM(verfuegbar)::int,
+		       SUM(im_zulauf)::int
 		FROM (`+jeBuch+`) zeilen
 		GROUP BY subject
 		ORDER BY (subject = ''), subject COLLATE deutsch`, append([]any{f.Jahrgang, f.Zweig}, suchArgs...)...)
@@ -166,7 +170,7 @@ func (a *TitelAbfragen) LadeLernmittelFaecher(ctx context.Context, f LernmittelF
 	ausgabe := []FachBestand{}
 	for zeilen.Next() {
 		var f FachBestand
-		if err := zeilen.Scan(&f.Fach, &f.Titel, &f.Gesamt, &f.Verliehen, &f.Verfuegbar); err != nil {
+		if err := zeilen.Scan(&f.Fach, &f.Titel, &f.Gesamt, &f.Verliehen, &f.Verfuegbar, &f.ImZulauf); err != nil {
 			return nil, err
 		}
 		ausgabe = append(ausgabe, f)

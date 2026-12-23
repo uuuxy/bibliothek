@@ -92,7 +92,7 @@ func TestSchulbuecher_OhneExemplarStehenNichtDa(t *testing.T) {
 		t.Errorf("Liste = %q, erwartet %q", namen, want)
 	}
 	// Das Fach Musik hat nur ein Buch ohne Exemplar und fällt damit ganz weg.
-	if want := []repository.FachBestand{{Fach: "Ohneprobe Chemie", Titel: 2, Gesamt: 1, Verfuegbar: 1}}; !slices.Equal(antwort.Faecher, want) {
+	if want := []repository.FachBestand{{Fach: "Ohneprobe Chemie", Titel: 2, Gesamt: 1, Verfuegbar: 1, ImZulauf: 2}}; !slices.Equal(antwort.Faecher, want) {
 		t.Errorf("Zahlen je Fach = %+v, erwartet %+v", antwort.Faecher, want)
 	}
 	for _, buch := range antwort.Titel {
@@ -123,5 +123,8 @@ func TestSchulbuecher_OhneExemplarStehenNichtDa(t *testing.T) {
 		if strings.Contains(gedruckt, titel) != soll {
 			t.Errorf("PDF mit %q: %t, erwartet %t", titel, !soll, soll)
 		}
+	}
+	if !strings.Contains(gedruckt, "2 bestellt") {
+		t.Errorf("PDF ohne „2 bestellt“ beim nur bestellten Buch. Gedruckt: %s", gedruckt)
 	}
 }

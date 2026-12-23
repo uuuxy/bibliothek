@@ -18,7 +18,7 @@ func TestSchulbuecherFuerPDF_FuelltJedesFeldAusDerAbfrage(t *testing.T) {
 	titel := []repository.LernmittelTitel{{
 		ID: "titel-1", Titel: "Mathematik 7", Autor: "Autorin", Fach: "Mathematik",
 		CoverURL: "/uploads/cover.png", ISBN: "9783060000001", Gesamt: 30, Verliehen: 12,
-		Verfuegbar: 17, JahrgangVon: 7, JahrgangBis: 8, Zweig: "Gymnasium", Gezaehlt: "02.02.2026",
+		Verfuegbar: 17, ImZulauf: 5, JahrgangVon: 7, JahrgangBis: 8, Zweig: "Gymnasium", Gezaehlt: "02.02.2026",
 		AuflagenBestand: []repository.AuflageImBestand{
 			{ID: "neu", Auflage: "4. Aufl.", Erscheinungsjahr: 2023, Gesamt: 18},
 			{ID: "alt", Auflage: "3. Aufl.", Erscheinungsjahr: 2019, Gesamt: 12},
@@ -27,7 +27,7 @@ func TestSchulbuecherFuerPDF_FuelltJedesFeldAusDerAbfrage(t *testing.T) {
 	will := []pdf.Schulbuch{{
 		Titel: "Mathematik 7", Autor: "Autorin", Fach: "Mathematik", CoverURL: "/uploads/cover.png",
 		ISBN: "9783060000001", JahrgangVon: 7, JahrgangBis: 8, Zweig: "Gymnasium",
-		Gezaehlt: "02.02.2026", Gesamt: 30, Verliehen: 12, Verfuegbar: 17,
+		Gezaehlt: "02.02.2026", Gesamt: 30, Verliehen: 12, Verfuegbar: 17, ImZulauf: 5,
 		Auflagen: []pdf.SchulbuchAuflage{
 			{Auflage: "4. Aufl.", Erscheinungsjahr: 2023, Gesamt: 18},
 			{Auflage: "3. Aufl.", Erscheinungsjahr: 2019, Gesamt: 12},

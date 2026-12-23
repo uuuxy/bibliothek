@@ -127,7 +127,7 @@ func schulbuecherFuerPDF(titel []repository.LernmittelTitel) []pdf.Schulbuch {
 			Titel: buch.Titel, Autor: buch.Autor, Fach: buch.Fach, CoverURL: buch.CoverURL, ISBN: buch.ISBN,
 			JahrgangVon: buch.JahrgangVon, JahrgangBis: buch.JahrgangBis, Zweig: buch.Zweig,
 			Gezaehlt: buch.Gezaehlt, Gesamt: buch.Gesamt, Verliehen: buch.Verliehen,
-			Verfuegbar: buch.Verfuegbar, Auflagen: auflagen,
+			Verfuegbar: buch.Verfuegbar, ImZulauf: buch.ImZulauf, Auflagen: auflagen,
 		})
 	}
 	return zeilen

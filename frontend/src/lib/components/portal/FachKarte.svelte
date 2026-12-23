@@ -14,11 +14,11 @@
 	import StatusChip from '../ui/StatusChip.svelte';
 	import KlassenBuchKachel from '../../../inventur/lib/components/admin/KlassenBuchKachel.svelte';
 	import { RASTER_ABSTAND } from '../../../inventur/lib/components/BuchKarte.svelte';
-	import { anzahlText, formatZahl } from '../../utils/format.js';
+	import { anzahlText, formatZahl, zulaufSatz } from '../../utils/format.js';
 
 	/**
 	 * @type {{
-	 *   fach: { fach: string, titel: number, gesamt: number, verliehen: number },
+	 *   fach: { fach: string, titel: number, gesamt: number, verliehen: number, imZulauf?: number },
 	 *   buecher: any[],
 	 *   offen?: boolean,
 	 *   exportUrl: string,
@@ -30,6 +30,12 @@
 	let { fach, buecher, offen = false, exportUrl, onToggle, onwahl, gewaehltId = null } = $props();
 
 	const name = $derived(fach.fach || 'Ohne Fach');
+	// Ist noch nichts da, aber etwas bestellt, sagt der Zähler das wie die Kacheln (bestandSatz).
+	const bestand = $derived(
+		!fach.gesamt && fach.imZulauf
+			? zulaufSatz(fach.imZulauf)
+			: anzahlText(fach.gesamt, 'Exemplar', 'Exemplare')
+	);
 	const rasterID = $derived(`schulbuecher-${(fach.fach || 'ohne-fach').replace(/\s+/g, '-')}`);
 </script>
 
@@ -49,7 +55,7 @@
 				class="text-on-surface-variant transition-transform {offen ? '' : '-rotate-90'}"
 			/>
 			<span class="inline-flex min-w-26 shrink-0">
-				<StatusChip ton="tonal" text={anzahlText(fach.gesamt, 'Exemplar', 'Exemplare')} />
+				<StatusChip ton="tonal" text={bestand} />
 			</span>
 			<span class="truncate text-base font-medium text-on-surface">{name}</span>
 			<span class="shrink-0 text-sm tabular-nums text-on-surface-variant">

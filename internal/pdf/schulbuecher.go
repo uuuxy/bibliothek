@@ -20,8 +20,8 @@ import (
 // sich ohne Excel.
 //
 // Gezeigt wird, was der Reiter zeigt: Bild, Titel, Autor, ISBN, Jahrgang, Schulzweig, Gesamt,
-// Verliehen, Verfügbar; bei einem Buch in mehreren Auflagen unter dem Titel, woraus die Zahlen
-// bestehen.
+// Verliehen, Verfügbar; unter dem Titel, was bestellt ist, und bei einem Buch in mehreren Auflagen,
+// woraus die Zahlen bestehen.
 
 // Spaltenbreiten in mm, zusammen 178 = A4-Breite (210) minus zweimal 16 mm Rand; der Titel
 // nimmt den Rest. Mit 2 mm Innenabstand wie auf den übrigen Blättern (berichtZellRand) braucht
@@ -49,6 +49,11 @@ const (
 	coverH    = 15.0
 	// coverBrt und coverH sind der Platz des Covers in seiner Spalte (Cover sind meist 2:3).
 	coverBrt = 10.0
+	// titelzeileH, zusatzH und zusatzSchrift gelten, wenn unter dem Titel etwas steht. Mit höchstens
+	// vier Zeilen darunter (zusatzzeilen) sind es 16 mm von zeilenH.
+	titelzeileH   = 4.0
+	zusatzH       = 3.0
+	zusatzSchrift = 6.5
 )
 
 // Schulbuch ist eine Zeile der Bestandsliste der Schulbücher: was der Reiter „Schulbücher" im
@@ -70,6 +75,8 @@ type Schulbuch struct {
 	Gesamt     int
 	Verliehen  int
 	Verfuegbar int
+	// ImZulauf zählt die bestellten, noch nicht eingetroffenen Exemplare; Gesamt enthält sie nicht.
+	ImZulauf int
 	// Auflagen: Steht die Zeile für ein Buch in mehreren Auflagen, sind die Zahlen oben die
 	// Summe, und hier steht, woraus sie besteht, die neueste Auflage zuerst.
 	Auflagen []SchulbuchAuflage
@@ -254,29 +261,45 @@ func FachAnzeige(fach string) string {
 	return fach
 }
 
-// zeichneTitelZelle schreibt den Titel in seine Zelle. Steht die Zeile für ein Buch in
-// mehreren Auflagen, steht darunter kleiner, woraus ihre Zahlen
-// bestehen — dieselben Worte wie auf dem Bildschirm. Die Zelle behält ihre Höhe: Wüchse die
+// zeichneTitelZelle schreibt den Titel in seine Zelle und darunter kleiner die zusatzzeilen, als
+// Block in der Mitte, auf einer Höhe mit den übrigen Spalten. Die Zelle behält ihre Höhe: Wüchse die
 // Zeile, stimmte der Umbruch vor dem Cover nicht mehr (zeichneSchulbuchZeile).
 func zeichneTitelZelle(pdf *gofpdf.Fpdf, tr func(string) string, t Schulbuch, breite float64) {
 	titel := pdfzeichen.KuerzeAufZelle(pdf, tr, strings.TrimSpace(t.Titel), breite)
-	if len(t.Auflagen) < 2 {
+	pdf.SetFont(pdfzeichen.Schrift, "", zusatzSchrift)
+	zusatz := zusatzzeilen(pdf, tr, t, breite)
+	pdf.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
+	if len(zusatz) == 0 {
 		pdf.CellFormat(breite, zeilenH, tr(titel), "", 0, "L", false, 0, "")
 		return
 	}
 	x, y := pdf.GetXY()
-	pdf.CellFormat(breite, zeilenH, "", "", 0, "L", false, 0, "")
-	pdf.SetXY(x, y+1.5)
-	pdf.CellFormat(breite, 4, tr(titel), "", 2, "L", false, 0, "")
-	pdf.SetFont(pdfzeichen.Schrift, "", 6.5)
-	pdf.MultiCell(breite, 3, tr(auflagenText(pdf, tr, t.Auflagen, breite)), "", "L", false)
+	pdf.SetXY(x, y+(zeilenH-titelzeileH-float64(len(zusatz))*zusatzH)/2)
+	pdf.CellFormat(breite, titelzeileH, tr(titel), "", 2, "L", false, 0, "")
+	pdf.SetFont(pdfzeichen.Schrift, "", zusatzSchrift)
+	for _, zeile := range zusatz {
+		pdf.CellFormat(breite, zusatzH, tr(zeile), "", 2, "L", false, 0, "")
+	}
 	pdf.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
 	pdf.SetXY(x+breite, y)
 }
 
-// auflagenText ist die Aufschlüsselung unter dem Titel, gekürzt auf höchstens drei Zeilen
-// (1,5 + 4 + 3 × 3 = 14,5 mm von 17), gezählt, wie MultiCell in der gesetzten Schrift umbricht.
-// Eine vierte Zeile druckte MultiCell in die nächste Zeile der Tabelle.
+// zusatzzeilen sind die kleinen Zeilen unter dem Titel, umbrochen in der gesetzten Schrift: was
+// bestellt ist, in den Worten von zulaufSatz (frontend/src/lib/utils/format.js), dann die
+// Aufschlüsselung eines Buchs in mehreren Auflagen, wie auf dem Bildschirm.
+func zusatzzeilen(pdf pdfzeichen.Zeilenteiler, tr func(string) string, t Schulbuch, breite float64) []string {
+	var zeilen []string
+	if t.ImZulauf > 0 {
+		zeilen = append(zeilen, fmt.Sprintf("%d bestellt", t.ImZulauf))
+	}
+	if len(t.Auflagen) > 1 {
+		zeilen = append(zeilen, pdf.SplitText(tr(auflagenText(pdf, tr, t.Auflagen, breite)), breite)...)
+	}
+	return zeilen
+}
+
+// auflagenText ist die Aufschlüsselung unter dem Titel, gekürzt auf höchstens drei Zeilen: Mehr
+// trägt die Tabellenzeile nicht, wenn darüber noch steht, was bestellt ist (titelzeileH).
 func auflagenText(pdf pdfzeichen.Zeilenteiler, tr func(string) string, auflagen []SchulbuchAuflage, breite float64) string {
 	return pdfzeichen.KuerzeAufZeilen(pdf, tr, auflagenAufschluesselung(auflagen), breite, 3)
 }

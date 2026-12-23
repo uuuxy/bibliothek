@@ -399,6 +399,53 @@ func TestErzeugeSchulbuecher_AuflagenUnterDemTitel(t *testing.T) {
 	}
 }
 
+// Was bestellt und noch nicht da ist, steht unter dem Titel, auch wenn schon Exemplare da sind: Die
+// Zahlen der Zeile zählen es nicht mit, und wer das Blatt liest, bestellte es sonst ein zweites Mal.
+// Titel und Zusatz stehen als Block auf einer Höhe mit den übrigen Spalten.
+func TestErzeugeSchulbuecher_BestelltStehtUnterDemTitel(t *testing.T) {
+	doc, err := ErzeugeSchulbuecher([]Schulbuch{
+		{Titel: "Atome", ISBN: "9783000000011", ImZulauf: 30},
+		{Titel: "Basen", ISBN: "9783000000028", Gesamt: 25, Verfuegbar: 25, ImZulauf: 5},
+		{Titel: "Chemie", ISBN: "9783000000035", Gezaehlt: "21.12.2026", Gesamt: 42, Verfuegbar: 42, ImZulauf: 28, Auflagen: []SchulbuchAuflage{
+			{Auflage: "2. Auflage", Erscheinungsjahr: 2026}, {Auflage: "1. Auflage", Erscheinungsjahr: 2019, Gesamt: 42},
+		}},
+		{Titel: "Dichte", ISBN: "9783000000042", Gesamt: 7, Verfuegbar: 7},
+	}, "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(strings.Join(pdftest.Texte(t, doc), "\n"), "bestellt"); n != 3 {
+		t.Errorf("%d-mal „bestellt“, erwartet dreimal: nur, wo etwas bestellt ist", n)
+	}
+	seiten := seitenMitOrten(t, doc)
+	if len(seiten) != 1 {
+		t.Fatalf("%d Seiten, erwartet eine", len(seiten))
+	}
+	const mm = 72 / 25.4
+	for _, f := range []struct {
+		titel, isbn string
+		darunter    []string
+	}{
+		{"Atome", "9783000000011", []string{"30 bestellt"}},
+		{"Basen", "9783000000028", []string{"5 bestellt"}},
+		{"Chemie", "9783000000035", []string{"28 bestellt", "Bestand aus 2 Auflagen: 0", "Exemplare der 2. Auflage · 2026,", "42 Exemplare der 1. Auflage · 2019"}},
+	} {
+		oben := seiten[0].texte[f.titel]
+		letzte := oben
+		for _, zeile := range f.darunter {
+			hoehe, da := seiten[0].texte[zeile]
+			if !da || hoehe >= letzte {
+				t.Errorf("%s: %q fehlt oder steht nicht unter der Zeile davor. Gedruckt: %q", f.titel, zeile, pdftest.Texte(t, doc))
+				continue
+			}
+			letzte = hoehe
+		}
+		if ab := ((oben+letzte)/2 - seiten[0].texte[f.isbn]) / mm; ab < -0.5 || ab > 0.5 {
+			t.Errorf("%s: Titel und Zusatz stehen %.1f mm neben der Mitte der Zeile", f.titel, ab)
+		}
+	}
+}
+
 // Ein Cover im Querformat bleibt in seiner Spalte. Skaliert nur über die Höhe, wäre es breiter
 // als die Spalte und läge über dem Titel.
 func TestErzeugeSchulbuecher_QuerformatBleibtInSeinerSpalte(t *testing.T) {
@@ -448,9 +495,10 @@ func TestErzeugeSchulbuecher_QuerformatBleibtInSeinerSpalte(t *testing.T) {
 }
 
 // Die Aufschlüsselung unter dem Titel hat höchstens drei Zeilen, auch in Großbuchstaben in der
-// schmalen Titelspalte (mit der Spalte „Gezählt"); eine vierte druckte MultiCell in die nächste
-// Zeile. Was passt, bleibt ungekürzt: zwei Auflagen, auch als „1. Auflage“ ausgeschrieben. Der
-// Innenabstand ist der des Blatts; SplitText zieht ihn von der Breite ab.
+// schmalen Titelspalte (mit der Spalte „Gezählt"); mit „1200 bestellt“ darüber füllt sie die
+// Tabellenzeile, eine weitere stünde in der nächsten. Was passt, bleibt ungekürzt: zwei Auflagen,
+// auch als „1. Auflage“ ausgeschrieben. Der Innenabstand ist der des Blatts; SplitText zieht ihn von
+// der Breite ab.
 func TestAuflagenText_HoechstensDreiZeilen(t *testing.T) {
 	pdf := pdfzeichen.NewDokument()
 	pdf.AddPage()
@@ -470,6 +518,10 @@ func TestAuflagenText_HoechstensDreiZeilen(t *testing.T) {
 	}
 	if !strings.HasSuffix(text, "…") {
 		t.Errorf("Aufschlüsselung in Großbuchstaben ungekürzt: %q", text)
+	}
+	zusatz := zusatzzeilen(pdf, tr, Schulbuch{ImZulauf: 1200, Auflagen: gross}, breite)
+	if hoehe := titelzeileH + float64(len(zusatz))*zusatzH; len(zusatz) != 4 || hoehe > zeilenH {
+		t.Errorf("Titel mit %d Zeilen darunter braucht %.1f mm, die Tabellenzeile hat %.1f: %q", len(zusatz), hoehe, zeilenH, zusatz)
 	}
 
 	for _, ueblich := range [][]SchulbuchAuflage{

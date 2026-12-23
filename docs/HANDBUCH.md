@@ -438,10 +438,12 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   Zusammenführen dazu (_Leserdatei → Vielleicht doppelt_); was auf einen Fachbereich ausgeliehen ist,
   steht nur bei ihm.
 - **Schulbücher:** Gezählt wird nur, was als Lernmittel geführt ist; zusammengefasste Auflagen sind eine
-  Zeile. Ein Buch, das nur bestellt ist, steht mit da und trägt „30 bestellt“ statt des Bestands. Den **Schulzweig** pflegt die Bibliothek am Buch: Leer heißt „gilt für alle Zweige“, solche
-  Bücher erscheinen unter jedem Zweig-Filter; die bisherige Bibliothekssoftware hat ihn nicht mitgeliefert. Der Kopf des PDF
-  nennt den Ausschnitt. Ein Coverbild von außerhalb erscheint im PDF nicht, gedruckt wird nur, was
-  auf dem Server liegt.
+  Zeile. Ein Buch, das nur bestellt ist, steht mit da und trägt „30 bestellt“ statt des Bestands,
+  ebenso ein Fach, von dem noch nichts da ist. Im PDF steht „30 bestellt“ unter dem Titel, auch wenn
+  schon Exemplare da sind. Den **Schulzweig** pflegt die Bibliothek am Buch: Leer heißt „gilt für
+  alle Zweige“, solche Bücher erscheinen unter jedem Zweig-Filter; die bisherige Bibliothekssoftware
+  hat ihn nicht mitgeliefert. Der Kopf des PDF nennt den Ausschnitt. Ein Coverbild von außerhalb
+  erscheint im PDF nicht, gedruckt wird nur, was auf dem Server liegt.
 
 ---
 

@@ -15,7 +15,7 @@ import (
 // gekürzte Liste, die aussieht wie ein Bestand ohne Schulbücher.
 
 var (
-	lernmittelFachSpalten  = []string{"subject", "titel", "gesamt", "verliehen", "verfuegbar"}
+	lernmittelFachSpalten  = []string{"subject", "titel", "gesamt", "verliehen", "verfuegbar", "im_zulauf"}
 	lernmittelTitelSpalten = []string{
 		"id", "titel", "autor", "subject", "cover_url", "isbn", "jahrgang_von", "jahrgang_bis",
 		"track", "gezaehlt", "gesamt", "verliehen", "verfuegbar", "im_zulauf", "auflagen",
@@ -59,7 +59,7 @@ func TestLadeLernmittelFaecher_ReichtFehlerWeiter(t *testing.T) {
 	t.Run("eine Zeile lässt sich nicht lesen", func(t *testing.T) {
 		mock, abfragen := lernmittelAttrappe(t)
 		mock.ExpectQuery(abfrage).WithArgs(0, "").
-			WillReturnRows(pgxmock.NewRows(lernmittelFachSpalten).AddRow("Mathematik", "zwei", 3, 1, 2))
+			WillReturnRows(pgxmock.NewRows(lernmittelFachSpalten).AddRow("Mathematik", "zwei", 3, 1, 2, 0))
 
 		faecher, err := abfragen.LadeLernmittelFaecher(context.Background(), LernmittelFilter{})
 		if err == nil {
@@ -75,7 +75,7 @@ func TestLadeLernmittelFaecher_ReichtFehlerWeiter(t *testing.T) {
 		mock, abfragen := lernmittelAttrappe(t)
 		mock.ExpectQuery(abfrage).WithArgs(0, "").
 			WillReturnRows(pgxmock.NewRows(lernmittelFachSpalten).
-				AddRow("Mathematik", 2, 3, 1, 2).RowError(1, dbFehler))
+				AddRow("Mathematik", 2, 3, 1, 2, 0).RowError(1, dbFehler))
 
 		_, err := abfragen.LadeLernmittelFaecher(context.Background(), LernmittelFilter{})
 		if !errors.Is(err, dbFehler) {
