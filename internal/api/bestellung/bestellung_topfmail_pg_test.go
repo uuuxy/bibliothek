@@ -167,7 +167,7 @@ func TestTopfwechsel_MailAnDenHaendlerNurAufWunsch(t *testing.T) {
 // Die Sätze der Mail zum Topfwechsel, wenn sich die Aufkleber ändern.
 const (
 	satzEtikettenImAnhang   = "Bitte verwenden Sie die Etiketten im Anhang dieser Mail statt der Etiketten zu unserer Bestellung."
-	satzEtikettenHinterLink = "Die neuen Etiketten rufen Sie über den Link in unserer Bestellmail ab"
+	satzEtikettenHinterLink = "Die neuen Etiketten rufen Sie über den Link zu dieser Bestellung ab, den Sie zuletzt von uns bekommen haben"
 )
 
 // bogenTraegt sagt, ob der kleine Etikettenbogen an der Mail den Text trägt.

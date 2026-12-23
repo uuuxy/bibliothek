@@ -48,6 +48,8 @@ func TopfwechselMail(werte BestellMailWerte, vorher string, etiketten pdf.Etiket
 
 // etikettenAbsatz sagt dem Händler, welche Aufkleber nach dem Wechsel gelten. Er nennt nur den
 // Weg, den die Mail wirklich bietet: Ein Verweis auf eine Anlage, die fehlt, kostet eine Rückfrage.
+// Der Link ist der zuletzt verschickte, nicht der in der Bestellmail: „Neuen Link erzeugen" macht
+// den dort ungültig.
 func etikettenAbsatz(weg pdf.EtikettenWeg) string {
 	switch weg {
 	case pdf.BogenLiegtBei:
@@ -55,7 +57,7 @@ func etikettenAbsatz(weg pdf.EtikettenWeg) string {
 			"Bitte verwenden Sie die Etiketten im Anhang dieser Mail statt der Etiketten zu unserer Bestellung.\n\n"
 	case pdf.BogenHinterLink:
 		return "Mit dem Topf ändert sich der Eigentumsvermerk auf den Aufklebern. " +
-			"Die neuen Etiketten rufen Sie über den Link in unserer Bestellmail ab; " +
+			"Die neuen Etiketten rufen Sie über den Link zu dieser Bestellung ab, den Sie zuletzt von uns bekommen haben; " +
 			"haben Sie dort schon gedruckt, drucken Sie sie bitte neu.\n\n"
 	case pdf.OhneEtiketten:
 		// Kein Aufkleber ändert sich.

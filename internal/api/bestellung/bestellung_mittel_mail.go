@@ -97,8 +97,8 @@ func (t *Tueren) informiereHaendler(ctx context.Context, id string, m topfmail, 
 		return false
 	}
 	weg, anhaenge, err := t.ladeNeueEtiketten(ctx, id, m)
-	// Die Mail zum Topfwechsel trägt keinen Link: Den Bestätigungs-Link hat der Händler mit der
-	// Bestellung bekommen.
+	// Die Mail zum Topfwechsel trägt keinen Link: Den Bestätigungs-Link hat der Händler schon, und
+	// gespeichert ist nur sein Hash.
 	var betreff, text, html string
 	if err == nil {
 		betreff, text, html, err = service.TopfwechselMail(service.BestellMailWerte{
