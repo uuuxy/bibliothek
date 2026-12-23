@@ -35,7 +35,28 @@ describe('BestellStandChip', () => {
 	});
 
 	it('der gescheiterte Versand steht vor dem Warten', () => {
-		const c = chip({ mit_bestaetigung: true, mail_gescheitert_am: '2026-10-13T10:00:00Z' });
+		const c = chip({
+			mit_bestaetigung: true,
+			mail_gescheitert_am: '2026-10-13T10:00:00Z',
+			link_nicht_erhalten: true
+		});
 		expect(c?.textContent?.trim()).toBe('Mail nicht versendet');
+	});
+
+	// Der Händler hat auf anderem Weg geliefert; der Vermerk zur Mail ist dann weg, der Link fehlt ihm.
+	it('ohne den Link wartet die Bestellung nicht auf den Händler', () => {
+		const c = chip({ mit_bestaetigung: true, link_nicht_erhalten: true });
+		expect(c?.textContent?.trim()).toBe('Noch nicht bestätigt');
+		expect(c?.dataset.tip).toContain('Der Händler hat den Bestätigungs-Link nicht erhalten');
+	});
+
+	it('eine nachgetragene Zusage gilt auch ohne den Link', () => {
+		const c = chip({
+			mit_bestaetigung: true,
+			link_nicht_erhalten: true,
+			bestaetigt_am: '2026-10-12T10:00:00Z',
+			bestaetigt_durch: 'bibliothek'
+		});
+		expect(c?.textContent?.trim()).toBe('Bestätigt · 12.10.');
 	});
 });

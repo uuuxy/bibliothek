@@ -24,7 +24,8 @@ describe('BestellHistorieTabelle', () => {
 });
 
 // Jeder Kopf ordnet; Vorgabe ist die Reihenfolge des Servers, die neueste Bestellung zuerst.
-// „Stand“ zeigt zuerst, was zu tun ist: die gescheiterte Mail, dann das Warten auf den Händler.
+// „Stand“ zeigt zuerst, was zu tun ist: die gescheiterte Mail, dann die Zusage, die nachzutragen
+// ist, dann das Warten auf den Händler.
 describe('BestellHistorieTabelle: Sortieren', () => {
 	afterEach(() => beginneBestellungenVorn());
 	const BESTELLUNGEN = [
@@ -57,6 +58,33 @@ describe('BestellHistorieTabelle: Sortieren', () => {
 			gesamtbetrag: 99
 		}
 	];
+
+	it('nach Stand steht die nachzutragende Zusage vor dem Warten', async () => {
+		const stand = (/** @type {string} */ id, /** @type {object} */ felder) => ({
+			...BESTELLUNGEN[2],
+			id,
+			lieferant_name: id,
+			...felder
+		});
+		const screen = render(BestellHistorieTabelle, {
+			bestellungen: [
+				stand('Ohne', { mit_bestaetigung: false }),
+				stand('Bestaetigt', { bestaetigt_am: '2026-12-04', link_nicht_erhalten: true }),
+				stand('Wartet', {}),
+				stand('Nachtragen', { link_nicht_erhalten: true }),
+				stand('Mail', { mail_gescheitert_am: '2026-12-02', link_nicht_erhalten: true })
+			],
+			euro: (/** @type {number} */ n) => `${n} €`,
+			datum: (/** @type {string} */ d) => d,
+			onOeffnen: vi.fn()
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Nach Stand sortieren' }));
+		expect(
+			[...screen.container.querySelectorAll('tbody tr')].map((z) =>
+				z.querySelector('td:nth-child(2) span')?.textContent?.trim()
+			)
+		).toEqual(['Mail', 'Nachtragen', 'Wartet', 'Bestaetigt', 'Ohne']);
+	});
 
 	it('ordnet nach der Spalte, auf die geklickt wird', async () => {
 		const screen = render(BestellHistorieTabelle, {

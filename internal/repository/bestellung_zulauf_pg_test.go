@@ -126,13 +126,14 @@ func TestLadeExemplareImZulauf_TraegtDenStandDerBestellung(t *testing.T) {
 		bestaetigtAm    *time.Time
 		durch           string
 		gescheitertAm   *time.Time
+		ohneLink        bool
 	}
 	erwartet := map[string]stand{
 		legeZulaufAn("ZST-OHNE-LINK", &ohneLink):      {},
 		legeZulaufAn("ZST-WARTET", &wartet):           {mitBestaetigung: true},
-		legeZulaufAn("ZST-BESTAETIGT", &bestaetigung): {mitBestaetigung: true, bestaetigtAm: &bestaetigt, durch: "lieferant"},
-		legeZulaufAn("ZST-MAIL", &mailOffen):          {mitBestaetigung: true, gescheitertAm: &gescheitert},
-		legeZulaufAn("ZST-TEIL", &teilGeliefert):      {mitBestaetigung: true},
+		legeZulaufAn("ZST-BESTAETIGT", &bestaetigung): {mitBestaetigung: true, bestaetigtAm: &bestaetigt, durch: "lieferant", ohneLink: true},
+		legeZulaufAn("ZST-MAIL", &mailOffen):          {mitBestaetigung: true, gescheitertAm: &gescheitert, ohneLink: true},
+		legeZulaufAn("ZST-TEIL", &teilGeliefert):      {mitBestaetigung: true, ohneLink: true},
 		legeZulaufAn("ZST-ALTBESTAND", nil):           {},
 	}
 
@@ -157,9 +158,9 @@ func TestLadeExemplareImZulauf_TraegtDenStandDerBestellung(t *testing.T) {
 			durch = *z.BestaetigtDurch
 		}
 		if z.MitBestaetigung != soll.mitBestaetigung || !gleicheZeit(z.BestaetigtAm, soll.bestaetigtAm) ||
-			durch != soll.durch || !gleicheZeit(z.MailGescheitertAm, soll.gescheitertAm) {
-			t.Errorf("Exemplar %s: mit=%v am=%v durch=%q Mail=%v, erwartet %+v",
-				z.ExemplarID, z.MitBestaetigung, z.BestaetigtAm, durch, z.MailGescheitertAm, soll)
+			durch != soll.durch || !gleicheZeit(z.MailGescheitertAm, soll.gescheitertAm) || z.LinkNichtErhalten != soll.ohneLink {
+			t.Errorf("Exemplar %s: mit=%v am=%v durch=%q Mail=%v ohneLink=%v, erwartet %+v",
+				z.ExemplarID, z.MitBestaetigung, z.BestaetigtAm, durch, z.MailGescheitertAm, z.LinkNichtErhalten, soll)
 		}
 	}
 	if len(erwartet) != 0 {

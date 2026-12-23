@@ -70,6 +70,9 @@ type BestellVerlaufEintrag struct {
 	// solange die Bestellung weder bestätigt noch geliefert ist (sqlBestellmailOffen). nil =
 	// kein offener gescheiterter Versand.
 	MailGescheitertAm *time.Time `json:"mail_gescheitert_am,omitempty"`
+	// LinkNichtErhalten: Der Bestätigungs-Link stand in einer Mail, die nicht rausging
+	// (sqlBestelllinkNichtErhalten). Auf seine Bestätigung wartet dann niemand.
+	LinkNichtErhalten bool `json:"link_nicht_erhalten"`
 }
 
 // LadeBestellVerlauf lädt die Köpfe der Bestellungen, die neuesten zuerst, und dazu je
@@ -85,7 +88,7 @@ func LadeBestellVerlauf(ctx context.Context, db Datenbank, limit int, mittel str
 		       b.gesamtbetrag, b.anzahl_exemplare,
 		       ` + sqlBestellungMitBestaetigung + `,
 		       b.bestaetigt_am, b.etiketten_groesse, b.bestaetigt_durch, ` + sqlLinkGilt + `,
-		       b.token_gueltig_bis, coalesce(b.mittel, ''), ` + sqlBestellmailOffen + `
+		       b.token_gueltig_bis, coalesce(b.mittel, ''), ` + sqlBestellmailOffen + `, ` + sqlBestelllinkNichtErhalten + `
 		FROM bestellungen_verlauf b
 		WHERE true`
 	if bedingung, arg := mittelBedingung(mittel, "b.mittel", len(args)+1); bedingung != "" {
@@ -112,7 +115,7 @@ func LadeBestellVerlauf(ctx context.Context, db Datenbank, limit int, mittel str
 		if err := rows.Scan(&b.ID, &b.LieferantName, &b.LieferantEmail, &b.Kundennummer,
 			&b.Bestelldatum, &b.Gesamtbetrag, &b.AnzahlExemplare, &b.MitBestaetigung,
 			&b.BestaetigtAm, &b.EtikettenGroesse, &b.BestaetigtDurch, &b.LinkAktiv, &b.LinkGueltigBis, &b.Mittel,
-			&b.MailGescheitertAm); err != nil {
+			&b.MailGescheitertAm, &b.LinkNichtErhalten); err != nil {
 			return nil, nil, err
 		}
 		b.Positionen = []BestellVerlaufPosition{}

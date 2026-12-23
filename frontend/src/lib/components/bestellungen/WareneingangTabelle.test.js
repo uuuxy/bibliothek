@@ -39,15 +39,17 @@ describe('WareneingangTabelle: Stand im Kopf der Bestellung', () => {
 				}),
 				gruppe('Wartet', { mit_bestaetigung: true }),
 				gruppe('Mail', { mit_bestaetigung: true, mail_gescheitert_am: '2026-10-13T10:00:00Z' }),
+				gruppe('Teil', { mit_bestaetigung: true, link_nicht_erhalten: true }),
 				gruppe('Altbestand', {})
 			],
-			totalItems: 4
+			totalItems: 5
 		});
 
 		expect(kopf('Bestaetigt').getByText('Bestätigt · 12.10.')).toBeTruthy();
 		expect(kopf('Wartet').getByText('Wartet auf Händler')).toBeTruthy();
 		expect(kopf('Mail').getByText('Mail nicht versendet')).toBeTruthy();
 		expect(kopf('Mail').queryByText('Wartet auf Händler')).toBeNull();
+		expect(kopf('Teil').getByText('Noch nicht bestätigt')).toBeTruthy();
 		expect(document.querySelector('[data-gruppe="Altbestand"] [data-chip]')).toBeNull();
 	});
 

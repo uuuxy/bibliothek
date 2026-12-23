@@ -23,12 +23,13 @@ type ZulaufExemplar struct {
 	BestellungID  *string
 	LieferantName *string
 	Bestelldatum  *time.Time
-	// Der Stand der Bestellung, wie ihn die Bestellhistorie liest. Ohne Bestellung ist
-	// MitBestaetigung false und die Zeiger bleiben leer.
+	// Der Stand der Bestellung, wie ihn die Bestellhistorie liest. Ohne Bestellung sind
+	// MitBestaetigung und LinkNichtErhalten false, und die Zeiger bleiben leer.
 	MitBestaetigung   bool
 	BestaetigtAm      *time.Time
 	BestaetigtDurch   *string
 	MailGescheitertAm *time.Time
+	LinkNichtErhalten bool
 	// Mittel ist der Topf der Bestellung; nil ohne Bestellung und bei einer alten ohne Zuordnung.
 	Mittel *string
 }
@@ -41,7 +42,7 @@ func LadeExemplareImZulauf(ctx context.Context, db Datenbank) ([]ZulaufExemplar,
 		       `+sqlCoverOderDNB("t")+`,
 		       e.bestellung_id::text, b.lieferant_name, b.bestelldatum,
 		       `+sqlBestellungMitBestaetigung+`, b.bestaetigt_am, b.bestaetigt_durch, `+sqlBestellmailOffen+`,
-		       b.mittel
+		       `+sqlBestelllinkNichtErhalten+`, b.mittel
 		FROM buecher_exemplare e
 		JOIN buecher_titel t ON e.titel_id = t.id
 		LEFT JOIN bestellungen_verlauf b ON b.id = e.bestellung_id
@@ -60,7 +61,7 @@ func LadeExemplareImZulauf(ctx context.Context, db Datenbank) ([]ZulaufExemplar,
 		var e ZulaufExemplar
 		if err := rows.Scan(&e.ExemplarID, &e.TitelID, &e.ErstelltAm, &e.ZustandNotiz, &e.Titel, &e.ISBN, &e.CoverURL,
 			&e.BestellungID, &e.LieferantName, &e.Bestelldatum,
-			&e.MitBestaetigung, &e.BestaetigtAm, &e.BestaetigtDurch, &e.MailGescheitertAm, &e.Mittel); err != nil {
+			&e.MitBestaetigung, &e.BestaetigtAm, &e.BestaetigtDurch, &e.MailGescheitertAm, &e.LinkNichtErhalten, &e.Mittel); err != nil {
 			return nil, err
 		}
 		exemplare = append(exemplare, e)

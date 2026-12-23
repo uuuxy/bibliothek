@@ -1,17 +1,20 @@
-<!-- @component Der Stand einer Bestellung: Mail nicht versendet, bestätigt oder wartet auf den
-     Händler. Bestellhistorie und Wareneingang zeigen denselben Chip. Ohne Abweichung steht hier
-     nichts, auffallen soll nur sie. Der gescheiterte Versand steht zuerst, ohne Mail kann der
-     Händler nichts bestätigen. -->
+<!-- @component Der Stand einer Bestellung: Mail nicht versendet, bestätigt, noch nicht bestätigt
+     oder wartet auf den Händler. Bestellhistorie und Wareneingang zeigen denselben Chip. Ohne
+     Abweichung steht hier nichts, auffallen soll nur sie. Der gescheiterte Versand steht zuerst,
+     ohne Mail kann der Händler nichts bestätigen. Hat er trotzdem geliefert, fehlt ihm der Link
+     weiter: „Noch nicht bestätigt" wie in der Bestellung (BestellStatusBlock), nicht „Wartet". -->
 <script module>
 	/**
-	 * Der Rang für die Spalte „Stand“: zuerst, was zu tun ist (Mail nachsenden, auf den Händler
-	 * warten), dann Bestätigtes, zuletzt Bestellungen ohne Bestätigungslink.
-	 * @param {{ mail_gescheitert_am?: string, mit_bestaetigung?: boolean, bestaetigt_am?: string }} b
+	 * Der Rang für die Spalte „Stand“: zuerst, was zu tun ist (Mail nachsenden, Zusage nachtragen,
+	 * auf den Händler warten), dann Bestätigtes, zuletzt Bestellungen ohne Bestätigungslink.
+	 * @param {{ mail_gescheitert_am?: string, mit_bestaetigung?: boolean, bestaetigt_am?: string,
+	 *   link_nicht_erhalten?: boolean }} b
 	 */
 	export function standRang(b) {
 		if (b.mail_gescheitert_am) return 0;
-		if (!b.mit_bestaetigung) return 3;
-		return b.bestaetigt_am ? 2 : 1;
+		if (!b.mit_bestaetigung) return 4;
+		if (b.bestaetigt_am) return 3;
+		return b.link_nicht_erhalten ? 1 : 2;
 	}
 </script>
 
@@ -23,7 +26,8 @@
 	 *   mail_gescheitert_am?: string,
 	 *   mit_bestaetigung?: boolean,
 	 *   bestaetigt_am?: string,
-	 *   bestaetigt_durch?: string
+	 *   bestaetigt_durch?: string,
+	 *   link_nicht_erhalten?: boolean
 	 * } }}
 	 */
 	let { bestellung } = $props();
@@ -51,6 +55,13 @@
 		tip={bestellung.bestaetigt_durch === 'lieferant'
 			? 'Der Lieferant hat die Bestellung über den Link bestätigt'
 			: 'Bestätigung wurde in der Bibliothek von Hand nachgetragen'}
+	/>
+{:else if bestellung.mit_bestaetigung && bestellung.link_nicht_erhalten}
+	<StatusChip
+		ton="warten"
+		icon="schedule"
+		text="Noch nicht bestätigt"
+		tip="Der Händler hat den Bestätigungs-Link nicht erhalten. In der Bestellung lässt sich seine Zusage nachtragen."
 	/>
 {:else if bestellung.mit_bestaetigung}
 	<StatusChip

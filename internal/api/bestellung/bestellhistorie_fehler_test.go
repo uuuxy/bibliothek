@@ -77,9 +77,9 @@ func TestBestellhistorie_GescheiterteAbfrageIst500(t *testing.T) {
 					"id", "lieferant_name", "lieferant_email", "kundennummer", "bestelldatum",
 					"gesamtbetrag", "anzahl_exemplare", "mit_bestaetigung", "bestaetigt_am",
 					"etiketten_groesse", "bestaetigt_durch", "link_aktiv", "link_gueltig_bis",
-					"mittel", "mail_gescheitert_am",
+					"mittel", "mail_gescheitert_am", "link_nicht_erhalten",
 				}).AddRow("b1", "Lieferant", "bestellung@example.org", "K-1", time.Now(),
-					"10.00", 1, false, nil, nil, nil, false, nil, "", nil))
+					"10.00", 1, false, nil, nil, nil, false, nil, "", nil, false))
 				m.ExpectQuery(positionen).WithArgs(pgxmock.AnyArg()).WillReturnError(kaputt)
 			},
 		},

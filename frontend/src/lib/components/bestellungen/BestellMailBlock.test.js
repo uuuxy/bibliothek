@@ -186,7 +186,8 @@ describe('Bestellung: gescheiterter Versand der Bestellmail', () => {
 	});
 
 	it('die Zeile der Bestellhistorie nennt den gescheiterten Versand', () => {
-		const zeilen = [gescheitert, { ...gescheitert, id: 'b2', mail_gescheitert_am: undefined }];
+		const geliefert = { ...gescheitert, id: 'b2', mail_gescheitert_am: undefined };
+		const zeilen = [gescheitert, geliefert, { ...geliefert, id: 'b3', link_nicht_erhalten: false }];
 		const screen = render(BestellHistorieTabelle, {
 			bestellungen: zeilen,
 			euro: String,
@@ -195,6 +196,7 @@ describe('Bestellung: gescheiterter Versand der Bestellmail', () => {
 		});
 
 		expect(screen.getAllByText('Mail nicht versendet')).toHaveLength(1);
+		expect(screen.getAllByText('Noch nicht bestätigt')).toHaveLength(1);
 		expect(screen.getAllByText('Wartet auf Händler')).toHaveLength(1);
 	});
 
@@ -203,7 +205,12 @@ describe('Bestellung: gescheiterter Versand der Bestellmail', () => {
 	it('die Zeile der Bestellhistorie nennt den Stand auch im Namen des Knopfs', () => {
 		const screen = render(BestellHistorieTabelle, {
 			bestellungen: [
-				{ ...gescheitert, lieferant_name: 'Musterbuch', mail_gescheitert_am: undefined }
+				{
+					...gescheitert,
+					lieferant_name: 'Musterbuch',
+					mail_gescheitert_am: undefined,
+					link_nicht_erhalten: false
+				}
 			],
 			euro: String,
 			datum: () => '07.10.2026',

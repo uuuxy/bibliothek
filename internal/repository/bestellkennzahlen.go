@@ -34,8 +34,9 @@ func kalenderjahr(jahr int) (von, bisExklusiv time.Time) {
 // Am Merkmal gezählt, fielen die offenen Bestellungen aus der Zahl, sobald der Bestelllink an
 // einen anderen Händler geht, obwohl weiter auf ihre Bestätigung gewartet wird.
 //
-// Eine Bestellung, deren Mail nicht rausging, wartet nicht auf den Händler: Er hat sie nie bekommen.
-// Beide Zahlen folgen dem Chip der Zeile (BestellStandChip.svelte).
+// Eine Bestellung, deren Mail nicht rausging, wartet nicht auf den Händler: Den Link darin hat er
+// nie bekommen, auch wenn er auf anderem Weg geliefert hat. Beide Zahlen folgen dem Chip der Zeile
+// (BestellStandChip.svelte).
 func LadeBestellKennzahlen(ctx context.Context, db Datenbank, jahr int) (BestellKennzahlen, error) {
 	von, bis := kalenderjahr(jahr)
 	var k BestellKennzahlen
@@ -45,7 +46,7 @@ func LadeBestellKennzahlen(ctx context.Context, db Datenbank, jahr int) (Bestell
 			       coalesce(sum(b.anzahl_exemplare) FILTER (WHERE b.bestelldatum >= $1 AND b.bestelldatum < $2), 0),
 			       count(*) FILTER (
 			           WHERE b.bestaetigt_am IS NULL AND `+sqlBestellungMitBestaetigung+`
-			             AND (`+sqlBestellmailOffen+`) IS NULL
+			             AND NOT `+sqlBestelllinkNichtErhalten+`
 			       ),
 			       count(*) FILTER (WHERE (`+sqlBestellmailOffen+`) IS NOT NULL)
 			FROM bestellungen_verlauf b

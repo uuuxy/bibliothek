@@ -25,6 +25,7 @@ type Zulaufgruppe struct {
 	BestaetigtAm      *time.Time `json:"bestaetigt_am,omitempty"`
 	BestaetigtDurch   *string    `json:"bestaetigt_durch,omitempty"`
 	MailGescheitertAm *time.Time `json:"mail_gescheitert_am,omitempty"`
+	LinkNichtErhalten bool       `json:"link_nicht_erhalten"`
 	// Mittel ist der Topf der Bestellung: Zwei Bestellungen eines gemischten Warenkorbs kommen
 	// vom selben Händler am selben Tag und unterscheiden sich nur daran. Leer ohne Bestellung und
 	// bei einer alten ohne Zuordnung.
@@ -87,6 +88,7 @@ func LadeZulauf(ctx context.Context, pool db.Pool) ([]*Zulaufgruppe, error) {
 				BestaetigtAm:      e.BestaetigtAm,
 				BestaetigtDurch:   e.BestaetigtDurch,
 				MailGescheitertAm: e.MailGescheitertAm,
+				LinkNichtErhalten: e.LinkNichtErhalten,
 			}
 			if e.Mittel != nil {
 				gruppe.Mittel = *e.Mittel
