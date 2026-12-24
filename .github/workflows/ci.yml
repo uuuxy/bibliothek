@@ -236,8 +236,15 @@ jobs:
         cd frontend
         npm run test -- --sequence.shuffle
 
-  e2e:
+  # Drei Teile zugleich, jeder mit eigenem Stack: Am Stück brauchen die Browser-Tests doppelt so
+  # lange wie der längste andere Job. Ein roter Teil bricht die anderen nicht ab, damit ein Lauf
+  # alle Funde nennt.
+  e2e-teile:
     runs-on: ${{ inputs.runner || 'ubuntu-26.04' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3]
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
     steps:
@@ -334,6 +341,7 @@ jobs:
     # diesem Job ohnehin bereit (Chromium ist installiert, der Build dauert Sekunden), deshalb
     # hängt das Gate hier und nicht an einem eigenen Job. Die Begründung steht im Skript.
     - name: Druck-Sektionen-Gate
+      if: matrix.teil == 1
       run: |
         cd frontend
         npm run build
@@ -342,16 +350,27 @@ jobs:
     - name: Run E2E tests
       run: |
         cd frontend
-        npx playwright test
+        npx playwright test --shard=${{ matrix.teil }}/${{ strategy.job-total }}
 
     - name: Upload traces on failure
       if: failure()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: playwright-traces
+        name: playwright-traces-${{ matrix.teil }}
         path: frontend/test-results/
         retention-days: 7
 
     - name: Backend logs on failure
       if: failure()
       run: docker logs bibliothek-backend-local --tail 200
+
+  # Ein Name für alle Teile: Ihn verlangen scripts/tag-gate.sh und das Regelwerk „main" auf GitHub.
+  # Ohne always() entfiele der Job nach einem roten Teil, und ein entfallener Prüflauf hält einen
+  # Pull Request nicht auf.
+  e2e:
+    if: always()
+    needs: e2e-teile
+    runs-on: ${{ inputs.runner || 'ubuntu-26.04' }}
+    steps:
+    - name: Alle drei Teile sind grün
+      run: test "${{ needs.e2e-teile.result }}" = success

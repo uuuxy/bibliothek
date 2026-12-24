@@ -1277,7 +1277,7 @@ und was in die Datenbank, in 8.12.
 
 | Workflow             | Auslöser                          | Inhalt                                                                                   |
 | -------------------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
-| `ci.yml`             | Push, Pull Request                | `actionlint`; Go: gofmt, golangci-lint, Deadcode-Gate, `go test -race -shuffle=on`, Skip-Bilanz; Oberfläche: ESLint, Prettier, `svelte-check`, Vitest gemischt; e2e am gebauten Stack |
+| `ci.yml`             | Push, Pull Request                | `actionlint`; Go: gofmt, golangci-lint, Deadcode-Gate, `go test -race -shuffle=on`, Skip-Bilanz; Oberfläche: ESLint, Prettier, `svelte-check`, Vitest gemischt; e2e am gebauten Stack, in drei Teilen zugleich |
 | `security-scan.yml`  | Push, Pull Request, Zeitplan      | `govulncheck`, `gosec`, `npm audit` über Gates mit benannten Ausnahmen; Trivy am Image mit Smoke-Test |
 | `docker-publish.yml` | Push auf `main`, `v*.*.*`, manuell | Image (`linux/amd64`) nach `ghcr.io/uuuxy/bibliothek`                                  |
 | `release.yml`        | Tag `v*.*.*`                      | Release nur bei grüner CI auf `main`                                                     |
@@ -1285,7 +1285,8 @@ und was in die Datenbank, in 8.12.
 
 `scripts/install-hooks.sh` installiert commit-msg (die Nachricht gegen die örtliche Wortliste,
 [SECURITY.md](SECURITY.md)), pre-commit (Wortliste, Daten-Dateien, Formatierung, ESLint,
-golangci-lint) und pre-push (Daten-Dateien, Tests, Linter, `svelte-check`, Vitest, Scanner, Deadcode, Skip-Bilanz). Der Linter
+golangci-lint) und pre-push (Daten-Dateien, Tests, Linter, `svelte-check`, Vitest, Scanner, Deadcode, Skip-Bilanz; für einen Tag auf einem schon hochgeladenen Commit nur Name und
+Nachricht). Der Linter
 läuft in der CI vor den Tests; bricht er ab, laufen auch die Tests nicht, deshalb kennt ihn der
 Hook vor dem Push: `go vet` meldet ungenutzte Typen nicht.
 

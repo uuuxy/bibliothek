@@ -673,7 +673,7 @@ Commits ab, über dasselbe Skript (`scripts/tag-gate.sh`): Ein Tag auf rotem Sta
 weder Release noch versioniertes Image.
 
 **Was das Tag-Gate prüft:** Auf dem getaggten Commit müssen acht
-Prüfläufe grün sein — die vier Jobs aus `ci.yml` (`actionlint`, `build-and-test`,
+Prüfläufe grün sein — vier aus `ci.yml` (`actionlint`, `build-and-test`,
 `frontend-test`, `e2e`) und die vier aus `security-scan.yml`, unter dem Namen, den GitHub
 ihnen gibt: `Go – govulncheck`, `Go – gosec static analysis`, `npm – audit (frontend)` und
 `Docker – Trivy image scan`. Es zählt JEDER Lauf eines Namens: Ein Commit trägt denselben
@@ -681,11 +681,13 @@ Namen zweimal, wenn der Wochenlauf ihn noch einmal prüft. Fehlt ein Name ganz, 
 einmal, im Skript. Dass sie vollständig bleibt, hält eine Ratsche fest
 (`docs/umgebung_paritaet_test.go`, `TestTagGateVerlangtAllePrueflaeufe`): Ein neuer Job in
 einem der beiden Workflows, der nicht in der Liste steht, macht sie rot — und ein Name in
-der Liste, den kein Workflow führt, ebenfalls. `TestTagWorkflowsRufenDasTagGate` hält fest,
+der Liste, den kein Workflow führt, ebenfalls. Die Browser-Tests laufen in drei Teilen (`e2e-teile`);
+`e2e` ist grün, wenn alle drei es sind, und steht für sie in der Liste und im Regelwerk `main` auf GitHub. `TestTagWorkflowsRufenDasTagGate` hält fest,
 dass beide Workflows das Skript aufrufen und keine eigene Liste führen.
 
 Die Security-Jobs gehören dazu: Sind alle CI-Jobs grün und der Trivy-Scan rot, erzeugte ein
-Tag sonst Release und Image. Dass eine fremde Lücke ohne Fix ein Release sperrt, ist nicht zu
+Tag sonst Release und Image. Weil das Gate am Commit hängt, fährt der pre-push-Hook seine Tests
+für einen Tag nicht noch einmal, dessen Commit schon hochgeladen ist. Dass eine fremde Lücke ohne Fix ein Release sperrt, ist nicht zu
 befürchten — Trivy läuft mit `ignore-unfixed`, govulncheck mit der Ausnahmeliste samt
 Wiedervorlage. Nachstellen lässt sich das Gate an jedem Commit:
 

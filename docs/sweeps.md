@@ -359,6 +359,7 @@ steht im Kopfkommentar der Datei.
 | `docs/npm_ohne_installationsskripte_test.go` | Nur `frontend/.npmrc` und die Reihenfolge im Dockerfile; ein `npm install` anderswo, `--ignore-scripts=false` und ein Paket, das erst beim Bauen oder im ausgelieferten Code wirkt, nicht. |
 | `docs/npm_schwachstellen_test.go` | Nur, dass Hook und Sicherheitsprüfung `scripts/npm-audit-gate.sh` rufen und das Skript seine drei Ausgänge an einem nachgestellten npm unterscheidet; einen dritten Ort mit eigenem `npm audit` und ob das echte npm noch so meldet, nicht. |
 | `docs/skripte_syntax_test.go` | Nur die Syntax (`bash -n`, `sh -n`); Fehler beim Ausführen und Skripte ohne Kennzeile, deren Name nicht auf `.sh` endet, nicht. |
+| `docs/pre_push_tags_test.go` | Nur, wann der pre-push-Hook seine Tests auslässt, mit `go` als Stellvertreter; ob die Prüfläufe des Commits auf GitHub grün sind, prüft erst `scripts/tag-gate.sh`. |
 | `internal/api/uploads_auslieferung_pg_test.go` | Nur den Pfad `/uploads/` am Router mit einer Datei im Verzeichnis und einer in `uploads/fotos`; eine zweite Auslieferung unter anderem Pfad und eine Verknüpfung nach draußen nicht. Die Regel prüft `internal/api/katalog/uploads_test.go`. |
 | `internal/api/katalog/uploads_test.go` | `TestUploadsLiefertWasDerUploadAblegt`: nur den Upload; den Cover-Abruf hält `TestSpeichereCoverLokal` in `internal/katalogdienste/cover_test.go`. Eine Adresse, die über Formular, Import oder ISBN-Suche in `cover_url` kommt, nicht. |
 | `internal/api/anhang_ratsche_test.go` | Nur Text unter `internal/api/`: eine Angabe aus einer Konstante eines anderen Pakets, eine Tür im Paket `tuer`, eine Datei, die erst die Oberfläche speichert (das hält `frontend-hygiene-downloads.test.js`). Ob ein Eintrag keine Personendaten trägt, liest ein Mensch. `TestDateiKopfNurUeberTuer` sieht einen Kopf nicht, dessen Name nicht als Text in der Datei steht. |
@@ -460,7 +461,7 @@ steht im Kopfkommentar der Datei.
 
 | Ratsche | Sieht nicht |
 | ------- | ----------- |
-| alle (`typo-rollen`, `kontrast`, `m3-bauform`, `control-hoehen`, `icon-*`, `rundgang-alle-routen`, `suchpille-einheitlich`, …) | Nur den Zustand, der beim Messen hergestellt ist: geschlossene Dialoge, `{#if}`-Zweige, leere Listen, Datenlagen ohne Seed. Alle hängen am einen CI-Job `e2e`. |
+| alle (`typo-rollen`, `kontrast`, `m3-bauform`, `control-hoehen`, `icon-*`, `rundgang-alle-routen`, `suchpille-einheitlich`, …) | Nur den Zustand, der beim Messen hergestellt ist: geschlossene Dialoge, `{#if}`-Zweige, leere Listen, Datenlagen ohne Seed. Alle hängen am CI-Job `e2e`, der für drei Teile steht (`e2e-teile`); jeder Teil beginnt mit der Datenbank des Seeds. |
 | `kaestchen-mittig.spec.js` | Nur Leserdatei und Titel-Verwaltung; Kästchen außerhalb einer Tabellenzelle nicht. |
 | `kontrast.spec.js` | Text über Bildern, Verläufen, halbtransparenten Flächen (übersprungen, die Zahl steht in der Ausgabe); nur 5 Seiten. |
 | `feldbreite.spec.js` | Nur zwei Fenster, 1710 und 2560 px; Felder in Dialogen nicht. |
@@ -482,7 +483,7 @@ steht im Kopfkommentar der Datei.
 
 | Gate | Sieht nicht |
 | ---- | ----------- |
-| `scripts/git-hooks/pre-push` | Zieht nie selbst ein Postgres hoch: Ist der Stack aus, laufen alle `*_pg_test.go` nicht (Warnung mit Dateizahl, blockiert nicht). Keine Playwright-Specs, kein Druck-Gate. `--no-verify` umgeht alles. |
+| `scripts/git-hooks/pre-push` | Zieht nie selbst ein Postgres hoch: Ist der Stack aus, laufen alle `*_pg_test.go` nicht (Warnung mit Dateizahl, blockiert nicht). Keine Playwright-Specs, kein Druck-Gate. Ein Tag auf einem schon hochgeladenen Commit: nur Name und Nachricht. `--no-verify` umgeht alles. |
 | `scripts/deadcode_gate.sh` | Tote Interface-Methoden (die Methodentabelle gilt als erreichbar); was nur Tests am Leben halten. |
 | CI-Skip-Bilanz (`build-and-test`) | Schreibt nur ins Log; ein neuer stiller Skip ohne Guard bleibt grün. |
 | `scripts/tag-gate.sh` | Nur Prüfläufe desselben Commits zum Zeitpunkt des Tags; eine später bekannte Lücke nicht. Einen Job außerhalb der Pflichtliste (dafür `TestTagGateVerlangtAllePrueflaeufe`), einen Workflow, der das Skript nicht mehr ruft (dafür `TestTagWorkflowsRufenDasTagGate`). |

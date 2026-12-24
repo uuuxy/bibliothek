@@ -1021,7 +1021,9 @@ Tests, die erzeugtes HTML lesen, nehmen `DOMParser` und `textContent`.
 
 - `scripts/git-hooks/pre-push` (installiert per `scripts/install-hooks.sh`): neun Gates
   (Schritte 1–6 samt 1b, 2b und 4b), darunter Go-Tests, `golangci-lint`, `svelte-check`,
-  Vitest, `npm audit` und `gosec`. Der Hook sagt außerdem an, **was er
+  Vitest, `npm audit` und `gosec`. Sie entfallen, wenn nur Tags auf schon hochgeladenen Commits
+  hinausgehen (`docs/pre_push_tags_test.go`); Release und Image verlangen dann die Prüfläufe auf
+  GitHub (`scripts/tag-gate.sh`). Der Hook sagt außerdem an, **was er
   nicht geprüft hat** — die `*_pg_test.go` überspringen sich ohne `TEST_DATABASE_URL`
   still, mit grünem „ok" daneben.
 - `../security-scan.sh`, `scripts/pruefe_secrets.sh`, `scripts/sonar_scan.sh` — siehe

@@ -17,6 +17,7 @@ echo "======================================================"
 # 0. Keine Daten-Dateien in den Commits, die hinausgehen (Zeilen „lokal-ref lokal-sha fern-ref
 # fern-sha" auf stdin). Ein neuer Zweig zählt alles, was noch auf keinem Remote liegt.
 NULL_SHA=0000000000000000000000000000000000000000
+NUR_TAGS=""
 set -o pipefail
 while read -r _ LOKAL_SHA FERN_REF FERN_SHA; do
     [ "$LOKAL_SHA" = "$NULL_SHA" ] && continue
@@ -28,6 +29,11 @@ while read -r _ LOKAL_SHA FERN_REF FERN_SHA; do
         COMMITS=$(git rev-list "$LOKAL_SHA" --not --remotes) || exit 1
     else
         COMMITS=$(git rev-list "$FERN_SHA..$LOKAL_SHA") || exit 1
+    fi
+    if [ -z "$COMMITS" ] && [ "${FERN_REF#refs/tags/}" != "$FERN_REF" ]; then
+        NUR_TAGS="${NUR_TAGS:-ja}"
+    else
+        NUR_TAGS=nein
     fi
     # Jeder Commit für sich: Was einer aufnimmt und der nächste löscht, stünde trotzdem auf GitHub.
     for COMMIT in $COMMITS; do
@@ -43,6 +49,14 @@ while read -r _ LOKAL_SHA FERN_REF FERN_SHA; do
 done
 set +o pipefail
 # Ende der Daten-Sperre
+
+# Ein Tag auf einem Commit, der schon auf GitHub liegt, bringt keinen neuen Stand hinaus. Release und
+# Image verlangen dort die grünen Prüfläufe des Commits (scripts/tag-gate.sh); dieselbe Prüfung
+# hier noch einmal hielte nur die Veröffentlichung auf.
+if [ "$NUR_TAGS" = ja ]; then
+    echo -e "${GREEN}✓ Nur Tags, kein neuer Commit: Namen und Nachrichten geprüft, die Tests entfallen.${NC}"
+    exit 0
+fi
 
 # Die Datenbank der DB-Integrationstests: Steht der Entwicklungs-Stack, benutzen wir ihn.
 # Ohne sie überspringen sich die *_pg_test.go, und eine Änderung, die nur der

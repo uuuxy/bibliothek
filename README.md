@@ -109,7 +109,8 @@ haben.** Ein Gate, das seine Aussage nicht verlieren kann, prüft nichts.
   nicht öffentlich werden ([SECURITY.md](docs/SECURITY.md)), pre-commit und pre-push dazu
   Daten-Dateien (Excel, CSV, PDF, Sicherungen aus der bisherigen Bibliothekssoftware). pre-commit prüft dann Formatierung,
   ESLint und `golangci-lint`; pre-push fährt neun Stufen — Go-Tests, `golangci-lint`,
-  `svelte-check`, Vitest, `npm audit`, `govulncheck`, `gosec`, Trivy und `deadcode`. Der pre-push-Hook meldet außerdem, was
+  `svelte-check`, Vitest, `npm audit`, `govulncheck`, `gosec`, Trivy und `deadcode`; geht nur ein Tag auf
+  einem schon hochgeladenen Commit hinaus, prüft er bloß Namen und Nachricht. Der pre-push-Hook meldet außerdem, was
   er **nicht** geprüft hat: Die DB-Integrationstests überspringen sich ohne
   `TEST_DATABASE_URL` stillschweigend, mit einem grünen „ok" daneben.
 - **DB-Integrationstests gegen echtes PostgreSQL** (`*_pg_test.go`, gated auf

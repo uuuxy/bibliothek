@@ -263,8 +263,9 @@ func tagGatePflichtliste(t *testing.T) []string {
 
 // prueflaufNamen liest, unter welchen Namen GitHub die Jobs eines Workflows als Prüfläufe
 // führt: das Feld `name:` direkt unter dem Job-Schlüssel, und wo es fehlt, der Schlüssel
-// selbst. Bewusst ohne YAML-Bibliothek — das Gate soll an der Datei hängen, wie sie
-// dasteht, und nicht an einer Abhängigkeit, die dieses Repo sonst nirgends braucht.
+// selbst. Verlangt ein Job mit always() das Ergebnis eines anderen, steht er für ihn; ohne
+// always() entfiele er mit ihm. Bewusst ohne YAML-Bibliothek — das Gate soll an der Datei
+// hängen, wie sie dasteht, und nicht an einer Abhängigkeit, die dieses Repo sonst nirgends braucht.
 func prueflaufNamen(t *testing.T, pfad string) map[string]bool {
 	t.Helper()
 	inhalt, err := os.ReadFile(pfad)
@@ -274,9 +275,12 @@ func prueflaufNamen(t *testing.T, pfad string) map[string]bool {
 	schluesselMuster := regexp.MustCompile(`^  ([A-Za-z][A-Za-z0-9_-]*):\s*$`)
 	// Genau vier Leerzeichen: das `name:` des Jobs. Die `- name:` der Schritte stehen tiefer.
 	nameMuster := regexp.MustCompile(`^    name:\s*(.+?)\s*$`)
+	verlangtMuster := regexp.MustCompile(`^      run: test "\$\{\{ needs\.([A-Za-z0-9_-]+)\.result \}\}" = success$`)
 
 	// Je Job-Schlüssel der Anzeigename; leer heißt: kein `name:`, der Schlüssel gilt.
 	anzeige := map[string]string{}
+	immer := map[string]bool{}
+	vertretenVon := map[string]string{}
 	aktuell := ""
 	inJobs := false
 	for _, zeile := range strings.Split(string(inhalt), "\n") {
@@ -299,10 +303,19 @@ func prueflaufNamen(t *testing.T, pfad string) map[string]bool {
 		if treffer := nameMuster.FindStringSubmatch(zeile); treffer != nil && aktuell != "" {
 			anzeige[aktuell] = strings.Trim(treffer[1], `"'`)
 		}
+		if zeile == "    if: always()" {
+			immer[aktuell] = true
+		}
+		if treffer := verlangtMuster.FindStringSubmatch(zeile); treffer != nil {
+			vertretenVon[treffer[1]] = aktuell
+		}
 	}
 
 	namen := map[string]bool{}
 	for schluessel, name := range anzeige {
+		if immer[vertretenVon[schluessel]] {
+			continue
+		}
 		if name == "" {
 			name = schluessel
 		}
