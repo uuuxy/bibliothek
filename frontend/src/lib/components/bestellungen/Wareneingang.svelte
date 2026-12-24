@@ -1,5 +1,5 @@
 <script>
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { apiPost } from '../../apiFetch.js';
 	import { abonniereNeuladen } from '../../liveEvents.js';
 	import { erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
@@ -72,9 +72,13 @@
 			gewaehlteExemplare = [];
 			/** @type {any[]} */
 			const eingebucht = daten.received_items ?? [];
-			// Wartet jemand auf den Titel, geht das Exemplar wie bei einer Rückgabe an ihn. Die Ansicht
-			// wechselt erst, wenn jemand gelesen hat, welches ins Abholfach gehört.
+			// Wartet jemand auf den Titel, geht das Exemplar wie bei einer Rückgabe an ihn. Die Meldung
+			// kommt erst, wenn jemand gelesen hat, welches ins Abholfach gehört.
 			await nenneAbholfach(eingebucht.filter((e) => e.abholfach));
+			// „Einbuchen“ verschwindet mit der Auswahl; ohne Ziel begönne die Tab-Taste vor der
+			// Navigation (wie in fokusAuffangen).
+			await tick();
+			if (document.activeElement === document.body) document.getElementById('hauptinhalt')?.focus();
 			onReceived(daten.etiketten_offen ?? []);
 		} catch {
 			// API handler shows error toast

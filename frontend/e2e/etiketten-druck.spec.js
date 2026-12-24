@@ -120,6 +120,12 @@ test('Wareneingang → Druck-Vorschlag öffnet den Etikettendruck (keine weiße 
 			/Eingebucht\. (?:1 Exemplar braucht|(?!1 )\d+ Exemplare brauchen) noch ein Etikett\./
 		)
 	).toBeVisible();
+	// Der Wareneingang bleibt offen: Oft folgt gleich die nächste Lieferung.
+	await expect(page.getByRole('tab', { name: /Wareneingang/ })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
+	await expect(page.locator('#hauptinhalt'), 'Tab geht in der Ansicht weiter').toBeFocused();
 	const printBtn = page.getByRole('button', { name: 'Etiketten drucken' });
 	await expect(printBtn).toBeVisible();
 	await printBtn.click();

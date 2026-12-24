@@ -64,8 +64,7 @@
 
 	/** @param {any[]} etikettenOffen Eingebuchte Exemplare derselben Bestellungen ohne Etikett */
 	async function beiWareneingang(etikettenOffen) {
-		// Wer während des Einbuchens einen anderen Reiter geöffnet hat, bleibt dort.
-		if (appState.bestellReiter === 'wareneingang') appState.bestellReiter = 'bestellungen';
+		// Der Reiter bleibt, wie er ist: Oft liegt schon die nächste Lieferung daneben.
 		await bestellStore.loadIncomingShipments();
 		bestellStore.loadRecommendations();
 		// Zaehlt das Badge am Druck-Center neu: Frisch eingebuchte Exemplare tragen noch

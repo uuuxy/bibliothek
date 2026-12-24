@@ -118,33 +118,68 @@ describe('Bestellwesen: der Reiter und seine Historie', () => {
 	});
 });
 
-// Nach dem Einbuchen zeigt das Bestellwesen den Reiter „Bestellungen“. Das Buchen einer Lieferung
-// dauert; wer inzwischen einen anderen Reiter geöffnet hat, bleibt dort.
+// Wer mehrere Lieferungen einbucht, macht im selben Reiter weiter. Das Buchen dauert; wer inzwischen
+// einen anderen Reiter geöffnet hat, bleibt dort.
 describe('Bestellwesen: nach dem Einbuchen', () => {
-	it.each([
-		['Wareneingang', 'Bestellungen'],
-		['Bestellhistorie', 'Bestellhistorie']
-	])('im Reiter „%s“ steht danach „%s“', async (offen, danach) => {
+	/** @param {string} titel */
+	const lieferung = (titel) => ({
+		id: titel,
+		supplierName: 'Händler',
+		date: '30.09.2026',
+		items: [{ titel_id: titel, titel, menge: 1, exemplar_ids: [`e-${titel}`] }]
+	});
+	/** @param {string} titel */
+	async function bucheEin(titel) {
+		await fireEvent.click(await screen.findByRole('checkbox', { name: `${titel} auswählen` }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Einbuchen' }));
+	}
+	/** @type {any[]} */
+	let zulauf = [];
+	beforeEach(() => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
-		const position = { titel_id: 't1', titel: 'Momo', menge: 1, exemplar_ids: ['e1'] };
-		const zulauf = [{ id: 'l1', supplierName: 'Händler', date: '30.09.2026', items: [position] }];
+		zulauf = [lieferung('Momo'), lieferung('Krabat')];
+		vi.mocked(apiPost).mockReset();
 		vi.mocked(apiGet).mockImplementation(async (url) =>
 			url === '/api/bestellungen/zulauf' ? zulauf : []
 		);
+	});
+	afterEach(() => {
+		for (const toast of [...snackbars.toasts]) snackbars.removeToast(toast.id);
+	});
+
+	it('steht im Wareneingang gleich die nächste Lieferung zum Einbuchen da', async () => {
+		vi.mocked(apiPost).mockImplementation(async (_url, daten) => {
+			zulauf = zulauf.filter((l) => !daten.exemplar_ids.includes(`e-${l.id}`));
+			return { received_items: [{ barcode_id: 'B-1' }] };
+		});
+		render(Bestellwesen);
+		await fireEvent.click(await screen.findByRole('tab', { name: 'Wareneingang' }));
+
+		await bucheEin('Momo');
+		await waitFor(() => expect(screen.queryByText('Momo')).toBeNull());
+		await bucheEin('Krabat');
+
+		await waitFor(() => expect(screen.getByText('Keine Positionen im Zulauf')).toBeTruthy());
+		expect(vi.mocked(apiPost).mock.calls.map(([, daten]) => daten)).toEqual([
+			{ exemplar_ids: ['e-Momo'] },
+			{ exemplar_ids: ['e-Krabat'] }
+		]);
+		expect(screen.getByRole('tab', { name: 'Wareneingang' }).ariaSelected).toBe('true');
+	});
+
+	it('bleibt offen, was inzwischen geöffnet wurde', async () => {
 		let gib = () => {};
 		vi.mocked(apiPost).mockImplementation(
 			() => new Promise((ja) => (gib = () => ja({ received_items: [{ barcode_id: 'B-1' }] })))
 		);
 		render(Bestellwesen);
 		await fireEvent.click(await screen.findByRole('tab', { name: 'Wareneingang' }));
-		await fireEvent.click(await screen.findByRole('checkbox', { name: 'Momo auswählen' }));
-		await fireEvent.click(screen.getByRole('button', { name: 'Einbuchen' }));
-		await fireEvent.click(screen.getByRole('tab', { name: offen }));
+		await bucheEin('Momo');
+		await fireEvent.click(screen.getByRole('tab', { name: 'Bestellhistorie' }));
 
 		gib();
 		await waitFor(() => expect(snackbars.toasts.at(-1)?.message).toMatch(/^Eingebucht/));
 
-		expect(screen.getByRole('tab', { name: danach }).ariaSelected).toBe('true');
-		for (const toast of [...snackbars.toasts]) snackbars.removeToast(toast.id);
+		expect(screen.getByRole('tab', { name: 'Bestellhistorie' }).ariaSelected).toBe('true');
 	});
 });
