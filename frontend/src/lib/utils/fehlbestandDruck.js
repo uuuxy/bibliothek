@@ -1,49 +1,37 @@
 // utils/fehlbestandDruck.js
-// Baut das Druckdokument zum Fehlbestand einer Inventur: die Exemplare, die noch fehlen, in
-// der Reihenfolge des Regals und mit einem Kästchen zum Abhaken. Titel und Autor laufen um,
-// statt gekürzt zu werden: Auf dem Papier führt kein Weg zum abgeschnittenen Rest.
+// Der Fehlbestand einer Inventur für den Druck: die Exemplare, die noch fehlen, in der
+// Reihenfolge des Regals und mit einem Kästchen zum Abhaken.
 
-import { baueListenDruckHtml } from './listenDruck.js';
-import { formatDatum } from './format.js';
+import { verbindeAngaben } from './format.js';
 
 /**
  * @param {any[]} offene Die Exemplare, die noch fehlen, in der Reihenfolge des Berichts
  * @param {{ label?: string, gebucht: number }} bericht Name der Inventur und die Zahl der
  *   Exemplare, die sie als Verlust gebucht hat
- * @param {Date} [jetzt] Druckdatum (Tests setzen es)
- * @returns {string} Vollständiges HTML-Dokument
+ * @returns {import('./listenDruck.js').Liste}
  */
-export function baueFehlbestandDruckHtml(offene, { label = '', gebucht }, jetzt = new Date()) {
+export function baueFehlbestandListe(offene, { label = '', gebucht }) {
 	const geklaert = gebucht - offene.length;
-	// Die Zeile unter der Überschrift nennt, was nicht auf dem Blatt steht: Ein Blatt mit
-	// weniger Zeilen, als der Bericht zählt, sähe sonst aus wie ein unvollständiger Ausdruck.
-	const meta = [
-		`Erstellt am: ${formatDatum(jetzt)}`,
-		`Als Verlust gebucht: ${gebucht}`,
-		geklaert > 0 ? `bereits geklärt: ${geklaert}` : '',
-		`noch offen: ${offene.length}`,
-		'nach Signatur sortiert'
-	]
-		.filter(Boolean)
-		.join(' | ');
-
-	return baueListenDruckHtml({
-		ueberschrift: label ? `Fehlbestand: ${label}` : 'Fehlbestand',
-		meta,
-		// Titel und Autor teilen sich die Breite; die kurzen Spalten nehmen die ihres Inhalts.
+	return {
+		titel: 'Fehlbestand',
+		// Die Nebenzeile nennt, was nicht auf dem Blatt steht: Ein Blatt mit weniger Zeilen, als der
+		// Bericht zählt, sähe sonst aus wie ein unvollständiger Ausdruck.
+		nebenzeile: verbindeAngaben(
+			label,
+			`als Verlust gebucht: ${gebucht}`,
+			geklaert > 0 ? `bereits geklärt: ${geklaert}` : '',
+			`noch offen: ${offene.length}`,
+			'nach Signatur sortiert'
+		),
 		spalten: [
-			{ text: 'Signatur', klasse: 'schmal' },
-			'Titel',
-			'Autor',
-			{ text: 'Barcode', klasse: 'schmal' },
-			{ text: 'Gefunden', klasse: 'schmal' }
+			{ kopf: 'Signatur', art: 'einzeilig' },
+			{ kopf: 'Titel' },
+			{ kopf: 'Autor' },
+			{ kopf: 'Barcode', art: 'einzeilig' },
+			{ kopf: 'Gefunden', art: 'kaestchen' }
 		],
-		zeilen: offene.map((e) => [
-			e.signatur || '–',
-			e.titel ?? '',
-			e.autor ?? '',
-			{ text: e.barcode_id ?? '', klasse: 'mono' },
-			{ text: '', klasse: 'kaestchen' }
-		])
-	});
+		zeilen: offene.map((e) => ({
+			zellen: [e.signatur || '–', e.titel ?? '', e.autor ?? '', e.barcode_id ?? '']
+		}))
+	};
 }

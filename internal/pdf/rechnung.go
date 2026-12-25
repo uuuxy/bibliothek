@@ -1,21 +1,15 @@
 package pdf
 
 import (
-	"fmt"
+	"bytes"
 	"strings"
 	"time"
 
-	"github.com/johnfercher/maroto/v2"
-	"github.com/johnfercher/maroto/v2/pkg/components/code"
-	"github.com/johnfercher/maroto/v2/pkg/components/col"
-	"github.com/johnfercher/maroto/v2/pkg/components/row"
-	"github.com/johnfercher/maroto/v2/pkg/consts/align"
-	"github.com/johnfercher/maroto/v2/pkg/consts/fontstyle"
-	"github.com/johnfercher/maroto/v2/pkg/core"
-	"github.com/johnfercher/maroto/v2/pkg/props"
-
 	"bibliothek/internal/pkg/betrag"
+	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/schulzeit"
+
+	"github.com/phpdave11/gofpdf"
 )
 
 // Schueler ist der Empfänger der Rechnung mit seiner Anschrift für das Fensterkuvert.
@@ -43,184 +37,101 @@ type RechnungsPosition struct {
 	// kann beides tragen; sie listet alle offenen Forderungen eines Schülers und sucht sie sich
 	// nicht aus.
 	Land bool
+	// Verloren sagt, dass das Medium nicht zurückkam; sonst kam es beschädigt zurück. Danach
+	// richtet sich der Betreff.
+	Verloren bool
 }
 
-// ErzeugeRechnung erzeugt die Rechnung als PDF nach DIN 5008. zahlung nennt das Konto des Landes
-// (Zahlstelle und Bankverbindung aus den Einstellungen); bar in der Bibliothek ist für ein
-// Lernmittel der Weg, den die Arbeitshilfe ausdrücklich untersagt.
+// rechnungSpalten zeigt den Barcode als Bild: Kommt das Buch doch noch zurück, liest ihn die Theke
+// vom Brief.
+var rechnungSpalten = []tabellenSpalte{
+	{Breite: 81, Kopf: "Titel", Umbrechen: true}, {Breite: strichcodeBreite, Kopf: "Barcode", Strichcode: true},
+	{Breite: 24, Kopf: "Ausgeliehen"}, {Breite: 24, Kopf: "Preis", Rechts: true},
+}
+
+// ErzeugeRechnung erzeugt die Rechnung als Brief. zahlung nennt das Konto des Landes (Zahlstelle
+// und Bankverbindung aus den Einstellungen); bar in der Bibliothek ist für ein Lernmittel der Weg,
+// den die Arbeitshilfe ausdrücklich untersagt.
 func ErzeugeRechnung(schueler Schueler, positionen []RechnungsPosition, schule SchuleInfo, zahlung Zahlungsangaben) ([]byte, error) {
-	bauer, err := marotoKonfig()
-	if err != nil {
-		return nil, err
+	p := newBlatt()
+	tr := pdfzeichen.Ersetze
+	name := strings.TrimSpace(schueler.Vorname + " " + schueler.Nachname)
+	erste := beginneBlattFuer(p, tr, name)
+
+	// Einen minderjährigen Schüler vertreten die Erziehungsberechtigten: Die Zeile über dem Namen
+	// ist die des Bescheids, passend zur Anrede.
+	kopf, anrede := []string{BescheidAnAnErzieher, name}, "Sehr geehrte Erziehungsberechtigte,"
+	if schueler.Volljaehrig {
+		kopf, anrede = []string{name}, "Sehr geehrte Damen und Herren,"
 	}
-	konfig := bauer.
-		WithPageSize("A4").
-		WithLeftMargin(25). // linker Rand 25 mm nach DIN 5008
-		WithTopMargin(rechnungRandOben).
-		WithRightMargin(20).
-		Build()
+	anschrift := briefAnschrift(kopf, StrasseMitNummer(schueler.Strasse, schueler.Hausnummer), schueler.PLZ, schueler.Ort)
+	zeichneBriefkopf(p, tr, briefKopf{
+		Schule: schule, Datum: schulzeit.Jetzt(), Anschrift: anschrift, Betreff: rechnungBetreff(positionen),
+	})
+	zeichneBriefText(p, tr, anrede+"\n\nbitte überweisen Sie die Ersatzforderung für folgende Medien:")
+	p.Ln(4)
 
-	m := maroto.New(konfig)
-
-	baueAnschrift(m, schule, schueler)
-	baueKopf(m)
-	baueEinleitung(m, schueler.Volljaehrig)
-	bauePositionen(m, positionen)
-	baueFuss(m, positionen, zahlung)
-
-	dokument, err := m.Generate()
-	if err != nil {
-		return nil, err
-	}
-
-	return dokument.GetBytes(), nil
-}
-
-// rechnungRandOben ist der obere Rand des Blatts in mm; das Fensterfeld rechnet von ihm aus.
-const rechnungRandOben = 20.0
-
-func baueAnschrift(m core.Maroto, schule SchuleInfo, schueler Schueler) {
-	// Fensterfeld nach DIN 5008 Form A wie beim Bescheid (bescheid.go): die Absenderzeile in den
-	// 5 mm über der Anschrift, die Anschrift ab 45 mm, damit beide im Fenster des Kuverts stehen.
-	m.AddRow(bescheidYAnschrift-5-rechnungRandOben, col.New(12))
-	m.AddRow(5,
-		col.New(12).Add(
-			marotoText(schule.Absenderzeile(), props.Text{
-				Size:  8,
-				Style: fontstyle.Bold,
-				Align: align.Left,
-			}),
-		),
-	)
-
-	// Die Anschrift nach der Regel aller Briefe an Leser (briefAnschrift). Einen minderjährigen
-	// Schüler vertreten die Erziehungsberechtigten: Die Zeile über dem Namen ist die des Bescheids,
-	// passend zur Anrede „Sehr geehrte Erziehungsberechtigte“ (baueEinleitung).
-	kopf := make([]string, 0, 2)
-	if !schueler.Volljaehrig {
-		kopf = append(kopf, BescheidAnAnErzieher)
-	}
-	kopf = append(kopf, strings.TrimSpace(schueler.Vorname+" "+schueler.Nachname))
-	anschriftZeilen := briefAnschrift(kopf, StrasseMitNummer(schueler.Strasse, schueler.Hausnummer), schueler.PLZ, schueler.Ort)
-
-	for _, zeile := range anschriftZeilen {
-		m.AddRow(5,
-			col.New(12).Add(
-				marotoText(zeile, props.Text{
-					Size:  10,
-					Align: align.Left,
-				}),
-			),
-		)
-	}
-
-	// Abstand vor dem Betreff nach DIN 5008
-	m.AddRow(20, col.New(12))
-}
-
-func baueKopf(m core.Maroto) {
-	// Datum rechtsbündig
-	m.AddRow(10,
-		col.New(12).Add(
-			marotoText(fmt.Sprintf("Datum: %s", schulzeit.Jetzt().Format("02.01.2006")), props.Text{
-				Size:  10,
-				Align: align.Right,
-			}),
-		),
-	)
-
-	// Betreff
-	m.AddRow(15,
-		col.New(12).Add(
-			marotoText("Ersatzforderung für verlorene Medien", props.Text{
-				Size:  12,
-				Style: fontstyle.Bold,
-				Align: align.Left,
-			}),
-		),
-	)
-}
-
-func baueEinleitung(m core.Maroto, volljaehrig bool) {
-	anrede := "Sehr geehrte Erziehungsberechtigte,"
-	if volljaehrig {
-		anrede = "Sehr geehrte Damen und Herren,"
-	}
-	m.AddRow(10,
-		col.New(12).Add(
-			marotoText(anrede, props.Text{Size: 10}),
-		),
-	)
-	m.AddRow(15,
-		col.New(12).Add(
-			marotoText("bitte überweisen Sie die Ersatzforderung für folgende Medien:", props.Text{Size: 10}),
-		),
-	)
-}
-
-func bauePositionen(m core.Maroto, positionen []RechnungsPosition) {
-	// Kopf der Tabelle
-	m.AddRow(10,
-		col.New(5).Add(marotoText("Titel", props.Text{Size: 10, Style: fontstyle.Bold})),
-		col.New(3).Add(marotoText("Barcode", props.Text{Size: 10, Style: fontstyle.Bold, Align: align.Center})),
-		col.New(2).Add(marotoText("Ausgeliehen", props.Text{Size: 10, Style: fontstyle.Bold})),
-		col.New(2).Add(marotoText("Preis", props.Text{Size: 10, Style: fontstyle.Bold, Align: align.Right})),
-	)
-
-	// Zeilen der Tabelle
-	var summe betrag.Cent
-	for _, position := range positionen {
-		m.AddRows(positionsZeilen(position)...)
-		summe += position.Ersatzpreis
-	}
-
-	// Summenzeile
-	m.AddRow(15,
-		col.New(10).Add(marotoText("Summe:", props.Text{Size: 10, Style: fontstyle.Bold, Align: align.Right})),
-		col.New(2).Add(marotoText(summe.Text()+" EUR", props.Text{Size: 10, Style: fontstyle.Bold, Align: align.Right})),
-	)
-}
-
-// baueFuss zeichnet den Zahlungsweg, je Topf einen, damit Geld des Landes und
-// Geld des Schulträgers nicht in einer Summe auf einem Konto landen (zahlungsweg.go).
-func baueFuss(m core.Maroto, positionen []RechnungsPosition, zahlung Zahlungsangaben) {
 	var land, traeger betrag.Cent
+	t := tabelle{spalten: rechnungSpalten}
+	t.beginne(p, tr)
 	for _, position := range positionen {
+		t.zeichneZeile(p, tr, textZellen(position.Titel, position.Barcode,
+			position.Ausleihdatum.In(schulzeit.Zone()).Format(datumsformat), position.Ersatzpreis.Euro())...)
 		if position.Land {
 			land += position.Ersatzpreis
-			continue
+		} else {
+			traeger += position.Ersatzpreis
 		}
-		traeger += position.Ersatzpreis
 	}
+	p.Ln(2)
+	zeichneSummenband(p, tr, "Summe", "", (land + traeger).Euro())
+	zeichneZahlungswege(p, tr, zahlungswegBloecke(land, traeger, zahlung))
+	zeichneBriefGruss(p, tr, briefTeam, briefOhneUnterschrift)
+	zeichneBriefFuss(p, tr, erste)
 
-	m.AddRow(20, col.New(12))
-	for _, block := range zahlungswegBloecke(land, traeger, zahlung) {
+	var buf bytes.Buffer
+	if err := p.Output(&buf); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+// zeichneZahlungswege setzt je Topf seinen Zahlungsweg, damit Geld des Landes und Geld des
+// Schulträgers nicht in einer Summe auf einem Konto landen (zahlungsweg.go). Ein Block bleibt auf
+// einer Seite: Eine Kontonummer ohne den Satz davor ist nicht zuzuordnen.
+func zeichneZahlungswege(p *gofpdf.Fpdf, tr func(string) string, bloecke []zahlungswegBlock) {
+	for i, block := range bloecke {
+		if i > 0 {
+			p.Ln(4)
+		}
+		if p.GetY()+briefZeile*float64(len(block.Zeilen)+1) > tabellenEnde {
+			p.AddPage()
+		}
 		if block.Ueberschrift != "" {
-			m.AddRow(6, col.New(12).Add(
-				marotoText(block.Ueberschrift, props.Text{Size: 9, Style: fontstyle.Bold}),
-			))
+			p.SetFont(pdfzeichen.Schrift, "B", briefSchrift)
+			p.CellFormat(blattBreite, briefZeile, tr(block.Ueberschrift), "", 1, "L", false, 0, "")
 		}
-		for _, zeile := range block.Zeilen {
-			m.AddRow(5, col.New(12).Add(marotoText(zeile, props.Text{Size: 9})))
-		}
-		m.AddRow(6, col.New(12))
+		zeichneBriefText(p, tr, strings.Join(block.Zeilen, "\n"))
 	}
 }
 
-// positionsZeilen liefert zwei Zeilen: den Rechnungsposten mit Barcode-Bild und darunter
-// die lesbare Barcode-Nummer.
-func positionsZeilen(position RechnungsPosition) []core.Row {
-	return []core.Row{
-		row.New(12).Add(
-			col.New(5).Add(marotoText(position.Titel, props.Text{Size: 10})),
-			code.NewBarCol(3, position.Barcode, props.Barcode{Center: true, Percent: 90}),
-			col.New(2).Add(marotoText(position.Ausleihdatum.In(schulzeit.Zone()).Format("02.01.2006"), props.Text{Size: 10})),
-			col.New(2).Add(marotoText(position.Ersatzpreis.Text()+" EUR", props.Text{Size: 10, Align: align.Right})),
-		),
-		row.New(5).Add(
-			col.New(5),
-			col.New(3).Add(marotoText(position.Barcode, props.Text{Size: 8, Align: align.Center})),
-			col.New(4),
-		),
+// rechnungBetreff nennt, wofür der Brief Ersatz fordert: für verlorene Medien, für beschädigte
+// oder für beides.
+func rechnungBetreff(positionen []RechnungsPosition) string {
+	var verloren, beschaedigt bool
+	for _, position := range positionen {
+		if position.Verloren {
+			verloren = true
+		} else {
+			beschaedigt = true
+		}
+	}
+	switch {
+	case verloren && beschaedigt:
+		return "Ersatzforderung für verlorene und beschädigte Medien"
+	case beschaedigt:
+		return "Ersatzforderung für beschädigte Medien"
+	default:
+		return "Ersatzforderung für verlorene Medien"
 	}
 }

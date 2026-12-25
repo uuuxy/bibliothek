@@ -142,7 +142,7 @@ func TestBestellbericht_TuerDrucktDieBestellungenJeTopf(t *testing.T) {
 		setzePreise(t, "true")
 		texte := blatt(t, "von=2019-09-01&bis=2019-09-30")
 		folge(t, texte,
-			"Probeschule Nord", "Kassel, den "+schulzeit.Jetzt().Format("02.01.2006"), "Probeweg 5 · 34117 Kassel",
+			"Probeschule Nord", "Probeweg 5 · 34117 Kassel", "Kassel, den "+schulzeit.Jetzt().Format("02.01.2006"),
 			"Bestellbericht", "Zeitraum: 01.09.2019 bis 30.09.2019",
 			"Bestellungen", "4", "Exemplare", "57", "Gesamtbetrag", "255,50 €",
 			"Lernmittelfreiheit · Land",

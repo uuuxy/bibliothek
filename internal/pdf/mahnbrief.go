@@ -8,7 +8,6 @@ import (
 
 	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/schulzeit"
-	"bibliothek/internal/pkg/strichcode"
 
 	"github.com/phpdave11/gofpdf"
 )
@@ -22,7 +21,6 @@ type MahnbriefVorlage struct {
 	Text               string
 	BetreffVolljaehrig string
 	TextVolljaehrig    string
-	Absender           string
 }
 
 // texteFuer liefert Betreff und Text für den Brief an e.
@@ -55,15 +53,12 @@ type MahnbriefEmpfaenger struct {
 	Buecher     []MahnbriefBuch
 }
 
-// Maße des Mahnbriefs in Millimetern. Folgeseiten beginnen mahnbriefRand unter der Kante, und
-// unter mahnbriefSeitenende bricht gofpdf von sich aus um.
-const (
-	mahnbriefRand        = 20.0
-	mahnbriefSeitenende  = 297.0 - mahnbriefRand
-	mahnbriefKopfHoehe   = 7.0
-	mahnbriefZeilenHoehe = 15.0
-	mahnbriefSpalteTitel = 75.0
-)
+// mahnbriefSpalten zeigt den Barcode als Bild und als Nummer, damit das Buch bei der Rückgabe vom
+// Brief gescannt werden kann.
+var mahnbriefSpalten = []tabellenSpalte{
+	{Breite: 81, Kopf: "Titel", Umbrechen: true}, {Breite: strichcodeBreite, Kopf: "Barcode", Strichcode: true},
+	{Breite: 24, Kopf: "Ausgeliehen"}, {Breite: 24, Kopf: "Tage überfällig", Rechts: true},
+}
 
 // mahnbriefAnschrift baut das Fensterfeld. Fehlt die Anschrift, steht das im Feld: Eine leere
 // Zeile sähe aus wie ein Druckfehler, so ist zu sehen, welcher Brief über das Kind oder die
@@ -76,88 +71,12 @@ func mahnbriefAnschrift(e MahnbriefEmpfaenger) []string {
 	return briefAnschrift([]string{name}, StrasseMitNummer(e.Strasse, e.Hausnummer), e.PLZ, e.Ort)
 }
 
-// zeichneMahnbriefKoepfe setzt die Köpfe der Tabelle und stellt die Schrift der Zeilen ein.
-func zeichneMahnbriefKoepfe(pdf *gofpdf.Fpdf, tr func(string) string) {
-	pdf.SetX(mahnbriefRand)
-	zeichneTabellenKopf(pdf, tr, []tabellenSpalte{
-		{Breite: mahnbriefSpalteTitel, Kopf: "Titel"}, {Breite: 35, Kopf: "Barcode"},
-		{Breite: 30, Kopf: "Ausgeliehen"}, {Breite: 30, Kopf: "Tage überfällig", Rechts: true},
-	})
-	pdf.SetFont(pdfzeichen.Schrift, "", 10)
-}
-
-// zeichneMahnbriefBuecher setzt die Tabelle der Bücher über der Frist. Der Barcode steht als
-// Bild und als Nummer da, damit das Buch bei der Rückgabe vom Brief gescannt werden kann.
-func zeichneMahnbriefBuecher(pdf *gofpdf.Fpdf, tr func(string) string, buecher []MahnbriefBuch) {
-	// Die Köpfe stehen nicht allein am Fuß einer Seite.
-	if len(buecher) > 0 && pdf.GetY()+mahnbriefKopfHoehe+mahnbriefZeilenHoehe > mahnbriefSeitenende {
-		pdf.AddPage()
-	}
-	zeichneMahnbriefKoepfe(pdf, tr)
-
-	const zeilenHoehe = mahnbriefZeilenHoehe
-	for _, b := range buecher {
-		// Eine Zeile setzt Strichcode und Nummer an feste Stellen; ein Umbruch mitten in ihr
-		// verteilte sie über drei Seiten. Passt sie nicht mehr auf die Seite, beginnt sie auf
-		// der nächsten, unter den Köpfen.
-		if pdf.GetY()+zeilenHoehe > mahnbriefSeitenende {
-			pdf.AddPage()
-			zeichneMahnbriefKoepfe(pdf, tr)
-		}
-		obenY := pdf.GetY()
-		pdf.SetX(20)
-		pdf.CellFormat(mahnbriefSpalteTitel, zeilenHoehe, tr(pdfzeichen.KuerzeAufZelle(pdf, tr, b.Titel, mahnbriefSpalteTitel)), "", 0, "L", false, 0, "")
-
-		strichX := pdf.GetX()
-		pdf.CellFormat(35, zeilenHoehe, "", "", 0, "", false, 0, "")
-		if b.Barcode != "" {
-			if png, err := strichcode.PNGFuerBlatt(b.Barcode, 300, 80); err == nil {
-				bildName := "bc_eltern_" + b.Barcode
-				optionen := gofpdf.ImageOptions{ImageType: "PNG"}
-				pdf.RegisterImageOptionsReader(bildName, optionen, bytes.NewReader(png))
-				pdf.ImageOptions(bildName, strichX+2.5, obenY+2, 30, 8, false, optionen, 0, "")
-			}
-			pdf.SetFont(pdfzeichen.SchriftFest, "", 7)
-			pdf.SetXY(strichX, obenY+10.5)
-			pdf.CellFormat(35, 4, tr(b.Barcode), "", 0, "C", false, 0, "")
-			pdf.SetFont(pdfzeichen.Schrift, "", 10)
-		}
-
-		pdf.SetXY(strichX+35, obenY)
-		pdf.CellFormat(30, zeilenHoehe, b.AusgeliehenAm.In(schulzeit.Zone()).Format(datumsformat), "", 0, "L", false, 0, "")
-		pdf.CellFormat(30, zeilenHoehe, fmt.Sprintf("%d", b.TageUeberfaellig), "", 1, "R", false, 0, "")
-		zeichneTrennlinie(pdf, farbeOutlineVariant, 0.15, pdf.GetY())
-	}
-}
-
 // platzhalterBuchListe steht in der Vorlage für die Tabelle der gemahnten Bücher.
 const platzhalterBuchListe = "{{.BuchListe}}"
 
-// zeichneMahnbrief setzt den Brief eines Schülers nach DIN 5008 (Form A, Fensterkuvert) auf die
-// eben begonnene Seite: Fensterfeld, Betreff, Text und die Tabelle seiner Bücher über der Frist.
-func zeichneMahnbrief(pdf *gofpdf.Fpdf, tr func(string) string, e MahnbriefEmpfaenger, v MahnbriefVorlage) {
-	// Falzmarken und Lochmarke.
-	pdf.SetLineWidth(0.2)
-	pdf.SetDrawColor(150, 150, 150)
-	pdf.Line(0, 105, 4, 105)
-	pdf.Line(0, 148.5, 6, 148.5)
-	pdf.Line(0, 210, 4, 210)
-	pdf.SetDrawColor(0, 0, 0)
-
-	// Fensterfeld: Absenderzeile klein darüber, Anschrift ab 52 mm.
-	pdf.SetFont(pdfzeichen.Schrift, "U", 7)
-	pdf.SetXY(20, 45)
-	pdf.Cell(85, 5, tr(v.Absender))
-	pdf.SetFont(pdfzeichen.Schrift, "", 11)
-	pdf.SetXY(20, 52)
-	for _, zeile := range mahnbriefAnschrift(e) {
-		pdf.SetX(20)
-		pdf.CellFormat(85, 5, tr(zeile), "", 1, "L", false, 0, "")
-	}
-
-	pdf.SetXY(150, 85)
-	pdf.Cell(40, 5, "Datum: "+schulzeit.Jetzt().Format(datumsformat))
-
+// zeichneMahnbrief setzt den Brief eines Schülers auf die eben begonnene Seite: Anschrift, Betreff,
+// Text und die Tabelle seiner Bücher über der Frist.
+func zeichneMahnbrief(pdf *gofpdf.Fpdf, tr func(string) string, e MahnbriefEmpfaenger, v MahnbriefVorlage, schule SchuleInfo) {
 	// {{.Frist}} ist die älteste Rückgabefrist der gemahnten Bücher; je Buch steht die
 	// eigene Überschreitung in der Tabelle.
 	aeltesteFrist := schulzeit.Jetzt()
@@ -175,57 +94,40 @@ func zeichneMahnbrief(pdf *gofpdf.Fpdf, tr func(string) string, e MahnbriefEmpfa
 	// In der Betreffzeile hat die Tabelle keinen Platz; ein dort eingetragenes
 	// {{.BuchListe}} fällt weg, statt wörtlich im Brief zu stehen.
 	betreff, text := v.texteFuer(e)
-	pdf.SetFont(pdfzeichen.Schrift, "B", 12)
-	pdf.SetXY(20, 100)
-	pdf.Cell(0, 5, tr(strings.TrimSpace(strings.ReplaceAll(ersetzer.Replace(betreff), platzhalterBuchListe, ""))))
+	betreff = strings.TrimSpace(strings.ReplaceAll(ersetzer.Replace(betreff), platzhalterBuchListe, ""))
+	zeichneBriefkopf(pdf, tr, briefKopf{
+		Schule: schule, Datum: schulzeit.Jetzt(), Anschrift: mahnbriefAnschrift(e), Betreff: betreff,
+	})
 
 	// Die Tabelle ersetzt das erste {{.BuchListe}}; der Text danach wird gedruckt, weitere
 	// Vorkommen fallen weg.
 	teile := strings.SplitN(ersetzer.Replace(text), platzhalterBuchListe, 2)
-	pdf.SetFont(pdfzeichen.Schrift, "", 11)
-	pdf.SetXY(20, 115)
-	pdf.MultiCell(170, 6, tr(teile[0]), "", "L", false)
-	pdf.Ln(5)
-
-	zeichneMahnbriefBuecher(pdf, tr, e.Buecher)
-
+	zeichneBriefText(pdf, tr, teile[0])
+	pdf.Ln(4)
+	t := tabelle{spalten: mahnbriefSpalten}
+	t.beginne(pdf, tr)
+	for _, b := range e.Buecher {
+		t.zeichneZeile(pdf, tr, textZellen(b.Titel, b.Barcode,
+			b.AusgeliehenAm.In(schulzeit.Zone()).Format(datumsformat), anzahlText(b.TageUeberfaellig, "Tag", "Tage"))...)
+	}
 	if len(teile) > 1 {
-		pdf.Ln(5)
-		pdf.SetX(20)
-		pdf.SetFont(pdfzeichen.Schrift, "", 11)
-		pdf.MultiCell(170, 6, tr(strings.TrimSpace(strings.ReplaceAll(teile[1], platzhalterBuchListe, ""))), "", "L", false)
+		pdf.Ln(6)
+		zeichneBriefText(pdf, tr, strings.ReplaceAll(teile[1], platzhalterBuchListe, ""))
 	}
 }
 
 // ErzeugeMahnbriefe setzt je Schüler einen Brief in ein PDF. Ein Brief, der nicht auf eine
 // Seite passt, läuft auf Folgeseiten weiter.
-func ErzeugeMahnbriefe(briefe []MahnbriefEmpfaenger, v MahnbriefVorlage) ([]byte, error) {
-	dokument := pdfzeichen.NewDokument()
-	// Die Ränder gelten für die Tabelle; Anschrift und Text setzt der Brief an feste Stellen.
-	dokument.SetMargins(mahnbriefRand, mahnbriefRand, mahnbriefRand)
-	dokument.SetAutoPageBreak(true, mahnbriefRand)
+func ErzeugeMahnbriefe(briefe []MahnbriefEmpfaenger, v MahnbriefVorlage, schule SchuleInfo) ([]byte, error) {
+	pdf := newBlatt()
 	tr := pdfzeichen.Ersetze
-
-	// Ein Druck trägt viele Briefe hintereinander: Jede Folgeseite nennt über dem Rand, zu
-	// wessen Brief sie gehört, ob die Tabelle sie füllt oder der Text.
-	folgeseiteFuer := ""
-	dokument.SetHeaderFunc(func() {
-		if folgeseiteFuer == "" {
-			return
-		}
-		dokument.SetFont(pdfzeichen.Schrift, "B", 9)
-		dokument.SetXY(20, 12)
-		dokument.Cell(0, 5, tr(folgeseiteFuer))
-		dokument.SetY(mahnbriefRand)
-	})
 	for _, e := range briefe {
-		folgeseiteFuer = ""
-		dokument.AddPage()
-		folgeseiteFuer = "Fortsetzung: " + strings.TrimSpace(e.Vorname+" "+e.Nachname)
-		zeichneMahnbrief(dokument, tr, e, v)
+		erste := beginneBlattFuer(pdf, tr, strings.TrimSpace(e.Vorname+" "+e.Nachname))
+		zeichneMahnbrief(pdf, tr, e, v, schule)
+		zeichneBriefFuss(pdf, tr, erste)
 	}
 	var buf bytes.Buffer
-	if err := dokument.Output(&buf); err != nil {
+	if err := pdf.Output(&buf); err != nil {
 		return nil, err
 	}
 	return buf.Bytes(), nil

@@ -56,11 +56,16 @@ func (t *Tueren) SchulbuecherExport() http.HandlerFunc {
 			apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, "export konnte nicht erstellt werden", fmt.Errorf("titel für den export der schulbücher laden: %w", err))
 			return
 		}
+		schule, err := tuer.LadeSchule(r.Context(), t.DB.Pool)
+		if err != nil {
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, "export konnte nicht erstellt werden", fmt.Errorf("schule für den export der schulbücher laden: %w", err))
+			return
+		}
 		ueberschrift := ""
 		if gewaehlt {
 			ueberschrift = pdf.FachAnzeige(fachName)
 		}
-		datei, err := pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(titel), ueberschrift, filterKlartext(filter))
+		datei, err := pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(titel), ueberschrift, filterKlartext(filter), schule)
 		if err != nil {
 			apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, "export konnte nicht erstellt werden", fmt.Errorf("pdf der schulbücher erzeugen: %w", err))
 			return

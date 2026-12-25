@@ -44,10 +44,9 @@ func TestBuchEtikettenDruckenZeichenAusserhalbVonCp1252(t *testing.T) {
 	}
 }
 
-// Die Erzeuger mit maroto (Kontoauszug und Laufzettel, Rechnung, LMF-Plan) setzen die
-// eingebetteten Schriften (marotoKonfig). In einer Standardschrift übersetzte maroto den Text selbst
-// nach cp1252, und „Şafak Wiśniewski" käme als „.afak Wi.niewski" auf das Blatt.
-func TestMarotoErzeugerDruckenZeichenAusserhalbVonCp1252(t *testing.T) {
+// Kontoauszug, Rechnung und LMF-Plan setzen Namen mit allen Buchstaben. In einer Standardschrift
+// käme „Şafak Wiśniewski" als „.afak Wi.niewski" auf das Blatt.
+func TestBlaetterDruckenZeichenAusserhalbVonCp1252(t *testing.T) {
 	jetzt := time.Date(2026, 11, 11, 9, 0, 0, 0, time.UTC)
 	auszug, err := ErzeugeKontoauszuege([]KontoauszugEintrag{{
 		Schueler: KontoauszugSchueler{Vorname: "Şafak", Nachname: "Wiśniewski", Klasse: "07G1"},
@@ -63,7 +62,7 @@ func TestMarotoErzeugerDruckenZeichenAusserhalbVonCp1252(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Rechnung: %v", err)
 	}
-	plan, err := ErzeugeLMFPlan(lmfTestPlan(3, "Frau Yılmaz holt ab"), jetzt)
+	plan, err := ErzeugeLMFPlan(lmfTestPlan(3, "Frau Yılmaz holt ab"), testSchule())
 	if err != nil {
 		t.Fatalf("LMF-Plan: %v", err)
 	}

@@ -1,178 +1,242 @@
 package pdf
 
-// Der Satzspiegel des LMF-Plans. Der Plan hängt im Lehrerzimmer und geht als ein Blatt an die
-// Schulleitung; alles steht auf einer Seite, denn ein zweites Blatt kostet Termine, weil niemand
-// es sucht.
-//
-// Feste Zeilenhöhen halten das nicht: Ab rund vierzig Terminen bricht maroto von selbst um. Der
-// Satz rechnet deshalb vorher, was passt, und wählt den größten Schriftgrad, mit dem alles auf
-// ein Blatt geht:
-//
-//	1. eine Spalte, solange die Schrift lesbar bleibt (Faktor ≥ 0,8 → 7,2 pt)
-//	2. zwei Spalten nebeneinander, wieder von voller Größe abwärts
-//
-// Alles steht auf einem Raster aus Einheitszeilen gleicher Höhe: Nur so lassen sich zwei
-// Spalten Zeile für Zeile nebeneinander setzen. Ein Baustein (Überschrift, Tabellenkopf,
-// Termin) belegt so viele Einheitszeilen, wie sein Text nach dem Umbruch braucht — die
-// Folgezeilen bleiben leer, der Text fließt sichtbar hinein.
-//
-// Gemessen wird mit gofpdf, derselben Bibliothek, die maroto unter der Haube benutzt, und
-// mit derselben Zeichenumsetzung: eine Schätzung würde bei langen Vermerken danebenliegen,
-// und genau die entscheiden über die letzte Zeile.
-
 import (
-	"bibliothek/internal/pkg/pdfzeichen"
-	"math"
-	"strings"
-
-	"github.com/johnfercher/maroto/v2/pkg/consts/fontstyle"
-	"github.com/johnfercher/maroto/v2/pkg/props"
 	"github.com/phpdave11/gofpdf"
 )
 
-const (
-	lmfGrid        = 24 // Rasterspalten innerhalb einer Satzspalte
-	lmfSeiteBreite = 210.0
-	lmfSeiteHoehe  = 297.0
-	lmfRandOben    = 15.0
-	lmfRandUnten   = 10.0
-	lmfPunktInMm   = 25.4 / 72.0 // maroto setzt die Zeilenhöhe auf genau die Schriftgröße
-	lmfLuft        = 1.15        // Luft zwischen zwei Textzeilen
-	lmfSchritt     = 0.02        // Raster der Verkleinerung
-	lmfSicherheit  = 0.5         // mm, die wir dem Seitenende nicht abtrotzen
-	lmfEngstens    = 0.6         // so weit darf eine Tabellenzeile enger gesetzt werden
-	lmfZellenLuft  = 1.5         // mm Haarraum zwischen zwei Zellen einer Zeile
-)
+// Der Plan hängt im Lehrerzimmer und geht an die Schulleitung; alles steht auf einem Blatt, denn ein
+// zweites kostet Termine, weil niemand es sucht. Reicht der Platz nicht, rücken erst die Zeilen
+// zusammen, dann wird die Schrift kleiner, dann stehen zwei Tabellen nebeneinander: Der erste Satz,
+// der passt, gewinnt.
 
-// lmfModus ist eine Satzart: wie viele Spalten, wie breit die Ränder, wie das Raster
-// innerhalb einer Spalte aufgeteilt ist und ab welcher Verkleinerung wir aufgeben.
-type lmfModus struct {
-	spalten   int
-	rand      float64
-	zellen    [5]int  // Wochentag, Datum, Stunde, Klassen, Besonderheiten (Summe: lmfGrid)
-	steg      float64 // mm rechts der letzten Spalte — zweispaltig der Abstand der Tabellen
-	kurzerTag bool    // zweispaltig ist für „Donnerstag" kein Platz — dann „Do."
-	minFaktor float64
+// lmfSatz ist eine Art, den Plan auf das Blatt zu setzen.
+type lmfSatz struct {
+	spalten int     // Tabellen nebeneinander
+	zeile   float64 // Höhe einer Zeile
+	faktor  float64 // Verkleinerung
 }
-
-// lmfModi in der Reihenfolge, in der wir sie probieren: erst die gewohnte eine Spalte,
-// solange sie lesbar bleibt (Faktor 0,75 ≈ 6,8 pt), dann zwei Spalten wieder von voller
-// Größe abwärts — lieber zwei Spalten in 9 pt als eine in 5 pt.
-var lmfModi = []lmfModus{
-	{spalten: 1, rand: 20, zellen: [5]int{4, 4, 2, 6, 8}, steg: 1, minFaktor: 0.75},
-	{spalten: 2, rand: 12, zellen: [5]int{4, 5, 3, 5, 7}, steg: 4, kurzerTag: true, minFaktor: 0.15},
-}
-
-func (mo lmfModus) spaltenBreite() float64 {
-	return (lmfSeiteBreite - 2*mo.rand) / float64(mo.spalten)
-}
-
-func (mo lmfModus) zellenBreite(k int) float64 {
-	return mo.spaltenBreite() * float64(mo.zellen[k]) / lmfGrid
-}
-
-// lmfMasse sind alle Maße eines Versuchs, aus einem Faktor gerechnet — Schriftgrade und
-// Zeilenhöhe schrumpfen gemeinsam, sonst stünde Text übereinander.
-type lmfMasse struct {
-	faktor  float64
-	einheit float64
-	dok     float64
-	titel   float64
-	unter   float64
-	basis   float64
-	fuss    float64
-}
-
-func lmfMasseFuer(f float64) lmfMasse {
-	return lmfMasse{faktor: f, einheit: 5 * f, dok: 11 * f, titel: 13 * f, unter: 8 * f, basis: 9 * f, fuss: 8 * f}
-}
-
-func (m lmfMasse) kopfHoehe() float64 { return 10 * m.faktor }
-func (m lmfMasse) fussHoehe() float64 { return 6 * m.faktor }
-
-// lmfZelle ist eine Zelle einer Einheitszeile: Rasterbreite, Text, Stil.
-type lmfZelle struct {
-	breite int
-	text   string
-	stil   props.Text
-}
-
-// lmfArt unterscheidet, was ein Baustein beim Spaltenumbruch bedeutet.
-type lmfArt int
 
 const (
-	lmfAbstand lmfArt = iota // Leerzeile zwischen zwei Abschnitten — oben in einer Spalte entbehrlich
-	lmfKopf                  // Überschrift/Tabellenkopf — gehört mit der ersten Datenzeile zusammen
-	lmfDaten                 // ein Termin
+	// lmfSchritt ist die Stufe, in der der Plan kleiner wird.
+	lmfSchritt = 0.02
+	// lmfSteg steht zwischen zwei Tabellen nebeneinander, lmfAbstand zwischen zweien untereinander.
+	lmfSteg    = 6.0
+	lmfAbstand = 6.0
 )
 
-// lmfBaustein ist ein Stück Inhalt, das ungeteilt in eine Spalte gehört.
-type lmfBaustein struct {
-	zellen    []lmfZelle
-	zeilen    int
-	art       lmfArt
-	abschnitt int
-}
-
-// lmfMesser misst Textbreiten so, wie maroto sie später umbricht: gofpdf mit derselben Schrift
-// (pdfzeichen.Schrift) und derselben Form des Texts (pdfzeichen.Ersetze).
-//
-// gofpdf ist dieselbe Bibliothek, die maroto benutzt. Weil Go je Modul genau eine Fassung baut,
-// misst dieser Messer immer mit den Schriftmaßen, mit denen maroto setzt, auch nach einem
-// Versionssprung.
-type lmfMesser struct {
-	pdf *gofpdf.Fpdf
-	tr  func(string) string
-}
-
-func lmfNeuerMesser() *lmfMesser {
-	p := pdfzeichen.NewDokument()
-	return &lmfMesser{pdf: p, tr: pdfzeichen.Ersetze}
-}
-
-// groessteWortBreite ist die Breite des breitesten Wortes. Ein einzelnes Wort bricht maroto nicht
-// um, es läuft in die Nachbarzelle, etwa „Wochentag" über einer halb so breiten Spalte.
-func (me *lmfMesser) groessteWortBreite(text string, groesse float64, stil fontstyle.Type) float64 {
-	me.pdf.SetFont(pdfzeichen.Schrift, string(stil), groesse)
-	breiteste := 0.0
-	for _, wort := range strings.Split(me.tr(text), " ") {
-		breiteste = math.Max(breiteste, me.pdf.GetStringWidth(wort))
+// lmfSaetze sind alle Sätze in der Reihenfolge, in der sie probiert werden. Eine Tabelle schrumpft
+// höchstens auf drei Viertel, darunter liest sie niemand mehr; zwei in größerer Schrift sind besser.
+func lmfSaetze() []lmfSatz {
+	var saetze []lmfSatz
+	for _, art := range []struct {
+		spalten   int
+		minFaktor float64
+	}{{1, 0.75}, {2, 0.15}} {
+		for zeile := tabellenZeile; zeile > tabellenLinie; zeile -= 0.2 {
+			saetze = append(saetze, lmfSatz{art.spalten, zeile, 1})
+		}
+		for faktor := 1.0; faktor > art.minFaktor; faktor -= lmfSchritt {
+			saetze = append(saetze, lmfSatz{art.spalten, tabellenLinie, faktor})
+		}
 	}
-	return breiteste
+	return saetze
 }
 
-// passendeGroesse verkleinert die Schrift einer Zelle so weit, dass ihr längstes Wort
-// hineinpasst — höchstens bis lmfEngstens, darunter wäre die Zeile nicht mehr zu lesen.
-func (me *lmfMesser) passendeGroesse(text string, groesse float64, stil fontstyle.Type, breite float64) float64 {
-	wort := me.groessteWortBreite(text, groesse, stil)
-	if breite <= 0 || wort <= breite {
-		return groesse
-	}
-	return math.Max(groesse*breite/wort, groesse*lmfEngstens)
+// lmfBau setzt den Plan in einem Satz. Gerechnet und gezeichnet wird in voller Größe auf einer
+// Fläche, die um die Verkleinerung größer ist als der Platz auf dem Blatt.
+type lmfBau struct {
+	p          *gofpdf.Fpdf
+	tr         func(string) string
+	satz       lmfSatz
+	abschnitte []LMFPlanAbschnitt
+	termine    [][]lmfBlock // je Abschnitt
+	tabelle    tabelle
+	breite     float64 // einer Tabelle
+	hinweis    float64 // Höhe des Satzes unter der Überschrift
 }
 
-// zeilen liefert die Anzahl der Textzeilen nach dem Umbruch an Leerzeichen — dieselbe
-// Regel wie maroto (breakline.EmptySpaceStrategy), die wir jedem Text mitgeben.
-func (me *lmfMesser) zeilen(text string, groesse float64, stil fontstyle.Type, breite float64) int {
-	if strings.TrimSpace(text) == "" || breite <= 0 {
-		return 1
-	}
-	me.pdf.SetFont(pdfzeichen.Schrift, string(stil), groesse)
-	zeilen, aktuell := 1, 0.0
-	for _, wort := range strings.Split(me.tr(text), " ") {
-		if wort == "" {
+// lmfBlock ist ein Stück des Plans, das ungeteilt bleibt: ein Termin oder, ohne Zellen, der Kopf
+// seines Abschnitts.
+type lmfBlock struct {
+	abschnitt   int
+	zellen      []tabellenZelle
+	linien      [][]string
+	fortsetzung bool
+	abstand     float64
+	hoehe       float64
+}
+
+// waehleLMFSatz sucht den ersten Satz, mit dem der Plan von der Schreibstelle bis zur Fußzeile passt.
+func waehleLMFSatz(p *gofpdf.Fpdf, tr func(string) string, abschnitte []LMFPlanAbschnitt) (lmfBau, [][]lmfBlock, bool) {
+	for _, satz := range lmfSaetze() {
+		bau, ok := newLMFBau(p, tr, abschnitte, satz)
+		if !ok {
 			continue
 		}
-		stueck := wort
-		if aktuell > 0 {
-			stueck = " " + wort
+		platz := (tabellenEnde - p.GetY()) / satz.faktor
+		// Die kleinste Höhe, die reicht: So sind zwei Tabellen gleich lang statt eine voll und eine
+		// halb leer.
+		hoehe := platz
+		if satz.spalten > 1 {
+			hoehe = bau.hoehe() / float64(satz.spalten)
 		}
-		if b := me.pdf.GetStringWidth(stueck); aktuell+b <= breite {
-			aktuell += b
+		for ; hoehe <= platz; hoehe += satz.zeile {
+			if spalten, passt := bau.verteile(hoehe); passt {
+				return bau, spalten, true
+			}
+		}
+	}
+	return lmfBau{}, nil, false
+}
+
+// newLMFBau misst den Plan für einen Satz. Zurück kommt false, wenn ein Wort breiter ist als seine
+// Spalte.
+func newLMFBau(p *gofpdf.Fpdf, tr func(string) string, abschnitte []LMFPlanAbschnitt, satz lmfSatz) (lmfBau, bool) {
+	// Verkleinert schließt der Text links und rechts mit dem des Kopfs ab; der Rand der Zellen steht
+	// außerhalb.
+	rand := 2 * p.GetCellMargin()
+	breite := (blattBreite-rand)/satz.faktor + rand
+	bau := lmfBau{p: p, tr: tr, satz: satz, abschnitte: abschnitte, termine: make([][]lmfBlock, len(abschnitte)),
+		breite: (breite - float64(satz.spalten-1)*lmfSteg) / float64(satz.spalten)}
+	var zellen [][]tabellenZelle
+	for i, a := range abschnitte {
+		for _, z := range a.Zeilen {
+			termin := lmfBlock{abschnitt: i, zellen: lmfZellen(z, satz.spalten > 1)}
+			bau.termine[i] = append(bau.termine[i], termin)
+			zellen = append(zellen, termin.zellen)
+		}
+		// Eine Höhe für alle Abschnitte: Sonst begänne nebeneinander die eine Tabelle höher, nur weil
+		// ihr Satz kürzer ist.
+		linien := len(nebentextLinien(p, tr, a.Untertitel, bau.breite))
+		bau.hinweis = max(bau.hinweis, float64(linien)*nebentextLinie+1.5)
+	}
+	t := lmfTabelle(satz.spalten > 1)
+	t.zeile = satz.zeile
+	var ok bool
+	if bau.tabelle, ok = t.passeSpaltenAn(p, tr, zellen, bau.breite); !ok {
+		return lmfBau{}, false
+	}
+	for _, termine := range bau.termine {
+		for j := range termine {
+			termin, hoechste := &termine[j], 1
+			termin.linien = bau.tabelle.linien(p, tr, termin.zellen)
+			for _, linien := range termin.linien {
+				hoechste = max(hoechste, len(linien))
+			}
+			termin.hoehe = bau.tabelle.zeilenhoehe(hoechste)
+		}
+	}
+	return bau, true
+}
+
+func (b lmfBau) kopf(abschnitt int, fortsetzung bool) lmfBlock {
+	hoehe := abschnittKopfHoehe + tabellenKopf
+	if !fortsetzung {
+		hoehe += b.hinweis
+	}
+	return lmfBlock{abschnitt: abschnitt, fortsetzung: fortsetzung, hoehe: hoehe}
+}
+
+// hoehe ist die Höhe des ganzen Plans untereinander.
+func (b lmfBau) hoehe() float64 {
+	hoehe := 0.0
+	for i, termine := range b.termine {
+		if len(termine) > 0 {
+			hoehe += b.kopf(i, false).hoehe
+		}
+		for _, termin := range termine {
+			hoehe += termin.hoehe
+		}
+	}
+	return hoehe
+}
+
+// lmfFuellung ist der Stand beim Verteilen auf die Tabellen, die alle bis platz reichen.
+type lmfFuellung struct {
+	spalten     [][]lmfBlock
+	platz, frei float64
+}
+
+func (f *lmfFuellung) beginneSpalte() {
+	f.spalten, f.frei = append(f.spalten, nil), f.platz
+}
+
+func (f *lmfFuellung) setze(bloecke ...lmfBlock) {
+	letzte := len(f.spalten) - 1
+	f.spalten[letzte] = append(f.spalten[letzte], bloecke...)
+	for _, block := range bloecke {
+		f.frei -= block.abstand + block.hoehe
+	}
+}
+
+// verteile füllt die Tabellen der Reihe nach bis zur angegebenen Höhe. Ein Abschnitt, der mitten in
+// seinen Terminen umbricht, geht nebenan mit seinem Kopf weiter. Zurück kommt false, wenn nicht alles
+// Platz hat.
+func (b lmfBau) verteile(platz float64) ([][]lmfBlock, bool) {
+	f := lmfFuellung{platz: platz}
+	f.beginneSpalte()
+	for i, termine := range b.termine {
+		if len(termine) == 0 {
 			continue
 		}
-		zeilen++
-		aktuell = me.pdf.GetStringWidth(wort)
+		kopf := b.kopf(i, false)
+		if f.frei < f.platz {
+			kopf.abstand = lmfAbstand
+		}
+		// Der Kopf steht nie ohne seinen ersten Termin.
+		if kopf.abstand+kopf.hoehe+termine[0].hoehe > f.frei {
+			f.beginneSpalte()
+			kopf.abstand = 0
+		}
+		f.setze(kopf, termine[0])
+		for _, termin := range termine[1:] {
+			if termin.hoehe > f.frei {
+				f.beginneSpalte()
+				f.setze(b.kopf(i, true))
+			}
+			f.setze(termin)
+		}
 	}
-	return zeilen
+	return f.spalten, len(f.spalten) <= b.satz.spalten && f.frei >= 0
+}
+
+// zeichne setzt die Tabellen nebeneinander ab der Schreibstelle.
+func (b lmfBau) zeichne(spalten [][]lmfBlock) {
+	oben := b.p.GetY()
+	seite, _ := b.p.GetPageSize()
+	b.p.SetAutoPageBreak(false, 0)
+	b.p.TransformBegin()
+	b.p.TransformScaleXY(b.satz.faktor*100, blattRandLinks+b.p.GetCellMargin(), oben)
+	for i, bloecke := range spalten {
+		x := blattRandLinks + float64(i)*(b.breite+lmfSteg)
+		b.p.SetLeftMargin(x)
+		// Auf der größeren Fläche liegt der rechte Rand jenseits des Blatts; SetMargins nähme keinen
+		// negativen.
+		b.p.SetRightMargin(seite - x - b.breite)
+		b.p.SetXY(x, oben)
+		for _, block := range bloecke {
+			b.p.Ln(block.abstand)
+			b.zeichneBlock(block)
+		}
+	}
+	b.p.TransformEnd()
+	b.p.SetMargins(blattRandLinks, blattRandOben, blattRandRechts)
+	b.p.SetAutoPageBreak(true, blattRandUnten)
+}
+
+func (b lmfBau) zeichneBlock(block lmfBlock) {
+	if block.zellen != nil {
+		b.tabelle.zeichneStueck(b.p, b.tr, block.zellen, block.linien, block.hoehe)
+		return
+	}
+	a := b.abschnitte[block.abschnitt]
+	if block.fortsetzung {
+		setzeAbschnittKopf(b.p, b.tr, a.Titel+", Fortsetzung")
+	} else {
+		setzeAbschnittKopf(b.p, b.tr, a.Titel)
+		y := b.p.GetY()
+		zeichneNebentext(b.p, b.tr, a.Untertitel)
+		b.p.SetY(y + b.hinweis)
+	}
+	b.tabelle.zeichneKoepfe(b.p, b.tr)
 }

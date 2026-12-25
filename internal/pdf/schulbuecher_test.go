@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -59,7 +60,7 @@ func TestErzeugeSchulbuecher_CoverBleibtBeiSeinerZeile(t *testing.T) {
 		})
 	}
 
-	doc, err := ErzeugeSchulbuecher(titel, "Biologie", "")
+	doc, err := ErzeugeSchulbuecher(titel, "Biologie", "", testSchule())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +102,7 @@ func TestErzeugeSchulbuecher_Inhalt(t *testing.T) {
 		},
 	}
 
-	doc, err := ErzeugeSchulbuecher(titel, "Chemie", "Filter")
+	doc, err := ErzeugeSchulbuecher(titel, "Chemie", "Filter", testSchule())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -119,7 +120,7 @@ func TestErzeugeSchulbuecher_Inhalt(t *testing.T) {
 		"50",
 		"30",
 		"20",
-		"Filter · 1 Titel · Stand:",
+		"Filter · 1 Titel",
 	}
 
 	for _, e := range erwartet {
@@ -136,53 +137,53 @@ func TestErzeugeSchulbuecher_Inhalt(t *testing.T) {
 	}
 }
 
-// Titel, Autor und Zweig stehen gekürzt mit Auslassungszeichen da, sobald sie gedruckt breiter
-// wären als ihre Spalte; kurze Texte stehen ganz da. Gemessen wird die Breite, nicht die Zahl
-// der Zeichen.
+// Ein langer Titel läuft in seiner Spalte um und steht ganz da. Autor und Zweig sind einzeilig und
+// enden mit Auslassungszeichen, sobald sie gedruckt breiter wären als ihre Spalte; hinter einem
+// langen Autor steht noch, was bestellt ist.
 func TestErzeugeSchulbuecher_Kuerzen(t *testing.T) {
 	const (
 		langerTitel = "DEUTSCHBUCH GYMNASIUM – ALLGEMEINE AUSGABE 2019, 5. SCHULJAHR, SCHÜLERBUCH MIT ARBEITSHEFT"
-		langerAutor = "Annegret Müller-Lüdenscheidt und Kollegen"
+		langerAutor = "Annegret Müller-Lüdenscheidt, Bernd Kollege, Carla Kollegin und weitere"
 		langerZweig = "Gymnasialzweig und Realschulzweig"
+		bestellt    = " · 30 bestellt"
 	)
 	doc, err := ErzeugeSchulbuecher([]Schulbuch{
-		{Titel: langerTitel, Autor: langerAutor, ISBN: "ISBN-PROBE-1", JahrgangVon: 7, JahrgangBis: 7, Zweig: langerZweig},
+		{Titel: langerTitel, Autor: langerAutor, ISBN: "ISBN-PROBE-1", JahrgangVon: 7, JahrgangBis: 7, Zweig: langerZweig, ImZulauf: 30},
 		{Titel: "Atlas", Autor: "Diercke", ISBN: "ISBN-PROBE-2", JahrgangVon: 7, JahrgangBis: 7, Zweig: "G"},
-	}, "", "")
+	}, "", "", testSchule())
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	// Vor der ISBN stehen Titel und Autor der Zeile, hinter ihr Jahrgang und Zweig. Die Spalte
-	// des Titels nimmt, was die übrigen von der Nutzbreite lassen.
-	breiteTitel := nutzBreite - (spCover + spAutor + spISBN + spJg + spZweig + 3*spZahl)
 	texte := pdftest.TexteInReihenfolge(t, doc)
-	gefunden := 0
-	for stelle, text := range texte {
-		switch text {
-		case "ISBN-PROBE-1":
-			gefunden++
-			titel, autor, zweig := texte[stelle-2], texte[stelle-1], texte[stelle+2]
-			pdftest.InSpalte(t, titel, langerTitel, tabellenSchrift, breiteTitel-2*berichtZellRand)
-			pdftest.InSpalte(t, autor, langerAutor, tabellenSchrift, spAutor-2*berichtZellRand)
-			pdftest.InSpalte(t, zweig, langerZweig, tabellenSchrift, spZweig-2*berichtZellRand)
-			if titel == langerTitel || autor == langerAutor || zweig == langerZweig {
-				t.Errorf("lange Texte stehen ungekürzt da: %q, %q, %q", titel, autor, zweig)
-			}
-		case "ISBN-PROBE-2":
-			gefunden++
-			if titel, autor, zweig := texte[stelle-2], texte[stelle-1], texte[stelle+2]; titel != "Atlas" || autor != "Diercke" || zweig != "G" {
-				t.Errorf("kurze Texte stehen als %q, %q und %q da", titel, autor, zweig)
-			}
-		}
+	spalte := tabellenSpalte{Breite: titelBreite(false)}
+	if linien := pruefeUmbruch(t, texte, langerTitel, spalte); linien < 2 {
+		t.Errorf("der lange Titel steht in %d Linien, erwartet mehrere", linien)
 	}
-	if gefunden != 2 {
-		t.Errorf("%d von 2 Zeilen gefunden", gefunden)
+	// Vor der ISBN steht der Autor, hinter ihr Jahrgang und Zweig.
+	stelle := slices.Index(texte, "ISBN-PROBE-1")
+	if stelle < 1 || stelle+2 >= len(texte) {
+		t.Fatalf("die erste Zeile fehlt: %q", texte)
+	}
+	zusatz, zweig := texte[stelle-1], texte[stelle+2]
+	autor, da := strings.CutSuffix(zusatz, bestellt)
+	if gekuerzt, istGekuerzt := strings.CutSuffix(autor, "…"); !da || !istGekuerzt || !strings.HasPrefix(langerAutor, gekuerzt) {
+		t.Errorf("unter dem Titel steht %q, erwartet den gekürzten Autor und %q", zusatz, bestellt)
+	}
+	pdftest.InSpalte(t, zusatz, zusatz, zusatzSchrift, spalte.Breite-2*berichtZellRand)
+	if zweig == langerZweig {
+		t.Errorf("der Zweig steht ungekürzt da: %q", zweig)
+	}
+	pdftest.InSpalte(t, zweig, langerZweig, tabellenSchrift, spZweig-2*berichtZellRand)
+
+	stelle = slices.Index(texte, "ISBN-PROBE-2")
+	if titel, autor, zweig := texte[stelle-2], texte[stelle-1], texte[stelle+2]; titel != "Atlas" || autor != "Diercke" || zweig != "G" {
+		t.Errorf("kurze Texte stehen als %q, %q und %q da", titel, autor, zweig)
 	}
 }
 
 func TestErzeugeSchulbuecher_LeereAuswahl(t *testing.T) {
-	doc, err := ErzeugeSchulbuecher(nil, "", "")
+	doc, err := ErzeugeSchulbuecher(nil, "", "", testSchule())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -205,7 +206,7 @@ func TestErzeugeSchulbuecher_LeereAuswahl(t *testing.T) {
 func TestErzeugeSchulbuecher_GezaehltSpalte(t *testing.T) {
 	// 1. Ohne Gezaehlt
 	titelOhne := []Schulbuch{{Titel: "Buch 1"}}
-	docOhne, err := ErzeugeSchulbuecher(titelOhne, "", "")
+	docOhne, err := ErzeugeSchulbuecher(titelOhne, "", "", testSchule())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,7 +219,7 @@ func TestErzeugeSchulbuecher_GezaehltSpalte(t *testing.T) {
 
 	// 2. Mit Gezaehlt
 	titelMit := []Schulbuch{{Titel: "Buch 1", Gezaehlt: "02.02.2022"}}
-	docMit, err := ErzeugeSchulbuecher(titelMit, "", "")
+	docMit, err := ErzeugeSchulbuecher(titelMit, "", "", testSchule())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -369,7 +370,7 @@ func TestErzeugeSchulbuecher_AuflagenUnterDemTitel(t *testing.T) {
 		},
 		{Titel: "Mathe 8", ISBN: "978-B8", Fach: "Mathematik", JahrgangVon: 8, JahrgangBis: 8, Gesamt: 5, Verfuegbar: 5},
 	}
-	doc, err := ErzeugeSchulbuecher(titel, "Mathematik", "")
+	doc, err := ErzeugeSchulbuecher(titel, "Mathematik", "", testSchule())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -410,7 +411,7 @@ func TestErzeugeSchulbuecher_BestelltStehtUnterDemTitel(t *testing.T) {
 			{Auflage: "2. Auflage", Erscheinungsjahr: 2026}, {Auflage: "1. Auflage", Erscheinungsjahr: 2019, Gesamt: 42},
 		}},
 		{Titel: "Dichte", ISBN: "9783000000042", Gesamt: 7, Verfuegbar: 7},
-	}, "", "")
+	}, "", "", testSchule())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -428,7 +429,7 @@ func TestErzeugeSchulbuecher_BestelltStehtUnterDemTitel(t *testing.T) {
 	}{
 		{"Atome", "9783000000011", []string{"30 bestellt"}},
 		{"Basen", "9783000000028", []string{"5 bestellt"}},
-		{"Chemie", "9783000000035", []string{"28 bestellt", "Bestand aus 2 Auflagen: 0", "Exemplare der 2. Auflage · 2026,", "42 Exemplare der 1. Auflage · 2019"}},
+		{"Chemie", "9783000000035", []string{"28 bestellt", "Bestand aus 2 Auflagen: 0 Exemplare", "der 2. Auflage · 2026, 42 Exemplare der", "1. Auflage · 2019"}},
 	} {
 		oben := seiten[0].texte[f.titel]
 		letzte := oben
@@ -468,7 +469,7 @@ func TestErzeugeSchulbuecher_QuerformatBleibtInSeinerSpalte(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	doc, err := ErzeugeSchulbuecher([]Schulbuch{{Titel: "Atlas", CoverURL: "/uploads/quer.png", Gesamt: 1}}, "Erdkunde", "")
+	doc, err := ErzeugeSchulbuecher([]Schulbuch{{Titel: "Atlas", CoverURL: "/uploads/quer.png", Gesamt: 1}}, "Erdkunde", "", testSchule())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -489,8 +490,8 @@ func TestErzeugeSchulbuecher_QuerformatBleibtInSeinerSpalte(t *testing.T) {
 	if breite/mm > coverBrt+0.05 || hoehe/mm > coverH+0.05 {
 		t.Errorf("Cover ist %.1f × %.1f mm, der Platz %.0f × %.0f", breite/mm, hoehe/mm, coverBrt, coverH)
 	}
-	if links/mm < randLinks || (links+breite)/mm > randLinks+spCover {
-		t.Errorf("Cover reicht von %.1f bis %.1f mm, die Spalte von %.0f bis %.0f", links/mm, (links+breite)/mm, randLinks, randLinks+spCover)
+	if links/mm < blattRandLinks || (links+breite)/mm > blattRandLinks+spCover {
+		t.Errorf("Cover reicht von %.1f bis %.1f mm, die Spalte von %.0f bis %.0f", links/mm, (links+breite)/mm, blattRandLinks, blattRandLinks+spCover)
 	}
 }
 
@@ -541,7 +542,7 @@ func TestErzeugeSchulbuecher_SpaltenTragenIhrenInhalt(t *testing.T) {
 	doc, err := ErzeugeSchulbuecher([]Schulbuch{{
 		Titel: "Chemie Heute", ISBN: isbn, JahrgangVon: 10, JahrgangBis: 13,
 		Gezaehlt: "21.12.2026", Gesamt: 120, Verliehen: 100, Verfuegbar: 20,
-	}}, "", "")
+	}}, "", "", testSchule())
 	if err != nil {
 		t.Fatal(err)
 	}

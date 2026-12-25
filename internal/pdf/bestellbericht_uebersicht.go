@@ -59,18 +59,19 @@ func zeichneBerichtMonate(p *gofpdf.Fpdf, tr func(string) string, bestellungen [
 		jeMonat[m].betrag += o.Gesamtbetrag
 	}
 	zeichneBerichtAbschnitt(p, tr, "Übersicht nach Monat")
-	spalten := []tabellenSpalte{{Breite: 70, Kopf: "Monat"}, {Breite: 30, Kopf: "Bestellungen", Rechts: true}, {Breite: 30, Kopf: "Exemplare", Rechts: true}, {Breite: 40, Kopf: "Betrag", Rechts: true}}
+	spalten := []tabellenSpalte{{Breite: 69, Kopf: "Monat"}, {Breite: 30, Kopf: "Bestellungen", Rechts: true}, {Breite: 30, Kopf: "Exemplare", Rechts: true}, {Breite: 40, Kopf: "Betrag", Rechts: true}}
 	if !mitPreisen {
-		spalten = []tabellenSpalte{{Breite: 90, Kopf: "Monat"}, {Breite: 40, Kopf: "Bestellungen", Rechts: true}, {Breite: 40, Kopf: "Exemplare", Rechts: true}}
+		spalten = []tabellenSpalte{{Breite: 89, Kopf: "Monat"}, {Breite: 40, Kopf: "Bestellungen", Rechts: true}, {Breite: 40, Kopf: "Exemplare", Rechts: true}}
 	}
-	zeichneTabellenKopf(p, tr, spalten)
+	t := tabelle{spalten: spalten}
+	t.beginne(p, tr)
 	for m := time.January; m <= time.December; m++ {
 		if werte, ok := jeMonat[m]; ok {
 			zeile := []string{berichtMonatsnamen[m-1], fmt.Sprintf("%d", werte.count), fmt.Sprintf("%d", werte.exemplare)}
 			if mitPreisen {
 				zeile = append(zeile, werte.betrag.Euro())
 			}
-			zeichneTabellenZeile(p, tr, spalten, zeile)
+			t.zeichneZeile(p, tr, textZellen(zeile...)...)
 		}
 	}
 	gesamt := []string{"Gesamt", fmt.Sprintf("%d", len(bestellungen)), fmt.Sprintf("%d", gesamtExemplare)}
@@ -99,8 +100,8 @@ func zeichneBerichtLieferanten(p *gofpdf.Fpdf, tr func(string) string, bestellun
 		ueberschrift, letzte = "Bestellungen nach Lieferant", "Exemplare"
 	}
 	zeichneBerichtAbschnitt(p, tr, ueberschrift)
-	spalten := []tabellenSpalte{{Breite: 100, Kopf: "Lieferant"}, {Breite: 30, Kopf: "Bestellungen", Rechts: true}, {Breite: 40, Kopf: letzte, Rechts: true}}
-	zeichneTabellenKopf(p, tr, spalten)
+	t := tabelle{spalten: []tabellenSpalte{{Breite: 99, Kopf: "Lieferant", Umbrechen: true}, {Breite: 30, Kopf: "Bestellungen", Rechts: true}, {Breite: 40, Kopf: letzte, Rechts: true}}}
+	t.beginne(p, tr)
 	// Eine Map hat keine Reihenfolge: Ohne die sortierten Namen stünden die Lieferanten bei
 	// jedem Druck anders untereinander. Geordnet wie ein deutsches Register (ordnung.Sortiere);
 	// slices.Sort legt vorher fest, wie zwei Namen mit demselben Schlüssel stehen.
@@ -116,7 +117,7 @@ func zeichneBerichtLieferanten(p *gofpdf.Fpdf, tr func(string) string, bestellun
 		if !mitPreisen {
 			wert = fmt.Sprintf("%d", werte.exemplare)
 		}
-		zeichneTabellenZeile(p, tr, spalten, []string{name, fmt.Sprintf("%d", werte.count), wert})
+		t.zeichneZeile(p, tr, textZellen(name, fmt.Sprintf("%d", werte.count), wert)...)
 	}
 	p.Ln(10)
 }

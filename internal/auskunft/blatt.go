@@ -1,18 +1,14 @@
 package auskunft
 
 import (
-	"bytes"
 	"fmt"
 	"strings"
 	"time"
 
 	"bibliothek/internal/pdf"
 	"bibliothek/internal/pkg/leserart"
-	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
-
-	"github.com/phpdave11/gofpdf"
 )
 
 const (
@@ -23,102 +19,64 @@ const (
 // ErzeugeBlatt setzt die Auskunft als PDF, aus demselben Objekt, das die Tür als
 // JSON ausliefert: Das Blatt nennt, was die abgerufene Auskunft nennt.
 func ErzeugeBlatt(a Antwort, schule pdf.SchuleInfo) ([]byte, error) {
-	p := pdfzeichen.NewDokument()
-	p.SetMargins(20, 20, 20)
-	p.SetAutoPageBreak(true, 20)
-	tr := pdfzeichen.Ersetze
-	p.AddPage()
+	name := strings.TrimSpace(a.Stammdaten.Vorname + " " + a.Stammdaten.Nachname)
+	b := pdf.NewAuskunftBlatt(schule, a.Art, "Stand: "+dsgvoZeit(a.ErstelltAm), name, a.Stammdaten.Klasse)
+	b.ZeichneHinweis("Diese Auskunft enthält alle zu der oben genannten Person in diesem System " +
+		"gespeicherten personenbezogenen Daten sowie die Pflichtangaben nach Art. 15 Abs. 1 DSGVO.")
 
-	dsgvoKopf(p, tr, schule, a)
-	dsgvoStammdatenAbschnitt(p, tr, &a.Stammdaten)
-	dsgvoFotoAbschnitt(p, tr, a.Foto)
-	dsgvoAusleihAbschnitt(p, tr, a.Ausleihen)
-	dsgvoSchadensAbschnitt(p, tr, a.Schadensfaelle)
-	dsgvoVormerkAbschnitt(p, tr, a.Vormerkungen)
-	dsgvoBescheidAbschnitt(p, tr, a.Bescheide)
-	dsgvoNachbuchAbschnitt(p, tr, a.NachbuchMeldungen)
-	dsgvoProtokollAbschnitt(p, tr, a.ProtokollEintraege)
-	dsgvoVerwaltungAbschnitt(p, tr, a.Verwaltung)
-	dsgvoKontoAbschnitt(p, tr, a.Zugangskonto)
-	dsgvoFruehereKontenAbschnitt(p, tr, a.FruehereZugangskonten)
-	dsgvoVerarbeitungAbschnitt(p, tr, a.Verarbeitungsangaben)
-
-	var buf bytes.Buffer
-	if err := p.Output(&buf); err != nil {
-		return nil, err
-	}
-	return buf.Bytes(), nil
+	dsgvoStammdatenAbschnitt(b, &a.Stammdaten)
+	dsgvoFotoAbschnitt(b, a.Foto)
+	dsgvoAusleihAbschnitt(b, a.Ausleihen)
+	dsgvoSchadensAbschnitt(b, a.Schadensfaelle)
+	dsgvoVormerkAbschnitt(b, a.Vormerkungen)
+	dsgvoBescheidAbschnitt(b, a.Bescheide)
+	dsgvoNachbuchAbschnitt(b, a.NachbuchMeldungen)
+	dsgvoProtokollAbschnitt(b, a.ProtokollEintraege)
+	dsgvoVerwaltungAbschnitt(b, a.Verwaltung)
+	dsgvoKontoAbschnitt(b, a.Zugangskonto)
+	dsgvoFruehereKontenAbschnitt(b, a.FruehereZugangskonten)
+	dsgvoVerarbeitungAbschnitt(b, a.Verarbeitungsangaben)
+	return b.Bytes()
 }
 
-func dsgvoKopf(p *gofpdf.Fpdf, tr func(string) string, schule pdf.SchuleInfo, a Antwort) {
-	p.SetFont(pdfzeichen.Schrift, "B", 14)
-	p.Cell(0, 8, tr(schule.Kopfname()))
-	p.Ln(7)
-	p.SetFont(pdfzeichen.Schrift, "", 8)
-	p.SetTextColor(100, 100, 100)
-	p.Cell(0, 4, tr(schule.Anschriftzeile()))
-	p.SetTextColor(0, 0, 0)
-	p.Ln(11)
-
-	p.SetFont(pdfzeichen.Schrift, "B", 16)
-	p.Cell(0, 10, tr(a.Art))
-	p.Ln(9)
-	p.SetFont(pdfzeichen.Schrift, "", 10)
-	p.SetTextColor(90, 90, 90)
-	// Ein Kollege hat keine Klasse; bei ihm steht die Art des Lesers in der Klammer.
-	st := a.Stammdaten
-	zuordnung := "Klasse " + st.Klasse
-	if st.Klasse == "" {
-		zuordnung = dsgvoLeserart(st.Art)
-	}
-	p.Cell(0, 6, tr(fmt.Sprintf("Betroffene Person: %s %s, %s", st.Vorname, st.Nachname, zuordnung)))
-	p.Ln(5)
-	p.Cell(0, 6, tr("Erstellt am: "+dsgvoZeit(a.ErstelltAm)))
-	p.SetTextColor(0, 0, 0)
-	p.Ln(9)
-	p.SetFont(pdfzeichen.Schrift, "", 9)
-	p.MultiCell(0, 5, tr("Diese Auskunft enthält alle zu der oben genannten Person in diesem System "+
-		"gespeicherten personenbezogenen Daten sowie die Pflichtangaben nach Art. 15 Abs. 1 DSGVO."), "", "L", false)
-}
-
-func dsgvoStammdatenAbschnitt(p *gofpdf.Fpdf, tr func(string) string, st *Stammdaten) {
-	dsgvoAbschnitt(p, tr, "1. Stammdaten")
-	dsgvoZeile(p, tr, "Interne ID", st.ID)
+func dsgvoStammdatenAbschnitt(b *pdf.AuskunftBlatt, st *Stammdaten) {
+	b.ZeichneAbschnitt("1. Stammdaten")
+	dsgvoZeile(b, "Interne ID", st.ID)
 	// Jedes Feld hat hier seine Zeile; TestBlatt_DrucktJedesStammdatenfeld liest den Quelltext.
-	dsgvoZeile(p, tr, "Art des Lesers", dsgvoLeserart(st.Art))
-	dsgvoZeile(p, tr, "Ausweisnummer", st.BarcodeID)
-	dsgvoZeile(p, tr, "Vorname", st.Vorname)
-	dsgvoZeile(p, tr, "Nachname", st.Nachname)
-	dsgvoZeile(p, tr, "Klasse", st.Klasse)
-	dsgvoZeile(p, tr, "Geburtsdatum", dsgvoTextOderStrich(st.Geburtsdatum))
-	dsgvoZeile(p, tr, "Schuleintritt", dsgvoTextOderStrich(st.SchulEintrittAm))
-	dsgvoZeile(p, tr, "Abgangsjahr", fmt.Sprint(st.AbgaengerJahr))
-	dsgvoZeile(p, tr, "Ehemalig seit", dsgvoZeitOderStrich(st.AbgaengerSeit))
-	dsgvoZeile(p, tr, "Letzter abgeschlossener Vorgang", dsgvoZeitOderStrich(st.LetzterVorgangAm))
-	dsgvoZeile(p, tr, "LUSD-ID", dsgvoTextOderStrich(st.LUSDID))
-	dsgvoZeile(p, tr, "Zuletzt im LUSD-Export bestätigt", dsgvoZeitOderStrich(st.LUSDBestaetigtAm))
-	dsgvoZeile(p, tr, "Anonymisiert am", dsgvoZeitOderStrich(st.AnonymisiertAm))
-	dsgvoZeile(p, tr, "Straße und Hausnummer", strings.TrimSpace(st.Strasse+" "+st.Hausnummer))
-	dsgvoZeile(p, tr, "PLZ und Ort", strings.TrimSpace(st.Plz+" "+st.Ort))
-	dsgvoZeile(p, tr, "Eltern-E-Mail", st.ElternEmail)
-	dsgvoZeile(p, tr, "Telefon", st.Telefon)
-	dsgvoZeile(p, tr, "Bemerkung", st.Bemerkung)
+	dsgvoZeile(b, "Art des Lesers", dsgvoLeserart(st.Art))
+	dsgvoZeile(b, "Ausweisnummer", st.BarcodeID)
+	dsgvoZeile(b, "Vorname", st.Vorname)
+	dsgvoZeile(b, "Nachname", st.Nachname)
+	dsgvoZeile(b, "Klasse", st.Klasse)
+	dsgvoZeile(b, "Geburtsdatum", dsgvoTagOderStrich(st.Geburtsdatum))
+	dsgvoZeile(b, "Schuleintritt", dsgvoTagOderStrich(st.SchulEintrittAm))
+	dsgvoZeile(b, "Abgangsjahr", fmt.Sprint(st.AbgaengerJahr))
+	dsgvoZeile(b, "Ehemalig seit", dsgvoZeitOderStrich(st.AbgaengerSeit))
+	dsgvoZeile(b, "Letzter abgeschlossener Vorgang", dsgvoZeitOderStrich(st.LetzterVorgangAm))
+	dsgvoZeile(b, "LUSD-ID", dsgvoTextOderStrich(st.LUSDID))
+	dsgvoZeile(b, "Zuletzt im LUSD-Export bestätigt", dsgvoZeitOderStrich(st.LUSDBestaetigtAm))
+	dsgvoZeile(b, "Anonymisiert am", dsgvoZeitOderStrich(st.AnonymisiertAm))
+	dsgvoZeile(b, "Straße und Hausnummer", strings.TrimSpace(st.Strasse+" "+st.Hausnummer))
+	dsgvoZeile(b, "PLZ und Ort", strings.TrimSpace(st.Plz+" "+st.Ort))
+	dsgvoZeile(b, "Eltern-E-Mail", st.ElternEmail)
+	dsgvoZeile(b, "Telefon", st.Telefon)
+	dsgvoZeile(b, "Bemerkung", st.Bemerkung)
 	for _, zeile := range altdatenZeilen(st.Altdaten) {
-		dsgvoZeile(p, tr, "Aus der bisherigen Bibliothekssoftware: "+zeile.Tabelle, zeile.Werte)
+		dsgvoZeile(b, "Aus der bisherigen Bibliothekssoftware: "+zeile.Tabelle, zeile.Werte)
 	}
-	dsgvoZeile(p, tr, "Gesperrt", dsgvoJaNein(st.IstGesperrt))
-	dsgvoZeile(p, tr, "Manuell gesperrt", dsgvoJaNein(st.IstVonHandGesperrt))
-	dsgvoZeile(p, tr, "Sperrgrund", dsgvoTextOderStrich(st.Sperrgrund))
-	dsgvoZeile(p, tr, "Ehemalig", dsgvoJaNein(st.IstAbgaenger))
-	dsgvoZeile(p, tr, "Erfasst am", dsgvoZeit(st.ErstelltAm))
-	dsgvoZeile(p, tr, "Zuletzt geändert", dsgvoZeit(st.AktualisiertAm))
+	dsgvoZeile(b, "Gesperrt", dsgvoJaNein(st.IstGesperrt))
+	dsgvoZeile(b, "Manuell gesperrt", dsgvoJaNein(st.IstVonHandGesperrt))
+	dsgvoZeile(b, "Sperrgrund", dsgvoTextOderStrich(st.Sperrgrund))
+	dsgvoZeile(b, "Ehemalig", dsgvoJaNein(st.IstAbgaenger))
+	dsgvoZeile(b, "Erfasst am", dsgvoZeit(st.ErstelltAm))
+	dsgvoZeile(b, "Zuletzt geändert", dsgvoZeit(st.AktualisiertAm))
 	if st.GeloeschtAm != nil {
-		dsgvoZeile(p, tr, "Im Papierkorb seit", dsgvoZeit(*st.GeloeschtAm))
+		dsgvoZeile(b, "Im Papierkorb seit", dsgvoZeit(*st.GeloeschtAm))
 	}
 	// Die Anmeldedaten selbst stehen nicht hier, sondern in Abschnitt 10 (sie gehören zum
 	// Konto, nicht zum Leser); dass es eines gibt, ist aber eine Angabe über diese Person.
-	dsgvoZeile(p, tr, "Zugangskonto vorhanden", dsgvoJaNein(st.HatZugangskonto))
-	dsgvoZeile(p, tr, "Von einem ähnlichen Leser unterschieden am", dsgvoZeitenOderStrich(st.NichtDoppeltAm))
+	dsgvoZeile(b, "Zugangskonto vorhanden", dsgvoJaNein(st.HatZugangskonto))
+	dsgvoZeile(b, "Von einem ähnlichen Leser unterschieden am", dsgvoZeitenOderStrich(st.NichtDoppeltAm))
 }
 
 // dsgvoLeserart schreibt die gespeicherte Art aus. Der Wert steht so in der Datenbank
@@ -140,19 +98,19 @@ func dsgvoLeserart(art string) string {
 	return leserart.Bezeichnung(art)
 }
 
-func dsgvoFotoAbschnitt(p *gofpdf.Fpdf, tr func(string) string, foto Foto) {
-	dsgvoAbschnitt(p, tr, "2. Ausweisfoto")
-	dsgvoZeile(p, tr, "Vorhanden", dsgvoJaNein(foto.Vorhanden))
+func dsgvoFotoAbschnitt(b *pdf.AuskunftBlatt, foto Foto) {
+	b.ZeichneAbschnitt("2. Ausweisfoto")
+	dsgvoZeile(b, "Vorhanden", dsgvoJaNein(foto.Vorhanden))
 	if foto.AktualisiertAm != nil {
-		dsgvoZeile(p, tr, "Aktualisiert am", dsgvoZeit(*foto.AktualisiertAm))
+		dsgvoZeile(b, "Aktualisiert am", dsgvoZeit(*foto.AktualisiertAm))
 	}
-	dsgvoZeile(p, tr, "Hinweis", foto.Hinweis)
+	dsgvoZeile(b, "Hinweis", foto.Hinweis)
 }
 
-func dsgvoSchadensAbschnitt(p *gofpdf.Fpdf, tr func(string) string, schaeden []Schadensfall) {
-	dsgvoAbschnitt(p, tr, fmt.Sprintf("4. Schadens- und Verlustfälle: %d", len(schaeden)))
+func dsgvoSchadensAbschnitt(b *pdf.AuskunftBlatt, schaeden []Schadensfall) {
+	b.ZeichneAbschnitt(fmt.Sprintf("4. Schadens- und Verlustfälle: %d", len(schaeden)))
 	if len(schaeden) == 0 {
-		dsgvoLeer(p, tr)
+		dsgvoLeer(b)
 		return
 	}
 	for _, f := range schaeden {
@@ -167,21 +125,19 @@ func dsgvoSchadensAbschnitt(p *gofpdf.Fpdf, tr func(string) string, schaeden []S
 				status += " (Grund: " + *f.Stornierungsgrund + ")"
 			}
 		}
-		dsgvoEintragTitel(p, tr, f.Beschreibung)
-		dsgvoEintragZeile(p, tr, fmt.Sprintf("Betrag: %s EUR · Status: %s · gemeldet: %s",
+		dsgvoEintrag(b, f.Beschreibung, fmt.Sprintf("Betrag: %s · Status: %s · gemeldet: %s",
 			dsgvoBetrag(f.Betrag), status, dsgvoDatum(f.ErstelltAm)))
 	}
 }
 
-func dsgvoVormerkAbschnitt(p *gofpdf.Fpdf, tr func(string) string, vormerkungen []Vormerkung) {
-	dsgvoAbschnitt(p, tr, fmt.Sprintf("5. Vormerkungen: %d", len(vormerkungen)))
+func dsgvoVormerkAbschnitt(b *pdf.AuskunftBlatt, vormerkungen []Vormerkung) {
+	b.ZeichneAbschnitt(fmt.Sprintf("5. Vormerkungen: %d", len(vormerkungen)))
 	if len(vormerkungen) == 0 {
-		dsgvoLeer(p, tr)
+		dsgvoLeer(b)
 		return
 	}
 	for _, v := range vormerkungen {
-		dsgvoEintragTitel(p, tr, v.Titel)
-		dsgvoEintragZeile(p, tr, fmt.Sprintf("Status: %s · erstellt: %s%s",
+		dsgvoEintrag(b, v.Titel, fmt.Sprintf("Status: %s · erstellt: %s%s",
 			v.Status, dsgvoDatum(v.ErstelltAm), dsgvoNotiz(v.Notiz)))
 	}
 }
@@ -189,32 +145,30 @@ func dsgvoVormerkAbschnitt(p *gofpdf.Fpdf, tr func(string) string, vormerkungen 
 // dsgvoBescheidAbschnitt nennt die Schadensersatz-Bescheide, die an diese Person gerichtet
 // waren. Die Positionen stehen als Schadensfälle in Abschnitt 4; hier steht der Brief selbst
 // mit Nummer, Frist, Summe und Zustand.
-func dsgvoBescheidAbschnitt(p *gofpdf.Fpdf, tr func(string) string, bescheide []Bescheid) {
-	dsgvoAbschnitt(p, tr, fmt.Sprintf("6. Schadensersatz-Bescheide: %d", len(bescheide)))
+func dsgvoBescheidAbschnitt(b *pdf.AuskunftBlatt, bescheide []Bescheid) {
+	b.ZeichneAbschnitt(fmt.Sprintf("6. Schadensersatz-Bescheide: %d", len(bescheide)))
 	if len(bescheide) == 0 {
-		dsgvoLeer(p, tr)
+		dsgvoLeer(b)
 		return
 	}
-	for _, b := range bescheide {
-		dsgvoEintragTitel(p, tr, "Bescheid "+b.Referenznummer)
-		dsgvoEintragZeile(p, tr, fmt.Sprintf("vom %s · Frist: %s · Betrag: %s EUR · Status: %s",
-			dsgvoDatum(b.BriefDatum), dsgvoDatum(b.FristBis),
-			dsgvoBetrag(b.Gesamtbetrag), b.Status))
+	for _, brief := range bescheide {
+		dsgvoEintrag(b, "Bescheid "+brief.Referenznummer, fmt.Sprintf("vom %s · Frist: %s · Betrag: %s · Status: %s",
+			dsgvoDatum(brief.BriefDatum), dsgvoDatum(brief.FristBis),
+			dsgvoBetrag(brief.Gesamtbetrag), brief.Status))
 	}
 }
 
 // dsgvoNachbuchAbschnitt nennt die Nachbuch-Meldungen, in denen die Person steht: Die Theke
 // hat ohne Netz gescannt, und beim späteren Buchen wich das Ergebnis vom Scan ab. Eine Meldung
 // nennt keine andere Person, nur die Rolle, in der diese hier beteiligt war.
-func dsgvoNachbuchAbschnitt(p *gofpdf.Fpdf, tr func(string) string, meldungen []NachbuchMeldung) {
-	dsgvoAbschnitt(p, tr, fmt.Sprintf("7. Meldungen zu Buchungen nach einem Netzausfall: %d", len(meldungen)))
+func dsgvoNachbuchAbschnitt(b *pdf.AuskunftBlatt, meldungen []NachbuchMeldung) {
+	b.ZeichneAbschnitt(fmt.Sprintf("7. Meldungen zu Buchungen nach einem Netzausfall: %d", len(meldungen)))
 	if len(meldungen) == 0 {
-		dsgvoLeer(p, tr)
+		dsgvoLeer(b)
 		return
 	}
 	for _, m := range meldungen {
 		ergebnis := dsgvoNachbuchErgebnis(m.Ergebnis)
-		dsgvoEintragTitel(p, tr, ergebnis)
 		grund := ""
 		if m.Grund != nil && *m.Grund != "" && *m.Grund != ergebnis {
 			grund = " · Grund: " + *m.Grund
@@ -223,7 +177,7 @@ func dsgvoNachbuchAbschnitt(p *gofpdf.Fpdf, tr func(string) string, meldungen []
 		if m.QuittiertAm != nil {
 			bearbeitet = "bearbeitet am " + dsgvoDatum(*m.QuittiertAm)
 		}
-		dsgvoEintragZeile(p, tr, fmt.Sprintf("Buch: %s · gescannt: %s · beteiligt als %s%s · %s",
+		dsgvoEintrag(b, ergebnis, fmt.Sprintf("Buch: %s · gescannt: %s · beteiligt als %s%s · %s",
 			dsgvoWertOderStrich(m.Barcode), dsgvoZeit(m.GescanntAm),
 			dsgvoNachbuchRolle(m.Rolle), grund, bearbeitet))
 	}
@@ -264,17 +218,15 @@ func dsgvoNachbuchRolle(rolle string) string {
 	return rolle
 }
 
-func dsgvoVerarbeitungAbschnitt(p *gofpdf.Fpdf, tr func(string) string, va Verarbeitungsangaben) {
-	dsgvoAbschnitt(p, tr, "11. Angaben zur Verarbeitung (Art. 15 Abs. 1 DSGVO)")
-	dsgvoAbsatz(p, tr, "Verarbeitungszwecke", strings.Join(va.Zwecke, "; "))
-	dsgvoAbsatz(p, tr, "Rechtsgrundlage", va.Rechtsgrundlage)
-	dsgvoAbsatz(p, tr, "Empfänger", va.Empfaenger)
-	dsgvoAbsatz(p, tr, "Speicherdauer", va.Speicherdauer)
-	dsgvoAbsatz(p, tr, "Herkunft der Daten", va.Herkunft)
-	dsgvoAbsatz(p, tr, "Betroffenenrechte", va.Betroffenenrechte)
+func dsgvoVerarbeitungAbschnitt(b *pdf.AuskunftBlatt, va Verarbeitungsangaben) {
+	b.ZeichneAbschnitt("11. Angaben zur Verarbeitung (Art. 15 Abs. 1 DSGVO)")
+	dsgvoZeile(b, "Verarbeitungszwecke", strings.Join(va.Zwecke, "; "))
+	dsgvoZeile(b, "Rechtsgrundlage", va.Rechtsgrundlage)
+	dsgvoZeile(b, "Empfänger", va.Empfaenger)
+	dsgvoZeile(b, "Speicherdauer", va.Speicherdauer)
+	dsgvoZeile(b, "Herkunft der Daten", va.Herkunft)
+	dsgvoZeile(b, "Betroffenenrechte", va.Betroffenenrechte)
 }
-
-// ── Layout-Helfer ────────────────────────────────────────────────────────────
 
 // dsgvoZeit und dsgvoDatum schreiben einen Zeitpunkt in der Schulzeitzone. Aus der Datenbank
 // kommt er über pgx in der Zone des Prozesses an (time.Local), und der Container läuft in UTC:
@@ -286,6 +238,15 @@ func dsgvoZeit(t time.Time) string {
 
 func dsgvoDatum(t time.Time) string {
 	return t.In(schulzeit.Zone()).Format(dsgvoDatumFormat)
+}
+
+// dsgvoTagOderStrich bringt einen Tag, den die Abfrage als Text liefert (Jahr zuerst), in die
+// Schreibweise des Blatts; ohne Wert steht ein Strich.
+func dsgvoTagOderStrich(s *string) string {
+	if s == nil {
+		return "–"
+	}
+	return dsgvoWertOderStrich(dsgvoProtokollZeit(*s))
 }
 
 // dsgvoZeitOderStrich liefert den Zeitpunkt oder einen Strich, wie dsgvoTextOderStrich für Texte.

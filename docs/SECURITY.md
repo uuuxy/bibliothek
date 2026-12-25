@@ -293,25 +293,16 @@ Zuschnitt begrenzt den Schaden:
 - `{@html}` wird im gesamten Frontend nicht eingesetzt.
 - SVG-Icons sind hartcodierte Konstanten, keine benutzerkontrollierten Werte.
 
-#### Die eine Naht, an der Svelte nicht mehr schützt: der Druckpfad
+#### Gedruckte Listen: kein Markup aus Stammdaten
 
-Die Ausleiher-Liste baut ihr Druckdokument als String und schreibt es per
-`document.write` in ein neues Fenster. Dort endet Svelters automatische Maskierung;
-`schueler_name`, `schueler_nachname`, `klasse`, `exemplar_barcode` und der Buchtitel werden
-deshalb ausdrücklich maskiert.
+Kein Druckweg der Oberfläche schreibt HTML. Listen und Zettel schickt die Seite als Text an
+`POST /api/print/liste` und `/api/print/zettel`; der Server setzt daraus ein PDF, und ein Titel mit
+`<img …>` steht als Text in seiner Zelle. Die zwei Türen verlangen eines der Rechte, mit denen eine
+Seite Listen zeigt, lesen aus der Datenbank nur Name und Anschrift der Schule, speichern nichts und
+schreiben den Rumpf in kein Log.
 
-Gemessen in Chromium mit dem echten CSP-String: `<script>` und `onerror` blockierte die CSP, die ein
-per `window.open('')` erzeugtes `about:blank` vom Opener erbt; ein `<img>` mit fremder Adresse lud,
-weil `img-src` `https:` erlaubte. Das war HTML-Injektion mit Abflusskanal, keine Skriptausführung.
-Behoben: Die Werte werden maskiert (`utils/escapeHtml.js`), und `img-src` kennt kein `https:` mehr
-(siehe unten).
-
-Der Auto-Druck steht im Opener: Als `<script>` im geschriebenen Dokument blockierte ihn dieselbe CSP,
-und das Fenster bliebe ohne Druck stehen.
-
-Gate: `frontend/src/lib/utils/ausleiherDruck.test.js` prüft das **fertige Dokument**, nicht den
-Maskier-Helfer; ein Test des Helfers belegt nur, dass er maskiert, nicht, dass er an jeder
-Einsetzstelle aufgerufen wird.
+Gate: `frontend/src/lib/frontend-hygiene-druck.test.js` (kein `document.write`, kein `srcdoc`,
+`window.print()` nur für die Ausweiskarte).
 
 ---
 
@@ -841,9 +832,9 @@ gilt auch für Zwischenspeicher im Netz (RFC 9111, 5.2.2.5).
 
 ### `img-src` ohne `https:`
 
-Ein pauschales `https:` erlaubte Bilder von **jedem** fremden Server. Was das wert wäre,
-ist oben unter XSS gemessen: Bilder sind der offene Weg für eingeschleustes Markup,
-während Skripte blockiert werden.
+Ein pauschales `https:` erlaubte Bilder von **jedem** fremden Server. Gemessen in Chromium mit
+dieser Richtlinie: `<script>` und `onerror` in eingeschleustem Markup blockiert sie, ein `<img>`
+mit fremder Adresse lüde und trüge in der Adresse Daten nach außen.
 
 Cover direkt bei Google Books und OpenLibrary zu holen, meldete den Browser jeder Lehrkraft
 bei einem Dritten an und gäbe dabei preis, welche ISBNs die Schule gerade ansieht. Alle

@@ -132,6 +132,7 @@ func (t *Tueren) BestellmailVermerkNehmen() http.HandlerFunc {
 func (t *Tueren) baueBestellmailErneut(ctx context.Context, bestellungID string, auftrag *repository.BestellmailAuftrag) (bestellmailDaten, error) {
 	daten := bestellmailDaten{
 		Empfaenger:   auftrag.Empfaenger,
+		Lieferant:    auftrag.LieferantName,
 		Kundennummer: auftrag.Kundennummer,
 		Mittel:       auftrag.Mittel,
 		Nachlass:     auftrag.Nachlass,

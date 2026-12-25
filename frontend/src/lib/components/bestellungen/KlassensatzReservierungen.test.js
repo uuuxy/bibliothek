@@ -4,7 +4,7 @@ import KlassensatzReservierungen from './KlassensatzReservierungen.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
-import { FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
+import { druckeListe } from '../../utils/listenDruck.js';
 
 vi.mock('../../apiFetch.js', () => ({
 	apiFetch: vi.fn(),
@@ -13,6 +13,10 @@ vi.mock('../../apiFetch.js', () => ({
 	leseApiFehler: vi.fn(async (/** @type {any} */ res) => JSON.parse(await res.text()).error)
 }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
+vi.mock('../../utils/listenDruck.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	druckeListe: vi.fn(async () => true)
+}));
 
 // Dieselbe Klasse wie bei den Anliegen: Eine leere Warteschlange heißt „niemand wartet",
 // und genau das stand bis zum 12.09.2026 auch dann da, wenn der Abruf gescheitert war.
@@ -404,37 +408,20 @@ describe('KlassensatzReservierungen: Liste drucken', () => {
 	});
 
 	it('druckt die offenen Reservierungen, nicht die bereitgestellten', async () => {
-		const fenster = {
-			document: { open: vi.fn(), write: vi.fn(), close: vi.fn() },
-			focus: vi.fn(),
-			print: vi.fn()
-		};
-		vi.spyOn(window, 'open').mockReturnValue(/** @type {any} */ (fenster));
 		const screen = zeige([OFFEN, ERLEDIGT]);
 		await screen.findByText('Natura 7');
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Liste drucken' }));
 
-		const html = fenster.document.write.mock.calls[0][0];
-		expect(html).toContain('<h1>Klassensatz-Reservierungen</h1>');
-		expect(html).toContain('Natura 7');
-		expect(html).not.toContain('Fokus Physik 8');
-		expect(fenster.print).toHaveBeenCalledTimes(1);
+		const [liste] = vi.mocked(druckeListe).mock.lastCall ?? [];
+		expect(liste?.titel).toBe('Klassensatz-Reservierungen');
+		expect(liste?.zeilen).toHaveLength(1);
+		expect(JSON.stringify(liste?.zeilen)).toContain('Natura 7');
 	});
 
 	it('sperrt „Liste drucken“, solange niemand wartet', async () => {
 		const screen = zeige([ERLEDIGT]);
 		await screen.findByText('Keine offenen Klassensatz-Reservierungen');
 		expect(screen.getByRole('button', { name: 'Liste drucken' })).toHaveProperty('disabled', true);
-	});
-
-	it('meldet, wenn der Browser das Druckfenster nicht öffnet', async () => {
-		vi.spyOn(window, 'open').mockReturnValue(null);
-		const screen = zeige([OFFEN]);
-		await screen.findByText('Natura 7');
-
-		await fireEvent.click(screen.getByRole('button', { name: 'Liste drucken' }));
-
-		expect(snackbars.addToast).toHaveBeenCalledWith(FENSTER_BLOCKIERT, 'warning');
 	});
 });

@@ -21,12 +21,11 @@ var pdfRegeln = []struct{ muster, tuer, warum string }{
 	{"gofpdf.NewCustom(", "", "Dokument ohne die eingebetteten Schriften; Form: pdfzeichen.NewDokument()"},
 	{`SetFont("`, "", "Familie als Text, womöglich eine Standardschrift; Form: SetFont(pdfzeichen.Schrift, …)"},
 	{"UnicodeTranslatorFromDescriptor(", "", "Übersetzer nach cp1252; Form: tr := pdfzeichen.Ersetze"},
-	{"config.NewBuilder(", "internal/pdf/maroto_text.go", "maroto ohne die eingebetteten Schriften; Form: marotoKonfig()"},
-	{`maroto/v2/pkg/consts/fontfamily"`, "", "Standardfamilie von maroto; die Grundschrift setzt marotoKonfig"},
+	{"johnfercher/maroto", "", "zweiter Baukasten neben gofpdf, an Kopf, Tabelle und Schrift der Blätter vorbei; Form: newBlatt()"},
 }
 
-// Ratsche: Jedes Dokument mit gofpdf entsteht über pdfzeichen.NewDokument und setzt nur dessen
-// Schriften; jede Konfiguration von maroto beginnt mit pdf.marotoKonfig.
+// Ratsche: Jedes Dokument entsteht mit gofpdf über pdfzeichen.NewDokument und setzt nur dessen
+// Schriften.
 //
 // Warum: Die Standardschriften des PDF (Arial, Times, Courier) kennen nur cp1252. Ein Erzeuger, der
 // sein Dokument selbst anlegt oder eine von ihnen wählt, druckt für ş, ł oder ǧ einen Punkt. Zwei
@@ -80,9 +79,9 @@ func TestPDFDokument_NurUeberPdfzeichen(t *testing.T) {
 	}
 	// Nicht-leer-Garantie: Findet der Scanner die Türen und die Schriftwahl nicht mehr, prüft er
 	// nichts.
-	if setFont < 100 || anDerTuer["gofpdf.New("] == 0 || anDerTuer["config.NewBuilder("] == 0 {
-		t.Fatalf("%d SetFont, an den Türen %d gofpdf.New und %d config.NewBuilder gefunden — der Scanner "+
-			"greift nicht mehr (erwartet über 100 und je einen)", setFont, anDerTuer["gofpdf.New("], anDerTuer["config.NewBuilder("])
+	if setFont < 50 || anDerTuer["gofpdf.New("] == 0 {
+		t.Fatalf("%d SetFont, an der Tür %d gofpdf.New gefunden — der Scanner greift nicht mehr "+
+			"(erwartet über 50 und einen)", setFont, anDerTuer["gofpdf.New("])
 	}
 	if len(verstoesse) > 0 {
 		t.Fatalf("PDF an den eingebetteten Schriften vorbei, ş, ł oder ǧ stünden als Punkt auf dem Blatt:\n  %s",
@@ -104,7 +103,7 @@ func TestPDFDokument_NurUeberPdfzeichen(t *testing.T) {
 // selbst.
 //
 // Blindheit: ein Übersetzer unter anderem Namen; eine Methode Format, die keinen Zeitpunkt
-// formatiert. Die Erzeuger mit maroto hält TestPDFMaroto_TextNurUeberMarotoText.
+// formatiert.
 
 // druckMethoden nennt je Druckmethode von gofpdf die Zahl ihrer Argumente und die Stelle des
 // Texts. Die Zahl hält andere Methoden gleichen Namens heraus (ein Write mit einem Argument).
@@ -233,10 +232,10 @@ func TestPDFDruck_JederTextGehtDurchDenUebersetzer(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Nicht-leer-Garantie: Liest der Scanner keine Druckaufrufe mehr, prüft er nichts. Es sind
-	// etwa 130, weil die Berichte ihre Tabellen über gemeinsame Helfer zeichnen
-	// (internal/pdf/blatt_stil.go).
-	if gelesen < 100 {
-		t.Fatalf("nur %d Druckaufrufe gelesen — der Scanner greift nicht mehr (erwartet über 100)", gelesen)
+	// etwa 70, weil die Blätter Kopf, Tabelle und Sätze über gemeinsame Helfer zeichnen
+	// (internal/pdf/blatt.go).
+	if gelesen < 50 {
+		t.Fatalf("nur %d Druckaufrufe gelesen — der Scanner greift nicht mehr (erwartet über 50)", gelesen)
 	}
 	if len(verstoesse) > 0 {
 		t.Fatalf("Text ohne Übersetzer gedruckt: Umlaute stünden verstümmelt auf dem Blatt.\n  %s\n"+
@@ -281,78 +280,5 @@ func TestPDFDruck_DetektorKenntJedeForm(t *testing.T) {
 		"w.Write(bytes)\nbetrag.Text(wert)\np.Cell(10, 5, tr(name))\n}\n"
 	if v, n := druckaufrufeOhneUebersetzer(t, "probe.go", andere); n != 5 || len(v) != 4 {
 		t.Errorf("Druckmethoden: gelesen %d, gemeldet %d (%v) — erwartet 5 gelesen und 4 gemeldet", n, len(v), v)
-	}
-}
-
-// marotoTextPakete sind die Bausteine von maroto, die Text setzen. maroto übersetzt ihn selbst mit
-// dem cp1252-Übersetzer von gofpdf, an der Ersetzung aus pdfzeichen vorbei.
-var marotoTextPakete = map[string]bool{
-	"github.com/johnfercher/maroto/v2/pkg/components/text":      true,
-	"github.com/johnfercher/maroto/v2/pkg/components/signature": true,
-}
-
-// marotoTextTuer ist die eine Datei, die sie einbinden darf (pdf.marotoText).
-const marotoTextTuer = "internal/pdf/maroto_text.go"
-
-// Ratsche: Jeder Text, den ein Erzeuger mit maroto druckt, geht durch pdf.marotoText.
-//
-// Warum: maroto ruft den cp1252-Übersetzer von gofpdf für jeden Text in einer Standardschrift
-// selbst auf. Ein Text, der direkt an text.New geht, steht als „Ay.e" statt „Ayse" auf
-// Kontoauszug, Rechnung oder LMF-Plan.
-//
-// Regel: Die Bausteine mit Text (marotoTextPakete) bindet nur marotoTextTuer ein. Sieht nicht: die
-// Seitenzahl aus der Konfiguration von maroto (ein festes Muster) und die Angaben im Kopf des
-// Dokuments (Titel, Autor); beides ist nicht im Einsatz.
-func TestPDFMaroto_TextNurUeberMarotoText(t *testing.T) {
-	wechsleInDieWurzel(t)
-	var verstoesse []string
-	mitMaroto, tuerGefunden := 0, false
-	err := filepath.WalkDir(".", func(pfad string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() {
-			if d.Name() == "node_modules" || d.Name() == ".git" || d.Name() == "frontend" {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if !strings.HasSuffix(pfad, ".go") || strings.HasSuffix(pfad, "_test.go") {
-			return nil
-		}
-		datei, err := parser.ParseFile(token.NewFileSet(), pfad, nil, parser.ImportsOnly)
-		if err != nil {
-			return err
-		}
-		for _, imp := range datei.Imports {
-			paket, err := strconv.Unquote(imp.Path.Value)
-			if err != nil {
-				return err
-			}
-			if strings.HasPrefix(paket, "github.com/johnfercher/maroto/") {
-				mitMaroto++
-			}
-			if !marotoTextPakete[paket] {
-				continue
-			}
-			if filepath.ToSlash(pfad) == marotoTextTuer {
-				tuerGefunden = true
-				continue
-			}
-			verstoesse = append(verstoesse, pfad+": "+paket)
-		}
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Nicht-leer-Garantie: Ohne die Tür und ohne Erzeuger mit maroto prüft die Regel nichts.
-	if !tuerGefunden || mitMaroto < 10 {
-		t.Fatalf("%s bindet das Text-Paket nicht ein (%v), %d Einbindungen von maroto gefunden — die Regel greift ins Leere",
-			marotoTextTuer, tuerGefunden, mitMaroto)
-	}
-	if len(verstoesse) > 0 {
-		t.Fatalf("Text an maroto vorbei an der Ersetzung: ş, ł, ğ stünden als Punkte auf dem Blatt.\n  %s\n"+
-			"Form: marotoText(wert, props.Text{…}) aus %s.", strings.Join(verstoesse, "\n  "), marotoTextTuer)
 	}
 }

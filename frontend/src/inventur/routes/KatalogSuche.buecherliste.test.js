@@ -4,8 +4,7 @@ import Katalogseite from './KatalogSuche.svelte';
 import { holeBuecherListe } from '$lib/admin_api.js';
 import { vergissTitelListen } from '$lib/titelListe.svelte.js';
 import { appState, beginneKatalogVorn } from '$lib/store.svelte.js';
-import { snackbars } from '../../lib/stores/snackbars.svelte.js';
-import { FENSTER_BLOCKIERT } from '../../lib/utils/listenDruck.js';
+import { druckeListe } from '../../lib/utils/listenDruck.js';
 import { apiFetch } from '../../lib/apiFetch.js';
 
 vi.mock('../../lib/apiFetch.js', async (importOriginal) => ({
@@ -15,6 +14,10 @@ vi.mock('../../lib/apiFetch.js', async (importOriginal) => ({
 vi.mock('$lib/admin_api.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
 	holeBuecherListe: vi.fn()
+}));
+vi.mock('../../lib/utils/listenDruck.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	druckeListe: vi.fn(async () => true)
 }));
 
 const buch = (/** @type {number} */ n, /** @type {any} */ felder = {}) => ({
@@ -35,10 +38,14 @@ const KATALOG = [
 	...Array.from({ length: 60 }, (_, i) => buch(100 + i, { title: `Sternenbuch ${i}` }))
 ];
 
-/** @type {string[]} */
-let gedruckt = [];
-/** @type {any} */
-let fenster;
+/** Die gedruckte Liste, ihre Zeilen als Zellen. */
+const gedruckt = () => {
+	const liste = /** @type {any} */ (vi.mocked(druckeListe).mock.lastCall?.[0]);
+	return {
+		...liste,
+		zeilen: liste.zeilen.map((/** @type {any} */ z) => z.zellen ?? [z.gruppe])
+	};
+};
 
 beforeEach(() => {
 	vergissTitelListen();
@@ -59,17 +66,7 @@ beforeEach(() => {
 							}
 			})
 	);
-	gedruckt = [];
-	fenster = {
-		document: {
-			open: vi.fn(),
-			write: (/** @type {string} */ h) => gedruckt.push(h),
-			close: vi.fn()
-		},
-		focus: vi.fn(),
-		print: vi.fn()
-	};
-	vi.spyOn(window, 'open').mockImplementation(() => fenster);
+	vi.mocked(druckeListe).mockClear();
 });
 
 afterEach(() => {
@@ -121,19 +118,16 @@ describe('Suche & Filter: Bücherliste', () => {
 		expect(leiste().textContent).toContain('2 ausgewählt');
 
 		await fireEvent.click(within(leiste()).getByRole('button', { name: /Liste drucken/ }));
-		await waitFor(() => expect(gedruckt).toHaveLength(1));
-		expect(fenster.print).toHaveBeenCalledTimes(1);
-		const dok = new DOMParser().parseFromString(gedruckt[0], 'text/html');
-		expect(dok.querySelector('h1')?.textContent).toBe('Bücherliste „Wetter“, „Klima“');
-		expect(
-			[...dok.querySelectorAll('tbody tr')].map((tr) => [...tr.children].map((z) => z.textContent))
-		).toEqual([
+		await waitFor(() => expect(druckeListe).toHaveBeenCalledOnce());
+		expect(gedruckt().titel).toBe('Bücherliste');
+		expect(gedruckt().nebenzeile).toBe('„Wetter“, „Klima“ · 2 Bücher · nach Signatur sortiert');
+		expect(gedruckt().zeilen).toEqual([
 			['Klima'],
 			['Klima / Nac', 'Klimabuch 3', 'Nachname, Vorname', '', 'verliehen'],
 			['Kri · Krimi'],
 			['Kri / Nac', 'Wetterbuch 1', 'Nachname, Vorname', '', 'da']
 		]);
-		// Die Auswahl bleibt: Wer im Druckdialog abbricht, sammelt nicht von vorn.
+		// Die Auswahl bleibt: Wer noch ein Buch dazunimmt, sammelt nicht von vorn.
 		expect(leiste().textContent).toContain('2 ausgewählt');
 	});
 
@@ -153,23 +147,14 @@ describe('Suche & Filter: Bücherliste', () => {
 		expect(within(leiste()).queryByRole('button', { name: /^Alle/ })).toBeNull();
 	});
 
-	it('ein gescanntes Exemplar steht nicht als Suchwort in der Überschrift', async () => {
+	it('ein gescanntes Exemplar steht nicht als Suchwort auf dem Blatt', async () => {
 		await oeffne();
 		await suche('LMF-4711');
 		await screen.findByText(/LMF-4711/);
 		await fireEvent.click(kaestchen('Wetterbuch 1'));
 		await fireEvent.click(within(leiste()).getByRole('button', { name: /Liste drucken/ }));
-		await waitFor(() => expect(gedruckt).toHaveLength(1));
-		expect(gedruckt[0]).toContain('<h1>Bücherliste</h1>');
-	});
-
-	it('öffnet der Browser kein Fenster, sagt die Meldung, was zu tun ist', async () => {
-		fenster = null;
-		const meldung = vi.spyOn(snackbars, 'addToast');
-		await oeffne();
-		await fireEvent.click(kaestchen('Wetterbuch 1'));
-		await fireEvent.click(within(leiste()).getByRole('button', { name: /Liste drucken/ }));
-		await waitFor(() => expect(meldung).toHaveBeenCalledWith(FENSTER_BLOCKIERT, 'warning'));
+		await waitFor(() => expect(druckeListe).toHaveBeenCalledOnce());
+		expect(gedruckt().nebenzeile).toBe('1 Buch · nach Signatur sortiert');
 	});
 
 	it('kommen die Namen der Signaturen nicht, druckt die Liste ohne sie', async () => {
@@ -177,7 +162,7 @@ describe('Suche & Filter: Bücherliste', () => {
 		await oeffne();
 		await fireEvent.click(kaestchen('Wetterbuch 1'));
 		await fireEvent.click(within(leiste()).getByRole('button', { name: /Liste drucken/ }));
-		await waitFor(() => expect(gedruckt).toHaveLength(1));
-		expect(gedruckt[0]).toContain('<th colspan="5">Kri</th>');
+		await waitFor(() => expect(druckeListe).toHaveBeenCalledOnce());
+		expect(gedruckt().zeilen[0]).toEqual(['Kri']);
 	});
 });

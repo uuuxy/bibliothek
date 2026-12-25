@@ -5,11 +5,10 @@
 	import AuswahlLeiste from '../../../lib/components/ui/AuswahlLeiste.svelte';
 	import Button from '../../../lib/components/ui/Button.svelte';
 	import Icon from '../../../lib/components/ui/Icon.svelte';
-	import { baueBuecherlisteDruckHtml } from '../../../lib/utils/buecherlisteDruck.js';
+	import { baueBuecherliste } from '../../../lib/utils/buecherlisteDruck.js';
 	import { formatZahl } from '../../../lib/utils/format.js';
-	import { druckeDokument, FENSTER_BLOCKIERT } from '../../../lib/utils/listenDruck.js';
+	import { druckeListe } from '../../../lib/utils/listenDruck.js';
 	import { ladeSignaturen } from '../../../lib/utils/signaturen.js';
-	import { melde } from '$lib/store.svelte.js';
 	import { istGewaehlt, leereAuswahl, suchwoerterDerAuswahl } from '$lib/buecherAuswahl.svelte.js';
 
 	/** @type {{
@@ -19,16 +18,13 @@
 	 * }} je angekreuztem Buch seine Auflagen; die Treffer der laufenden Suche */
 	let { buecher, treffer, onalle } = $props();
 
-	// Geladen mit dem ersten Kreuz, damit das Druckfenster beim Klick sofort aufgeht: Nach einer
-	// Wartezeit hält der Browser es für unverlangt.
+	// Geladen mit dem ersten Kreuz, damit der Tab beim Klick sofort aufgeht: Nach einer Wartezeit
+	// hält der Browser ihn für unverlangt.
 	const namen = ladeSignaturen();
 
 	async function drucken() {
-		const html = baueBuecherlisteDruckHtml(buecher, {
-			suchwoerter: suchwoerterDerAuswahl(buecher),
-			signaturen: await namen
-		});
-		if (!druckeDokument(html)) melde(FENSTER_BLOCKIERT, 'warning');
+		const suchwoerter = suchwoerterDerAuswahl(buecher);
+		druckeListe(baueBuecherliste(buecher, { suchwoerter, signaturen: await namen }));
 	}
 </script>
 

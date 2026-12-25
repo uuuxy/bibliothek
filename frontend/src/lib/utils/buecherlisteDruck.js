@@ -1,9 +1,9 @@
 // utils/buecherlisteDruck.js
-// Baut das Druckdokument der Bücherliste: die im Medienkatalog angekreuzten Bücher nach Signatur
-// geordnet, damit man sie der Reihe nach findet.
+// Die Bücherliste für den Druck: die im Medienkatalog angekreuzten Bücher nach Signatur geordnet,
+// damit man sie der Reihe nach findet.
 
-import { baueListenDruckHtml, ORDNUNG } from './listenDruck.js';
-import { anzahlText, formatDatum } from './format.js';
+import { ORDNUNG } from './listenDruck.js';
+import { anzahlText, verbindeAngaben } from './format.js';
 import { regaladresseVon, signaturMitName, signaturZu } from './signaturen.js';
 import { standorteZusammen, standortZeile } from './standorte.js';
 
@@ -90,14 +90,9 @@ function zeilenDesBuchs(auflagen) {
  * @param {any[][]} buecher je angekreuztem Buch seine Auflagen aus der Katalogliste
  * @param {{ suchwoerter: string[], signaturen: import('./signaturen.js').Signatur[] }} zur
  *   die Suchwörter, unter denen angekreuzt wurde, und die Namen der Signaturen
- * @param {Date} [jetzt] Druckdatum (Tests setzen es)
- * @returns {string} Vollständiges HTML-Dokument
+ * @returns {import('./listenDruck.js').Liste}
  */
-export function baueBuecherlisteDruckHtml(
-	buecher,
-	{ suchwoerter, signaturen },
-	jetzt = new Date()
-) {
+export function baueBuecherliste(buecher, { suchwoerter, signaturen }) {
 	// Ohne Signatur gibt es keinen Platz zum Nachsehen; diese Bücher stehen am Ende.
 	const geordnet = buecher
 		.flatMap(zeilenDesBuchs)
@@ -120,21 +115,23 @@ export function baueBuecherlisteDruckHtml(
 					: 'Ohne Signatur'
 			});
 		}
-		zeilen.push([z.signatur, z.titel, z.autor, z.standort, z.zurzeit]);
+		zeilen.push({ zellen: [z.signatur, z.titel, z.autor, z.standort, z.zurzeit] });
 	});
 
-	return baueListenDruckHtml({
-		ueberschrift: ['Bücherliste', suchwoerter.map((w) => `„${w}“`).join(', ')]
-			.filter(Boolean)
-			.join(' '),
-		meta: `Erstellt am: ${formatDatum(jetzt)} | ${anzahlText(buecher.length, 'Buch', 'Bücher')} | nach Signatur sortiert`,
+	return {
+		titel: 'Bücherliste',
+		nebenzeile: verbindeAngaben(
+			suchwoerter.map((w) => `„${w}“`).join(', '),
+			anzahlText(buecher.length, 'Buch', 'Bücher'),
+			'nach Signatur sortiert'
+		),
 		spalten: [
-			{ text: 'Signatur', klasse: 'schmal' },
-			'Titel',
-			'Autor',
-			'Standort',
-			{ text: 'Zurzeit', klasse: 'schmal' }
+			{ kopf: 'Signatur', art: 'einzeilig' },
+			{ kopf: 'Titel' },
+			{ kopf: 'Autor' },
+			{ kopf: 'Standort' },
+			{ kopf: 'Zurzeit', art: 'einzeilig' }
 		],
 		zeilen
-	});
+	};
 }

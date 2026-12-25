@@ -36,6 +36,7 @@ func TestKuerzeAufBreite(t *testing.T) {
 		{"gleiche Zeichenzahl, breitere Schrift", "MMMMMMMMMMM", 11, "MMM…"},
 		{"kein Leerraum vor dem Auslassungszeichen", "Demir Ayla", 7, "Demir…"},
 		{"nichts passt", "Demir", 0, "…"},
+		{"Zeilenumbruch", "Demir,\nAyla", 11, "Demir, Ayla"},
 	}
 	for _, f := range faelle {
 		if ist := KuerzeAufBreite(jeZeichen{}, gleich, f.text, f.breite); ist != f.soll {

@@ -44,9 +44,11 @@ func mahnlisteSeiten(klassen []repository.MahnwesenKlasse) []pdf.MahnlisteSchuel
 	return seiten
 }
 
-// erzeugeMahnliste setzt die Mahnliste der Gruppen als PDF.
-func erzeugeMahnliste(klassen []repository.MahnwesenKlasse) ([]byte, error) {
-	return pdf.ErzeugeMahnliste(mahnlisteSeiten(klassen))
+// erzeugeMahnliste setzt die Mahnliste der Gruppen als PDF mit dem Kopf der Schule.
+func erzeugeMahnliste(schule pdf.SchuleInfo) func([]repository.MahnwesenKlasse) ([]byte, error) {
+	return func(klassen []repository.MahnwesenKlasse) ([]byte, error) {
+		return pdf.ErzeugeMahnliste(mahnlisteSeiten(klassen), schule)
+	}
 }
 
 func mahnStatistik(klassen []repository.MahnwesenKlasse) (schuelerGesamt, medienGesamt int) {

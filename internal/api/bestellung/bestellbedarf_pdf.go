@@ -19,8 +19,13 @@ func (t *Tueren) BestellbedarfPDF() http.HandlerFunc {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
 		}
+		schule, err := tuer.LadeSchule(r.Context(), t.DB.Pool)
+		if err != nil {
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, tuer.MeldungEinstellungenUnlesbar, err)
+			return
+		}
 
-		pdfDaten, err := pdf.ErzeugeBestellliste(bestelllistenZeilen(bedarf))
+		pdfDaten, err := pdf.ErzeugeBestellliste(bestelllistenZeilen(bedarf), schule)
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return

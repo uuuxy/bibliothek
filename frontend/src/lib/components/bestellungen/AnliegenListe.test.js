@@ -4,7 +4,7 @@ import AnliegenListe from './AnliegenListe.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
-import { FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
+import { druckeListe, druckeZettel } from '../../utils/listenDruck.js';
 
 vi.mock('../../apiFetch.js', () => ({
 	apiFetch: vi.fn(),
@@ -15,6 +15,11 @@ vi.mock('../../apiFetch.js', () => ({
 // Die Zettel-Leiste meldet sich bei den Meldungen an, damit sie ihr ausweichen (ui/AuswahlLeiste).
 vi.mock('../../stores/snackbars.svelte.js', () => ({
 	snackbars: { addToast: vi.fn(), ausweichen: new Map() }
+}));
+vi.mock('../../utils/listenDruck.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	druckeListe: vi.fn(async () => true),
+	druckeZettel: vi.fn(async () => true)
 }));
 
 // „Keine offenen Meldungen" ist eine Aussage über die Arbeit der Bibliothek: nichts zu tun.
@@ -314,32 +319,22 @@ describe('AnliegenListe: Liste drucken', () => {
 		vi.restoreAllMocks();
 	});
 
-	function druckFenster() {
-		const fenster = {
-			document: { open: vi.fn(), write: vi.fn(), close: vi.fn() },
-			focus: vi.fn(),
-			print: vi.fn()
-		};
-		vi.spyOn(window, 'open').mockReturnValue(/** @type {any} */ (fenster));
-		return fenster;
-	}
-
 	it('druckt die Meldungen und darunter die Wünsche', async () => {
-		const fenster = druckFenster();
 		const s = zeige([WUNSCH, MELDUNG]);
 		await s.findByText('Neue Meldung');
 
 		await fireEvent.click(s.getByRole('button', { name: 'Liste drucken' }));
 
-		const html = fenster.document.write.mock.calls[0][0];
-		expect(html).toContain('<h1>Meldungen der Lehrkräfte</h1>');
-		expect(html.indexOf('Neue Meldung')).toBeLessThan(html.indexOf('Wünsche'));
-		expect(html.indexOf('Wünsche')).toBeLessThan(html.indexOf('Alter Wunsch'));
-		expect(fenster.print).toHaveBeenCalledTimes(1);
+		const [liste] = vi.mocked(druckeListe).mock.lastCall ?? [];
+		expect(liste?.titel).toBe('Meldungen der Lehrkräfte');
+		expect(liste?.zeilen.map((/** @type {any} */ z) => z.gruppe ?? z.zellen[0])).toEqual([
+			'Neue Meldung',
+			'Wünsche',
+			'Alter Wunsch'
+		]);
 	});
 
 	it('druckt die Zettel in der Reihenfolge des Bildschirms, nicht in der des Servers', async () => {
-		const fenster = druckFenster();
 		const s = zeige([WUNSCH, MELDUNG]);
 		await s.findByText('Neue Meldung');
 
@@ -348,24 +343,13 @@ describe('AnliegenListe: Liste drucken', () => {
 		await fireEvent.click(kaestchen('Neue Meldung für Klasse 8G3 auswählen'));
 		await fireEvent.click(s.getByRole('button', { name: 'Zettel drucken' }));
 
-		const html = fenster.document.write.mock.calls[0][0];
-		expect(html.indexOf('Neue Meldung')).toBeGreaterThan(-1);
-		expect(html.indexOf('Neue Meldung')).toBeLessThan(html.indexOf('Alter Wunsch'));
+		const [zettel] = vi.mocked(druckeZettel).mock.lastCall ?? [];
+		expect(zettel?.map((z) => z.titel)).toEqual(['Neue Meldung', 'Alter Wunsch']);
 	});
 
 	it('sperrt „Liste drucken“, wenn nichts offen ist', async () => {
 		const s = zeige([]);
 		await s.findByText('Keine offenen Meldungen');
 		expect(s.getByRole('button', { name: 'Liste drucken' })).toHaveProperty('disabled', true);
-	});
-
-	it('meldet, wenn der Browser das Druckfenster nicht öffnet', async () => {
-		vi.spyOn(window, 'open').mockReturnValue(null);
-		const s = zeige([MELDUNG]);
-		await s.findByText('Neue Meldung');
-
-		await fireEvent.click(s.getByRole('button', { name: 'Liste drucken' }));
-
-		expect(snackbars.addToast).toHaveBeenCalledWith(FENSTER_BLOCKIERT, 'warning');
 	});
 });

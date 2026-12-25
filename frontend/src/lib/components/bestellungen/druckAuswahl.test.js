@@ -1,11 +1,11 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, fireEvent } from '@testing-library/svelte';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, fireEvent, waitFor } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import KlassensatzReservierungen from './KlassensatzReservierungen.svelte';
 import AnliegenListe from './AnliegenListe.svelte';
 import { apiFetch } from '../../apiFetch.js';
-import { snackbars } from '../../stores/snackbars.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
-import { FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
+import { druckeZettel } from '../../utils/listenDruck.js';
 
 vi.mock('../../apiFetch.js', () => ({
 	apiFetch: vi.fn(),
@@ -16,6 +16,11 @@ vi.mock('../../apiFetch.js', () => ({
 // Die Leiste meldet sich bei den Meldungen an, damit sie ihr ausweichen (ui/AuswahlLeiste).
 vi.mock('../../stores/snackbars.svelte.js', () => ({
 	snackbars: { addToast: vi.fn(), ausweichen: new Map() }
+}));
+vi.mock('../../utils/listenDruck.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	druckeListe: vi.fn(async () => true),
+	druckeZettel: vi.fn(async () => true)
 }));
 
 // Markierte Einträge druckt die Leiste als Zettel, je Eintrag ein Blatt für den zurückgelegten
@@ -45,23 +50,13 @@ function zeige(Liste, eintraege) {
 	return render(Liste);
 }
 
-function druckfenster() {
-	const fenster = {
-		document: { open: vi.fn(), write: vi.fn(), close: vi.fn() },
-		focus: vi.fn(),
-		print: vi.fn()
-	};
-	vi.spyOn(window, 'open').mockReturnValue(/** @type {any} */ (fenster));
-	return fenster;
-}
+/** Die zuletzt gedruckten Zettel. */
+const gedruckt = () => vi.mocked(druckeZettel).mock.lastCall?.[0];
 
 beforeEach(() => {
 	authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
 	vi.mocked(apiFetch).mockReset();
-	vi.mocked(snackbars.addToast).mockReset();
-});
-afterEach(() => {
-	vi.restoreAllMocks();
+	vi.mocked(druckeZettel).mockClear();
 });
 
 describe('Klassensatz-Reservierungen: Zettel für markierte', () => {
@@ -82,7 +77,6 @@ describe('Klassensatz-Reservierungen: Zettel für markierte', () => {
 	});
 
 	it('druckt nur die markierten, je eins ein Blatt, und hebt die Markierung danach auf', async () => {
-		const fenster = druckfenster();
 		const screen = zeige(KlassensatzReservierungen, RESERVIERUNGEN);
 		await screen.findByText('Natura 7');
 		await fireEvent.click(
@@ -91,16 +85,16 @@ describe('Klassensatz-Reservierungen: Zettel für markierte', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Zettel drucken' }));
 
-		const html = fenster.document.write.mock.calls[0][0];
-		expect(html.match(/<section>/g)).toHaveLength(1);
-		expect(html).toContain('<h1>Klasse 08B</h1>');
-		expect(html).not.toContain('Natura 7');
-		expect(fenster.print).toHaveBeenCalledTimes(1);
-		expect(screen.queryByRole('button', { name: 'Zettel drucken' })).toBeNull();
+		expect(gedruckt()).toEqual([
+			{ fuer: 'Klasse 08B', titel: 'Fokus Physik 8', zeilen: ['28 Exemplare', '', ''] }
+		]);
+		await waitFor(() =>
+			expect(screen.queryByRole('button', { name: 'Zettel drucken' })).toBeNull()
+		);
 	});
 
-	it('lässt die Markierung stehen, wenn der Browser kein Fenster öffnet', async () => {
-		vi.spyOn(window, 'open').mockReturnValue(null);
+	it('lässt die Markierung stehen, wenn kein Blatt kommt', async () => {
+		vi.mocked(druckeZettel).mockResolvedValueOnce(false);
 		const screen = zeige(KlassensatzReservierungen, RESERVIERUNGEN);
 		await screen.findByText('Natura 7');
 		await fireEvent.click(
@@ -109,14 +103,31 @@ describe('Klassensatz-Reservierungen: Zettel für markierte', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Zettel drucken' }));
 
-		expect(snackbars.addToast).toHaveBeenCalledWith(FENSTER_BLOCKIERT, 'warning');
+		await tick();
 		expect(screen.getByText('1 ausgewählt')).toBeTruthy();
+	});
+
+	// Der Server braucht einen Moment; was währenddessen dazukommt, ist noch nicht gedruckt.
+	it('hebt nur die Markierung der gedruckten auf', async () => {
+		/** @type {(offen: boolean) => void} */
+		let antworte = () => {};
+		vi.mocked(druckeZettel).mockReturnValueOnce(new Promise((fertig) => (antworte = fertig)));
+		const screen = zeige(KlassensatzReservierungen, RESERVIERUNGEN);
+		await screen.findByText('Natura 7');
+		const kaestchen = (/** @type {string} */ name) =>
+			/** @type {HTMLInputElement} */ (screen.getByRole('checkbox', { name }));
+		await fireEvent.click(kaestchen('Natura 7 für Klasse 07A auswählen'));
+		await fireEvent.click(screen.getByRole('button', { name: 'Zettel drucken' }));
+		await fireEvent.click(kaestchen('Fokus Physik 8 für Klasse 08B auswählen'));
+
+		antworte(true);
+		await waitFor(() => expect(kaestchen('Natura 7 für Klasse 07A auswählen').checked).toBe(false));
+		expect(kaestchen('Fokus Physik 8 für Klasse 08B auswählen').checked).toBe(true);
 	});
 });
 
 describe('Meldungen: Zettel für markierte', () => {
 	it('druckt die markierten, oben die Klasse oder, ohne Klasse, wer gemeldet hat', async () => {
-		const fenster = druckfenster();
 		const screen = zeige(AnliegenListe, MELDUNGEN);
 		await screen.findByText('Atlas');
 		await fireEvent.click(screen.getByRole('checkbox', { name: 'Atlas für Klasse 05C auswählen' }));
@@ -124,10 +135,7 @@ describe('Meldungen: Zettel für markierte', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Zettel drucken' }));
 
-		const html = fenster.document.write.mock.calls[0][0];
-		expect(html.match(/<section>/g)).toHaveLength(2);
-		expect(html).toContain('<h1>Klasse 05C</h1>');
-		expect(html).toContain('<h1>Herr Beispiel</h1>');
+		expect(gedruckt()?.map((z) => z.fuer)).toEqual(['Klasse 05C', 'Herr Beispiel']);
 	});
 });
 

@@ -185,8 +185,9 @@ der Liste, für den einzelnen Brief auch `view_students` (`internal/api/routen_l
 
 ### 4.4 Briefe: ein Renderer, zwei Varianten (`internal/pdf/bescheid.go`)
 
-Gebaut auf der DIN-5008-Fensterkuvert-Seite aus `internal/pdf/mahnbrief.go` (Falzmarken,
-Anschriftfeld, „Keine Adresse hinterlegt"-Regel aus `internal/pdf/brief_anschrift.go`).
+Gebaut aus den Bausteinen aller Briefe (`internal/pdf/brief.go`: Kopf, Fensterfeld, Falzmarken,
+Betreff, Grußformel; `internal/pdf/brief_anschrift.go`: „Keine Adresse hinterlegt“). Schrift, Kopf
+und Tabelle sind die der übrigen Blätter; verbindlich ist der Text, nicht sein Aussehen.
 
 - **Land** (Musteranschreiben der Schule): Kopf mit Geschäftszeichen/Bearbeiter/Durchwahl,
   Betreff wörtlich, der verbindliche Text, ☒/☐ je Fallgruppe mit Tabelle (Name, Titel,

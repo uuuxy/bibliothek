@@ -1,69 +1,45 @@
 import { describe, it, expect } from 'vitest';
-import { baueFachTitelDruckHtml, baueFaecherDruckHtml } from './statistikDruck.js';
+import { baueFachTitelListe, baueFaecherListe } from './statistikDruck.js';
 
-// Die Nutzlast steht in jedem Feld aus den Stammdaten, wie in ausleiherDruck.test.js.
-const NUTZLAST = `<img src="https://fremder-host/?daten=1"><script>alert(1)</script>`;
 const ALLE = { zeitraum: 'all', medientyp: '' };
+const BIO = { titel: 'Bio Band 4', autor: '', systematik: 'Bio 4', exemplare: 2, count: 0 };
 
 describe('statistikDruck', () => {
-	it('lässt aus keinem Stammdatenfeld ein Element ins Dokument', () => {
-		const html = [
-			baueFaecherDruckHtml([{ fach: NUTZLAST, exemplare: 1, ausleihen: 2 }], ALLE),
-			baueFachTitelDruckHtml(
-				NUTZLAST,
-				[{ titel: NUTZLAST, autor: NUTZLAST, systematik: NUTZLAST, exemplare: 1, count: 2 }],
-				ALLE
-			)
-		].join('');
-		expect(html).not.toContain('<img');
-		expect(html).not.toContain('<script');
-	});
-
-	it('stellt die Zahlen rechtsbündig und nennt Auswahl und Titel ohne Fach', () => {
-		const html = baueFaecherDruckHtml(
-			[{ fach: '', exemplare: 0, ausleihen: 3 }],
-			{ zeitraum: 'schuljahr', medientyp: 'lmf' },
-			new Date(2026, 11, 18)
+	it('druckt die Fächer mit Zahlen am rechten Rand und nennt die Auswahl', () => {
+		const liste = baueFaecherListe([{ fach: '', exemplare: 0, ausleihen: 1200 }], {
+			zeitraum: 'schuljahr',
+			medientyp: 'lmf'
+		});
+		expect(liste.titel).toBe('Fächer');
+		expect(liste.nebenzeile).toBe(
+			'Exemplare im Bestand und Ausleihen im laufenden Schuljahr, nur Lernmittel'
 		);
-		expect(html).toContain(
-			'<td>Ohne Fach</td><td class="schmal zahl">0</td><td class="schmal zahl">3</td><td class="schmal zahl">–</td>'
-		);
-		expect(html).toContain('.zahl { text-align: right; }');
-		expect(html).toContain(
-			'Erstellt am: 18.12.2026 | Exemplare im Bestand und Ausleihen im laufenden Schuljahr, nur Lernmittel'
-		);
+		expect(liste.spalten.map((s) => s.art)).toEqual([undefined, 'zahl', 'zahl', 'zahl']);
+		expect(liste.zeilen).toEqual([{ zellen: ['Ohne Fach', '0', '1.200', '–'] }]);
 	});
 
 	it('druckt die Titel eines Fachs mit Signatur, Exemplaren und Ausleihen', () => {
-		const html = baueFachTitelDruckHtml(
-			'Biologie',
-			[{ titel: 'Bio Band 4', autor: '', systematik: 'Bio 4', exemplare: 2, count: 0 }],
-			ALLE,
-			new Date(2026, 11, 18)
-		);
-		expect(html).toContain('<h1>Biologie</h1>');
-		expect(html).toContain('Titel des Fachs nach Anzahl der Ausleihen, alle Zeiträume');
-		expect(html).toContain(
-			'<td>Bio Band 4</td><td>–</td><td class="mono schmal">Bio 4</td><td class="schmal zahl">2</td><td class="schmal zahl">0</td>'
-		);
+		const liste = baueFachTitelListe('Biologie', [BIO], ALLE);
+		expect(liste.titel).toBe('Biologie');
+		expect(liste.nebenzeile).toBe('Titel des Fachs nach Anzahl der Ausleihen, alle Zeiträume');
+		expect(liste.spalten.map((s) => s.kopf)).toEqual([
+			'Titel',
+			'Autor',
+			'Signatur',
+			'Exemplare',
+			'Ausleihen'
+		]);
+		expect(liste.zeilen).toEqual([{ zellen: ['Bio Band 4', '–', 'Bio 4', '2', '0'] }]);
 	});
 
 	it('nennt die Signaturen der Exemplare wie die Bücherliste, die häufigste zuerst', () => {
-		const html = baueFachTitelDruckHtml(
-			'Biologie',
-			[
-				{
-					titel: 'Bio Band 4',
-					autor: '',
-					systematik: 'Bio 4',
-					exemplare: 3,
-					count: 0,
-					signaturen: [{ signatur: 'KS 11', gesamt: 2 }]
-				}
-			],
-			ALLE,
-			new Date(2026, 11, 18)
+		const [zeile] = /** @type {any[]} */ (
+			baueFachTitelListe(
+				'Biologie',
+				[{ ...BIO, exemplare: 3, signaturen: [{ signatur: 'KS 11', gesamt: 2 }] }],
+				ALLE
+			).zeilen
 		);
-		expect(html).toContain('<td class="mono schmal">KS 11 · Bio 4</td>');
+		expect(zeile.zellen[2]).toBe('KS 11 · Bio 4');
 	});
 });

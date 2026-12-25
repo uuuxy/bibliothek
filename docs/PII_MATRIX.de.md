@@ -25,7 +25,7 @@ Das Antwort-Gate prüft auch den Kopf: Eine Antwort ab Stufe 1
 muss `Cache-Control: no-store` tragen, damit der Browser sie nicht ablegt
 (`pruefeKeinAblegen`), ebenso eine Route der Stufe 0, deren Adresse eine
 Personenkennung trägt (`adresseTraegtPersonendaten`, zurzeit `GET /api/barcode`).
-Stand: 19.12.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
+Stand: 25.12.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
 stichprobenartig am laufenden System belegt; neue und geänderte Routen sind danach am Code
 nachgetragen, die übrigen Zeilen nicht erneut erhoben.
 
@@ -289,6 +289,8 @@ ausschließlich hinter `view_students`/`disclose_student_data`.
 | `GET /api/print/rechnung/{schueler_id}`      | view_students   | 3     | Rechnung (Fensterkuvert): Name, Anschrift + Schadensbeträge                                                                                                                                                                                   |
 | `POST /api/admin/mahnungen/bulk-print`       | send_dunning    | 3     | Mahnbriefe an die Eltern aus der Auswahl als Fensterkuvert-PDF (DIN 5008): Name, Anschrift + Überfälliges. Zählt die Mahnung                                                                                                                  |
 | `GET /api/print/kontoauszug/{schueler_id}`   | view_students   | 2     | Kontoauszug mit Namen                                                                                                                                                                                                                         |
+| `POST /api/print/liste`                      | view_books oder view_students oder view_dunning oder view_stats oder manage_inventory oder handle_requests oder handle_reports | 0     | Listen-PDF aus dem, was die Seite schickt; aus der Datenbank nur Name und Anschrift der Schule. Namen darauf hat der Browser vorher von seiner eigenen Route bekommen, der Inhalt wird weder gespeichert noch mitgeschrieben                  |
+| `POST /api/print/zettel`                     | handle_requests oder handle_reports | 0     | Zettel-PDF für zurückgelegte Stapel, ebenso nur aus dem, was die Seite schickt                                                                                                                                                                |
 | `GET /api/dashboard/summary`                 | view_stats      | 0     | anonyme Aggregate                                                                                                                                                                                                                             |
 | `GET /api/statistiken`                       | view_stats      | 0     | Rankings/Kennzahlen ohne Personenbezug                                                                                                                                                                                                        |
 | `GET /api/systematics`                       | view_books      | 0     | Systematik                                                                                                                                                                                                                                    |

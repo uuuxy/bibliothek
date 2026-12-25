@@ -1,9 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { fireEvent, render, waitFor, within } from '@testing-library/svelte';
 import FehlbestandBericht from './FehlbestandBericht.svelte';
-import { snackbars } from '../../stores/snackbars.svelte.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
-import { FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
+import { druckeListe } from '../../utils/listenDruck.js';
 
 const PROPS = {
 	etikett: 'Lehrbuchsammlung',
@@ -29,14 +28,10 @@ const GEFUNDEN = {
 // Ohne exemplar_id: Das Exemplar ist schon endgültig gelöscht, zu suchen gibt es nichts mehr.
 const GELOESCHT = { barcode_id: '10004202', signatur: 'Ek 0.1', titel: 'Diercke Weltatlas' };
 
-/** Ein Fenster, wie window.open es liefert, soweit der Druck es anfasst. */
-function druckfenster() {
-	return {
-		document: { open: vi.fn(), write: vi.fn(), close: vi.fn() },
-		focus: vi.fn(),
-		print: vi.fn()
-	};
-}
+vi.mock('../../utils/listenDruck.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	druckeListe: vi.fn(async () => true)
+}));
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -44,8 +39,6 @@ afterEach(() => {
 
 describe('FehlbestandBericht', () => {
 	it('druckt mit „Liste drucken" die Exemplare, die noch fehlen', async () => {
-		const fenster = druckfenster();
-		vi.spyOn(window, 'open').mockReturnValue(/** @type {any} */ (fenster));
 		const bericht = render(FehlbestandBericht, {
 			...PROPS,
 			eintraege: [OFFEN, GEFUNDEN, GELOESCHT]
@@ -53,14 +46,16 @@ describe('FehlbestandBericht', () => {
 
 		await fireEvent.click(bericht.getByRole('button', { name: 'Liste drucken' }));
 
-		const html = fenster.document.write.mock.calls[0][0];
-		expect(html).toContain('<h1>Fehlbestand: Lehrbuchsammlung</h1>');
-		expect(html).toContain('10004200');
 		// Gefundenes und endgültig Gelöschtes steht nur als Zahl auf dem Blatt.
-		expect(html).not.toContain('10004201');
-		expect(html).not.toContain('10004202');
-		expect(html).toContain('Als Verlust gebucht: 3 | bereits geklärt: 2 | noch offen: 1');
-		expect(fenster.print).toHaveBeenCalledTimes(1);
+		expect(druckeListe).toHaveBeenCalledWith(
+			expect.objectContaining({
+				titel: 'Fehlbestand',
+				nebenzeile: expect.stringMatching(
+					/^Lehrbuchsammlung · als Verlust gebucht: 3 · bereits geklärt: 2 · noch offen: 1/
+				),
+				zeilen: [{ zellen: ['Ma 7.1', OFFEN.titel, OFFEN.autor, '10004200'] }]
+			})
+		);
 	});
 
 	// Der Kopf sagt in einem Satz, was gebucht und was davon geklärt ist; die Reihenfolge der Liste
@@ -148,16 +143,6 @@ describe('FehlbestandBericht', () => {
 		expect(k.getByRole('dialog', { name: 'Endgültig löschen?' })).toBeTruthy();
 		expect(onEndgueltigLoeschen).toHaveBeenCalledWith(['e-1']);
 		bestaetigungStore.antworten(null);
-	});
-
-	it('meldet, wenn der Browser das Druckfenster nicht öffnet', async () => {
-		vi.spyOn(window, 'open').mockReturnValue(null);
-		const meldung = vi.spyOn(snackbars, 'addToast').mockImplementation(() => {});
-		const bericht = render(FehlbestandBericht, { ...PROPS, eintraege: [OFFEN] });
-
-		await fireEvent.click(bericht.getByRole('button', { name: 'Liste drucken' }));
-
-		expect(meldung).toHaveBeenCalledWith(FENSTER_BLOCKIERT, 'warning');
 	});
 });
 

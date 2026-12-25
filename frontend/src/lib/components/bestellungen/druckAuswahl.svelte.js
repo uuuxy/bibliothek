@@ -1,16 +1,8 @@
 import { SvelteSet } from 'svelte/reactivity';
-import { druckeDokument, FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
-import { snackbars } from '../../stores/snackbars.svelte.js';
+import { druckeListe, druckeZettel } from '../../utils/listenDruck.js';
 
-/**
- * Öffnet das Druckfenster; blockiert der Browser es, sagt eine Snackbar das.
- * @param {string} html
- */
-function drucke(html) {
-	if (druckeDokument(html)) return true;
-	snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
-	return false;
-}
+/** @typedef {import('../../utils/listenDruck.js').Liste} Liste */
+/** @typedef {import('../../utils/listenDruck.js').Zettel} Zettel */
 
 /**
  * Der Druck einer Arbeitsliste (Klassensätze, Meldungen): die ganze Liste zum Abhaken am Regal,
@@ -18,11 +10,11 @@ function drucke(html) {
  * Listen an der Größen-Ratsche stehen und dasselbe tun.
  *
  * M3 Selection: „To exit a selection mode, tap each selected item until they're unselected,
- * or tap an action on the toolbar." Nach dem Druck ist deshalb nichts mehr markiert; öffnet der
- * Browser kein Fenster, bleibt die Markierung für den zweiten Versuch.
+ * or tap an action on the toolbar." Nach dem Druck ist deshalb nichts mehr markiert; kommt kein
+ * Blatt, bleibt die Markierung für den zweiten Versuch.
  *
  * @param {() => any[]} eintraege die Liste in ihrer Reihenfolge
- * @param {{ liste: (e: any[]) => string, zettel: (e: any[]) => string }} baue die Druckdokumente
+ * @param {{ liste: (e: any[]) => Liste, zettel: (e: any[]) => Zettel[] }} baue was gedruckt wird
  */
 export function erzeugeDruckAuswahl(eintraege, baue) {
 	const auswahl = new SvelteSet();
@@ -53,10 +45,12 @@ export function erzeugeDruckAuswahl(eintraege, baue) {
 			auswahl.clear();
 		},
 		druckeListe() {
-			drucke(baue.liste(eintraege()));
+			druckeListe(baue.liste(eintraege()));
 		},
-		druckeZettel() {
-			if (drucke(baue.zettel(markierte))) auswahl.clear();
+		async druckeZettel() {
+			const gedruckt = markierte;
+			if (!(await druckeZettel(baue.zettel(gedruckt)))) return;
+			gedruckt.forEach((/** @type {any} */ e) => auswahl.delete(e.id));
 		}
 	});
 }

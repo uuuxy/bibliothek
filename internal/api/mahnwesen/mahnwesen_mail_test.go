@@ -10,6 +10,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/mailservice"
 	"bibliothek/internal/pdf"
+	"bibliothek/internal/pdftest"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/tuertest"
@@ -68,6 +69,18 @@ func TestMahnlisteSeiten_OhneSchuelerKeineSeite(t *testing.T) {
 		if seiten := mahnlisteSeiten(klassen); len(seiten) != 0 {
 			t.Errorf("%s: %d Seiten, erwartet keine", name, len(seiten))
 		}
+	}
+}
+
+// Das Blatt an die Klassenleitung trägt den Kopf der Schule, die der Versand übergibt.
+func TestErzeugeMahnliste_TraegtDenKopfDerSchule(t *testing.T) {
+	klassen := []repository.MahnwesenKlasse{{Klasse: "05F", Schueler: []repository.UeberfaelligerSchueler{{Name: "Anna Apfel", Klasse: "05F"}}}}
+	roh, err := erzeugeMahnliste(pdf.SchuleInfo{Name: "Testschule"})(klassen)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if texte := pdftest.TexteInReihenfolge(t, roh); texte[0] != "Testschule" {
+		t.Errorf("das Blatt beginnt mit %q, erwartet den Namen der Schule", texte[0])
 	}
 }
 

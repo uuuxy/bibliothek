@@ -9,9 +9,8 @@
 	import { statistikAbruf, statistikParameter, statistikSatz } from './statistikAbruf.svelte.js';
 	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
-	import { snackbars } from '../../stores/snackbars.svelte.js';
-	import { druckeDokument, FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
-	import { baueFachTitelDruckHtml, fachName, fachSatz } from '../../utils/statistikDruck.js';
+	import { druckeListe } from '../../utils/listenDruck.js';
+	import { baueFachTitelListe, fachName, fachSatz } from '../../utils/statistikDruck.js';
 	import StatistikTitelZeilen from './StatistikTitelZeilen.svelte';
 	import Select from '../ui/Select.svelte';
 	import Suchfeld from '../ui/Suchfeld.svelte';
@@ -86,8 +85,7 @@
 	);
 
 	function drucke() {
-		const html = baueFachTitelDruckHtml(fach ?? '', gefiltert, filter);
-		if (!druckeDokument(html)) snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
+		druckeListe(baueFachTitelListe(fach ?? '', gefiltert, filter));
 	}
 </script>
 

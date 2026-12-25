@@ -13,6 +13,7 @@ import (
 	"bibliothek/internal/db"
 	"bibliothek/internal/pdftest"
 	"bibliothek/internal/pgtest"
+	"bibliothek/internal/testdaten"
 )
 
 // Der Ausdruck der Schulbücher über seine Tür. Abfrage und Blatt haben eigene Tests
@@ -24,6 +25,7 @@ func TestPortalLernmittelExport_FachUndFilterGeltenUndStehenImKopf(t *testing.T)
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
 	tueren := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	testdaten.SetzeBescheidAngaben(t, pool)
 
 	// Das Fach eines Titels verweist auf die Systematik; die Titel fallen deshalb vor ihren Fächern.
 	raeume := func() {
@@ -73,16 +75,15 @@ func TestPortalLernmittelExport_FachUndFilterGeltenUndStehenImKopf(t *testing.T)
 		pdftest.IstPDF(t, rec.Body.Bytes(), "Schulbuch-Export")
 		return rec, pdftest.Texte(t, rec.Body.Bytes())
 	}
-	// standzeile ist die Zeile unter der Überschrift: Filter, Zahl der Titel, Stand. Das Datum
-	// bleibt außen vor, damit ein Lauf um Mitternacht nicht scheitert.
-	standzeile := func(texte []string) string {
+	// nebenzeile ist die Zeile unter der Überschrift: Filter und Zahl der Titel.
+	nebenzeile := func(texte []string) string {
 		t.Helper()
 		for _, s := range texte {
-			if i := strings.Index(s, " Titel · Stand: "); i >= 0 {
-				return s[:i+len(" Titel · Stand: ")]
+			if strings.HasSuffix(s, " Titel") {
+				return s
 			}
 		}
-		t.Fatalf("keine Standzeile auf dem Blatt: %q", texte)
+		t.Fatalf("keine Nebenzeile auf dem Blatt: %q", texte)
 		return ""
 	}
 	pruefeTitel := func(texte []string, mit, ohne []string) {
@@ -109,8 +110,11 @@ func TestPortalLernmittelExport_FachUndFilterGeltenUndStehenImKopf(t *testing.T)
 	if !slices.Contains(texte, "Schulbücher · Exportprobe Erdkunde") {
 		t.Errorf("Überschrift ohne das Fach. Gedruckt: %q", texte)
 	}
-	if got, want := standzeile(texte), "Jahrgang 7 · ohne Schulzweig · Suche: Exportprobe · 1 Titel · Stand: "; got != want {
-		t.Errorf("Standzeile = %q, erwartet %q", got, want)
+	if !slices.Contains(texte, "Testschule") {
+		t.Errorf("Kopf ohne den Namen der Schule aus den Einstellungen. Gedruckt: %q", texte)
+	}
+	if got, want := nebenzeile(texte), "Jahrgang 7 · ohne Schulzweig · Suche: Exportprobe · 1 Titel"; got != want {
+		t.Errorf("Nebenzeile = %q, erwartet %q", got, want)
 	}
 	pruefeTitel(texte, []string{"Exportprobe Atlas"},
 		[]string{"Exportprobe Weltkarte", "Exportprobe Globus", "Exportprobe Optik"})
@@ -125,8 +129,8 @@ func TestPortalLernmittelExport_FachUndFilterGeltenUndStehenImKopf(t *testing.T)
 	if !slices.Contains(texte, "Schulbücher") {
 		t.Errorf("Überschrift über alle Fächer fehlt. Gedruckt: %q", texte)
 	}
-	if got, want := standzeile(texte), "Jahrgang 7 · Gymnasium · Suche: Exportprobe · 3 Titel · Stand: "; got != want {
-		t.Errorf("Standzeile = %q, erwartet %q", got, want)
+	if got, want := nebenzeile(texte), "Jahrgang 7 · Gymnasium · Suche: Exportprobe · 3 Titel"; got != want {
+		t.Errorf("Nebenzeile = %q, erwartet %q", got, want)
 	}
 	pruefeTitel(texte, []string{"Exportprobe Atlas", "Exportprobe Globus", "Exportprobe Optik"},
 		[]string{"Exportprobe Weltkarte"})

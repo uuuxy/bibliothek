@@ -6,10 +6,9 @@
 <script>
 	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
-	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { formatZahl as num } from '../../utils/format.js';
-	import { druckeDokument, FENSTER_BLOCKIERT, ORDNUNG } from '../../utils/listenDruck.js';
-	import { baueFaecherDruckHtml, fachName, quoteText } from '../../utils/statistikDruck.js';
+	import { druckeListe, ORDNUNG } from '../../utils/listenDruck.js';
+	import { baueFaecherListe, fachName, quoteText } from '../../utils/statistikDruck.js';
 	import Tabelle from '../ui/Tabelle.svelte';
 	import TabelleSortierKopf, { naechsteSortierung, ordne } from '../ui/TabelleSortierKopf.svelte';
 
@@ -41,8 +40,7 @@
 
 	/** Druckt die Fächer in der Ordnung, in der sie die Tabelle zeigt. */
 	export function drucke() {
-		const html = baueFaecherDruckHtml(geordnet, appState.statistikAuswahl);
-		if (!druckeDokument(html)) snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
+		druckeListe(baueFaecherListe(geordnet, appState.statistikAuswahl));
 	}
 </script>
 

@@ -1,6 +1,6 @@
 # API-Inventar (generiert)
 
-> Generiert von `scripts/api_inventar.sh` am 2026-12-19. Nicht von Hand editieren.
+> Generiert von `scripts/api_inventar.sh` am 2026-12-25. Nicht von Hand editieren.
 
 ## Go-Routen ohne Frontend-Aufrufer
 
@@ -15,7 +15,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (245)
+## Alle registrierten Routen (247)
 
 - `/`
 - `/favicon.ico`
@@ -213,7 +213,9 @@
 - `POST /api/lusd/preview`
 - `POST /api/mail/send-bulk-overdue`
 - `POST /api/print/labels`
+- `POST /api/print/liste`
 - `POST /api/print/schueler-etiketten`
+- `POST /api/print/zettel`
 - `POST /api/public/bestellung/{token}/bestaetigen`
 - `POST /api/reservierungen/klassensatz`
 - `POST /api/schadensfaelle/{id}/bezahlt`

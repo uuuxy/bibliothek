@@ -3,15 +3,17 @@ package pdf
 import (
 	"regexp"
 	"strconv"
+	"strings"
 	"testing"
 
 	"bibliothek/internal/pdftest"
 )
 
-// Text und Bild im Inhaltsstrom einer Seite, in Punkt und von unten gemessen:
+// Text und Bild im Inhaltsstrom einer Seite, in Punkt und von unten gemessen; auf der größeren Fläche
+// eines verkleinerten Plans liegt Text unter null:
 // `BT 76.54 584.37 Td (Titel 1)Tj ET` und `q 19.84 0 0 48.19 51.02 562.68 cm /I… Do Q`.
 var (
-	textOrt = regexp.MustCompile(`BT ([0-9.]+) ([0-9.]+) Td \(((?:\\.|[^()\\])*)\)Tj ET`)
+	textOrt = regexp.MustCompile(`BT (-?[0-9.]+) (-?[0-9.]+) Td \(((?:\\.|[^()\\])*)\) ?Tj ET`)
 	bildOrt = regexp.MustCompile(`q ([0-9.]+) 0 0 ([0-9.]+) ([0-9.]+) ([0-9.]+) cm /I[0-9a-f]+ Do Q`)
 )
 
@@ -59,4 +61,27 @@ func (s seiteMitOrten) bilderInDerZeile(hoehe, halbeZeile float64) int {
 		}
 	}
 	return bilder
+}
+
+// pruefeUmbruch sucht einen Text in den Linien, die eine Spalte aus ihm gemacht hat: Er steht ganz
+// da, und jede Linie passt in die Spalte. Geliefert wird die Zahl der Linien.
+func pruefeUmbruch(t *testing.T, texte []string, text string, spalte tabellenSpalte) int {
+	t.Helper()
+	ohneLuecken := func(s string) string { return strings.NewReplacer(" ", "", "\u00a0", "").Replace(s) }
+	soll := ohneLuecken(text)
+	for erste := range texte {
+		gesehen := ""
+		for i := erste; i < len(texte) && strings.HasPrefix(soll, gesehen); i++ {
+			gesehen += ohneLuecken(texte[i])
+			if gesehen != soll {
+				continue
+			}
+			for _, linie := range texte[erste : i+1] {
+				pdftest.InSpalte(t, linie, linie, tabellenSchrift, spalte.Breite-2*berichtZellRand)
+			}
+			return i - erste + 1
+		}
+	}
+	t.Errorf("%q steht nicht vollständig auf dem Blatt", text)
+	return 0
 }

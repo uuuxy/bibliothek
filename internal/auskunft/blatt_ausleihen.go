@@ -3,7 +3,7 @@ package auskunft
 import (
 	"fmt"
 
-	"github.com/phpdave11/gofpdf"
+	"bibliothek/internal/pdf"
 )
 
 // ausleihUeberschrift nennt die Zahl der Einträge der Ausleihhistorie; bei einem einzigen steht
@@ -17,10 +17,10 @@ func ausleihUeberschrift(n int) string {
 
 // dsgvoAusleihAbschnitt nennt jede Ausleihe des Lesers, eine gesuchte mit dem Tag und der Notiz
 // der Suche.
-func dsgvoAusleihAbschnitt(p *gofpdf.Fpdf, tr func(string) string, ausleihen []Ausleihe) {
-	dsgvoAbschnitt(p, tr, ausleihUeberschrift(len(ausleihen)))
+func dsgvoAusleihAbschnitt(b *pdf.AuskunftBlatt, ausleihen []Ausleihe) {
+	b.ZeichneAbschnitt(ausleihUeberschrift(len(ausleihen)))
 	if len(ausleihen) == 0 {
-		dsgvoLeer(p, tr)
+		dsgvoLeer(b)
 		return
 	}
 	for _, a := range ausleihen {
@@ -28,17 +28,17 @@ func dsgvoAusleihAbschnitt(p *gofpdf.Fpdf, tr func(string) string, ausleihen []A
 		if a.RueckgabeAm != nil {
 			rueck = dsgvoDatum(*a.RueckgabeAm)
 		}
-		dsgvoEintragTitel(p, tr, a.Gegenstand)
-		dsgvoEintragZeile(p, tr, fmt.Sprintf("Barcode: %s · ausgeliehen: %s · Frist: %s · zurückgegeben: %s",
+		zeilen := []string{fmt.Sprintf("Barcode: %s · ausgeliehen: %s · Frist: %s · zurückgegeben: %s",
 			dsgvoWertOderStrich(a.Barcode), dsgvoDatum(a.AusgeliehenAm),
-			dsgvoDatum(a.RueckgabeFrist), rueck))
+			dsgvoDatum(a.RueckgabeFrist), rueck)}
 		if a.GesuchtSeit != nil {
 			notiz := ""
 			if a.GesuchtGrund != nil {
 				notiz = *a.GesuchtGrund
 			}
-			dsgvoEintragZeile(p, tr, fmt.Sprintf("gesucht seit: %s · Notiz: %s",
+			zeilen = append(zeilen, fmt.Sprintf("gesucht seit: %s · Notiz: %s",
 				dsgvoDatum(*a.GesuchtSeit), dsgvoWertOderStrich(notiz)))
 		}
+		dsgvoEintrag(b, a.Gegenstand, zeilen...)
 	}
 }

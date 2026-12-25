@@ -13,14 +13,13 @@ import (
 	"time"
 
 	"bibliothek/internal/pdftest"
-	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/schulzeit"
 )
 
 func erzeugeMahnbrief(t *testing.T, e MahnbriefEmpfaenger, betreff, text string) string {
 	t.Helper()
 	roh, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{e},
-		MahnbriefVorlage{Betreff: betreff, Text: text, Absender: "Testschule"})
+		MahnbriefVorlage{Betreff: betreff, Text: text}, testSchule())
 	if err != nil {
 		t.Fatalf("PDF erzeugen: %v", err)
 	}
@@ -71,8 +70,7 @@ func TestMahnbrief_VolljaehrigerBekommtDenBriefSelbst(t *testing.T) {
 	roh, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{volljaehrig, minderjaehrig}, MahnbriefVorlage{
 		Betreff: "Betreff Eltern", Text: "Liebe Eltern von {{.Vorname}}:\n{{.BuchListe}}",
 		BetreffVolljaehrig: "Betreff selbst", TextVolljaehrig: "Guten Tag {{.Vorname}} {{.Nachname}}:\n{{.BuchListe}}",
-		Absender: "Testschule",
-	})
+	}, testSchule())
 	if err != nil {
 		t.Fatalf("PDF erzeugen: %v", err)
 	}
@@ -138,7 +136,7 @@ func TestElternMahnbriefOhneAnschriftSagtEsAusdruecklich(t *testing.T) {
 	}
 }
 
-// Was der Brief setzt, in der Folge von oben nach unten: Absenderzeile, Anschrift, Datum,
+// Was der Brief setzt, in der Folge von oben nach unten: Kopf der Schule, Absenderzeile, Anschrift,
 // Betreff und Text mit den Namen aus der Vorlage, die Tabelle mit ihren Spalten, der Rest des
 // Texts. Die Tage der Tabelle sind Kalendertage der Schule: 23:30 Uhr UTC ist dort der Folgetag.
 func TestMahnbrief_SetztVorlageAnschriftUndTabelleInIhrerFolge(t *testing.T) {
@@ -151,24 +149,23 @@ func TestMahnbrief_SetztVorlageAnschriftUndTabelleInIhrerFolge(t *testing.T) {
 				AusgeliehenAm: time.Date(2026, time.February, 10, 9, 0, 0, 0, time.UTC), Frist: time.Date(2026, time.April, 14, 23, 30, 0, 0, time.UTC)},
 		},
 	}}, MahnbriefVorlage{
-		Betreff:  "Mahnung für {{.Vorname}} {{.Nachname}}",
-		Text:     "Liebe Eltern von {{.Vorname}} {{.Nachname}}, Frist war {{.Frist}}.\n{{.BuchListe}}\nMit Gruß",
-		Absender: "Testschule · Schulweg 1 · 12345 Beispielhausen",
-	})
+		Betreff: "Mahnung für {{.Vorname}} {{.Nachname}}",
+		Text:    "Liebe Eltern von {{.Vorname}} {{.Nachname}}, Frist war {{.Frist}}.\n{{.BuchListe}}\nMit Gruß",
+	}, SchuleInfo{Name: "Testschule", Strasse: "Schulweg 1", PLZ: "12345", Ort: "Beispielhausen"})
 	if err != nil {
 		t.Fatalf("Mahnbrief drucken: %v", err)
 	}
 
 	gesetzt := strings.Join(pdftest.TexteInReihenfolge(t, roh), " | ")
 	folge := strings.Join([]string{
+		"Testschule", "Schulweg 1 · 12345 Beispielhausen", "Beispielhausen, den " + schulzeit.Jetzt().Format(datumsformat),
 		"Testschule · Schulweg 1 · 12345 Beispielhausen",
 		"Eltern von Mia Musterkind", "Blumenweg 7", "61169 Friedberg",
-		"Datum: " + schulzeit.Jetzt().Format(datumsformat),
 		"Mahnung für Mia Musterkind",
 		"Liebe Eltern von Mia Musterkind, Frist war 15.04.2026.",
 		"Titel", "Barcode", "Ausgeliehen", "Tage überfällig",
-		"Gregs Tagebuch", "B-00042", "04.03.2026", "9",
-		"Atlas", "B-00815", "10.02.2026", "29",
+		"Gregs Tagebuch", "B-00042", "04.03.2026", "9 Tage",
+		"Atlas", "B-00815", "10.02.2026", "29 Tage",
 		"Mit Gruß",
 	}, " | ")
 	if gesetzt != folge {
@@ -182,7 +179,7 @@ func TestMahnbrief_JeSchuelerEinBriefAufEigenerSeite(t *testing.T) {
 	zweiter := MahnbriefEmpfaenger{Vorname: "Ben", Nachname: "Birne", Buecher: []MahnbriefBuch{
 		{Titel: "Atlas", Barcode: "BC-2", AusgeliehenAm: time.Now(), Frist: time.Now(), TageUeberfaellig: 3}}}
 	roh, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{erster, zweiter},
-		MahnbriefVorlage{Betreff: "Mahnung", Text: "Eltern von {{.Vorname}}:\n{{.BuchListe}}", Absender: "Testschule"})
+		MahnbriefVorlage{Betreff: "Mahnung", Text: "Eltern von {{.Vorname}}:\n{{.BuchListe}}"}, testSchule())
 	if err != nil {
 		t.Fatalf("Mahnbriefe drucken: %v", err)
 	}
@@ -195,34 +192,32 @@ func TestMahnbrief_JeSchuelerEinBriefAufEigenerSeite(t *testing.T) {
 	pruefeBlatt(t, strings.Join(seiten[1], "\n"), []string{"Eltern von Ben Birne", "Atlas", "BC-2"}, []string{"Musterkind", "Testband", "BC-1"})
 }
 
-// Der Titel steht gekürzt mit Auslassungszeichen da, sobald er gedruckt breiter wäre als seine
-// Spalte: 60 breite Buchstaben passen nicht, 80 schmale schon. Der Strichcode steht als Bild
-// über seiner Nummer; ohne Barcode bleibt die Zelle leer.
+// Ein langer Titel läuft in seiner Spalte um. Neben dem Strichcode ist Platz für drei Linien; ein
+// noch längerer endet mit Auslassungszeichen. Der Strichcode steht als Bild über seiner Nummer;
+// ohne Barcode bleibt die Zelle leer.
 func TestMahnbrief_TitelBleibtInSeinerSpalteUndStrichcodeAlsBild(t *testing.T) {
-	breit, schmal := strings.Repeat("W", 60), strings.Repeat("i", 80)
+	lang, zuLang := "Seydlitz – Geographie Gymnasium Hessen, Schülerband für die Klassen 5 und 6, Ausgabe 2024", strings.Repeat("W", 120)
 	e := testMahnbriefEmpfaenger()
-	e.Buecher[0].Titel = breit
+	e.Buecher[0].Titel = lang
 	e.Buecher = append(e.Buecher, e.Buecher[0])
-	e.Buecher[1].Titel, e.Buecher[1].Barcode = schmal, "BC-2"
-	mit, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{e}, MahnbriefVorlage{Text: "{{.BuchListe}}"})
+	e.Buecher[1].Titel, e.Buecher[1].Barcode = zuLang, "BC-2"
+	mit, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{e}, MahnbriefVorlage{Text: "{{.BuchListe}}"}, testSchule())
 	if err != nil {
 		t.Fatalf("Mahnbrief drucken: %v", err)
 	}
 	texte := pdftest.TexteInReihenfolge(t, mit)
-	for stelle, text := range texte {
-		// Vor der Nummer des Strichcodes steht der Titel der Zeile.
-		switch text {
-		case "BC-1":
-			// Platz für den Text ist die Spalte ohne den Zellrand, den der Brief von gofpdf übernimmt.
-			pdftest.InSpalte(t, texte[stelle-1], breit, 10, mahnbriefSpalteTitel-2*pdfzeichen.NewDokument().GetCellMargin())
-			if texte[stelle-1] == breit {
-				t.Errorf("60 breite Buchstaben stehen ungekürzt in einer Spalte von 75 mm")
-			}
-		case "BC-2":
-			if texte[stelle-1] != schmal {
-				t.Errorf("80 schmale Buchstaben passen in die Spalte, gedruckt ist %q", texte[stelle-1])
-			}
+	if linien := pruefeUmbruch(t, texte, lang, mahnbriefSpalten[0]); linien < 2 {
+		t.Errorf("der lange Titel steht in %d Linien, erwartet mehrere", linien)
+	}
+	var gedruckt []string
+	for _, text := range texte {
+		if strings.HasPrefix(text, "WW") {
+			gedruckt = append(gedruckt, text)
+			pdftest.InSpalte(t, text, text, tabellenSchrift, mahnbriefSpalten[0].Breite-2*berichtZellRand)
 		}
+	}
+	if len(gedruckt) != strichcodeLinien || !strings.HasSuffix(gedruckt[len(gedruckt)-1], "…") {
+		t.Errorf("120 breite Buchstaben stehen als %q da, erwartet %d Linien, die letzte mit „…“", gedruckt, strichcodeLinien)
 	}
 	if n := bytes.Count(mit, []byte("/Subtype /Image")); n != 2 {
 		t.Errorf("Brief mit zwei Barcodes trägt %d Bilder, erwartet 2", n)
@@ -230,7 +225,7 @@ func TestMahnbrief_TitelBleibtInSeinerSpalteUndStrichcodeAlsBild(t *testing.T) {
 
 	e.Buecher = e.Buecher[:1]
 	e.Buecher[0].Barcode = ""
-	ohne, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{e}, MahnbriefVorlage{Text: "{{.BuchListe}}"})
+	ohne, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{e}, MahnbriefVorlage{Text: "{{.BuchListe}}"}, testSchule())
 	if err != nil {
 		t.Fatalf("Mahnbrief drucken: %v", err)
 	}
@@ -239,7 +234,7 @@ func TestMahnbrief_TitelBleibtInSeinerSpalteUndStrichcodeAlsBild(t *testing.T) {
 	}
 }
 
-// Der Strichcode einer langen Nummer füllt sein Feld von 30 mm mit zwei Pixeln je Strich. Im Bild
+// Der Strichcode einer langen Nummer füllt sein Feld von 34 mm mit zwei Pixeln je Strich. Im Bild
 // von 300 Pixeln bekäme jeder Strich einen Pixel und gedruckt 0,1 mm, die Hälfte dessen, was
 // die 13 Ziffern aus der bisherigen Bibliothekssoftware bekommen; deren Bild bleibt, wie es ist.
 func TestMahnbrief_LangeNummerFuelltDasFeldDesStrichcodes(t *testing.T) {
@@ -250,7 +245,7 @@ func TestMahnbrief_LangeNummerFuelltDasFeldDesStrichcodes(t *testing.T) {
 	for _, f := range faelle {
 		e := testMahnbriefEmpfaenger()
 		e.Buecher[0].Barcode = f.nummer
-		roh, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{e}, MahnbriefVorlage{Text: "{{.BuchListe}}"})
+		roh, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{e}, MahnbriefVorlage{Text: "{{.BuchListe}}"}, testSchule())
 		if err != nil {
 			t.Fatalf("ErzeugeMahnbriefe() mit der Nummer %q: %v", f.nummer, err)
 		}
@@ -295,8 +290,8 @@ func langerMahnbrief(vorname string, n int) MahnbriefEmpfaenger {
 // mit Zeilen und auf keiner ohne. Geliefert wird die Zahl der Zeilen je Seite.
 func mahnbriefZeilenJeSeite(t *testing.T, seiten []seiteMitOrten, anzahl int) []int {
 	t.Helper()
-	// Eine Zeile ist 15 mm hoch; halb so viel über und unter dem Titel gehört zu ihr.
-	const halbeZeile = 15.0 / 2 / 25.4 * 72
+	// Die Hälfte der Zeile über und unter dem Titel gehört zu ihr.
+	const halbeZeile = strichcodeZeile / 2 / 25.4 * 72
 	var jeSeite []int
 	for nr, seite := range seiten {
 		zeilen := 0
@@ -306,7 +301,7 @@ func mahnbriefZeilenJeSeite(t *testing.T, seiten []seiteMitOrten, anzahl int) []
 				continue
 			}
 			zeilen++
-			for _, teil := range []string{fmt.Sprintf("B-9%03d", i), fmt.Sprintf("%02d.01.2026", i), fmt.Sprint(100 + i)} {
+			for _, teil := range []string{fmt.Sprintf("B-9%03d", i), fmt.Sprintf("%02d.01.2026", i), fmt.Sprintf("%d Tage", 100+i)} {
 				hoehe, da := seite.texte[teil]
 				if !da {
 					t.Errorf("%d Bücher, Seite %d: %q steht nicht auf der Seite seines Titels", anzahl, nr+1, teil)
@@ -332,9 +327,9 @@ func mahnbriefZeilenJeSeite(t *testing.T, seiten []seiteMitOrten, anzahl int) []
 // Eine Zeile setzt Strichcode und Nummer an feste Stellen. Bricht gofpdf mitten in ihr um,
 // stehen ihre Teile auf drei Seiten; Schulbücher eines Jahres sind schnell mehr als acht.
 func TestMahnbrief_LangeTabelleHaeltJedeZeileBeisammen(t *testing.T) {
-	vorlage := MahnbriefVorlage{Betreff: "Mahnung", Text: "Zeile eins\n{{.BuchListe}}\nSchluss-Zeile", Absender: "Testschule"}
+	vorlage := MahnbriefVorlage{Betreff: "Mahnung", Text: "Zeile eins\n{{.BuchListe}}\nSchluss-Zeile"}
 	for anzahl := 1; anzahl <= 30; anzahl++ {
-		roh, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{langerMahnbrief("Mia", anzahl)}, vorlage)
+		roh, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{langerMahnbrief("Mia", anzahl)}, vorlage, testSchule())
 		if err != nil {
 			t.Fatalf("%d Bücher: %v", anzahl, err)
 		}
@@ -347,8 +342,8 @@ func TestMahnbrief_LangeTabelleHaeltJedeZeileBeisammen(t *testing.T) {
 		if gedruckt != anzahl {
 			t.Errorf("%d Bücher: %d Zeilen gedruckt", anzahl, gedruckt)
 		}
-		if anzahl == 30 && fmt.Sprint(jeSeite) != "[9 16 5]" {
-			t.Errorf("30 Bücher: Zeilen je Seite %v, erwartet [9 16 5]", jeSeite)
+		if anzahl == 30 && fmt.Sprint(jeSeite) != "[8 14 8]" {
+			t.Errorf("30 Bücher: Zeilen je Seite %v, erwartet [8 14 8]", jeSeite)
 		}
 	}
 }
@@ -356,8 +351,8 @@ func TestMahnbrief_LangeTabelleHaeltJedeZeileBeisammen(t *testing.T) {
 // Ein Druck trägt viele Briefe hintereinander. Jede Folgeseite nennt, zu wessen Brief sie
 // gehört, ob die Tabelle sie füllt oder der Text; die erste Seite eines Briefs nennt es nicht.
 func TestMahnbrief_FolgeseitenNennenDenEmpfaenger(t *testing.T) {
-	vorlage := MahnbriefVorlage{Betreff: "Mahnung", Text: "Zeile eins\n{{.BuchListe}}\n" + strings.Repeat("Schluss-Zeile\n", 45), Absender: "Testschule"}
-	roh, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{langerMahnbrief("Mia", 12), langerMahnbrief("Ben", 2)}, vorlage)
+	vorlage := MahnbriefVorlage{Betreff: "Mahnung", Text: "Zeile eins\n{{.BuchListe}}\n" + strings.Repeat("Schluss-Zeile\n", 45)}
+	roh, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{langerMahnbrief("Mia", 12), langerMahnbrief("Ben", 2)}, vorlage, testSchule())
 	if err != nil {
 		t.Fatalf("Mahnbriefe drucken: %v", err)
 	}
@@ -391,8 +386,8 @@ func TestMahnbrief_FolgeseitenNennenDenEmpfaenger(t *testing.T) {
 // Füllt der Text die Seite so weit, dass nur noch die Köpfe der Tabelle passen, beginnt die
 // Tabelle auf der nächsten Seite: Köpfe ohne Zeile darunter nennen Spalten ohne Inhalt.
 func TestMahnbrief_KoepfeStehenNichtAlleinAmSeitenfuss(t *testing.T) {
-	vorlage := MahnbriefVorlage{Betreff: "Mahnung", Text: strings.Repeat("Zeile\n", 24) + "{{.BuchListe}}", Absender: "Testschule"}
-	roh, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{langerMahnbrief("Mia", 3)}, vorlage)
+	vorlage := MahnbriefVorlage{Betreff: "Mahnung", Text: strings.Repeat("Zeile\n", 24) + "{{.BuchListe}}"}
+	roh, err := ErzeugeMahnbriefe([]MahnbriefEmpfaenger{langerMahnbrief("Mia", 3)}, vorlage, testSchule())
 	if err != nil {
 		t.Fatalf("Mahnbrief drucken: %v", err)
 	}

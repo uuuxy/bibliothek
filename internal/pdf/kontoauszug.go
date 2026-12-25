@@ -1,20 +1,14 @@
 package pdf
 
 import (
-	"fmt"
+	"bytes"
 	"strings"
 	"time"
 
-	"github.com/johnfercher/maroto/v2"
-	"github.com/johnfercher/maroto/v2/pkg/components/col"
-	"github.com/johnfercher/maroto/v2/pkg/components/page"
-	"github.com/johnfercher/maroto/v2/pkg/components/row"
-	"github.com/johnfercher/maroto/v2/pkg/consts/align"
-	"github.com/johnfercher/maroto/v2/pkg/consts/fontstyle"
-	"github.com/johnfercher/maroto/v2/pkg/core"
-	"github.com/johnfercher/maroto/v2/pkg/props"
-
+	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/schulzeit"
+
+	"github.com/phpdave11/gofpdf"
 )
 
 // KontoauszugSchueler ist der Schüler, dessen Konto der Auszug zeigt.
@@ -46,24 +40,14 @@ type KontoauszugEintrag struct {
 	Buecher  []KontoauszugBuch
 }
 
-// Raster des Auszugs: A4 mit 20 mm Rand, die Tabelle in vier Spalten aus 24 Teilen. Rückgabe
-// braucht für ein Datum mit „überfällig" fett 34,5 mm, Barcode für eine 13-stellige Nummer aus
-// der bisherigen Bibliothekssoftware 25,5 mm und Luft zum Datum daneben (kontoauszug_test.go).
-const (
-	kontoauszugRand              = 20
-	kontoauszugRaster            = 24
-	kontoauszugSpalteTitel       = 10
-	kontoauszugSpalteBarcode     = 5
-	kontoauszugSpalteAusgeliehen = 4
-	kontoauszugSpalteRueckgabe   = 5
+const kontoauszugTitel = "Bibliotheks-Kontoauszug"
 
-	// kontoauszugZeileMindestens ist die Höhe einer Buchzeile in mm. Ein langer Titel bricht in
-	// der Titelspalte um; die Zeile wächst dann mit ihm, statt in die nächste zu ragen.
-	kontoauszugZeileMindestens = 8.0
-	// kontoauszugTextHoehe ist die Höhe einer Zeile Text in 10 pt, wie maroto sie rechnet
-	// (Punkt durch Punkte je mm).
-	kontoauszugTextHoehe = 10 * 25.4 / 72
-)
+// kontoauszugSpalten druckt nur die lesbare Nummer, keinen Strichcode: Der Auszug ist zum Lesen
+// da, nicht zum Scannen an der Theke, und ein Bild je Zeile füllte das Blatt ohne Nutzen.
+var kontoauszugSpalten = []tabellenSpalte{
+	{Breite: 77, Kopf: "Titel", Umbrechen: true}, {Breite: 28, Kopf: "Barcode"},
+	{Breite: 22, Kopf: "Ausgeliehen"}, {Breite: 42, Kopf: "Rückgabe", Umbrechen: true},
+}
 
 // ErzeugeKontoauszug erzeugt einen Kontoauszug ohne Unterschriftszeile, den Auszug zum Lesen
 // aus der Leserakte.
@@ -71,136 +55,84 @@ func ErzeugeKontoauszug(schueler KontoauszugSchueler, buecher []KontoauszugBuch,
 	return ErzeugeKontoauszuege([]KontoauszugEintrag{{Schueler: schueler, Buecher: buecher}}, schule, false)
 }
 
-// ErzeugeKontoauszuege erzeugt je Schüler eine Seite. mitUnterschrift hängt eine Zeile für
+// ErzeugeKontoauszuege erzeugt je Schüler ein Blatt. mitUnterschrift hängt eine Zeile für
 // Freigabe und Unterschrift an; so dient derselbe Auszug beim Schulabgang als Laufzettel, und
 // wer die Unterschrift nicht braucht, lässt die Zeile leer.
 func ErzeugeKontoauszuege(eintraege []KontoauszugEintrag, schule SchuleInfo, mitUnterschrift bool) ([]byte, error) {
-	bauer, err := marotoKonfig()
-	if err != nil {
-		return nil, err
-	}
-	konfig := bauer.
-		WithPageSize("A4").
-		WithLeftMargin(kontoauszugRand).
-		WithTopMargin(kontoauszugRand).
-		WithRightMargin(kontoauszugRand).
-		WithMaxGridSize(kontoauszugRaster).
-		Build()
-
-	m := maroto.New(konfig)
-
+	p := newBlatt()
+	tr := pdfzeichen.Ersetze
 	// Ein Zeitpunkt für das ganze Dokument: Der Stand oben und das „überfällig" in der Liste
 	// sagen dasselbe.
 	jetzt := schulzeit.Jetzt()
 	for _, e := range eintraege {
-		p := page.New()
-		p.Add(kontoauszugSeite(e.Schueler, e.Buecher, schule, jetzt, mitUnterschrift)...)
-		m.AddPages(p)
+		name := strings.TrimSpace(e.Schueler.Vorname + " " + e.Schueler.Nachname)
+		erste := beginneBlattFuer(p, tr, nameMitKlasse(name, e.Schueler.Klasse))
+		zeichneBlattKopf(p, tr, schule, kontoauszugTitel, "Stand: "+jetzt.Format("15:04 Uhr"))
+		zeichneLeserKacheln(p, tr, name, "Klasse", e.Schueler.Klasse)
+		hinweis := zeichneKontoauszugBuecher(p, tr, e.Buecher, jetzt)
+		if mitUnterschrift {
+			zeichneFreigabe(p, tr)
+		} else if hinweis != "" {
+			zeichneHinweis(p, tr, hinweis)
+		}
+		zeichneBlattFuss(p, tr, erste, fussMitTag(kontoauszugTitel))
 	}
 
-	dokument, err := m.Generate()
-	if err != nil {
+	var buf bytes.Buffer
+	if err := p.Output(&buf); err != nil {
 		return nil, err
 	}
-	return dokument.GetBytes(), nil
+	return buf.Bytes(), nil
 }
 
-// kontoauszugSeite baut die Zeilen einer Seite des Auszugs.
-func kontoauszugSeite(schueler KontoauszugSchueler, buecher []KontoauszugBuch, schule SchuleInfo, jetzt time.Time, mitUnterschrift bool) []core.Row {
-	// Der Kopf der Schule wie bei Bestandsbuch und Bestellbericht (zeichneBlattKopf): Name fett,
-	// darunter die Anschrift klein und grau.
-	zeilen := []core.Row{
-		row.New(6).Add(
-			col.New().Add(marotoText(schule.Kopfname(), props.Text{Size: 12, Style: fontstyle.Bold})),
-		),
-		row.New(10).Add(
-			col.New().Add(marotoText(schule.Anschriftzeile(), props.Text{
-				Size:  8,
-				Color: &props.Color{Red: 100, Green: 100, Blue: 100},
-			})),
-		),
-		row.New(15).Add(
-			col.New().Add(marotoText(
-				kontoauszugUeberschrift(schueler),
-				props.Text{Size: 14, Style: fontstyle.Bold, Align: align.Center},
-			)),
-		),
-		row.New(10).Add(
-			col.New().Add(marotoText(
-				fmt.Sprintf("Stand: %s", jetzt.In(schulzeit.Zone()).Format(datumsformat)),
-				props.Text{Size: 10, Align: align.Right},
-			)),
-		),
-		row.New(10).Add(col.New()), // Abstand
-		row.New(10).Add(
-			col.New(kontoauszugSpalteTitel).Add(marotoText("Titel", props.Text{Size: 10, Style: fontstyle.Bold})),
-			col.New(kontoauszugSpalteBarcode).Add(marotoText("Barcode", props.Text{Size: 10, Style: fontstyle.Bold, Align: align.Center})),
-			col.New(kontoauszugSpalteAusgeliehen).Add(marotoText("Ausgeliehen", props.Text{Size: 10, Style: fontstyle.Bold})),
-			col.New(kontoauszugSpalteRueckgabe).Add(marotoText("Rückgabe", props.Text{Size: 10, Style: fontstyle.Bold})),
-		),
-	}
-
+// zeichneKontoauszugBuecher setzt die offenen Ausleihen und liefert den Satz, der darunter gehört.
+// Er spricht von Fristen und Mahnungen; eine Dauerleihe hat keine Frist, und ein gesuchtes Buch
+// wird nicht gemahnt. Ohne Ausleihe mit Frist ist er leer.
+func zeichneKontoauszugBuecher(p *gofpdf.Fpdf, tr func(string) string, buecher []KontoauszugBuch, jetzt time.Time) (hinweis string) {
 	if len(buecher) == 0 {
-		zeilen = append(zeilen, row.New(10).Add(
-			col.New().Add(marotoText("-- Keine offenen Ausleihen --", props.Text{Size: 10, Style: fontstyle.Italic, Align: align.Center})),
-		))
+		zeichneLeerSatz(p, tr, "Keine offenen Ausleihen.")
+		return ""
 	}
-
-	// Nur die lesbare Nummer, kein Strichcode: Der Auszug ist zum Lesen da, nicht zum Scannen
-	// an der Theke, und ein Bild je Zeile füllte das Blatt ohne Nutzen.
+	t := tabelle{spalten: kontoauszugSpalten}
+	t.beginne(p, tr)
 	ueberfaelligeBuecher, ueberfaelligeGeraete, mitFrist := 0, 0, 0
 	for _, buch := range buecher {
-		// Die Höhe der Zeile richtet sich nach der höchsten Spalte (row.New ohne Höhe). Der Abstand
-		// unter dem Barcode, der immer in eine Zeile passt, hält die übliche Höhe von 8 mm; der unter
-		// Titel und Rückgabe lässt zwei Zeilen bei 8 mm und gibt einem längeren Titel denselben Rand.
-		barcodeText := props.Text{Size: 10, Align: align.Center, Bottom: kontoauszugZeileMindestens - kontoauszugTextHoehe}
-		titelText := props.Text{Size: 10, Bottom: kontoauszugZeileMindestens - 2*kontoauszugTextHoehe}
-		rueckgabeText := titelText
-
-		// Wort und fette Schrift statt Farbe, weil die Schule schwarz-weiß druckt.
 		rueckgabe, ueberfaellig := kontoauszugRueckgabe(buch, jetzt)
-		if ueberfaellig {
-			rueckgabeText.Style = fontstyle.Bold
-			if buch.IstGeraet {
-				ueberfaelligeGeraete++
-			} else {
-				ueberfaelligeBuecher++
-			}
+		if ueberfaellig && buch.IstGeraet {
+			ueberfaelligeGeraete++
+		} else if ueberfaellig {
+			ueberfaelligeBuecher++
 		}
 		if !buch.Dauerleihe && buch.GesuchtSeit == nil {
 			mitFrist++
 		}
-		zeilen = append(zeilen,
-			row.New().Add(
-				col.New(kontoauszugSpalteTitel).Add(marotoText(buch.Titel, titelText)),
-				col.New(kontoauszugSpalteBarcode).Add(marotoText(buch.Barcode, barcodeText)),
-				col.New(kontoauszugSpalteAusgeliehen).Add(marotoText(buch.Ausleihdatum.In(schulzeit.Zone()).Format(datumsformat), props.Text{Size: 10})),
-				col.New(kontoauszugSpalteRueckgabe).Add(marotoText(rueckgabe, rueckgabeText)),
-			),
-		)
+		zellen := textZellen(buch.Titel, buch.Barcode, buch.Ausleihdatum.In(schulzeit.Zone()).Format(datumsformat), rueckgabe)
+		zellen[len(zellen)-1].Warnung = ueberfaellig
+		t.zeichneZeile(p, tr, zellen...)
 	}
-
-	zeilen = append(zeilen, row.New(15).Add(col.New())) // Abstand
-
-	if mitUnterschrift {
-		zeilen = append(zeilen,
-			row.New(15).Add(col.New()),
-			row.New(8).Add(col.New().Add(
-				marotoText("_________________________________________________________", props.Text{Size: 10}),
-			)),
-			row.New(8).Add(col.New().Add(
-				marotoText("Freigabe zum Schulabgang: Datum und Unterschrift des Bibliotheksteams", props.Text{Size: 9, Style: fontstyle.Italic}),
-			)),
-		)
-	} else if mitFrist > 0 {
-		// Der Satz spricht von Fristen und Mahnungen; eine Dauerleihe hat keine Frist, und ein
-		// gesuchtes Buch wird nicht gemahnt.
-		zeilen = append(zeilen, row.New(10).Add(col.New().Add(
-			marotoText(kontoauszugHinweis(ueberfaelligeBuecher, ueberfaelligeGeraete), props.Text{Size: 10, Style: fontstyle.Italic, Align: align.Center}),
-		)))
+	if mitFrist == 0 {
+		return ""
 	}
+	return kontoauszugHinweis(ueberfaelligeBuecher, ueberfaelligeGeraete)
+}
 
-	return zeilen
+// zeichneFreigabe setzt die Zeile für Datum und Unterschrift.
+func zeichneFreigabe(p *gofpdf.Fpdf, tr func(string) string) {
+	const platz = 24.0
+	if p.GetY()+platz+5 > tabellenEnde {
+		p.AddPage()
+	}
+	p.Ln(platz)
+	links, _ := satzspiegel(p)
+	links += p.GetCellMargin()
+	p.SetDrawColor(farbeOnSurface.rgb())
+	p.SetLineWidth(0.2)
+	p.Line(links, p.GetY(), links+100, p.GetY())
+	p.Ln(1)
+	p.SetFont(pdfzeichen.Schrift, "", 8.5)
+	setzeTinte(p, farbeOnSurfaceVariant)
+	p.CellFormat(blattBreite, 5, tr("Freigabe zum Schulabgang: Datum und Unterschrift des Bibliotheksteams"), "", 1, "L", false, 0, "")
+	setzeTinte(p, farbeOnSurface)
 }
 
 // kontoauszugRueckgabe ist der Text der Spalte „Rückgabe“ und ob die Ausleihe überfällig ist. Eine
@@ -213,19 +145,11 @@ func kontoauszugRueckgabe(buch KontoauszugBuch, jetzt time.Time) (text string, u
 	}
 	switch {
 	case buch.GesuchtSeit != nil:
-		return frist + ", gesucht seit " + buch.GesuchtSeit.In(schulzeit.Zone()).Format(datumsformat), false
+		return frist + ", gesucht seit\u00a0" + buch.GesuchtSeit.In(schulzeit.Zone()).Format(datumsformat), false
 	case !buch.Dauerleihe && buch.Rueckgabedatum.Before(jetzt):
 		return frist + " überfällig", true
 	}
 	return frist, false
-}
-
-// kontoauszugUeberschrift nennt den Leser und, wenn er eine hat, die Klasse.
-func kontoauszugUeberschrift(leser KontoauszugSchueler) string {
-	if leser.Klasse == "" {
-		return fmt.Sprintf("Bibliotheks-Kontoauszug für %s %s", leser.Vorname, leser.Nachname)
-	}
-	return fmt.Sprintf("Bibliotheks-Kontoauszug für %s %s, Klasse %s", leser.Vorname, leser.Nachname, leser.Klasse)
 }
 
 // kontoauszugHinweis ist der Satz unter der Liste. Ist etwas überfällig, bittet er um die

@@ -1162,9 +1162,9 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   Feld „Standort“ und Bücherliste. Bedienung: Hilfe, Blätter „Buchakte: Exemplare“ und „Titel
   bearbeiten: An der Schule“.
 - **Bücherliste:** In „Suche & Filter“ angekreuzte Bücher kommen als Liste aufs Papier, nach Signatur
-  geordnet, mit ihrem Namen als Zwischenüberschrift. Gedruckt wird im Browser aus der geladenen
-  Katalogliste (`utils/buecherlisteDruck.js`, Gerüst `utils/listenDruck.js` wie Mahnliste und
-  Fehlbestand), dieselben Zahlen wie auf den Kacheln. Ein Buch in mehreren Auflagen ist ein Kreuz und
+  geordnet, mit ihrem Namen als Zwischenüberschrift. Die Zeilen kommen aus der geladenen Katalogliste
+  (`utils/buecherlisteDruck.js`), dieselben Zahlen wie auf den Kacheln; das Blatt setzt der Server wie
+  bei Mahnliste und Fehlbestand (`utils/listenDruck.js`). Ein Buch in mehreren Auflagen ist ein Kreuz und
   eine Zeile; tragen die Auflagen oder einzelne Exemplare verschiedene Signaturen, steht es an jeder, mit
   den Zahlen und Standorten der Exemplare dort (`signaturen` in `GET /api/books`).
   _verliehen_ steht nur, wenn ein Exemplar verliehen ist (`verliehen` in `GET /api/books`): Ein Titel,
@@ -1172,7 +1172,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   Rückgabe wartet man vergeblich; er heißt _nicht ausleihbar_. Verteilen sich die Exemplare auf mehrere
   Plätze, nennt der Standort an jedem die Zahl. Die Auswahl steht in `inventur/lib/buecherAuswahl.svelte.js`:
   Sie überlebt eine andere Suche und einen anderen Reiter, aber nicht das Verlassen des Medienkatalogs.
-  In die Überschrift kommen die Suchtexte, unter denen angekreuzt wurde; eine Nummer (Barcode, ISBN) ist
+  Unter der Überschrift stehen die Suchtexte, unter denen angekreuzt wurde; eine Nummer (Barcode, ISBN) ist
   kein Thema. Belegt: `buecherlisteDruck.test.js`, `buecherAuswahl.test.js`,
   `KatalogSuche.buecherliste.test.js`, `frontend/e2e/buecherliste.spec.js`,
   `internal/repository/titel_liste_verliehen_pg_test.go`.
@@ -1777,7 +1777,7 @@ Kachel sind keine Knöpfe: Der Name bzw. Titel öffnet die Akte, im Medienkatalo
 
 - Der Ausweis-Designer (Zeichenfläche `designer/CanvasFlaeche`) ist Maus- und Touch-Arbeit ohne
   Tastaturweg.
-- Die PDFs (maroto/gofpdf) sind ungetaggt — HTML-Druckweg oder begründete Ausnahme, offen
+- Die PDFs (gofpdf) sind ungetaggt — HTML-Druckweg oder begründete Ausnahme, offen
   ([ARCHITEKTUR.md](ARCHITEKTUR.md) 11.5).
 - Nicht gescannte Zustände (Reiter, Dialoge, Unteransichten) können weitere Verstöße tragen;
   gemessen sind sie nicht.

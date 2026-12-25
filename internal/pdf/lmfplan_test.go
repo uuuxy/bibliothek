@@ -3,16 +3,18 @@ package pdf
 import (
 	"bytes"
 	"fmt"
+	"regexp"
+	"slices"
 	"testing"
 	"time"
+
+	"bibliothek/internal/pdftest"
+	"bibliothek/internal/pkg/pdfzeichen"
 )
 
 // Der LMF-Plan hängt im Lehrerzimmer und geht als ein Blatt an die Schulleitung; alles steht auf
 // einer Seite. Ein zweites Blatt ist kein Schönheitsfehler, sondern ein verlorener Termin: Wer
 // nur Seite 1 abheftet, sieht die Hälfte der Klassen nicht.
-//
-// Mit festen Zeilenhöhen bräche maroto ab rund vierzig Terminen von selbst um: 20 Zeilen je
-// Abschnitt ergäben zwei Seiten, 60 drei, 150 sieben.
 
 // seitenZahl misst am fertigen Dokument, nicht an der Absicht des Satzes: gofpdf schreibt
 // je Seite ein „/Type /Page"-Objekt und einmal „/Type /Pages" für den Baum darüber.
@@ -51,16 +53,18 @@ func lmfTestPlan(n int, vermerk string) []LMFPlanAbschnitt {
 		return a
 	}
 	return []LMFPlanAbschnitt{
-		bauen("BÜCHERRÜCKGABE", lmfRueckgabeSatz),
-		bauen("BÜCHERAUSGABE", lmfAusgabeSatz),
+		bauen("Bücherrückgabe", lmfRueckgabeSatz),
+		bauen("Bücherausgabe", lmfAusgabeSatz),
 	}
 }
 
+// Jeder Termin steht auf dem einen Blatt, und nichts ragt über den Rand oder in die Fußzeile. Gemessen
+// wird am fertigen Dokument mit der Verkleinerung, die es trägt.
 func TestLMFPlanPasstAufEineSeite(t *testing.T) {
-	for _, vermerk := range []string{"Nur Rückgabe", "Nur Rückgabe — Abschlussklasse, Bücher bitte gebündelt in die Bibliothek"} {
+	for _, vermerk := range []string{"Nur Rückgabe", "Nur Rückgabe, Abschlussklasse, Bücher bitte gebündelt in die Bibliothek"} {
 		for _, zeilen := range []int{1, 10, 20, 30, 45, 60, 100, 150} {
 			t.Run(fmt.Sprintf("%d je Abschnitt, Vermerk %d Zeichen", zeilen, len(vermerk)), func(t *testing.T) {
-				got, err := ErzeugeLMFPlan(lmfTestPlan(zeilen, vermerk), time.Now())
+				got, err := ErzeugeLMFPlan(lmfTestPlan(zeilen, vermerk), testSchule())
 				if err != nil {
 					t.Fatalf("ErzeugeLMFPlan: %v", err)
 				}
@@ -68,57 +72,132 @@ func TestLMFPlanPasstAufEineSeite(t *testing.T) {
 				if s := seitenZahl(t, got); s != 1 {
 					t.Fatalf("%d Seiten — der Plan muss auf ein Blatt", s)
 				}
+				klassen := 0
+				for _, stueck := range lmfGedruckt(t, got) {
+					if lmfKlasse.MatchString(stueck.text) {
+						klassen++
+					}
+					if stueck.x < 25-0.1 || stueck.rechts > 190+0.1 || stueck.y > tabellenEnde {
+						t.Errorf("%q steht bei %.1f bis %.1f mm auf Höhe %.1f, erwartet zwischen 25 und 190 über %.0f",
+							stueck.text, stueck.x, stueck.rechts, stueck.y, tabellenEnde)
+					}
+				}
+				if klassen != 2*zeilen {
+					t.Errorf("%d Klassen auf dem Blatt, erwartet %d", klassen, 2*zeilen)
+				}
 			})
 		}
 	}
 }
 
-// Ein einzelner, sehr langer Abschnitt bricht innerhalb seiner Tabelle auf die zweite
-// Spalte um. Damit dort keine Termine ohne Überschrift stehen, wiederholt der Satz Titel
-// und Tabellenkopf, und auch dieser Fall bleibt ein Blatt.
+var (
+	lmfKlasse = regexp.MustCompile(`^\d\dF\d$`)
+	lmfMatrix = regexp.MustCompile(`(?s)q\n([0-9.]+) 0(?:\.0+)? 0(?:\.0+)? ([0-9.]+) ([0-9.]+) ([0-9.]+) cm\n(.*)\nQ`)
+)
+
+type lmfStueck struct {
+	text         string
+	x, rechts, y float64 // mm auf dem Blatt, y von oben
+}
+
+// lmfGedruckt liefert die Texte der Tabellen mit ihrem Ort auf dem Blatt, die Verkleinerung
+// eingerechnet.
+func lmfGedruckt(t *testing.T, roh []byte) []lmfStueck {
+	t.Helper()
+	m := lmfMatrix.FindSubmatch(pdftest.InhaltJeSeite(t, roh)[0])
+	if m == nil {
+		t.Fatal("die Verkleinerung steht nicht im Dokument")
+	}
+	faktor, dx, dy := zahl(t, string(m[1])), zahl(t, string(m[3])), zahl(t, string(m[4]))
+	const mm = 25.4 / 72
+	var stuecke []lmfStueck
+	for _, ort := range textOrt.FindAllSubmatch(m[5], -1) {
+		text := pdftest.Klartext(ort[3])
+		x, y := zahl(t, string(ort[1]))*faktor+dx, zahl(t, string(ort[2]))*faktor+dy
+		// Fett ist der breiteste Schnitt in der Tabelle: Was darin passt, passt.
+		breite := pdftest.Breite(text, pdfzeichen.Schrift, "", tabellenSchrift) * faktor
+		stuecke = append(stuecke, lmfStueck{text: text, x: x * mm, rechts: x*mm + breite, y: 297 - y*mm})
+	}
+	return stuecke
+}
+
+// Ein einzelner, sehr langer Abschnitt bricht innerhalb seiner Tabelle nach nebenan um. Damit dort
+// keine Termine ohne Überschrift stehen, stehen Titel und Spaltenköpfe noch einmal da, und auch
+// dieser Fall bleibt ein Blatt.
 func TestLMFPlanEinLangerAbschnittBleibtEinBlatt(t *testing.T) {
 	plan := lmfTestPlan(120, "Nur Rückgabe")
 	plan[1].Zeilen = nil
 
-	got, err := ErzeugeLMFPlan(plan, time.Now())
+	got, err := ErzeugeLMFPlan(plan, testSchule())
 	if err != nil {
 		t.Fatalf("ErzeugeLMFPlan: %v", err)
 	}
 	if s := seitenZahl(t, got); s != 1 {
 		t.Fatalf("%d Seiten", s)
 	}
-	satz := lmfSatzWaehlen(plan)
-	if len(satz.spalten) < 2 || len(satz.spalten[1]) == 0 {
-		t.Fatalf("der Abschnitt sollte auf zwei Spalten umbrechen: %d Spalte(n)", len(satz.spalten))
+	gezaehlt := map[string]int{}
+	for _, text := range pdftest.Texte(t, got) {
+		gezaehlt[text]++
 	}
-	if satz.spalten[1][0].art != lmfKopf {
-		t.Fatal("die zweite Spalte beginnt ohne Fortsetzungskopf")
+	if gezaehlt["Bücherrückgabe, Fortsetzung"] != 1 || gezaehlt["Besonderheiten"] != 2 {
+		t.Errorf("Fortsetzung %d-mal, Spaltenköpfe %d-mal; erwartet eine Fortsetzung mit Spaltenköpfen",
+			gezaehlt["Bücherrückgabe, Fortsetzung"], gezaehlt["Besonderheiten"])
 	}
 }
 
 // Die Verkleinerung ist ein Notnagel, kein Normalfall: Ein Plan in der Größenordnung der
-// Schule (zwei Abschnitte, je ein Termin für jede Klasse) steht einspaltig in voller Größe da,
-// so, wie das Kollegium ihn aus der Excel-Tabelle kennt.
-func TestLMFPlanGewoehnlicherPlanBleibtUnveraendert(t *testing.T) {
-	satz := lmfSatzWaehlen(lmfTestPlan(18, "Nur Rückgabe"))
+// Schule (zwei Abschnitte, je ein Termin für jede Klasse) steht untereinander in voller Größe da.
+func TestLMFPlanGewoehnlicherPlanBleibtInVollerGroesse(t *testing.T) {
+	for zeilen, hoehe := range map[int]struct{ von, bis float64 }{
+		8: {tabellenZeile, tabellenZeile}, 14: {tabellenLinie + 0.5, tabellenZeile - 0.5}, 18: {tabellenLinie, tabellenLinie + 0.5},
+	} {
+		bau, _, ok := lmfTestSatz(t, lmfTestPlan(zeilen, "Nur Rückgabe"))
+		if !ok || bau.satz.spalten != 1 || bau.satz.faktor != 1 {
+			t.Errorf("%d Termine je Abschnitt: %d Tabellen nebeneinander, Faktor %.2f; erwartet eine in voller Größe",
+				zeilen, bau.satz.spalten, bau.satz.faktor)
+		}
+		if bau.satz.zeile < hoehe.von || bau.satz.zeile > hoehe.bis {
+			t.Errorf("%d Termine je Abschnitt: Zeilen %.1f mm hoch, erwartet %.1f bis %.1f", zeilen, bau.satz.zeile, hoehe.von, hoehe.bis)
+		}
+	}
+}
 
-	if satz.modus.spalten != 1 {
-		t.Errorf("%d Spalten statt einer", satz.modus.spalten)
-	}
-	if satz.masse.faktor != 1 {
-		t.Errorf("Faktor %.2f statt 1 — ein gewöhnlicher Plan wird nicht verkleinert", satz.masse.faktor)
-	}
+func lmfTestSatz(t *testing.T, plan []LMFPlanAbschnitt) (lmfBau, [][]lmfBlock, bool) {
+	t.Helper()
+	p := newBlatt()
+	p.AddPage()
+	zeichneBlattKopf(p, pdfzeichen.Ersetze, testSchule(), "LMF-Plan", "Sortiert")
+	return waehleLMFSatz(p, pdfzeichen.Ersetze, plan)
 }
 
 // Ein Abschnitt ohne Termine steht nicht im Plan, auch nicht als leere Überschrift.
 func TestLMFPlanLeererAbschnittFaelltWeg(t *testing.T) {
 	plan := lmfTestPlan(5, "")
 	plan[0].Zeilen = nil
+	got, err := ErzeugeLMFPlan(plan, testSchule())
+	if err != nil {
+		t.Fatal(err)
+	}
+	texte := pdftest.Texte(t, got)
+	if slices.Contains(texte, "Bücherrückgabe") || !slices.Contains(texte, "Bücherausgabe") {
+		t.Errorf("auf dem Plan steht %q, erwartet nur die Ausgabe", texte)
+	}
+}
 
-	satz := lmfSatzWaehlen(plan)
-	for _, b := range satz.spalten[0] {
-		if b.abschnitt == 0 {
-			t.Fatal("der leere Abschnitt steht trotzdem im Satz")
+// Mehr Termine, als die kleinste Schrift fasst, gehen über mehrere Seiten; keiner fehlt.
+func TestLMFPlanUebervollGehtUeberMehrereSeiten(t *testing.T) {
+	const zeilen = 900
+	got, err := ErzeugeLMFPlan(lmfTestPlan(zeilen, "Nur Rückgabe"), testSchule())
+	if err != nil {
+		t.Fatal(err)
+	}
+	klassen := 0
+	for _, text := range pdftest.Texte(t, got) {
+		if lmfKlasse.MatchString(text) {
+			klassen++
 		}
+	}
+	if seiten := seitenZahl(t, got); klassen != 2*zeilen || seiten < 10 {
+		t.Errorf("%d Klassen auf %d Seiten, erwartet %d auf mehreren", klassen, seiten, 2*zeilen)
 	}
 }

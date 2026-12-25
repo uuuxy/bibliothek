@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, querySQL, seedSQL, uniqueSuffix } from './helpers.js';
+import { uiLogin, querySQL, seedSQL, uniqueSuffix, gedruckteListe } from './helpers.js';
 
 // Bücherliste: In „Suche & Filter“ Bücher ankreuzen und als Liste drucken, nach Signatur geordnet.
 // M3, Selection: ein Kästchen beim Zeigen, nach dem ersten an allen; mit dem Finger ein langer
@@ -99,17 +99,16 @@ test('Bücher ankreuzen und als Liste drucken, nach Signatur geordnet', async ({
 	await leiste(page).getByRole('button', { name: 'Alle 1 auswählen' }).click();
 	await expect(leiste(page)).toContainText('3 ausgewählt');
 
-	const fenster = page.waitForEvent('popup');
-	await leiste(page).getByRole('button', { name: 'Liste drucken' }).click();
-	const blatt = await fenster;
-	await expect(blatt.locator('h1')).toHaveText(`Bücherliste „Listenprobe ${s}“, „Sterne ${s}“`);
-	await expect(blatt.locator('p.meta')).toContainText('3 Bücher | nach Signatur sortiert');
+	const liste = await gedruckteListe(
+		page,
+		leiste(page).getByRole('button', { name: 'Liste drucken' })
+	);
+	expect(liste.titel).toBe('Bücherliste');
+	expect(liste.nebenzeile).toBe(
+		`„Listenprobe ${s}“, „Sterne ${s}“ · 3 Bücher · nach Signatur sortiert`
+	);
 	const autor = `Listenprobe ${s}`;
-	expect(
-		await blatt
-			.locator('tbody tr')
-			.evaluateAll((zeilen) => zeilen.map((z) => [...z.children].map((c) => c.textContent)))
-	).toEqual([
+	expect(liste.zeilen.map((z) => ('gruppe' in z ? [z.gruppe] : z.zellen))).toEqual([
 		[`${regal} · Beispielregal ${s}`],
 		[`${regal} / Abe`, `E2E-Liste ${s} Sterne`, autor, 'Lehrerschrank', 'da'],
 		[`${regal} / Lis`, `E2E-Liste ${s} Wetter`, autor, '', 'da'],
@@ -117,7 +116,6 @@ test('Bücher ankreuzen und als Liste drucken, nach Signatur geordnet', async ({
 		// Ein gesperrtes Exemplar ist nicht verliehen: Auf seine Rückgabe wartet man vergeblich.
 		[`${regal} 2 / Lis`, `E2E-Liste ${s} Klima`, autor, '', 'nicht ausleihbar']
 	]);
-	await blatt.close();
 
 	// Über einen anderen Reiter und zurück bleiben die Kreuze, über eine andere Seite nicht.
 	await page.getByRole('tab', { name: 'Geräte' }).click();

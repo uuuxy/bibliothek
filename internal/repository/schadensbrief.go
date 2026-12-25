@@ -17,6 +17,7 @@ type RechnungsPosition struct {
 	Ausleihdatum time.Time
 	Ersatzpreis  betrag.Cent
 	Land         bool
+	Verloren     bool
 }
 
 // LadeOffeneForderungenOhneBescheid lädt die unbezahlten Schadensfälle eines Schülers als
@@ -46,7 +47,8 @@ func LadeOffeneForderungenOhneBescheid(ctx context.Context, db Datenbank, schuel
 		       -- (repository.ExemplarTopfSQL), dieselbe Regel wie am Etikett und im Bescheid.
 		       -- Ohne Exemplar (Geräteschaden) ist es kein Buch des Landes: Die Bedingung auf
 		       -- e.id liefert dann false statt NULL (NULL-Scan-Bugklasse).
-		       (e.id IS NOT NULL AND ` + ExemplarTopfSQL + ` = 'land')
+		       (e.id IS NOT NULL AND ` + ExemplarTopfSQL + ` = 'land'),
+		       sf.art = '` + string(SchadensArtNichtZurueck) + `'
 		FROM schadensfaelle sf
 		LEFT JOIN buecher_exemplare e ON sf.exemplar_id = e.id
 		LEFT JOIN buecher_titel t ON e.titel_id = t.id
@@ -66,7 +68,7 @@ func LadeOffeneForderungenOhneBescheid(ctx context.Context, db Datenbank, schuel
 	var positionen []RechnungsPosition
 	for rows.Next() {
 		var p RechnungsPosition
-		if err := rows.Scan(&p.Titel, &p.Barcode, &p.Ausleihdatum, &p.Ersatzpreis, &p.Land); err != nil {
+		if err := rows.Scan(&p.Titel, &p.Barcode, &p.Ausleihdatum, &p.Ersatzpreis, &p.Land, &p.Verloren); err != nil {
 			return nil, err
 		}
 		positionen = append(positionen, p)

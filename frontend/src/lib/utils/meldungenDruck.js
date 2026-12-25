@@ -1,11 +1,10 @@
 // utils/meldungenDruck.js
-// Baut das Druckdokument der offenen Meldungen der Lehrkräfte: wie auf dem Bildschirm die
-// Meldungen und gesuchten Bücher, darunter ältere Wünsche unter eigener Überschrift, je mit einem
-// Kästchen zum Abhaken. Welche Meldungen das Konto sieht, entscheidet der Server.
+// Die offenen Meldungen der Lehrkräfte für den Druck: wie auf dem Bildschirm die Meldungen und
+// gesuchten Bücher, darunter ältere Wünsche unter eigener Überschrift, je mit einem Kästchen zum
+// Abhaken. Welche Meldungen das Konto sieht, entscheidet der Server.
 
-import { baueListenDruckHtml } from './listenDruck.js';
-import { formatDatum } from './format.js';
-import { baueZettelDruckHtml, werUndWann } from './zettelDruck.js';
+import { formatDatum, verbindeAngaben } from './format.js';
+import { werUndWann } from './zettelDruck.js';
 import { istKollegium } from '../components/leser/leserArt.js';
 
 /**
@@ -19,48 +18,40 @@ export function gesuchtNeben(a) {
 
 /**
  * @param {any[]} offene Die offenen Anliegen; `art` ist „meldung“, „gesucht“ oder „wunsch“
- * @param {Date} [jetzt] Druckdatum (Tests setzen es)
- * @returns {string} Vollständiges HTML-Dokument
+ * @returns {import('./listenDruck.js').Liste}
  */
-export function baueMeldungenDruckHtml(offene, jetzt = new Date()) {
+export function baueMeldungenListe(offene) {
 	/** @param {any} a */
-	const zeile = (a) => [
-		a.titel_text ?? '',
-		{ text: a.isbn ?? '', klasse: 'mono' },
-		a.klasse ?? '',
-		a.art === 'gesucht'
-			? [gesuchtNeben(a), a.kommentar].filter(Boolean).join(' · ')
-			: (a.kommentar ?? ''),
-		a.art === 'gesucht'
-			? (a.leser_name ?? '')
-			: [a.von, formatDatum(a.erstellt_am)].filter(Boolean).join(' · '),
-		{ text: '', klasse: 'kaestchen' }
-	];
+	const zeile = (a) => ({
+		zellen: [
+			verbindeAngaben(a.titel_text, a.isbn),
+			a.klasse ?? '',
+			a.art === 'gesucht' ? verbindeAngaben(gesuchtNeben(a), a.kommentar) : (a.kommentar ?? ''),
+			a.art === 'gesucht'
+				? (a.leser_name ?? '')
+				: verbindeAngaben(a.von, formatDatum(a.erstellt_am))
+		]
+	});
 	const meldungen = offene.filter((a) => a.art !== 'wunsch');
 	const wuensche = offene.filter((a) => a.art === 'wunsch');
 
-	return baueListenDruckHtml({
-		ueberschrift: offene.some((a) => a.art === 'gesucht')
+	return {
+		titel: offene.some((a) => a.art === 'gesucht')
 			? 'Meldungen der Lehrkräfte und gesuchte Bücher'
 			: 'Meldungen der Lehrkräfte',
-		meta: [
-			`Erstellt am: ${formatDatum(jetzt)}`,
-			`offen: ${offene.length}`,
-			'die älteste zuerst'
-		].join(' | '),
+		nebenzeile: `${offene.length} offen · die älteste zuerst`,
 		spalten: [
-			'Titel',
-			{ text: 'ISBN', klasse: 'schmal' },
-			{ text: 'Klasse', klasse: 'schmal' },
-			'Meldung',
-			'Von',
-			{ text: 'Erledigt', klasse: 'schmal' }
+			{ kopf: 'Titel' },
+			{ kopf: 'Klasse', art: 'einzeilig' },
+			{ kopf: 'Meldung' },
+			{ kopf: 'Von' },
+			{ kopf: 'Erledigt', art: 'kaestchen' }
 		],
 		zeilen: [
 			...meldungen.map(zeile),
 			...(wuensche.length > 0 ? [{ gruppe: 'Wünsche' }, ...wuensche.map(zeile)] : [])
 		]
-	});
+	};
 }
 
 /**
@@ -83,24 +74,21 @@ function zettelZeile(a) {
 		return werUndWann('Gemeldet', a.von, a.erstellt_am ? formatDatum(a.erstellt_am) : '');
 	}
 	const leser = a.klasse ? a.leser_name : '';
-	return [leser, gesuchtNeben(a)].filter(Boolean).join(' · ');
+	return verbindeAngaben(leser, gesuchtNeben(a));
 }
 
 /**
  * Je markierte Meldung ein Blatt für den zurückgelegten Stapel.
  * @param {any[]} markierte in der Reihenfolge der Liste
- * @returns {string} Vollständiges HTML-Dokument
+ * @returns {import('./listenDruck.js').Zettel[]}
  */
-export function baueMeldungenZettelHtml(markierte) {
-	return baueZettelDruckHtml({
-		fenstertitel: 'Meldungen der Lehrkräfte',
-		zettel: markierte.map((a) => ({
-			gross: zettelKopf(a),
-			titel: a.titel_text ?? '',
-			zeilen: [zettelZeile(a), a.kommentar ? `„${a.kommentar}“` : '']
-		}))
-	});
+export function baueMeldungenZettel(markierte) {
+	return markierte.map((a) => ({
+		fuer: zettelKopf(a),
+		titel: a.titel_text ?? '',
+		zeilen: [zettelZeile(a), a.kommentar ? `„${a.kommentar}“` : '']
+	}));
 }
 
 /** Beide Drucke der Liste, für bestellungen/druckAuswahl. */
-export const MELDUNGEN_DRUCK = { liste: baueMeldungenDruckHtml, zettel: baueMeldungenZettelHtml };
+export const MELDUNGEN_DRUCK = { liste: baueMeldungenListe, zettel: baueMeldungenZettel };

@@ -1,14 +1,19 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, screen as seite } from '@testing-library/svelte';
 import StatistikAnalysen from './StatistikAnalysen.svelte';
 import StatistikDetail from './StatistikDetail.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { appState, beginneBerichteVorn } from '../../../inventur/lib/store.svelte.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
+import { druckeListe } from '../../utils/listenDruck.js';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
 	apiFetch: vi.fn()
+}));
+vi.mock('../../utils/listenDruck.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	druckeListe: vi.fn(async () => true)
 }));
 
 // Weder nach dem Namen noch nach der Quote geordnet: So fällt ein Druck in der Folge der Antwort auf.
@@ -30,24 +35,13 @@ const TITEL = [
 	{ id: 't2', titel: 'Bio Band 4', autor: 'Autorin 4', systematik: 'Bio 4', exemplare: 1, count: 0 }
 ];
 
-/** @type {string[]} */
-let gedruckt;
+/** Die gedruckte Liste mit ihren Zeilen. @returns {any} */
+const gedruckt = () => vi.mocked(druckeListe).mock.lastCall?.[0];
 beforeEach(() => {
 	beginneBerichteVorn();
 	uiStore.activeTab = 'berichte';
-	gedruckt = [];
-	const fenster = {
-		document: {
-			open: vi.fn(),
-			write: (/** @type {string} */ h) => gedruckt.push(h),
-			close: vi.fn()
-		},
-		focus: vi.fn(),
-		print: vi.fn()
-	};
-	vi.spyOn(window, 'open').mockImplementation(() => /** @type {any} */ (fenster));
+	vi.mocked(druckeListe).mockClear();
 });
-afterEach(() => vi.restoreAllMocks());
 
 /** @param {object} antwort */
 const antworte = (antwort) =>
@@ -80,10 +74,13 @@ describe('Fächer in der Karte: Klick und Druck', () => {
 		zeigeKarte();
 		await fireEvent.click(seite.getByRole('button', { name: 'Nach Fach sortieren' }));
 		await fireEvent.click(seite.getByRole('button', { name: 'Liste drucken' }));
-		expect(gedruckt).toHaveLength(1);
-		const faecher = [...gedruckt[0].matchAll(/<tr><td>([^<]*)<\/td>/g)].map((m) => m[1]);
-		expect(faecher).toEqual(['Deutsch', 'Mathematik', 'Ohne Fach']);
-		expect(gedruckt[0]).toContain('Exemplare im Bestand und Ausleihen, alle Zeiträume');
+		expect(druckeListe).toHaveBeenCalledOnce();
+		expect(gedruckt().zeilen.map((/** @type {any} */ z) => z.zellen[0])).toEqual([
+			'Deutsch',
+			'Mathematik',
+			'Ohne Fach'
+		]);
+		expect(gedruckt().nebenzeile).toBe('Exemplare im Bestand und Ausleihen, alle Zeiträume');
 	});
 
 	it('zeigt das Symbol nur bei den Fächern', () => {
@@ -156,8 +153,8 @@ describe('Seite eines Fachs', () => {
 		expect(seite.queryByText('Titel 51')).toBeNull();
 
 		await fireEvent.click(seite.getByRole('button', { name: 'Liste drucken' }));
-		expect(gedruckt[0]).toContain('<h1>Biologie</h1>');
-		expect(gedruckt[0]).toContain('<td>Titel 60</td>');
+		expect(gedruckt().titel).toBe('Biologie');
+		expect(gedruckt().zeilen).toHaveLength(60);
 
 		await fireEvent.click(seite.getByRole('button', { name: 'Mehr laden, noch 10 Zeilen übrig' }));
 		expect(seite.getByText('Titel 60')).toBeTruthy();

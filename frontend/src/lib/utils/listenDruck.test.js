@@ -1,81 +1,82 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { baueListenDruckHtml, druckeDokument } from './listenDruck.js';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { druckeListe, druckeZettel } from './listenDruck.js';
+import { PDF_BLOCKIERT } from './pdfImFenster.js';
+import { apiFetch } from '../apiFetch.js';
+import { snackbars } from '../stores/snackbars.svelte.js';
 
-const NUTZLAST = `"><img src="https://fremder-host/?daten=1">`;
+vi.mock('../apiFetch.js', async (original) => ({
+	.../** @type {any} */ (await original()),
+	apiFetch: vi.fn()
+}));
 
-afterEach(() => {
-	vi.restoreAllMocks();
-});
+const LISTE = {
+	titel: 'Mahnliste',
+	nebenzeile: 'alle Klassen',
+	spalten: [{ kopf: 'Titel' }],
+	zeilen: [{ zellen: ['Emil'] }]
+};
+const ZETTEL = [{ fuer: 'Klasse 7a', titel: 'Emil', zeilen: ['25 Exemplare'] }];
 
-describe('baueListenDruckHtml', () => {
-	it('maskiert Überschrift, Meta, Spaltenköpfe, Zellen und Klassennamen', () => {
-		const html = baueListenDruckHtml({
-			ueberschrift: NUTZLAST,
-			meta: NUTZLAST,
-			spalten: [NUTZLAST, { text: NUTZLAST, klasse: NUTZLAST }],
-			zeilen: [[NUTZLAST, { text: NUTZLAST, klasse: NUTZLAST }]]
-		});
-		expect(html).not.toContain('<img');
-		expect(html).not.toContain('fremder-host/?daten=1"');
-		// Fenstertitel, Überschrift, Meta, zwei Köpfe, zwei Zellen, der Klassenname am Kopf
-		// und zweimal an der Zelle darunter (ihr eigener und der ihrer Spalte).
-		expect(html.match(/&lt;img/g) ?? []).toHaveLength(10);
+// Jede Liste und jeder Zettel geht hier hindurch: Was an einem Druck scheitern kann, meldet diese
+// eine Stelle.
+describe('listenDruck', () => {
+	/** @type {any} */
+	let tab;
+	/** @type {any} */
+	let meldung;
+	const erzeuge = URL.createObjectURL;
+
+	beforeEach(() => {
+		tab = { closed: false, close: vi.fn(), location: { replace: vi.fn() } };
+		vi.spyOn(window, 'open').mockImplementation(() => tab);
+		URL.createObjectURL = vi.fn(() => 'blob:blatt');
+		meldung = vi.spyOn(snackbars, 'addToast').mockImplementation(() => {});
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(
+			new Response(new Blob(['%PDF']), { headers: { 'Content-Type': 'application/pdf' } })
+		);
+	});
+	afterEach(() => {
+		URL.createObjectURL = erzeuge;
+		vi.restoreAllMocks();
 	});
 
-	it('setzt eine Klasse nur an die Zelle, die eine nennt', () => {
-		const html = baueListenDruckHtml({
-			ueberschrift: 'Liste',
-			meta: '',
-			spalten: ['A', 'B'],
-			zeilen: [['eins', { text: 'zwei', klasse: 'overdue' }]]
-		});
-		expect(html).toContain('<tr><td>eins</td><td class="overdue">zwei</td></tr>');
+	it.each([
+		['Liste', () => druckeListe(LISTE), '/api/print/liste', LISTE],
+		['Zettel', () => druckeZettel(ZETTEL), '/api/print/zettel', { zettel: ZETTEL }]
+	])(
+		'%s: schickt dem Server die Daten und zeigt sein PDF im Tab',
+		async (_, drucke, pfad, rumpf) => {
+			expect(await drucke()).toBe(true);
+			const [adresse, anfrage] = vi.mocked(apiFetch).mock.calls[0];
+			expect(adresse).toBe(pfad);
+			expect(anfrage?.method).toBe('POST');
+			expect(JSON.parse(String(anfrage?.body))).toEqual(rumpf);
+			expect(tab.location.replace).toHaveBeenCalledWith('blob:blatt');
+			expect(meldung).not.toHaveBeenCalled();
+		}
+	);
+
+	it('sperrt der Browser den Tab, sagt eine Meldung das, und es geht nichts hinaus', async () => {
+		tab = null;
+		expect(await druckeListe(LISTE)).toBe(false);
+		expect(meldung).toHaveBeenCalledWith(PDF_BLOCKIERT, 'warning');
+		expect(apiFetch).not.toHaveBeenCalled();
 	});
 
-	// Eine schmale Spalte bricht nicht um; das gilt für jede ihrer Zellen, nicht nur den Kopf.
-	it('gibt die Klasse eines Spaltenkopfs an die Zellen seiner Spalte weiter', () => {
-		const html = baueListenDruckHtml({
-			ueberschrift: 'Liste',
-			meta: '',
-			spalten: [{ text: 'A', klasse: 'schmal' }, 'B'],
-			zeilen: [[{ text: 'eins', klasse: 'mono' }, 'zwei']]
-		});
-		expect(html).toContain('<tr><th class="schmal">A</th><th>B</th></tr>');
-		expect(html).toContain('<tr><td class="mono schmal">eins</td><td>zwei</td></tr>');
-	});
-});
-
-describe('baueListenDruckHtml: Zwischenüberschrift', () => {
-	it('steht über die ganze Breite und wird maskiert', () => {
-		const html = baueListenDruckHtml({
-			ueberschrift: 'Liste',
-			meta: '',
-			spalten: ['A', 'B', 'C'],
-			zeilen: [{ gruppe: 'Kri · Krimi' }, ['eins', 'zwei', 'drei'], { gruppe: NUTZLAST }]
-		});
-		expect(html).toContain('<tr class="gruppe"><th colspan="3">Kri · Krimi</th></tr>');
-		expect(html).toContain('<tr><td>eins</td><td>zwei</td><td>drei</td></tr>');
-		expect(html).not.toContain('<img');
-	});
-});
-
-describe('druckeDokument', () => {
-	it('meldet false, wenn der Browser das Fenster nicht öffnet', () => {
-		vi.spyOn(window, 'open').mockReturnValue(null);
-		expect(druckeDokument('<p>x</p>')).toBe(false);
+	it('nennt den Grund des Servers und schließt den leeren Tab', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			new Response(JSON.stringify({ error: 'Einstellungen nicht lesbar' }), { status: 500 })
+		);
+		expect(await druckeListe(LISTE)).toBe(false);
+		expect(meldung).toHaveBeenCalledWith('Einstellungen nicht lesbar', 'error');
+		expect(tab.close).toHaveBeenCalledOnce();
 	});
 
-	it('schreibt das Dokument ins neue Fenster und druckt von hier aus', () => {
-		const fenster = {
-			document: { open: vi.fn(), write: vi.fn(), close: vi.fn() },
-			focus: vi.fn(),
-			print: vi.fn()
-		};
-		vi.spyOn(window, 'open').mockReturnValue(/** @type {any} */ (fenster));
-
-		expect(druckeDokument('<p>x</p>')).toBe(true);
-		expect(fenster.document.write).toHaveBeenCalledWith('<p>x</p>');
-		expect(fenster.document.close).toHaveBeenCalledTimes(1);
-		expect(fenster.print).toHaveBeenCalledTimes(1);
+	it('meldet auch, wenn der Server nicht antwortet', async () => {
+		vi.mocked(apiFetch).mockRejectedValue(new Error('Keine Verbindung zum Server'));
+		expect(await druckeListe(LISTE)).toBe(false);
+		expect(meldung).toHaveBeenCalledWith('Keine Verbindung zum Server', 'error');
+		expect(tab.close).toHaveBeenCalledOnce();
 	});
 });

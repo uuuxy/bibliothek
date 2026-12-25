@@ -17,18 +17,13 @@ import (
 // aus einer gemischten Liste von Hand zieht, zieht sie jedes Halbjahr neu und anders.
 // Dieselbe Regel und dieselben Überschriften wie im Bestellbericht.
 
-// Eine Zeile fasst die Exemplare eines Titels zusammen, die am selben Tag aus demselben Grund
-// gingen, mit Anzahl und allen Barcodes (internal/bestandsbuch).
-const (
-	abgangSpalteDatum    = 20.0
-	abgangSpalteTitel    = 50.0
-	abgangSpalteSignatur = 20.0
-	abgangSpalteGrund    = 26.0
-	abgangSpalteAnzahl   = 14.0
-	abgangSpalteBarcodes = 40.0
-	abgangZeilenHoehe    = 6.0
-	abgangUmbruchAbY     = 250.0
-)
+// abgangSpalten: Eine Zeile fasst die Exemplare eines Titels zusammen, die am selben Tag aus
+// demselben Grund gingen, mit Anzahl und allen Barcodes (internal/bestandsbuch). Der Nachweis
+// kürzt weder Titel noch Barcodes.
+var abgangSpalten = []tabellenSpalte{
+	{Breite: 20, Kopf: "Abgang"}, {Breite: 49, Kopf: "Titel", Umbrechen: true}, {Breite: 20, Kopf: "Signatur"},
+	{Breite: 26, Kopf: "Grund"}, {Breite: 14, Kopf: "Anzahl", Rechts: true}, {Breite: 40, Kopf: "Barcodes", Umbrechen: true},
+}
 
 // AbgangsZeile ist eine Zeile des Blatts: die Exemplare eines Titels, die an einem Tag aus
 // einem Grund gingen.
@@ -66,29 +61,21 @@ type Abgangsbuch struct {
 
 // ErzeugeAbgangsbuch setzt das Abgangsbuch eines Zeitraums als Blatt zum Abheften.
 func ErzeugeAbgangsbuch(buch Abgangsbuch, schule SchuleInfo) ([]byte, error) {
-	p := pdfzeichen.NewDokument()
-	p.SetMargins(20, 20, 20)
-	p.SetAutoPageBreak(true, 20)
+	p := newBlatt()
 	tr := pdfzeichen.Ersetze
-	p.SetCellMargin(berichtZellRand)
-	bestandsbuchSeitenzahlen(p, tr, "Abgangsbuch", buch.Von, buch.Bis)
 	p.AddPage()
-
-	bestandsbuchKopf(p, tr, "Abgangsbuch", buch.Von, buch.Bis, schule)
+	zeichneBestandsbuchKopf(p, tr, "Abgangsbuch", buch.Von, buch.Bis, schule)
 
 	gezeigt := 0
 	for _, abschnitt := range buch.Abschnitte {
 		gezeigt += abgangsbuchAbschnitt(p, tr, abschnitt)
 	}
 	if gezeigt == 0 {
-		p.SetFont(pdfzeichen.Schrift, "", 10)
-		setzeTinte(p, farbeOnSurfaceVariant)
-		p.Cell(0, 8, tr("In diesem Zeitraum ist kein Exemplar aus dem Bestand gegangen."))
-		setzeTinte(p, farbeOnSurface)
-		p.Ln(10)
+		zeichneLeerSatz(p, tr, "In diesem Zeitraum ist kein Exemplar aus dem Bestand gegangen.")
 	}
 
 	abgangsbuchFuss(p, tr, buch)
+	zeichneBestandsbuchFuss(p, tr, "Abgangsbuch", buch.Von, buch.Bis)
 
 	var buf bytes.Buffer
 	if err := p.Output(&buf); err != nil {
@@ -108,39 +95,18 @@ func abgangsbuchAbschnitt(p *gofpdf.Fpdf, tr func(string) string, abschnitt Abga
 		return 0
 	}
 
-	zeichneAbschnittKopf(p, tr, abschnitt.Titel)
+	zeichneAbschnittKopf(p, tr, abschnitt.Titel, 4*tabellenZeile)
 
-	koepfe := func() { abgangsbuchSpaltenkoepfe(p, tr) }
-	koepfe()
+	t := tabelle{spalten: abgangSpalten}
+	t.beginne(p, tr)
 	for _, z := range zeilen {
-		// Ein überlanger Titel schöbe die Spalten der Zeile nach rechts. Gekürzt wird mit
-		// Auslassungszeichen: Auf einem Nachweis, den jemand unterschreibt, muss ein gekürzter
-		// Titel als gekürzt erkennbar sein. Die Barcodes laufen um, keiner fehlt.
-		p.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
-		zeichneBuchzeile(p, tr, []buchzelle{
-			{breite: abgangSpalteDatum, text: z.Datum.Format(datumsformat)},
-			{breite: abgangSpalteTitel, text: pdfzeichen.KuerzeAufZelle(p, tr, z.Titel, abgangSpalteTitel)},
-			{breite: abgangSpalteSignatur, text: pdfzeichen.KuerzeAufZelle(p, tr, z.Signatur, abgangSpalteSignatur)},
-			{breite: abgangSpalteGrund, text: z.GrundText},
-			{breite: abgangSpalteAnzahl, text: fmt.Sprint(z.Anzahl), rechts: true},
-			{breite: abgangSpalteBarcodes, text: z.Barcodes, umbrechen: true},
-		}, koepfe)
+		t.zeichneZeile(p, tr, textZellen(
+			z.Datum.Format(datumsformat), z.Titel, z.Signatur, z.GrundText, fmt.Sprint(z.Anzahl), z.Barcodes)...)
 	}
 
 	p.Ln(2)
 	zeichneSummenband(p, tr, "Summe "+abschnitt.Titel, "", exemplarText(abschnitt.Exemplare))
 	return len(zeilen)
-}
-
-func abgangsbuchSpaltenkoepfe(p *gofpdf.Fpdf, tr func(string) string) {
-	zeichneTabellenKopf(p, tr, []tabellenSpalte{
-		{Breite: abgangSpalteDatum, Kopf: "Abgang"},
-		{Breite: abgangSpalteTitel, Kopf: "Titel"},
-		{Breite: abgangSpalteSignatur, Kopf: "Signatur"},
-		{Breite: abgangSpalteGrund, Kopf: "Grund"},
-		{Breite: abgangSpalteAnzahl, Kopf: "Anzahl", Rechts: true},
-		{Breite: abgangSpalteBarcodes, Kopf: "Barcodes"},
-	})
 }
 
 // abgangsbuchFuss nennt die Gesamtzahl und darunter, was nicht in der Liste steht.

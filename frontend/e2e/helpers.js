@@ -759,6 +759,20 @@ export async function pdfImFenster(page, ausloeser) {
 }
 
 /**
+ * Druckt eine Liste und liefert, was auf ihr steht: Die Seite schickt Titel, Spalten und Zeilen an
+ * /api/print/liste, das PDF kommt in einem Tab zurück. Wie es gesetzt ist, prüft internal/pdf.
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} ausloeser
+ * @returns {Promise<import('../src/lib/utils/listenDruck.js').Liste>}
+ */
+export async function gedruckteListe(page, ausloeser) {
+	const anfrage = page.waitForRequest('**/api/print/liste');
+	const pdf = await pdfImFenster(page, ausloeser);
+	if (pdf.subarray(0, 4).toString() !== '%PDF') throw new Error('Im Tab steht kein PDF');
+	return (await anfrage).postDataJSON();
+}
+
+/**
  * Wartet, bis in `bereich` nichts mehr gleitet: Das Feld zur Signatur im Dialog „Inventur starten“
  * und die Rückmeldung zum Scan schieben beim Hereingleiten (in:slide) die Knöpfe darunter mit, und
  * ein Klick in die Bewegung lässt die Maus neben dem Knopf los, ohne etwas auszulösen. Zwei

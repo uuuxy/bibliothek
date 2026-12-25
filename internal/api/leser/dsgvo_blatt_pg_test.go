@@ -117,7 +117,7 @@ func TestDSGVOBlatt_ProtokollzeilenInWorten(t *testing.T) {
 
 	for _, soll := range []string{
 		"Ausleihe", "Rückgabe", "Blatt-Titel Mathematik, Barcode BLATT-EX-1",
-		"Forderung storniert", "Betrag: 24,50 EUR", "Grund: Blatt-Grund der Stornierung",
+		"Forderung storniert", "Betrag: 24,50 €", "Grund: Blatt-Grund der Stornierung",
 		"Titel gelöscht, während eine Vormerkung offen war, automatisch", "Titel: Blatt-Titel Vorgemerkt", "Name: Blattkind Test",
 		"Leserdatensatz in den Papierkorb gelegt", "Ausweisnummer: S-BLATT-1", "Grund: Blatt-Löschgrund",
 		"Von Hand gesperrt", "Sperrgrund: Blatt-Sperrgrund",
@@ -130,7 +130,7 @@ func TestDSGVOBlatt_ProtokollzeilenInWorten(t *testing.T) {
 	}
 
 	// Nichts in der Schreibweise des Programms: keine Aktion in Großbuchstaben, kein Schlüssel
-	// mit Unterstrich, keine Kennung. DSGVO, LUSD und EUR sind Wörter des Blatts.
+	// mit Unterstrich, keine Kennung. DSGVO und LUSD sind Wörter des Blatts.
 	grossbuchstaben := regexp.MustCompile(`\b[A-ZÄÖÜ][A-ZÄÖÜ_]{3,}\b`)
 	for _, fund := range grossbuchstaben.FindAllString(protokoll, -1) {
 		if fund != "DSGVO" && fund != "LUSD" && fund != "BLATT" {

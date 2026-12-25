@@ -17,8 +17,7 @@ func TestNewDokument_DrucktJedenBuchstaben(t *testing.T) {
 	const namen = "Ayşe Łukasz Doǧan Nguyễn Дмитрий Ελένη"
 	// Jeder Schnitt, den ein Erzeuger setzt; fehlt einer, bricht das Dokument mit „undefined font" ab.
 	schnitte := []struct{ familie, stil string }{
-		{pdfzeichen.Schrift, ""}, {pdfzeichen.Schrift, "B"}, {pdfzeichen.Schrift, "I"},
-		{pdfzeichen.SchriftSerif, ""}, {pdfzeichen.SchriftSerif, "B"},
+		{pdfzeichen.Schrift, ""}, {pdfzeichen.Schrift, "B"},
 		{pdfzeichen.SchriftFest, ""}, {pdfzeichen.SchriftFest, "B"},
 	}
 	p := pdfzeichen.NewDokument()

@@ -1,7 +1,6 @@
 package pdf
 
 import (
-	"bytes"
 	"fmt"
 	"slices"
 	"strings"
@@ -188,68 +187,41 @@ func TestBestandsbuch_JedeSeiteMitZeilenTraegtDieSpaltenkoepfe(t *testing.T) {
 	}
 }
 
-// Titel, Signatur und Lieferant stehen gekürzt mit Auslassungszeichen da, sobald sie gedruckt
-// breiter wären als ihre Spalte: Gemessen wird die Breite, nicht die Zahl der Zeichen. Ein Titel
-// in Großbuchstaben und die Signatur eines Lernmittels liefen sonst über die Nachbarzelle.
+// Titel und Lieferant laufen in ihrer Spalte um und stehen ganz da: Ein Nachweis zum Abheften
+// verliert weder Band noch Ausgabe. Die Signatur ist einzeilig und wird gekürzt. Keiner der Texte
+// läuft über die Nachbarzelle, auch nicht in Großbuchstaben.
 func TestBestandsbuecher_TitelSignaturUndLieferantBleibenInIhrerSpalte(t *testing.T) {
 	const (
 		gross    = "DEUTSCHBUCH GYMNASIUM – ALLGEMEINE AUSGABE 2019, 5. SCHULJAHR, SCHÜLERBUCH MIT ARBEITSHEFT"
 		signatur = "LMF-Gesellschaftslehre 10"
 		haendler = "BUCHHANDLUNG AM MARKT, INHABERIN ANNEGRET MÜLLER-LÜDENSCHEIDT E. K."
 	)
-	tag := time.Date(2026, time.April, 12, 10, 0, 0, 0, time.UTC)
-	abgang, err := ErzeugeAbgangsbuch(Abgangsbuch{Von: buchVon, Bis: buchBis, Gesamt: 2,
+	abgang, err := ErzeugeAbgangsbuch(Abgangsbuch{Von: buchVon, Bis: buchBis, Gesamt: 1,
 		Abschnitte: []AbgangsAbschnitt{{Titel: "Topf Eins", Zeilen: []AbgangsZeile{
-			{Datum: tag, Anzahl: 1, Barcodes: "B-81", Titel: gross, Signatur: signatur, GrundText: "Verlust"},
-			{Datum: tag, Anzahl: 1, Barcodes: "B-82", Titel: "Atlas", Signatur: "Erd 1", GrundText: "Verlust"}}}}}, SchuleInfo{})
+			{Datum: buchVon, Anzahl: 1, Barcodes: "B-81", Titel: gross, Signatur: signatur, GrundText: "Verlust"}}}}}, SchuleInfo{})
 	if err != nil {
 		t.Fatalf("Abgangsbuch drucken: %v", err)
 	}
-	zugang, err := ErzeugeZugangsbuch(Zugangsbuch{Von: buchVon, Bis: buchBis, Gesamt: 2,
+	texte := pdftest.TexteInReihenfolge(t, abgang)
+	linien := pruefeUmbruch(t, texte, gross, abgangSpalten[1])
+	if linien < 2 {
+		t.Errorf("Abgangsbuch: der Titel steht in %d Linien, erwartet mehrere", linien)
+	}
+	stelle := slices.Index(texte, "Verlust")
+	if stelle < 1 || texte[stelle-1] == signatur {
+		t.Fatalf("Abgangsbuch: die Signatur steht nicht gekürzt vor dem Grund: %q", texte)
+	}
+	pdftest.InSpalte(t, texte[stelle-1], signatur, tabellenSchrift, abgangSpalten[2].Breite-2*berichtZellRand)
+
+	zugang, err := ErzeugeZugangsbuch(Zugangsbuch{Von: buchVon, Bis: buchBis, Gesamt: 1,
 		Abschnitte: []ZugangsAbschnitt{{Titel: "Topf Eins", Zeilen: []ZugangsZeile{
-			{Datum: tag, Anzahl: 1, Barcodes: "B-91", Titel: gross, Lieferant: haendler},
-			{Datum: tag, Anzahl: 1, Barcodes: "B-92", Titel: "Atlas", Lieferant: "Musterbuch"}}}}}, SchuleInfo{})
+			{Datum: buchVon, Anzahl: 1, Barcodes: "B-91", Titel: gross, Lieferant: haendler}}}}}, SchuleInfo{})
 	if err != nil {
 		t.Fatalf("Zugangsbuch drucken: %v", err)
 	}
-
-	// Die Zellen einer Zeile stehen in ihrer Reihenfolge um den Barcode herum: im Abgangsbuch
-	// Titel, Signatur, Grund, Anzahl, Barcodes; im Zugangsbuch Titel, Anzahl, Barcodes, Lieferant.
-	um := func(roh []byte, nummer string, erste, zweite int) (string, string) {
-		texte := pdftest.TexteInReihenfolge(t, roh)
-		for stelle, text := range texte {
-			if text == nummer {
-				return texte[stelle+erste], texte[stelle+zweite]
-			}
-		}
-		t.Fatalf("%s steht nicht auf dem Blatt", nummer)
-		return "", ""
-	}
-	nach := func(roh []byte, nummer string) (string, string) {
-		if bytes.Equal(roh, abgang) {
-			return um(roh, nummer, -4, -3)
-		}
-		return um(roh, nummer, -2, 1)
-	}
-	titel, sig := nach(abgang, "B-81")
-	pdftest.InSpalte(t, titel, gross, tabellenSchrift, abgangSpalteTitel-2*berichtZellRand)
-	pdftest.InSpalte(t, sig, signatur, tabellenSchrift, abgangSpalteSignatur-2*berichtZellRand)
-	if titel == gross || sig == signatur {
-		t.Errorf("Abgangsbuch: Titel %q und Signatur %q stehen ungekürzt da", titel, sig)
-	}
-	if titel, sig = nach(abgang, "B-82"); titel != "Atlas" || sig != "Erd 1" {
-		t.Errorf("Abgangsbuch: kurze Texte stehen als %q und %q da", titel, sig)
-	}
-
-	titel, lieferant := nach(zugang, "B-91")
-	pdftest.InSpalte(t, titel, gross, tabellenSchrift, zugangSpalteTitel-2*berichtZellRand)
-	pdftest.InSpalte(t, lieferant, haendler, tabellenSchrift, zugangSpalteLieferant-2*berichtZellRand)
-	if titel == gross || lieferant == haendler {
-		t.Errorf("Zugangsbuch: Titel %q und Lieferant %q stehen ungekürzt da", titel, lieferant)
-	}
-	if titel, lieferant = nach(zugang, "B-92"); titel != "Atlas" || lieferant != "Musterbuch" {
-		t.Errorf("Zugangsbuch: kurze Texte stehen als %q und %q da", titel, lieferant)
-	}
+	texte = pdftest.TexteInReihenfolge(t, zugang)
+	pruefeUmbruch(t, texte, gross, zugangSpalten[1])
+	pruefeUmbruch(t, texte, haendler, zugangSpalten[4])
 }
 
 // Jede Seite des Abgangsbuchs trägt „Seite x von y" wie das Zugangsbuch: Beide werden
@@ -336,7 +308,7 @@ func TestBestandsbuch_BarcodesLaufenUmUndKeinerFehlt(t *testing.T) {
 				continue
 			}
 			stuecke++
-			pdftest.InSpalte(t, text, text, tabellenSchrift, zugangSpalteBarcodes-2*berichtZellRand)
+			pdftest.InSpalte(t, text, text, tabellenSchrift, zugangSpalten[3].Breite-2*berichtZellRand)
 			// Geprüft wird das erste Stück einer Seite: Es steht unter den Spaltenköpfen, deren
 			// Schrift es erben könnte. Jeder Aufruf liest den ganzen Inhaltsstrom.
 			if stuecke == 1 {

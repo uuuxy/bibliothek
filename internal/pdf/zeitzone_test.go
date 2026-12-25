@@ -47,7 +47,7 @@ func TestKeinRohesTimeNowInGedrucktenDokumenten(t *testing.T) {
 	}
 }
 
-// pdfErzeuger sammelt alle Quelldateien des Projekts, die gofpdf oder maroto einbinden —
+// pdfErzeuger sammelt alle Quelldateien des Projekts, die gofpdf einbinden —
 // also alles, was ein Dokument zum Ausdrucken erzeugt. Nach dem Verzeichnis zu suchen
 // wäre falsch: Die Erzeuger sitzen in internal/pdf/, internal/api/ und internal/.
 func pdfErzeuger(t *testing.T) []string {
@@ -71,7 +71,7 @@ func pdfErzeuger(t *testing.T) []string {
 		if err != nil {
 			return err
 		}
-		if bytes.Contains(roh, []byte("phpdave11/gofpdf")) || bytes.Contains(roh, []byte("johnfercher/maroto")) {
+		if bytes.Contains(roh, []byte("phpdave11/gofpdf")) {
 			treffer = append(treffer, pfad)
 		}
 		return nil

@@ -7,11 +7,11 @@ package pdf
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
 	"bibliothek/internal/pdftest"
-	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/schulzeit"
 )
 
@@ -55,7 +55,7 @@ func TestBestellanschreibenNenntBarcodebogenNurWennErBeiliegt(t *testing.T) {
 // Text mit Vermerk und dem Satz zu den Etiketten, die Tabelle mit ihren Spalten, der Gruß.
 func TestBestellanschreiben_SetztKopfBetreffTextUndTabelleInIhrerFolge(t *testing.T) {
 	roh, err := ErzeugeBestellanschreiben(Bestellanschreiben{
-		Betreff: "Betreff-Probe", Vermerk: "Vermerk-Probe.", Etiketten: OhneEtiketten,
+		Lieferant: "Buchhandlung-Probe", Betreff: "Betreff-Probe", Vermerk: "Vermerk-Probe.", Etiketten: OhneEtiketten,
 		Positionen: []BestellPosition{
 			{Titel: "Mathematik 7", Autor: "Lambacher", ISBN: "978-3-12-733771-9", Menge: 30},
 			{Titel: "Atlas", Autor: "Diercke", ISBN: "978-3-14-100800-5", Menge: 2},
@@ -70,16 +70,16 @@ func TestBestellanschreiben_SetztKopfBetreffTextUndTabelleInIhrerFolge(t *testin
 	folge := strings.Join([]string{
 		"Testschule", "Schulweg 1 · 12345 Beispielhausen",
 		"Beispielhausen, den " + schulzeit.Jetzt().Format(datumsformat),
-		"An den Buchlieferanten",
+		"Testschule · Schulweg 1 · 12345 Beispielhausen", "Buchhandlung-Probe",
 		"Betreff-Probe",
 		"Sehr geehrte Damen und Herren,",
 		"hiermit bestellen wir die nachfolgend aufgeführten Buchtitel zur Lieferung.",
 		"Vermerk-Probe.",
-		// Der Satz ist länger als die Zeile und bricht vor seinem letzten Wort um.
-		"Die Rechnung senden Sie bitte an die oben angegebene Anschrift und führen Sie darauf denselben",
-		"Vermerk.",
+		// Der Satz ist länger als die Zeile und bricht um.
+		"Die Rechnung senden Sie bitte an die oben angegebene Anschrift und führen Sie darauf",
+		"denselben Vermerk.",
 		"Bestellte Titel:",
-		"Buchtitel", "Autor", "ISBN", "Menge",
+		"Titel", "Autor", "ISBN", "Menge",
 		"Mathematik 7", "Lambacher", "978-3-12-733771-9", "30",
 		"Atlas", "Diercke", "978-3-14-100800-5", "2",
 		"Mit freundlichen Grüßen", "Das Bibliotheksteam",
@@ -128,70 +128,62 @@ func TestBestellanschreiben_OrtMitUmlautStehtLesbarInDerDatumszeile(t *testing.T
 		[]string{"Köln, den " + schulzeit.Jetzt().Format(datumsformat)}, []string{"Ã"})
 }
 
-// Titel, Autor und ISBN stehen gekürzt mit Auslassungszeichen da, sobald sie gedruckt breiter
-// wären als ihre Spalte; gofpdf druckt Überlanges über die Nachbarzelle.
+// Titel und Autor laufen in ihrer Spalte um und stehen ganz da: Band und Ausgabe stehen am Ende
+// eines Titels, und der Lieferant liefert danach. Eine ISBN ist einzeilig.
 func TestBestellanschreiben_TitelAutorUndISBNBleibenInIhrerSpalte(t *testing.T) {
+	const isbn = "99999999999999999999999999999999999999999999"
 	positionen := []BestellPosition{
-		{Titel: strings.Repeat("W", 60), Autor: strings.Repeat("M", 30), ISBN: strings.Repeat("9", 40), Menge: 1001},
-		{Titel: strings.Repeat("i", 80), Autor: strings.Repeat("l", 40), ISBN: "978-3-12-733771-9", Menge: 1002},
+		{Titel: strings.Repeat("W", 60), Autor: strings.Repeat("M", 30), ISBN: isbn, Menge: 1001},
 		{Titel: "Seydlitz – Geographie Gymnasium Hessen, Schülerband für die Klassen 5 und 6, Ausgabe 2024",
-			Autor: "Annegret Müller-Lüdenscheidt und Kollegen", ISBN: "9783141004267", Menge: 1003},
-		{Titel: "Kurz", Autor: "A. Utor", ISBN: "978", Menge: 1004},
+			Autor: "Annegret Müller-Lüdenscheidt und Kollegen", ISBN: "9783141004267", Menge: 1002},
+		{Titel: "Kurz", Autor: "A. Utor", ISBN: "978", Menge: 1003},
 	}
 	roh, err := ErzeugeBestellanschreiben(Bestellanschreiben{Betreff: "B", Vermerk: "V.", Positionen: positionen}, SchuleInfo{})
 	if err != nil {
 		t.Fatalf("Anschreiben drucken: %v", err)
 	}
 	texte := pdftest.TexteInReihenfolge(t, roh)
-	// Platz für den Text ist die Spalte ohne den Zellrand, den der Brief von gofpdf übernimmt.
-	rand := 2 * pdfzeichen.NewDokument().GetCellMargin()
-	gekuerzt := map[string]bool{}
-	for stelle, text := range texte {
-		for _, pos := range positionen {
-			if text != fmt.Sprint(pos.Menge) {
-				continue
-			}
-			// Vor der Menge stehen Titel, Autor und ISBN der Zeile.
-			titel, autor, isbn := texte[stelle-3], texte[stelle-2], texte[stelle-1]
-			pdftest.InSpalte(t, titel, pos.Titel, 9, anschreibenSpalteTitel-rand)
-			pdftest.InSpalte(t, autor, pos.Autor, 9, anschreibenSpalteAutor-rand)
-			pdftest.InSpalte(t, isbn, pos.ISBN, 9, anschreibenSpalteISBN-rand)
-			gekuerzt[fmt.Sprint(pos.Menge)] = titel != pos.Titel || autor != pos.Autor || isbn != pos.ISBN
+	for i, pos := range positionen {
+		linien := pruefeUmbruch(t, texte, pos.Titel, anschreibenSpalten[0])
+		pruefeUmbruch(t, texte, pos.Autor, anschreibenSpalten[1])
+		if (linien > 1) != (i < 2) {
+			t.Errorf("%q steht in %d Linien", pos.Titel, linien)
 		}
-	}
-	if erwartet := map[string]bool{"1001": true, "1002": false, "1003": true, "1004": false}; fmt.Sprint(gekuerzt) != fmt.Sprint(erwartet) {
-		t.Errorf("gekürzt: %v\nerwartet: %v", gekuerzt, erwartet)
+		stelle := slices.Index(texte, fmt.Sprint(pos.Menge))
+		if stelle < 1 {
+			t.Fatalf("die Menge %d steht nicht auf dem Blatt", pos.Menge)
+		}
+		pdftest.InSpalte(t, texte[stelle-1], pos.ISBN, tabellenSchrift, anschreibenSpalten[2].Breite-2*berichtZellRand)
 	}
 }
 
-// Der Name der Schule steht am selben linken Rand wie der übrige Brief: 20 mm von der Kante,
-// dazu der Innenabstand einer Zelle von 1 mm.
-func TestBestellanschreiben_KopfStehtAmRandDesBriefs(t *testing.T) {
-	roh, err := ErzeugeBestellanschreiben(Bestellanschreiben{Betreff: "Betreff-Probe", Vermerk: "V."},
+// Der Brief nennt den Lieferanten im Anschriftfeld und daneben die Kundennummer der Schule: Danach
+// ordnet er die Bestellung zu. Kopf, Anschrift, Betreff und Gruß beginnen am selben linken Rand.
+func TestBestellanschreiben_NenntLieferantUndKundennummer(t *testing.T) {
+	roh, err := ErzeugeBestellanschreiben(Bestellanschreiben{Lieferant: "Buchhandlung am Markt", Kundennummer: "K-4711", Betreff: "Betreff-Probe", Vermerk: "V."},
 		SchuleInfo{Name: "Testschule", Strasse: "Schulweg 1", PLZ: "12345", Ort: "Beispielhausen"})
 	if err != nil {
 		t.Fatalf("Anschreiben drucken: %v", err)
 	}
 	seite := seitenMitOrten(t, roh)[0]
-	const rand = (20.0 + 1.0) / 25.4 * 72
-	for _, text := range []string{"Testschule", "An den Buchlieferanten", "Betreff-Probe", "Mit freundlichen Grüßen"} {
-		links, da := seite.links[text]
-		if !da {
-			t.Errorf("%q steht nicht auf dem Blatt", text)
-		} else if math.Abs(links-rand) > 0.5 {
-			t.Errorf("%q beginnt %.1f mm von der Kante, erwartet 21", text, links/72*25.4)
+	const mm = 72 / 25.4
+	for _, text := range []string{"Testschule", "Buchhandlung am Markt", "Betreff-Probe", "Mit freundlichen Grüßen"} {
+		if links, da := seite.links[text]; !da || math.Abs(links/mm-25) > 0.2 {
+			t.Errorf("%q beginnt %.1f mm von der Kante (auf dem Blatt: %v), erwartet 25", text, links/mm, da)
 		}
+	}
+	if math.Abs(seite.texte["K-4711"]-seite.texte["Buchhandlung am Markt"])/mm > 1 || seite.links["K-4711"] < seite.links["Kundennummer"] {
+		t.Errorf("die Kundennummer steht nicht neben der Anschrift: %v", seite.texte)
 	}
 }
 
 // anschreibenTabelleAuf zählt die Positionen einer Seite und sagt, ob sie die Spaltenköpfe trägt.
-// Verglichen wird das ganze Textstück: „Buchtitel" steht auch im Satz über der Tabelle.
 func anschreibenTabelleAuf(seite []string) (zeilen int, koepfe bool) {
 	for _, text := range seite {
 		if strings.HasPrefix(text, "Titel ") {
 			zeilen++
 		}
-		if text == "Buchtitel" {
+		if text == "ISBN" {
 			koepfe = true
 		}
 	}

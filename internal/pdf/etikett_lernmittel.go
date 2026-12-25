@@ -1,10 +1,11 @@
 package pdf
 
 import (
-	"bibliothek/internal/pkg/pdfzeichen"
-	"bibliothek/internal/pkg/strichcode"
 	"bytes"
 	"fmt"
+
+	"bibliothek/internal/pkg/pdfzeichen"
+	"bibliothek/internal/pkg/strichcode"
 
 	"github.com/phpdave11/gofpdf"
 )

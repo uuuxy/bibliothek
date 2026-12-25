@@ -9,29 +9,29 @@ type SchuleInfo struct {
 	Ort     string
 }
 
-// Absenderzeile liefert den Absender in einer Zeile, wie er über dem Fensterfeld steht.
-func (s SchuleInfo) Absenderzeile() string {
+// absenderzeile liefert den Absender in einer Zeile, wie er über dem Fensterfeld steht.
+func (s SchuleInfo) absenderzeile() string {
 	if s.Name == "" {
 		return "Schulbibliothek"
 	}
-	if anschrift := s.Anschriftzeile(); anschrift != "" {
+	if anschrift := s.anschriftzeile(); anschrift != "" {
 		return s.Name + " · " + anschrift
 	}
 	return s.Name
 }
 
-// Kopfname liefert den Namen im Kopf eines Blatts; ohne eingetragenen Namen steht dort, was auch
+// kopfname liefert den Namen im Kopf eines Blatts; ohne eingetragenen Namen steht dort, was auch
 // die Absenderzeile nennt.
-func (s SchuleInfo) Kopfname() string {
+func (s SchuleInfo) kopfname() string {
 	if s.Name == "" {
 		return "Schulbibliothek"
 	}
 	return s.Name
 }
 
-// Anschriftzeile liefert Straße, Postleitzahl und Ort für die Zeile unter dem Namen im Kopf,
+// anschriftzeile liefert Straße, Postleitzahl und Ort für die Zeile unter dem Namen im Kopf,
 // damit der Name dort nicht zweimal steht; ohne Straße oder Ort bleibt sie leer.
-func (s SchuleInfo) Anschriftzeile() string {
+func (s SchuleInfo) anschriftzeile() string {
 	if s.Strasse == "" || s.Ort == "" {
 		return ""
 	}

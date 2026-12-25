@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { baueBuecherlisteDruckHtml } from './buecherlisteDruck.js';
+import { baueBuecherliste } from './buecherlisteDruck.js';
 
-const NUTZLAST = `<img src="https://fremder-host/?daten=1"><script>alert(1)</script>`;
-const TAG = new Date('2026-10-05T10:00:00');
 const NAMEN = [
 	{ signatur: 'Kri', name: 'Krimi', titel: 2, exemplare: 2 },
 	{ signatur: 'Eng 3', name: 'Englische Lektüre', titel: 1, exemplare: 1 }
@@ -19,24 +17,19 @@ const buch = (/** @type {any} */ felder) => ({
 });
 
 /**
- * Überschrift, Meta und der Rumpf; eine Zwischenüberschrift ist eine Zeile mit einer Zelle.
+ * Die Liste, ihre Zeilen als Zellen; eine Zwischenüberschrift ist eine Zeile mit einer Zelle.
  * @param {any[][]} buecher
  * @param {string[]} [suchwoerter]
  */
 function blatt(buecher, suchwoerter = []) {
-	const html = baueBuecherlisteDruckHtml(buecher, { suchwoerter, signaturen: NAMEN }, TAG);
-	const dok = new DOMParser().parseFromString(html, 'text/html');
+	const liste = baueBuecherliste(buecher, { suchwoerter, signaturen: NAMEN });
 	return {
-		html,
-		titel: dok.querySelector('h1')?.textContent,
-		meta: dok.querySelector('.meta')?.textContent,
-		zeilen: [...dok.querySelectorAll('tbody tr')].map((tr) =>
-			[...tr.children].map((z) => z.textContent)
-		)
+		...liste,
+		zeilen: liste.zeilen.map((z) => ('gruppe' in z ? [z.gruppe] : z.zellen))
 	};
 }
 
-describe('baueBuecherlisteDruckHtml', () => {
+describe('baueBuecherliste', () => {
 	it('ordnet nach Signatur, Zahlen nach ihrem Wert, und nennt den Namen darüber', () => {
 		const { zeilen } = blatt([
 			[buch({ title: 'Zuletzt', signatur: 'Kri / Zac' })],
@@ -102,7 +95,7 @@ describe('baueBuecherlisteDruckHtml', () => {
 	});
 
 	it('setzt ein Buch in mehreren Auflagen in eine Zeile und zählt über alle', () => {
-		const { zeilen, meta } = blatt([
+		const { zeilen, nebenzeile } = blatt([
 			[
 				buch({
 					title: 'Neu',
@@ -123,11 +116,11 @@ describe('baueBuecherlisteDruckHtml', () => {
 			['Kri · Krimi'],
 			['Kri / Nac', 'Neu', 'Nachname, Vorname', 'Lehrerschrank', 'da']
 		]);
-		expect(meta).toBe('Erstellt am: 05.10.2026 | 1 Buch | nach Signatur sortiert');
+		expect(nebenzeile).toBe('1 Buch · nach Signatur sortiert');
 	});
 
 	it('nennt das Buch an jeder Signatur, die seine Auflagen tragen', () => {
-		const { zeilen, meta } = blatt([
+		const { zeilen, nebenzeile } = blatt([
 			[
 				buch({ title: 'Neu', signatur: 'Kri / Nac', verfuegbar: 0, verliehen: 1 }),
 				buch({ title: 'Alt', signatur: 'Eng 3 / Nac' })
@@ -142,13 +135,13 @@ describe('baueBuecherlisteDruckHtml', () => {
 			['Kri / Zac', 'Anderes', 'da']
 		]);
 		// Gezählt sind die Bücher, nicht die Zeilen: so viele, wie die Leiste nennt.
-		expect(meta).toContain('| 2 Bücher |');
+		expect(nebenzeile).toContain('2 Bücher');
 	});
 
 	// Eigene Signaturen von Exemplaren (GET /api/books, `signaturen`): Das Buch steht auch dort, mit
 	// den Zahlen und Standorten der Exemplare darunter; an der des Titels bleibt der Rest.
 	it('nennt das Buch an jeder Signatur, unter der Exemplare stehen', () => {
-		const { zeilen, meta } = blatt([
+		const { zeilen, nebenzeile } = blatt([
 			[
 				buch({
 					title: 'Andorra',
@@ -180,7 +173,7 @@ describe('baueBuecherlisteDruckHtml', () => {
 				'da'
 			]
 		]);
-		expect(meta).toContain('| 1 Buch |');
+		expect(nebenzeile).toContain('1 Buch');
 	});
 
 	it('lässt die Signatur des Titels weg, wenn alle Exemplare unter einer eigenen stehen', () => {
@@ -192,30 +185,13 @@ describe('baueBuecherlisteDruckHtml', () => {
 	});
 
 	it.each([
-		['Bücherliste', []],
-		['Bücherliste „Klima“', ['Klima']],
-		['Bücherliste „Klima“, „Wetter“', ['Klima', 'Wetter']]
-	])('heißt %s', (titel, suchwoerter) => {
-		expect(blatt([[buch({})]], suchwoerter).titel).toBe(titel);
-	});
-
-	it('lässt aus keinem Feld ein Element ins Dokument', () => {
-		const { html } = blatt(
-			[
-				[
-					buch({
-						title: NUTZLAST,
-						author: NUTZLAST,
-						signatur: NUTZLAST,
-						standorte: [{ standort: NUTZLAST, anzahl: 1 }]
-					})
-				]
-			],
-			[NUTZLAST]
-		);
-		expect(html).not.toContain('<img');
-		expect(html).not.toContain('<script');
-		// Fenstertitel, Überschrift, Zwischenüberschrift und vier Zellen.
-		expect(html.match(/&lt;img/g)).toHaveLength(7);
+		['1 Buch · nach Signatur sortiert', []],
+		['„Klima“ · 1 Buch · nach Signatur sortiert', ['Klima']],
+		['„Klima“, „Wetter“ · 1 Buch · nach Signatur sortiert', ['Klima', 'Wetter']]
+	])('nennt unter „Bücherliste“ die Suchwörter: %s', (satz, suchwoerter) => {
+		expect(blatt([[buch({})]], suchwoerter)).toMatchObject({
+			titel: 'Bücherliste',
+			nebenzeile: satz
+		});
 	});
 });

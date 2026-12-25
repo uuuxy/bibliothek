@@ -53,19 +53,18 @@ describe('Dokumente gehen im Tab auf, nicht in den Download-Ordner', () => {
 		).toEqual([]);
 	});
 
-	// Die Helfer sagen, ob der Browser den Tab verweigert hat, und der Aufrufer meldet es. Die Briefe
-	// der Bescheide öffneten ihren Tab von Hand, und ein blockierter Tab blieb ohne Wort.
-	it('öffnet einen Tab nur über die Helfer, die einen blockierten melden lassen', () => {
-		const helfer = [ZEIGE_PDF, 'src/lib/utils/listenDruck.js'];
+	// zeigePdf und zeigePdfAdresse sagen, ob der Browser den Tab verweigert hat, und der Aufrufer
+	// meldet es. Von Hand geöffnet, bliebe ein blockierter Tab ohne Wort.
+	it('öffnet einen Tab nur über den Helfer, der einen blockierten melden lässt', () => {
 		const mitGrund = {
 			'src/lib/components/bestellungen/BestaetigungEtiketten.svelte':
 				'die Seite des Lieferanten: mit noopener liefert window.open immer null'
 		};
 		const vonHand = quellen.filter((q) => /window\.open\(/.test(q.text)).map((q) => q.pfad);
-		expect(vonHand, 'der Detektor findet die Helfer nicht').toEqual(expect.arrayContaining(helfer));
+		expect(vonHand, 'der Detektor findet den Helfer nicht').toContain(ZEIGE_PDF);
 		expect(
-			vonHand.filter((p) => !helfer.includes(p) && !(p in mitGrund)),
-			'Tab von Hand geöffnet — zeigePdf, zeigePdfAdresse oder druckeDokument nehmen und einen blockierten Tab melden'
+			vonHand.filter((p) => p !== ZEIGE_PDF && !(p in mitGrund)),
+			'Tab von Hand geöffnet — zeigePdf oder zeigePdfAdresse nehmen und einen blockierten Tab melden'
 		).toEqual([]);
 		expect(
 			Object.keys(mitGrund).filter((p) => !vonHand.includes(p)),

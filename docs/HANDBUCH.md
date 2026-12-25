@@ -453,6 +453,10 @@ Solange niemand _Dunkles Design_ schaltet, folgt das Programm dem Rechner (so, w
 eingestellt ist). Ausdrucke, die Etiketten-Vorschau und die Ausweiskarte im Designer bleiben hell,
 weil sie Papier zeigen.
 
+**Blätter und Listen** gehen als PDF in einem neuen Tab auf; gedruckt und gespeichert wird dort. Oben
+stehen Name und Anschrift der Schule (_Einstellungen → Schule_), unten die Seitenzahl; ohne Namen steht
+dort „Schulbibliothek“.
+
 **Tabellen ordnen:** Ein Klick auf einen Spaltenkopf ordnet die Tabelle nach dieser Spalte, ein
 zweiter dreht die Reihenfolge um; der Pfeil am Kopf zeigt, wonach sie steht. Ohne Pfeil gilt die
 Reihenfolge der Seite, etwa die dringendsten zuerst. Ausweisnummer und Barcode ordnen nicht, sie

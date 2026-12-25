@@ -27,6 +27,7 @@ func TestBestellbedarfPDF_ZeileNenntBedarfBestandUndMenge(t *testing.T) {
 	testdaten.LeereBestandsdaten(t, pool)
 	ctx := context.Background()
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	testdaten.SetzeBescheidAngaben(t, pool)
 
 	if _, err := pool.Exec(ctx, `
 		INSERT INTO system_einstellungen (schluessel, wert) VALUES ('bestellbedarf_warnung_aktiv', 'true')
@@ -78,6 +79,9 @@ func TestBestellbedarfPDF_ZeileNenntBedarfBestandUndMenge(t *testing.T) {
 	}
 
 	texte := pdftest.TexteInReihenfolge(t, rec.Body.Bytes())
+	if texte[0] != "Testschule" {
+		t.Errorf("die Liste beginnt mit %q, erwartet den Namen der Schule aus den Einstellungen", texte[0])
+	}
 	i := slices.Index(texte, "LMF-Mathe 7")
 	if i < 0 || i+6 > len(texte) {
 		t.Fatalf("die Zeile des knappen Titels fehlt auf der Liste: %q", texte)

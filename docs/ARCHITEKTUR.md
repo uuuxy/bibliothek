@@ -536,7 +536,7 @@ Die Datenbankschicht bleibt ein Paket (A25).
 | `imageutil`                             | Bilder umwandeln und verkleinern                                                       |
 | `csvutil`                               | Schutz vor Formel-Injection im Export (CWE-1236)                                       |
 | `ordnung`                               | Text ordnen wie ein deutsches Register, wie die Kollation deutsch und der Browser      |
-| `pdfzeichen`                            | Schriften aller PDFs (Arimo, Tinos, Cousine), Textform, Kürzen nach Breite (`pdfzeichen_ratsche_test.go`) |
+| `pdfzeichen`                            | Schriften aller PDFs (Arimo, Cousine), Textform, Kürzen nach Breite (`pdfzeichen_ratsche_test.go`) |
 | `xlsxgrenze`                            | Die eine Tür zu hochgeladenen XLSX, mit Grenzen                                        |
 | `isbnutil`, `strichcode`, `code39`, `kennung` | ISBN; Code 128 und QR; altes Prüfzeichen (A14); UUID wie Postgres                |
 | `schulzeit`, `lmf`, `lmfplan`           | „Jetzt“ der Schule und Stichtage; Wissen über Lernmittel; Feiertage, Ferien, Schultage |
@@ -565,7 +565,7 @@ Maßgeblich ist `go.mod`.
 | `emersion/go-imap`                                 | Anmeldung am Schul-Mailserver (A2)                                       |
 | `go-playground/validator/v10`                      | Prüfung der Request-Körper                                               |
 | `chai2010/webp`                                    | WebP der Cover, der Grund für CGO (T4)                                   |
-| `phpdave11/gofpdf`, `johnfercher/maroto/v2`        | Dokumente (8.9)                                                          |
+| `phpdave11/gofpdf`                                 | Dokumente (8.9)                                                          |
 | `boombuler/barcode`                                | Code 128 und QR (A14)                                                    |
 | `xuri/excelize/v2`                                 | Excel lesen, nur über `internal/pkg/xlsxgrenze`                          |
 | `robfig/cron/v3`, `minio/minio-go/v7`              | Zeitplan auf UTC (A16); optionaler S3-Upload (A17)                       |
@@ -1610,13 +1610,14 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
 | Mahnliste                        | `internal/pdf/mahnliste.go`                           | Anhang der Mail an die Klassenleitung; der Versand zählt keine Mahnung |
 | Mahnbrief                        | `internal/pdf/mahnbrief.go`                           | Der Druck erhöht die Mahnstufe (A18); DIN 5008, Text aus der Vorlage der Schule |
 | Bestellanschreiben               | `internal/pdf/bestellanschreiben.go`                  | Betreff und Vermerk nennen den Topf                                    |
-| Kontoauszug                      | `internal/pdf/kontoauszug.go`                         | „überfällig“ fett statt farbig, die Schule druckt schwarz-weiß        |
+| Kontoauszug                      | `internal/pdf/kontoauszug.go`                         | „überfällig“ steht als Wort da, die Schule druckt schwarz-weiß        |
 | Rechnung, Schadensfall, LMF-Plan | `internal/pdf/`                                       | Rechnung und Schadensfall nennen den Zahlungsweg je Topf (`internal/pdf/zahlungsweg.go`) |
 | Bescheid                         | `internal/pdf/bescheid.go`                            | Nennt das Konto, eigene Nummernfolge                                   |
 | Etiketten, Ausweise              | `internal/pdf/etikett_*.go`, `internal/pkg/strichcode` | Aufschrift nach Art des Lesers; Gültigkeit nur beim Schülerausweis    |
 | Zugangs- und Abgangsbuch         | `internal/pdf/abgangsbuch.go`, `zugangsbuch.go`       | Nach Topf getrennt; nennt, was es nicht weiß („ohne Zuordnung“)        |
 | DSGVO-Auskunft                   | `internal/auskunft/blatt*.go`                         | Aus derselben Antwort wie die abgerufene Auskunft                      |
 | Barcodebogen für den Händler     | `internal/api/bestellung/bestellbestaetigung_etiketten.go` | Für Händler, die selbst etikettieren                              |
+| Listen vom Bildschirm, Zettel    | `internal/pdf/liste.go`, `zettel.go`                  | Auswahl, Reihenfolge und Wortlaut schickt die Seite (`utils/listenDruck.js`) |
 
 - Strichcodes sind Code 128 ohne Prüfzeichen; alte Code-39-Aufdrucke liest `internal/pkg/code39`
   (A14). Cover gehen als WebP-Umwandlung in die PDFs (`coverdatei.BindeEin`).
@@ -1625,22 +1626,39 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   Module, mit Buchstaben ab etwa 11 Zeichen), füllt das Feld randlos, der Strich wird so breit, wie
   das Feld es zulässt. Die Ruhezone lässt der Rand der Zelle. Die Etiketten nehmen `strichcode.PNG`
   mit dem Rand im Bild, weil dort die Kante des Etiketts das Feld begrenzt.
+- **Alle Blätter sehen aus wie eines** (`internal/pdf/blatt*.go`, `brief.go`): links oben Name und
+  Anschrift der Schule, rechts Ort und Tag, darunter eine Linie; ein Bericht trägt dann seinen Titel,
+  ein Brief die Absenderzeile über dem Fensterfeld, Betreff und Grußformel nach DIN 5008, Form A.
+  Links bleiben 25 mm frei, rechts 20, die Schrift ist Arimo, unten steht „Seite x von y“, gezählt je
+  Person, unter Bericht und Liste davor der Titel mit Tag oder Zeitraum. Vorbild sind die Blätter anderer Bibliotheksprogramme: Koha druckt auf die Bestellung Name
+  und Anschrift der Bibliothek, das Datum, den Händler mit Kundennummer und „Page x / y“, Destiny den
+  Namen der Schule auf jeden Bericht. Ein neuer Erzeuger beginnt mit `newBlatt()` und steht in
+  `blattErzeuger`; `blatt_ratsche_test.go` druckt ihn kurz und lang und hält Kopf, Ränder, Schrift und
+  Farben gegen die übrigen.
+- **Die Anschrift eines Briefs** endet bei 105 mm, weiter rechts deckt der Umschlag sie ab: Sie steht
+  in 10 Punkt statt in 11, und ein langer Name läuft um. Was zum Überweisen gehört (Betrag, Konto,
+  Referenznummer), bleibt auf Rechnung und Bescheid auf einer Seite.
+- **Eine Liste vom Bildschirm** braucht keinen Erzeuger: Die Seite baut Titel, Spalten und Zeilen und
+  ruft `druckeListe`; ihr Recht steht an der Route `POST /api/print/liste`. Aus der Datenbank liest
+  die Tür nur den Kopf der Schule. Einen zweiten Druckweg im Browser meldet
+  `frontend-hygiene-druck.test.js`.
 - Eine Tabellenzeile prüft vor dem Zeichnen ihren Platz und beginnt sonst selbst eine Seite mit
-  Spaltenköpfen; Folgeseiten von Mahnliste und Mahnbrief nennen, wem sie gehören. Text wird auf
-  die gedruckte Breite seiner Zelle gekürzt (`pdfzeichen.KuerzeAufZelle`), nicht auf eine Zahl von
-  Zeichen, denn gofpdf druckt Überlanges über die Nachbarzelle; Buch- und Lernmittel-Etikett kürzen
-  zusätzlich auf ihre Obergrenze in Zeichen (`kuerzeAufEtikett`).
-- Der LMF-Plan wählt den größten Schriftgrad, mit dem alles auf ein Blatt geht (`internal/pdf/lmfplan_satz.go`).
-- Bestellbericht, Bestellliste, Zugangs- und Abgangsbuch, Schulbuchliste und Mahnliste tragen ein
-  Aussehen aus `internal/pdf/blatt_stil.go`, die Tabellen in Mahnbrief und Bestellanschreiben
-  ebenso: die Farbrollen aus `frontend/src/styles/rollen.css` in derselben Schreibweise, Tabellen
-  ohne Gitter mit einer feinen Linie je Zeile (Material 3, Divider: „Dividers are one way to
-  visually group components and create hierarchy“), Zahlen rechtsbündig (Material Design, Data
-  tables: „Align numbers to the right for improved scannability“), 4 mm zwischen zwei Spalten.
-  Farbe trägt nichts allein, denn die Schule druckt schwarz-weiß: Rot steht nur zusammen mit Fett.
-  Der Kopf eines Berichts nennt den Namen der Schule einmal, darunter nur die Anschrift
-  (`SchuleInfo.Anschriftzeile`); die Absenderzeile mit Namen gehört über das Fensterfeld eines
-  Briefs.
+  Spaltenköpfen; nur was höher ist als eine Seite, wird geteilt. Folgeseiten nennen, wem sie gehören.
+  Titel und Namen laufen in ihrer Spalte um. Ein Zeilenumbruch aus einer Notiz bleibt einer, in einer
+  einzeiligen Spalte wird er zum Leerzeichen (`internal/pdf/blatt_umbruch.go`); ohne das druckte die
+  Schrift ein leeres Kästchen. Einzeilige Werte werden auf die gedruckte Breite gekürzt
+  (`pdfzeichen.KuerzeAufBreite`), nicht auf eine Zahl von Zeichen, denn gofpdf druckt Überlanges über
+  die Nachbarzelle; Buch- und Lernmittel-Etikett kürzen zusätzlich auf ihre Obergrenze in Zeichen
+  (`kuerzeAufEtikett`).
+- Der LMF-Plan steht immer auf einem Blatt: Erst rücken die Zeilen zusammen, dann wird die Schrift
+  kleiner, dann stehen zwei Tabellen nebeneinander (`internal/pdf/lmfplan_satz.go`).
+- Das Aussehen von Papier regelt Google nicht. Farben, Linien und Zahlen folgen trotzdem der
+  Oberfläche (`internal/pdf/blatt_stil.go`): die Farbrollen aus `frontend/src/styles/rollen.css` in
+  derselben Schreibweise, Tabellen ohne Gitter mit einer feinen Linie je Zeile (Material 3, Divider:
+  „Dividers are one way to visually group components and create hierarchy“), Zahlen rechtsbündig
+  (Material Design, Data tables: „Align numbers to the right for improved scannability“), 4 mm
+  zwischen zwei Spalten. Farbe trägt nichts allein, denn die Schule druckt schwarz-weiß: Rot steht nur
+  zusammen mit Fett.
 - **Ausweise:** Der Designer zeichnet am Bildschirm `designer/CanvasElement.svelte` und fürs Papier
   `designer/Kartenseite.svelte`, die eine Quelle aller Druckwege. Eine neue Elementart entsteht an
   drei Stellen (`Kartenseite`, `CanvasElement`, `Eigenschaften`), der Server speichert das Layout als

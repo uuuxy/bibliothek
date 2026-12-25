@@ -1,10 +1,9 @@
 <script>
 	import Button from '../ui/Button.svelte';
-	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import Select from '../ui/Select.svelte';
 	import AusleiherListe from './AusleiherListe.svelte';
-	import { baueAusleiherDruckHtml } from '../../utils/ausleiherDruck.js';
-	import { druckeDokument, FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
+	import { baueAusleiherListe } from '../../utils/ausleiherDruck.js';
+	import { druckeListe } from '../../utils/listenDruck.js';
 	import { formatDatum } from '../../utils/format.js';
 	import Icon from '../ui/Icon.svelte';
 	import Suchfeld from '../ui/Suchfeld.svelte';
@@ -33,8 +32,8 @@
 	);
 
 	function druckeAusleiher() {
-		const html = baueAusleiherDruckHtml(gefilterteAusleiher, titel, filterKlasse);
-		if (!druckeDokument(html)) snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
+		const filter = { klasse: filterKlasse, name: filterName };
+		druckeListe(baueAusleiherListe(gefilterteAusleiher, titel, filter));
 	}
 </script>
 

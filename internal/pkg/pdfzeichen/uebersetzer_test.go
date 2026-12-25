@@ -43,3 +43,18 @@ func TestErsetze_MachtAusEmojiEinErsatzzeichen(t *testing.T) {
 		}
 	}
 }
+
+// Für ein Steuerzeichen druckt die Schrift ein leeres Kästchen. Der Zeilenumbruch bleibt: Ihn setzt,
+// wer den Text in Zeilen teilt.
+func TestErsetze_MachtAusSteuerzeichenLeerzeichen(t *testing.T) {
+	for eingabe, erwartet := range map[string]string{
+		"Raum\tB 104":               "Raum B 104",
+		"Danke!\r\nGruß":            "Danke! \nGruß",
+		"Band\x00 1":                "Band  1",
+		"104700\u00a0–\u00a0104702": "104700\u00a0–\u00a0104702",
+	} {
+		if got := Ersetze(eingabe); got != erwartet {
+			t.Errorf("%q → %q, erwartet %q", eingabe, got, erwartet)
+		}
+	}
+}

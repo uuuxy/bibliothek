@@ -1,50 +1,43 @@
 // utils/klassensatzDruck.js
-// Baut das Druckdokument der offenen Klassensatz-Reservierungen: die Liste vom Bildschirm in
-// derselben Reihenfolge, die älteste zuerst, mit einem Kästchen zum Abhaken am Regal. Welche
-// Reservierungen das Konto sieht, entscheidet der Server; gedruckt wird genau diese Liste.
+// Die offenen Klassensatz-Reservierungen für den Druck: die Liste vom Bildschirm in derselben
+// Reihenfolge, die älteste zuerst, mit einem Kästchen zum Abhaken am Regal. Welche Reservierungen
+// das Konto sieht, entscheidet der Server; gedruckt wird genau diese Liste.
 
-import { baueListenDruckHtml } from './listenDruck.js';
-import { formatDatum } from './format.js';
-import { baueZettelDruckHtml, werUndWann } from './zettelDruck.js';
+import { verbindeAngaben } from './format.js';
+import { werUndWann } from './zettelDruck.js';
 import { freiNachSchlange, vorgaengerJeReservierung } from './klassensatzSchlange.js';
 
 /**
  * @param {any[]} offene Die offenen Reservierungen in der Reihenfolge der Liste; `erstellt_am`
  *   kommt vom Server schon als Datum
- * @param {Date} [jetzt] Druckdatum (Tests setzen es)
- * @returns {string} Vollständiges HTML-Dokument
+ * @returns {import('./listenDruck.js').Liste}
  */
-export function baueKlassensatzDruckHtml(offene, jetzt = new Date()) {
+export function baueKlassensatzListe(offene) {
 	const vorgaenger = vorgaengerJeReservierung(offene);
-	return baueListenDruckHtml({
-		ueberschrift: 'Klassensatz-Reservierungen',
-		meta: [
-			`Erstellt am: ${formatDatum(jetzt)}`,
-			`offen: ${offene.length}`,
-			'die älteste zuerst'
-		].join(' | '),
-		// Titel, Anfrage und Notiz teilen sich die Breite; die kurzen Spalten nehmen die ihres Inhalts.
+	return {
+		titel: 'Klassensatz-Reservierungen',
+		nebenzeile: `${offene.length} offen · die älteste zuerst`,
 		spalten: [
-			'Titel',
-			{ text: 'ISBN', klasse: 'schmal' },
-			{ text: 'Klasse', klasse: 'schmal' },
-			{ text: 'Anzahl', klasse: 'schmal' },
-			{ text: 'Verfügbar', klasse: 'schmal' },
-			'Angefragt',
-			'Notiz',
-			{ text: 'Erledigt', klasse: 'schmal' }
+			{ kopf: 'Titel' },
+			{ kopf: 'Klasse', art: 'einzeilig' },
+			{ kopf: 'Anzahl', art: 'zahl' },
+			{ kopf: 'Verfügbar', art: 'einzeilig' },
+			{ kopf: 'Angefragt' },
+			{ kopf: 'Notiz' },
+			{ kopf: 'Erledigt', art: 'kaestchen' }
 		],
-		zeilen: offene.map((r) => [
-			r.titel_name ?? '',
-			{ text: r.isbn ?? '', klasse: 'mono' },
-			r.klasse ?? '',
-			String(r.anzahl ?? ''),
-			verfuegbarText(r, vorgaenger.get(r.id) ?? []),
-			[r.angefordert_von, r.erstellt_am].filter(Boolean).join(' · '),
-			r.notiz ?? '',
-			{ text: '', klasse: 'kaestchen' }
-		])
-	});
+		zeilen: offene.map((r) => ({
+			zellen: [
+				// Die ISBN steht beim Titel: Eine eigene Spalte nähme ihm auf dem Blatt die Breite.
+				verbindeAngaben(r.titel_name, r.isbn),
+				r.klasse ?? '',
+				String(r.anzahl ?? ''),
+				verfuegbarText(r, vorgaenger.get(r.id) ?? []),
+				verbindeAngaben(r.angefordert_von, r.erstellt_am),
+				r.notiz ?? ''
+			]
+		}))
+	};
 }
 
 /**
@@ -64,25 +57,19 @@ function verfuegbarText(r, davor) {
 /**
  * Je markierte Reservierung ein Blatt für den zurückgelegten Stapel, oben die Klasse.
  * @param {any[]} markierte in der Reihenfolge der Liste
- * @returns {string} Vollständiges HTML-Dokument
+ * @returns {import('./listenDruck.js').Zettel[]}
  */
-export function baueKlassensatzZettelHtml(markierte) {
-	return baueZettelDruckHtml({
-		fenstertitel: 'Klassensatz-Reservierungen',
-		zettel: markierte.map((r) => ({
-			gross: `Klasse ${r.klasse ?? ''}`,
-			titel: r.titel_name ?? '',
-			zeilen: [
-				`${r.anzahl} ${r.anzahl === 1 ? 'Exemplar' : 'Exemplare'}`,
-				werUndWann('Angefragt', r.angefordert_von, r.erstellt_am),
-				r.notiz ? `„${r.notiz}“` : ''
-			]
-		}))
-	});
+export function baueKlassensatzZettel(markierte) {
+	return markierte.map((r) => ({
+		fuer: `Klasse ${r.klasse ?? ''}`,
+		titel: r.titel_name ?? '',
+		zeilen: [
+			`${r.anzahl} ${r.anzahl === 1 ? 'Exemplar' : 'Exemplare'}`,
+			werUndWann('Angefragt', r.angefordert_von, r.erstellt_am),
+			r.notiz ? `„${r.notiz}“` : ''
+		]
+	}));
 }
 
 /** Beide Drucke der Liste, für bestellungen/druckAuswahl. */
-export const KLASSENSATZ_DRUCK = {
-	liste: baueKlassensatzDruckHtml,
-	zettel: baueKlassensatzZettelHtml
-};
+export const KLASSENSATZ_DRUCK = { liste: baueKlassensatzListe, zettel: baueKlassensatzZettel };

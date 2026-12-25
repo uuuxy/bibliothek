@@ -4,63 +4,58 @@ import (
 	"fmt"
 	"strings"
 
-	"bibliothek/internal/pkg/pdfzeichen"
+	"bibliothek/internal/pdf"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
-
-	"github.com/phpdave11/gofpdf"
 )
 
 // dsgvoKontoAbschnitt druckt das Zugangskonto samt Klassenleitungen, Anfragen und den
 // Einträgen des Verwaltungsprotokolls über das Konto (internal/repository/dsgvo_konto.go). Bei
 // Schülern zeigt in der Regel kein Konto auf den Leser; dann steht das hier in einem Satz.
-func dsgvoKontoAbschnitt(p *gofpdf.Fpdf, tr func(string) string, k *repository.DSGVOZugangskonto) {
-	dsgvoAbschnitt(p, tr, "10. Zugangskonto")
+func dsgvoKontoAbschnitt(b *pdf.AuskunftBlatt, k *repository.DSGVOZugangskonto) {
+	b.ZeichneAbschnitt("10. Zugangskonto")
 	if k == nil {
-		dsgvoHinweis(p, tr, "Auf diesen Leserdatensatz zeigt kein Zugangskonto.")
+		b.ZeichneHinweis("Auf diesen Leserdatensatz zeigt kein Zugangskonto.")
 		return
 	}
-	dsgvoZeile(p, tr, "Interne ID", k.ID)
-	dsgvoZeile(p, tr, "E-Mail-Adresse", k.Email)
-	dsgvoZeile(p, tr, "Vorname", k.Vorname)
-	dsgvoZeile(p, tr, "Nachname", k.Nachname)
-	dsgvoZeile(p, tr, "Rolle", dsgvoRolle(k.Rolle))
-	dsgvoZeile(p, tr, "Anmeldung über", dsgvoAnmeldeverfahren(k.Anmeldeverfahren))
-	dsgvoZeile(p, tr, "LDAP-Kennung", k.LDAPKennung)
-	dsgvoZeile(p, tr, "Zuständig für", dsgvoBereiche(k.Zustaendig))
-	dsgvoZeile(p, tr, "Aktiv", dsgvoJaNein(k.Aktiv))
-	dsgvoZeile(p, tr, "Mit dem Abgang geschlossen", dsgvoJaNein(k.MitAbgangDeaktiviert))
-	dsgvoZeile(p, tr, "Zugang beantragt am", dsgvoZeitOderStrich(k.ZugangBeantragtAm))
-	dsgvoZeile(p, tr, "Angelegt am", dsgvoZeit(k.ErstelltAm))
-	dsgvoZeile(p, tr, "Zuletzt geändert", dsgvoZeit(k.AktualisiertAm))
-	dsgvoZeile(p, tr, "Klassenleitung", strings.Join(k.Klassenleitungen, ", "))
+	dsgvoZeile(b, "Interne ID", k.ID)
+	dsgvoZeile(b, "E-Mail-Adresse", k.Email)
+	dsgvoZeile(b, "Vorname", k.Vorname)
+	dsgvoZeile(b, "Nachname", k.Nachname)
+	dsgvoZeile(b, "Rolle", dsgvoRolle(k.Rolle))
+	dsgvoZeile(b, "Anmeldung über", dsgvoAnmeldeverfahren(k.Anmeldeverfahren))
+	dsgvoZeile(b, "LDAP-Kennung", k.LDAPKennung)
+	dsgvoZeile(b, "Zuständig für", dsgvoBereiche(k.Zustaendig))
+	dsgvoZeile(b, "Aktiv", dsgvoJaNein(k.Aktiv))
+	dsgvoZeile(b, "Mit dem Abgang geschlossen", dsgvoJaNein(k.MitAbgangDeaktiviert))
+	dsgvoZeile(b, "Zugang beantragt am", dsgvoZeitOderStrich(k.ZugangBeantragtAm))
+	dsgvoZeile(b, "Angelegt am", dsgvoZeit(k.ErstelltAm))
+	dsgvoZeile(b, "Zuletzt geändert", dsgvoZeit(k.AktualisiertAm))
+	dsgvoZeile(b, "Klassenleitung", strings.Join(k.Klassenleitungen, ", "))
 
-	dsgvoUnterabschnitt(p, tr, fmt.Sprintf("Wünsche, Meldungen und Reservierungen im Kollegiums-Portal: %d", len(k.Anfragen)))
+	b.ZeichneUnterabschnitt(fmt.Sprintf("Wünsche, Meldungen und Reservierungen im Kollegiums-Portal: %d", len(k.Anfragen)))
 	if len(k.Anfragen) == 0 {
-		dsgvoLeer(p, tr)
+		dsgvoLeer(b)
 	}
 	for _, a := range k.Anfragen {
-		dsgvoEintragTitel(p, tr, a.Titel)
-		dsgvoEintragZeile(p, tr, dsgvoAnfrageZeile(a))
+		dsgvoEintrag(b, a.Titel, dsgvoAnfrageZeile(a))
 	}
 
-	dsgvoUnterabschnitt(p, tr, fmt.Sprintf("Einträge im Verwaltungsprotokoll zu diesem Konto: %d", len(k.Ereignisse)))
+	b.ZeichneUnterabschnitt(fmt.Sprintf("Einträge im Verwaltungsprotokoll zu diesem Konto: %d", len(k.Ereignisse)))
 	if len(k.Ereignisse) == 0 {
-		dsgvoLeer(p, tr)
+		dsgvoLeer(b)
 	}
-	dsgvoKontoEreignisse(p, tr, k.Ereignisse)
+	dsgvoKontoEreignisse(b, k.Ereignisse)
 
-	dsgvoUnterabschnitt(p, tr, fmt.Sprintf("Vorgänge, die diese Person im System bearbeitet hat: %d", len(k.EigeneVorgaenge)))
-	dsgvoHinweis(p, tr, "Ohne Angaben zu anderen Personen (Art. 15 Abs. 4 DSGVO). Eine Buchung kann zweimal "+
-		"stehen: als Ausleihvorgang, solange die bearbeitende Person daran gespeichert ist (bis 14 Tage nach "+
+	b.ZeichneUnterabschnitt(fmt.Sprintf("Vorgänge, die diese Person im System bearbeitet hat: %d", len(k.EigeneVorgaenge)))
+	b.ZeichneHinweis("Ohne Angaben zu anderen Personen (Art. 15 Abs. 4 DSGVO). Eine Buchung kann zweimal " +
+		"stehen: als Ausleihvorgang, solange die bearbeitende Person daran gespeichert ist (bis 14 Tage nach " +
 		"der Rückgabe), und als Protokolleintrag.")
 	if len(k.EigeneVorgaenge) == 0 {
-		dsgvoLeer(p, tr)
+		dsgvoLeer(b)
 	}
-	p.SetFont(pdfzeichen.Schrift, "", 8)
 	for _, z := range dsgvoVorgaengeJeTag(k.EigeneVorgaenge) {
-		p.MultiCell(0, 5, tr(fmt.Sprintf("%s · %s: %s", z.tag, z.handlung,
-			strings.Join(z.zeiten, ", "))), "", "L", false)
+		dsgvoZeile(b, z.tag, z.handlung+": "+strings.Join(z.zeiten, ", "))
 	}
 }
 
@@ -98,22 +93,21 @@ func dsgvoAnfrageZeile(a repository.DSGVOAnfrage) string {
 // dsgvoFruehereKontenAbschnitt druckt die gelöschten Konten, die auf diesen Leser zeigten, als
 // Teil von Abschnitt 10 (repository.LadeDSGVOFruehereZugangskonten). Gab es keine, bleibt es
 // beim Abschnitt darüber.
-func dsgvoFruehereKontenAbschnitt(p *gofpdf.Fpdf, tr func(string) string, konten []repository.DSGVOFrueheresZugangskonto) {
+func dsgvoFruehereKontenAbschnitt(b *pdf.AuskunftBlatt, konten []repository.DSGVOFrueheresZugangskonto) {
 	if len(konten) == 0 {
 		return
 	}
-	dsgvoUnterabschnitt(p, tr, fmt.Sprintf("Frühere Zugangskonten: %d", len(konten)))
-	dsgvoHinweis(p, tr, "Gelöschte Konten, die auf diesen Leserdatensatz zeigten, mit den Einträgen im "+
-		"Verwaltungsprotokoll über das Konto. Was die Person mit einem solchen Konto selbst bearbeitet hat, "+
+	b.ZeichneUnterabschnitt(fmt.Sprintf("Frühere Zugangskonten: %d", len(konten)))
+	b.ZeichneHinweis("Gelöschte Konten, die auf diesen Leserdatensatz zeigten, mit den Einträgen im " +
+		"Verwaltungsprotokoll über das Konto. Was die Person mit einem solchen Konto selbst bearbeitet hat, " +
 		"ist ihr nach dem Löschen nicht mehr zuzuordnen.")
 	for _, k := range konten {
-		dsgvoEintragTitel(p, tr, k.Email)
-		dsgvoEintragZeile(p, tr, strings.Join([]string{
+		dsgvoEintrag(b, k.Email, strings.Join([]string{
 			"Interne ID: " + k.ID,
 			"Rolle: " + dsgvoRolle(k.Rolle),
 			"gelöscht: " + dsgvoZeit(k.GeloeschtAm),
 		}, " · "))
-		dsgvoKontoEreignisse(p, tr, k.Ereignisse)
+		dsgvoKontoEreignisse(b, k.Ereignisse)
 	}
 }
 
@@ -149,22 +143,6 @@ func dsgvoVorgaengeJeTag(vorgaenge []repository.DSGVOEigenerVorgang) []dsgvoVorg
 		zeilen[i].zeiten = append(zeilen[i].zeiten, zeit)
 	}
 	return zeilen
-}
-
-// dsgvoUnterabschnitt ist eine Zwischenüberschrift innerhalb eines Abschnitts.
-func dsgvoUnterabschnitt(p *gofpdf.Fpdf, tr func(string) string, titel string) {
-	p.Ln(3)
-	p.SetFont(pdfzeichen.Schrift, "B", 10)
-	p.MultiCell(0, 6, tr(titel), "", "L", false)
-	p.Ln(1)
-}
-
-// dsgvoHinweis ist ein Satz in der Form von „Keine Einträge vorhanden.".
-func dsgvoHinweis(p *gofpdf.Fpdf, tr func(string) string, satz string) {
-	p.SetFont(pdfzeichen.Schrift, "I", 9)
-	p.SetTextColor(120, 120, 120)
-	p.MultiCell(0, 5, tr(satz), "", "L", false)
-	p.SetTextColor(0, 0, 0)
 }
 
 // dsgvoRolle schreibt die Rolle eines Kontos mit denselben Wörtern wie die

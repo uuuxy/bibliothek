@@ -50,7 +50,7 @@ func TestKontoauszugPDF_TraegtSchuleUndUeberfaelliges(t *testing.T) {
 		"Testschule",
 		"Schulweg 1 · 12345 Musterstadt",
 		"Ein Buch ist überfällig. Bitte gib es so bald wie möglich zurück.",
-		"seit " + schulzeit.Jetzt().Format("02.01.2006"),
+		"seit\u00a0" + schulzeit.Jetzt().Format("02.01.2006"),
 	} {
 		if !slices.Contains(texte, soll) {
 			t.Errorf("KontoauszugPDF druckt %q nicht, gedruckt ist %q", soll, texte)
@@ -84,7 +84,7 @@ func TestKontoauszugPDF_AuchFuerDasKollegium(t *testing.T) {
 		t.Fatalf("KontoauszugPDF für eine Lehrkraft: Status %d, erwartet 200 — %s", rec.Code, pdftest.ErsteBytes(rec.Body.Bytes(), 160))
 	}
 	texte := pdftest.Texte(t, rec.Body.Bytes())
-	for _, soll := range []string{"Bibliotheks-Kontoauszug für Lars Lehrer", "ohne Frist"} {
+	for _, soll := range []string{"Bibliotheks-Kontoauszug", "Lars Lehrer", "ohne Frist"} {
 		if !slices.Contains(texte, soll) {
 			t.Errorf("KontoauszugPDF druckt %q nicht, gedruckt ist %q", soll, texte)
 		}

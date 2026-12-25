@@ -15,9 +15,8 @@
 <script>
 	import { SvelteSet } from 'svelte/reactivity';
 	import Icon from '../ui/Icon.svelte';
-	import { snackbars } from '../../stores/snackbars.svelte.js';
-	import { baueFehlbestandDruckHtml } from '../../utils/fehlbestandDruck.js';
-	import { druckeDokument, FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
+	import { baueFehlbestandListe } from '../../utils/fehlbestandDruck.js';
+	import { druckeListe } from '../../utils/listenDruck.js';
 	import Button from '../ui/Button.svelte';
 	import VerlustLoeschenDialog from './VerlustLoeschenDialog.svelte';
 	import FehlbestandTabelle from './FehlbestandTabelle.svelte';
@@ -39,8 +38,7 @@
 
 	// Auf das Blatt kommt, was noch zu suchen ist; Geklärtes steht dort nur als Zahl.
 	function drucken() {
-		const html = baueFehlbestandDruckHtml(offene, { label: etikett, gebucht: eintraege.length });
-		if (!druckeDokument(html)) snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
+		druckeListe(baueFehlbestandListe(offene, { label: etikett, gebucht: eintraege.length }));
 	}
 
 	/** @param {string} exemplarId */

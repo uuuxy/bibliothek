@@ -1,10 +1,10 @@
 // Zwei Wege aufs Papier. Der Druck des Browsers (Strg+P) trägt alle Zeilen: Der Rahmen der
 // Anwendung hat am Bildschirm die Höhe des Fensters; behält er sie auf Papier, endet eine lange
-// Seite nach dem ersten Blatt. „Liste drucken" im Fehlbestandsbericht öffnet ein eigenes Blatt
-// mit dem, was noch zu suchen ist.
+// Seite nach dem ersten Blatt. „Liste drucken" im Fehlbestandsbericht zeigt ein PDF mit dem, was
+// noch zu suchen ist.
 
 import { test, expect } from '@playwright/test';
-import { uiLogin } from './helpers.js';
+import { uiLogin, gedruckteListe } from './helpers.js';
 
 const ZEILEN = 150;
 const LANG =
@@ -14,18 +14,16 @@ const LANG =
 const kennung = (i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
 
 /**
- * Läuft im Browser: über wie viele Zeilen der Text des Elements geht, ob davon etwas
- * abgeschnitten ist und ob die Seite breiter ist als ihr Fenster.
+ * Läuft im Browser: über wie viele Zeilen der Text des Elements geht und ob davon etwas
+ * abgeschnitten ist.
  * @param {Element} el
  */
 function lage(el) {
 	const bereich = document.createRange();
 	bereich.selectNodeContents(el);
-	const seite = document.documentElement;
 	return {
 		zeilen: new Set([...bereich.getClientRects()].map((r) => Math.round(r.top))).size,
-		abgeschnitten: el.scrollWidth > el.clientWidth,
-		ragtHinaus: seite.scrollWidth > seite.clientWidth
+		abgeschnitten: el.scrollWidth > el.clientWidth
 	};
 }
 
@@ -96,8 +94,8 @@ test('Der Fehlbestandsbericht druckt alle Zeilen', async ({ page }) => {
 	expect(seiten, 'Seiten im Ausdruck').toBeGreaterThan(3);
 });
 
-// „Liste drucken" öffnet ein eigenes Blatt mit dem, was noch zu suchen ist. Ein langer Titel
-// steht dort ganz: Auf dem Papier führt kein Weg zum abgeschnittenen Rest.
+// Auf der Liste steht nur, was noch zu suchen ist. Ein langer Titel steht dort ganz: Auf dem
+// Papier führt kein Weg zum abgeschnittenen Rest.
 test('„Liste drucken" im Fehlbestandsbericht: offene Exemplare, ganzer Titel, Kästchen', async ({
 	page
 }) => {
@@ -140,39 +138,14 @@ test('„Liste drucken" im Fehlbestandsbericht: offene Exemplare, ganzer Titel, 
 	expect(amSchirm.zeilen, 'Zeilen des langen Titels am Bildschirm').toBeGreaterThan(1);
 	expect(amSchirm.abgeschnitten, 'der Titel ist am Bildschirm abgeschnitten').toBe(false);
 
-	const fenster = page.waitForEvent('popup');
-	await page.getByRole('button', { name: 'Liste drucken' }).click();
-	const blatt = await fenster;
-	await expect(blatt.locator('h1')).toHaveText('Fehlbestand: Druckprobe');
-	await expect(blatt.locator('p.meta')).toContainText(
-		'Als Verlust gebucht: 3 | bereits geklärt: 2 | noch offen: 1'
+	const liste = await gedruckteListe(page, page.getByRole('button', { name: 'Liste drucken' }));
+	expect(liste.titel).toBe('Fehlbestand');
+	expect(liste.nebenzeile).toContain(
+		'Druckprobe · als Verlust gebucht: 3 · bereits geklärt: 2 · noch offen: 1'
 	);
-	const zeile = blatt.locator('tbody tr');
-	await expect(zeile).toHaveCount(1);
-	await expect(zeile).toContainText('DRUCK-001');
-
-	// Auf einem schmalen Blatt läuft der Titel um und ragt nicht über den Rand.
-	await blatt.setViewportSize({ width: 560, height: 800 });
-	const titel = zeile.locator('td').nth(1);
-	await expect(titel).toHaveText(LANG);
-	const aufPapier = await titel.evaluate(lage);
-	expect(aufPapier.zeilen, 'Zeilen des langen Titels auf dem Blatt').toBeGreaterThan(1);
-	expect(aufPapier.abgeschnitten, 'der Titel ist auf dem Blatt abgeschnitten').toBe(false);
-	expect(aufPapier.ragtHinaus, 'das Blatt ragt über den Rand').toBe(false);
-
-	// Das Kästchen zum Abhaken ist gezeichnet, die Zelle ist nicht nur leer.
-	const kaestchen = await zeile
-		.locator('td')
-		.last()
-		.evaluate((zelle) => {
-			const stil = getComputedStyle(zelle, '::before');
-			return {
-				rahmen: stil.borderTopStyle,
-				breite: parseFloat(stil.width),
-				hoehe: parseFloat(stil.height)
-			};
-		});
-	expect(kaestchen.rahmen).toBe('solid');
-	expect(kaestchen.breite).toBeGreaterThan(10);
-	expect(kaestchen.hoehe).toBeGreaterThan(10);
+	expect(liste.spalten.at(-1)?.art, 'das Kästchen zum Abhaken').toBe('kaestchen');
+	expect(liste.zeilen).toHaveLength(1);
+	const zellen = 'zellen' in liste.zeilen[0] ? liste.zeilen[0].zellen : [];
+	expect(zellen).toContain('DRUCK-001');
+	expect(zellen, 'der Titel steht ganz auf dem Blatt').toContain(LANG);
 });

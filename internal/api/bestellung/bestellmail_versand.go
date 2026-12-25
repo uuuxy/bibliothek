@@ -17,6 +17,7 @@ import (
 // eben angelegten Bestellung, beim erneuten aus der gespeicherten.
 type bestellmailDaten struct {
 	Empfaenger   string
+	Lieferant    string
 	Kundennummer string
 	Mittel       string
 	// Nachlass ist der Satz der Bestellung, nil bei einer Bestellung von vor dem Nachlass.
@@ -48,6 +49,7 @@ func bestellmailDatenAus(res *service.BestellErgebnis) bestellmailDaten {
 	}
 	return bestellmailDaten{
 		Empfaenger:        res.LieferantEmail,
+		Lieferant:         res.LieferantName,
 		Kundennummer:      res.Kundennummer,
 		Mittel:            res.Mittel,
 		Nachlass:          &res.Nachlass,
@@ -96,6 +98,8 @@ func (t *Tueren) sendeBestellmail(ctx context.Context, d bestellmailDaten) (mitL
 
 	err = t.verschickeBestellmail(ctx, bestellMail{
 		Empfaenger:           d.Empfaenger,
+		Lieferant:            d.Lieferant,
+		Kundennummer:         d.Kundennummer,
 		Betreff:              betreff,
 		Text:                 text,
 		HTML:                 html,

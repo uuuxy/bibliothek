@@ -13,6 +13,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
+	"bibliothek/internal/pdftest"
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
@@ -76,6 +77,17 @@ func TestLMFPlanPDF_DerPlanerDrucktWasErZeigt(t *testing.T) {
 	pruefeBlatt("2027-05-10 10:00", slices.Concat(tausch, ausgabe)...)
 	pruefeBlatt("2027-06-24 23:30", slices.Concat(tausch, ausgabe)...)
 	pruefeBlatt("2027-06-25 00:30", ausgabe...)
+
+	// Oben auf dem Blatt steht die Schule aus den Einstellungen.
+	testdaten.SetzeBescheidAngaben(t, pool)
+	blatt := httptest.NewRecorder()
+	srv.LMFPlanPDF(true)(blatt, httptest.NewRequest(http.MethodGet, "/api/lmf-termine/entwurf/pdf", nil))
+	if blatt.Code != http.StatusOK {
+		t.Fatalf("PDF des Planers: %d %s", blatt.Code, blatt.Body.String())
+	}
+	if texte := pdftest.TexteInReihenfolge(t, blatt.Body.Bytes()); texte[0] != "Testschule" {
+		t.Errorf("der Plan beginnt mit %q, erwartet den Namen der Schule", texte[0])
+	}
 
 	pruefeBlatt("2027-08-10 08:00")
 	rec := httptest.NewRecorder()

@@ -1,15 +1,13 @@
 package pdf
 
 import (
+	"bytes"
+	"strconv"
 	"time"
 
-	"github.com/johnfercher/maroto/v2"
-	"github.com/johnfercher/maroto/v2/pkg/components/col"
-	"github.com/johnfercher/maroto/v2/pkg/components/page"
-	"github.com/johnfercher/maroto/v2/pkg/components/row"
-	"github.com/johnfercher/maroto/v2/pkg/consts/align"
-	"github.com/johnfercher/maroto/v2/pkg/consts/fontstyle"
-	"github.com/johnfercher/maroto/v2/pkg/props"
+	"bibliothek/internal/pkg/pdfzeichen"
+
+	"github.com/phpdave11/gofpdf"
 )
 
 // LMFPlanZeile ist eine Zeile des Plans, wie ihn das Kollegium kennt: Wochentag,
@@ -21,83 +19,80 @@ type LMFPlanZeile struct {
 	Vermerk string
 }
 
-// LMFPlanAbschnitt ist „BÜCHERRÜCKGABE" oder „BÜCHERAUSGABE" mit seinen Zeilen.
+// LMFPlanAbschnitt ist der Tausch vor oder die Ausgabe nach den Ferien mit seinen Zeilen.
 type LMFPlanAbschnitt struct {
 	Titel      string
 	Untertitel string // der eine Satz unter der Überschrift (was in diesem Abschnitt geschieht)
 	Zeilen     []LMFPlanZeile
 }
 
-// lmfSortierhinweis steht über jeder Tabelle: Die Zeilen stehen in der Reihenfolge, in
-// der die Termine stattfinden, nicht in der des Planers.
-const lmfSortierhinweis = "Sortiert nach Datum und Uhrzeit"
-
 var wochentage = [...]string{"Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"}
 
-// wochentag liefert den deutschen Namen; PDF und Tests nehmen dieselbe Tabelle.
-func wochentag(t time.Time) string { return wochentage[t.Weekday()] }
-
-// wochentagKurz ist die zweibuchstabige Abkürzung („Do."). Sie steht nur im zweispaltigen
-// Satz: dort ist für den ausgeschriebenen Tag kein Platz.
-func wochentagKurz(t time.Time) string {
-	name := wochentag(t)
-	return string([]rune(name)[:2]) + "."
-}
-
-// ErzeugeLMFPlan baut den Plan in der Form, die das Kollegium aus der Excel-Tabelle der Schule
-// kennt: Kopf „LMF-PLAN", je Abschnitt eine Überschrift und die Tabelle, sortiert nach
+// ErzeugeLMFPlan baut den Plan: je Abschnitt eine Überschrift und die Tabelle, sortiert nach
 // Zeitpunkt. Ein Abschnitt ohne Zeilen wird ausgelassen.
 //
-// Das Ergebnis ist ein Blatt, auch bei einem vollen Plan. Wie das erreicht wird (und
-// warum feste Zeilenhöhen es nicht konnten), steht in lmfplan_satz.go.
-func ErzeugeLMFPlan(abschnitte []LMFPlanAbschnitt, stand time.Time) ([]byte, error) {
-	satz := lmfSatzWaehlen(abschnitte)
-	breite := lmfGrid * satz.modus.spalten
-	bauer, err := marotoKonfig()
-	if err != nil {
+// Das Ergebnis ist ein Blatt, auch bei einem vollen Plan (lmfplan_satz.go).
+func ErzeugeLMFPlan(abschnitte []LMFPlanAbschnitt, schule SchuleInfo) ([]byte, error) {
+	p := newBlatt()
+	tr := pdfzeichen.Ersetze
+	p.AddPage()
+	zeichneBlattKopf(p, tr, schule, "LMF-Plan", "Sortiert nach Datum und Uhrzeit")
+	if bau, spalten, ok := waehleLMFSatz(p, tr, abschnitte); ok {
+		bau.zeichne(spalten)
+	} else {
+		zeichneLMFPlanUeberSeiten(p, tr, abschnitte)
+	}
+	zeichneBlattFuss(p, tr, 1, fussMitTag("LMF-Plan"))
+
+	var buf bytes.Buffer
+	if err := p.Output(&buf); err != nil {
 		return nil, err
 	}
-	konfig := bauer.
-		WithPageSize("A4").
-		WithLeftMargin(satz.modus.rand).
-		WithRightMargin(satz.modus.rand).
-		WithTopMargin(lmfRandOben).
-		WithBottomMargin(lmfRandUnten).
-		WithMaxGridSize(breite).
-		Build()
-	m := maroto.New(konfig)
-	p := page.New()
-
-	p.Add(row.New(satz.masse.kopfHoehe()).Add(col.New(breite).Add(
-		marotoText("LMF-PLAN", props.Text{Size: satz.masse.dok, Style: fontstyle.Bold, Align: align.Center}))))
-	for _, r := range satz.reihen() {
-		p.Add(r)
-	}
-	p.Add(row.New(satz.masse.fussHoehe()).Add(col.New(breite).Add(
-		marotoText("Stand: "+stand.Format(datumsformat), props.Text{Size: satz.masse.fuss, Style: fontstyle.Italic, Align: align.Right}))))
-
-	m.AddPages(p)
-	dokument, err := m.Generate()
-	if err != nil {
-		return nil, err
-	}
-	return dokument.GetBytes(), nil
+	return buf.Bytes(), nil
 }
 
-func stundeText(stunde int) string {
-	return itoa(stunde) + ". Std."
+// lmfTabelle hat die Spalten des Plans. Die Klasse steht fett: Nach ihr sucht man auf dem Blatt.
+// Nebeneinander fehlt zwei Tabellen der Platz für den ausgeschriebenen Wochentag.
+func lmfTabelle(nebeneinander bool) tabelle {
+	tag, stunde := "Wochentag", "Stunde"
+	if nebeneinander {
+		tag, stunde = "Tag", "Std."
+	}
+	return tabelle{spalten: []tabellenSpalte{
+		{Kopf: tag}, {Kopf: "Datum"}, {Kopf: stunde}, {Kopf: "Klassen", Umbrechen: true, Fett: true},
+		{Kopf: "Besonderheiten", Umbrechen: true},
+	}}
 }
 
-func itoa(n int) string {
-	if n == 0 {
-		return "0"
+// lmfZellen sind die Werte eines Termins in den Spalten von lmfTabelle.
+func lmfZellen(z LMFPlanZeile, nebeneinander bool) []tabellenZelle {
+	tag, stunde := wochentage[z.Datum.Weekday()], strconv.Itoa(z.Stunde)+"."
+	if nebeneinander {
+		tag = string([]rune(tag)[:2]) + "."
+	} else {
+		stunde += " Std."
 	}
-	var b [4]byte
-	i := len(b)
-	for n > 0 && i > 0 {
-		i--
-		b[i] = byte('0' + n%10)
-		n /= 10
+	return textZellen(tag, z.Datum.Format(datumsformat), stunde, z.Klassen, z.Vermerk)
+}
+
+// zeichneLMFPlanUeberSeiten setzt einen Plan, der auch in der kleinsten Schrift nicht auf ein Blatt
+// passt, wie jede andere Liste über mehrere Seiten: Kein Termin fehlt.
+func zeichneLMFPlanUeberSeiten(p *gofpdf.Fpdf, tr func(string) string, abschnitte []LMFPlanAbschnitt) {
+	for _, a := range abschnitte {
+		if len(a.Zeilen) == 0 {
+			continue
+		}
+		zellen := make([][]tabellenZelle, len(a.Zeilen))
+		for i, z := range a.Zeilen {
+			zellen[i] = lmfZellen(z, false)
+		}
+		t, _ := lmfTabelle(false).passeSpaltenAn(p, tr, zellen, blattBreite)
+		zeichneAbschnittKopf(p, tr, a.Titel, 4*tabellenZeile)
+		zeichneNebentext(p, tr, a.Untertitel)
+		t.beginne(p, tr)
+		for _, zeile := range zellen {
+			t.zeichneZeile(p, tr, zeile...)
+		}
+		p.Ln(lmfAbstand)
 	}
-	return string(b[i:])
 }

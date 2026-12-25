@@ -128,6 +128,12 @@ export function verbindeSaetze(...saetze) {
 }
 
 /**
+ * Reiht Angaben in einer Zeile auf: „Natura 7 · 9783127330716“; leere fallen weg.
+ * @param {...(string | null | undefined)} angaben
+ */
+export const verbindeAngaben = (...angaben) => angaben.filter(Boolean).join(' · ');
+
+/**
  * Fasst die Sätze eines Vorgangs zu einer Meldung (M3 Snackbar: „Only one snackbar may be
  * displayed at a time“; eine zweite ersetzte die erste, bevor jemand sie lesen konnte). Ein Satz,
  * der etwas zu tun gibt, macht die ganze Meldung zur Warnung; grün würde er überlesen.

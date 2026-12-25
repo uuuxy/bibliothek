@@ -1,10 +1,8 @@
 // utils/statistikDruck.js
-// Baut die Druckdokumente der Statistik: die Fächer der Bestands-Analysen und die Titel eines
-// Fachs. Wie die übrigen Listen eine Funktion neben den Komponenten, damit sich das fertige
-// Dokument prüfen lässt (statistikDruck.test.js); Gerüst und Maskierung aus listenDruck.js.
+// Die Listen der Statistik für den Druck: die Fächer der Bestands-Analysen und die Titel eines
+// Fachs.
 
-import { baueListenDruckHtml } from './listenDruck.js';
-import { formatDatum, formatZahl } from './format.js';
+import { formatZahl } from './format.js';
 import { signaturenDerZeile } from './exemplarSignaturen.js';
 import { statistikSatz } from '../components/statistik/statistikAbruf.svelte.js';
 
@@ -31,52 +29,49 @@ export const fachSatz = (fach, filter) =>
 /**
  * @param {FachZeile[]} faecher in der Ordnung der Tabelle
  * @param {StatistikFilter} filter
- * @param {Date} [jetzt]
- * @returns {string} Vollständiges HTML-Dokument
+ * @returns {import('./listenDruck.js').Liste}
  */
-export function baueFaecherDruckHtml(faecher, filter, jetzt = new Date()) {
-	return baueListenDruckHtml({
-		ueberschrift: 'Fächer',
-		meta: `Erstellt am: ${formatDatum(jetzt)} | ${statistikSatz(filter, 'Exemplare im Bestand und Ausleihen')}`,
+export function baueFaecherListe(faecher, filter) {
+	return {
+		titel: 'Fächer',
+		nebenzeile: statistikSatz(filter, 'Exemplare im Bestand und Ausleihen'),
 		spalten: [
-			'Fach',
-			{ text: 'Exemplare', klasse: 'schmal zahl' },
-			{ text: 'Ausleihen', klasse: 'schmal zahl' },
-			{ text: 'Ausleihen je Exemplar', klasse: 'schmal zahl' }
+			{ kopf: 'Fach' },
+			{ kopf: 'Exemplare', art: 'zahl' },
+			{ kopf: 'Ausleihen', art: 'zahl' },
+			{ kopf: 'Ausleihen je Exemplar', art: 'zahl' }
 		],
-		zeilen: faecher.map((f) => [
-			fachName(f.fach),
-			formatZahl(f.exemplare),
-			formatZahl(f.ausleihen),
-			quoteText(f)
-		])
-	});
+		zeilen: faecher.map((f) => ({
+			zellen: [fachName(f.fach), formatZahl(f.exemplare), formatZahl(f.ausleihen), quoteText(f)]
+		}))
+	};
 }
 
 /**
  * @param {string} fach
  * @param {FachTitel[]} titel bereits gefiltert, in der Ordnung der Seite
  * @param {StatistikFilter} filter
- * @param {Date} [jetzt]
- * @returns {string} Vollständiges HTML-Dokument
+ * @returns {import('./listenDruck.js').Liste}
  */
-export function baueFachTitelDruckHtml(fach, titel, filter, jetzt = new Date()) {
-	return baueListenDruckHtml({
-		ueberschrift: fachName(fach),
-		meta: `Erstellt am: ${formatDatum(jetzt)} | ${fachSatz(fach, filter)}`,
+export function baueFachTitelListe(fach, titel, filter) {
+	return {
+		titel: fachName(fach),
+		nebenzeile: fachSatz(fach, filter),
 		spalten: [
-			'Titel',
-			'Autor',
-			{ text: 'Signatur', klasse: 'schmal' },
-			{ text: 'Exemplare', klasse: 'schmal zahl' },
-			{ text: 'Ausleihen', klasse: 'schmal zahl' }
+			{ kopf: 'Titel' },
+			{ kopf: 'Autor' },
+			{ kopf: 'Signatur', art: 'einzeilig' },
+			{ kopf: 'Exemplare', art: 'zahl' },
+			{ kopf: 'Ausleihen', art: 'zahl' }
 		],
-		zeilen: titel.map((t) => [
-			t.titel,
-			t.autor || '–',
-			{ text: signaturenDerZeile(t), klasse: 'mono' },
-			formatZahl(t.exemplare ?? 0),
-			formatZahl(t.count ?? 0)
-		])
-	});
+		zeilen: titel.map((t) => ({
+			zellen: [
+				t.titel,
+				t.autor || '–',
+				signaturenDerZeile(t),
+				formatZahl(t.exemplare ?? 0),
+				formatZahl(t.count ?? 0)
+			]
+		}))
+	};
 }

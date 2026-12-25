@@ -9,11 +9,9 @@ import (
 	"strings"
 	"time"
 
+	"bibliothek/internal/pdf"
 	"bibliothek/internal/pkg/betrag"
-	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/repository"
-
-	"github.com/phpdave11/gofpdf"
 )
 
 // Die Protokolleinträge auf dem Blatt der Auskunft: der Vorgang in Worten, darunter die Angaben
@@ -109,16 +107,15 @@ func dsgvoVerwaltungsVorgang(aktion string) string {
 	return aktion
 }
 
-func dsgvoProtokollAbschnitt(p *gofpdf.Fpdf, tr func(string) string, eintraege []ProtokollEintrag) {
-	dsgvoAbschnitt(p, tr, fmt.Sprintf("8. Protokolleinträge zu diesem Datensatz: %d", len(eintraege)))
+func dsgvoProtokollAbschnitt(b *pdf.AuskunftBlatt, eintraege []ProtokollEintrag) {
+	b.ZeichneAbschnitt(fmt.Sprintf("8. Protokolleinträge zu diesem Datensatz: %d", len(eintraege)))
 	if len(eintraege) == 0 {
-		dsgvoLeer(p, tr)
+		dsgvoLeer(b)
 		return
 	}
-	dsgvoHinweis(p, tr, "Jeder Vorgang, den das Programm zu diesem Datensatz festgehalten hat. Gebucht hat ihn "+
-		"ein Konto der Bibliothek, wo nicht „automatisch“ dabeisteht; welches Konto, nennt dieses Blatt nicht "+
+	b.ZeichneHinweis("Jeder Vorgang, den das Programm zu diesem Datensatz festgehalten hat. Gebucht hat ihn " +
+		"ein Konto der Bibliothek, wo nicht „automatisch“ dabeisteht; welches Konto, nennt dieses Blatt nicht " +
 		"(Art. 15 Abs. 4 DSGVO).")
-	p.Ln(1)
 	for _, e := range eintraege {
 		details, rest := dsgvoDetails(e.Details)
 		zeilen := dsgvoAngabenZeilen(details, e.Tabelle == "schueler", e.Aktion)
@@ -127,48 +124,34 @@ func dsgvoProtokollAbschnitt(p *gofpdf.Fpdf, tr func(string) string, eintraege [
 		} else if e.Tabelle == "ausleihen" && (e.Aktion == "CHECKOUT" || e.Aktion == "RETURN") {
 			zeilen = append([]string{"Das Buch oder Gerät ist nicht mehr im Bestand."}, zeilen...)
 		}
-		dsgvoProtokollEintrag(p, tr, dsgvoZeit(e.Zeitpunkt)+" · "+dsgvoVorgang(e, details), append(zeilen, rest...))
+		dsgvoEintrag(b, dsgvoZeit(e.Zeitpunkt)+" · "+dsgvoVorgang(e, details), append(zeilen, rest...)...)
 	}
 }
 
 // dsgvoVerwaltungAbschnitt listet die Einträge des Verwaltungsprotokolls (audit_logs), die
 // den Leser nennen.
-func dsgvoVerwaltungAbschnitt(p *gofpdf.Fpdf, tr func(string) string, eintraege []VerwaltungsEintrag) {
-	dsgvoAbschnitt(p, tr, fmt.Sprintf("9. Verwaltungsprotokolle zu diesem Datensatz: %d", len(eintraege)))
+func dsgvoVerwaltungAbschnitt(b *pdf.AuskunftBlatt, eintraege []VerwaltungsEintrag) {
+	b.ZeichneAbschnitt(fmt.Sprintf("9. Verwaltungsprotokolle zu diesem Datensatz: %d", len(eintraege)))
 	if len(eintraege) == 0 {
-		dsgvoLeer(p, tr)
+		dsgvoLeer(b)
 		return
 	}
-	dsgvoHinweis(p, tr, "Eingriffe der Verwaltung an diesem Datensatz. Das Konto, das sie ausgeführt hat, und "+
+	b.ZeichneHinweis("Eingriffe der Verwaltung an diesem Datensatz. Das Konto, das sie ausgeführt hat, und " +
 		"dessen IP-Adresse nennt dieses Blatt nicht (Art. 15 Abs. 4 DSGVO).")
-	p.Ln(1)
 	for _, e := range eintraege {
 		details, rest := dsgvoDetails(e.Details)
-		dsgvoProtokollEintrag(p, tr, dsgvoZeit(e.Zeitpunkt)+" · "+dsgvoVerwaltungsVorgang(e.Aktion),
-			append(dsgvoAngabenZeilen(details, false, e.Aktion), rest...))
+		dsgvoEintrag(b, dsgvoZeit(e.Zeitpunkt)+" · "+dsgvoVerwaltungsVorgang(e.Aktion),
+			append(dsgvoAngabenZeilen(details, false, e.Aktion), rest...)...)
 	}
 }
 
 // dsgvoKontoEreignisse druckt die Einträge des Verwaltungsprotokolls über ein Zugangskonto.
-func dsgvoKontoEreignisse(p *gofpdf.Fpdf, tr func(string) string, ereignisse []repository.DSGVOKontoEreignis) {
+func dsgvoKontoEreignisse(b *pdf.AuskunftBlatt, ereignisse []repository.DSGVOKontoEreignis) {
 	for _, e := range ereignisse {
 		details, rest := dsgvoDetails(e.Details)
-		dsgvoProtokollEintrag(p, tr, dsgvoZeit(e.Zeitpunkt)+" · "+dsgvoKontoAktion(e.Aktion),
-			append(dsgvoAngabenZeilen(details, false, e.Aktion), rest...))
+		dsgvoEintrag(b, dsgvoZeit(e.Zeitpunkt)+" · "+dsgvoKontoAktion(e.Aktion),
+			append(dsgvoAngabenZeilen(details, false, e.Aktion), rest...)...)
 	}
-}
-
-// dsgvoProtokollEintrag druckt einen Eintrag: die Kopfzeile wie ein Listeneintrag, darunter die
-// Angaben in Grau.
-func dsgvoProtokollEintrag(p *gofpdf.Fpdf, tr func(string) string, kopf string, zeilen []string) {
-	dsgvoEintragTitel(p, tr, kopf)
-	p.SetFont(pdfzeichen.Schrift, "", 8)
-	p.SetTextColor(90, 90, 90)
-	for _, zeile := range zeilen {
-		p.MultiCell(0, 4.5, tr(zeile), "", "L", false)
-	}
-	p.SetTextColor(0, 0, 0)
-	p.Ln(1)
 }
 
 // dsgvoDetails liest die Angaben eines Eintrags. Sind sie kein Objekt, steht ihr Text als Zeile
@@ -265,7 +248,7 @@ func dsgvoWertNachArt(art repository.ProtokollWertArt, wert any) (string, bool) 
 		case repository.ProtokollZeit:
 			return dsgvoProtokollZeit(w), true
 		case repository.ProtokollBetrag:
-			return dsgvoBetrag(w) + " EUR", true
+			return dsgvoBetrag(w), true
 		case repository.ProtokollRolle:
 			return dsgvoRolle(w), true
 		case repository.ProtokollLeserart:
@@ -273,7 +256,7 @@ func dsgvoWertNachArt(art repository.ProtokollWertArt, wert any) (string, bool) 
 		}
 	case json.Number:
 		if art == repository.ProtokollBetrag {
-			return dsgvoBetrag(w.String()) + " EUR", true
+			return dsgvoBetrag(w.String()), true
 		}
 	case []any:
 		if art == repository.ProtokollAnzahl {
@@ -331,12 +314,12 @@ func dsgvoProtokollZeit(text string) string {
 	return text
 }
 
-// dsgvoBetrag schreibt einen Betrag aus der Datenbank („12.50") wie Briefe und Berichte
-// („12,50"); ein Text, der keine Zahl ist, bleibt stehen.
+// dsgvoBetrag schreibt einen Betrag aus der Datenbank („12.50“) wie Briefe und Berichte
+// („12,50 €“); ein Text, der keine Zahl ist, bleibt stehen.
 func dsgvoBetrag(text string) string {
 	cent, err := betrag.LeseEuro(text)
 	if err != nil {
 		return text
 	}
-	return cent.Text()
+	return cent.Euro()
 }

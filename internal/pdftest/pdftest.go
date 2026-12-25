@@ -21,10 +21,6 @@ import (
 )
 
 // tjText findet die gezeichneten Textstücke im Inhaltsstrom: `(Ansch.J. 2016 · LMF-Deutsch 5)Tj`.
-//
-// `\s*` steht vor dem Tj, weil nicht jeder Erzeuger gleich schreibt: gofpdf setzt `)Tj`, maroto
-// (Kontoauszug der Abgänger) `) Tj`. Ohne es fände der Leser in einem PDF von maroto nichts
-// und meldete eine leere Seite.
 var tjText = regexp.MustCompile(`\(((?:\\.|[^()\\])*)\)\s*Tj`)
 
 // Texte liefert die gedruckten Textstücke des Dokuments, sortiert.
@@ -33,9 +29,7 @@ var tjText = regexp.MustCompile(`\(((?:\\.|[^()\\])*)\)\s*Tj`)
 // dem Entpacken liegt er als `(…)Tj` vor. Der Text steht dort in UTF-16BE, bis Klartext ihn
 // wandelt.
 //
-// Ein Strom, der sich nicht entpacken lässt, wird roh gelesen: Der Kontoauszug der Abgänger
-// kommt ungepackt aus dem Erzeuger, und ohne diesen Weg bräche der Leser bei ihm mit „kein
-// lesbarer Inhaltsstrom" ab.
+// Ein Strom, der sich nicht entpacken lässt, wird roh gelesen: Kleine Ströme lässt gofpdf offen.
 func Texte(t *testing.T, roh []byte) []string {
 	t.Helper()
 	_, texte := lies(t, roh)

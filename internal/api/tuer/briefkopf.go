@@ -1,6 +1,9 @@
 package tuer
 
 import (
+	"context"
+
+	"bibliothek/internal/db"
 	"bibliothek/internal/pdf"
 	"bibliothek/internal/repository"
 )
@@ -10,4 +13,13 @@ import (
 // tragen.
 func SchuleAus(e *repository.SystemEinstellungen) pdf.SchuleInfo {
 	return pdf.SchuleInfo{Name: e.SchuleName, Strasse: e.SchuleStrasse, PLZ: e.SchulePLZ, Ort: e.SchuleOrt}
+}
+
+// LadeSchule liest Name und Anschrift der Schule für eine Tür, die sonst keine Einstellung braucht.
+func LadeSchule(ctx context.Context, datenbank db.Pool) (pdf.SchuleInfo, error) {
+	einstellungen, err := repository.NewEinstellungsAbfragen(datenbank).Lade(ctx)
+	if err != nil {
+		return pdf.SchuleInfo{}, err
+	}
+	return SchuleAus(einstellungen), nil
 }

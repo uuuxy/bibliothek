@@ -182,7 +182,7 @@ func TestLernmittelJeFach_ZaehltNurSchulbuecher(t *testing.T) {
 	if alle, err = abfragen.LadeLernmittelTitel(ctx, "", true, repository.LernmittelFilter{}); err != nil {
 		t.Fatal(err)
 	}
-	doc, err := pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(alle), "", "Jahrgang 7")
+	doc, err := pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(alle), "", "Jahrgang 7", pdf.SchuleInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -205,7 +205,7 @@ func TestLernmittelJeFach_ZaehltNurSchulbuecher(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	docOhne, err := pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(nurOhneFach), "ohne Fach", "")
+	docOhne, err := pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(nurOhneFach), "ohne Fach", "", pdf.SchuleInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,7 +218,7 @@ func TestLernmittelJeFach_ZaehltNurSchulbuecher(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	doc, err = pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(nurMathe), "Mathematik", "")
+	doc, err = pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(nurMathe), "Mathematik", "", pdf.SchuleInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}

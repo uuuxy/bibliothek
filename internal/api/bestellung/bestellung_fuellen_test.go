@@ -80,6 +80,7 @@ func TestBestellmailDatenAus_FuelltJedesFeldAusDerBestellung(t *testing.T) {
 	zehn := 10
 	will := bestellmailDaten{
 		Empfaenger:        "haendler@example.invalid",
+		Lieferant:         "Lieferant",
 		Kundennummer:      "K-7",
 		Mittel:            mitteltopf.Schultraeger,
 		Nachlass:          &zehn,

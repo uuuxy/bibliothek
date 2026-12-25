@@ -99,8 +99,8 @@ func jahrgaengeText(eingang []int) string {
 // „Nur Rückgabe" steht, wo die Bibliothek es hingeschrieben hat: im Vermerk.
 func lmfPlanAbschnitte(termine []repository.LMFTermin, eingang []int) ([]pdf.LMFPlanAbschnitt, error) {
 	abschnitte := []pdf.LMFPlanAbschnitt{
-		{Titel: strings.ToUpper(lmfArtTitel(repository.LMFTerminRueckgabe)), Untertitel: lmfArtErklaerung(repository.LMFTerminRueckgabe, eingang)},
-		{Titel: strings.ToUpper(lmfArtTitel(repository.LMFTerminAusgabe)), Untertitel: lmfArtErklaerung(repository.LMFTerminAusgabe, eingang)},
+		{Titel: lmfArtTitel(repository.LMFTerminRueckgabe), Untertitel: lmfArtErklaerung(repository.LMFTerminRueckgabe, eingang)},
+		{Titel: lmfArtTitel(repository.LMFTerminAusgabe), Untertitel: lmfArtErklaerung(repository.LMFTerminAusgabe, eingang)},
 	}
 	for _, t := range termine {
 		datum, err := schulzeit.Kalendertag(t.Datum)
@@ -142,7 +142,12 @@ func (t *Tueren) LMFPlanPDF(mitEntwuerfen bool) http.HandlerFunc {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return
 		}
-		pdfDaten, err := pdf.ErzeugeLMFPlan(abschnitte, t.Jetzt())
+		schule, err := tuer.LadeSchule(r.Context(), t.DB.Pool)
+		if err != nil {
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, tuer.MeldungEinstellungenUnlesbar, err)
+			return
+		}
+		pdfDaten, err := pdf.ErzeugeLMFPlan(abschnitte, schule)
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 			return

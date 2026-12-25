@@ -1,5 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, seedSQL, uniqueSuffix, menuepunkt, pdfImFenster } from './helpers.js';
+import {
+	uiLogin,
+	seedSQL,
+	uniqueSuffix,
+	menuepunkt,
+	pdfImFenster,
+	gedruckteListe
+} from './helpers.js';
 
 // Mahnwesen: überfällige Ausleihe erscheint in der Übersicht, und „Liste drucken" druckt
 // die Liste als Tabelle mit dem Buch.
@@ -35,17 +42,15 @@ test('Mahnwesen: überfälliger Schüler erscheint, „Liste drucken" druckt ihn
 	await expect(zeile).toContainText('8M');
 
 	// Das Blatt trägt, was die Liste zeigt: nach der Suche genau dieses Kind, je Buch eine Zeile.
-	const fenster = page.waitForEvent('popup');
-	await page.getByRole('button', { name: 'Liste drucken' }).click();
-	const blatt = await fenster;
-	await expect(blatt.locator('h1')).toHaveText('Mahnliste');
-	const druckzeile = blatt.locator('tbody tr');
-	await expect(druckzeile).toHaveCount(1);
-	await expect(druckzeile).toContainText(`E2E Saeumig-${suffix}`);
-	await expect(druckzeile).toContainText('8M');
-	await expect(druckzeile).toContainText(`E2E-Mahnbuch-${suffix}`);
-	await expect(druckzeile).toContainText('noch nicht gemahnt');
-	await expect(blatt.locator('p.meta')).toContainText('1 Kind, 1 Ausleihe');
+	const liste = await gedruckteListe(page, page.getByRole('button', { name: 'Liste drucken' }));
+	expect(liste.titel).toBe('Mahnliste');
+	expect(liste.nebenzeile).toContain('1 Kind, 1 Ausleihe');
+	expect(liste.zeilen).toHaveLength(1);
+	const druckzeile = JSON.stringify(liste.zeilen[0]);
+	expect(druckzeile).toContain(`E2E Saeumig-${suffix}`);
+	expect(druckzeile).toContain('8M');
+	expect(druckzeile).toContain(`E2E-Mahnbuch-${suffix}`);
+	expect(druckzeile).toContain('noch nicht gemahnt');
 });
 
 // Der Weg der Mahnbriefe: Kind anhaken, „Mahnbriefe drucken", danach nennt die Liste die

@@ -106,8 +106,8 @@ func TestRechnungSummeRundetAufCent(t *testing.T) {
 		t.Fatalf("ErzeugeRechnung: %v", err)
 	}
 	istPDF(t, got, "Rechnung mit Rundung")
-	if blatt := strings.Join(pdftest.Texte(t, got), " "); !strings.Contains(blatt, "0,30 EUR") {
-		t.Errorf("die Summe der Rechnung steht nicht als 0,30 EUR auf dem Blatt: %q", blatt)
+	if blatt := strings.Join(pdftest.Texte(t, got), " "); !strings.Contains(blatt, "0,30 €") {
+		t.Errorf("die Summe der Rechnung steht nicht als 0,30 € auf dem Blatt: %q", blatt)
 	}
 }
 
@@ -185,8 +185,8 @@ func TestAbsenderzeile(t *testing.T) {
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
-			if got := f.schule.Absenderzeile(); got != f.erwartet {
-				t.Errorf("Absenderzeile() = %q, erwartet %q", got, f.erwartet)
+			if got := f.schule.absenderzeile(); got != f.erwartet {
+				t.Errorf("absenderzeile() = %q, erwartet %q", got, f.erwartet)
 			}
 		})
 	}
@@ -206,11 +206,11 @@ func TestKopfnameUndAnschriftzeile(t *testing.T) {
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
-			if got := f.schule.Kopfname(); got != f.kopf {
-				t.Errorf("Kopfname() = %q, erwartet %q", got, f.kopf)
+			if got := f.schule.kopfname(); got != f.kopf {
+				t.Errorf("kopfname() = %q, erwartet %q", got, f.kopf)
 			}
-			if got := f.schule.Anschriftzeile(); got != f.anschrift {
-				t.Errorf("Anschriftzeile() = %q, erwartet %q", got, f.anschrift)
+			if got := f.schule.anschriftzeile(); got != f.anschrift {
+				t.Errorf("anschriftzeile() = %q, erwartet %q", got, f.anschrift)
 			}
 		})
 	}

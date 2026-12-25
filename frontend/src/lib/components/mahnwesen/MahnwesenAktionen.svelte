@@ -16,9 +16,8 @@
 	import { bescheideStore } from '../../stores/bescheide.svelte.js';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Button from '../ui/Button.svelte';
-	import { snackbars } from '../../stores/snackbars.svelte.js';
-	import { baueMahnlisteDruckHtml } from '../../utils/mahnlisteDruck.js';
-	import { druckeDokument, FENSTER_BLOCKIERT } from '../../utils/listenDruck.js';
+	import { baueMahnliste } from '../../utils/mahnlisteDruck.js';
+	import { druckeListe } from '../../utils/listenDruck.js';
 	import Icon from '../ui/Icon.svelte';
 
 	/** @type {{ onMahnlauf: () => void, darfMahnen: boolean }} */
@@ -32,15 +31,15 @@
 		)
 	);
 
-	// Druckt die Liste, wie Reiter, Klassenfilter und Suche sie gerade zeigen. Das Blatt
-	// entsteht im Browser aus den geladenen Zeilen und zählt keine Mahnung.
+	// Druckt die Liste, wie Reiter, Klassenfilter und Suche sie gerade zeigen. Das Blatt zählt
+	// keine Mahnung.
 	function listeDrucken() {
-		const html = baueMahnlisteDruckHtml(mahnwesenStore.gefilterteSchueler, {
+		const sicht = {
 			ansicht: mahnwesenStore.stufenFilter,
 			klasse: mahnwesenStore.gewaehlteKlasse,
 			suche: mahnwesenStore.suche
-		});
-		if (!druckeDokument(html)) snackbars.addToast(FENSTER_BLOCKIERT, 'warning');
+		};
+		druckeListe(baueMahnliste(mahnwesenStore.gefilterteSchueler, sicht));
 	}
 </script>
 
@@ -71,8 +70,8 @@
 
 	<!-- „Alle anmahnen" ist die einzige E-Mail-Aktion, nur hier steht das Umschlag-Symbol.
      Nur mit dem Recht der Route dahinter (send_dunning, entschieden in Mahnwesen.svelte).
-     „Liste drucken" bleibt: Das Blatt entsteht im Browser und zählt keine Mahnung. Solange
-     ein Mahnlauf läuft, startet kein zweiter (sammelversand.svelte.js). -->
+     „Liste drucken" bleibt: Das Blatt zählt keine Mahnung. Solange ein Mahnlauf läuft,
+     startet kein zweiter (sammelversand.svelte.js). -->
 	{#if darfMahnen && countAlle > 0}
 		<Button
 			variant="danger"

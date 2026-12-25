@@ -30,7 +30,7 @@ func TestKontoauszug_JedeSeiteNenntDieSchule(t *testing.T) {
 			t.Fatalf("ErzeugeKontoauszuege(mitUnterschrift=%v) druckt %d Seiten, erwartet %d", mitUnterschrift, len(seiten), len(eintraege))
 		}
 		for i, texte := range seiten {
-			for _, kopf := range []string{schule.Kopfname(), schule.Anschriftzeile()} {
+			for _, kopf := range []string{schule.kopfname(), schule.anschriftzeile()} {
 				if !slices.Contains(texte, kopf) {
 					t.Errorf("ErzeugeKontoauszuege(mitUnterschrift=%v): Seite %d ohne %q", mitUnterschrift, i+1, kopf)
 				}
@@ -143,10 +143,10 @@ func TestKontoauszug_GesuchtesIstNichtUeberfaellig(t *testing.T) {
 		satz    string
 	}{
 		{"neben einem überfälligen", []KontoauszugBuch{gesucht, faellig},
-			[]string{datum(abgelaufen) + ", gesucht", "seit " + datum(seit), datum(abgelaufen) + " überfällig"}, satzUeberfaellig},
-		{"allein", []KontoauszugBuch{gesucht}, []string{datum(abgelaufen) + ", gesucht", "seit " + datum(seit)}, ""},
-		{"in der Frist", []KontoauszugBuch{gesuchtInDerFrist}, []string{datum(laufend) + ", gesucht", "seit " + datum(seit)}, ""},
-		{"Dauerleihe", []KontoauszugBuch{dauerleihe}, []string{"ohne Frist, gesucht", "seit " + datum(seit)}, ""},
+			[]string{datum(abgelaufen) + ", gesucht", "seit\u00a0" + datum(seit), datum(abgelaufen) + " überfällig"}, satzUeberfaellig},
+		{"allein", []KontoauszugBuch{gesucht}, []string{datum(abgelaufen) + ", gesucht", "seit\u00a0" + datum(seit)}, ""},
+		{"in der Frist", []KontoauszugBuch{gesuchtInDerFrist}, []string{datum(laufend) + ", gesucht", "seit\u00a0" + datum(seit)}, ""},
+		{"Dauerleihe", []KontoauszugBuch{dauerleihe}, []string{"ohne Frist, gesucht", "seit\u00a0" + datum(seit)}, ""},
 	} {
 		t.Run(f.name, func(t *testing.T) {
 			roh, err := ErzeugeKontoauszug(KontoauszugSchueler{Vorname: "Ida", Nachname: "Birke", Klasse: "08B"}, f.buecher, testSchule())
@@ -154,9 +154,10 @@ func TestKontoauszug_GesuchtesIstNichtUeberfaellig(t *testing.T) {
 				t.Fatalf("ErzeugeKontoauszug: %v", err)
 			}
 			texte := pdftest.TexteInReihenfolge(t, roh)
-			// Was nach den Spaltenköpfen kommt, ohne Titel, Barcode und Ausleihdatum der Zeilen.
+			// Was zwischen Spaltenköpfen und Fußzeile steht, ohne Titel, Barcode und Ausleihdatum
+			// der Zeilen.
 			var got []string
-			for _, text := range texte[slices.Index(texte, "Rückgabe")+1:] {
+			for _, text := range texte[slices.Index(texte, "Rückgabe")+1 : slices.Index(texte, "Seite 1 von 1")-1] {
 				if text != faellig.Titel && text != faellig.Barcode && text != datum(faellig.Ausleihdatum) {
 					got = append(got, text)
 				}
@@ -172,27 +173,22 @@ func TestKontoauszug_GesuchtesIstNichtUeberfaellig(t *testing.T) {
 	}
 }
 
-// TestKontoauszug_SpaltenFassenIhrenText: Ein Text, der nicht in seine Spalte passt, bricht maroto
-// an der Lücke um, und die zweite Zeile läge über der nächsten Ausleihe. Gemessen an der längsten
-// Rückgabe (fett, mit „überfällig") und an einer 13-stelligen Nummer, wie sie die bisherige Bibliothekssoftware vergab;
-// die steht mittig und behält zu jeder Seite mindestens 4 mm bis zum Text daneben.
+// TestKontoauszug_SpaltenFassenIhrenText: Die längste übliche Rückgabe (fett, mit „überfällig“)
+// steht in einer Linie, und eine 13-stellige Nummer, wie sie die bisherige Bibliothekssoftware
+// vergab, steht ungekürzt da.
 func TestKontoauszug_SpaltenFassenIhrenText(t *testing.T) {
-	teil := (210.0 - 2*kontoauszugRand) / kontoauszugRaster
-	pdftest.InSpalteFett(t, "22.10.2026 überfällig", "22.10.2026 überfällig", 10, kontoauszugSpalteRueckgabe*teil)
-	pdftest.InSpalte(t, "4012345678901", "4012345678901", 10, kontoauszugSpalteBarcode*teil-2*4)
-	if summe := kontoauszugSpalteTitel + kontoauszugSpalteBarcode + kontoauszugSpalteAusgeliehen + kontoauszugSpalteRueckgabe; summe != kontoauszugRaster {
-		t.Errorf("Spalten des Kontoauszugs ergeben %d Teile, erwartet %d", summe, kontoauszugRaster)
-	}
+	pdftest.InSpalteFett(t, "22.10.2026 überfällig", "22.10.2026 überfällig", tabellenSchrift, kontoauszugSpalten[3].Breite-2*berichtZellRand)
+	pdftest.InSpalte(t, "4012345678901", "4012345678901", tabellenSchrift, kontoauszugSpalten[1].Breite-2*berichtZellRand)
 }
 
-// TestKontoauszug_LangerTitelBekommtSeinenPlatz: Ein Titel, der in der Titelspalte auf vier
-// Zeilen umbricht, macht seine Zeile höher, statt in die nächste Ausleihe zu ragen. Gemessen an
-// der Länge der Liste: 20 solche Bücher passten mit fester Zeilenhöhe (8 mm) auf eine Seite und
-// lägen dort übereinander; mit ihrem Platz brauchen sie eine zweite.
+// TestKontoauszug_LangerTitelBekommtSeinenPlatz: Ein Titel, der in der Titelspalte umbricht, macht
+// seine Zeile höher, statt in die nächste Ausleihe zu ragen. Gemessen an der Länge der Liste: 25
+// solche Bücher passten mit der Höhe einer Linie auf eine Seite und lägen dort übereinander; mit
+// ihrem Platz brauchen sie eine zweite.
 func TestKontoauszug_LangerTitelBekommtSeinenPlatz(t *testing.T) {
 	jetzt := time.Now()
 	titel := "Lambacher Schweizer Mathematik 7 Ausgabe Hessen ab 2021 Schulbuch Klasse 7 mit Arbeitsheft und Lösungen"
-	buecher := make([]KontoauszugBuch, 20)
+	buecher := make([]KontoauszugBuch, 25)
 	for i := range buecher {
 		buecher[i] = KontoauszugBuch{Titel: titel, Barcode: "4711000001", Ausleihdatum: jetzt, Rueckgabedatum: jetzt.AddDate(0, 1, 0)}
 	}
@@ -201,10 +197,10 @@ func TestKontoauszug_LangerTitelBekommtSeinenPlatz(t *testing.T) {
 		t.Fatalf("ErzeugeKontoauszuege: %v", err)
 	}
 	if seiten := len(pdftest.TexteJeSeite(t, roh)); seiten < 2 {
-		t.Errorf("20 Bücher mit vierzeiligem Titel stehen auf %d Seite, erwartet mindestens 2: die Zeilen liegen übereinander", seiten)
+		t.Errorf("25 Bücher mit umbrochenem Titel stehen auf %d Seite, erwartet mindestens 2: die Zeilen liegen übereinander", seiten)
 	}
 
-	// Kurze Titel bleiben bei 8 mm: 20 von ihnen passen weiter auf eine Seite.
+	// Mit kurzen Titeln passen sie auf eine Seite.
 	for i := range buecher {
 		buecher[i].Titel = "Kurz"
 	}
@@ -213,6 +209,6 @@ func TestKontoauszug_LangerTitelBekommtSeinenPlatz(t *testing.T) {
 		t.Fatalf("ErzeugeKontoauszuege: %v", err)
 	}
 	if seiten := len(pdftest.TexteJeSeite(t, roh)); seiten != 1 {
-		t.Errorf("20 Bücher mit kurzem Titel stehen auf %d Seiten, erwartet 1", seiten)
+		t.Errorf("25 Bücher mit kurzem Titel stehen auf %d Seiten, erwartet 1", seiten)
 	}
 }

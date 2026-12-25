@@ -8,6 +8,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -68,7 +69,7 @@ func mahnlisteMit(coverURL string) []MahnlisteSchueler {
 
 func mahnliste(t *testing.T, schueler []MahnlisteSchueler) []byte {
 	t.Helper()
-	roh, err := ErzeugeMahnliste(schueler)
+	roh, err := ErzeugeMahnliste(schueler, testSchule())
 	if err != nil {
 		t.Fatalf("Mahnliste drucken: %v", err)
 	}
@@ -158,7 +159,7 @@ func TestMahnliste_JeSchuelerEineSeiteMitSeinenBuechern(t *testing.T) {
 	gesetzt := strings.Join(pdftest.TexteInReihenfolge(t, roh), " | ")
 	for _, zeile := range []string{
 		"Name | Anna Apfel | Klasse | 05F",
-		"Buchtitel | Autor | Barcode | Fällig | Tage überfällig",
+		"Titel | Autor | Barcode | Fällig | Tage überfällig",
 		"Gregs Tagebuch | Jeff Kinney | B-00042 | 01.06.2026 | 9 Tage",
 		"Atlas | Diercke | B-00815 | 12.05.2026 | 29 Tage | Mathebuch 7 | Lambacher | B-00816 | 13.05.2026 | 28 Tage",
 	} {
@@ -171,50 +172,30 @@ func TestMahnliste_JeSchuelerEineSeiteMitSeinenBuechern(t *testing.T) {
 func TestMahnliste_OhneSchuelerSagtEs(t *testing.T) {
 	for name, schueler := range map[string][]MahnlisteSchueler{"keine Liste": nil, "leere Liste": {}} {
 		seiten := pdftest.TexteJeSeite(t, mahnliste(t, schueler))
-		if len(seiten) != 1 || len(seiten[0]) != 1 || seiten[0][0] != "Keine überfälligen Ausleihen vorhanden." {
+		if len(seiten) != 1 || !slices.Contains(seiten[0], "Keine überfälligen Ausleihen vorhanden.") || slices.Contains(seiten[0], "Barcode") {
 			t.Errorf("%s: gedruckt %q, erwartet eine Seite mit dem Satz, dass nichts überfällig ist", name, seiten)
 		}
 	}
 }
 
-// Titel und Autor stehen gekürzt mit Auslassungszeichen da, sobald sie gedruckt breiter wären als
-// ihre Spalte. Gemessen wird die Breite und nicht die Zahl der Zeichen: 30 breite Buchstaben
-// passen nicht in die Spalte des Titels, 60 schmale schon. Ein Name mit Buchstaben
-// außerhalb von cp1252 steht mit allen Buchstaben da.
+// Titel und Autor laufen in ihrer Spalte um und stehen ganz da. Ein Name mit Buchstaben außerhalb
+// von cp1252 steht mit allen Buchstaben da.
 func TestMahnliste_TitelUndAutorBleibenInIhrerSpalte(t *testing.T) {
 	medien := []MahnlisteMedium{
 		{Titel: strings.Repeat("W", 30), Autor: strings.Repeat("M", 15), Barcode: "B-1"},
-		{Titel: strings.Repeat("i", 60), Autor: strings.Repeat("l", 30), Barcode: "B-2"},
-		{Titel: "Seydlitz – Geographie Gymnasium Hessen, Schülerband für die Klassen 5 und 6", Autor: "Annegret Müller-Lüdenscheidt und Kollegen", Barcode: "B-3"},
-		{Titel: "Kurz", Autor: "A. Utor", Barcode: "B-4"},
+		{Titel: "Seydlitz – Geographie Gymnasium Hessen, Schülerband für die Klassen 5 und 6", Autor: "Annegret Müller-Lüdenscheidt", Barcode: "B-2"},
+		{Titel: "Kurz", Autor: "A. Utor", Barcode: "B-3"},
 	}
 	texte := pdftest.TexteInReihenfolge(t, mahnliste(t, []MahnlisteSchueler{{Name: "Şafak Łukasz", Klasse: "07B", Medien: medien}}))
 	if !strings.Contains(strings.Join(texte, "\n"), "Şafak Łukasz") {
 		t.Errorf("der Name steht nicht lesbar auf dem Blatt: %q", texte)
 	}
-
-	gekuerzt := map[string]bool{}
-	for stelle, text := range texte {
-		for _, med := range medien {
-			if text != med.Barcode {
-				continue
-			}
-			// Vor der Nummer des Strichcodes stehen Titel und Autor der Zeile.
-			titel, autor := texte[stelle-2], texte[stelle-1]
-			pdftest.InSpalte(t, titel, med.Titel, tabellenSchrift, mahnlisteSpalteTitel-2*berichtZellRand)
-			pdftest.InSpalte(t, autor, med.Autor, tabellenSchrift, mahnlisteSpalteAutor-2*berichtZellRand)
-			gekuerzt[med.Barcode+" Titel"] = titel != med.Titel
-			gekuerzt[med.Barcode+" Autor"] = autor != med.Autor
+	for i, med := range medien {
+		linien := pruefeUmbruch(t, texte, med.Titel, mahnlisteSpalten[1])
+		pruefeUmbruch(t, texte, med.Autor, mahnlisteSpalten[2])
+		if (linien > 1) != (i < 2) {
+			t.Errorf("%q steht in %d Linien", med.Titel, linien)
 		}
-	}
-	erwartet := map[string]bool{
-		"B-1 Titel": true, "B-1 Autor": true,
-		"B-2 Titel": false, "B-2 Autor": false,
-		"B-3 Titel": true, "B-3 Autor": true,
-		"B-4 Titel": false, "B-4 Autor": false,
-	}
-	if fmt.Sprint(gekuerzt) != fmt.Sprint(erwartet) {
-		t.Errorf("gekürzt: %v\nerwartet: %v", gekuerzt, erwartet)
 	}
 }
 
@@ -283,8 +264,8 @@ func TestMahnliste_LangeListeHaeltJedeZeileBeisammen(t *testing.T) {
 	const anzahl = 25
 	seiten := seitenMitOrten(t, mahnliste(t, langeMahnliste(anzahl, schreibeCoverDatei(t, "cover_lang.webp"))))
 
-	// Eine Zeile ist 18 mm hoch; halb so viel über und unter dem Titel gehört zu ihr.
-	const halbeZeile = 18.0 / 2 / 25.4 * 72
+	// Eine halbe Zeile über und unter dem Titel gehört zu seiner Zeile.
+	const halbeZeile = strichcodeZeile / 2 / 25.4 * 72
 	gefunden := 0
 	var jeSeite []int
 	for nr, seite := range seiten {
@@ -309,7 +290,7 @@ func TestMahnliste_LangeListeHaeltJedeZeileBeisammen(t *testing.T) {
 		}
 		gefunden += zeilen
 		jeSeite = append(jeSeite, zeilen)
-		if _, koepfe := seite.texte["Buchtitel"]; zeilen > 0 && !koepfe {
+		if _, koepfe := seite.texte["Autor"]; zeilen > 0 && !koepfe {
 			t.Errorf("Seite %d: %d Zeilen ohne Spaltenköpfe", nr+1, zeilen)
 		}
 		if _, fortsetzung := seite.texte["Fortsetzung: Anna Apfel, 05F"]; fortsetzung != (nr > 0) {
@@ -322,8 +303,8 @@ func TestMahnliste_LangeListeHaeltJedeZeileBeisammen(t *testing.T) {
 	if gefunden != anzahl {
 		t.Errorf("%d Zeilen gedruckt, erwartet %d", gefunden, anzahl)
 	}
-	if fmt.Sprint(jeSeite) != "[10 12 3]" {
-		t.Errorf("Zeilen je Seite: %v, erwartet [10 12 3]", jeSeite)
+	if fmt.Sprint(jeSeite) != "[10 13 2]" {
+		t.Errorf("Zeilen je Seite: %v, erwartet [10 13 2]", jeSeite)
 	}
 }
 
@@ -333,7 +314,7 @@ func TestMahnliste_FusszeileStehtBeiDerLetztenZeile(t *testing.T) {
 	const fuss = "Bei Fragen wende dich bitte an das Bibliotheksteam."
 	for n := 1; n <= 40; n++ {
 		seiten := pdftest.TexteJeSeite(t, mahnliste(t, langeMahnliste(n, "")))
-		wieViele := 1 + (max(n, 10)-10+11)/12
+		wieViele := 1 + (max(n, 10)-10+12)/13
 		if len(seiten) != wieViele {
 			t.Errorf("%d Bücher: %d Seiten, erwartet %d", n, len(seiten), wieViele)
 		}

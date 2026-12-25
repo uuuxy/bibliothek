@@ -77,8 +77,7 @@ var nebenVorlage = map[string]bool{
 	"die Schule hat Ihnen/Ihrem Kind im Rahmen der Lernmittelfreiheit Lernmittel zur ": true,
 	"Sie haben/Ihr Kind hat die Lernmittel":                                            true,
 	"An die Erziehungsberechtigten des/der Schülers/in":                                true,
-	"Name des/der":       true,
-	"Schülers/Schülerin": true,
+	"Name des/der Schülers/Schülerin":                                                  true,
 }
 
 // nebenzeichen ist der Zwilling von nebenzeichen() in frontend-hygiene-satzzeichen.test.js: eine

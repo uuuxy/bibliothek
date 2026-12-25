@@ -1,6 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/svelte';
 import BuchakteAusleiher from './BuchakteAusleiher.svelte';
+import { druckeListe } from '../../utils/listenDruck.js';
+
+vi.mock('../../utils/listenDruck.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	druckeListe: vi.fn(async () => true)
+}));
 
 // Dieselbe Regel wie an der Theke (utils/suchnorm.js): ohne Akzente, ohne Bindestrich, Vor- und
 // Nachname in beliebiger Reihenfolge.
@@ -55,6 +61,23 @@ describe('Buchakte, Reiter „Ausleiher“: Druckknopf', () => {
 		});
 		expect(screen.getByRole('button', { name: 'Liste drucken' })).toBeTruthy();
 		expect(screen.container.textContent ?? '').not.toContain('Mahnliste');
+	});
+
+	it('druckt, was die Liste gerade zeigt, und nennt den Filter auf dem Blatt', async () => {
+		const screen = render(BuchakteAusleiher, {
+			ausleiher: [ausleiher, { ...ausleiher, schueler_name: 'Ben', schueler_nachname: 'Birke' }],
+			titel: { title: 'Die Räuber' },
+			onBack: () => {}
+		});
+		await fireEvent.input(screen.getByRole('searchbox', { name: 'Nach Name filtern' }), {
+			target: { value: 'birke' }
+		});
+		await waitFor(() => expect(screen.container.textContent).not.toContain('Groß'));
+		await fireEvent.click(screen.getByRole('button', { name: 'Liste drucken' }));
+
+		const [liste] = vi.mocked(druckeListe).mock.lastCall ?? [];
+		expect(liste?.nebenzeile).toBe('Die Räuber · alle Klassen · Suche: birke · 1 Ausleihe');
+		expect(JSON.stringify(liste?.zeilen)).toContain('Ben Birke');
 	});
 
 	it('schreibt die Daten zweistellig wie jedes Datum im Programm (utils/format.js)', () => {

@@ -33,19 +33,11 @@ func (t *Tueren) ladeMahnVorlageText(ctx context.Context, typ string) (betreff, 
 	return betreff, text
 }
 
-// ladeMahnbriefVorlage liest Betreff und Text aus der Vorlage und die Absenderzeile aus den
-// Angaben zur Schule. Sind die Einstellungen nicht lesbar, kommt der Fehler zurück: Mit den
-// Vorgaben hätte der Brief keinen Absender.
-func (t *Tueren) ladeMahnbriefVorlage(ctx context.Context) (pdf.MahnbriefVorlage, error) {
+// ladeMahnbriefVorlage liest Betreff und Text der beiden Briefe.
+func (t *Tueren) ladeMahnbriefVorlage(ctx context.Context) pdf.MahnbriefVorlage {
 	betreff, text := t.ladeMahnVorlageText(ctx, repository.VorlageMahnungEltern)
 	betreffVolljaehrig, textVolljaehrig := t.ladeMahnVorlageText(ctx, repository.VorlageMahnungVolljaehrig)
-	einstellungen, err := repository.NewEinstellungsAbfragen(t.DB.Pool).Lade(ctx)
-	if err != nil {
-		return pdf.MahnbriefVorlage{}, fmt.Errorf("einstellungen lesen: %w", err)
-	}
-	schule := tuer.SchuleAus(einstellungen)
-	return pdf.MahnbriefVorlage{Betreff: betreff, Text: text, BetreffVolljaehrig: betreffVolljaehrig,
-		TextVolljaehrig: textVolljaehrig, Absender: schule.Absenderzeile()}, nil
+	return pdf.MahnbriefVorlage{Betreff: betreff, Text: text, BetreffVolljaehrig: betreffVolljaehrig, TextVolljaehrig: textVolljaehrig}
 }
 
 // mahnbriefEmpfaenger füllt die Eingabe des Erzeugers aus den Zeilen der Abfrage: je Schüler
@@ -82,10 +74,12 @@ func mahnbriefEmpfaenger(briefe []repository.MahnbriefEmpfaenger) []pdf.Mahnbrie
 // inzwischen zurückgegebenes Buch auf dem Brief stehen, ohne gezählt zu sein. ok=false: Die
 // Fehlerantwort ist geschrieben, das Zählen nimmt der Rollback zurück.
 func (t *Tueren) erzeugeMahnbriefe(ctx context.Context, w http.ResponseWriter, ausleihIDs []string) ([]byte, bool) {
-	// Vorlage und Absender vor der Transaktion: Sie hält eine Verbindung und Zeilensperren.
-	vorlage, err := t.ladeMahnbriefVorlage(ctx)
+	// Vorlage und Schule vor der Transaktion: Sie hält eine Verbindung und Zeilensperren. Sind die
+	// Einstellungen nicht lesbar, entsteht kein Brief: Er hätte keinen Absender.
+	vorlage := t.ladeMahnbriefVorlage(ctx)
+	schule, err := tuer.LadeSchule(ctx, t.DB.Pool)
 	if err != nil {
-		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, tuer.MeldungEinstellungenUnlesbar, err)
 		return nil, false
 	}
 
@@ -124,7 +118,7 @@ func (t *Tueren) erzeugeMahnbriefe(ctx context.Context, w http.ResponseWriter, a
 		return nil, false
 	}
 
-	pdfDaten, err := pdf.ErzeugeMahnbriefe(mahnbriefEmpfaenger(briefe), vorlage)
+	pdfDaten, err := pdf.ErzeugeMahnbriefe(mahnbriefEmpfaenger(briefe), vorlage, schule)
 	if err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("fehler beim generieren des pdfs: %w", err))
 		return nil, false

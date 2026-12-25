@@ -12,7 +12,7 @@ import (
 // „image: unknown format". Die Proben sind fertige Bytes, weil ein Encoder im Test seinen
 // Decoder selbst anmeldete.
 //
-// Blindheit: GIF, JPEG und PNG melden auch die PDF-Bibliotheken an (gofpdf, pdfcpu, maroto),
+// Blindheit: GIF, JPEG und PNG melden auch die PDF-Bibliotheken an (gofpdf, pdfcpu),
 // WebP auch internal/pkg/imageutil. Rot wird die Prüfung erst, wenn keiner das Format mehr einbindet.
 func TestServer_LiestDieBildformate(t *testing.T) {
 	proben := map[string]string{

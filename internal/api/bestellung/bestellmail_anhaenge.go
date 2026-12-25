@@ -35,6 +35,9 @@ type bestellterTitel struct {
 // niemandem auffällt — die Mail geht ja trotzdem raus.
 type bestellMail struct {
 	Empfaenger string
+	// Lieferant und Kundennummer stehen im Anschreiben neben der Bestellung.
+	Lieferant    string
+	Kundennummer string
 	// Betreff und Text sind bereits aus der Vorlage BESTELLUNG_HAENDLER aufgelöst; hier wird
 	// nichts aus der Datenbank gelesen.
 	Betreff string
@@ -113,7 +116,7 @@ func bestellAnhaenge(m bestellMail) ([]mailservice.Anhang, error) {
 		weg = pdf.BogenLiegtBei
 	}
 
-	anschreiben, err := bestellanschreiben(m.Positionen, weg, m.Mittel, m.Nachlass)
+	anschreiben, err := bestellanschreiben(m, weg)
 	if err != nil {
 		return nil, err
 	}
@@ -151,20 +154,21 @@ func bestellAnhaenge(m bestellMail) ([]mailservice.Anhang, error) {
 // bestellanschreiben füllt die Eingabe des Anschreibens. Betreff und Vermerk kommen aus den
 // Texten zum Topf (internal/pkg/mitteltopf); ein unbekannter Topf ist ein Fehler und kein Brief ohne
 // Vermerk. Der Betreff nennt hinter dem Topf den Nachlass der Bestellung, wie der Betreff der Mail.
-func bestellanschreiben(positionen []bestellterTitel, weg pdf.EtikettenWeg, mittel string, nachlass *int) (pdf.Bestellanschreiben, error) {
-	texte, err := mitteltopf.TexteFuer(mittel)
+func bestellanschreiben(m bestellMail, weg pdf.EtikettenWeg) (pdf.Bestellanschreiben, error) {
+	texte, err := mitteltopf.TexteFuer(m.Mittel)
 	if err != nil {
 		return pdf.Bestellanschreiben{}, err
 	}
 	betreff := texte.Betreff
-	if n := service.NachlassText(nachlass); n != "" {
+	if n := service.NachlassText(m.Nachlass); n != "" {
 		betreff += ", " + n
 	}
-	zeilen := make([]pdf.BestellPosition, 0, len(positionen))
-	for _, p := range positionen {
+	zeilen := make([]pdf.BestellPosition, 0, len(m.Positionen))
+	for _, p := range m.Positionen {
 		zeilen = append(zeilen, pdf.BestellPosition{Titel: p.Titel, Autor: p.Autor, ISBN: p.ISBN, Menge: p.Menge})
 	}
-	return pdf.Bestellanschreiben{Betreff: betreff, Vermerk: texte.Vermerk, Etiketten: weg, Positionen: zeilen}, nil
+	return pdf.Bestellanschreiben{Lieferant: m.Lieferant, Kundennummer: m.Kundennummer, Betreff: betreff,
+		Vermerk: texte.Vermerk, Etiketten: weg, Positionen: zeilen}, nil
 }
 
 // erzeugeBarcodeCSV schreibt die Zuordnung von Barcode und ISBN für die Warenwirtschaft des

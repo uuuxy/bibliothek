@@ -2,12 +2,10 @@ package pdf
 
 import (
 	"bytes"
-	"fmt"
+	"strconv"
 
 	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/schulzeit"
-
-	"github.com/phpdave11/gofpdf"
 )
 
 // EtikettenWeg sagt, wie der Lieferant an die Aufkleber kommt. Daran hängt ein Satz im
@@ -37,10 +35,13 @@ type BestellPosition struct {
 // den Topf, aus dem die Bestellung bezahlt wird; welche Texte zu welchem Topf gehören, weiß
 // die Tür.
 type Bestellanschreiben struct {
-	Betreff    string
-	Vermerk    string
-	Etiketten  EtikettenWeg
-	Positionen []BestellPosition
+	// Lieferant ist der Empfänger, Kundennummer die der Schule bei ihm für diesen Topf.
+	Lieferant    string
+	Kundennummer string
+	Betreff      string
+	Vermerk      string
+	Etiketten    EtikettenWeg
+	Positionen   []BestellPosition
 }
 
 // barcodebogenSatz weist den Lieferanten an, die Exemplare vorab zu bekleben. Er steht nur im
@@ -69,96 +70,31 @@ func bestellanschreibenText(weg EtikettenWeg, vermerk string) string {
 		"Bestellte Titel:"
 }
 
-// Maße des Anschreibens in Millimetern. Unter anschreibenSeitenende bricht gofpdf von sich aus
-// um; anschreibenGrussHoehe ist der Platz von Abstand, Gruß und Unterschrift.
-const (
-	anschreibenRand        = 20.0
-	anschreibenSeitenende  = 297.0 - anschreibenRand
-	anschreibenKopfHoehe   = 8.0
-	anschreibenZeilenHoehe = 7.0
-	anschreibenGrussHoehe  = 15.0 + 6 + 12 + 6
-	anschreibenSpalteTitel = 75.0
-	anschreibenSpalteAutor = 40.0
-	anschreibenSpalteISBN  = 35.0
-	anschreibenSpalteMenge = 20.0
-)
-
-// anschreibenSpaltenkoepfe setzt die Köpfe der Tabelle und stellt die Schrift der Zeilen ein.
-func anschreibenSpaltenkoepfe(p *gofpdf.Fpdf, tr func(string) string) {
-	zeichneTabellenKopf(p, tr, []tabellenSpalte{
-		{Breite: anschreibenSpalteTitel, Kopf: "Buchtitel"}, {Breite: anschreibenSpalteAutor, Kopf: "Autor"},
-		{Breite: anschreibenSpalteISBN, Kopf: "ISBN"}, {Breite: anschreibenSpalteMenge, Kopf: "Menge", Rechts: true},
-	})
-	p.SetFont(pdfzeichen.Schrift, "", 9)
+var anschreibenSpalten = []tabellenSpalte{
+	{Breite: 77, Kopf: "Titel", Umbrechen: true}, {Breite: 40, Kopf: "Autor", Umbrechen: true},
+	{Breite: 34, Kopf: "ISBN"}, {Breite: 18, Kopf: "Menge", Rechts: true},
 }
 
 // ErzeugeBestellanschreiben setzt das Anschreiben an den Lieferanten mit der Tabelle der
 // bestellten Titel.
 func ErzeugeBestellanschreiben(b Bestellanschreiben, schule SchuleInfo) ([]byte, error) {
-	p := pdfzeichen.NewDokument()
-	p.SetMargins(anschreibenRand, anschreibenRand, anschreibenRand)
-	p.SetAutoPageBreak(true, anschreibenRand)
-	p.AddPage()
-	// Der Kopf der ersten Seite beginnt 10 mm unter der Kante, Folgeseiten am Rand.
-	p.SetY(10)
+	p := newBlatt()
 	tr := pdfzeichen.Ersetze
+	erste := beginneBlattFuer(p, tr, b.Lieferant)
+	zeichneBriefkopf(p, tr, briefKopf{
+		Schule: schule, Datum: schulzeit.Jetzt(), Anschrift: []string{b.Lieferant}, Betreff: b.Betreff,
+		Angaben: []briefAngabe{{"Kundennummer", b.Kundennummer}},
+	})
+	zeichneBriefText(p, tr, bestellanschreibenText(b.Etiketten, b.Vermerk))
+	p.Ln(4)
 
-	// Kopf mit Name und Anschrift der Schule.
-	p.SetFont(pdfzeichen.Schrift, "B", 12)
-	p.Cell(0, 8, tr(schule.Kopfname()))
-	p.Ln(5)
-	p.SetFont(pdfzeichen.Schrift, "", 8)
-	p.SetTextColor(100, 100, 100)
-	p.Cell(0, 4, tr(schule.Anschriftzeile()))
-	p.SetTextColor(0, 0, 0)
-	p.Ln(15)
-
-	p.SetFont(pdfzeichen.Schrift, "", 10)
-	p.CellFormat(0, 6, tr(schule.ortDatum(schulzeit.Jetzt().Format(datumsformat))), "", 0, "R", false, 0, "")
-	p.Ln(10)
-
-	p.SetFont(pdfzeichen.Schrift, "B", 9)
-	p.Cell(0, 4, tr("An den Buchlieferanten"))
-	p.Ln(20)
-
-	// Der Topf steht schon in der Betreffzeile, nicht erst im Fließtext.
-	p.SetFont(pdfzeichen.Schrift, "B", 12)
-	p.Cell(0, 8, tr(b.Betreff))
-	p.Ln(10)
-
-	p.SetFont(pdfzeichen.Schrift, "", 10)
-	p.MultiCell(0, 5, tr(bestellanschreibenText(b.Etiketten, b.Vermerk)), "", "L", false)
-	p.Ln(6)
-
-	// Die Köpfe stehen nicht allein am Fuß einer Seite.
-	if len(b.Positionen) > 0 && p.GetY()+anschreibenKopfHoehe+anschreibenZeilenHoehe > anschreibenSeitenende {
-		p.AddPage()
-	}
-	anschreibenSpaltenkoepfe(p, tr)
+	t := tabelle{spalten: anschreibenSpalten}
+	t.beginne(p, tr)
 	for _, position := range b.Positionen {
-		// Jede Seite mit Positionen trägt die Köpfe.
-		if p.GetY()+anschreibenZeilenHoehe > anschreibenSeitenende {
-			p.AddPage()
-			anschreibenSpaltenkoepfe(p, tr)
-		}
-		p.CellFormat(anschreibenSpalteTitel, anschreibenZeilenHoehe, tr(pdfzeichen.KuerzeAufZelle(p, tr, position.Titel, anschreibenSpalteTitel)), "", 0, "L", false, 0, "")
-		p.CellFormat(anschreibenSpalteAutor, anschreibenZeilenHoehe, tr(pdfzeichen.KuerzeAufZelle(p, tr, position.Autor, anschreibenSpalteAutor)), "", 0, "L", false, 0, "")
-		p.CellFormat(anschreibenSpalteISBN, anschreibenZeilenHoehe, tr(pdfzeichen.KuerzeAufZelle(p, tr, position.ISBN, anschreibenSpalteISBN)), "", 0, "L", false, 0, "")
-		p.CellFormat(anschreibenSpalteMenge, anschreibenZeilenHoehe, fmt.Sprintf("%d", position.Menge), "", 1, "R", false, 0, "")
-		zeichneTrennlinie(p, farbeOutlineVariant, 0.15, p.GetY())
+		t.zeichneZeile(p, tr, textZellen(position.Titel, position.Autor, position.ISBN, strconv.Itoa(position.Menge))...)
 	}
-
-	// Gruß und Unterschrift stehen zusammen auf einer Seite.
-	if p.GetY()+anschreibenGrussHoehe > anschreibenSeitenende {
-		p.AddPage()
-	}
-	p.Ln(15)
-
-	p.SetFont(pdfzeichen.Schrift, "", 10)
-	p.Cell(0, 6, tr("Mit freundlichen Grüßen"))
-	p.Ln(12)
-	p.SetFont(pdfzeichen.Schrift, "B", 10)
-	p.Cell(0, 6, tr("Das Bibliotheksteam"))
+	zeichneBriefGruss(p, tr, briefTeam, briefOhneUnterschrift)
+	zeichneBriefFuss(p, tr, erste)
 
 	var buf bytes.Buffer
 	if err := p.Output(&buf); err != nil {

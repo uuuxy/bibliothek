@@ -76,19 +76,19 @@ func zahlungswegZeilen(land bool, a Zahlungsangaben) []string {
 func zahlungswegBloecke(betragLand, betragTraeger betrag.Cent, a Zahlungsangaben) []zahlungswegBlock {
 	beide := betragLand > 0 && betragTraeger > 0
 	var bloecke []zahlungswegBlock
-	// Beträge von 0,00 EUR bekommen keinen Weg: Da ist nichts zu zahlen. Einen Brief ohne jede
+	// Beträge von 0,00 € bekommen keinen Weg: Da ist nichts zu zahlen. Einen Brief ohne jede
 	// Position gibt es nicht, die Tür weist ihn vorher mit 404 ab.
 	if betragLand > 0 {
 		b := zahlungswegBlock{Zeilen: zahlungswegZeilen(true, a)}
 		if beide {
-			b.Ueberschrift = fmt.Sprintf("%s EUR für die Lernmittel des Landes:", betragLand.Text())
+			b.Ueberschrift = fmt.Sprintf("%s für die Lernmittel des Landes:", betragLand.Euro())
 		}
 		bloecke = append(bloecke, b)
 	}
 	if betragTraeger > 0 {
 		b := zahlungswegBlock{Zeilen: zahlungswegZeilen(false, a)}
 		if beide {
-			b.Ueberschrift = fmt.Sprintf("%s EUR für die Bücher der Schülerbücherei:", betragTraeger.Text())
+			b.Ueberschrift = fmt.Sprintf("%s für die Bücher der Schülerbücherei:", betragTraeger.Euro())
 		}
 		bloecke = append(bloecke, b)
 	}

@@ -1,10 +1,8 @@
 package pdf
 
 import (
-	"bytes"
 	"strconv"
 
-	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/schulzeit"
 )
 
@@ -19,45 +17,19 @@ type BestelllistenZeile struct {
 	Menge   int
 }
 
-// Die Spalten der Bestellliste über die Breite des Satzes.
-var bestelllistenSpalten = []tabellenSpalte{
-	{Breite: 56, Kopf: "Buchtitel"}, {Breite: 33, Kopf: "Autor"}, {Breite: 31, Kopf: "ISBN"},
-	{Breite: 16, Kopf: "Bedarf", Rechts: true}, {Breite: 16, Kopf: "Bestand", Rechts: true},
-	{Breite: 18, Kopf: "Menge", Rechts: true},
-}
-
-// ErzeugeBestellliste setzt den Bestellbedarf als Liste, in der Folge der Eingabe. Jede Seite mit
-// Zeilen trägt die Spaltenköpfe; zu lange Texte stehen gekürzt da, weil gofpdf Überlanges über
-// die Nachbarzelle druckt.
-func ErzeugeBestellliste(zeilen []BestelllistenZeile) ([]byte, error) {
-	p := pdfzeichen.NewDokument()
-	p.SetMargins(20, 18, 20)
-	p.SetAutoPageBreak(true, 20)
-	p.SetCellMargin(berichtZellRand)
-	tr := pdfzeichen.Ersetze
-	erstellt := schulzeit.Jetzt()
-	setzeBlattFuss(p, tr, "Bestellliste · "+erstellt.Format(datumsformat))
-	p.AddPage()
-	zeichneBlattTitel(p, tr, "Bestellliste", "Erstellt am: "+erstellt.Format("02.01.2006, 15:04 Uhr"))
-
-	zeichneTabellenKopf(p, tr, bestelllistenSpalten)
+// ErzeugeBestellliste setzt den Bestellbedarf als Liste, in der Folge der Eingabe.
+func ErzeugeBestellliste(zeilen []BestelllistenZeile, schule SchuleInfo) ([]byte, error) {
+	l := Liste{
+		Titel: "Bestellliste", Nebenzeile: "Stand: " + schulzeit.Jetzt().Format("15:04 Uhr"),
+		Spalten: []ListenSpalte{
+			{Kopf: "Titel"}, {Kopf: "Autor"}, {Kopf: "ISBN", Art: ListenEinzeilig},
+			{Kopf: "Bedarf", Art: ListenZahl}, {Kopf: "Bestand", Art: ListenZahl}, {Kopf: "Menge", Art: ListenZahl},
+		},
+		Zeilen: make([]ListenZeile, 0, len(zeilen)),
+	}
 	for _, z := range zeilen {
-		if p.GetY() > berichtUmbruchAbY {
-			p.AddPage()
-			zeichneTabellenKopf(p, tr, bestelllistenSpalten)
-		}
-		p.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
-		zeichneTabellenZeile(p, tr, bestelllistenSpalten, []string{
-			pdfzeichen.KuerzeAufZelle(p, tr, z.Titel, bestelllistenSpalten[0].Breite),
-			pdfzeichen.KuerzeAufZelle(p, tr, z.Autor, bestelllistenSpalten[1].Breite),
-			pdfzeichen.KuerzeAufZelle(p, tr, z.ISBN, bestelllistenSpalten[2].Breite),
-			strconv.Itoa(z.Bedarf), strconv.Itoa(z.Bestand), strconv.Itoa(z.Menge),
-		})
+		l.Zeilen = append(l.Zeilen, ListenZeile{Zellen: []string{
+			z.Titel, z.Autor, z.ISBN, strconv.Itoa(z.Bedarf), strconv.Itoa(z.Bestand), strconv.Itoa(z.Menge)}})
 	}
-
-	var buf bytes.Buffer
-	if err := p.Output(&buf); err != nil {
-		return nil, err
-	}
-	return buf.Bytes(), nil
+	return ErzeugeListe(l, schule)
 }

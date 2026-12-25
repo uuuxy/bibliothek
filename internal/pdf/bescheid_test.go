@@ -92,8 +92,8 @@ func TestBescheidTraegtDenWortlautDerVorlage(t *testing.T) {
 		// Kopf und Anschrift
 		"Erika-Muster-Schule", "Musterweg 12", "12345 Beispielhausen",
 		"An die Erziehungsberechtigten",
-		// Infoblock
-		"Gesch", "Bearbeiter", "Durchwahl", "Datum", "10.09.2026",
+		// Angaben neben der Anschrift und der Tag des Briefs
+		"Gesch", "Bearbeiter", "Durchwahl", "Beispielhausen, den 10.09.2026",
 	}
 	for _, a := range anker {
 		if !strings.Contains(text, a) {
@@ -158,10 +158,6 @@ func TestBescheidLaesstLeereInfozeilenWeg(t *testing.T) {
 			t.Errorf("%q steht im Brief, obwohl die Angabe leer ist", weg)
 		}
 	}
-	// Das Datum steht immer.
-	if !strings.Contains(text, "Datum") {
-		t.Error("das Briefdatum fehlt")
-	}
 }
 
 func mussErzeugen(t *testing.T, b BescheidBrief) []byte {
@@ -185,11 +181,9 @@ func TestBescheidMusterSchreiben(t *testing.T) {
 	t.Logf("Muster geschrieben: %s", ziel)
 }
 
-// Kein Seitenumbruch mitten in der Tabelle, geprüft Seite für Seite (pdftest.TexteJeSeite).
-//
-// Im Text des ganzen Dokuments steht alles, auch wenn die Kopfzeile zerrissen ist: „Name des/der"
-// unten auf Seite 1, „Schülers/Schülerin" oben auf Seite 2. Nur Seite für Seite sieht der Test,
-// was man sonst erst auf dem Papier sähe.
+// Die Tabelle über zwei Seiten trägt auf jeder ihre Spaltenköpfe, und keine Seite bleibt leer.
+// Geprüft wird Seite für Seite: Im Text des ganzen Dokuments steht alles, auch wenn die Köpfe
+// fehlen.
 func TestBescheidZerreisstDieTabelleNicht(t *testing.T) {
 	b := testBescheid()
 	// So viele Positionen, dass die Tabelle sicher über den Seitenrand hinausgeht.
@@ -211,19 +205,11 @@ func TestBescheidZerreisstDieTabelleNicht(t *testing.T) {
 
 	for nr, texte := range seiten {
 		seite := strings.Join(texte, "\n")
-		kopfOben := strings.Contains(seite, "Name des/der")
-		kopfUnten := strings.Contains(seite, "lers/Sch")
-		// 1. Die zweizeilige Kopfzeile gehört zusammen.
-		if kopfOben != kopfUnten {
-			t.Errorf("Seite %d: die Tabellenkopfzeile ist zerrissen (obere Zeile %v, untere %v)",
-				nr+1, kopfOben, kopfUnten)
+		if strings.Contains(seite, "978-3-12-7330") && !strings.Contains(seite, "Name des/der Schülers/Schülerin") {
+			t.Errorf("Seite %d trägt Tabellenzeilen, aber keine Spaltenköpfe", nr+1)
 		}
-		// 2. Datenzeilen ohne Kopfzeile sind Zahlen ohne Überschrift.
-		if strings.Contains(seite, "978-3-12-7330") && !kopfOben {
-			t.Errorf("Seite %d trägt Tabellenzeilen, aber keine Kopfzeile", nr+1)
-		}
-		// 3. Keine Seite ohne Inhalt außer der Seitenzahl.
-		if len(texte) <= 1 {
+		// Auf jeder Folgeseite stehen Empfänger und Seitenzahl; mehr muss es sein.
+		if len(texte) <= 2 {
 			t.Errorf("Seite %d ist leer (nur %d Textstück(e)) — der Umbruch hat eine Lücke gerissen", nr+1, len(texte))
 		}
 	}
@@ -249,5 +235,51 @@ func TestBescheidDrucktZeichenAusserhalbVonCp1252(t *testing.T) {
 	}
 	if !strings.Contains(text, "Ayşe Öztürk-Ćurić") {
 		t.Errorf("„Ayşe Öztürk-Ćurić“ steht nicht im Brief:\n%s", text[:min(600, len(text))])
+	}
+}
+
+// „§ 153 Abs. 2“ liest sich nur zusammen. Ein gewöhnliches Leerzeichen darin ließe die Nummer oder
+// den Absatz in die nächste Zeile fallen, sobald ein längerer Name den Umbruch verschiebt.
+func TestBescheid_ParagraphBleibtBeiSeinerNummer(t *testing.T) {
+	paragraphen := 0
+	for _, zeile := range pdftest.Texte(t, mussErzeugen(t, testBescheid())) {
+		paragraphen += strings.Count(zeile, "§")
+		for _, zeichen := range []string{"§", "Abs."} {
+			if strings.Contains(zeile, zeichen+" ") || strings.HasSuffix(zeile, zeichen) {
+				t.Errorf("in %q trennt der Umbruch %q von seiner Nummer", zeile, zeichen)
+			}
+		}
+		if strings.HasPrefix(zeile, "Abs.") {
+			t.Errorf("%q beginnt mit dem Absatz, der Paragraf steht in der Zeile darüber", zeile)
+		}
+	}
+	if paragraphen < 6 {
+		t.Fatalf("nur %d Paragraphen gelesen, der Wortlaut nennt mehr", paragraphen)
+	}
+}
+
+// Betrag, Konto und Referenznummer stehen auf einer Seite, wo immer der Text darüber endet.
+func TestBescheid_ZahlungBleibtZusammen(t *testing.T) {
+	umgebrochen := 0
+	for anzahl := 1; anzahl <= 12; anzahl++ {
+		b := testBescheid()
+		b.Beschaedigt, b.NichtZurueckgegeben = nil, nil
+		for range anzahl {
+			b.NichtZurueckgegeben = append(b.NichtZurueckgegeben, BescheidPosition{SchuelerName: "Ayşe Demir", Titel: "Mathematik 7", ISBN: "978-3-12-733071-6", Betrag: 2490})
+		}
+		for nr, seite := range leseBlatt(t, mussDrucken(t)(ErzeugeBescheid(b))) {
+			if _, da := seite.finde("Der Gesamtbetrag"); !da {
+				continue
+			}
+			umgebrochen += nr
+			for _, zeile := range append(strings.Split(b.Bankverbindung, "\n"), bescheidReferenz, b.Referenznummer) {
+				if _, da := seite.finde(strings.TrimSpace(zeile)); !da {
+					t.Errorf("mit %d Büchern steht %q nicht auf der Seite des Gesamtbetrags", anzahl, zeile)
+				}
+			}
+		}
+	}
+	if umgebrochen == 0 {
+		t.Error("die Zahlung stand nie auf der zweiten Seite: Die Probe prüft nichts")
 	}
 }

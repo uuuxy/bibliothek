@@ -6,7 +6,7 @@ import { dirname, resolve } from 'node:path';
 import MahnwesenAktionen from './MahnwesenAktionen.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { mahnwesenStore } from '../../stores/mahnwesen.svelte.js';
-import { snackbars } from '../../stores/snackbars.svelte.js';
+import { druckeListe } from '../../utils/listenDruck.js';
 
 // Nur apiFetch ersetzen, den Rest des Moduls behalten: authStore importiert daraus auch
 // registriereSitzungAbgelaufenHandler — ein Mock ohne diesen Export lässt schon das Laden
@@ -14,6 +14,10 @@ import { snackbars } from '../../stores/snackbars.svelte.js';
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	...(await importOriginal()),
 	apiFetch: vi.fn()
+}));
+vi.mock('../../utils/listenDruck.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	druckeListe: vi.fn(async () => true)
 }));
 
 /**
@@ -88,63 +92,23 @@ describe('MahnwesenAktionen', () => {
 	});
 
 	it('druckt mit „Liste drucken" die Liste, wie sie gerade dasteht', async () => {
-		const fenster = {
-			document: { open: vi.fn(), write: vi.fn(), close: vi.fn() },
-			focus: vi.fn(),
-			print: vi.fn()
-		};
-		const oeffnen = vi.spyOn(window, 'open').mockReturnValue(/** @type {any} */ (fenster));
 		try {
-			const zeile = render(MahnwesenAktionen, {
-				...PROPS,
-				darfMahnen: false
-			});
+			const zeile = render(MahnwesenAktionen, { ...PROPS, darfMahnen: false });
 			await fireEvent.click(zeile.getByRole('button', { name: 'Liste drucken' }));
 
-			const html = fenster.document.write.mock.calls[0][0];
-			expect(html).toContain('<h1>Mahnliste</h1>');
-			expect(html).toContain(
-				'<td class="schmal">5a</td><td>Test Schüler</td><td>Testbuch</td><td class="schmal">24.09.2026</td>'
-			);
-			expect(fenster.print).toHaveBeenCalledTimes(1);
+			const [liste] = vi.mocked(druckeListe).mock.lastCall ?? [];
+			expect(liste?.titel).toBe('Mahnliste');
+			expect(liste?.zeilen).toEqual([
+				{ zellen: ['5a', 'Test Schüler', 'Testbuch', '24.09.2026', 'noch nicht gemahnt'] }
+			]);
 			zeile.unmount();
 
 			// Nichts in der Liste, nichts zu drucken: Die Suche trifft kein Kind.
 			mahnwesenStore.suche = 'gibt es nicht';
-			const leer = render(MahnwesenAktionen, {
-				...PROPS,
-				darfMahnen: false
-			});
+			const leer = render(MahnwesenAktionen, { ...PROPS, darfMahnen: false });
 			expect(leer.getByRole('button', { name: 'Liste drucken' })).toHaveProperty('disabled', true);
 		} finally {
 			mahnwesenStore.suche = '';
-			oeffnen.mockRestore();
-		}
-	});
-
-	it('sagt es nur, wenn der Browser das Druckfenster sperrt', async () => {
-		const meldung = vi.spyOn(snackbars, 'addToast');
-		const oeffnen = vi.spyOn(window, 'open');
-		try {
-			const zeile = render(MahnwesenAktionen, { ...PROPS, darfMahnen: false });
-			const knopf = zeile.getByRole('button', { name: 'Liste drucken' });
-
-			oeffnen.mockReturnValue(
-				/** @type {any} */ ({
-					document: { open: vi.fn(), write: vi.fn(), close: vi.fn() },
-					focus: vi.fn(),
-					print: vi.fn()
-				})
-			);
-			await fireEvent.click(knopf);
-			expect(meldung).not.toHaveBeenCalled();
-
-			oeffnen.mockReturnValue(null);
-			await fireEvent.click(knopf);
-			expect(meldung).toHaveBeenCalledWith(expect.any(String), 'warning');
-		} finally {
-			oeffnen.mockRestore();
-			meldung.mockRestore();
 		}
 	});
 

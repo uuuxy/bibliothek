@@ -12,8 +12,8 @@ import (
 	"github.com/phpdave11/gofpdf"
 )
 
-// Der Schadensersatz-Bescheid als PDF, nachgebaut nach dem Musteranschreiben, das die
-// Schule vorgelegt hat (Wortlaut aus der Vorlage, Layout nach dem Original).
+// Der Schadensersatz-Bescheid als PDF nach dem Musteranschreiben, das die Schule vorgelegt hat:
+// Wortlaut und Reihenfolge aus der Vorlage, das Aussehen das aller Briefe (brief.go).
 //
 // Warum wörtlich und fest im Code: Der Brief ist ein Bescheid. Eine frei editierbare
 // Vorlage könnte einen Satz verlieren, ohne dass es auffällt, und ein Bescheid ohne seinen
@@ -27,18 +27,6 @@ import (
 // Zwei Fallgruppen, wie im Formular: nicht zurückgegeben und so stark beschädigt, dass
 // eine Nutzung nicht möglich ist. Gezeigt wird eine Gruppe nur, wenn sie Positionen hat;
 // ein leeres Kästchen mit leerer Tabelle wäre ein unausgefülltes Formular, kein Brief.
-
-// Maße nach DIN 5008 Form A, wie beim Eltern-Mahnbrief (mahnbrief.go).
-const (
-	bescheidRandLinks  = 25.0
-	bescheidRandRechts = 20.0
-	bescheidBreite     = 210.0 - bescheidRandLinks - bescheidRandRechts
-	// Anschriftfeld und Infoblock beginnen auf derselben Höhe.
-	bescheidYAnschrift = 45.0
-	bescheidXInfoblock = 125.0
-	// Der Betreff sitzt unter dem Anschriftfeld (Form A: 98,46 mm).
-	bescheidYBetreff = 98.0
-)
 
 // Der Wortlaut. Jede Konstante ist ein Absatz der Vorlage.
 const (
@@ -66,7 +54,6 @@ const (
 		"Ersatzbeschaffung erfolgt sein oder Schadenersatzpflicht nicht geleistet worden sein, werde ich die " +
 		"Angelegenheit dem %s übergeben, das den Schadensersatzanspruch im Wege des " +
 		"Verwaltungsvollstreckungsverfahrens gegen Sie verfolgen wird."
-	bescheidGruss       = "Mit freundlichen Grüßen"
 	bescheidRechtsTitel = "Rechtsbehelfsbelehrung"
 	bescheidRechtsText  = "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben " +
 		"werden. Der Widerspruch ist bei der %s schriftlich oder zur Niederschrift einzulegen. Die Frist wird " +
@@ -117,68 +104,28 @@ type BescheidBrief struct {
 
 // ErzeugeBescheid zeichnet den Bescheid.
 func ErzeugeBescheid(b BescheidBrief) ([]byte, error) {
-	p := pdfzeichen.NewDokument()
-	// Jede Zeichenkette, die aufs Papier geht, läuft durch pdfzeichen.Ersetze: Ein Emoji in einem
-	// Titel bräche sonst das ganze Dokument ab.
+	p := newBlatt()
 	tr := pdfzeichen.Ersetze
-	// Ab der zweiten Seite die Seitenzahl mittig oben, wie im Original („- 2 -").
-	p.SetHeaderFunc(func() {
-		if p.PageNo() < 2 {
-			return
-		}
-		p.SetY(15)
-		p.SetFont(pdfzeichen.SchriftSerif, "", 11)
-		p.CellFormat(0, 6, fmt.Sprintf("- %d -", p.PageNo()), "", 1, "C", false, 0, "")
-		p.SetY(25)
+	erste := beginneBlattFuer(p, tr, b.Empfaenger.Name)
+	zeichneBriefkopf(p, tr, briefKopf{
+		Schule: b.Schule, Datum: b.BriefDatum, Anschrift: bescheidAnschriftZeilen(b.Empfaenger), Betreff: bescheidBetreff,
+		Angaben: []briefAngabe{
+			{"Geschäftszeichen", b.Geschaeftszeichen}, {"Bearbeiter", b.Bearbeiter}, {"Durchwahl", b.Durchwahl},
+		},
 	})
-	p.SetMargins(bescheidRandLinks, 20, bescheidRandRechts)
-	p.SetAutoPageBreak(true, 20)
-	p.AddPage()
-
-	bescheidKopf(p, tr, b)
+	bescheidAbsatz(p, tr, b.Empfaenger.Anrede)
+	bescheidAbsatz(p, tr, bescheidAbsatzEigentum)
+	bescheidAbsatz(p, tr, bescheidAbsatzHaftung)
 	bescheidFallgruppen(p, tr, b)
 	bescheidZahlung(p, tr, b)
 	bescheidSchluss(p, tr, b)
+	zeichneBriefFuss(p, tr, erste)
 
 	var buf bytes.Buffer
 	if err := p.Output(&buf); err != nil {
 		return nil, err
 	}
 	return buf.Bytes(), nil
-}
-
-// bescheidKopf zeichnet Schulname, Anschriftfeld, Infoblock, Betreff, Anrede und die
-// beiden einleitenden Absätze.
-func bescheidKopf(p *gofpdf.Fpdf, tr func(string) string, b BescheidBrief) {
-	p.SetFont(pdfzeichen.Schrift, "B", 11)
-	p.SetXY(bescheidRandLinks, 20)
-	p.Cell(0, 6, tr(b.Schule.Name))
-
-	// Absenderzeile klein über dem Anschriftfeld (Fensterkuvert).
-	p.SetFont(pdfzeichen.Schrift, "", 7)
-	p.SetXY(bescheidRandLinks, bescheidYAnschrift-5)
-	p.Cell(0, 4, tr(b.Schule.Absenderzeile()))
-
-	// Anschriftfeld.
-	p.SetFont(pdfzeichen.SchriftSerif, "", 11)
-	p.SetXY(bescheidRandLinks, bescheidYAnschrift)
-	for _, zeile := range bescheidAnschriftZeilen(b.Empfaenger) {
-		p.SetX(bescheidRandLinks)
-		p.CellFormat(85, 5.5, tr(zeile), "", 1, "L", false, 0, "")
-	}
-
-	bescheidInfoblock(p, tr, b)
-
-	// Betreff.
-	p.SetXY(bescheidRandLinks, bescheidYBetreff)
-	p.SetFont(pdfzeichen.SchriftSerif, "B", 11)
-	p.MultiCell(bescheidBreite, 5.5, tr(bescheidBetreff), "", "L", false)
-	p.Ln(6)
-
-	p.SetFont(pdfzeichen.SchriftSerif, "", 11)
-	bescheidAbsatz(p, tr, b.Empfaenger.Anrede)
-	bescheidAbsatz(p, tr, bescheidAbsatzEigentum)
-	bescheidAbsatz(p, tr, bescheidAbsatzHaftung)
 }
 
 // bescheidAnschriftZeilen baut das Anschriftfeld. Fehlt die Anschrift, sagt der Brief
@@ -192,30 +139,10 @@ func bescheidAnschriftZeilen(e BescheidEmpfaenger) []string {
 	return briefAnschrift(append(kopf, e.Name), e.Strasse, e.PLZ, e.Ort)
 }
 
-// bescheidInfoblock setzt Geschäftszeichen, Bearbeiter, Durchwahl und Datum rechts neben
-// das Anschriftfeld. Eine leere Angabe lässt ihre Zeile weg; im Muster sind es Formularfelder.
-func bescheidInfoblock(p *gofpdf.Fpdf, tr func(string) string, b BescheidBrief) {
-	p.SetFont(pdfzeichen.Schrift, "", 9)
-	y := bescheidYAnschrift
-	for _, paar := range [][2]string{
-		{"Geschäftszeichen", b.Geschaeftszeichen},
-		{"Bearbeiter", b.Bearbeiter},
-		{"Durchwahl", b.Durchwahl},
-	} {
-		if paar[1] == "" {
-			continue
-		}
-		p.SetXY(bescheidXInfoblock, y)
-		p.Cell(30, 4.5, tr(paar[0]))
-		p.SetXY(bescheidXInfoblock+30, y)
-		p.Cell(35, 4.5, tr(paar[1]))
-		y += 4.5
-	}
-	// Das Datum steht mit Abstand darunter, wie im Original.
-	p.SetXY(bescheidXInfoblock, y+4.5)
-	p.Cell(30, 4.5, tr("Datum"))
-	p.SetXY(bescheidXInfoblock+30, y+4.5)
-	p.Cell(35, 4.5, b.BriefDatum.Format(datumsformat))
+// bescheidSpalten nennt die betroffenen Lernmittel mit den vier Spalten der Vorlage.
+var bescheidSpalten = []tabellenSpalte{
+	{Breite: 50, Kopf: "Name des/der Schülers/Schülerin", Umbrechen: true}, {Breite: 65, Kopf: "Titel", Umbrechen: true},
+	{Breite: 34, Kopf: "ISBN"}, {Breite: 20, Kopf: "Preis", Rechts: true},
 }
 
 // bescheidFallgruppen zeichnet die zutreffenden Kästchen samt Tabelle und Fristsatz.
@@ -233,153 +160,80 @@ func bescheidFallgruppen(p *gofpdf.Fpdf, tr func(string) string, b BescheidBrief
 		if len(g.positionen) == 0 {
 			continue
 		}
-		// Einleitung, Kästchen, „Folgende Lernmittel sind betroffen:", Kopfzeile und eine
-		// Datenzeile gehören zusammen, sonst steht die Ankündigung am Fuß der einen und die
-		// Tabelle am Kopf der nächsten Seite.
-		bescheidPlatzOderNeueSeite(p, 3*7.5+bescheidKopfHoehe+bescheidZeileHoehe)
+		// Einleitung, Kästchen, „Folgende Lernmittel sind betroffen:", Spaltenköpfe und die erste
+		// Zeile gehören zusammen, sonst steht die Ankündigung am Fuß der einen und die Tabelle am
+		// Kopf der nächsten Seite.
+		if p.GetY()+3*(briefZeile+bescheidAbstand)+3*tabellenZeile > tabellenEnde {
+			p.AddPage()
+		}
 		bescheidAbsatz(p, tr, bescheidEinleitung)
 		bescheidKaestchen(p, tr, g.kasten)
 		bescheidAbsatz(p, tr, bescheidBetroffen)
-		bescheidTabelle(p, tr, g.positionen)
-		p.Ln(4)
+		t := tabelle{spalten: bescheidSpalten}
+		t.beginne(p, tr)
+		for _, pos := range g.positionen {
+			t.zeichneZeile(p, tr, textZellen(pos.SchuelerName, pos.Titel, pos.ISBN, pos.Betrag.Euro())...)
+		}
+		p.Ln(bescheidAbstand + 1)
 		bescheidAbsatz(p, tr, g.bitte)
 	}
 }
 
-// bescheidKaestchen zeichnet ein angekreuztes Kästchen mit Text daneben. Gezeichnet und
-// nicht als Zeichen gesetzt: ☒ gibt es in der Zeichentabelle dieser Schriften nicht,
-// es käme als Fragezeichen aufs Papier.
+// bescheidKaestchen setzt ein angekreuztes Kästchen mit Text daneben.
 func bescheidKaestchen(p *gofpdf.Fpdf, tr func(string) string, text string) {
-	const seite = 3.6
-	x := bescheidRandLinks
-	y := p.GetY() + 1
-	p.Rect(x, y, seite, seite, "D")
+	const seite = kaestchenSeite
+	x, y := blattRandLinks+p.GetCellMargin(), p.GetY()+0.9
+	zeichneKaestchen(p, x, y)
 	// Das Kreuz, zwei Linien von Ecke zu Ecke mit einem halben Millimeter Luft.
 	p.Line(x+0.5, y+0.5, x+seite-0.5, y+seite-0.5)
 	p.Line(x+seite-0.5, y+0.5, x+0.5, y+seite-0.5)
-	p.SetFont(pdfzeichen.SchriftSerif, "", 11)
-	p.SetXY(x+seite+2.5, y-1)
-	p.MultiCell(bescheidBreite-seite-2.5, 5.5, tr(text), "", "L", false)
-	p.Ln(3)
+	p.SetFont(pdfzeichen.Schrift, "", briefSchrift)
+	p.SetX(x + seite)
+	p.MultiCell(blattBreite-seite-p.GetCellMargin(), briefZeile, tr(text), "", "L", false)
+	p.Ln(bescheidAbstand)
 }
 
-// Maße der Tabelle. Die Spaltenbreiten folgen dem Original: Name, Titel, ISBN, Preis.
-var bescheidSpalten = []float64{45, 60, 37, 23}
-
-const (
-	bescheidKopfHoehe  = 11.0
-	bescheidZeileHoehe = 7.0
-	// Ab hier ist die Seite voll (unterer Rand 20 mm).
-	bescheidSeitenende = 297.0 - 20.0
-)
-
-// bescheidTabelle zeichnet die Tabelle der betroffenen Lernmittel, vier Spalten wie im Original:
-// Name des/der Schülers/Schülerin, Titel, ISBN, Preis.
-//
-// Der Platz wird vor jedem Block geprüft und die Kopfzeile auf einer neuen Seite wiederholt.
-// Ohne das risse gofpdf die Kopfzeile entzwei: „Name des/der" stünde unten auf Seite 1,
-// „Schülers/Schülerin" oben auf Seite 2. Ein zerrissener Bescheid ist ein fehlerhafter.
-func bescheidTabelle(p *gofpdf.Fpdf, tr func(string) string, positionen []BescheidPosition) {
-	// Kopfzeile und mindestens eine Datenzeile gehören zusammen; eine Kopfzeile allein am
-	// Seitenfuß ist nichts wert.
-	bescheidPlatzOderNeueSeite(p, bescheidKopfHoehe+bescheidZeileHoehe)
-	bescheidTabellenkopf(p, tr)
-
-	for _, pos := range positionen {
-		if bescheidPlatzOderNeueSeite(p, bescheidZeileHoehe) {
-			// Neue Seite: Die Tabelle bekommt ihren Kopf wieder, sonst stehen dort
-			// Zahlen ohne Überschrift.
-			bescheidTabellenkopf(p, tr)
-		}
-		y := p.GetY()
-		x := bescheidRandLinks
-		werte := []string{pos.SchuelerName, pos.Titel, pos.ISBN, pos.Betrag.Euro()}
-		p.SetFont(pdfzeichen.SchriftSerif, "", 10)
-		for i, wert := range werte {
-			p.Rect(x, y, bescheidSpalten[i], bescheidZeileHoehe, "D")
-			p.SetXY(x+1.5, y+1.4)
-			// Kürzen statt umbrechen: Die Zeilenhöhe ist fest, ein zu langer Titel würde
-			// sonst über den Rahmen laufen.
-			p.CellFormat(bescheidSpalten[i]-3, 4.2, tr(pdfzeichen.KuerzeAufBreite(p, tr, wert, bescheidSpalten[i]-3)), "", 0, "L", false, 0, "")
-			x += bescheidSpalten[i]
-		}
-		p.SetY(y + bescheidZeileHoehe)
-	}
-}
-
-// bescheidTabellenkopf zeichnet die Kopfzeile. Die erste Spalte ist zweizeilig; beide Zeilen
-// werden einzeln gesetzt statt mit MultiCell, denn MultiCell darf umbrechen und zerrisse damit
-// die Kopfzeile.
-func bescheidTabellenkopf(p *gofpdf.Fpdf, tr func(string) string) {
-	y := p.GetY()
-	x := bescheidRandLinks
-	p.SetFont(pdfzeichen.SchriftSerif, "", 10)
-	p.SetFillColor(217, 217, 217)
-	kopf := [][2]string{
-		{"Name des/der", "Schülers/Schülerin"},
-		{"Titel", ""},
-		{"ISBN", ""},
-		{"Preis", ""},
-	}
-	for i, zeilen := range kopf {
-		p.Rect(x, y, bescheidSpalten[i], bescheidKopfHoehe, "FD")
-		p.SetXY(x+1.5, y+1.0)
-		p.CellFormat(bescheidSpalten[i]-3, 4.4, tr(zeilen[0]), "", 0, "L", false, 0, "")
-		if zeilen[1] != "" {
-			p.SetXY(x+1.5, y+5.4)
-			p.CellFormat(bescheidSpalten[i]-3, 4.4, tr(zeilen[1]), "", 0, "L", false, 0, "")
-		}
-		x += bescheidSpalten[i]
-	}
-	p.SetY(y + bescheidKopfHoehe)
-}
-
-// bescheidPlatzOderNeueSeite beginnt eine neue Seite, wenn der Block nicht mehr passt,
-// und meldet, ob umgebrochen wurde.
-func bescheidPlatzOderNeueSeite(p *gofpdf.Fpdf, hoehe float64) bool {
-	if p.GetY()+hoehe <= bescheidSeitenende {
-		return false
-	}
-	p.AddPage()
-	return true
-}
-
-// bescheidZahlung zeichnet Gesamtbetrag, Zahlstelle, Bankverbindung und Referenznummer.
+// bescheidZahlung zeichnet Gesamtbetrag, Zahlstelle, Bankverbindung und Referenznummer, zusammen auf
+// einer Seite: Wer überweist, braucht alles davon.
 func bescheidZahlung(p *gofpdf.Fpdf, tr func(string) string, b BescheidBrief) {
-	bescheidAbsatz(p, tr, fmt.Sprintf(bescheidZahlsatz, b.Gesamtbetrag.Euro(), b.Zahlstelle))
-	p.SetFont(pdfzeichen.SchriftSerif, "", 11)
-	for _, zeile := range strings.Split(b.Bankverbindung, "\n") {
-		p.SetX(bescheidRandLinks)
-		p.CellFormat(bescheidBreite, 5.5, tr(strings.TrimSpace(zeile)), "", 1, "L", false, 0, "")
+	satz := fmt.Sprintf(bescheidZahlsatz, b.Gesamtbetrag.Euro(), b.Zahlstelle)
+	konto := strings.Split(b.Bankverbindung, "\n")
+	p.SetFont(pdfzeichen.Schrift, "", briefSchrift)
+	linien := len(brichUm(p, tr, satz, blattBreite-2*p.GetCellMargin())) + len(konto) + 1
+	if p.GetY()+float64(linien)*briefZeile+2*bescheidAbstand > tabellenEnde {
+		p.AddPage()
 	}
-	p.Ln(4)
+	bescheidAbsatz(p, tr, satz)
+	for _, zeile := range konto {
+		zeichneBriefText(p, tr, zeile)
+	}
+	p.Ln(bescheidAbstand)
 
-	// „Referenz-Nr." fett, die Nummer daneben: An ihr wird die Zahlung zugeordnet, sie darf
-	// nicht im Fließtext untergehen.
-	p.SetX(bescheidRandLinks)
-	p.SetFont(pdfzeichen.SchriftSerif, "", 11)
-	p.Write(5.5, tr(bescheidReferenz))
-	p.SetFont(pdfzeichen.SchriftSerif, "B", 11)
-	p.Write(5.5, tr(b.Referenznummer))
-	p.Ln(9)
+	// Die Nummer steht fett: An ihr wird die Zahlung zugeordnet, sie darf nicht im Fließtext
+	// untergehen.
+	p.SetFont(pdfzeichen.Schrift, "", briefSchrift)
+	p.Write(briefZeile, tr(bescheidReferenz))
+	p.SetFont(pdfzeichen.Schrift, "B", briefSchrift)
+	p.Write(briefZeile, tr(b.Referenznummer))
+	p.Ln(briefZeile + bescheidAbstand)
 }
 
 // bescheidSchluss zeichnet Androhung, Grußformel, Unterschrift und Rechtsbehelfsbelehrung.
 func bescheidSchluss(p *gofpdf.Fpdf, tr func(string) string, b BescheidBrief) {
-	bescheidAbsatz(p, tr, fmt.Sprintf(bescheidAndrohung, b.Aufsicht))
-	bescheidAbsatz(p, tr, bescheidGruss)
-	p.Ln(10)
-	p.SetX(bescheidRandLinks)
-	p.SetFont(pdfzeichen.SchriftSerif, "", 11)
-	p.CellFormat(bescheidBreite, 5.5, tr(b.Schulleitung), "", 1, "L", false, 0, "")
+	zeichneBriefText(p, tr, fmt.Sprintf(bescheidAndrohung, b.Aufsicht))
+	zeichneBriefGruss(p, tr, b.Schulleitung, briefMitUnterschrift)
 	p.Ln(8)
 
-	p.SetX(bescheidRandLinks)
-	p.SetFont(pdfzeichen.SchriftSerif, "B", 11)
-	p.CellFormat(bescheidBreite, 5.5, tr(bescheidRechtsTitel), "", 1, "L", false, 0, "")
-	p.Ln(2)
-	p.SetFont(pdfzeichen.SchriftSerif, "", 11)
-	bescheidAbsatz(p, tr, fmt.Sprintf(bescheidRechtsText, bescheidSchulanschriftEinzeilig(b.Schule), b.Aufsicht))
+	belehrung := fmt.Sprintf(bescheidRechtsText, bescheidSchulanschriftEinzeilig(b.Schule), b.Aufsicht)
+	p.SetFont(pdfzeichen.Schrift, "", briefSchrift)
+	linien := len(brichUm(p, tr, belehrung, blattBreite-2*p.GetCellMargin()))
+	if p.GetY()+float64(linien+2)*briefZeile > tabellenEnde {
+		p.AddPage()
+	}
+	p.SetFont(pdfzeichen.Schrift, "B", briefSchrift)
+	p.CellFormat(blattBreite, briefZeile, tr(bescheidRechtsTitel), "", 1, "L", false, 0, "")
+	p.Ln(1.5)
+	zeichneBriefText(p, tr, belehrung)
 }
 
 // bescheidSchulanschriftEinzeilig nennt die Schule mit Anschrift in einem Satzteil; dort wird
@@ -395,13 +249,14 @@ func bescheidSchulanschriftEinzeilig(s SchuleInfo) string {
 	return strings.Join(teile, ", ")
 }
 
-// bescheidAbsatz setzt einen Fließtext-Absatz mit Abstand darunter.
+// bescheidAbstand steht unter jedem Absatz.
+const bescheidAbstand = 4.0
+
+// bescheidAbsatz setzt einen Absatz mit Abstand darunter; ohne Text fällt er weg.
 func bescheidAbsatz(p *gofpdf.Fpdf, tr func(string) string, text string) {
 	if text == "" {
 		return
 	}
-	p.SetX(bescheidRandLinks)
-	p.SetFont(pdfzeichen.SchriftSerif, "", 11)
-	p.MultiCell(bescheidBreite, 5.5, tr(text), "", "L", false)
-	p.Ln(4)
+	zeichneBriefText(p, tr, text)
+	p.Ln(bescheidAbstand)
 }

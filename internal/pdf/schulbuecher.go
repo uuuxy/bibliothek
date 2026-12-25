@@ -9,7 +9,6 @@ import (
 
 	"bibliothek/internal/pkg/coverdatei"
 	"bibliothek/internal/pkg/pdfzeichen"
-	"bibliothek/internal/pkg/schulzeit"
 
 	"github.com/phpdave11/gofpdf"
 )
@@ -20,40 +19,33 @@ import (
 // sich ohne Excel.
 //
 // Gezeigt wird, was der Reiter zeigt: Bild, Titel, Autor, ISBN, Jahrgang, Schulzweig, Gesamt,
-// Verliehen, Verfügbar; unter dem Titel, was bestellt ist, und bei einem Buch in mehreren Auflagen,
-// woraus die Zahlen bestehen.
+// Verliehen, Verfügbar; unter dem Titel der Autor und was bestellt ist, und bei einem Buch in
+// mehreren Auflagen, woraus die Zahlen bestehen.
 
-// Spaltenbreiten in mm, zusammen 178 = A4-Breite (210) minus zweimal 16 mm Rand; der Titel
-// nimmt den Rest. Mit 2 mm Innenabstand wie auf den übrigen Blättern (berichtZellRand) braucht
-// die ISBN (13 Ziffern, 21,7 mm) 26 mm, „10–13“ 12,5 mm, eine Zahl mit Kopf 10 mm und der Tag
-// der Zählung 19,5 mm, der Schulzweig „Hauptschule“ 21 mm. Autor und Bild (selbst 10 mm breit)
-// geben Platz ab: Mit „Gezählt“ bleiben dem Titel 40,5 mm, so viel, wie die Aufschlüsselung
-// zweier Auflagen in drei Zeilen braucht, auch als „1. Auflage“ ausgeschrieben
-// (TestAuflagenText_HoechstensDreiZeilen). Der Autor behält 14 mm Text: ein Verlagsname mit
-// neun Buchstaben passt, ein längerer wird gekürzt.
+// Spaltenbreiten in mm; der Titel nimmt den Rest der Blattbreite. Mit 2 mm Innenabstand
+// (berichtZellRand) braucht die ISBN (13 Ziffern, 21,7 mm) 26 mm, „10–13“ 12,5 mm, eine Zahl mit
+// Kopf 10 mm, der Tag der Zählung 19,5 mm und der Schulzweig „Hauptschule“ 21 mm. Der Autor steht
+// unter dem Titel wie in den Listen am Bildschirm (ui/BuchZeile): Eine eigene Spalte kürzte schon
+// Namen mit zehn Buchstaben.
 const (
 	spCover    = 10.5
-	spAutor    = 18.0
 	spISBN     = 26.0
 	spJg       = 12.5
 	spZweig    = 21.0
 	spGezaehlt = 19.5
 	spZahl     = 10.0
-	nutzBreite = 178.0
-	randLinks  = 16.0
-	// randUnten ist die Schwelle, ab der eine weitere Zeile nicht mehr aufs Blatt passt
-	// (A4-Höhe 297 minus 16 mm Fußsteg). Der Umbruch wird vor dem Cover selbst geprüft,
-	// siehe zeichneSchulbuchZeile.
-	randUnten = 281.0
-	zeilenH   = 17.0
+	// randUnten ist die Schwelle, ab der eine weitere Zeile nicht mehr aufs Blatt passt. Der
+	// Umbruch wird vor dem Cover selbst geprüft, siehe zeichneSchulbuchZeile.
+	randUnten = 297.0 - blattRandUnten
+	zeilenH   = 18.0
 	coverH    = 15.0
 	// coverBrt und coverH sind der Platz des Covers in seiner Spalte (Cover sind meist 2:3).
 	coverBrt = 10.0
-	// titelzeileH, zusatzH und zusatzSchrift gelten, wenn unter dem Titel etwas steht. Mit höchstens
-	// vier Zeilen darunter (zusatzzeilen) sind es 16 mm von zeilenH.
+	// titelzeileH, zusatzH und zusatzSchrift gelten für den Titel und was unter ihm steht. Mit
+	// höchstens vier Zeilen darunter (zusatzzeilen) sind es 16,8 mm von zeilenH.
 	titelzeileH   = 4.0
-	zusatzH       = 3.0
-	zusatzSchrift = 6.5
+	zusatzH       = 3.2
+	zusatzSchrift = 7.0
 )
 
 // Schulbuch ist eine Zeile der Bestandsliste der Schulbücher: was der Reiter „Schulbücher" im
@@ -91,16 +83,16 @@ type SchulbuchAuflage struct {
 
 // titelBreite füllt den Rest der Zeile.
 func titelBreite(mitGezaehlt bool) float64 {
-	belegt := spCover + spAutor + spISBN + spJg + spZweig + 3*spZahl
+	belegt := spCover + spISBN + spJg + spZweig + 3*spZahl
 	if mitGezaehlt {
 		belegt += spGezaehlt
 	}
-	return nutzBreite - belegt
+	return blattBreite - belegt
 }
 
 // ErzeugeSchulbuecher baut die Bestandsliste. fachName ist die Überschrift („Englisch"
 // oder "" für alle Fächer), zusatz die aktive Einschränkung als Klartext.
-func ErzeugeSchulbuecher(titel []Schulbuch, fachName, zusatz string) ([]byte, error) {
+func ErzeugeSchulbuecher(titel []Schulbuch, fachName, zusatz string, schule SchuleInfo) ([]byte, error) {
 	// Die Zählspalte erscheint nur, wenn in dieser Auswahl überhaupt etwas gezählt wurde.
 	// Eine Spalte, die auf jedem Blatt leer bliebe, nähme der Titelspalte 19,5 mm weg und
 	// behauptete zugleich eine Angabe, die es nicht gibt.
@@ -108,26 +100,20 @@ func ErzeugeSchulbuecher(titel []Schulbuch, fachName, zusatz string) ([]byte, er
 	breiteTitel := titelBreite(mitGezaehlt)
 	fehlendeCover := 0
 
-	pdf := pdfzeichen.NewDokument()
-	pdf.SetMargins(randLinks, 16, randLinks)
-	pdf.SetAutoPageBreak(true, 16)
+	pdf := newBlatt()
 	tr := pdfzeichen.Ersetze
-	pdf.SetCellMargin(berichtZellRand)
 
 	ueberschrift := "Schulbücher"
 	if fachName != "" {
 		ueberschrift += " · " + fachName
 	}
-	// Die Kopfzeile wiederholt sich auf jeder Seite — eine Bestandsliste wird ausgedruckt
-	// und weitergereicht, und Blatt 3 ohne Spaltennamen ist wertlos.
 	// Der Titel steht auf der ersten Seite, die Spaltenköpfe auf jeder.
 	pdf.SetHeaderFunc(func() {
 		if pdf.PageNo() == 1 {
-			zeichneBlattTitel(pdf, tr, ueberschrift, schulbuchStandzeile(len(titel), zusatz))
+			zeichneBlattKopf(pdf, tr, schule, ueberschrift, schulbuchNebenzeile(len(titel), zusatz))
 		}
 		zeichneKopfzeile(pdf, tr, breiteTitel, mitGezaehlt)
 	})
-	setzeBlattFuss(pdf, tr, ueberschrift)
 
 	pdf.AddPage()
 	// Beim Export über alle Fächer trennt eine Zwischenüberschrift die Fächer, statt das
@@ -154,12 +140,10 @@ func ErzeugeSchulbuecher(titel []Schulbuch, fachName, zusatz string) ([]byte, er
 		slog.Warn("Schulbuch-PDF: Cover nicht lesbar", "fehlend", fehlendeCover, "gesamt", len(titel))
 	}
 	if len(titel) == 0 {
-		pdf.SetFont(pdfzeichen.Schrift, "", 10)
-		setzeTinte(pdf, farbeOnSurfaceVariant)
 		pdf.Ln(4)
-		pdf.Cell(0, 6, tr("Keine Schulbücher in dieser Auswahl."))
-		setzeTinte(pdf, farbeOnSurface)
+		zeichneLeerSatz(pdf, tr, "Keine Schulbücher in dieser Auswahl.")
 	}
+	zeichneBlattFuss(pdf, tr, 1, fussMitTag(ueberschrift))
 
 	var ausgabe bytes.Buffer
 	if err := pdf.Output(&ausgabe); err != nil {
@@ -178,10 +162,10 @@ func hatZaehlung(titel []Schulbuch) bool {
 	return false
 }
 
-// schulbuchStandzeile ist die Zeile unter der Überschrift: die Einschränkung, wenn es eine
-// gibt, dann Zahl der Titel und Tag des Ausdrucks.
-func schulbuchStandzeile(anzahl int, zusatz string) string {
-	hinweis := fmt.Sprintf("%d Titel · Stand: %s", anzahl, schulzeit.Jetzt().Format("02.01.2006"))
+// schulbuchNebenzeile ist die Zeile unter der Überschrift: die Einschränkung, wenn es eine
+// gibt, dann die Zahl der Titel. Den Tag des Ausdrucks nennt der Kopf.
+func schulbuchNebenzeile(anzahl int, zusatz string) string {
+	hinweis := fmt.Sprintf("%d Titel", anzahl)
 	if zusatz != "" {
 		hinweis = zusatz + " · " + hinweis
 	}
@@ -191,7 +175,7 @@ func schulbuchStandzeile(anzahl int, zusatz string) string {
 // zeichneKopfzeile schreibt die Spaltennamen.
 func zeichneKopfzeile(pdf *gofpdf.Fpdf, tr func(string) string, breiteTitel float64, mitGezaehlt bool) {
 	spalten := []tabellenSpalte{
-		{Breite: spCover}, {Breite: breiteTitel, Kopf: "Titel"}, {Breite: spAutor, Kopf: "Autor"},
+		{Breite: spCover}, {Breite: breiteTitel, Kopf: "Titel"},
 		{Breite: spISBN, Kopf: "ISBN"}, {Breite: spJg, Kopf: "Jahrg.", Rechts: true}, {Breite: spZweig, Kopf: "Schulzweig"},
 	}
 	if mitGezaehlt {
@@ -199,12 +183,12 @@ func zeichneKopfzeile(pdf *gofpdf.Fpdf, tr func(string) string, breiteTitel floa
 	}
 	spalten = append(spalten, tabellenSpalte{Breite: spZahl, Kopf: "Ges.", Rechts: true},
 		tabellenSpalte{Breite: spZahl, Kopf: "Verl.", Rechts: true}, tabellenSpalte{Breite: spZahl, Kopf: "Verf.", Rechts: true})
-	zeichneTabellenKopf(pdf, tr, spalten)
+	tabelle{spalten: spalten}.zeichneKoepfe(pdf, tr)
 }
 
 // zeichneFachTrenner setzt eine Zwischenüberschrift über die Bücher eines Fachs.
 func zeichneFachTrenner(pdf *gofpdf.Fpdf, tr func(string) string, fach string) {
-	zeichneAbschnittKopf(pdf, tr, fach)
+	zeichneAbschnittKopf(pdf, tr, fach, zeilenH)
 }
 
 // zeichneSchulbuchZeile rendert eine Zeile samt Cover. Fehlt das Bild, bleibt die
@@ -219,16 +203,15 @@ func zeichneSchulbuchZeile(pdf *gofpdf.Fpdf, tr func(string) string, t Schulbuch
 		pdf.AddPage()
 	}
 	oben := pdf.GetY()
-	platz := coverdatei.Flaeche{X: randLinks + (spCover-coverBrt)/2, Y: oben + (zeilenH-coverH)/2, Breite: coverBrt, Hoehe: coverH}
+	platz := coverdatei.Flaeche{X: blattRandLinks + (spCover-coverBrt)/2, Y: oben + (zeilenH-coverH)/2, Breite: coverBrt, Hoehe: coverH}
 	if !coverdatei.BindeEin(pdf, t.CoverURL, platz) && t.CoverURL != "" {
 		*fehlend++
 	}
 
 	pdf.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
-	pdf.SetXY(randLinks, oben)
+	pdf.SetXY(blattRandLinks, oben)
 	pdf.CellFormat(spCover, zeilenH, "", "", 0, "", false, 0, "")
 	zeichneTitelZelle(pdf, tr, t, breiteTitel)
-	pdf.CellFormat(spAutor, zeilenH, tr(pdfzeichen.KuerzeAufZelle(pdf, tr, strings.TrimSpace(t.Autor), spAutor)), "", 0, "L", false, 0, "")
 	pdf.CellFormat(spISBN, zeilenH, tr(t.ISBN), "", 0, "L", false, 0, "")
 	pdf.CellFormat(spJg, zeilenH, tr(jahrgangText(t)), "", 0, "R", false, 0, "")
 	pdf.CellFormat(spZweig, zeilenH, tr(pdfzeichen.KuerzeAufZelle(pdf, tr, strings.TrimSpace(t.Zweig), spZweig)), "", 0, "L", false, 0, "")
@@ -262,35 +245,49 @@ func FachAnzeige(fach string) string {
 }
 
 // zeichneTitelZelle schreibt den Titel in seine Zelle und darunter kleiner die zusatzzeilen, als
-// Block in der Mitte, auf einer Höhe mit den übrigen Spalten. Die Zelle behält ihre Höhe: Wüchse die
-// Zeile, stimmte der Umbruch vor dem Cover nicht mehr (zeichneSchulbuchZeile).
+// Block in der Mitte, auf einer Höhe mit den übrigen Spalten. Der Titel läuft um, soweit die
+// zusatzzeilen Platz lassen. Die Zelle behält ihre Höhe: Wüchse die Zeile, stimmte der Umbruch vor
+// dem Cover nicht mehr (zeichneSchulbuchZeile).
 func zeichneTitelZelle(pdf *gofpdf.Fpdf, tr func(string) string, t Schulbuch, breite float64) {
-	titel := pdfzeichen.KuerzeAufZelle(pdf, tr, strings.TrimSpace(t.Titel), breite)
 	pdf.SetFont(pdfzeichen.Schrift, "", zusatzSchrift)
 	zusatz := zusatzzeilen(pdf, tr, t, breite)
+	hoeheZusatz := float64(len(zusatz)) * zusatzH
 	pdf.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
-	if len(zusatz) == 0 {
-		pdf.CellFormat(breite, zeilenH, tr(titel), "", 0, "L", false, 0, "")
-		return
-	}
+	platz := breite - 2*pdf.GetCellMargin()
+	titel := kuerzeAufLinien(pdf, tr, brichUm(pdf, tr, strings.TrimSpace(t.Titel), platz), platz, int((zeilenH-hoeheZusatz)/titelzeileH))
+
 	x, y := pdf.GetXY()
-	pdf.SetXY(x, y+(zeilenH-titelzeileH-float64(len(zusatz))*zusatzH)/2)
-	pdf.CellFormat(breite, titelzeileH, tr(titel), "", 2, "L", false, 0, "")
+	pdf.SetXY(x, y+(zeilenH-float64(len(titel))*titelzeileH-hoeheZusatz)/2)
+	for _, zeile := range titel {
+		pdf.CellFormat(breite, titelzeileH, tr(zeile), "", 2, "L", false, 0, "")
+	}
 	pdf.SetFont(pdfzeichen.Schrift, "", zusatzSchrift)
+	setzeTinte(pdf, farbeOnSurfaceVariant)
 	for _, zeile := range zusatz {
 		pdf.CellFormat(breite, zusatzH, tr(zeile), "", 2, "L", false, 0, "")
 	}
+	setzeTinte(pdf, farbeOnSurface)
 	pdf.SetFont(pdfzeichen.Schrift, "", tabellenSchrift)
 	pdf.SetXY(x+breite, y)
 }
 
-// zusatzzeilen sind die kleinen Zeilen unter dem Titel, umbrochen in der gesetzten Schrift: was
-// bestellt ist, in den Worten von zulaufSatz (frontend/src/lib/utils/format.js), dann die
-// Aufschlüsselung eines Buchs in mehreren Auflagen, wie auf dem Bildschirm.
-func zusatzzeilen(pdf pdfzeichen.Zeilenteiler, tr func(string) string, t Schulbuch, breite float64) []string {
-	var zeilen []string
+// zusatzzeilen sind die kleinen Zeilen unter dem Titel, umbrochen in der gesetzten Schrift: der
+// Autor und was bestellt ist, in den Worten von zulaufSatz (frontend/src/lib/utils/format.js),
+// dann die Aufschlüsselung eines Buchs in mehreren Auflagen, wie auf dem Bildschirm.
+func zusatzzeilen(pdf *gofpdf.Fpdf, tr func(string) string, t Schulbuch, breite float64) []string {
+	bestellt := ""
 	if t.ImZulauf > 0 {
-		zeilen = append(zeilen, fmt.Sprintf("%d bestellt", t.ImZulauf))
+		bestellt = fmt.Sprintf("%d bestellt", t.ImZulauf)
+	}
+	zeile := strings.TrimSpace(t.Autor)
+	if zeile != "" && bestellt != "" {
+		bestellt = " · " + bestellt
+	}
+	// Ein langer Autor weicht der Zahl: Wer sie nicht liest, bestellt ein zweites Mal.
+	zeile = pdfzeichen.KuerzeAufZelle(pdf, tr, zeile, breite-pdf.GetStringWidth(tr(bestellt))) + bestellt
+	var zeilen []string
+	if zeile != "" {
+		zeilen = append(zeilen, zeile)
 	}
 	if len(t.Auflagen) > 1 {
 		zeilen = append(zeilen, pdf.SplitText(tr(auflagenText(pdf, tr, t.Auflagen, breite)), breite)...)
@@ -299,7 +296,7 @@ func zusatzzeilen(pdf pdfzeichen.Zeilenteiler, tr func(string) string, t Schulbu
 }
 
 // auflagenText ist die Aufschlüsselung unter dem Titel, gekürzt auf höchstens drei Zeilen: Mehr
-// trägt die Tabellenzeile nicht, wenn darüber noch steht, was bestellt ist (titelzeileH).
+// trägt die Tabellenzeile unter Titel und Autor nicht (titelzeileH).
 func auflagenText(pdf pdfzeichen.Zeilenteiler, tr func(string) string, auflagen []SchulbuchAuflage, breite float64) string {
 	return pdfzeichen.KuerzeAufZeilen(pdf, tr, auflagenAufschluesselung(auflagen), breite, 3)
 }

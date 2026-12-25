@@ -2,60 +2,54 @@ package pdf
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
 	"bibliothek/internal/pdftest"
 )
 
-// Titel, Autor und ISBN stehen gekürzt da, sobald sie gedruckt breiter wären als ihre Spalte:
-// gofpdf druckt Überlanges über die Nachbarzelle. „Fundamente der Mathematik 8 Gymnasium Hessen"
-// ist gedruckt breiter als die Spalte des Titels. Jede Seite mit Zeilen trägt die Spaltenköpfe.
-func TestBestellliste_TextBleibtInSeinerSpalteUndKoepfeAufJederSeite(t *testing.T) {
-	bedarf := []BestelllistenZeile{
-		{Titel: "Fundamente der Mathematik 8 Gymnasium Hessen", Autor: "Annegret Müller-Lüdenscheidt, Bernd Kollege",
-			ISBN: "978-3-06-040322-6", Bedarf: 1, Bestand: 2, Menge: 1001},
-		{Titel: strings.Repeat("W", 60), Autor: strings.Repeat("M", 30), ISBN: strings.Repeat("9", 40), Bedarf: 1, Bestand: 2, Menge: 1002},
-		{Titel: "Kurz", Autor: "A. Utor", ISBN: "978", Bedarf: 1, Bestand: 2, Menge: 1003},
-	}
-	for i := 0; i < 60; i++ {
-		bedarf = append(bedarf, BestelllistenZeile{Titel: fmt.Sprintf("Füllzeile %d", i), Menge: 2000 + i})
-	}
-	roh, err := ErzeugeBestellliste(bedarf)
-	if err != nil {
-		t.Fatal(err)
-	}
-
+// Die Spalten folgen dem Inhalt: Neben einem kurzen Autor steht ein Titel in einer Zeile, der in einer
+// festen Spalte umliefe.
+func TestBestellliste_SpaltenFolgenDemInhalt(t *testing.T) {
+	const titel = "Fundamente der Mathematik 8 Gymnasium Hessen"
+	roh := mussDrucken(t)(ErzeugeBestellliste([]BestelllistenZeile{
+		{Titel: titel, Autor: "A. Utor", ISBN: "978-3-06-040322-6", Bedarf: 31, Bestand: 22, Menge: 9},
+	}, testSchule()))
 	texte := pdftest.TexteInReihenfolge(t, roh)
-	gekuerzt := map[string]bool{}
-	for stelle, text := range texte {
-		for _, b := range bedarf[:3] {
-			if text != fmt.Sprint(b.Menge) {
-				continue
-			}
-			// Vor der Menge stehen Titel, Autor, ISBN, Bedarf und Bestand der Zeile.
-			titel, autor, isbn := texte[stelle-5], texte[stelle-4], texte[stelle-3]
-			pdftest.InSpalte(t, titel, b.Titel, tabellenSchrift, bestelllistenSpalten[0].Breite-2*berichtZellRand)
-			pdftest.InSpalte(t, autor, b.Autor, tabellenSchrift, bestelllistenSpalten[1].Breite-2*berichtZellRand)
-			pdftest.InSpalte(t, isbn, b.ISBN, tabellenSchrift, bestelllistenSpalten[2].Breite-2*berichtZellRand)
-			gekuerzt[text] = titel != b.Titel || autor != b.Autor || isbn != b.ISBN
-		}
-	}
-	if erwartet := map[string]bool{"1001": true, "1002": true, "1003": false}; fmt.Sprint(gekuerzt) != fmt.Sprint(erwartet) {
-		t.Errorf("gekürzt: %v\nerwartet: %v", gekuerzt, erwartet)
-	}
 
-	seiten := pdftest.TexteJeSeite(t, roh)
+	zeile := []string{titel, "A. Utor", "978-3-06-040322-6", "31", "22", "9"}
+	if i := slices.Index(texte, titel); i < 0 || !slices.Equal(texte[i:i+len(zeile)], zeile) {
+		t.Errorf("die Zeile %q steht nicht so auf dem Blatt: %q", zeile, texte)
+	}
+}
+
+// Auch über mehrere Seiten steht jede Zahl unter ihrem Spaltenkopf.
+func TestBestellliste_KoepfeAufJederSeite(t *testing.T) {
+	var bedarf []BestelllistenZeile
+	for i := range 80 {
+		bedarf = append(bedarf, BestelllistenZeile{Titel: strings.Repeat("Füllzeile ", 1+i%9), Autor: "Müller-Lüdenscheidt", ISBN: "9783060403226",
+			Bedarf: 1000 + i, Bestand: 2000 + i, Menge: 3000 + i})
+	}
+	seiten := leseBlatt(t, mussDrucken(t)(ErzeugeBestellliste(bedarf, testSchule())))
 	if len(seiten) < 2 {
 		t.Fatalf("%d Seiten, erwartet mindestens zwei", len(seiten))
 	}
-	for i, seite := range seiten {
-		koepfe := false
-		for _, text := range seite {
-			koepfe = koepfe || text == "Buchtitel"
+	gefunden := 0
+	for nr, seite := range seiten {
+		for spalte, anfang := range map[string]int{"Bedarf": 1000, "Bestand": 2000, "Menge": 3000} {
+			kopf := seite.mussStehen(t, spalte)
+			for i := range bedarf {
+				if g, da := seite.finde(fmt.Sprint(anfang + i)); da {
+					gefunden++
+					if !fast(g.rechts(), kopf.rechts()) || g.y <= kopf.y {
+						t.Errorf("Seite %d: %s endet bei %.1f mm, der Kopf %q bei %.1f", nr+1, g.text, g.rechts(), spalte, kopf.rechts())
+					}
+				}
+			}
 		}
-		if !koepfe {
-			t.Errorf("Seite %d trägt keine Spaltenköpfe", i+1)
-		}
+	}
+	if gefunden != 3*len(bedarf) {
+		t.Errorf("%d Zahlen auf dem Blatt, erwartet %d", gefunden, 3*len(bedarf))
 	}
 }

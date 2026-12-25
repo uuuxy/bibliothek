@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"maps"
 	"testing"
 	"time"
 
@@ -85,5 +86,29 @@ func TestHatOffeneForderungAufBescheid(t *testing.T) {
 		if len(zeilen) != f.druckt || ohne != f.druckt {
 			t.Errorf("%s: Rechnung druckt %d Zeilen, Akte zählt %d ohne Bescheid, erwartet beide %d", f.name, len(zeilen), ohne, f.druckt)
 		}
+	}
+}
+
+// Die Rechnung nennt im Betreff, ob ein Medium verloren oder beschädigt ist; die Art steht an der
+// Forderung.
+func TestLadeOffeneForderungenOhneBescheid_NenntDieArt(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	kind := testdaten.LegeSchuelerAn(t, pool, "S-ART-1", "Artkind", "07B")
+	for titel, art := range map[string]SchadensArt{"Verlorener Atlas": SchadensArtNichtZurueck, "Zerrissener Atlas": SchadensArtBeschaedigt} {
+		exemplar := testdaten.LegeExemplarAn(t, pool, testdaten.LegeTitelAn(t, pool, titel), "ART-"+titel[:4], true, "")
+		testdaten.LegeForderungAn(t, pool, kind, exemplar, string(art), titel)
+	}
+
+	positionen, err := LadeOffeneForderungenOhneBescheid(context.Background(), pool, uuid.MustParse(kind))
+	if err != nil {
+		t.Fatal(err)
+	}
+	verloren := map[string]bool{}
+	for _, p := range positionen {
+		verloren[p.Titel] = p.Verloren
+	}
+	if !maps.Equal(verloren, map[string]bool{"Verlorener Atlas": true, "Zerrissener Atlas": false}) {
+		t.Errorf("verloren = %v, erwartet nur den ersten", verloren)
 	}
 }

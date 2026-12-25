@@ -93,6 +93,11 @@ func (t *Tueren) MahnlistenVersenden(mahnAbfragen *repository.MahnwesenAbfragen)
 			return
 		}
 		gewaehlt, unbekannt := waehleKlassen(nurKlassen(alle), req.Klassen)
+		schule, err := tuer.LadeSchule(r.Context(), t.DB.Pool)
+		if err != nil {
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, tuer.MeldungEinstellungenUnlesbar, err)
+			return
+		}
 
 		// 4. Optional: Empfänger auf eine einzelne Adresse umlenken.
 		if req.Umleitung != "" {
@@ -110,10 +115,8 @@ func (t *Tueren) MahnlistenVersenden(mahnAbfragen *repository.MahnwesenAbfragen)
 			Unbekannt: unbekannt,
 		})
 
-		// 6. Je Klasse eine eigene Mahnliste versenden. erzeugeMahnliste und Sende kommen
-		//    als Parameter, damit sich das Überspringen und die Adressierung ohne echten
-		//    PDF- und Mailversand prüfen lassen.
-		erg := versendeKlassenMahnungen(r.Context(), gewaehlt, erzeugeMahnliste, t.Post().Sende)
+		// 6. Je Klasse eine eigene Mahnliste versenden.
+		erg := versendeKlassenMahnungen(r.Context(), gewaehlt, erzeugeMahnliste(schule), t.Post().Sende)
 
 		// 7. Ergebnis protokollieren.
 		t.protokolliereKlassenVersand(r, "BULK_OVERDUE_MAIL", klassenVersandProtokoll{
