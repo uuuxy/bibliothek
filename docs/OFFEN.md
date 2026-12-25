@@ -77,7 +77,7 @@ Nur, was kein Test leisten kann.
 - [x] Mein Portal, Reiter „Schulbücher“: Er führt auch Schulbücher auf, von denen es kein Exemplar gibt.
   (5.285)
 - [x] Titelmaske: Ein neues Schulbuch steht nach dem Nachschlagen der ISBN auf „Bibliothek“. (5.286)
-- [ ] Schülerkonto, auf lange Sicht: Schüler sehen ihre Ausleihen und Fristen selbst. (5.287)
+- [ ] Schülerkonto: Schüler sehen ihre Ausleihen und Fristen selbst. (5.287)
 
 ### Termin
 
@@ -135,12 +135,26 @@ Nächster Schritt: deine Antwort auf die Frage, dann deine Meldung, dass die IT 
 
 ### 5.287 Schülerkonto
 
-Auf lange Sicht gewünscht (25.12.2026): Schüler melden sich an und sehen ihre ausgeliehenen Bücher
-mit Frist. Vorhanden ist „Deine Ausleihen“ in „Mein Portal“ (`GET /api/ausleihen/eigene`), aber nur
-für Konten aus „Benutzer & Rechte“; Schüler stehen nur in der Leserdatei.
+Beauftragt am 25.12.2026: Schüler melden sich an und sehen ihre ausgeliehenen Bücher mit Frist. Der
+Vorschlag, noch nicht bestätigt:
 
-Nächster Schritt: ein Konzept, womit sich Schüler anmelden, welches Konto zu welchem Leser gehört und
-was es sehen darf; danach entscheiden.
+- **Anmeldung** mit dem Zugang, den die Schüler an den Schulrechnern haben, am Verzeichnisdienst der
+  Schule (`internal/auth/ldap.go`). Kein eigenes Passwort (A2) und keine Zeile in `benutzer`: Das
+  Programm legt über die Schüler nichts Neues an.
+- **Zuordnung** über Vorname, Nachname und Geburtsdatum wie beim LUSD-Import
+  (`repository.LUSDSchluessel`); das Verzeichnis führt alle drei. Ohne eindeutigen Treffer kommt keine
+  Liste, sondern der Hinweis auf die Bibliothek.
+- **Sichtbar** sind nur die eigenen laufenden Ausleihen mit Frist (`LadeLaufendeAusleihen`,
+  `ui/BuchZeile`), keine Forderung, keine Sperre, keine Bemerkung. Die Schüler bekommen eine eigene
+  Sitzung, die nur diese eine Tür öffnet; neun Türen verlangen heute nur irgendeine Anmeldung, darunter
+  die Live-Leitung.
+- **Stufen:** 1. Server; 2. die Seite `/konto` und der Schalter dafür in den Einstellungen, ab Werk
+  aus; 3. von zu Hause. Stufe 3 öffnet die Anmeldung zum Internet hin (A29) und braucht eine strengere
+  Bremse und die Zustimmung der Stelle, die das Verzeichnis betreut.
+- Erst an der Schule zu prüfen: ob Suchordner und Filter die Schüler treffen und wie das Geburtsdatum
+  im Verzeichnis geschrieben ist.
+
+Nächster Schritt: die Antwort, ob es so gebaut wird.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 
