@@ -1,4 +1,4 @@
-import { apiFetch, apiPut, leseApiFehler } from '../apiFetch.js';
+import { apiClient, apiFetch, apiPut, leseApiFehler } from '../apiFetch.js';
 
 /**
  * Die Schlagworte des Bestands als Vorschläge für ein ChipFeld (Migration 138), über
@@ -98,4 +98,24 @@ export async function setzeTitelSchlagworte(titelId, schlagworte) {
 		schlagworte
 	});
 	return antwort?.schlagworte ?? schlagworte;
+}
+
+/**
+ * Gibt mehreren Titeln ein Schlagwort dazu oder nimmt es ihnen (PUT /api/buecher/titel/schlagwort);
+ * ihre übrigen bleiben. Liefert das Wort in der gespeicherten Schreibweise und die Titel, an denen
+ * sich etwas geändert hat. Ein Fehler wirft und ist noch nicht gemeldet.
+ *
+ * @param {string} wort
+ * @param {string[]} titelIds
+ * @param {boolean} [entfernen]
+ * @returns {Promise<{ wort: string, titel_ids: string[] }>}
+ */
+export async function setzeSchlagwortAnTiteln(wort, titelIds, entfernen = false) {
+	const res = await apiClient.put('/api/buecher/titel/schlagwort', {
+		wort,
+		titel_ids: titelIds,
+		entfernen
+	});
+	if (!res.ok) throw new Error(await leseApiFehler(res, 'Schlagwort nicht gespeichert'));
+	return res.json();
 }

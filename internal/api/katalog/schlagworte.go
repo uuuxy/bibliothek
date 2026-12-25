@@ -11,8 +11,8 @@ import (
 )
 
 // Die Schlagworte am Titel. Die Regeln stehen in repository.SetzeSchlagworte; das Buchformular
-// erreicht sie über PUT /api/books/{id}, der Bestellkorb über die Tür hier, beide über dieselbe
-// Funktion.
+// erreicht sie über PUT /api/books/{id}, der Bestellkorb und die Auswahl in „Suche & Filter“ über die
+// Türen hier, alle über dieselbe Funktion.
 
 // titelSchlagworteAnfrage ist die Eingabe für TitelSchlagworteSetzen.
 type titelSchlagworteAnfrage struct {
@@ -27,6 +27,20 @@ type titelSchlagworteAnfrage struct {
 type titelSchlagworteAntwort struct {
 	ID          string   `json:"id"`
 	Schlagworte []string `json:"schlagworte"`
+}
+
+// schlagwortAnTitelnAnfrage ist ein Schlagwort für mehrere Titel; entfernen nimmt es ihnen.
+type schlagwortAnTitelnAnfrage struct {
+	TitelIDs  []string `json:"titel_ids" validate:"required,dive,required,uuid_oder_leer"`
+	Wort      string   `json:"wort"`
+	Entfernen bool     `json:"entfernen"`
+}
+
+// schlagwortAnTitelnAntwort nennt das Wort in der gespeicherten Schreibweise und die Titel, an denen
+// sich etwas geändert hat; „Rückgängig“ nimmt es genau ihnen.
+type schlagwortAnTitelnAntwort struct {
+	Wort     string   `json:"wort"`
+	TitelIDs []string `json:"titel_ids"`
 }
 
 // SchlagwortVorschlaege liefert die Schlagworte, die im Bestand vorkommen: ohne ?suche= die
@@ -85,6 +99,29 @@ func (t *Tueren) TitelSchlagworteSetzen() http.HandlerFunc {
 			return schlagwortFehler(err)
 		}
 		tuer.AntworteJSON(w, http.StatusOK, titelSchlagworteAntwort{ID: id, Schlagworte: woerter})
+		return nil
+	})
+}
+
+// SchlagwortAnTitelnSetzen gibt den Titeln, die in „Suche & Filter“ angekreuzt sind, ein Schlagwort dazu
+// oder nimmt es ihnen; ihre übrigen Schlagworte bleiben.
+func (t *Tueren) SchlagwortAnTitelnSetzen() http.HandlerFunc {
+	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
+		var req schlagwortAnTitelnAnfrage
+		if !tuer.LeseAnfrage(w, r, &req) {
+			return nil
+		}
+		wort, geaendert, err := repository.SetzeSchlagwortAnTiteln(r.Context(), t.DB.Pool, repository.SchlagwortAnTiteln{
+			Wort: req.Wort, TitelIDs: req.TitelIDs, Entfernen: req.Entfernen,
+		})
+		if errors.Is(err, repository.ErrTitelNichtGefunden) {
+			// Alle oder keiner: Der Satz sagt, dass auch die übrigen unverändert sind.
+			return apierrors.NotFound("Ein gewähltes Buch gibt es nicht mehr, geändert wurde nichts. Bitte die Seite neu laden.", err)
+		}
+		if err != nil {
+			return schlagwortFehler(err)
+		}
+		tuer.AntworteJSON(w, http.StatusOK, schlagwortAnTitelnAntwort{Wort: wort, TitelIDs: geaendert})
 		return nil
 	})
 }

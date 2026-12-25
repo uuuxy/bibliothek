@@ -7,6 +7,7 @@ import { uiLogin, querySQL, seedSQL, uniqueSuffix, gedruckteListe } from './help
 // macht, zeigt erst der Browser.
 const s = uniqueSuffix();
 const regal = `E2E Regal ${s}`;
+const thema = `E2E-Thema ${s}`;
 /** @type {string[]} */
 let titelIds = [];
 
@@ -38,6 +39,7 @@ test.afterEach(() => {
 		DELETE FROM buecher_exemplare WHERE titel_id IN (${liste});
 		DELETE FROM buecher_titel WHERE id IN (${liste});
 		DELETE FROM signatur_namen WHERE signatur = '${regal}';
+		DELETE FROM schlagworte WHERE wort = '${thema}';
 	`);
 });
 
@@ -157,6 +159,34 @@ test('Umschalt+Klick wählt einen Bereich, Strg+A alle gezeigten, und das Kästc
 	await expect(leiste(page).getByRole('button', { name: 'Liste drucken' })).toBeInViewport({
 		ratio: 1
 	});
+});
+
+test('Themenliste: Ein Schlagwort für alle angekreuzten Bücher, die Suche findet sie danach, „Rückgängig“ nimmt es weg', async ({
+	page
+}) => {
+	await uiLogin(page);
+	await suche(page);
+	await kachel(page, 'Wetter').hover();
+	await kachel(page, 'Wetter').getByRole('checkbox').click();
+	await kachel(page, 'Sterne').getByRole('checkbox').click();
+	await leiste(page).getByRole('button', { name: 'Schlagwort hinzufügen' }).click();
+
+	const dialog = page.getByRole('dialog', { name: 'Schlagwort hinzufügen' });
+	await expect(dialog).toContainText('Gilt für 2 Bücher');
+	await dialog.getByRole('combobox', { name: 'Schlagwort' }).fill(thema);
+	await dialog.getByRole('button', { name: 'Hinzufügen' }).click();
+	await expect(dialog).toHaveCount(0);
+	await expect(page.getByText(`„${thema}“ zu 2 Büchern hinzugefügt`)).toBeVisible();
+
+	// Unter dem Thema stehen genau die beiden, und die Kreuze sind noch da.
+	await page.locator('#katalog-suchfeld').fill(thema);
+	await expect(page.locator('[data-kachel]')).toHaveCount(2);
+	await expect(kachel(page, 'Klima')).toHaveCount(0);
+	await expect(leiste(page)).toContainText('2 ausgewählt');
+
+	await page.getByRole('button', { name: 'Rückgängig' }).click();
+	await expect(page.getByText(`„${thema}“ wieder entfernt`)).toBeVisible();
+	await expect(page.locator('[data-kachel]')).toHaveCount(0);
 });
 
 test('mit dem Finger: Tippen öffnet die Akte, ein langer Druck wählt aus', async ({ browser }) => {

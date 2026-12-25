@@ -24,6 +24,8 @@ const snackbarFehler = (quelle) => {
 // Abweichung mit Grund: Diese Stellen melden außerhalb eines Dialogs.
 /** @type {Record<string, number>} */
 const AUSSERHALB = {
+	// „Rückgängig“ steht in der Meldung; der Dialog ist dann zu.
+	'src/inventur/lib/components/SchlagwortDialog.svelte': 1,
 	// „Fach löschen“: Die Rückfrage ist zu, wenn gelöscht wird (stores/bestaetigung).
 	'src/lib/components/systematik/Faecher.svelte': 1,
 	// „Bezahlt“ steht in der Zeile; nur der Storno-Dialog nimmt lauf.scheitert.

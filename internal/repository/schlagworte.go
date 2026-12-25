@@ -16,8 +16,9 @@ import (
 // Schlagworte am Titel — frei eintragbar wie in
 // der bisherigen Bibliothekssoftware, mit Vorschlägen aus dem Bestand. Diese Datei ist der eine Schreibpfad: Das
 // Buchformular (PUT/POST /api/books) und der Bestellkorb
-// (PUT /api/buecher/titel/{id}/schlagworte) rufen beide SetzeSchlagworte, damit die
-// Regeln — Form, Grenzen, „vorhandene Schreibweise gewinnt" — an einer Stelle stehen.
+// (PUT /api/buecher/titel/{id}/schlagworte) rufen beide SetzeSchlagworte, die Auswahl in „Suche &
+// Filter" ruft es je Titel (SetzeSchlagwortAnTiteln), damit die Regeln — Form, Grenzen, „vorhandene
+// Schreibweise gewinnt" — an einer Stelle stehen.
 
 const (
 	// SchlagwortMaxZeichen hält die Datenbank selbst (chk_schlagwort_form); hier steht
@@ -37,6 +38,9 @@ const (
 	// häufigsten; sie würden sonst nie angeboten. Wer „Pilz" tippt, sähe das vorhandene „Pilze"
 	// nicht und legte ein zweites Wort an.
 	schlagwortVorschlaegeSucheMax = 50
+	// schlagwortTitelMax begrenzt, wie viele Titel auf einmal ein Schlagwort bekommen, wie
+	// exemplarEigentumListeMax die Änderungen an Exemplaren.
+	schlagwortTitelMax = 1000
 )
 
 // ErrSchlagwortUngueltig meldet eine Eingabe, die eine Grenze verletzt. Die Handler
@@ -214,6 +218,104 @@ func SetzeSchlagworte(ctx context.Context, q Datenbank, titelID string, roh []st
 		return nil, fmt.Errorf("schlagworte: commit: %w", err)
 	}
 	return gespeichert, nil
+}
+
+// SchlagwortAnTiteln gibt mehreren Titeln ein Schlagwort dazu; Entfernen nimmt es ihnen.
+type SchlagwortAnTiteln struct {
+	Wort      string
+	TitelIDs  []string
+	Entfernen bool
+}
+
+// SetzeSchlagwortAnTiteln ändert ein Schlagwort an allen genannten Titeln; ihre übrigen bleiben. Es
+// liefert das Wort in der gespeicherten Schreibweise und die Titel, an denen sich etwas geändert hat.
+// Alle oder keiner: Fehlt ein Titel, ändert sich nichts (ErrTitelNichtGefunden).
+//
+// SetzeSchlagworte ersetzt die Menge eines Titels. Die Titel sind deshalb gesperrt, bevor ihre Wörter
+// gelesen werden: Was ein anderer Platz dazwischen einträgt, ginge sonst verloren.
+func SetzeSchlagwortAnTiteln(ctx context.Context, q Datenbank, a SchlagwortAnTiteln) (wort string, geaendert []string, err error) {
+	wort, err = einWort(a.Wort)
+	if err != nil {
+		return "", nil, err
+	}
+	if len(a.TitelIDs) > schlagwortTitelMax {
+		return "", nil, regelVerletzt(ErrSchlagwortUngueltig, "höchstens %d Titel auf einmal, genannt waren %d", schlagwortTitelMax, len(a.TitelIDs))
+	}
+	tx, err := q.Begin(ctx)
+	if err != nil {
+		return "", nil, fmt.Errorf("schlagwort an titeln: transaktion öffnen: %w", err)
+	}
+	defer db.Verwerfe(ctx, tx)
+
+	titelIDs, err := sperreTitel(ctx, tx, a.TitelIDs)
+	if err != nil {
+		return "", nil, err
+	}
+	// Aufgelöst wie in SetzeSchlagworte: Die vorhandene Schreibweise gilt, bei einem Verweis sein Ziel.
+	if err := tx.QueryRow(ctx, `
+		SELECT coalesce((
+			SELECT coalesce(ziel.wort, s.wort)
+			FROM schlagworte s LEFT JOIN schlagworte ziel ON ziel.id = s.verweis_auf
+			WHERE lower(s.wort) = lower($1)), $1)`, wort).Scan(&wort); err != nil {
+		return "", nil, fmt.Errorf("schlagwort an titeln: schreibweise lesen: %w", err)
+	}
+
+	geaendert = []string{}
+	for _, id := range titelIDs {
+		neu, err := aendereSchlagwortAmTitel(ctx, tx, id, wort, a.Entfernen)
+		if err != nil {
+			return "", nil, err
+		}
+		if neu {
+			geaendert = append(geaendert, id)
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return "", nil, fmt.Errorf("schlagwort an titeln: commit: %w", err)
+	}
+	return wort, geaendert, nil
+}
+
+// aendereSchlagwortAmTitel gibt einem gesperrten Titel das Wort dazu oder nimmt es ihm. Es sagt, ob sich
+// etwas geändert hat.
+func aendereSchlagwortAmTitel(ctx context.Context, tx pgx.Tx, titelID, wort string, entfernen bool) (bool, error) {
+	woerter, err := LadeSchlagworteDesTitels(ctx, tx, titelID)
+	if err != nil {
+		return false, err
+	}
+	if slices.Contains(woerter, wort) != entfernen {
+		return false, nil
+	}
+	if entfernen {
+		woerter = slices.DeleteFunc(woerter, func(w string) bool { return w == wort })
+	} else {
+		woerter = append(woerter, wort)
+	}
+	if _, err := SetzeSchlagworte(ctx, tx, titelID, woerter); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// sperreTitel sperrt die Titel in fester Reihenfolge, damit sich zwei Änderungen mit überlappender
+// Auswahl nicht verklemmen, und liefert jeden einmal. Fehlt einer, ist es ErrTitelNichtGefunden.
+func sperreTitel(ctx context.Context, tx pgx.Tx, ids []string) ([]string, error) {
+	var gewaehlt int
+	if err := tx.QueryRow(ctx, `SELECT count(DISTINCT k)::int FROM unnest($1::uuid[]) k`, ids).Scan(&gewaehlt); err != nil {
+		return nil, fmt.Errorf("titel zählen: %w", err)
+	}
+	rows, err := tx.Query(ctx, `SELECT id::text FROM buecher_titel WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`, ids)
+	if err != nil {
+		return nil, fmt.Errorf("titel sperren: %w", err)
+	}
+	gesperrt, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return nil, fmt.Errorf("titel sperren: %w", err)
+	}
+	if len(gesperrt) != gewaehlt {
+		return nil, ErrTitelNichtGefunden
+	}
+	return gesperrt, nil
 }
 
 // LadeSchlagworteDesTitels liefert die Schlagworte eines Titels alphabetisch, in der

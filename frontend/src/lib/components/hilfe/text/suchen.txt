@@ -55,6 +55,17 @@
 3. Klick auf „Liste drucken“.
 - Alle … auswählen: Nimmt alle Treffer der Suche.
 * Die Haken bleiben, wenn du danach etwas anderes suchst.
+## Eine Themenliste anlegen | Medienkatalog › Suche & Filter | view_books+edit_books
+~ Bücher sammeln, Leseliste, Literaturliste speichern, Schlagwort für mehrere Bücher
+> Das Thema wird ein Schlagwort. Unter ihm findet jede Suche die Bücher wieder, auch die unter „Mein Portal“.
+@ klick themenliste
+1. Such die Bücher und setz ihre Kästchen. Die Haken bleiben, wenn du etwas anderes suchst.
+2. Klick auf „Schlagwort hinzufügen“.
+3. Tipp das Thema ein. Schlagworte, die es schon gibt, schlägt das Feld vor.
+4. Klick auf „Hinzufügen“.
+* „Rückgängig“ in der Meldung nimmt das Schlagwort wieder weg.
+* So druckst du die Liste: Such das Schlagwort, setz ein Kästchen und klick auf „Alle … auswählen“, dann auf „Liste drucken“.
+* Zum Anklicken unter „Mein Portal“: Schalte unter Systematik & Schlagworte › Schlagworte „Filter im Portal“ ein, wenn du den Menüpunkt hast.
 ## Wo finde ich welche Suche? | Übersicht | -
 ~ Suchfelder, Übersicht, welche Suche
 @ kopf Wo du was findest

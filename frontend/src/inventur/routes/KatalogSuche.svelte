@@ -5,7 +5,8 @@
 	Fast jeder Titel trägt die Vorgabe des Imports (5–10), alle lägen in einer Gruppe. Welche
 	Klasse welche Bücher hat, steht unter Bibliothek → Klassensätze.
 
-	Angekreuzte Bücher druckt die Leiste unten als Liste (BuecherlisteLeiste).
+	Angekreuzte Bücher druckt die Leiste unten als Liste und gibt ihnen ein Schlagwort
+	(BuecherlisteLeiste).
 -->
 <script>
 	import { onMount } from 'svelte';
@@ -151,7 +152,9 @@
 			<BuecherlisteLeiste
 				buecher={gewaehlt}
 				treffer={suche.trim() ? gefilterteTitel : []}
+				{darfBearbeiten}
 				onalle={() => waehleAlle(gefilterteTitel, suchwort)}
+				onGeaendert={liste.lade}
 			/>
 		{/if}
 	</div>

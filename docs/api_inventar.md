@@ -15,7 +15,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (249)
+## Alle registrierten Routen (250)
 
 - `/`
 - `/favicon.ico`
@@ -250,6 +250,7 @@
 - `PUT /api/books/{id}`
 - `PUT /api/buecher/exemplare/{id}/barcode`
 - `PUT /api/buecher/exemplare/{id}/status`
+- `PUT /api/buecher/titel/schlagwort`
 - `PUT /api/buecher/titel/{id}/lernmittel`
 - `PUT /api/buecher/titel/{id}/schlagworte`
 - `PUT /api/buecher/titel/{id}/signatur`

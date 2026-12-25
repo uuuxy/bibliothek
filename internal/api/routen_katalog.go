@@ -58,9 +58,11 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	mux.Handle("PUT /api/buecher/titel/{id}/lernmittel", s.verlangeRecht("create_orders")(s.katalog().TitelLernmittelSetzen()))
 	// Schlagworte: Der Bestellkorb liest die vorhandenen, bevor er die Menge ersetzt. Schreiben
 	// mit create_orders wie Signatur und Lernmittel daneben; das Buchformular schreibt über
-	// PUT /api/books/{id} (edit_books), beide über repository.SetzeSchlagworte.
+	// PUT /api/books/{id} (edit_books), die Auswahl in „Suche & Filter“ ein Wort an viele Titel mit
+	// demselben Recht, alle über repository.SetzeSchlagworte.
 	mux.Handle("GET /api/buecher/titel/{id}/schlagworte", s.verlangeRecht("view_books")(s.katalog().TitelSchlagworte()))
 	mux.Handle("PUT /api/buecher/titel/{id}/schlagworte", s.verlangeRecht("create_orders")(s.katalog().TitelSchlagworteSetzen()))
+	mux.Handle("PUT /api/buecher/titel/schlagwort", s.verlangeRecht("edit_books")(s.katalog().SchlagwortAnTitelnSetzen()))
 	// Auflagen eines Schulbuchs: Zusammenfassen und Lösen aus der Titelmaske mit edit_books,
 	// „Neue Auflage bestellen" im Bestellbedarf mit create_orders. Alle rufen
 	// internal/repository/auflagen.go; dieselbe Tür wie für die Titelmaske, andere Route, anderes Recht,

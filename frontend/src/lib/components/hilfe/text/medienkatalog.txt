@@ -9,8 +9,9 @@
 - Signatur: Stehen die Exemplare unter mehreren, nennt die Karte alle, die häufigste zuerst. Ist der Text gekürzt, zeig darauf.
 - Geprüft am: Der Tag, an dem zuletzt gezählt wurde.
 - Buch schnell bearbeiten: Der Stift öffnet „Titel bearbeiten“. {edit_books}
-- Kästchen am Bild: Wählt das Buch für die Bücherliste.
-- Liste drucken: Druckt die gewählten Bücher, nach Signatur geordnet. Die Leiste erscheint mit dem ersten Kästchen.
+- Kästchen am Bild: Wählt das Buch für die Leiste unten. Sie erscheint mit dem ersten Kästchen.
+- Schlagwort hinzufügen: Gibt allen gewählten Büchern ein Schlagwort dazu. So entsteht eine Themenliste. {edit_books}
+- Liste drucken: Druckt die gewählten Bücher, nach Signatur geordnet.
 - Mehr laden: Zeigt die nächsten Treffer.
 ## Buchakte | Medienkatalog › Suche & Filter › Buch anklicken | view_books
 ~ Buch ansehen, Details, Titel

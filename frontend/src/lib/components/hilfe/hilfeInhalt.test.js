@@ -35,7 +35,7 @@ describe('Inhalt der Hilfe', () => {
 		// Ein neues Blatt ändert auch die Summe im Browser-Test „Jedes Blatt öffnet sich“ (e2e/hilfe.spec.js).
 		expect(KAPITEL.map((k) => [k.id, k.blaetter.length])).toEqual([
 			['start', 8],
-			['suchen', 9],
+			['suchen', 10],
 			['kiosk', 18],
 			['media_catalog', 15],
 			['druck-center', 4],

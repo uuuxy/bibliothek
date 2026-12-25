@@ -1004,7 +1004,7 @@ gebucht ist; die Gleichzeitigkeit des Lasttests zählt so nicht in jeder Runde g
 | Auflagen zusammenfassen und lösen      | erst die Advisory-Sperre der Auflagen, dann die Titel nach `id`          | `sperreAuflagen`                                                    |
 | LMF-Plan speichern                     | erst die Advisory-Sperre der Pläne, dann die Zeile des neuesten Plans der Art; die Zeile allein hielte ein zweites Speichern nicht auf, solange es keinen Plan gibt oder das erste den Plan eines neuen Schuljahrs anlegt | `SperreNeuestenPlan`                                           |
 | Bestellung anlegen                     | die bestellten Titel nach `id`, `FOR KEY SHARE`: Ein Titel, den ein anderer Platz gerade löscht, fehlt danach beim Laden, und die Absage nennt seine Position | `SperreTitel` (`internal/repository/titel.go`), `verarbeitePositionen` (`internal/service/bestellung_anlegen.go`) |
-| Schlagworte                            | Titel- oder Schlagwort-Zeilen nach `id`                                  | `SetzeSchlagworte`, `sperreSchlagwort`, `LoescheSchlagworte`        |
+| Schlagworte                            | Titel- oder Schlagwort-Zeilen nach `id`                                  | `SetzeSchlagworte`, `SetzeSchlagwortAnTiteln`, `sperreSchlagwort`, `LoescheSchlagworte` |
 | Bescheid an die Aufsicht übergeben     | erst die offenen Forderungen des Briefs, dann der Brief; geprüft wird darunter | `Uebergebe` (`internal/repository/bescheid.go`)                     |
 | Rückkehr eines verlorenen Exemplars    | die offenen Forderungen; den Brief liest eine eigene Anweisung danach, sonst käme nach dem Warten der Stand von vorher | `verbucheRueckkehr` (`internal/repository/bescheid_rueckkehr.go`) |
 | Verluste endgültig löschen             | erst die Titel nach `id`, weil es an ihnen schreibt (in der Folge des Löschens und Zusammenführens von Titeln, sonst verklemmten sie sich), dann die Exemplarzeilen beim Lesen; ein zugleich zurückgeholtes Buch fällt danach aus der Auswahl | `sperreTitelDerExemplare`, `sperreVerlustExemplare` (`internal/repository/inventur_verluste.go`) |
@@ -2531,8 +2531,9 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 - **Lange Listen und schmale Fenster:** In „Titel bearbeiten“ gibt es keine Suche in den
   Exemplaren; unter 1066 px wird der Titel in der Leserakte schmal; Autor und Nummer stehen dort nur
   in der Sprechblase. Anlass: Tablet oder Fenster unter 1280 px.
-- **Schmale Breiten:** `ui/AuswahlLeiste` hat kein Überlaufmenü. Die Bücherliste lässt unter 576 px
-  Spaltenbreite „Alle auswählen“ und unter 384 px die Beschriftung des Druckknopfs weg.
+- **Schmale Breiten:** `ui/AuswahlLeiste` hat kein Überlaufmenü. Die Leiste in „Suche & Filter“ lässt
+  unter 768 px Spaltenbreite die Beschriftung von „Schlagwort hinzufügen“ weg, unter 576 px „Alle
+  auswählen“ und unter 448 px die Beschriftung des Druckknopfs; die Sprechblase nennt beide.
 - **Die Ausleih-Quittung der Leserakte** erscheint nur beim Druck über den Browser.
 - **Browser-Gates** öffnen die Planer-Dialoge nicht, messen nur wenige gefüllte Zustände, kein
   Screenreader-Durchgang, und der Ausweis-Designer geht nur per Maus; ob eine Erklärung zur

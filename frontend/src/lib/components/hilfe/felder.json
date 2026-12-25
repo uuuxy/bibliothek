@@ -1788,8 +1788,15 @@
 				"h": 6.73,
 				"ecke": "unten"
 			},
+			"Schlagwort hinzufügen": {
+				"x": 37.34,
+				"y": 89.23,
+				"b": 18.71,
+				"h": 6.06,
+				"ecke": "rechts"
+			},
 			"Liste drucken": {
-				"x": 47.05,
+				"x": 56.77,
 				"y": 89.23,
 				"b": 13.26,
 				"h": 6.06,

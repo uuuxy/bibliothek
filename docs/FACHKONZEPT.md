@@ -1220,10 +1220,11 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   hat, kann ein Admin ändern. Ein Scan in der Hilfe landet in ihrer Suche und bucht nichts, das Konto an der
   Theke bleibt offen. Belegt: `hilfeInhalt.test.js`, `Hilfe.test.js`, `frontend/e2e/hilfe.spec.js`.
 - **Schlagworte:** frei eintragbar, mehrere je Titel, mit Vorschlägen aus dem Bestand (beim Öffnen
-  die 500 häufigsten, beim Tippen die Treffer über alle Wörter). Buchformular und Bestellkorb schreiben
-  über einen Pfad, `repository.SetzeSchlagworte`: Leerraum wird zusammengezogen, Doppelte fallen,
-  höchstens 300 Wörter je Titel (Die bisherige Bibliothekssoftware führt bis zu 282) und 80 Zeichen je Wort, das Eingabefeld
-  sperrt an denselben Grenzen (`ui/ChipFeld`, `internal/repository/schlagworte_grenzen_zwilling_test.go`).
+  die 500 häufigsten, beim Tippen die Treffer über alle Wörter). Buchformular, Bestellkorb und die
+  Auswahl in „Suche & Filter“ schreiben über einen Pfad, `repository.SetzeSchlagworte`: Leerraum wird
+  zusammengezogen, Doppelte fallen, höchstens 300 Wörter je Titel (Die bisherige Bibliothekssoftware führt
+  bis zu 282) und 80 Zeichen je Wort, das Eingabefeld sperrt an denselben Grenzen (`ui/ChipFeld`,
+  `internal/repository/schlagworte_grenzen_zwilling_test.go`).
   Gehen zwei Titel ineinander auf, können es mehr als 300 sein: Keins fällt weg, und die Liste lässt sich
   danach kürzen, aber nicht verlängern.
   Eine vorhandene Schreibweise gewinnt, denn die Identität eines Worts ist seine Kleinschreibung
@@ -1237,6 +1238,13 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
     fallen mit, einzeln oder mehrere, alle oder keins. Die Datenbank hält die Regeln der Verweise per
     Trigger mit Sperre: kein Verweis auf sich selbst, keine Kette, kein Titel an einem Verweis, kein
     Verweis als Filter.
+  - **Themenliste:** Ein Thema ist ein Schlagwort. _Schlagwort hinzufügen_ gibt es in „Suche & Filter“
+    allen angekreuzten Büchern auf einmal, an allen Auflagen (`PUT /api/buecher/titel/schlagwort`,
+    `edit_books`); ihre übrigen Schlagworte bleiben. Eine zweite Art von Liste gibt es nicht: Unter dem
+    Wort findet jede Suche die Bücher wieder, es steht über der gedruckten Bücherliste und auf Wunsch als
+    Filter in _Mein Portal_. Alle oder keiner, höchstens 1.000 Titel auf einmal
+    (`repository.SetzeSchlagwortAnTiteln`). „Rückgängig“ in der Meldung nimmt es nur den Titeln, die es
+    dabei bekommen haben. Vorbild sind die Labels in Gmail: ankreuzen, oben das Label wählen.
   - **Suche:** Medienkatalog, öffentlicher Katalog und _Mein Portal_ finden einen Titel auch über seine
     Schlagworte und die Verweise darauf, als Teilstring ohne Rücksicht auf Groß- und Kleinschreibung;
     ein Wort nur aus Ziffern trifft wie in Titel, Autor, Fach und Signatur nur als ganze Zahl,

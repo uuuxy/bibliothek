@@ -1243,12 +1243,12 @@
 				"blick": 17.99
 			},
 			"s2": {
-				"x": 53.76,
+				"x": 63.45,
 				"y": 80.03,
 				"b": 13.23,
 				"h": 5.45,
 				"rund": 999,
-				"blick": 60.38
+				"blick": 70.07
 			}
 		},
 		"staende": [
@@ -2241,5 +2241,58 @@
 			[-1, 2, "", "", ""]
 		],
 		"ende": "Die Person steht unter „Ehemalige“ und kann sich nicht mehr anmelden."
+	},
+	"themenliste": {
+		"b": 1116,
+		"h": 660,
+		"bilder": [
+			"s-themenliste-1",
+			"s-themenliste-2",
+			"s-themenliste-3",
+			"s-themenliste-4",
+			"s-themenliste-5"
+		],
+		"stellen": {
+			"s0": {
+				"x": 16.2,
+				"y": 26.21,
+				"b": 3.58,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 17.99
+			},
+			"s1": {
+				"x": 37.36,
+				"y": 80.03,
+				"b": 18.68,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 46.7
+			},
+			"s2": {
+				"x": 32.08,
+				"y": 48.79,
+				"b": 30.11,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 47.13
+			},
+			"s3": {
+				"x": 52.59,
+				"y": 63.64,
+				"b": 9.59,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 57.39
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Kästchen setzen", "unten"],
+			[1, 1, "s1", "Schlagwort hinzufügen", "oben"],
+			[2, 2, "s2", "Thema eintippen", "unten"],
+			[3, 3, "s3", "Hinzufügen", "oben"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Beide Bücher tragen das Schlagwort."
 	}
 }

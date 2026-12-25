@@ -89,6 +89,10 @@ _Ausleihe (Theke)_.
   seinem Platz nach der Signatur steht, und ob es zurzeit da, verliehen oder nicht ausleihbar ist;
   über der Liste stehen die Suchwörter (§13). Stehen Exemplare unter einer eigenen Signatur, steht das
   Buch auch dort, mit diesen Exemplaren.
+- **Themenliste:** Ein Thema ist ein Schlagwort. _Schlagwort hinzufügen_ in derselben Leiste gibt es
+  allen angekreuzten Büchern; die Meldung zählt nur die, die es noch nicht hatten. Ein einzelnes Buch
+  verliert es in _Titel bearbeiten_, das ganze Thema verschwindet unter _Systematik & Schlagworte_.
+  Zum Anklicken steht es in _Mein Portal_ erst mit dem Haken „Filter im Portal“. (§13)
 - **Buchakte:** Beim Kollegium steht statt der Klasse die Art („Lehrkraft“, „Fachbereich“). Beim
   Eigentum steht, woher die Angabe kommt (bisherige Bibliothekssoftware, von Hand, Bestellung oder Vorgabe aus dem Titel).
   Ein neues Exemplar erbt den Standort, wenn alle Exemplare des Titels denselben tragen; an der

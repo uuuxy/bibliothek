@@ -182,3 +182,44 @@ func TestSchlagwortVorschlaege_AusDemBestand(t *testing.T) {
 		t.Errorf("?suche=TI: %+v, erwartet %+v", vorschlaege, want)
 	}
 }
+
+// Die Tür der Auswahl in „Suche & Filter“: Die Antwort nennt die geänderten Titel, damit „Rückgängig“
+// das Wort genau ihnen nimmt. Die Regeln prüft internal/repository/schlagworte_an_titeln_pg_test.go.
+func TestSchlagwortAnTiteln_TuerDerAuswahl(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	if _, err := pool.Exec(context.Background(), `TRUNCATE schlagworte CASCADE`); err != nil {
+		t.Fatal(err)
+	}
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	hoehle, mammut := testdaten.LegeTitelAn(t, pool, "Die Höhle"), testdaten.LegeTitelAn(t, pool, "Mammut")
+	if _, err := repository.SetzeSchlagworte(context.Background(), pool, hoehle, []string{"Steinzeit"}); err != nil {
+		t.Fatal(err)
+	}
+	const unbekannt = "00000000-0000-4000-8000-000000000001"
+
+	for _, fall := range []struct {
+		was, koerper string
+		status       int
+		antwort      string
+	}{
+		{"hinzufügen", `{"wort":"steinzeit","titel_ids":["` + hoehle + `","` + mammut + `"]}`, http.StatusOK, `{"wort":"Steinzeit","titel_ids":["` + mammut + `"]}`},
+		{"noch einmal", `{"wort":"Steinzeit","titel_ids":["` + mammut + `"]}`, http.StatusOK, `{"wort":"Steinzeit","titel_ids":[]}`},
+		{"rückgängig", `{"wort":"Steinzeit","titel_ids":["` + mammut + `"],"entfernen":true}`, http.StatusOK, `{"wort":"Steinzeit","titel_ids":["` + mammut + `"]}`},
+		{"gelöschtes Buch", `{"wort":"Steinzeit","titel_ids":["` + mammut + `","` + unbekannt + `"]}`, http.StatusNotFound, "geändert wurde nichts"},
+		{"ohne Wort", `{"titel_ids":["` + mammut + `"]}`, http.StatusBadRequest, "Schlagworte nicht gespeichert: das Wort ist leer"},
+		{"ohne Titel", `{"wort":"Steinzeit"}`, http.StatusBadRequest, ""},
+		{"keine Kennung", `{"wort":"Steinzeit","titel_ids":["7"]}`, http.StatusBadRequest, ""},
+	} {
+		req := httptest.NewRequest(http.MethodPut, "/api/buecher/titel/schlagwort", strings.NewReader(fall.koerper))
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		srv.SchlagwortAnTitelnSetzen()(rec, req)
+		if rec.Code != fall.status || !strings.Contains(rec.Body.String(), fall.antwort) {
+			t.Errorf("%s: %d %s, erwartet %d %s", fall.was, rec.Code, rec.Body, fall.status, fall.antwort)
+		}
+	}
+	if woerter, err := repository.LadeSchlagworteDesTitels(context.Background(), pool, mammut); err != nil || len(woerter) != 0 {
+		t.Errorf("am Ende trägt „Mammut“ %q (%v), erwartet keins", woerter, err)
+	}
+}
