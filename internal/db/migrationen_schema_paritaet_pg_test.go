@@ -8,8 +8,8 @@ package db
 //
 // Der Test baut beide Wege nach: den eingefrorenen Ausgangsstand in internal/db/testdata/ mit dem echten
 // Lauf der Migrationen gegen das heutige schema.sql. Er vergleicht Spalten, Bedingungen, Indexe,
-// Trigger, Funktionen, Enums und Sequenzen; jede Meldung heißt, dass einer der beiden Wege etwas
-// hat, das der andere nicht hat.
+// Trigger, Funktionen, Enums, Sequenzen und die mitgelieferten Vorlagen; jede Meldung heißt, dass
+// einer der beiden Wege etwas hat, das der andere nicht hat.
 
 import (
 	"context"
@@ -24,7 +24,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// paritaetsAspekte hat je Teil der Struktur eine Abfrage mit genau einer Spalte Text.
+// paritaetsAspekte hat je Teil des Vergleichs eine Abfrage mit genau einer Spalte Text.
 // Verglichen werden Mengen von Zeilen: Die Reihenfolge der Spalten einer Tabelle darf abweichen
 // (ALTER ADD COLUMN hängt hinten an, schema.sql ordnet nach Sinn), die Namen der Bedingungen
 // nicht. Beide Wege schreiben dieselben Namen, und ein anderer Name ist eine Abweichung.
@@ -48,6 +48,9 @@ var paritaetsAspekte = []struct{ name, query string }{
 	{"Enum-Wert", `SELECT t.typname || '=' || e.enumlabel FROM pg_type t
 		JOIN pg_enum e ON e.enumtypid = t.oid WHERE t.typnamespace = 'public'::regnamespace`},
 	{"Sequenz", `SELECT sequencename FROM pg_sequences WHERE schemaname = 'public'`},
+	// Den Text schreibt eine Migration nach und schema.sql gleich; wichen sie ab, verschickte eine
+	// neue Installation eine andere Mail als eine gewachsene.
+	{"Vorlage", `SELECT typ || ' ' || betreff || ' ' || quote_literal(text_body) FROM mail_vorlagen`},
 }
 
 // sqlRechtetabelleAusDemStart ist das SQL, mit dem früher der Start des Programms role_permissions

@@ -81,7 +81,7 @@ func TestVersendeKlassenMahnungen_SkipLogik(t *testing.T) {
 		},
 	}
 
-	erg := versendeKlassenMahnungen(t.Context(), klassen, fakePDF, fakeSend)
+	erg := versendeKlassenMahnungen(t.Context(), klassen, testSchule, fakePDF, fakeSend)
 
 	if erg.Versendet != 1 || erg.Uebersprungen != 2 || erg.Fehlgeschlagen != 0 {
 		t.Fatalf("sent=%d skipped=%d failed=%d, erwartet sent=1 skipped=2 failed=0", erg.Versendet, erg.Uebersprungen, erg.Fehlgeschlagen)
@@ -113,7 +113,7 @@ func TestVersendeKlassenMahnungen_VersandfehlerZaehltAlsFehlgeschlagen(t *testin
 		{Klasse: "err", LehrerEmail: "kaputt@schule.de", Schueler: schueler},
 	}
 
-	erg := versendeKlassenMahnungen(t.Context(), klassen, fakePDF, fakeSend)
+	erg := versendeKlassenMahnungen(t.Context(), klassen, testSchule, fakePDF, fakeSend)
 	if erg.Versendet != 1 || erg.Uebersprungen != 0 || erg.Fehlgeschlagen != 1 || erg.Abgebrochen {
 		t.Fatalf("%+v, erwartet sent=1 skipped=0 failed=1 nicht abgebrochen (Einzelfehler = fehlgeschlagen, Lauf läuft weiter)", erg)
 	}
@@ -145,7 +145,7 @@ func TestVersendeKlassenMahnungen_MailserverFehlerBrichtAbUndMeldet(t *testing.T
 		{Klasse: "5c", LehrerEmail: "dritte@schule.de", Schueler: schueler},
 		{Klasse: "5d", LehrerEmail: "", Schueler: schueler},
 	}
-	erg := versendeKlassenMahnungen(t.Context(), klassen, fakePDF, fakeSend)
+	erg := versendeKlassenMahnungen(t.Context(), klassen, testSchule, fakePDF, fakeSend)
 	if erg.Versendet != 1 || erg.Fehlgeschlagen != 2 || erg.Uebersprungen != 1 || !erg.Abgebrochen {
 		t.Fatalf("%+v, erwartet sent=1 failed=2 (5b + nicht versuchte 5c) skipped=1 abgebrochen", erg)
 	}
@@ -298,6 +298,7 @@ func TestLenkeKlassenUm_LenktAlleKlassenUm(t *testing.T) {
 	var empfaenger []string
 	erg := versendeKlassenMahnungen(t.Context(),
 		umgelenkt,
+		testSchule,
 		func(_ []repository.MahnwesenKlasse) ([]byte, error) { return []byte("%PDF-fake"), nil },
 		func(_ context.Context, m mailservice.Nachricht) error {
 			empfaenger = append(empfaenger, m.An)

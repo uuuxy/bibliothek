@@ -36,7 +36,7 @@ func TopfwechselMail(werte BestellMailWerte, vorher string, etiketten pdf.Etiket
 	text = "Sehr geehrte Damen und Herren,\n\n" + wechsel + " " + texte.Vermerk + "\n\n" +
 		"Bitte stellen Sie die Rechnung mit diesem Vermerk aus: " + rechnung + ".\n\n" +
 		etikettenAbsatz(etiketten) +
-		"Mit freundlichen Grüßen\nSchulbibliothek"
+		werte.Schule.MailGruss()
 
 	kasten := kastenFuer(werte, texte)
 	html, err = baueHTML(kasten, text, "")

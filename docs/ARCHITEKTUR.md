@@ -1637,6 +1637,10 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   Namen der Schule auf jeden Bericht. Ein neuer Erzeuger beginnt mit `newBlatt()` und steht in
   `blattErzeuger`; `blatt_ratsche_test.go` druckt ihn kurz und lang und hält Kopf, Ränder, Schrift und
   Farben gegen die übrigen.
+- **Eine Mail an Klassenleitung oder Händler endet wie ein Brief** (`SchuleInfo.MailGruss`): Gruß,
+  „Das Bibliotheksteam“, darunter die Schule, die auf dem Papier im Kopf steht. In der Vorlage der
+  Bestellmail steht dasselbe Ende mit `{{.Schule}}`; Vermerk und Link, die der Versand ergänzt, stehen
+  vor dem Gruß (`vorDenGruss`), weil unter der Unterschrift niemand mehr liest.
 - **Die Anschrift eines Briefs** endet bei 105 mm, weiter rechts deckt der Umschlag sie ab: Sie steht
   in 10 Punkt statt in 11, und ein langer Name läuft um. Was zum Überweisen gehört (Betrag, Konto,
   Referenznummer), bleibt auf Rechnung und Bescheid auf einer Seite.

@@ -121,7 +121,10 @@ func zeichneBriefText(p *gofpdf.Fpdf, tr func(string) string, text string) {
 	p.MultiCell(blattBreite, briefZeile, tr(haltePaare.Replace(strings.TrimSpace(text))), "", "L", false)
 }
 
-// briefTeam ist der Name unter den Briefen, die niemand von Hand unterschreibt.
+// Gruss ist die Grußformel unter jedem Brief und jeder Mail.
+const Gruss = "Mit freundlichen Grüßen"
+
+// briefTeam ist der Name unter Briefen und Mails, die niemand von Hand unterschreibt.
 const briefTeam = "Das Bibliotheksteam"
 
 // Der Vorschub vom Gruß zum Namen: ohne Unterschrift eine Leerzeile, für eine Unterschrift von Hand
@@ -141,7 +144,7 @@ func zeichneBriefGruss(p *gofpdf.Fpdf, tr func(string) string, name string, plat
 		p.Ln(abstand)
 	}
 	p.SetFont(pdfzeichen.Schrift, "", briefSchrift)
-	p.CellFormat(blattBreite, briefZeile, tr("Mit freundlichen Grüßen"), "", 0, "L", false, 0, "")
+	p.CellFormat(blattBreite, briefZeile, tr(Gruss), "", 0, "L", false, 0, "")
 	p.Ln(platz)
 	p.CellFormat(blattBreite, briefZeile, tr(name), "", 1, "L", false, 0, "")
 }

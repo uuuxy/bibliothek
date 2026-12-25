@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"bibliothek/internal/pdf"
 	"bibliothek/internal/pkg/mitteltopf"
 )
 
@@ -14,7 +15,7 @@ import (
 
 func TestBestellMailTraegtDenTopfAuchOhnePlatzhalter(t *testing.T) {
 	subject, body := LoeseBestellMailAuf("Buchbestellung {{.Datum}}", "Sehr geehrte Damen und Herren,\n\nanbei die Bestellung.",
-		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: "", GueltigBis: nil, Mittel: mitteltopf.Schultraeger, Nachlass: nil, Bestelldatum: testBestelldatum})
+		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: "", GueltigBis: nil, Mittel: mitteltopf.Schultraeger, Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}})
 
 	if !strings.HasSuffix(subject, "· Schülerbücherei") {
 		t.Errorf("Betreff ohne Topf: %q", subject)
@@ -29,7 +30,7 @@ func TestBestellMailTraegtDenTopfAuchOhnePlatzhalter(t *testing.T) {
 
 func TestBestellMailErsetztDenPlatzhalterUndHaengtDannNichtsAn(t *testing.T) {
 	subject, body := LoeseBestellMailAuf("Bestellung {{.Mittel}} {{.Datum}}", "Diese Bestellung: {{.Mittel}}.",
-		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: "", GueltigBis: nil, Mittel: mitteltopf.Land, Nachlass: nil, Bestelldatum: testBestelldatum})
+		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: "", GueltigBis: nil, Mittel: mitteltopf.Land, Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}})
 
 	if !strings.HasPrefix(subject, "Bestellung Lernmittelfreiheit ") {
 		t.Errorf("Platzhalter im Betreff nicht ersetzt: %q", subject)
@@ -51,7 +52,7 @@ func TestBestellMailVorgabeKenntDenTopf(t *testing.T) {
 		}
 	}
 	subject, _ := LoeseBestellMailAuf(bestellMailVorgabeBetreff, bestellMailVorgabeText,
-		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 1, AnzahlExemplare: 1, Link: "", GueltigBis: nil, Mittel: mitteltopf.Land, Nachlass: nil, Bestelldatum: testBestelldatum})
+		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 1, AnzahlExemplare: 1, Link: "", GueltigBis: nil, Mittel: mitteltopf.Land, Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}})
 	if !strings.Contains(subject, "Lernmittelfreiheit") || strings.Contains(subject, "{{") {
 		t.Errorf("Fallback-Betreff: %q", subject)
 	}
@@ -62,7 +63,7 @@ func TestBestellMailVorgabeKenntDenTopf(t *testing.T) {
 // beiden platziert.
 func TestBestellMailVermerkStehtVorDemLinkAbsatz(t *testing.T) {
 	_, body := LoeseBestellMailAuf("Betreff", "anbei die Bestellung.",
-		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 1, AnzahlExemplare: 1, Link: "https://bib.example.invalid/bestellung/x", GueltigBis: nil, Mittel: mitteltopf.Land, Nachlass: nil, Bestelldatum: testBestelldatum})
+		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 1, AnzahlExemplare: 1, Link: "https://bib.example.invalid/bestellung/x", GueltigBis: nil, Mittel: mitteltopf.Land, Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}})
 	vermerk := strings.Index(body, "Lernmittelfreiheit")
 	link := strings.Index(body, "https://bib.example.invalid/bestellung/x")
 	if vermerk < 0 || link < 0 || vermerk > link {

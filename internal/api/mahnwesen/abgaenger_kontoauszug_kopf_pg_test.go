@@ -18,7 +18,8 @@ import (
 )
 
 // Druck und Versand der Kontoauszüge laden die Schule je für sich aus den Einstellungen. Am
-// fertigen PDF beider Wege geprüft: Kopf der Schule und „überfällig" an der abgelaufenen Frist.
+// fertigen PDF beider Wege geprüft: Kopf der Schule und „überfällig" an der abgelaufenen Frist; an
+// der Mail dazu ihr Ende.
 func TestAbgaengerKontoauszug_TraegtDieSchuleAusDenEinstellungen(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -44,6 +45,9 @@ func TestAbgaengerKontoauszug_TraegtDieSchuleAusDenEinstellungen(t *testing.T) {
 		t.Fatalf("AbgaengerKontoauszuegeVersenden: Status %d, erwartet 200 — %s", rec.Code, rec.Body.String())
 	}
 	nachricht := smtptest.WarteAufMail(t, sitzungen)
+	if text := smtptest.TextAusMail(t, nachricht); !strings.HasSuffix(text, "\nDas Bibliotheksteam\r\nTestschule") {
+		t.Errorf("die Mail endet nicht mit dem Namen der Schule:\n%q", text)
+	}
 	gemailt := strings.Join(pdftest.Texte(t, []byte(smtptest.DateiAusMail(t, nachricht, "Anna"))), " ")
 
 	for weg, text := range map[string]string{"Druck": gedruckt, "Versand": gemailt} {

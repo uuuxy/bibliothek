@@ -20,13 +20,19 @@ func (s SchuleInfo) absenderzeile() string {
 	return s.Name
 }
 
-// kopfname liefert den Namen im Kopf eines Blatts; ohne eingetragenen Namen steht dort, was auch
-// die Absenderzeile nennt.
-func (s SchuleInfo) kopfname() string {
+// Kopfname liefert den Namen im Kopf eines Blatts und am Ende einer Mail; ohne eingetragenen Namen
+// steht dort, was auch die Absenderzeile nennt.
+func (s SchuleInfo) Kopfname() string {
 	if s.Name == "" {
 		return "Schulbibliothek"
 	}
 	return s.Name
+}
+
+// MailGruss liefert das Ende einer Mail: Gruß und Name wie unter den Briefen, darunter die Schule,
+// die auf dem Papier im Kopf steht.
+func (s SchuleInfo) MailGruss() string {
+	return Gruss + "\n\n" + briefTeam + "\n" + s.Kopfname()
 }
 
 // anschriftzeile liefert Straße, Postleitzahl und Ort für die Zeile unter dem Namen im Kopf,

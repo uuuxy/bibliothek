@@ -442,7 +442,9 @@ Bestellte Titel: {{.AnzahlTitel}}
 Gesamtanzahl Exemplare: {{.AnzahlExemplare}}
 
 Mit freundlichen Grüßen
-Schulbibliothek'
+
+Das Bibliotheksteam
+{{.Schule}}'
 ),
 -- Migration 187: der Mahnbrief an einen volljährigen Schüler selbst.
 (
@@ -2109,7 +2111,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('213_haendlermail_nachlass_im_betreff.sql'),
 ('214_eigene_signatur_nachgeholt.sql'),
 ('215_bestellsumme_je_zeile.sql'),
-('216_kollegen_als_ehemalige.sql')
+('216_kollegen_als_ehemalige.sql'),
+('217_haendlermail_nennt_die_schule.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

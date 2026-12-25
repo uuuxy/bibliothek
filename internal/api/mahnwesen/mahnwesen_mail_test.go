@@ -84,13 +84,13 @@ func TestErzeugeMahnliste_TraegtDenKopfDerSchule(t *testing.T) {
 	}
 }
 
-// Die Mail an die Klassenleitung nennt Klasse, Tag und die zwei Zahlen und trägt die Liste als
-// Anhang. Der Tag ist der der Schule: im Betreff und im Text in der deutschen Form, im
+// Die Mail an die Klassenleitung nennt Klasse, Tag und die zwei Zahlen, endet mit der Schule und
+// trägt die Liste als Anhang. Der Tag ist der der Schule: im Betreff und im Text in der deutschen Form, im
 // Dateinamen in der sortierbaren.
 func TestBaueMahnMail_NenntKlasseTagUndZahlenUndTraegtDieListe(t *testing.T) {
 	liste := []byte("%PDF-Probe")
 	vorher := schulzeit.Jetzt()
-	mail := baueMahnMail(mahnlisteEmpfaenger{Klasse: "07B", Email: "leitung7b@schule.invalid"}, liste, 3, 5)
+	mail := baueMahnMail(mahnlisteEmpfaenger{Klasse: "07B", Email: "leitung7b@schule.invalid"}, liste, 3, 5, testSchule)
 	nachher := schulzeit.Jetzt()
 
 	// Läuft der Test über Mitternacht, gilt der Tag davor oder danach.
@@ -115,6 +115,9 @@ func TestBaueMahnMail_NenntKlasseTagUndZahlenUndTraegtDieListe(t *testing.T) {
 	}
 	if !strings.HasPrefix(rest, " Schülerinnen und Schüler: 3\nÜberfällige Medien gesamt: 5\n") {
 		t.Errorf("Zahlen im Text = %q, erwartet 3 Schülerinnen und Schüler und 5 Medien", rest)
+	}
+	if ende := "\n\n" + testSchule.MailGruss(); !strings.HasSuffix(mail.Text, ende) {
+		t.Errorf("Text = %q, erwartet das Ende %q", mail.Text, ende)
 	}
 
 	if len(mail.Anhaenge) != 1 {

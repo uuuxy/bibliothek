@@ -62,18 +62,19 @@ func mahnStatistik(klassen []repository.MahnwesenKlasse) (schuelerGesamt, medien
 }
 
 // baueMahnMail baut die E-Mail (Text + PDF-Anhang) für eine Klassen-Mahnliste.
-func baueMahnMail(empfaenger mahnlisteEmpfaenger, pdfDaten []byte, schuelerGesamt, medienGesamt int) mailservice.Nachricht {
+func baueMahnMail(empfaenger mahnlisteEmpfaenger, pdfDaten []byte, schuelerGesamt, medienGesamt int, schule pdf.SchuleInfo) mailservice.Nachricht {
 	text := fmt.Sprintf(
 		"Sehr geehrte Damen und Herren,\n\n"+
 			"anbei erhalten Sie die aktuelle Mahnliste der Schulbibliothek für die Klasse %s, Stand %s.\n\n"+
 			"Betroffene Schülerinnen und Schüler: %d\n"+
 			"Überfällige Medien gesamt: %d\n\n"+
 			"Bitte informieren Sie die betroffenen Schülerinnen und Schüler über die ausstehenden Rückgaben.\n\n"+
-			"Mit freundlichen Grüßen\nSchulbibliothek",
+			"%s",
 		empfaenger.Klasse,
 		schulzeit.Jetzt().Format(tuer.DatumsformatDE),
 		schuelerGesamt,
 		medienGesamt,
+		schule.MailGruss(),
 	)
 
 	return mailservice.Nachricht{

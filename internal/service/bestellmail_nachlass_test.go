@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/pdf"
 	"bibliothek/internal/pkg/mitteltopf"
 )
 
@@ -34,7 +35,7 @@ func TestBestellMail_NachlassImBetreff(t *testing.T) {
 		betreff, _ := LoeseBestellMailAuf(fall.vorlage, "Text {{.Mittel}}",
 			BestellMailWerte{
 				Kundennummer: "4711", AnzahlTitel: 1, AnzahlExemplare: 1, Link: "", GueltigBis: nil, Mittel: fall.mittel, Nachlass: fall.nachlass,
-				Bestelldatum: bestellt,
+				Bestelldatum: bestellt, Schule: pdf.SchuleInfo{},
 			})
 		if betreff != fall.want {
 			t.Errorf("%s: %q, erwartet %q", fall.name, betreff, fall.want)
@@ -49,7 +50,7 @@ func TestSetzeKasten_TextUndHTML(t *testing.T) {
 	link := "https://bibliothek.example/bestellung/abc"
 	text := "Sehr geehrte Damen und Herren <Schule & Co>,\n\nLink:\n" + link
 	mitKasten, html, err := SetzeKasten(text, BestellMailWerte{
-		Kundennummer: "4711", AnzahlTitel: 2, AnzahlExemplare: 3, Link: link, GueltigBis: nil, Mittel: mitteltopf.Land, Nachlass: prozent(12), Bestelldatum: testBestelldatum,
+		Kundennummer: "4711", AnzahlTitel: 2, AnzahlExemplare: 3, Link: link, GueltigBis: nil, Mittel: mitteltopf.Land, Nachlass: prozent(12), Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -77,7 +78,7 @@ func TestSetzeKasten_TextUndHTML(t *testing.T) {
 // Spende und keine Zeile für den Nachlass.
 func TestSetzeKasten_SpendeOhneSatz(t *testing.T) {
 	mitKasten, html, err := SetzeKasten("Text", BestellMailWerte{
-		Kundennummer: "BIB-5", AnzahlTitel: 1, AnzahlExemplare: 1, Link: "", GueltigBis: nil, Mittel: mitteltopf.Spende, Nachlass: nil, Bestelldatum: testBestelldatum,
+		Kundennummer: "BIB-5", AnzahlTitel: 1, AnzahlExemplare: 1, Link: "", GueltigBis: nil, Mittel: mitteltopf.Spende, Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -90,7 +91,7 @@ func TestSetzeKasten_SpendeOhneSatz(t *testing.T) {
 		t.Errorf("HTML nennt einen Nachlass, den die Bestellung nicht hat:\n%s", html)
 	}
 	if _, _, err := SetzeKasten("Text", BestellMailWerte{
-		Kundennummer: "", AnzahlTitel: 0, AnzahlExemplare: 0, Link: "", GueltigBis: nil, Mittel: "kreis", Nachlass: nil, Bestelldatum: testBestelldatum,
+		Kundennummer: "", AnzahlTitel: 0, AnzahlExemplare: 0, Link: "", GueltigBis: nil, Mittel: "kreis", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{},
 	}); err == nil {
 		t.Error("unbekannter Topf ohne Fehler")
 	}

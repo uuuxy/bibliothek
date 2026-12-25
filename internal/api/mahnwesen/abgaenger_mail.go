@@ -110,7 +110,8 @@ func (t *Tueren) verarbeiteAbgaengerVersand(w http.ResponseWriter, r *http.Reque
 	protokoll.Phase = "start"
 	t.protokolliereKlassenVersand(r, "ABGAENGER_KONTOAUSZUG_MAIL", protokoll)
 
-	erg := versendeAbgaengerKontoauszuege(r.Context(), gewaehlt, erzeugeKontoauszugPDF(tuer.SchuleAus(einstellungen)), t.Post().Sende)
+	schule := tuer.SchuleAus(einstellungen)
+	erg := versendeAbgaengerKontoauszuege(r.Context(), gewaehlt, schule, erzeugeKontoauszugPDF(schule), t.Post().Sende)
 
 	protokoll.Phase = "ende"
 	protokoll.Versendet, protokoll.Uebersprungen, protokoll.Fehlgeschlagen, protokoll.Abgebrochen = erg.Versendet, erg.Uebersprungen, erg.Fehlgeschlagen, erg.Abgebrochen
@@ -207,6 +208,7 @@ func erzeugeKontoauszugPDF(schule pdf.SchuleInfo) func(pdf.KontoauszugEintrag) (
 func versendeAbgaengerKontoauszuege(
 	ctx context.Context,
 	klassen []abgaengerKlasse,
+	schule pdf.SchuleInfo,
 	erzeugePDF func(pdf.KontoauszugEintrag) ([]byte, error),
 	sendeMail func(context.Context, mailservice.Nachricht) error,
 ) versandErgebnis {
@@ -218,7 +220,7 @@ func versendeAbgaengerKontoauszuege(
 			if len(anhaenge) == 0 {
 				return mailservice.Nachricht{}, false
 			}
-			return baueAbgaengerMail(kl, anhaenge), true
+			return baueAbgaengerMail(kl, anhaenge, schule), true
 		},
 		sendeMail,
 		func(kl abgaengerKlasse, err error) {
@@ -251,7 +253,7 @@ func baueKontoauszugAnhaenge(
 	return anhaenge
 }
 
-func baueAbgaengerMail(kl abgaengerKlasse, anhaenge []mailservice.Anhang) mailservice.Nachricht {
+func baueAbgaengerMail(kl abgaengerKlasse, anhaenge []mailservice.Anhang, schule pdf.SchuleInfo) mailservice.Nachricht {
 	text := fmt.Sprintf(
 		"Sehr geehrte Damen und Herren,\n\n"+
 			"anbei erhalten Sie die Kontoauszüge der Abgänger der Klasse %s, Stand %s.\n\n"+
@@ -259,10 +261,11 @@ func baueAbgaengerMail(kl abgaengerKlasse, anhaenge []mailservice.Anhang) mailse
 			"Für jede Schülerin und jeden Schüler liegt ein Blatt mit den noch nicht zurückgegebenen Medien bei.\n"+
 			"Bitte geben Sie die Blätter aus; die Freigabezeile wird nach der Rückgabe\n"+
 			"in der Bibliothek abgezeichnet.\n\n"+
-			"Mit freundlichen Grüßen\nSchulbibliothek",
+			"%s",
 		kl.Klasse,
 		schulzeit.Jetzt().Format(tuer.DatumsformatDE),
 		len(anhaenge),
+		schule.MailGruss(),
 	)
 
 	return mailservice.Nachricht{

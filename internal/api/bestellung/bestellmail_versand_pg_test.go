@@ -64,8 +64,13 @@ func TestBestellversand_MitAdresseGehtDerLinkRausUndKeineEtikettenboegen(t *test
 
 	// Der Link ist der Ablauf selbst: Ohne ihn kann der Händler nicht bestätigen, und genau das
 	// war der gemeldete Fehler.
-	if !strings.Contains(smtptest.TextAusMail(t, nachricht), "https://bib.example.invalid/bestellung/") {
+	text := smtptest.TextAusMail(t, nachricht)
+	link, gruss := strings.Index(text, "https://bib.example.invalid/bestellung/"), strings.Index(text, "Mit freundlichen Grüßen")
+	if link < 0 {
 		t.Errorf("kein Bestätigungs-Link in der Mail:\n%s", smtptest.Kopf(nachricht))
+	}
+	if gruss < link {
+		t.Errorf("der Bestätigungs-Link steht nicht vor dem Gruß:\n%s", text)
 	}
 	// Und die Etiketten liegen nicht daneben im Postfach: Wer sie von dort druckt,
 	// klickt den Link nie — die Schule wartete dann auf eine Bestätigung, die nie kommt.

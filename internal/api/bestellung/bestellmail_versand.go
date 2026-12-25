@@ -89,6 +89,7 @@ func (t *Tueren) sendeBestellmail(ctx context.Context, d bestellmailDaten) (mitL
 		Mittel:          d.Mittel,
 		Nachlass:        d.Nachlass,
 		Bestelldatum:    d.Bestelldatum,
+		Schule:          schule,
 	}
 	betreff, text := service.LoeseBestellMailAuf(betreffVorlage, textVorlage, werte)
 	text, html, err := service.SetzeKasten(text, werte)

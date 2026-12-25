@@ -122,7 +122,7 @@ func (t *Tueren) erlangeIdempotenz(ctx context.Context, schluessel string) idemp
 const IdempotenzSpeicherfrist = 5 * time.Second
 
 // legeAntwortAb schreibt die Antwort in die Reservierung, mit WithoutCancel (Vorbild
-// internal/api/mahnwesen/mahnlisten_versand.go): Bricht der Aufrufer ab, nachdem die Buchung
+// internal/api/mahnwesen/klassenversand.go): Bricht der Aufrufer ab, nachdem die Buchung
 // committet ist, muss die Antwort trotzdem stehen, sonst bucht die Wiederholung neu. Ein
 // Serverfehler wird nicht gespeichert, sondern gibt den Schlüssel frei: Die Wiederholung soll
 // es neu versuchen.

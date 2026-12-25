@@ -73,7 +73,7 @@ func zeichneSchulkopf(p *gofpdf.Fpdf, tr func(string) string, schule SchuleInfo,
 	p.SetXY(links, blattKopfOben)
 	p.SetFont(pdfzeichen.Schrift, "B", 11)
 	setzeTinte(p, farbeOnSurface)
-	p.MultiCell(breite-datumBreite, 6, tr(schule.kopfname()), "", "L", false)
+	p.MultiCell(breite-datumBreite, 6, tr(schule.Kopfname()), "", "L", false)
 	p.SetX(links)
 	p.SetFont(pdfzeichen.Schrift, "", 8)
 	setzeTinte(p, farbeOnSurfaceVariant)

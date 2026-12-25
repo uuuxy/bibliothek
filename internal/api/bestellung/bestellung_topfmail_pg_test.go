@@ -59,6 +59,7 @@ func (l *bestellmailLage) kopfDer(t *testing.T, bestellungID string) detailKopf 
 // Tür den Haken ab, und der Topf bleibt.
 func TestTopfwechsel_MailAnDenHaendlerNurAufWunsch(t *testing.T) {
 	l := bestellmailLageAnlegen(t, "topfmail")
+	testdaten.SetzeBescheidAngaben(t, l.pool) // setzt auch Name und Anschrift der Schule
 	post, sitzungen := tuertest.FangeMailAb(t)
 	l.srv.Mail = post
 	lieferant := testdaten.LegeLieferantAn(t, l.pool, "Buchhandlung-Topf", false)
@@ -117,8 +118,12 @@ func TestTopfwechsel_MailAnDenHaendlerNurAufWunsch(t *testing.T) {
 	if strings.Contains(info, "etiketten_gross") {
 		t.Error("Die Mail zum Topfwechsel trägt das große Etikett, das dieser Händler nie bekam")
 	}
-	// Den Kasten zeigt das Mailprogramm aus dem HTML-Teil; beide Mails tragen ihn.
+	// Den Kasten zeigt das Mailprogramm aus dem HTML-Teil; beide Mails tragen ihn und enden mit dem
+	// Namen der Schule.
 	for name, nachricht := range map[string]string{"Bestellmail": bestellmail, "Mail zum Topfwechsel": info} {
+		if text := smtptest.TextAusMail(t, nachricht); !strings.HasSuffix(text, "\nDas Bibliotheksteam\r\nTestschule") {
+			t.Errorf("%s endet nicht mit dem Namen der Schule:\n%q", name, text)
+		}
 		if !strings.Contains(nachricht, "Content-Type: text/html; charset=utf-8") {
 			t.Errorf("%s ohne HTML-Teil:\n%s", name, smtptest.Kopf(nachricht))
 		}

@@ -30,7 +30,7 @@ func TestKontoauszug_JedeSeiteNenntDieSchule(t *testing.T) {
 			t.Fatalf("ErzeugeKontoauszuege(mitUnterschrift=%v) druckt %d Seiten, erwartet %d", mitUnterschrift, len(seiten), len(eintraege))
 		}
 		for i, texte := range seiten {
-			for _, kopf := range []string{schule.kopfname(), schule.anschriftzeile()} {
+			for _, kopf := range []string{schule.Kopfname(), schule.anschriftzeile()} {
 				if !slices.Contains(texte, kopf) {
 					t.Errorf("ErzeugeKontoauszuege(mitUnterschrift=%v): Seite %d ohne %q", mitUnterschrift, i+1, kopf)
 				}

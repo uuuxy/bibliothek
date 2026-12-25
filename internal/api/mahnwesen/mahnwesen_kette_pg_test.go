@@ -136,6 +136,7 @@ func TestMahnkette_FristAusDerEinstellungBisZurMailAnDieKlassenleitung(t *testin
 
 	// 4. Der Lauf selbst: nur Annas Klasse auswählen (in der Schreibweise, die die
 	// Kanonisierung gespeichert hat — die UI bietet exakt diese Liste an).
+	testdaten.SetzeBescheidAngaben(t, pool) // setzt auch Name und Anschrift der Schule
 	post, sitzungen := tuertest.FangeMailAb(t)
 	srv := &Tueren{Basis: &tuer.Basis{Mail: post, DB: &db.Verbindung{Pool: pool}}}
 
@@ -167,6 +168,9 @@ func TestMahnkette_FristAusDerEinstellungBisZurMailAnDieKlassenleitung(t *testin
 	}
 	if strings.Contains(nachricht, "leitung6b@schule.invalid") {
 		t.Error("die Mail nennt die Klassenleitung einer NICHT gewählten Klasse")
+	}
+	if text := smtptest.TextAusMail(t, nachricht); !strings.HasSuffix(text, "\nDas Bibliotheksteam\r\nTestschule") {
+		t.Errorf("die Mail endet nicht mit dem Namen der Schule:\n%q", text)
 	}
 	// Datenminimierung: In der Mail an die 5A hat der Name aus der 6B nichts zu suchen.
 	// Der Anhang ist das Mahn-PDF; die Namen stehen dort komprimiert, deshalb wird der

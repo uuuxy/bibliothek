@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"slices"
 
+	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/buchetikett"
 	"bibliothek/internal/mailservice"
@@ -61,13 +62,9 @@ func (t *Tueren) ladeTopfmail(w http.ResponseWriter, r *http.Request, id string)
 // Wechsel keinen, sagt sie nichts. Wartet die Bestellung auf die Bestätigung über ihren Link, zeigt
 // der Link die neuen schon, und der Bogen bleibt dort, aus demselben Grund wie in der Bestellmail
 // (bestellAnhaenge). Sonst hängen die neuen Bögen an der Mail, in den Formaten der Bestellmail.
-func (t *Tueren) ladeNeueEtiketten(ctx context.Context, id string, m topfmail) (pdf.EtikettenWeg, []mailservice.Anhang, error) {
+func (t *Tueren) ladeNeueEtiketten(ctx context.Context, id string, m topfmail, einstellungen *repository.SystemEinstellungen) (pdf.EtikettenWeg, []mailservice.Anhang, error) {
 	if len(m.etikettenVorher) == 0 {
 		return pdf.OhneEtiketten, nil, nil
-	}
-	einstellungen, err := repository.NewEinstellungsAbfragen(t.DB.Pool).Lade(ctx)
-	if err != nil {
-		return pdf.OhneEtiketten, nil, fmt.Errorf("einstellungen lesen: %w", err)
 	}
 	nachher, err := buchetikett.LadeDerBestellung(ctx, t.DB.Pool, id)
 	if err != nil {
@@ -89,6 +86,30 @@ func (t *Tueren) ladeNeueEtiketten(ctx context.Context, id string, m topfmail) (
 	return pdf.BogenLiegtBei, boegen, err
 }
 
+// baueTopfmail baut die Mail zum Topfwechsel mit den neuen Etiketten. Sie trägt keinen Link: Den
+// Bestätigungs-Link hat der Händler schon, und gespeichert ist nur sein Hash.
+func (t *Tueren) baueTopfmail(ctx context.Context, id string, m topfmail, k repository.TopfKorrektur, mittel, vorher string) (mailservice.Nachricht, error) {
+	einstellungen, err := repository.NewEinstellungsAbfragen(t.DB.Pool).Lade(ctx)
+	if err != nil {
+		return mailservice.Nachricht{}, fmt.Errorf("einstellungen lesen: %w", err)
+	}
+	weg, anhaenge, err := t.ladeNeueEtiketten(ctx, id, m, einstellungen)
+	if err != nil {
+		return mailservice.Nachricht{}, err
+	}
+	betreff, text, html, err := service.TopfwechselMail(service.BestellMailWerte{
+		Kundennummer: k.Kundennummer, AnzahlTitel: m.Titel, AnzahlExemplare: m.Exemplare,
+		Link: "", GueltigBis: nil, Mittel: mittel, Nachlass: k.Nachlass, Bestelldatum: m.Bestelldatum,
+		Schule: tuer.SchuleAus(einstellungen),
+	}, vorher, weg)
+	if err != nil {
+		return mailservice.Nachricht{}, err
+	}
+	return mailservice.Nachricht{
+		An: m.Empfaenger, Betreff: betreff, Text: text, HTML: html, Anhaenge: anhaenge, Art: mailservice.MailartBestellung,
+	}, nil
+}
+
 // informiereHaendler verschickt die Mail zum Topfwechsel; false, wenn sie nicht hinausging. Ein
 // Fehler steht im Server-Log mit der Bestellung.
 func (t *Tueren) informiereHaendler(ctx context.Context, id string, m topfmail, k repository.TopfKorrektur, mittel, vorher string) bool {
@@ -96,20 +117,9 @@ func (t *Tueren) informiereHaendler(ctx context.Context, id string, m topfmail, 
 		slog.Error("Topfwechsel: Mail an den Händler nicht versendet, kein Mailserver eingetragen", "bestellung", id)
 		return false
 	}
-	weg, anhaenge, err := t.ladeNeueEtiketten(ctx, id, m)
-	// Die Mail zum Topfwechsel trägt keinen Link: Den Bestätigungs-Link hat der Händler schon, und
-	// gespeichert ist nur sein Hash.
-	var betreff, text, html string
+	nachricht, err := t.baueTopfmail(ctx, id, m, k, mittel, vorher)
 	if err == nil {
-		betreff, text, html, err = service.TopfwechselMail(service.BestellMailWerte{
-			Kundennummer: k.Kundennummer, AnzahlTitel: m.Titel, AnzahlExemplare: m.Exemplare,
-			Link: "", GueltigBis: nil, Mittel: mittel, Nachlass: k.Nachlass, Bestelldatum: m.Bestelldatum,
-		}, vorher, weg)
-	}
-	if err == nil {
-		err = t.Post().Sende(ctx, mailservice.Nachricht{
-			An: m.Empfaenger, Betreff: betreff, Text: text, HTML: html, Anhaenge: anhaenge, Art: mailservice.MailartBestellung,
-		})
+		err = t.Post().Sende(ctx, nachricht)
 	}
 	if err != nil {
 		slog.Error("Topfwechsel: Mail an den Händler nicht versendet", "bestellung", id, "fehler", err)

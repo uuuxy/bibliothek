@@ -25,6 +25,9 @@ func eintrag(vorname, nachname, klasse string) pdf.KontoauszugEintrag {
 	}
 }
 
+// testSchule ist die Schule, deren Name unter den Mails der Tests steht.
+var testSchule = pdf.SchuleInfo{Name: "Testschule"}
+
 var fakeKontoauszugPDF = func(_ pdf.KontoauszugEintrag) ([]byte, error) { return []byte("%PDF-fake"), nil }
 
 // Gruppierung ist der Kern: Aus einer flachen Liste von Abgängern werden Klassen
@@ -97,7 +100,7 @@ func TestVersendeAbgaengerKontoauszuege_EinPDFJeSchueler(t *testing.T) {
 		Eintraege:  []pdf.KontoauszugEintrag{eintrag("Max", "Mustermann", "5a"), eintrag("Erika", "Musterfrau", "5a")},
 	}}
 
-	erg := versendeAbgaengerKontoauszuege(t.Context(), klassen, fakeKontoauszugPDF,
+	erg := versendeAbgaengerKontoauszuege(t.Context(), klassen, testSchule, fakeKontoauszugPDF,
 		func(_ context.Context, m mailservice.Nachricht) error { mails = append(mails, m); return nil })
 
 	if erg.Versendet != 1 || erg.Uebersprungen != 0 || erg.Fehlgeschlagen != 0 {
@@ -119,6 +122,9 @@ func TestVersendeAbgaengerKontoauszuege_EinPDFJeSchueler(t *testing.T) {
 	if mails[0].Art != mailservice.MailartAbgaenger {
 		t.Errorf("Art = %q, erwartet %q", mails[0].Art, mailservice.MailartAbgaenger)
 	}
+	if ende := "\n\n" + testSchule.MailGruss(); !strings.HasSuffix(mails[0].Text, ende) {
+		t.Errorf("Text = %q, erwartet das Ende %q", mails[0].Text, ende)
+	}
 }
 
 // Klassen ohne Adresse oder ohne offene Ausleihen bekommen keine Mail.
@@ -130,7 +136,7 @@ func TestVersendeAbgaengerKontoauszuege_SkipLogik(t *testing.T) {
 		{Klasse: "7c", Empfaenger: "lehrer7c@schule.de", Eintraege: nil},
 	}
 
-	erg := versendeAbgaengerKontoauszuege(t.Context(), klassen, fakeKontoauszugPDF,
+	erg := versendeAbgaengerKontoauszuege(t.Context(), klassen, testSchule, fakeKontoauszugPDF,
 		func(_ context.Context, m mailservice.Nachricht) error {
 			empfaenger = append(empfaenger, m.An)
 			return nil
@@ -162,7 +168,7 @@ func TestVersendeAbgaengerKontoauszuege_EinzelnesPDFScheitert(t *testing.T) {
 		Klasse:     "5a",
 		Empfaenger: "lehrer5a@schule.de",
 		Eintraege:  []pdf.KontoauszugEintrag{eintrag("Kaputt", "Fall", "5a"), eintrag("Heile", "Welt", "5a")},
-	}}, kaputt, sammeln)
+	}}, testSchule, kaputt, sammeln)
 
 	if erg.Versendet != 1 || erg.Uebersprungen != 0 || erg.Fehlgeschlagen != 0 {
 		t.Fatalf("%+v, erwartet sent=1 — ein kaputtes PDF darf die Klasse nicht blockieren", erg)
@@ -176,7 +182,7 @@ func TestVersendeAbgaengerKontoauszuege_EinzelnesPDFScheitert(t *testing.T) {
 		Klasse:     "6b",
 		Empfaenger: "lehrer6b@schule.de",
 		Eintraege:  []pdf.KontoauszugEintrag{eintrag("Kaputt", "Fall", "6b")},
-	}}, kaputt, sammeln)
+	}}, testSchule, kaputt, sammeln)
 
 	if erg.Versendet != 0 || erg.Uebersprungen != 0 || erg.Fehlgeschlagen != 1 {
 		t.Fatalf("%+v, erwartet failed=1 — alle PDFs kaputt ist ein Problem, keine Absicht; und ohne Anhang keine leere Mail", erg)
@@ -233,7 +239,7 @@ func TestVersendeAbgaengerKontoauszuege_MailausfallIstFehlgeschlagen(t *testing.
 
 	// Einzelfehler vor dem Mailserver (unlesbare Adresse): failed, kein Abbruch. Die Adresse, die
 	// der Server abweist, prüft der Test darunter über den echten Versand.
-	erg := versendeAbgaengerKontoauszuege(t.Context(), klassen, fakeKontoauszugPDF,
+	erg := versendeAbgaengerKontoauszuege(t.Context(), klassen, testSchule, fakeKontoauszugPDF,
 		func(_ context.Context, m mailservice.Nachricht) error {
 			if m.An == "kl10a@schule.de" {
 				return errors.New("invalid recipient email address")
@@ -245,7 +251,7 @@ func TestVersendeAbgaengerKontoauszuege_MailausfallIstFehlgeschlagen(t *testing.
 	}
 
 	// Totes Relay (ErrSMTPVersand): Abbruch, die restlichen zählen als fehlgeschlagen.
-	erg = versendeAbgaengerKontoauszuege(t.Context(), klassen, fakeKontoauszugPDF,
+	erg = versendeAbgaengerKontoauszuege(t.Context(), klassen, testSchule, fakeKontoauszugPDF,
 		func(context.Context, mailservice.Nachricht) error {
 			return fmt.Errorf("%w: dial tcp: timeout", mailservice.ErrSMTPVersand)
 		})
@@ -267,7 +273,7 @@ func TestVersendeAbgaengerKontoauszuege_AbgewieseneKlasseHaeltDenLaufNichtAn(t *
 	}
 	post, sitzungen := tuertest.FangeMailAbMit(t, smtptest.KenntEmpfaengerNicht)
 
-	erg := versendeAbgaengerKontoauszuege(t.Context(), klassen, fakeKontoauszugPDF, post.Sende)
+	erg := versendeAbgaengerKontoauszuege(t.Context(), klassen, testSchule, fakeKontoauszugPDF, post.Sende)
 
 	soll := versandErgebnis{Versendet: 2, Fehlgeschlagen: 1, NichtZugestellt: []string{"10b"}}
 	if diff := cmp.Diff(soll, erg); diff != "" {
@@ -306,7 +312,7 @@ func TestVersendeAbgaengerKontoauszuege_UnerreichbarerServerBrichtDenLaufAb(t *t
 		return mailservice.SMTPKonfig{Host: host, Port: port, Absender: "bibliothek@schule.invalid"}, nil
 	})
 
-	erg := versendeAbgaengerKontoauszuege(t.Context(), klassen, fakeKontoauszugPDF, post.Sende)
+	erg := versendeAbgaengerKontoauszuege(t.Context(), klassen, testSchule, fakeKontoauszugPDF, post.Sende)
 
 	soll := versandErgebnis{Fehlgeschlagen: 2, Abgebrochen: true}
 	if diff := cmp.Diff(soll, erg); diff != "" {
@@ -331,7 +337,7 @@ func TestVersendeAbgaengerKontoauszuege_NachAbbruchBleibtUebersprungenUebersprun
 		{Klasse: "10e", Empfaenger: "kl10e@schule.de", Eintraege: []pdf.KontoauszugEintrag{eintrag("Ida", "S", "10e")}},
 	}
 	pdfs := 0
-	erg := versendeAbgaengerKontoauszuege(t.Context(), klassen,
+	erg := versendeAbgaengerKontoauszuege(t.Context(), klassen, testSchule,
 		func(e pdf.KontoauszugEintrag) ([]byte, error) {
 			pdfs++
 			return fakeKontoauszugPDF(e)

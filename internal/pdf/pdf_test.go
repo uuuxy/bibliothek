@@ -206,13 +206,28 @@ func TestKopfnameUndAnschriftzeile(t *testing.T) {
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
-			if got := f.schule.kopfname(); got != f.kopf {
-				t.Errorf("kopfname() = %q, erwartet %q", got, f.kopf)
+			if got := f.schule.Kopfname(); got != f.kopf {
+				t.Errorf("Kopfname() = %q, erwartet %q", got, f.kopf)
 			}
 			if got := f.schule.anschriftzeile(); got != f.anschrift {
 				t.Errorf("anschriftzeile() = %q, erwartet %q", got, f.anschrift)
 			}
 		})
+	}
+}
+
+// Eine Mail endet wie ein Brief; die Schule, die dort im Kopf steht, folgt unter dem Namen.
+func TestMailGruss_EndetWieEinBriefUndNenntDieSchule(t *testing.T) {
+	for name, fall := range map[string]struct {
+		schule   SchuleInfo
+		erwartet string
+	}{
+		"mit Namen":  {testSchule(), "Mit freundlichen Grüßen\n\nDas Bibliotheksteam\nErika-Muster-Schule"},
+		"ohne Namen": {SchuleInfo{}, "Mit freundlichen Grüßen\n\nDas Bibliotheksteam\nSchulbibliothek"},
+	} {
+		if got := fall.schule.MailGruss(); got != fall.erwartet {
+			t.Errorf("%s: MailGruss() = %q, erwartet %q", name, got, fall.erwartet)
+		}
 	}
 }
 
