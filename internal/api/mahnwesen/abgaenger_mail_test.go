@@ -122,7 +122,10 @@ func TestVersendeAbgaengerKontoauszuege_EinPDFJeSchueler(t *testing.T) {
 	if mails[0].Art != mailservice.MailartAbgaenger {
 		t.Errorf("Art = %q, erwartet %q", mails[0].Art, mailservice.MailartAbgaenger)
 	}
-	if ende := "\n\n" + testSchule.MailGruss(); !strings.HasSuffix(mails[0].Text, ende) {
+	// Der Satz steht in einer Zeile: Ein Umbruch mittendrin reißt ihn im Mailprogramm auseinander.
+	ende := "\nBitte geben Sie die Blätter aus; die Freigabezeile wird nach der Rückgabe in der Bibliothek abgezeichnet.\n\n" +
+		testSchule.MailGruss()
+	if !strings.HasSuffix(mails[0].Text, ende) {
 		t.Errorf("Text = %q, erwartet das Ende %q", mails[0].Text, ende)
 	}
 }

@@ -259,7 +259,7 @@ func baueAbgaengerMail(kl abgaengerKlasse, anhaenge []mailservice.Anhang, schule
 			"anbei erhalten Sie die Kontoauszüge der Abgänger der Klasse %s, Stand %s.\n\n"+
 			"Betroffene Schülerinnen und Schüler: %d\n\n"+
 			"Für jede Schülerin und jeden Schüler liegt ein Blatt mit den noch nicht zurückgegebenen Medien bei.\n"+
-			"Bitte geben Sie die Blätter aus; die Freigabezeile wird nach der Rückgabe\n"+
+			"Bitte geben Sie die Blätter aus; die Freigabezeile wird nach der Rückgabe "+
 			"in der Bibliothek abgezeichnet.\n\n"+
 			"%s",
 		kl.Klasse,
