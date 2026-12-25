@@ -80,6 +80,7 @@ func (t *Tueren) sendeBestellmail(ctx context.Context, d bestellmailDaten) (mitL
 	// ohne Bestätigungsschritt raus. Ein Link auf den internen Servernamen wäre beim
 	// Lieferanten wertlos und sähe trotzdem echt aus.
 	link := bestelllink.Adresse(einstellungen.AdresseFuerLinks(), d.Token)
+	weg := etikettenWeg(d.Etiketten, link)
 	werte := service.BestellMailWerte{
 		Kundennummer:    d.Kundennummer,
 		AnzahlTitel:     len(d.Positionen),
@@ -90,6 +91,7 @@ func (t *Tueren) sendeBestellmail(ctx context.Context, d bestellmailDaten) (mitL
 		Nachlass:        d.Nachlass,
 		Bestelldatum:    d.Bestelldatum,
 		Schule:          schule,
+		EtikettenWeg:    weg,
 	}
 	betreff, text := service.LoeseBestellMailAuf(betreffVorlage, textVorlage, werte)
 	text, html, err := service.SetzeKasten(text, werte)
@@ -98,22 +100,21 @@ func (t *Tueren) sendeBestellmail(ctx context.Context, d bestellmailDaten) (mitL
 	}
 
 	err = t.verschickeBestellmail(ctx, bestellMail{
-		Empfaenger:           d.Empfaenger,
-		Lieferant:            d.Lieferant,
-		Kundennummer:         d.Kundennummer,
-		Betreff:              betreff,
-		Text:                 text,
-		HTML:                 html,
-		Positionen:           d.Positionen,
-		Etiketten:            d.Etiketten,
-		MitVorabBarcodes:     len(d.Etiketten) > 0,
-		IstHauptlieferant:    d.IstHauptlieferant,
-		MitBestaetigungsLink: link != "",
-		Schule:               schule,
-		EtikettKopf:          buchetikett.KopfAus(einstellungen),
-		Mittel:               d.Mittel,
-		Nachlass:             d.Nachlass,
-		Bestelldatum:         d.Bestelldatum,
+		Empfaenger:        d.Empfaenger,
+		Lieferant:         d.Lieferant,
+		Kundennummer:      d.Kundennummer,
+		Betreff:           betreff,
+		Text:              text,
+		HTML:              html,
+		Positionen:        d.Positionen,
+		Etiketten:         d.Etiketten,
+		EtikettenWeg:      weg,
+		IstHauptlieferant: d.IstHauptlieferant,
+		Schule:            schule,
+		EtikettKopf:       buchetikett.KopfAus(einstellungen),
+		Mittel:            d.Mittel,
+		Nachlass:          d.Nachlass,
+		Bestelldatum:      d.Bestelldatum,
 	})
 	return link != "", err
 }

@@ -26,7 +26,7 @@ const testLink = "https://bib.example.invalid/bestellung/TESTTOKEN"
 // Migration 052 kennt {{.BestaetigungsLink}} nicht. Der Link muss trotzdem mit.
 func TestBestellmail_LinkWirdAngehaengtWennVorlageIhnNichtKennt(t *testing.T) {
 	_, body := LoeseBestellMailAuf("Betreff", "Sehr geehrte Damen und Herren,\n\nanbei die Bestellung.",
-		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: nil, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}})
+		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: nil, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}, EtikettenWeg: pdf.OhneEtiketten})
 
 	if !strings.Contains(body, testLink) {
 		t.Fatalf("Link fehlt in der Mail — der Lieferant bekäme nichts zum Anklicken.\nBody:\n%s", body)
@@ -44,7 +44,7 @@ func TestBestellmail_AusgelieferteVorlageBrauchtDenAnhaengePfad(t *testing.T) {
 		t.Skip("Vorlage trägt den Platzhalter jetzt selbst — Anhänge-Pfad nicht mehr nötig")
 	}
 	_, body := LoeseBestellMailAuf(bestellMailVorgabeBetreff, bestellMailVorgabeText,
-		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: nil, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}})
+		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: nil, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}, EtikettenWeg: pdf.OhneEtiketten})
 	if !strings.Contains(body, testLink) {
 		t.Fatal("die ausgelieferte Vorlage verschickt den Link nicht")
 	}
@@ -55,7 +55,7 @@ func TestBestellmail_AusgelieferteVorlageBrauchtDenAnhaengePfad(t *testing.T) {
 func TestBestellmail_PlatzhalterWirdErsetztUndNichtVerdoppelt(t *testing.T) {
 	vorlage := "Guten Tag,\n\nBestätigung hier: {{.BestaetigungsLink}}\n\nViele Grüße"
 	_, body := LoeseBestellMailAuf("Betreff", vorlage,
-		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: nil, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}})
+		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: nil, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}, EtikettenWeg: pdf.OhneEtiketten})
 
 	if strings.Contains(body, "{{.BestaetigungsLink}}") {
 		t.Error("Platzhalter blieb unersetzt im Text stehen")
@@ -75,12 +75,12 @@ func TestBestellmail_OhneLinkBleibtDieMailSauber(t *testing.T) {
 	for name, vorlage := range faelle {
 		t.Run(name, func(t *testing.T) {
 			_, body := LoeseBestellMailAuf("Betreff", vorlage,
-				BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: "", GueltigBis: nil, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}})
+				BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: "", GueltigBis: nil, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}, EtikettenWeg: pdf.OhneEtiketten})
 
 			if strings.Contains(body, "{{.BestaetigungsLink}}") {
 				t.Error("unaufgelöster Platzhalter in der Mail an den Lieferanten")
 			}
-			if strings.Contains(body, "Etiketten wählen, drucken") {
+			if strings.Contains(body, "Bestellung bestätigen:") {
 				t.Error("Link-Absatz angehängt, obwohl es gar keinen Link gibt")
 			}
 		})
@@ -92,19 +92,19 @@ func TestBestellmail_OhneLinkBleibtDieMailSauber(t *testing.T) {
 func TestBestellmail_FristStehtAlsDatumInDerMail(t *testing.T) {
 	bis := time.Date(2026, 9, 29, 12, 0, 0, 0, time.UTC)
 	_, body := LoeseBestellMailAuf("Betreff", "anbei die Bestellung.",
-		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: &bis, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}})
+		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: &bis, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}, EtikettenWeg: pdf.OhneEtiketten})
 	if !strings.Contains(body, "bis zum 29.09.2026 gültig") {
 		t.Errorf("Ablaufdatum fehlt im angehängten Absatz:\n%s", body)
 	}
 	_, body = LoeseBestellMailAuf("Betreff", "Link: {{.BestaetigungsLink}} (gültig bis {{.LinkGueltigBis}})",
-		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: &bis, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}})
+		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: &bis, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}, EtikettenWeg: pdf.OhneEtiketten})
 	if !strings.Contains(body, "(gültig bis 29.09.2026)") {
 		t.Errorf("Platzhalter {{.LinkGueltigBis}} nicht ersetzt:\n%s", body)
 	}
 
 	// Ohne öffentliche Adresse steht kein Link in der Mail, also auch kein Ablauf.
 	_, body = LoeseBestellMailAuf("Betreff", "Gültig bis: {{.LinkGueltigBis}}.",
-		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: "", GueltigBis: &bis, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}})
+		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: "", GueltigBis: &bis, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}, EtikettenWeg: pdf.OhneEtiketten})
 	if !strings.Contains(body, "Gültig bis: .") {
 		t.Errorf("Die Mail nennt einen Ablauf, aber keinen Link:\n%s", body)
 	}
@@ -116,7 +116,7 @@ func TestBestellmail_FristStehtAlsDatumInDerMail(t *testing.T) {
 func TestBestellmail_FristIstDerKalendertagDerSchule(t *testing.T) {
 	bis := time.Date(2026, 9, 29, 22, 30, 0, 0, time.UTC)
 	_, body := LoeseBestellMailAuf("Betreff", "anbei die Bestellung.",
-		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: &bis, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}})
+		BestellMailWerte{Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: &bis, Mittel: "", Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{}, EtikettenWeg: pdf.OhneEtiketten})
 	if !strings.Contains(body, "bis zum 30.09.2026 gültig") {
 		t.Errorf("Frist steht nicht als Schultag (30.09.2026) in der Mail:\n%s", body)
 	}

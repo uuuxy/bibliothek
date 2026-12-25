@@ -100,8 +100,8 @@ func (t *Tueren) baueTopfmail(ctx context.Context, id string, m topfmail, k repo
 	betreff, text, html, err := service.TopfwechselMail(service.BestellMailWerte{
 		Kundennummer: k.Kundennummer, AnzahlTitel: m.Titel, AnzahlExemplare: m.Exemplare,
 		Link: "", GueltigBis: nil, Mittel: mittel, Nachlass: k.Nachlass, Bestelldatum: m.Bestelldatum,
-		Schule: tuer.SchuleAus(einstellungen),
-	}, vorher, weg)
+		Schule: tuer.SchuleAus(einstellungen), EtikettenWeg: weg,
+	}, vorher)
 	if err != nil {
 		return mailservice.Nachricht{}, err
 	}

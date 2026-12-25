@@ -11,6 +11,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
+	"bibliothek/internal/pdf"
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/pkg/mitteltopf"
 	"bibliothek/internal/pkg/schulzeit"
@@ -72,6 +73,9 @@ func TestBestellversand_MitAdresseGehtDerLinkRausUndKeineEtikettenboegen(t *test
 	if gruss < link {
 		t.Errorf("der Bestätigungs-Link steht nicht vor dem Gruß:\n%s", text)
 	}
+	if !strings.Contains(text, "Etiketten wählen, drucken und Bestellung bestätigen:") || strings.Contains(text, "Bogen") {
+		t.Errorf("die Mail nennt nicht die Etiketten hinter dem Link oder kündigt einen Bogen an, der nicht beiliegt:\n%s", text)
+	}
 	// Und die Etiketten liegen nicht daneben im Postfach: Wer sie von dort druckt,
 	// klickt den Link nie — die Schule wartete dann auf eine Bestätigung, die nie kommt.
 	for _, name := range []string{"etiketten_klein", "etiketten_gross"} {
@@ -112,8 +116,12 @@ func TestBestellversand_OhneAdresseWarntUndLegtDieBoegenBei(t *testing.T) {
 	}
 
 	nachricht := smtptest.WarteAufMail(t, sitzungen)
-	if strings.Contains(smtptest.TextAusMail(t, nachricht), "/bestellung/") {
+	text := smtptest.TextAusMail(t, nachricht)
+	if strings.Contains(text, "/bestellung/") {
 		t.Error("Link in der Mail, obwohl keine öffentliche Adresse hinterlegt ist")
+	}
+	if !strings.Contains(text, pdf.BarcodebogenSatz) {
+		t.Errorf("die Mail sagt nicht, dass der Bogen beiliegt:\n%s", text)
 	}
 	for _, name := range []string{"etiketten_klein", "etiketten_gross"} {
 		if !strings.Contains(nachricht, name) {

@@ -434,7 +434,7 @@ Ihre Schulbibliothek'
     'Buchbestellung {{.Mittel}}, {{.Nachlass}}, vom {{.Datum}}, Kundennummer {{.Kundennummer}}',
     'Sehr geehrte Damen und Herren,
 
-anbei erhalten Sie unsere Buchbestellung vom {{.Datum}} zur Kundennummer {{.Kundennummer}} sowie den zugehörigen Barcode-Bogen zur Vorab-Beklebung der Exemplare.
+anbei erhalten Sie unsere Buchbestellung vom {{.Datum}} zur Kundennummer {{.Kundennummer}}.
 
 Diese Bestellung: {{.Mittel}}. Den Vermerk finden Sie auch im Anschreiben; bitte führen Sie ihn auf der Rechnung.
 
@@ -2112,7 +2112,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('214_eigene_signatur_nachgeholt.sql'),
 ('215_bestellsumme_je_zeile.sql'),
 ('216_kollegen_als_ehemalige.sql'),
-('217_haendlermail_nennt_die_schule.sql')
+('217_haendlermail_nennt_die_schule.sql'),
+('218_haendlermail_ohne_bogen_im_text.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

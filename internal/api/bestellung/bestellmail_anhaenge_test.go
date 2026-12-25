@@ -29,14 +29,14 @@ func testEtiketten() []buchetikett.Etikett {
 
 func testBestellMail() bestellMail {
 	return bestellMail{
-		Empfaenger:       "haendler@example.invalid",
-		Betreff:          "Buchbestellung",
-		Text:             "Sehr geehrte Damen und Herren,",
-		Positionen:       []bestellterTitel{{Titel: "Mathematik 5", Autor: "Autor", ISBN: "978", Menge: 2}},
-		Etiketten:        testEtiketten(),
-		MitVorabBarcodes: true,
-		Schule:           pdf.SchuleInfo{Name: "Testschule"},
-		Mittel:           mitteltopf.Land,
+		Empfaenger:   "haendler@example.invalid",
+		Betreff:      "Buchbestellung",
+		Text:         "Sehr geehrte Damen und Herren,",
+		Positionen:   []bestellterTitel{{Titel: "Mathematik 5", Autor: "Autor", ISBN: "978", Menge: 2}},
+		Etiketten:    testEtiketten(),
+		EtikettenWeg: pdf.BogenLiegtBei,
+		Schule:       pdf.SchuleInfo{Name: "Testschule"},
+		Mittel:       mitteltopf.Land,
 	}
 }
 
@@ -61,7 +61,7 @@ func anhangNamen(t *testing.T, m bestellMail) []string {
 func TestBestellAnhaenge_MitLinkKeineEtikettenbogen(t *testing.T) {
 	m := testBestellMail()
 	m.IstHauptlieferant = true
-	m.MitBestaetigungsLink = true
+	m.EtikettenWeg = pdf.BogenHinterLink
 
 	namen := anhangNamen(t, m)
 
@@ -80,7 +80,6 @@ func TestBestellAnhaenge_MitLinkKeineEtikettenbogen(t *testing.T) {
 func TestBestellAnhaenge_OhneLinkLiegenDieBoegenBei(t *testing.T) {
 	m := testBestellMail()
 	m.IstHauptlieferant = true
-	m.MitBestaetigungsLink = false
 
 	pruefeEnthalten(t, anhangNamen(t, m),
 		"bestellanschreiben", "barcode_mapping", "etiketten_klein", "etiketten_gross")
@@ -101,31 +100,32 @@ func TestBestellAnhaenge_NormalerLieferantOhneGrossesEtikett(t *testing.T) {
 // Ohne Vorab-Barcodes gibt es weder Bogen noch CSV — und im Anschreiben keine Klebeanweisung.
 func TestBestellAnhaenge_OhneVorabBarcodesNurDasAnschreiben(t *testing.T) {
 	m := testBestellMail()
-	m.MitVorabBarcodes = false
+	m.EtikettenWeg = pdf.OhneEtiketten
 
 	if namen := anhangNamen(t, m); len(namen) != 1 || namen[0] != "bestellanschreiben" {
 		t.Errorf("Anlagen = %v, erwartet nur das Anschreiben", namen)
 	}
 }
 
-// Der Satz im Anschreiben und die Anlagen hängen an derselben Entscheidung: Der Brief nennt den
-// beigefügten Bogen nur, wenn er beiliegt, den Link nur, wenn die Etiketten dahinter liegen, und
-// ohne Vorab-Barcodes keines von beiden.
+// Der Satz im Anschreiben und die Anlagen hängen an derselben Entscheidung (etikettenWeg): Der Brief
+// nennt den beigefügten Bogen nur, wenn er beiliegt, den Link nur, wenn die Etiketten dahinter
+// liegen, und ohne Vorab-Barcodes keines von beiden.
 func TestBestellAnhaenge_DasAnschreibenNenntDenWegSeinerEtiketten(t *testing.T) {
-	const bogen, link = "aus dem beigefügten Bogen", "Link in dieser E-Mail"
+	const bogen, link, adresse = "aus dem beigefügten Bogen", "Link in dieser E-Mail", "https://bib.example.invalid/bestellung/T"
 	for _, f := range []struct {
-		name                   string
-		vorabBarcodes, mitLink bool
-		muss                   string
-		bogenLiegtBei          bool
+		name          string
+		etiketten     []buchetikett.Etikett
+		adresse       string
+		muss          string
+		bogenLiegtBei bool
 	}{
-		{"Bogen an der Mail", true, false, bogen, true},
-		{"Etiketten hinter dem Link", true, true, link, false},
-		{"ohne Vorab-Barcodes", false, false, "", false},
-		{"ohne Vorab-Barcodes, mit Link", false, true, "", false},
+		{"Bogen an der Mail", testEtiketten(), "", bogen, true},
+		{"Etiketten hinter dem Link", testEtiketten(), adresse, link, false},
+		{"ohne Vorab-Barcodes", nil, "", "", false},
+		{"ohne Vorab-Barcodes, mit Link", nil, adresse, "", false},
 	} {
 		m := testBestellMail()
-		m.MitVorabBarcodes, m.MitBestaetigungsLink = f.vorabBarcodes, f.mitLink
+		m.Etiketten, m.EtikettenWeg = f.etiketten, etikettenWeg(f.etiketten, f.adresse)
 		anhaenge, err := bestellAnhaenge(m)
 		if err != nil {
 			t.Fatalf("%s: %v", f.name, err)

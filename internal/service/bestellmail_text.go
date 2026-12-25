@@ -27,7 +27,7 @@ import (
 // die festen Mails (pdf.SchuleInfo.MailGruss).
 const (
 	bestellMailVorgabeBetreff = "Buchbestellung {{.Mittel}}, {{.Nachlass}}, vom {{.Datum}}, Kundennummer {{.Kundennummer}}"
-	bestellMailVorgabeText    = "Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Buchbestellung vom {{.Datum}} zur Kundennummer {{.Kundennummer}} sowie den zugehörigen Barcode-Bogen zur Vorab-Beklebung der Exemplare.\n\nDiese Bestellung: {{.Mittel}}. Den Vermerk finden Sie auch im Anschreiben; bitte führen Sie ihn auf der Rechnung.\n\nBestellte Titel: {{.AnzahlTitel}}\nGesamtanzahl Exemplare: {{.AnzahlExemplare}}\n\nMit freundlichen Grüßen\n\nDas Bibliotheksteam\n{{.Schule}}"
+	bestellMailVorgabeText    = "Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere Buchbestellung vom {{.Datum}} zur Kundennummer {{.Kundennummer}}.\n\nDiese Bestellung: {{.Mittel}}. Den Vermerk finden Sie auch im Anschreiben; bitte führen Sie ihn auf der Rechnung.\n\nBestellte Titel: {{.AnzahlTitel}}\nGesamtanzahl Exemplare: {{.AnzahlExemplare}}\n\nMit freundlichen Grüßen\n\nDas Bibliotheksteam\n{{.Schule}}"
 )
 
 // LadeBestellMailVorlage lädt Betreff und Text der Bestellmail. Fehlt die gespeicherte Vorlage, ist ein
@@ -70,6 +70,8 @@ type BestellMailWerte struct {
 	Bestelldatum time.Time
 	// Schule ist die bestellende Schule; {{.Schule}} nennt ihren Namen.
 	Schule pdf.SchuleInfo
+	// EtikettenWeg sagt, wie der Händler an die Aufkleber kommt; die Mail nennt nur diesen Weg.
+	EtikettenWeg pdf.EtikettenWeg
 }
 
 // NachlassText ist der Nachlass, wie er in Betreff, Kasten und Anschreiben steht; leer ohne Satz.
@@ -82,7 +84,8 @@ func NachlassText(nachlass *int) string {
 
 // LoeseBestellMailAuf ersetzt die Platzhalter der Bestellvorlage in Betreff und Text. Setzt die
 // Vorlage den Topf, den Nachlass im Betreff oder den Link nicht selbst, ergänzt die Funktion sie:
-// Vermerk und Nachlass richten die Rechnung, und ohne den Link bestätigt der Händler nicht.
+// Vermerk und Nachlass richten die Rechnung, und ohne den Link bestätigt der Händler nicht. Hängt der
+// Etikettenbogen an der Mail, steht darin derselbe Satz wie im Anschreiben.
 func LoeseBestellMailAuf(betreff, text string, werte BestellMailWerte) (betreffFertig, textFertig string) {
 	// Ohne gültigen Topf bleiben Platzhalter und Vermerk aus. Verschickt wird eine solche Mail
 	// nicht: Ihr Anschreiben lehnt den Topf ab.
@@ -114,7 +117,10 @@ func LoeseBestellMailAuf(betreff, text string, werte BestellMailWerte) (betreffF
 	if nachlass != "" && !strings.Contains(betreff, platzhalterNachlass) {
 		betreffFertig += " · " + nachlass
 	}
-	return betreffFertig, ergaenzeLinkAbsatz(textFertig, text, werte.Link, werte.GueltigBis)
+	if werte.EtikettenWeg == pdf.BogenLiegtBei {
+		textFertig = vorDenGruss(textFertig, pdf.BarcodebogenSatz)
+	}
+	return betreffFertig, ergaenzeLinkAbsatz(textFertig, text, werte)
 }
 
 // vorDenGruss setzt einen Absatz vor den Gruß am Ende des Texts, denn unter der Unterschrift liest
@@ -143,8 +149,9 @@ func ergaenzeMittelVermerk(betreff, text, rohBetreff, rohText string, texte mitt
 	return betreff, text
 }
 
-// linkAbsatz trägt den Link, wenn die Vorlage ihn nicht selbst setzt.
-const linkAbsatz = "Etiketten wählen, drucken und Bestellung bestätigen:\n%s\n\nDer Link ist bis zum %s gültig und gehört nur zu dieser Bestellung."
+// linkAbsatz trägt den Link, wenn die Vorlage ihn nicht selbst setzt. Vorn steht, was die Seite
+// dahinter bietet.
+const linkAbsatz = "%s:\n%s\n\nDer Link ist bis zum %s gültig und gehört nur zu dieser Bestellung."
 
 // linkFrist nennt den Ablauf für Mail und Platzhalter {{.LinkGueltigBis}} als Kalendertag der
 // Schule. Der Wert kommt als TIMESTAMPTZ aus der Datenbank und trägt die Zone des Servers, im
@@ -160,15 +167,19 @@ func linkFrist(gueltigBis *time.Time) string {
 // ergaenzeLinkAbsatz setzt den Link dazu, falls die Vorlage keinen Platzhalter dafür hat. Geprüft
 // wird die rohe Vorlage: Nach dem Ersetzen ist nicht mehr zu sehen, ob der Platzhalter je da
 // war.
-func ergaenzeLinkAbsatz(aufgeloest, rohText, link string, gueltigBis *time.Time) string {
-	if link == "" || strings.Contains(rohText, "{{.BestaetigungsLink}}") {
+func ergaenzeLinkAbsatz(aufgeloest, rohText string, werte BestellMailWerte) string {
+	if werte.Link == "" || strings.Contains(rohText, "{{.BestaetigungsLink}}") {
 		return aufgeloest
 	}
-	frist := linkFrist(gueltigBis)
+	frist := linkFrist(werte.GueltigBis)
 	if frist == "" {
 		frist = "Ablauf laut Bestellhistorie"
 	}
-	return vorDenGruss(aufgeloest, fmt.Sprintf(linkAbsatz, link, frist))
+	aufgabe := "Bestellung bestätigen"
+	if werte.EtikettenWeg == pdf.BogenHinterLink {
+		aufgabe = "Etiketten wählen, drucken und Bestellung bestätigen"
+	}
+	return vorDenGruss(aufgeloest, fmt.Sprintf(linkAbsatz, aufgabe, werte.Link, frist))
 }
 
 // datumsformatDE ist die Schreibweise eines Datums in Mail und Zulauf (TT.MM.JJJJ).

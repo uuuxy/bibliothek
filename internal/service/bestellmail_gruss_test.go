@@ -17,6 +17,7 @@ func TestBestellmail_ErgaenztesStehtVorDemGruss(t *testing.T) {
 	werte := BestellMailWerte{
 		Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: testLink, GueltigBis: &bis,
 		Mittel: mitteltopf.Land, Nachlass: nil, Bestelldatum: testBestelldatum, Schule: pdf.SchuleInfo{Name: "Testschule"},
+		EtikettenWeg: pdf.BogenHinterLink,
 	}
 	const (
 		link = "Etiketten wählen, drucken und Bestellung bestätigen:\n" + testLink +
@@ -52,7 +53,7 @@ func TestBestellmail_VorgabeEndetWieDieFestenMails(t *testing.T) {
 	schule := pdf.SchuleInfo{Name: "Testschule"}
 	_, text := LoeseBestellMailAuf(bestellMailVorgabeBetreff, bestellMailVorgabeText, BestellMailWerte{
 		Kundennummer: "K-1", AnzahlTitel: 2, AnzahlExemplare: 5, Link: "", GueltigBis: nil,
-		Mittel: mitteltopf.Land, Nachlass: nil, Bestelldatum: testBestelldatum, Schule: schule,
+		Mittel: mitteltopf.Land, Nachlass: nil, Bestelldatum: testBestelldatum, Schule: schule, EtikettenWeg: pdf.OhneEtiketten,
 	})
 	if erwartet := "Gesamtanzahl Exemplare: 5\n\n" + schule.MailGruss(); !strings.HasSuffix(text, erwartet) {
 		t.Errorf("Text %q, erwartet das Ende %q", text, erwartet)

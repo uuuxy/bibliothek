@@ -22,12 +22,12 @@ import (
 func TestBestellanschreibenNenntBarcodebogenNurWennErBeiliegt(t *testing.T) {
 	const vermerk = "Vermerk-Probe."
 	mit := bestellanschreibenText(BogenLiegtBei, vermerk)
-	if !strings.Contains(mit, barcodebogenSatz) {
+	if !strings.Contains(mit, BarcodebogenSatz) {
 		t.Error("Mit Bogen: Der Hinweis auf die Aufkleber fehlt im Anschreiben")
 	}
 
 	ohne := bestellanschreibenText(OhneEtiketten, vermerk)
-	if strings.Contains(ohne, barcodebogenSatz) {
+	if strings.Contains(ohne, BarcodebogenSatz) {
 		t.Error("Ohne Bogen: Das Anschreiben verweist auf eine Anlage, die nicht existiert")
 	}
 
@@ -35,7 +35,7 @@ func TestBestellanschreibenNenntBarcodebogenNurWennErBeiliegt(t *testing.T) {
 	// vom beigefügten Bogen stehen, suchte der Händler eine Anlage, die es nicht gibt, und der
 	// Link, der die Bestätigung trägt, bliebe ungeklickt.
 	ueberLink := bestellanschreibenText(BogenHinterLink, vermerk)
-	if strings.Contains(ueberLink, barcodebogenSatz) {
+	if strings.Contains(ueberLink, BarcodebogenSatz) {
 		t.Error("Bogen hinter dem Link: Das Anschreiben verweist trotzdem auf eine beigefügte Anlage")
 	}
 	if !strings.Contains(ueberLink, "Link in dieser E-Mail") {

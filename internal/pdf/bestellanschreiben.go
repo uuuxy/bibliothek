@@ -8,8 +8,8 @@ import (
 	"bibliothek/internal/pkg/schulzeit"
 )
 
-// EtikettenWeg sagt, wie der Lieferant an die Aufkleber kommt. Daran hängt ein Satz im
-// Anschreiben, und der darf nichts anderes behaupten als das, was der Lieferant vor sich hat.
+// EtikettenWeg sagt, wie der Lieferant an die Aufkleber kommt. Daran hängt ein Satz in Anschreiben
+// und Mail, und der darf nichts anderes behaupten als das, was der Lieferant vor sich hat.
 type EtikettenWeg int
 
 const (
@@ -44,9 +44,9 @@ type Bestellanschreiben struct {
 	Positionen   []BestellPosition
 }
 
-// barcodebogenSatz weist den Lieferanten an, die Exemplare vorab zu bekleben. Er steht nur im
-// Brief, wenn der Bogen der Mail beiliegt.
-const barcodebogenSatz = "Bitte versehen Sie die gelieferten Exemplare vorab mit den Barcode- oder QR-Code-Aufklebern aus dem beigefügten Bogen.\n"
+// BarcodebogenSatz weist den Lieferanten an, die Exemplare vorab zu bekleben. Er steht nur dann in
+// Brief und Mail, wenn der Bogen der Mail beiliegt.
+const BarcodebogenSatz = "Bitte versehen Sie die gelieferten Exemplare vorab mit den Barcode- oder QR-Code-Aufklebern aus dem beigefügten Bogen."
 
 // linkbogenSatz steht an seiner Stelle, wenn der Bogen hinter dem Link der Mail liegt, und
 // nennt den Weg dorthin: Ein Verweis auf eine Anlage, die es nicht gibt, kostet eine Rückfrage.
@@ -60,7 +60,7 @@ func bestellanschreibenText(weg EtikettenWeg, vermerk string) string {
 		vermerk + "\n"
 	switch weg {
 	case BogenLiegtBei:
-		text += barcodebogenSatz
+		text += BarcodebogenSatz + "\n"
 	case BogenHinterLink:
 		text += linkbogenSatz
 	case OhneEtiketten:

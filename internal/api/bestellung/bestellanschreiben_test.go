@@ -16,7 +16,7 @@ import (
 
 // anschreibenBlatt druckt das Anschreiben, wie die Anlagen der Bestellmail es tun.
 func anschreibenBlatt(positionen []bestellterTitel, schule pdf.SchuleInfo, weg pdf.EtikettenWeg, mittel string, nachlass *int) ([]byte, error) {
-	anschreiben, err := bestellanschreiben(bestellMail{Positionen: positionen, Mittel: mittel, Nachlass: nachlass}, weg)
+	anschreiben, err := bestellanschreiben(bestellMail{Positionen: positionen, Mittel: mittel, Nachlass: nachlass, EtikettenWeg: weg})
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +34,7 @@ func TestBestellanschreiben_FuelltJedesFeldDerEingabe(t *testing.T) {
 	texteJeTopf := map[string]mitteltopf.Texte{}
 	for mittel, satz := range map[string]int{mitteltopf.Land: 12, mitteltopf.Schultraeger: 10} {
 		eingabe, err := bestellanschreiben(bestellMail{Lieferant: "Lieferant 1", Kundennummer: "Kundennummer 1",
-			Positionen: positionen, Mittel: mittel, Nachlass: &satz}, pdf.BogenHinterLink)
+			Positionen: positionen, Mittel: mittel, Nachlass: &satz, EtikettenWeg: pdf.BogenHinterLink})
 		if err != nil {
 			t.Fatalf("%s: %v", mittel, err)
 		}

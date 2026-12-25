@@ -11,9 +11,9 @@ import (
 // TopfwechselMail baut die kurze Mail an den Händler, wenn eine Bestellung in einen anderen Topf
 // wechselt: oben derselbe Kasten wie in der Bestellmail mit dem neuen Topf, Nachlass, Menge und
 // Kundennummer, darunter der Wechsel in zwei Sätzen und der Vermerk für die Rechnung. vorher ist
-// der Topf davor, leer bei einer Bestellung ohne Zuordnung. etiketten sagt, wo die neuen Aufkleber
-// liegen; pdf.OhneEtiketten, wenn der Wechsel keinen ändert.
-func TopfwechselMail(werte BestellMailWerte, vorher string, etiketten pdf.EtikettenWeg) (betreff, text, html string, err error) {
+// der Topf davor, leer bei einer Bestellung ohne Zuordnung. Der Weg der Etiketten in werte meint die
+// neuen Aufkleber; pdf.OhneEtiketten, wenn der Wechsel keinen ändert.
+func TopfwechselMail(werte BestellMailWerte, vorher string) (betreff, text, html string, err error) {
 	texte, err := mitteltopf.TexteFuer(werte.Mittel)
 	if err != nil {
 		return "", "", "", err
@@ -35,7 +35,7 @@ func TopfwechselMail(werte BestellMailWerte, vorher string, etiketten pdf.Etiket
 	}
 	text = "Sehr geehrte Damen und Herren,\n\n" + wechsel + " " + texte.Vermerk + "\n\n" +
 		"Bitte stellen Sie die Rechnung mit diesem Vermerk aus: " + rechnung + ".\n\n" +
-		etikettenAbsatz(etiketten) +
+		etikettenAbsatz(werte.EtikettenWeg) +
 		werte.Schule.MailGruss()
 
 	kasten := kastenFuer(werte, texte)

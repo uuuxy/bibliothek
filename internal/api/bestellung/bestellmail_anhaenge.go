@@ -29,10 +29,8 @@ type bestellterTitel struct {
 
 // bestellMail bündelt alles, was die Bestellmail an den Lieferanten braucht.
 //
-// Als Struct und nicht als Parameterreihe: Die Mail hängt an drei unabhängigen Wahrheiten
-// (Vorab-Barcodes ja/nein, Hauptlieferant ja/nein, Link ja/nein), und drei aufeinander
-// folgende bool-Argumente im Aufruf sind genau die Sorte Stelle, an der eine Vertauschung
-// niemandem auffällt — die Mail geht ja trotzdem raus.
+// Als Struct und nicht als Parameterreihe: Eine Vertauschung gleichartiger Angaben im Aufruf fiele
+// niemandem auf, die Mail ginge trotzdem hinaus.
 type bestellMail struct {
 	Empfaenger string
 	// Lieferant und Kundennummer stehen im Anschreiben neben der Bestellung.
@@ -46,14 +44,11 @@ type bestellMail struct {
 	HTML       string
 	Positionen []bestellterTitel
 	Etiketten  []buchetikett.Etikett
-	// MitVorabBarcodes: Für mindestens eine Position wurden Barcodes reserviert.
-	MitVorabBarcodes bool
+	// EtikettenWeg kommt aus etikettenWeg und gilt für Text, Anschreiben und Anlagen zugleich.
+	EtikettenWeg pdf.EtikettenWeg
 	// IstHauptlieferant: Der Händler beklebt die Bücher selbst und wählt dafür die
 	// Etikettengröße — er bekommt deshalb beide Formate statt nur des kleinen.
 	IstHauptlieferant bool
-	// MitBestaetigungsLink: In der Mail steht der Link auf die Bestellseite. Dann liegen
-	// die Etikettenbögen dort und nicht an der Mail — siehe bestellAnhaenge.
-	MitBestaetigungsLink bool
 	// EtikettKopf: Schulname und Eigentumsvermerke für die Etikettenbögen, fertig gebaut von
 	// buchetikett.KopfAus wie im Selbstdruck und hinter dem Lieferanten-Link. Baute dieser
 	// Mailweg den Kopf selbst, ergäben zwei Wege zum selben Buch zwei verschiedene Aufkleber.
@@ -92,31 +87,31 @@ func (t *Tueren) verschickeBestellmail(ctx context.Context, m bestellMail) error
 	return nil
 }
 
-// bestellAnhaenge stellt die Anlagen der Bestellmail zusammen.
+// etikettenWeg entscheidet, wie der Händler an die Etiketten kommt.
 //
-// Die Etikettenbögen sind der springende Punkt. Geht ein Bestätigungs-Link mit, hängen
-// sie nicht an der Mail: Der Händler holt sie über den Link, und genau dieser Weg trägt
-// die Bestätigung, die in der Bestellhistorie erscheint. Lägen die fertigen Bögen daneben
-// im Postfach, druckte er sie von dort — und die Schule wartete auf eine Bestätigung, die
-// nie kommt, obwohl die Bücher längst beklebt unterwegs sind.
+// Geht ein Bestätigungs-Link mit, hängen die Bögen nicht an der Mail: Der Händler holt sie über
+// den Link, und genau dieser Weg trägt die Bestätigung, die in der Bestellhistorie erscheint. Lägen
+// die fertigen Bögen daneben im Postfach, druckte er sie von dort — und die Schule wartete auf eine
+// Bestätigung, die nie kommt, obwohl die Bücher längst beklebt unterwegs sind.
 //
-// Ohne Link bleibt es beim alten Weg (Rückfallebene): Der Bogen muss dann beiliegen,
-// sonst kann der Händler gar nicht bekleben.
-func bestellAnhaenge(m bestellMail) ([]mailservice.Anhang, error) {
-	mitBarcodebogen := m.MitVorabBarcodes && len(m.Etiketten) > 0
-
-	// Eine Entscheidung, an der alles hängt: die Bögen, die CSV und der Satz im
-	// Anschreiben, der auf sie verweist. Stünde der Satz unabhängig davon im Brief, wiese er
-	// den Lieferanten auf eine Anlage hin, die es nicht gibt.
-	weg := pdf.OhneEtiketten
+// Ohne Link bleibt es beim alten Weg (Rückfallebene): Der Bogen muss dann beiliegen, sonst kann der
+// Händler gar nicht bekleben.
+//
+// An dieser einen Entscheidung hängen die Bögen, die CSV und die Sätze in Mail und Anschreiben, die
+// auf sie verweisen; getrennt entschieden, verwiese ein Satz auf eine Anlage, die es nicht gibt.
+func etikettenWeg(etiketten []buchetikett.Etikett, link string) pdf.EtikettenWeg {
 	switch {
-	case mitBarcodebogen && m.MitBestaetigungsLink:
-		weg = pdf.BogenHinterLink
-	case mitBarcodebogen:
-		weg = pdf.BogenLiegtBei
+	case len(etiketten) == 0:
+		return pdf.OhneEtiketten
+	case link != "":
+		return pdf.BogenHinterLink
 	}
+	return pdf.BogenLiegtBei
+}
 
-	anschreiben, err := bestellanschreiben(m, weg)
+// bestellAnhaenge stellt die Anlagen der Bestellmail zusammen.
+func bestellAnhaenge(m bestellMail) ([]mailservice.Anhang, error) {
+	anschreiben, err := bestellanschreiben(m)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +122,7 @@ func bestellAnhaenge(m bestellMail) ([]mailservice.Anhang, error) {
 	anhaenge := []mailservice.Anhang{
 		{Name: datiertName("bestellanschreiben", "pdf", m.Bestelldatum), ContentType: tuer.ContentTypePDF, Inhalt: anschreibenPDF},
 	}
-	if !mitBarcodebogen {
+	if m.EtikettenWeg == pdf.OhneEtiketten {
 		return anhaenge, nil
 	}
 
@@ -140,7 +135,7 @@ func bestellAnhaenge(m bestellMail) ([]mailservice.Anhang, error) {
 	anhaenge = append(anhaenge,
 		mailservice.Anhang{Name: datiertName("barcode_mapping", "csv", m.Bestelldatum), ContentType: "text/csv", Inhalt: barcodeCSV})
 
-	if weg == pdf.BogenHinterLink {
+	if m.EtikettenWeg == pdf.BogenHinterLink {
 		return anhaenge, nil
 	}
 
@@ -154,7 +149,7 @@ func bestellAnhaenge(m bestellMail) ([]mailservice.Anhang, error) {
 // bestellanschreiben füllt die Eingabe des Anschreibens. Betreff und Vermerk kommen aus den
 // Texten zum Topf (internal/pkg/mitteltopf); ein unbekannter Topf ist ein Fehler und kein Brief ohne
 // Vermerk. Der Betreff nennt hinter dem Topf den Nachlass der Bestellung, wie der Betreff der Mail.
-func bestellanschreiben(m bestellMail, weg pdf.EtikettenWeg) (pdf.Bestellanschreiben, error) {
+func bestellanschreiben(m bestellMail) (pdf.Bestellanschreiben, error) {
 	texte, err := mitteltopf.TexteFuer(m.Mittel)
 	if err != nil {
 		return pdf.Bestellanschreiben{}, err
@@ -168,7 +163,7 @@ func bestellanschreiben(m bestellMail, weg pdf.EtikettenWeg) (pdf.Bestellanschre
 		zeilen = append(zeilen, pdf.BestellPosition{Titel: p.Titel, Autor: p.Autor, ISBN: p.ISBN, Menge: p.Menge})
 	}
 	return pdf.Bestellanschreiben{Lieferant: m.Lieferant, Kundennummer: m.Kundennummer, Betreff: betreff,
-		Vermerk: texte.Vermerk, Etiketten: weg, Positionen: zeilen}, nil
+		Vermerk: texte.Vermerk, Etiketten: m.EtikettenWeg, Positionen: zeilen}, nil
 }
 
 // erzeugeBarcodeCSV schreibt die Zuordnung von Barcode und ISBN für die Warenwirtschaft des
