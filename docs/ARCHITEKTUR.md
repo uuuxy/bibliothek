@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 21.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 25.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -106,17 +106,17 @@ verliert (Q2 vor Q4).
 
 ---
 
-### 1.4 Umfang in Zahlen (gemessen 14.12.2026)
+### 1.4 Umfang in Zahlen (gemessen 25.12.2026)
 
 | Gegenstand                         | Umfang                                                      |
 | ---------------------------------- | ----------------------------------------------------------- |
-| Go-Produktivcode                   | 97.563 Zeilen                                               |
-| Go-Tests                           | 181.150 Zeilen in 1.255 Testdateien                         |
-| Svelte/JavaScript (`frontend/src`) | 145.109 Zeilen in 1.222 Dateien, davon 366 `.svelte`        |
-| e2e (Playwright, `frontend/e2e`)   | 232 Dateien, davon 223 Specs                                |
-| Registrierte HTTP-Routen           | 240                                                         |
-| Datenbank-Migrationen              | 206 Dateien, die höchste Nummer ist 203                     |
-| Tabellen / Sichten in `schema.sql` | 48 Tabellen, 2 Sichten (`schueler`, `view_buecher_bestand`) |
+| Go-Produktivcode                   | 102.195 Zeilen                                              |
+| Go-Tests                           | 191.250 Zeilen in 1.315 Testdateien                         |
+| Svelte/JavaScript (`frontend/src`) | 155.209 Zeilen in 1.297 Dateien, davon 386 `.svelte`        |
+| e2e (Playwright, `frontend/e2e`)   | 238 Dateien, davon 229 Specs                                |
+| Registrierte HTTP-Routen           | 250                                                         |
+| Datenbank-Migrationen              | 221 Dateien, die höchste Nummer ist 218                     |
+| Tabellen / Sichten in `schema.sql` | 49 Tabellen, 2 Sichten (`schueler`, `view_buecher_bestand`) |
 
 Die Befehle zum Nachmessen stehen im [Anhang von Kapitel 5](#anhang-die-zahlen-selbst-nachmessen).
 
