@@ -18,13 +18,18 @@ async function druckseite(page) {
 			// Unsichtbare Beschriftungen für Screenreader messen 1 × 1 px.
 			return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden';
 		};
+		// Ein Vorfahr kann abschneiden, was seine Maße behält; dann trifft der Punkt in der Mitte es nicht.
+		const imBlick = (/** @type {Element} */ e) => {
+			const r = e.getBoundingClientRect();
+			return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+		};
 		const quittung = document.querySelector('.print-receipt-section');
 		const fremd = [];
 		for (const e of document.querySelectorAll('body *')) {
 			if (e.children.length > 0 || !e.textContent?.trim()) continue;
 			if (sichtbar(e) && !quittung?.contains(e)) fremd.push(e.textContent.trim().slice(0, 40));
 		}
-		return { quittung: !!quittung && sichtbar(quittung), fremd };
+		return { quittung: !!quittung && sichtbar(quittung) && imBlick(quittung), fremd };
 	});
 	await page.emulateMedia({ media: 'screen' });
 	return lage;

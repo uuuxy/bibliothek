@@ -52,6 +52,10 @@
 			margin: 0 !important;
 			padding: 0 !important;
 			background: white !important;
+		}
+		/* Nur im Kartendruck. Sonst schneidet body, der dann keine Höhe hat, die Quittung der Leserakte
+		   ab, und das Blatt bleibt leer. */
+		:global(html:has(body[data-print-mode]), body[data-print-mode]) {
 			overflow: hidden !important;
 		}
 		/* Nicht auf der Karte: Dort verschöbe die Regel den Strichcode und legte Weiß hinter jedes
