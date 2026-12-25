@@ -5,9 +5,12 @@ package mailservice
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"bibliothek/internal/crypto"
+	"bibliothek/internal/testdaten"
+	"bibliothek/internal/testweg"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/pashagolub/pgxmock/v6"
@@ -23,6 +26,17 @@ func attrappe(t *testing.T) pgxmock.PgxPoolIface {
 	}
 	t.Cleanup(mock.Close)
 	return mock
+}
+
+// erwarteKonfig lässt die gespeicherte Zeile und danach den Namen der Schule lesen.
+func erwarteKonfig(mock pgxmock.PgxPoolIface, zeile *pgxmock.Rows) {
+	mock.ExpectQuery(`SELECT smtp_host`).WillReturnRows(zeile)
+	erwarteSchule(mock)
+}
+
+func erwarteSchule(mock pgxmock.PgxPoolIface) {
+	mock.ExpectQuery(testweg.SQLEinstellungen).
+		WillReturnRows(pgxmock.NewRows([]string{"schluessel", "wert"}).AddRow("schule_name", testdaten.ZeigerAuf(" Musterschule ")))
 }
 
 func konfigZeile(host, port, benutzer string, passwort []byte, absender string) *pgxmock.Rows {
@@ -62,8 +76,7 @@ func TestLadeSMTPKonfigGespeichertesGewinnt(t *testing.T) {
 	}
 
 	mock := attrappe(t)
-	mock.ExpectQuery(`SELECT smtp_host`).
-		WillReturnRows(konfigZeile("smtp.schule.de", "587", "bib", verschluesselt, "bib@schule.de"))
+	erwarteKonfig(mock, konfigZeile("smtp.schule.de", "587", "bib", verschluesselt, "bib@schule.de"))
 
 	konfig, err := ladeSMTPKonfig(context.Background(), mock)
 	if err != nil {
@@ -75,6 +88,9 @@ func TestLadeSMTPKonfigGespeichertesGewinnt(t *testing.T) {
 	}
 	if konfig.Absender != "bib@schule.de" {
 		t.Errorf("Absender = %q — die Umgebung hat gewonnen", konfig.Absender)
+	}
+	if konfig.AbsenderName != "Musterschule" {
+		t.Errorf("AbsenderName = %q, erwartet den Namen der Schule", konfig.AbsenderName)
 	}
 	if konfig.Benutzer != "bib" {
 		t.Errorf("Benutzer = %q, erwartet bib", konfig.Benutzer)
@@ -97,8 +113,7 @@ func TestLadeSMTPKonfigFaelltAufUmgebungZurueck(t *testing.T) {
 	t.Setenv("SMTP_FROM", "")
 
 	mock := attrappe(t)
-	mock.ExpectQuery(`SELECT smtp_host`).
-		WillReturnRows(konfigZeile("", "", "", nil, ""))
+	erwarteKonfig(mock, konfigZeile("", "", "", nil, ""))
 
 	konfig, err := ladeSMTPKonfig(context.Background(), mock)
 	if err != nil {
@@ -123,13 +138,14 @@ func TestLadeSMTPKonfigOhneZeileTraegtDieUmgebung(t *testing.T) {
 
 	mock := attrappe(t)
 	mock.ExpectQuery(`SELECT smtp_host`).WillReturnError(pgx.ErrNoRows)
+	erwarteSchule(mock)
 
 	konfig, err := ladeSMTPKonfig(context.Background(), mock)
 	if err != nil {
 		t.Fatalf("ladeSMTPKonfig: %v", err)
 	}
-	if konfig.adresse() != "smtp.umgebung.de:2525" || konfig.Absender != "bib@umgebung.de" {
-		t.Errorf("Konfiguration %+v, erwartet die der Umgebung", konfig)
+	if konfig.adresse() != "smtp.umgebung.de:2525" || konfig.Absender != "bib@umgebung.de" || konfig.AbsenderName != "Musterschule" {
+		t.Errorf("Konfiguration %+v, erwartet die der Umgebung mit dem Namen der Schule", konfig)
 	}
 }
 
@@ -140,8 +156,7 @@ func TestLadeSMTPKonfigErgaenztPortUndAbsender(t *testing.T) {
 	t.Setenv("SMTP_FROM", "bib@umgebung.de")
 
 	mock := attrappe(t)
-	mock.ExpectQuery(`SELECT smtp_host`).
-		WillReturnRows(konfigZeile(" smtp.schule.de ", " ", "", nil, " "))
+	erwarteKonfig(mock, konfigZeile(" smtp.schule.de ", " ", "", nil, " "))
 
 	konfig, err := ladeSMTPKonfig(context.Background(), mock)
 	if err != nil {
@@ -155,6 +170,26 @@ func TestLadeSMTPKonfigErgaenztPortUndAbsender(t *testing.T) {
 	}
 	if konfig.auth() != nil {
 		t.Error("ohne Benutzer und Passwort darf keine SMTP-Auth entstehen")
+	}
+}
+
+// Sind die Einstellungen nicht lesbar, geht die Mail ohne den Namen der Schule hinaus: Gerade ein
+// Alarm muss dann noch ankommen.
+func TestLadeSMTPKonfigOhneLesbareEinstellungenBleibtDieAdresse(t *testing.T) {
+	mock := attrappe(t)
+	mock.ExpectQuery(`SELECT smtp_host`).WillReturnRows(konfigZeile("smtp.schule.de", "587", "", nil, "bib@schule.de"))
+	mock.ExpectQuery(testweg.SQLEinstellungen).WillReturnError(errors.New("verbindung abgerissen"))
+
+	konfig, err := ladeSMTPKonfig(context.Background(), mock)
+	if err != nil {
+		t.Fatalf("ladeSMTPKonfig: %v, erwartet die Konfiguration ohne Namen", err)
+	}
+	von, err := konfig.von()
+	if err != nil {
+		t.Fatalf("von: %v", err)
+	}
+	if got := von.String(); got != "<bib@schule.de>" {
+		t.Errorf("Absender = %s, erwartet nur die Adresse", got)
 	}
 }
 

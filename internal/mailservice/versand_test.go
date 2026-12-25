@@ -261,7 +261,7 @@ func TestVersendeUeberSMTPSchmuggeltNichtsAusDemMailtext(t *testing.T) {
 	boesartig := "Guten Tag\r\n.\r\nMAIL FROM:<angreifer@example.com>\r\n" +
 		"Bcc: mitleser@example.com\r\nEnde der Nachricht"
 
-	nachricht, err := baueTextNachricht("bibliothek@schule.de", "lehrerin@schule.de", "Mahnung", boesartig)
+	nachricht, err := baueTextNachricht(testAbsender, "lehrerin@schule.de", "Mahnung", boesartig)
 	if err != nil {
 		t.Fatalf("Nachricht konnte nicht gebaut werden: %v", err)
 	}

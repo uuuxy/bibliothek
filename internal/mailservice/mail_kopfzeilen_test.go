@@ -37,7 +37,7 @@ func TestBaueMailNachricht_WeistUmbruecheInAdressenAb(t *testing.T) {
 
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
-			_, err := baueMailNachricht(f.req, f.from)
+			_, err := baueMailNachricht(f.req, mail.Address{Address: f.from})
 			if err == nil {
 				t.Fatal("die Nachricht wurde gebaut — eine Adresse mit Zeilenumbruch muss abgewiesen werden")
 			}
@@ -58,7 +58,7 @@ func TestBaueMailNachricht_GlaettetBetreffStattIhnAbzuweisen(t *testing.T) {
 		Text:    "Text",
 	}
 
-	roh, err := baueMailNachricht(req, "bibliothek@schule.de")
+	roh, err := baueMailNachricht(req, testAbsender)
 	if err != nil {
 		t.Fatalf("ein Betreff mit Umbruch soll geglättet werden, nicht scheitern: %v", err)
 	}
@@ -79,20 +79,27 @@ func TestBaueMailNachricht_GlaettetBetreffStattIhnAbzuweisen(t *testing.T) {
 	}
 }
 
-// Eine Kopfzeile ist ASCII (RFC 5322, 2.2); ein Betreff mit Umlaut geht als kodiertes Wort hinaus
-// (RFC 2047), keine Zeile ist länger als 998 Zeichen (2.1.1), und jede Mail trägt Datum und
-// Kennung (3.6.1, 3.6.4). Nicht jeder Mailserver ergänzt sie, und Filter werten eine Mail ohne sie
+// Eine Kopfzeile ist ASCII (RFC 5322, 2.2); Betreff und Name der Schule gehen mit Umlaut als kodierte
+// Wörter hinaus (RFC 2047), keine Zeile ist länger als 998 Zeichen (2.1.1), und jede Mail trägt Datum
+// und Kennung (3.6.1, 3.6.4). Nicht jeder Mailserver ergänzt sie, und Filter werten eine Mail ohne sie
 // als verdächtig. Beide Bauweisen, die einfache Textmail und die mit Anhängen.
 func TestMailKopf_NachRFC5322(t *testing.T) {
 	// Der längste Betreff, den mail_vorlagen.betreff (VARCHAR(255)) fasst, aus lauter Umlauten:
 	// kodiert über 1.500 Zeichen.
-	langerBetreff := strings.Repeat("ü", 255)
-	for _, betreff := range []string{"Überfällige Bücher der Klasse 05F1", langerBetreff} {
-		textmail, err := baueTextNachricht("bibliothek@schule.example", "lehrer@schule.example", betreff, "Text")
+	lang := strings.Repeat("ü", 255)
+	faelle := []struct{ betreff, schule string }{
+		{"Überfällige Bücher der Klasse 05F1", `Schule am Süßen See, "Nord"`},
+		{lang, lang},
+		// Ein Umbruch im Namen der Schule öffnet keine weitere Kopfzeile.
+		{"Bestellung", "Musterschule\r\nBcc: fremd@example.org"},
+	}
+	for _, f := range faelle {
+		betreff, von := f.betreff, mail.Address{Name: f.schule, Address: "bibliothek@schule.example"}
+		textmail, err := baueTextNachricht(von, "lehrer@schule.example", betreff, "Text")
 		if err != nil {
 			t.Fatal(err)
 		}
-		anhangmail, err := baueMailNachricht(Nachricht{An: "lehrer@schule.example", Betreff: betreff, Text: "Text"}, "bibliothek@schule.example")
+		anhangmail, err := baueMailNachricht(Nachricht{An: "lehrer@schule.example", Betreff: betreff, Text: "Text"}, von)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -116,6 +123,12 @@ func TestMailKopf_NachRFC5322(t *testing.T) {
 			}
 			if got, err := new(mime.WordDecoder).DecodeHeader(nachricht.Header.Get("Subject")); err != nil || got != betreff {
 				t.Errorf("%s: Betreff dekodiert zu %q (%v), erwartet %q", name, got, err, betreff)
+			}
+			if got, err := nachricht.Header.AddressList("From"); err != nil || len(got) != 1 || *got[0] != von {
+				t.Errorf("%s: Absender %q gelesen als %v (%v), erwartet %v", name, nachricht.Header.Get("From"), got, err, von)
+			}
+			if got := nachricht.Header.Get("Bcc"); got != "" {
+				t.Errorf("%s: Kopfzeile Bcc %q aus dem Namen der Schule", name, got)
 			}
 			if datum, err := nachricht.Header.Date(); err != nil || time.Since(datum).Abs() > time.Minute {
 				t.Errorf("%s: Date %q (%v), erwartet den Augenblick des Bauens", name, nachricht.Header.Get("Date"), err)

@@ -61,7 +61,7 @@ func TestKopfzeilenWertWeistUmbruchAb(t *testing.T) {
 // Die Kopfzeile darf danach trotzdem nicht mehrzeilig sein.
 func TestBaueTextNachrichtGlaettetBetreff(t *testing.T) {
 	msg, err := baueTextNachricht(
-		"absender@schule.de",
+		testAbsender,
 		"empfaenger@example.com",
 		"Mahnung\r\nBcc: heimlich@angreifer.de",
 		"Textkörper",
@@ -100,10 +100,10 @@ func TestBaueTextNachrichtGlaettetBetreff(t *testing.T) {
 // Adresse mit Umbruch ist ein Angriff oder ein Fehler in den Daten; beides soll auffallen,
 // statt still zurechtgebogen zu werden.
 func TestBaueTextNachrichtWeistAdressenUmbruchAb(t *testing.T) {
-	if _, err := baueTextNachricht("a@b.de", "opfer@example.com\r\nBcc: x@y.de", "Betreff", "Text"); err == nil {
+	if _, err := baueTextNachricht(testAbsender, "opfer@example.com\r\nBcc: x@y.de", "Betreff", "Text"); err == nil {
 		t.Error("Empfänger mit Zeilenumbruch wurde akzeptiert")
 	}
-	if _, err := baueTextNachricht("a@b.de\r\nBcc: x@y.de", "opfer@example.com", "Betreff", "Text"); err == nil {
+	if _, err := baueTextNachricht(mail.Address{Address: "a@b.de\r\nBcc: x@y.de"}, "opfer@example.com", "Betreff", "Text"); err == nil {
 		t.Error("Absender mit Zeilenumbruch wurde akzeptiert")
 	}
 }

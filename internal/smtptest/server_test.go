@@ -48,6 +48,9 @@ func TestStarte_Normal(t *testing.T) {
 	}
 
 	sitzung := <-ch
+	if sitzung.Absender != "sender@test.de" {
+		t.Errorf("Absender = %q, erwartet %q", sitzung.Absender, "sender@test.de")
+	}
 	if len(sitzung.Empfaenger) != 1 || sitzung.Empfaenger[0] != "empf@test.de" {
 		t.Errorf("Unerwartete Empfaenger: %v", sitzung.Empfaenger)
 	}

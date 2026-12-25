@@ -1373,7 +1373,7 @@ Stellen zugleich.
 | SSRF, Parsing-Differential | `internal/pkg/safehttp` ohne nicht öffentliche IPs; `coverquelle` baut die URL aus geprüften Teilen neu. Ausgenommen sind die Server, die beim Einrichten (Umgebung) oder unter Einstellungen (`manage_settings`) eingetragen werden: SMTP, IMAP, LDAP und das Webmail des Adressabgleichs dürfen im Schulnetz liegen |
 | Path-Traversal         | `os.OpenRoot` bindet Dateizugriffe an ein Verzeichnis                                       |
 | Log-Injection          | `slog` mit JSON-Handler: ein Zeilenumbruch bleibt im JSON-String                            |
-| SMTP-Header            | `mailservice.kopfzeilenWert` weist CR/LF ab                                                 |
+| SMTP-Header            | `mailservice.kopfzeilenWert` weist CR/LF ab; den Namen im Absender kodiert `mail.Address`   |
 | Dekompressionsbombe    | Pixelmaße werden vor dem Dekodieren geprüft                                                 |
 | Token im Pfad          | `maskiereToken` hält den Bestätigungslink aus dem Log                                       |
 | Panics                 | `panikMiddleware`, `internal/pkg/safego`, `cron.WithChain`; wer auf ein Ergebnis wartet, fängt keins, damit er nicht hängen bleibt |
@@ -1727,6 +1727,11 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   (ab Werk `portal`). Eine unbekannte Art lehnen Tür und Datenbank ab. Ein unlesbares Passwort des
   zweiten Absenders hält nur dessen Mails auf; ein Speichern ohne `portal` lässt ihn stehen, eines
   ohne `fuer` seine Arten.
+- **Im Absender steht der Name der Schule,** bei beiden Adressen und bei jeder Mail (`SMTPKonfig.von`),
+  ohne eigenes Feld. Google verlangt vom Namen „a consistent, clear, and accurate statement of the
+  sender's identity, name and/or organization“ ([Email sender guidelines](https://support.google.com/a/answer/81126)).
+  Ist er leer oder nicht lesbar, geht die Mail nur mit der Adresse hinaus: Ein Alarm muss auch dann
+  ankommen. Im Umschlag (`MAIL FROM`) steht immer nur die Adresse.
 - **Adressen aus dem Webmail:** `internal/adressabgleich` liest das globale Adressbuch des Roundcube
   der Schule (nur lesend, nur über https, auf dem eigenen Rechner auch http) und trägt aktiven Konten
   mit Platzhalter die Adresse ein; eine echte Adresse ändert er nie. Gesucht wird der Reihe nach das

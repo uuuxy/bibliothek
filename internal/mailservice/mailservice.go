@@ -70,32 +70,34 @@ func pruefeKopfzeilen(absender, an, betreff string) (string, string, string, err
 // schreibeKopf schreibt die Kopfzeilen, die jede Mail trägt, mit den Werten aus
 // pruefeKopfzeilen: Absender, Empfänger, Betreff, Datum, Kennung und MIME-Version. Datum und
 // Kennung verlangt RFC 5322 (3.6.1, 3.6.4); nicht jeder Mailserver ergänzt sie, und Filter werten
-// eine Mail ohne sie als verdächtig. Den Content-Type schreibt der Rufer.
-func schreibeKopf(buf *bytes.Buffer, absender, an, betreff string) {
-	fmt.Fprintf(buf, "From: %s\r\n", absender)
+// eine Mail ohne sie als verdächtig. Den Namen im Absender prüft niemand vorher: mail.Address
+// kodiert ihn, auch einen Umbruch darin. Den Content-Type schreibt der Rufer.
+func schreibeKopf(buf *bytes.Buffer, von mail.Address, an, betreff string) {
+	fmt.Fprintf(buf, "From: %s\r\n", brichKopfzeileUm(von.String()))
 	fmt.Fprintf(buf, "To: %s\r\n", an)
-	fmt.Fprintf(buf, "Subject: %s\r\n", kodiereBetreff(betreff))
+	fmt.Fprintf(buf, "Subject: %s\r\n", brichKopfzeileUm(mime.QEncoding.Encode("utf-8", betreff)))
 	fmt.Fprintf(buf, "Date: %s\r\n", time.Now().In(schulzeit.Zone()).Format(time.RFC1123Z))
-	fmt.Fprintf(buf, "Message-ID: <%s@%s>\r\n", rand.Text(), absender[strings.LastIndex(absender, "@")+1:])
+	fmt.Fprintf(buf, "Message-ID: <%s@%s>\r\n", rand.Text(), von.Address[strings.LastIndex(von.Address, "@")+1:])
 	buf.WriteString("MIME-Version: 1.0\r\n")
 }
 
-// kodiereBetreff schreibt einen Betreff mit Zeichen außerhalb von ASCII als kodierte Wörter (RFC
-// 2047), denn eine Kopfzeile ist ASCII. Zwischen den Wörtern wird umbrochen: Auch ein Betreff aus
-// 255 Umlauten hebt so keine Zeile über die 998 Zeichen aus RFC 5322.
-func kodiereBetreff(betreff string) string {
-	return strings.ReplaceAll(mime.QEncoding.Encode("utf-8", betreff), "?= =?", "?=\r\n =?")
+// brichKopfzeileUm bricht zwischen kodierten Wörtern um. Als solche stehen Zeichen außerhalb von
+// ASCII in Betreff und Namen (RFC 2047), denn eine Kopfzeile ist ASCII. Auch ein Betreff aus 255
+// Umlauten hebt so keine Zeile über die 998 Zeichen aus RFC 5322.
+func brichKopfzeileUm(kodiert string) string {
+	return strings.ReplaceAll(kodiert, "?= =?", "?=\r\n =?")
 }
 
 // baueTextNachricht setzt eine einfache Textmail zusammen und prüft dabei jede Kopfzeile.
-func baueTextNachricht(absender, an, betreff, text string) ([]byte, error) {
-	absender, an, betreff, err := pruefeKopfzeilen(absender, an, betreff)
+func baueTextNachricht(von mail.Address, an, betreff, text string) ([]byte, error) {
+	adresse, an, betreff, err := pruefeKopfzeilen(von.Address, an, betreff)
 	if err != nil {
 		return nil, err
 	}
+	von.Address = adresse
 
 	var buf bytes.Buffer
-	schreibeKopf(&buf, absender, an, betreff)
+	schreibeKopf(&buf, von, an, betreff)
 	buf.WriteString("Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n")
 	if err := schreibeQuotedPrintable(&buf, text); err != nil {
 		return nil, err
@@ -158,11 +160,10 @@ func SendeTestmail(ctx context.Context, pool db.Pool, an string, postfach Postfa
 		return err
 	}
 
-	gelesenerAbsender, err := mail.ParseAddress(konfig.Absender)
+	von, err := konfig.von()
 	if err != nil {
-		return fmt.Errorf("ungültige Absender-E-Mail-Adresse: %w", err)
+		return err
 	}
-	absender := gelesenerAbsender.Address
 
 	gelesenerEmpfaenger, err := mail.ParseAddress(an)
 	if err != nil {
@@ -176,12 +177,12 @@ func SendeTestmail(ctx context.Context, pool db.Pool, an string, postfach Postfa
 		betreff = "Test-E-Mail der Schulbibliothek vom zweiten Absender"
 	}
 
-	rohtext, err := baueTextNachricht(absender, an, betreff, text)
+	rohtext, err := baueTextNachricht(von, an, betreff, text)
 	if err != nil {
 		return err
 	}
 
 	// Derselbe Weg wie jede echte Mail, sonst sagte der Knopf etwas über Code, den der Mahnlauf
 	// gar nicht ausführt.
-	return versendeUeberSMTP(konfig, absender, []string{an}, rohtext)
+	return versendeUeberSMTP(konfig, von.Address, []string{an}, rohtext)
 }

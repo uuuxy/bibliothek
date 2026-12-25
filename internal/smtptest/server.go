@@ -41,6 +41,8 @@ const UnbekannterEmpfaenger = "unbekannt@schule.invalid"
 
 // Sitzung hält fest, was der Server zu sehen bekam.
 type Sitzung struct {
+	// Absender und Empfaenger stehen im Umschlag (MAIL FROM, RCPT TO), nicht im Kopf der Nachricht.
+	Absender   string
 	Empfaenger []string
 	Nachricht  string
 }
@@ -126,6 +128,7 @@ func bediene(verbindung net.Conn, verhalten Verhalten, kanal chan<- Sitzung) {
 		case strings.HasPrefix(befehl, "EHLO"), strings.HasPrefix(befehl, "HELO"):
 			schreibe("250 smtptest")
 		case strings.HasPrefix(befehl, "MAIL FROM"):
+			sitzung.Absender = adresseAus(zeile)
 			schreibe("250 2.1.0 Ok")
 		case strings.HasPrefix(befehl, "RCPT TO"):
 			adresse := adresseAus(zeile)
@@ -186,7 +189,7 @@ func leseNachricht(leser *bufio.Reader) string {
 	return rumpf.String()
 }
 
-// adresseAus schält die Adresse aus "RCPT TO:<a@b.de>".
+// adresseAus schält die Adresse aus "MAIL FROM:<a@b.de>" und "RCPT TO:<a@b.de>".
 func adresseAus(zeile string) string {
 	auf := strings.Index(zeile, "<")
 	zu := strings.LastIndex(zeile, ">")

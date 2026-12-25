@@ -38,7 +38,7 @@ func TestLadeSMTPKonfig_PortalAbsenderMitEigenemZugang(t *testing.T) {
 	}
 
 	mock := attrappe(t)
-	mock.ExpectQuery(`SELECT smtp_host`).WillReturnRows(konfigZeileMitPortal(gespeicherteZeile{host: "smtp.schule.de", port: "587",
+	erwarteKonfig(mock, konfigZeileMitPortal(gespeicherteZeile{host: "smtp.schule.de", port: "587",
 		benutzer: "bib", passwort: haupt, absender: "bib@schule.de", portalAbsender: " portal@schule.de ", portalBenutzer: "portal",
 		portalPasswort: portal}))
 
@@ -77,7 +77,7 @@ func TestLadeSMTPKonfig_PortalAbsenderOhneEigenenZugang(t *testing.T) {
 	}
 
 	mock := attrappe(t)
-	mock.ExpectQuery(`SELECT smtp_host`).WillReturnRows(konfigZeileMitPortal(gespeicherteZeile{host: "smtp.schule.de", port: "587",
+	erwarteKonfig(mock, konfigZeileMitPortal(gespeicherteZeile{host: "smtp.schule.de", port: "587",
 		benutzer: "bib", passwort: haupt, absender: "bib@schule.de", portalAbsender: "portal@schule.de"}))
 
 	konfig, err := ladeSMTPKonfig(context.Background(), mock)
@@ -100,7 +100,7 @@ func TestLadeSMTPKonfig_UnlesbaresPortalPasswortHaeltNurDiePortalMailsAuf(t *tes
 	t.Setenv("APP_ENCRYPTION_KEY", testSchluessel)
 
 	mock := attrappe(t)
-	mock.ExpectQuery(`SELECT smtp_host`).WillReturnRows(konfigZeileMitPortal(gespeicherteZeile{host: "smtp.schule.de", port: "587",
+	erwarteKonfig(mock, konfigZeileMitPortal(gespeicherteZeile{host: "smtp.schule.de", port: "587",
 		absender: "bib@schule.de", portalAbsender: "portal@schule.de", portalBenutzer: "portal",
 		portalPasswort: []byte("kein-gueltiger-geheimtext")}))
 
@@ -122,7 +122,7 @@ func TestPostausgang_SendeWaehltDenAbsenderNachDerArt(t *testing.T) {
 	t.Setenv("SMTP_ALLOW_PLAINTEXT", "true") // Testserver ohne STARTTLS
 	host, port, sitzungen := smtptest.Starte(t, smtptest.Normal)
 	post := NewPostausgang(func(context.Context) (SMTPKonfig, error) {
-		return SMTPKonfig{Host: host, Port: port, Absender: "bib@schule.example",
+		return SMTPKonfig{Host: host, Port: port, Absender: "bib@schule.example", AbsenderName: "Musterschule",
 			portal:     &portalAbsender{absender: "zweiter@schule.example"},
 			portalFuer: map[Mailart]bool{MailartBestellung: true, MailartMahnliste: true}}, nil
 	})
@@ -131,11 +131,11 @@ func TestPostausgang_SendeWaehltDenAbsenderNachDerArt(t *testing.T) {
 		art      Mailart
 		absender string
 	}{
-		{"", "From: bib@schule.example"},
-		{MailartPortal, "From: bib@schule.example"},
-		{MailartAbgaenger, "From: bib@schule.example"},
-		{MailartMahnliste, "From: zweiter@schule.example"},
-		{MailartBestellung, "From: zweiter@schule.example"},
+		{"", "bib@schule.example"},
+		{MailartPortal, "bib@schule.example"},
+		{MailartAbgaenger, "bib@schule.example"},
+		{MailartMahnliste, "zweiter@schule.example"},
+		{MailartBestellung, "zweiter@schule.example"},
 	}
 	for _, f := range faelle {
 		err := post.Sende(t.Context(), Nachricht{An: "lehrerin@schule.example", Betreff: "x", Text: "y", Art: f.art})
@@ -143,8 +143,12 @@ func TestPostausgang_SendeWaehltDenAbsenderNachDerArt(t *testing.T) {
 			t.Fatalf("Art %q: Versand fehlgeschlagen: %v", f.art, err)
 		}
 		sitzung := <-sitzungen
-		if !strings.Contains(sitzung.Nachricht, f.absender) {
-			t.Errorf("Art %q: erwartet %q in\n%s", f.art, f.absender, sitzung.Nachricht)
+		if kopf := `From: "Musterschule" <` + f.absender + ">\r\n"; !strings.Contains(sitzung.Nachricht, kopf) {
+			t.Errorf("Art %q: erwartet %q in\n%s", f.art, kopf, sitzung.Nachricht)
+		}
+		// Im Umschlag steht nur die Adresse; mit dem Namen darin weist ein Mailserver die Mail ab.
+		if sitzung.Absender != f.absender {
+			t.Errorf("Art %q: Umschlag mit Absender %q, erwartet %q", f.art, sitzung.Absender, f.absender)
 		}
 	}
 }
@@ -152,7 +156,7 @@ func TestPostausgang_SendeWaehltDenAbsenderNachDerArt(t *testing.T) {
 // Ab Werk nimmt der zweite Absender nur die Mails aus Mein Portal, wie die gespeicherte Zeile sagt.
 func TestLadeSMTPKonfig_ZweiterAbsenderNimmtDieGespeichertenArten(t *testing.T) {
 	mock := attrappe(t)
-	mock.ExpectQuery(`SELECT smtp_host`).WillReturnRows(konfigZeileMitPortal(gespeicherteZeile{host: "smtp.schule.de", port: "587",
+	erwarteKonfig(mock, konfigZeileMitPortal(gespeicherteZeile{host: "smtp.schule.de", port: "587",
 		absender: "bib@schule.de", portalAbsender: "portal@schule.de"}))
 	konfig, err := ladeSMTPKonfig(context.Background(), mock)
 	if err != nil {

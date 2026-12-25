@@ -128,13 +128,10 @@ func (p *Postausgang) Sende(ctx context.Context, nachricht Nachricht) error {
 		return err
 	}
 
-	absender := konfig.Absender
-
-	gelesenerAbsender, err := mail.ParseAddress(absender)
+	von, err := konfig.von()
 	if err != nil {
-		return fmt.Errorf("invalid sender email address: %w", err)
+		return err
 	}
-	absender = gelesenerAbsender.Address
 
 	gelesenerEmpfaenger, err := mail.ParseAddress(nachricht.An)
 	if err != nil {
@@ -146,27 +143,28 @@ func (p *Postausgang) Sende(ctx context.Context, nachricht Nachricht) error {
 	nachricht.Betreff = strings.ReplaceAll(nachricht.Betreff, "\r", "")
 	nachricht.Betreff = strings.ReplaceAll(nachricht.Betreff, "\n", "")
 
-	rohtext, err := baueMailNachricht(nachricht, absender)
+	rohtext, err := baueMailNachricht(nachricht, von)
 	if err != nil {
 		return err
 	}
 
-	return versendeUeberSMTP(konfig, absender, []string{nachricht.An}, rohtext)
+	return versendeUeberSMTP(konfig, von.Address, []string{nachricht.An}, rohtext)
 }
 
 // baueMailNachricht setzt die ganze Nachricht im Format MIME zusammen: Kopfzeilen, Text und
 // Anhänge. Die Kopfzeilen prüft pruefeKopfzeilen hier, wo sie entstehen, für jeden Aufrufer.
-func baueMailNachricht(nachricht Nachricht, absender string) ([]byte, error) {
-	absender, an, betreff, err := pruefeKopfzeilen(absender, nachricht.An, nachricht.Betreff)
+func baueMailNachricht(nachricht Nachricht, von mail.Address) ([]byte, error) {
+	adresse, an, betreff, err := pruefeKopfzeilen(von.Address, nachricht.An, nachricht.Betreff)
 	if err != nil {
 		return nil, err
 	}
+	von.Address = adresse
 
 	var buf bytes.Buffer
 	teile := multipart.NewWriter(&buf)
 	grenze := teile.Boundary()
 
-	schreibeKopf(&buf, absender, an, betreff)
+	schreibeKopf(&buf, von, an, betreff)
 	fmt.Fprintf(&buf, "Content-Type: multipart/mixed; boundary=%s\r\n\r\n", grenze)
 
 	if err := schreibeInhalt(teile, nachricht); err != nil {

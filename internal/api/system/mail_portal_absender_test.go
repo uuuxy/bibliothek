@@ -26,7 +26,7 @@ func TestTestmailSenden_PortalPrueftDenAbsenderFuerMeinPortal(t *testing.T) {
 		t.Fatalf("rec.Code = %d, erwartet 200: %s", rec.Code, rec.Body.String())
 	}
 	sitzung := <-sitzungen
-	if !strings.Contains(sitzung.Nachricht, "From: portal@schule.de") {
+	if !strings.Contains(sitzung.Nachricht, `From: "Musterschule" <portal@schule.de>`) {
 		t.Errorf("Testversand ging nicht über den Absender für Mein Portal:\n%s", sitzung.Nachricht)
 	}
 }

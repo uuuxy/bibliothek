@@ -23,6 +23,8 @@ import (
 	"bibliothek/internal/mailservice"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/smtptest"
+	"bibliothek/internal/testdaten"
+	"bibliothek/internal/testweg"
 	"bibliothek/internal/tuertest"
 
 	"github.com/pashagolub/pgxmock/v6"
@@ -38,7 +40,8 @@ func mailTestTueren(t *testing.T) (*Tueren, pgxmock.PgxPoolIface) {
 	return &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: mock}}}, mock
 }
 
-// erwarteMailKonfig legt die gespeicherte SMTP-Konfiguration für einen Aufruf fest.
+// erwarteMailKonfig legt die gespeicherte SMTP-Konfiguration samt dem Namen der Schule für einen
+// Aufruf fest.
 func erwarteMailKonfig(mock pgxmock.PgxPoolIface, host, port, absender string) {
 	erwarteMailKonfigMitPortal(mock, host, port, absender, "")
 }
@@ -51,6 +54,8 @@ func erwarteMailKonfigMitPortal(mock pgxmock.PgxPoolIface, host, port, absender,
 			"portal_absender_email", "portal_smtp_benutzer", "portal_smtp_passwort_verschluesselt", "portal_absender_fuer",
 			"webmail_adresse", "webmail_benutzer", "webmail_passwort_verschluesselt"}).
 			AddRow(host, port, "", []byte{}, absender, portalAbsender, "", []byte{}, []string{"portal"}, "", "", []byte{}))
+	mock.ExpectQuery(testweg.SQLEinstellungen).
+		WillReturnRows(pgxmock.NewRows([]string{"schluessel", "wert"}).AddRow("schule_name", testdaten.ZeigerAuf("Musterschule")))
 }
 
 func sendeTestmail(t *testing.T, s *Tueren, body string) *httptest.ResponseRecorder {
@@ -83,7 +88,7 @@ func TestTestmailSenden_VersendetUeberSMTPUndMeldetDann200(t *testing.T) {
 	if len(sitzung.Empfaenger) != 1 || sitzung.Empfaenger[0] != "admin@schule.de" {
 		t.Fatalf("Empfänger am Server = %v, erwartet genau [admin@schule.de]", sitzung.Empfaenger)
 	}
-	for _, want := range []string{"From: bibliothek@schule.de", "To: admin@schule.de", "Subject: Test-E-Mail"} {
+	for _, want := range []string{`From: "Musterschule" <bibliothek@schule.de>`, "To: admin@schule.de", "Subject: Test-E-Mail"} {
 		if !strings.Contains(sitzung.Nachricht, want) {
 			t.Errorf("Nachricht enthält %q nicht:\n%s", want, sitzung.Nachricht)
 		}
@@ -140,7 +145,7 @@ func TestSende_BenutztDieGespeicherteKonfiguration(t *testing.T) {
 	if len(sitzung.Empfaenger) != 1 || sitzung.Empfaenger[0] != "lehrerin@schule.de" {
 		t.Fatalf("Empfänger am Server = %v, erwartet [lehrerin@schule.de]", sitzung.Empfaenger)
 	}
-	if !strings.Contains(sitzung.Nachricht, "From: gespeichert@schule.de") {
+	if !strings.Contains(sitzung.Nachricht, `From: "Musterschule" <gespeichert@schule.de>`) {
 		t.Errorf("Absender kommt nicht aus der gespeicherten Konfiguration:\n%s", sitzung.Nachricht)
 	}
 	if strings.Contains(sitzung.Nachricht, "umgebung@schule.de") {

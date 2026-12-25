@@ -12,6 +12,9 @@ import (
 	"testing"
 )
 
+// testAbsender ist der Absender der Mails in diesen Tests, wie SMTPKonfig.von ihn liefert.
+var testAbsender = mail.Address{Name: "Musterschule", Address: "bibliothek@example.com"}
+
 // leseMailNachricht liest eine von baueMailNachricht erzeugte Nachricht mit den Lesern der
 // Standardbibliothek zurück. Gelingt das ohne Fehler, stimmt der Aufbau nach MIME; die
 // Kopfzeilen zeigen, ob etwas eingeschleust wurde.
@@ -48,14 +51,14 @@ func TestBaueMailNachricht_StrukturUndInhalt(t *testing.T) {
 		}},
 	}
 
-	raw, err := baueMailNachricht(req, "bibliothek@example.com")
+	raw, err := baueMailNachricht(req, testAbsender)
 	if err != nil {
 		t.Fatalf("baueMailNachricht: %v", err)
 	}
 
 	msg, mr := leseMailNachricht(t, raw)
-	if got := msg.Header.Get("From"); got != "bibliothek@example.com" {
-		t.Errorf("From = %q, erwartet %q", got, "bibliothek@example.com")
+	if got, erwartet := msg.Header.Get("From"), `"Musterschule" <bibliothek@example.com>`; got != erwartet {
+		t.Errorf("From = %q, erwartet %q", got, erwartet)
 	}
 	if got := msg.Header.Get("To"); got != "empfaenger@example.com" {
 		t.Errorf("To = %q, erwartet %q", got, "empfaenger@example.com")
@@ -134,7 +137,7 @@ func TestBaueMailNachricht_AnhangHeaderInjection(t *testing.T) {
 		}},
 	}
 
-	raw, err := baueMailNachricht(req, "bibliothek@example.com")
+	raw, err := baueMailNachricht(req, testAbsender)
 	if err != nil {
 		t.Fatalf("baueMailNachricht: %v", err)
 	}
@@ -179,7 +182,7 @@ func TestBaueMailNachricht_AnhangNameMitAnfuehrungszeichen(t *testing.T) {
 		}},
 	}
 
-	raw, err := baueMailNachricht(req, "bibliothek@example.com")
+	raw, err := baueMailNachricht(req, testAbsender)
 	if err != nil {
 		t.Fatalf("baueMailNachricht: %v", err)
 	}
@@ -225,7 +228,7 @@ func TestBaueMailNachricht_ZeilenlaengeUndDateinameMitUmlaut(t *testing.T) {
 		}},
 	}
 
-	raw, err := baueMailNachricht(req, "bibliothek@example.com")
+	raw, err := baueMailNachricht(req, testAbsender)
 	if err != nil {
 		t.Fatalf("baueMailNachricht: %v", err)
 	}
@@ -288,7 +291,7 @@ func TestBaueMailNachricht_TextUndHTMLAlsAlternativen(t *testing.T) {
 		HTML:     "<p>Lernmittelfreiheit</p><p>12 % Nachlass</p>",
 		Anhaenge: []Anhang{{Name: "anschreiben.pdf", ContentType: "application/pdf", Inhalt: []byte("%PDF-1.4")}},
 	}
-	raw, err := baueMailNachricht(req, "bibliothek@example.com")
+	raw, err := baueMailNachricht(req, testAbsender)
 	if err != nil {
 		t.Fatalf("baueMailNachricht: %v", err)
 	}

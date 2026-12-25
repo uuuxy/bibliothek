@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/mail"
 	"net/smtp"
 	"os"
 	"slices"
@@ -35,6 +36,9 @@ type SMTPKonfig struct {
 	Benutzer string
 	Passwort string
 	Absender string
+	// AbsenderName ist der Name der Schule. Ihn zeigt ein Mailprogramm statt der Adresse; er gilt
+	// für beide Absender.
+	AbsenderName string
 	// portal ersetzt für PostfachPortal Absender und Zugang; nil heißt, es gibt keinen eigenen.
 	portal *portalAbsender
 	// portalFuer sind die Arten von Mails, die über den zweiten Absender gehen.
@@ -77,6 +81,15 @@ func (k SMTPKonfig) fuer(postfach Postfach) (SMTPKonfig, error) {
 		p.Passwort = k.portal.passwort
 	}
 	return p, nil
+}
+
+// von liefert den Absender einer Mail: den Namen der Schule und die Adresse.
+func (k SMTPKonfig) von() (mail.Address, error) {
+	adresse, err := mail.ParseAddress(k.Absender)
+	if err != nil {
+		return mail.Address{}, fmt.Errorf("ungültige Absender-E-Mail-Adresse: %w", err)
+	}
+	return mail.Address{Name: k.AbsenderName, Address: adresse.Address}, nil
 }
 
 // adresse liefert das host:port für net/smtp.
@@ -130,11 +143,27 @@ func KonfigAusUmgebung() SMTPKonfig {
 	return k
 }
 
-// ladeSMTPKonfig liefert die Konfiguration, mit der tatsächlich versendet wird.
-// Jeder Versand benutzt diese Funktion; nur so sagt der Knopf für den Testversand etwas über den
-// Mahnlauf. Die gespeicherte Zeile liest sie über dieselbe Funktion
-// wie die Maske der Mail-Einstellungen (repository.MailEinstellungsAbfragen.Lade).
+// ladeSMTPKonfig liefert die Konfiguration, mit der tatsächlich versendet wird: den Zugang und den
+// Namen der Schule. Jeder Versand benutzt diese Funktion; nur so sagt der Knopf für den Testversand
+// etwas über den Mahnlauf.
 func ladeSMTPKonfig(ctx context.Context, pool db.Pool) (SMTPKonfig, error) {
+	k, err := ladeZugang(ctx, pool)
+	if err != nil {
+		return SMTPKonfig{}, err
+	}
+	einstellungen, err := repository.NewEinstellungsAbfragen(pool).Lade(ctx)
+	if err != nil {
+		// Ohne den Namen steht im Postfach die Adresse; die Mail, etwa ein Alarm, geht trotzdem hinaus.
+		slog.Error("mail: Name der Schule nicht lesbar, Absender ohne Namen", "fehler", err)
+		return k, nil
+	}
+	k.AbsenderName = strings.TrimSpace(einstellungen.SchuleName)
+	return k, nil
+}
+
+// ladeZugang liest die gespeicherte Zeile über dieselbe Funktion wie die Maske der
+// Mail-Einstellungen (repository.MailEinstellungsAbfragen.Lade).
+func ladeZugang(ctx context.Context, pool db.Pool) (SMTPKonfig, error) {
 	gespeichert, err := repository.NewMailEinstellungsAbfragen(pool).Lade(ctx)
 	if err != nil {
 		// Keine Zeile (frische Datenbank, noch nicht gelaufene Migration): Die Umgebung

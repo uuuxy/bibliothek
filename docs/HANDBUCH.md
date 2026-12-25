@@ -466,7 +466,8 @@ weil sie Papier zeigen.
 
 **Blätter und Listen** gehen als PDF in einem neuen Tab auf; gedruckt und gespeichert wird dort. Oben
 stehen Name und Anschrift der Schule (_Einstellungen → Schule_), unten die Seitenzahl; ohne Namen steht
-dort „Schulbibliothek“. Die Mails an Klassenleitungen und Händler enden mit demselben Namen.
+dort „Schulbibliothek“. Die Mails an Klassenleitungen und Händler enden mit demselben Namen, und bei
+jeder Mail steht er im Postfach als Absender.
 
 **Tabellen ordnen:** Ein Klick auf einen Spaltenkopf ordnet die Tabelle nach dieser Spalte, ein
 zweiter dreht die Reihenfolge um; der Pfeil am Kopf zeigt, wonach sie steht. Ohne Pfeil gilt die
