@@ -23,6 +23,7 @@ func TestAlleRoutenSindGeschuetzt(t *testing.T) {
 	oeffentlicheRouten := map[string]string{
 		"/api/public/opac/suche": "öffentlicher Katalog (nur Titel/Autor/Verfügbarkeit, keine PII)",
 		"/api/monitor/slides":    "öffentlicher Bibliotheks-Monitor (nur Buchdaten)",
+		"/api/public/schule":     "Name und Anschrift der Schule für Katalog und Monitor",
 		"/api/images/cover":      "öffentlicher Cover-Proxy (SSRF-Host-Allowlist in internal/api/katalog/cover.go)",
 		"/api/csrf-token":        "CSRF-Bootstrap-Endpunkt",
 		// Bestätigungs-Link an den Lieferanten. Keine Anmeldung, aber auch kein offener

@@ -411,6 +411,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		// routen_oeffentlich.go und routen_theke.go
 		"GET /api/public/opac/suche":                             {URL: "/api/public/opac/suche?q=Antwortgate"},
 		"GET /api/monitor/slides":                                {URL: "/api/monitor/slides"},
+		"GET /api/public/schule":                                 {URL: "/api/public/schule"},
 		"GET /api/public/bestellung/{token}":                     {URL: "/api/public/bestellung/gate-dummy-token"},
 		"GET /api/public/bestellung/{token}/etiketten/{groesse}": {URL: "/api/public/bestellung/gate-dummy-token/etiketten/klein"},
 		"GET /api/search":                                        {URL: "/api/search?q=Vogelbeere", Positiv: []string{"Pruefkanari"}},

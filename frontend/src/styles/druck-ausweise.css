@@ -66,9 +66,6 @@
 		top: 0 !important;
 		left: 0 !important;
 		width: 100% !important;
-		background: white !important;
-		color: black !important;
-		padding: 2rem !important;
 	}
 	body[data-print-mode] .print-receipt-section {
 		display: none !important;

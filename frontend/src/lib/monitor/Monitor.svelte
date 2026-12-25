@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import Ladekreis from '../components/ui/Ladekreis.svelte';
 	import { apiFetch } from '../apiFetch.js';
+	import { schule } from '../stores/schule.svelte.js';
 	import { FOLIEN, FOLIE_MS, HEUTE, MonitorTakt, beschriftung } from './monitorTakt.svelte.js';
 	import FolieLmfHeute from './FolieLmfHeute.svelte';
 	import FolieBuchDesMonats from './FolieBuchDesMonats.svelte';
@@ -12,6 +13,8 @@
 	// Nachladen, Neuversuch) lebt in monitor/monitorTakt.svelte.js und ist dort mit
 	// gestellter Uhr geprüft; hier steht nur, was zu sehen ist.
 	const takt = new MonitorTakt(async () => {
+		// Mit jedem Nachladen: Der Monitor läuft wochenlang, ohne neu zu laden.
+		void schule.lade();
 		try {
 			const res = await apiFetch('/api/monitor/slides');
 			return res.ok ? await res.json() : null;
@@ -87,7 +90,7 @@
 		class="bg-surface-container-high px-6 py-3 flex items-center justify-between text-body-small-emphasized text-on-surface-variant tracking-wide"
 	>
 		<span data-testid="monitor-folie">{beschriftung(takt.folie, takt.slides)}</span>
-		<span>Schulbibliothek</span>
+		<span>{schule.name}</span>
 	</div>
 
 	<!-- Fortschrittsbalken: läuft genau eine Folie lang, dieselbe Zahl wie der Takt -->

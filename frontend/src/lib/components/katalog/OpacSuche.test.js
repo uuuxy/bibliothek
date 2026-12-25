@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import OpacSuche from './OpacSuche.svelte';
 import { programmstand } from '../../stores/programmstand.svelte.js';
+import { schule } from '../../stores/schule.svelte.js';
 
 // Der öffentliche Katalog zeigt höchstens 50 Titel (internal/api/portal/opac.go). Bis zum 23.09.2026 stand
 // über der Liste dann „50 Treffer" — die Kappung des Servers, nicht die Zahl der Bücher.
@@ -23,6 +24,17 @@ function antwort(anzahl, gesamt) {
 	};
 }
 
+/** Beim Öffnen holt der Katalog den Namen der Schule; jede andere Anfrage ist eine Suche.
+ *  @param {(...angaben: any[]) => Promise<any>} abruf @param {string} [name] */
+function stelleSuche(abruf, name = 'Testschule') {
+	const schule = { name, strasse: 'Schulweg 1', plz: '12345', ort: 'Musterstadt' };
+	vi.stubGlobal('fetch', async (/** @type {string} */ url, /** @type {any} */ optionen) =>
+		url === '/api/public/schule'
+			? { ok: true, json: async () => schule, headers: new Headers() }
+			: abruf(url, optionen)
+	);
+}
+
 /** @param {any} screen @param {string} text */
 async function suche(screen, text) {
 	await fireEvent.input(screen.getByRole('searchbox', { name: 'Im Medienkatalog suchen' }), {
@@ -39,10 +51,7 @@ describe('OpacSuche: Zahl der Treffer', () => {
 
 	it('nennt die Gesamtzahl, wenn der Katalog bei 50 abschneidet', async () => {
 		vi.useFakeTimers();
-		vi.stubGlobal(
-			'fetch',
-			vi.fn(async () => antwort(50, 312))
-		);
+		stelleSuche(vi.fn(async () => antwort(50, 312)));
 		const screen = render(OpacSuche);
 		await suche(screen, 'Buch');
 		expect(screen.getByText(/50 von 312 Treffern/)).toBeTruthy();
@@ -50,10 +59,7 @@ describe('OpacSuche: Zahl der Treffer', () => {
 
 	it('schreibt die Zahl allein, wenn alle Treffer da sind', async () => {
 		vi.useFakeTimers();
-		vi.stubGlobal(
-			'fetch',
-			vi.fn(async () => antwort(3, 3))
-		);
+		stelleSuche(vi.fn(async () => antwort(3, 3)));
 		const screen = render(OpacSuche);
 		await suche(screen, 'Buch');
 		expect(screen.getByText('3 Treffer')).toBeTruthy();
@@ -76,10 +82,7 @@ describe('OpacSuche: neue Fassung', () => {
 		programmstand.eigener = '/assets/index-alt111.js';
 		const res = antwort(3, 3);
 		res.headers.set('X-Oberflaechenstand', '/assets/index-neu222.js');
-		vi.stubGlobal(
-			'fetch',
-			vi.fn(async () => res)
-		);
+		stelleSuche(vi.fn(async () => res));
 		const screen = render(OpacSuche);
 		expect(screen.queryByRole('status')).toBeNull();
 
@@ -107,7 +110,7 @@ describe('OpacSuche: die Suche scheitert', () => {
 			headers: new Headers(),
 			text: async () => JSON.stringify({ error: 'Die Datenbank antwortet nicht' })
 		}));
-		vi.stubGlobal('fetch', abruf);
+		stelleSuche(abruf);
 		const screen = render(OpacSuche);
 		await suche(screen, 'Buch');
 
@@ -123,8 +126,7 @@ describe('OpacSuche: die Suche scheitert', () => {
 
 	it('sagt ohne Netz auf Deutsch, dass der Server nicht erreichbar ist', async () => {
 		vi.useFakeTimers();
-		vi.stubGlobal(
-			'fetch',
+		stelleSuche(
 			vi.fn(async () => {
 				throw new TypeError('Failed to fetch');
 			})
@@ -155,8 +157,7 @@ describe('OpacSuche: Reihenfolge der Antworten', () => {
 			json: async () => [{ id: name, titel: name, autor: '', verfuegbar: 1, gesamt: 1 }],
 			headers: new Headers({ 'X-Treffer-Gesamt': '1' })
 		});
-		vi.stubGlobal(
-			'fetch',
+		stelleSuche(
 			vi
 				.fn()
 				.mockImplementationOnce(() => new Promise((erfuelle) => (alteAntwort = erfuelle)))
@@ -177,8 +178,7 @@ describe('OpacSuche: Reihenfolge der Antworten', () => {
 		vi.useFakeTimers();
 		/** @type {(wert: any) => void} */
 		let spaeteAntwort = () => {};
-		vi.stubGlobal(
-			'fetch',
+		stelleSuche(
 			vi
 				.fn()
 				.mockImplementationOnce(async () => antwort(3, 3))
@@ -211,10 +211,7 @@ describe('OpacSuche: „Keine Titel gefunden“', () => {
 
 	it('gilt der Suche davor und geht mit dem nächsten Tastendruck', async () => {
 		vi.useFakeTimers();
-		vi.stubGlobal(
-			'fetch',
-			vi.fn(async () => antwort(0, 0))
-		);
+		stelleSuche(vi.fn(async () => antwort(0, 0)));
 		const screen = render(OpacSuche);
 		await suche(screen, 'Xyz');
 		expect(screen.getByText('Keine Titel gefunden')).toBeTruthy();
@@ -227,13 +224,28 @@ describe('OpacSuche: „Keine Titel gefunden“', () => {
 
 	it('was gefunden ist, bleibt beim Weitertippen stehen', async () => {
 		vi.useFakeTimers();
-		vi.stubGlobal(
-			'fetch',
-			vi.fn(async () => antwort(1, 1))
-		);
+		stelleSuche(vi.fn(async () => antwort(1, 1)));
 		const screen = render(OpacSuche);
 		await suche(screen, 'Buch');
 		await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'Buch 1' } });
 		expect(screen.getByRole('heading', { name: 'Buch 0' })).toBeTruthy();
+	});
+});
+
+describe('OpacSuche: Name der Schule', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		schule.name = '';
+	});
+
+	it.each([
+		['steht oben auf der Seite', 'Testschule', 'Testschule'],
+		['heißt ohne Angabe in den Einstellungen „Schulbibliothek“', '', 'Schulbibliothek']
+	])('%s', async (_, name, erwartet) => {
+		stelleSuche(async () => antwort(0, 0), name);
+		const screen = render(OpacSuche);
+		await vi.waitFor(() =>
+			expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(erwartet)
+		);
 	});
 });

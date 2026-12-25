@@ -1,4 +1,5 @@
 <script>
+	import { onMount } from 'svelte';
 	import Icon from '../ui/Icon.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
@@ -9,8 +10,11 @@
 	import StatusChip from '../ui/StatusChip.svelte';
 	import NeueFassung from '../layout/NeueFassung.svelte';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
+	import { schule } from '../../stores/schule.svelte.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import { anzahlText } from '../../utils/format.js';
+
+	onMount(() => void schule.lade());
 
 	let suche = $state('');
 	/** @type {any[]} */
@@ -82,7 +86,8 @@
 		<div class="flex items-center gap-3">
 			<Icon name="menu_book" />
 			<div>
-				<h1 class="text-lg text-on-surface leading-tight">Schulbibliothek</h1>
+				<!-- Bis die Antwort da ist, hält das geschützte Leerzeichen die Zeile. -->
+				<h1 class="text-lg text-on-surface leading-tight">{schule.name || '\u00a0'}</h1>
 				<p class="text-sm text-on-surface-variant">Öffentlicher Medienkatalog</p>
 			</div>
 		</div>

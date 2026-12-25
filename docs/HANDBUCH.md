@@ -14,6 +14,7 @@ verweisen die §-Angaben hin.
 
 ## Öffentliche Seiten — ohne Anmeldung
 
+- Beide tragen den Namen der Schule aus _Einstellungen → Schule_.
 - **Katalog** (`https://<schule>/katalog`): höchstens 50 Treffer; gibt es mehr, steht die
   Gesamtzahl darüber. Vorn steht, wessen Titel mit den getippten Wörtern beginnt, wie an der
   Ausleihe. Je Titel stehen Cover und „N von M verfügbar“.

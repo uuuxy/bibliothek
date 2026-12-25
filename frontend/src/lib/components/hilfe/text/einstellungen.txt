@@ -3,8 +3,8 @@
 ## Schule | Einstellungen › Schule | manage_school_settings
 ~ Schulname, Adresse, Briefkopf
 @ karte eschule
-= Name der Schule: Auf Etikett und Ausweis.
-= Straße und Hausnummer, PLZ, Ort: Der Briefkopf.
+= Name der Schule: Auf jedem Blatt, Etikett und Ausweis, im Katalog und auf dem Monitor.
+= Straße und Hausnummer, PLZ, Ort: Stehen auf jedem Blatt unter dem Namen.
 = Eigentumsvermerk: Letzte Zeile auf dem Etikett der Lernmittel.
 = Eigentumsvermerk Schülerbücherei: Für Bücher aus Mitteln des Schulträgers.
 ## Ausleihe & Fristen | Einstellungen › Ausleihe & Fristen | manage_school_settings

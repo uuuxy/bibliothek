@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render } from '@testing-library/svelte';
 import AusleihQuittung from './AusleihQuittung.svelte';
 
@@ -6,7 +6,31 @@ import AusleihQuittung from './AusleihQuittung.svelte';
 // (repository.LaufendeAusleihe: barcode_id, ausgeliehen_am, rueckgabe_frist). Mit anderen
 // Feldnamen stand je Buch „-" und zweimal „Keine Angabe" auf dem Ausdruck.
 describe('AusleihQuittung', () => {
-	afterEach(() => vi.useRealTimers());
+	beforeEach(() => {
+		const schule = { name: 'Testschule', strasse: 'Weg 1', plz: '12345', ort: 'Musterstadt' };
+		vi.stubGlobal('fetch', async () => ({
+			ok: true,
+			headers: new Headers(),
+			json: async () => schule
+		}));
+	});
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+	});
+
+	// Die Angaben kommen nach dem Aufbau der Akte; der Kopf übernimmt sie, ohne dass jemand neu lädt.
+	it('trägt den Kopf der Schule wie die Blätter vom Server', async () => {
+		const { container } = render(AusleihQuittung, {
+			leser: { vorname: 'Emil', nachname: 'Tischbein', entliehene_buecher: [] }
+		});
+		await vi.waitFor(() => {
+			const text = container.textContent ?? '';
+			expect(text).toContain('Testschule');
+			expect(text).toContain('Weg 1 · 12345 Musterstadt');
+			expect(text).toContain('Musterstadt, den ');
+		});
+	});
 
 	// Das Datum oben steht wie die Daten darunter; ein unlesbares wird nicht zu „Invalid Date".
 	it('schreibt das Datum oben zweistellig und ein unlesbares als „Keine Angabe"', () => {
@@ -75,7 +99,7 @@ describe('AusleihQuittung', () => {
 		expect(dauer.querySelector('.text-error'), 'die Dauerleihe steht als überfällig da').toBeNull();
 
 		const befristet = quittung(false);
-		expect(befristet.textContent ?? '').toContain('01.02.2025');
+		expect(befristet.textContent ?? '').toContain('01.02.2025 überfällig');
 		expect(befristet.querySelector('.text-error')).not.toBeNull();
 	});
 
