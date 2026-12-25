@@ -1,12 +1,12 @@
 package pdf
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 	"testing"
 
 	"bibliothek/internal/pdftest"
+	"bibliothek/internal/pkg/betrag"
 )
 
 // Die Spalten folgen dem Inhalt: Neben einem kurzen Autor steht ein Titel in einer Zeile, der in einer
@@ -40,7 +40,7 @@ func TestBestellliste_KoepfeAufJederSeite(t *testing.T) {
 		for spalte, anfang := range map[string]int{"Bedarf": 1000, "Bestand": 2000, "Menge": 3000} {
 			kopf := seite.mussStehen(t, spalte)
 			for i := range bedarf {
-				if g, da := seite.finde(fmt.Sprint(anfang + i)); da {
+				if g, da := seite.finde(betrag.Ganzzahl(anfang + i)); da {
 					gefunden++
 					if !fast(g.rechts(), kopf.rechts()) || g.y <= kopf.y {
 						t.Errorf("Seite %d: %s endet bei %.1f mm, der Kopf %q bei %.1f", nr+1, g.text, g.rechts(), spalte, kopf.rechts())

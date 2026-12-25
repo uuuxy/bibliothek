@@ -1,6 +1,6 @@
 package pdf
 
-import "fmt"
+import "bibliothek/internal/pkg/betrag"
 
 // anzahlText nennt eine Zahl mit ihrem Hauptwort in der passenden Form: „1 Exemplar",
 // „2 Exemplare". Die Summenzeilen der Bestandsbücher und des Bestellberichts schrieben die
@@ -9,7 +9,7 @@ func anzahlText(n int, einzahl, mehrzahl string) string {
 	if n == 1 {
 		return "1 " + einzahl
 	}
-	return fmt.Sprintf("%d %s", n, mehrzahl)
+	return betrag.Ganzzahl(n) + " " + mehrzahl
 }
 
 // exemplarText ist anzahlText für das Wort, das auf jedem dieser Blätter steht.

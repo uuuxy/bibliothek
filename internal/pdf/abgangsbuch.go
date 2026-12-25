@@ -7,6 +7,7 @@ import (
 
 	"github.com/phpdave11/gofpdf"
 
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/pdfzeichen"
 )
 
@@ -134,9 +135,9 @@ func hinweisOhneZeitpunkt(n int) string {
 			"zugeordnet werden; es steht deshalb in keiner Halbjahresliste."
 	}
 	return fmt.Sprintf(
-		"Hinweis: %d weitere Exemplare sind ausgesondert, ohne dass ein Abgangsdatum bekannt ist. "+
+		"Hinweis: %s weitere Exemplare sind ausgesondert, ohne dass ein Abgangsdatum bekannt ist. "+
 			"Sie wurden vor der Einführung des Abgangsbuchs ausgebucht und können keinem Zeitraum "+
-			"zugeordnet werden; sie stehen deshalb in keiner Halbjahresliste.", n)
+			"zugeordnet werden; sie stehen deshalb in keiner Halbjahresliste.", betrag.Ganzzahl(n))
 }
 
 // hinweisAusKatalogGeloescht nennt die Exemplare, die im Zeitraum aus dem Katalog gelöscht statt
@@ -149,8 +150,8 @@ func hinweisAusKatalogGeloescht(n int) string {
 			"deshalb in keiner Liste oben. Seine Nummer ist im Protokoll nachschlagbar."
 	}
 	return fmt.Sprintf(
-		"Hinweis: %d Exemplare wurden in diesem Zeitraum mit ihrem Titel oder als endgültig entfernter "+
+		"Hinweis: %s Exemplare wurden in diesem Zeitraum mit ihrem Titel oder als endgültig entfernter "+
 			"Verlust aus dem Katalog gelöscht, statt ausgesondert zu werden. "+
 			"Titel, Signatur und Abgangsgrund sind mit ihnen gelöscht worden; sie stehen "+
-			"deshalb in keiner Liste oben. Ihre Nummern sind im Protokoll nachschlagbar.", n)
+			"deshalb in keiner Liste oben. Ihre Nummern sind im Protokoll nachschlagbar.", betrag.Ganzzahl(n))
 }

@@ -10,7 +10,7 @@ import (
 // ausgesondert", „(1 Bestellungen, …)". Die Mahnliste bekommt das Kind in die Hand, den
 // Bestellbericht legt die Schule vor.
 func TestAnzahlText_EinzahlUndMehrzahl(t *testing.T) {
-	for n, soll := range map[int]string{0: "0 Exemplare", 1: "1 Exemplar", 2: "2 Exemplare", 30: "30 Exemplare"} {
+	for n, soll := range map[int]string{0: "0 Exemplare", 1: "1 Exemplar", 2: "2 Exemplare", 30: "30 Exemplare", 1642: "1.642 Exemplare"} {
 		if ist := exemplarText(n); ist != soll {
 			t.Errorf("exemplarText(%d) = %q, erwartet %q", n, ist, soll)
 		}

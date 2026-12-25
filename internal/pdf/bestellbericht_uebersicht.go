@@ -3,7 +3,6 @@ package pdf
 // Die zwei Übersichten der Jahresansicht eines Bestellberichts: nach Monat und nach Lieferant.
 
 import (
-	"fmt"
 	"slices"
 	"time"
 
@@ -67,14 +66,14 @@ func zeichneBerichtMonate(p *gofpdf.Fpdf, tr func(string) string, bestellungen [
 	t.beginne(p, tr)
 	for m := time.January; m <= time.December; m++ {
 		if werte, ok := jeMonat[m]; ok {
-			zeile := []string{berichtMonatsnamen[m-1], fmt.Sprintf("%d", werte.count), fmt.Sprintf("%d", werte.exemplare)}
+			zeile := []string{berichtMonatsnamen[m-1], betrag.Ganzzahl(werte.count), betrag.Ganzzahl(werte.exemplare)}
 			if mitPreisen {
 				zeile = append(zeile, werte.betrag.Euro())
 			}
 			t.zeichneZeile(p, tr, textZellen(zeile...)...)
 		}
 	}
-	gesamt := []string{"Gesamt", fmt.Sprintf("%d", len(bestellungen)), fmt.Sprintf("%d", gesamtExemplare)}
+	gesamt := []string{"Gesamt", betrag.Ganzzahl(len(bestellungen)), betrag.Ganzzahl(gesamtExemplare)}
 	if mitPreisen {
 		gesamt = append(gesamt, gesamtBetrag.Euro())
 	}
@@ -115,9 +114,9 @@ func zeichneBerichtLieferanten(p *gofpdf.Fpdf, tr func(string) string, bestellun
 		werte := jeLieferant[name]
 		wert := werte.betrag.Euro()
 		if !mitPreisen {
-			wert = fmt.Sprintf("%d", werte.exemplare)
+			wert = betrag.Ganzzahl(werte.exemplare)
 		}
-		t.zeichneZeile(p, tr, textZellen(name, fmt.Sprintf("%d", werte.count), wert)...)
+		t.zeichneZeile(p, tr, textZellen(name, betrag.Ganzzahl(werte.count), wert)...)
 	}
 	p.Ln(10)
 }

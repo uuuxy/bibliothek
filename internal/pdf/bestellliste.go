@@ -1,8 +1,7 @@
 package pdf
 
 import (
-	"strconv"
-
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/schulzeit"
 )
 
@@ -29,7 +28,7 @@ func ErzeugeBestellliste(zeilen []BestelllistenZeile, schule SchuleInfo) ([]byte
 	}
 	for _, z := range zeilen {
 		l.Zeilen = append(l.Zeilen, ListenZeile{Zellen: []string{
-			z.Titel, z.Autor, z.ISBN, strconv.Itoa(z.Bedarf), strconv.Itoa(z.Bestand), strconv.Itoa(z.Menge)}})
+			z.Titel, z.Autor, z.ISBN, betrag.Ganzzahl(z.Bedarf), betrag.Ganzzahl(z.Bestand), betrag.Ganzzahl(z.Menge)}})
 	}
 	return ErzeugeListe(l, schule)
 }

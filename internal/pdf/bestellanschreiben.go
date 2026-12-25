@@ -2,8 +2,8 @@ package pdf
 
 import (
 	"bytes"
-	"strconv"
 
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/schulzeit"
 )
@@ -91,7 +91,7 @@ func ErzeugeBestellanschreiben(b Bestellanschreiben, schule SchuleInfo) ([]byte,
 	t := tabelle{spalten: anschreibenSpalten}
 	t.beginne(p, tr)
 	for _, position := range b.Positionen {
-		t.zeichneZeile(p, tr, textZellen(position.Titel, position.Autor, position.ISBN, strconv.Itoa(position.Menge))...)
+		t.zeichneZeile(p, tr, textZellen(position.Titel, position.Autor, position.ISBN, betrag.Ganzzahl(position.Menge))...)
 	}
 	zeichneBriefGruss(p, tr, briefTeam, briefOhneUnterschrift)
 	zeichneBriefFuss(p, tr, erste)

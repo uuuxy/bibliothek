@@ -2,8 +2,8 @@ package pdf
 
 import (
 	"bytes"
-	"fmt"
 
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/pdfzeichen"
 
 	"github.com/phpdave11/gofpdf"
@@ -93,5 +93,5 @@ func aufforderungZurAbgabe(n int) string {
 	if n == 1 {
 		return "Bitte gib das folgende Medium umgehend in der Schulbibliothek ab."
 	}
-	return fmt.Sprintf("Bitte gib die folgenden %d Medien umgehend in der Schulbibliothek ab.", n)
+	return "Bitte gib die folgenden " + betrag.Ganzzahl(n) + " Medien umgehend in der Schulbibliothek ab."
 }

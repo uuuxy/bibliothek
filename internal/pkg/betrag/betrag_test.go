@@ -33,6 +33,14 @@ func TestCent_Text(t *testing.T) {
 	}
 }
 
+func TestGanzzahl(t *testing.T) {
+	for n, will := range map[int]string{0: "0", 7: "7", 999: "999", 1000: "1.000", 23456: "23.456", 1234567: "1.234.567"} {
+		if ist := Ganzzahl(n); ist != will {
+			t.Errorf("Ganzzahl(%d) = %q, erwartet %q", n, ist, will)
+		}
+	}
+}
+
 func TestCent_Mal(t *testing.T) {
 	// 3 × 0,35 € ist in float64 1,0499999999999998; in Cent 105.
 	if got := Cent(35).Mal(3); got != 105 {

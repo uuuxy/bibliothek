@@ -6,6 +6,7 @@ import (
 	"go/parser"
 	"go/token"
 	"math"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -72,6 +73,40 @@ func TestBlaetter_JederErzeugerStehtInDerPruefung(t *testing.T) {
 		if !gefunden[name] {
 			t.Errorf("ohneBlatt nennt %s, das Paket hat keinen solchen Erzeuger", name)
 		}
+	}
+}
+
+// zahlenOhnePunkt sind die Stellen je Datei, an denen eine Zahl keine Anzahl ist und keinen Punkt trägt.
+var zahlenOhnePunkt = map[string]int{
+	"blatt.go":          2, // Seite x von y
+	"bestellbericht.go": 1, // Nachlass in Prozent
+	"lmfplan.go":        1, // Schulstunde
+	"schulbuecher.go":   3, // Jahrgang von und bis, Erscheinungsjahr
+}
+
+// Eine Anzahl steht auf dem Papier wie am Bildschirm, mit Punkt ab tausend: betrag.Ganzzahl.
+func TestBlaetter_AnzahlMitPunkt(t *testing.T) {
+	dateien, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	roheZahl := regexp.MustCompile(`%d|strconv\.Itoa\(`)
+	gelesen := 0
+	for _, datei := range dateien {
+		if strings.HasSuffix(datei, "_test.go") {
+			continue
+		}
+		quelltext, err := os.ReadFile(datei)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gelesen++
+		if n := len(roheZahl.FindAll(quelltext, -1)); n != zahlenOhnePunkt[datei] {
+			t.Errorf("%s schreibt %d Zahlen ohne Punkt, vermerkt sind %d; eine Anzahl schreibt betrag.Ganzzahl", datei, n, zahlenOhnePunkt[datei])
+		}
+	}
+	if gelesen < 20 {
+		t.Fatalf("nur %d Dateien gelesen", gelesen)
 	}
 }
 

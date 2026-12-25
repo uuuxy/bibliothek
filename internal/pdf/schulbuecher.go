@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/coverdatei"
 	"bibliothek/internal/pkg/pdfzeichen"
 
@@ -165,7 +166,7 @@ func hatZaehlung(titel []Schulbuch) bool {
 // schulbuchNebenzeile ist die Zeile unter der Überschrift: die Einschränkung, wenn es eine
 // gibt, dann die Zahl der Titel. Den Tag des Ausdrucks nennt der Kopf.
 func schulbuchNebenzeile(anzahl int, zusatz string) string {
-	hinweis := fmt.Sprintf("%d Titel", anzahl)
+	hinweis := betrag.Ganzzahl(anzahl) + " Titel"
 	if zusatz != "" {
 		hinweis = zusatz + " · " + hinweis
 	}
@@ -218,9 +219,9 @@ func zeichneSchulbuchZeile(pdf *gofpdf.Fpdf, tr func(string) string, t Schulbuch
 	if mitGezaehlt {
 		pdf.CellFormat(spGezaehlt, zeilenH, tr(t.Gezaehlt), "", 0, "L", false, 0, "")
 	}
-	pdf.CellFormat(spZahl, zeilenH, strconv.Itoa(t.Gesamt), "", 0, "R", false, 0, "")
-	pdf.CellFormat(spZahl, zeilenH, strconv.Itoa(t.Verliehen), "", 0, "R", false, 0, "")
-	pdf.CellFormat(spZahl, zeilenH, strconv.Itoa(t.Verfuegbar), "", 1, "R", false, 0, "")
+	pdf.CellFormat(spZahl, zeilenH, betrag.Ganzzahl(t.Gesamt), "", 0, "R", false, 0, "")
+	pdf.CellFormat(spZahl, zeilenH, betrag.Ganzzahl(t.Verliehen), "", 0, "R", false, 0, "")
+	pdf.CellFormat(spZahl, zeilenH, betrag.Ganzzahl(t.Verfuegbar), "", 1, "R", false, 0, "")
 	zeichneTrennlinie(pdf, farbeOutlineVariant, 0.15, pdf.GetY())
 }
 
@@ -277,7 +278,7 @@ func zeichneTitelZelle(pdf *gofpdf.Fpdf, tr func(string) string, t Schulbuch, br
 func zusatzzeilen(pdf *gofpdf.Fpdf, tr func(string) string, t Schulbuch, breite float64) []string {
 	bestellt := ""
 	if t.ImZulauf > 0 {
-		bestellt = fmt.Sprintf("%d bestellt", t.ImZulauf)
+		bestellt = betrag.Ganzzahl(t.ImZulauf) + " bestellt"
 	}
 	zeile := strings.TrimSpace(t.Autor)
 	if zeile != "" && bestellt != "" {
@@ -326,5 +327,5 @@ func auflagenAufschluesselung(auflagen []SchulbuchAuflage) string {
 	for _, a := range auflagen {
 		teile = append(teile, exemplarText(a.Gesamt)+" der "+auflagenBeschriftung(a.Auflage, a.Erscheinungsjahr))
 	}
-	return fmt.Sprintf("Bestand aus %d Auflagen: %s", len(auflagen), strings.Join(teile, ", "))
+	return "Bestand aus " + betrag.Ganzzahl(len(auflagen)) + " Auflagen: " + strings.Join(teile, ", ")
 }

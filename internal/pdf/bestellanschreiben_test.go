@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"bibliothek/internal/pdftest"
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/schulzeit"
 )
 
@@ -149,7 +150,7 @@ func TestBestellanschreiben_TitelAutorUndISBNBleibenInIhrerSpalte(t *testing.T) 
 		if (linien > 1) != (i < 2) {
 			t.Errorf("%q steht in %d Linien", pos.Titel, linien)
 		}
-		stelle := slices.Index(texte, fmt.Sprint(pos.Menge))
+		stelle := slices.Index(texte, betrag.Ganzzahl(pos.Menge))
 		if stelle < 1 {
 			t.Fatalf("die Menge %d steht nicht auf dem Blatt", pos.Menge)
 		}

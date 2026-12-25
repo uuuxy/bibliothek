@@ -60,13 +60,21 @@ func (c Cent) mitTrennern(dezimal, tausender string) string {
 	if wert < 0 {
 		vorzeichen, wert = "-", -wert
 	}
-	euro := strconv.FormatInt(wert/100, 10)
-	if tausender != "" {
-		for i := len(euro) - 3; i > 0; i -= 3 {
-			euro = euro[:i] + tausender + euro[i:]
-		}
-	}
+	euro := gliedere(strconv.FormatInt(wert/100, 10), tausender)
 	return fmt.Sprintf("%s%s%s%02d", vorzeichen, euro, dezimal, wert%100)
+}
+
+// Ganzzahl schreibt eine Anzahl wie die Oberfläche (formatZahl): „1.234“.
+func Ganzzahl(n int) string {
+	return gliedere(strconv.Itoa(n), ".")
+}
+
+// gliedere setzt den Trenner zwischen je drei Ziffern.
+func gliedere(ziffern, trenner string) string {
+	for i := len(ziffern) - 3; i > 0; i -= 3 {
+		ziffern = ziffern[:i] + trenner + ziffern[i:]
+	}
+	return ziffern
 }
 
 // LeseEuro liest einen Betrag in Euro aus Text („12.5", „12,50", „12"). Mehr als zwei

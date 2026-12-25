@@ -1657,8 +1657,9 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   Oberfläche (`internal/pdf/blatt_stil.go`): die Farbrollen aus `frontend/src/styles/rollen.css` in
   derselben Schreibweise, Tabellen ohne Gitter mit einer feinen Linie je Zeile (Material 3, Divider:
   „Dividers are one way to visually group components and create hierarchy“), Zahlen rechtsbündig
-  (Material Design, Data tables: „Align numbers to the right for improved scannability“), 4 mm
-  zwischen zwei Spalten. Farbe trägt nichts allein, denn die Schule druckt schwarz-weiß: Rot steht nur
+  (Material Design, Data tables: „Align numbers to the right for improved scannability“) und ab
+  tausend mit Punkt (`betrag.Ganzzahl`, am Bildschirm `formatZahl`), 4 mm zwischen zwei Spalten. Farbe
+  trägt nichts allein, denn die Schule druckt schwarz-weiß: Rot steht nur
   zusammen mit Fett.
 - **Ausweise:** Der Designer zeichnet am Bildschirm `designer/CanvasElement.svelte` und fürs Papier
   `designer/Kartenseite.svelte`, die eine Quelle aller Druckwege. Eine neue Elementart entsteht an

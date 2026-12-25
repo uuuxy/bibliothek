@@ -139,7 +139,7 @@ func zeichneBerichtPositionen(p *gofpdf.Fpdf, tr func(string) string, o Bestellb
 		if isbn == "" {
 			isbn = "–"
 		}
-		werte := []string{pos.TitelName, isbn, fmt.Sprintf("%d", pos.Menge)}
+		werte := []string{pos.TitelName, isbn, betrag.Ganzzahl(pos.Menge)}
 		if mitPreisen {
 			werte = append(werte, pos.Einzelpreis.Euro(), nachlass, pos.Einzelpreis.ZeileNachNachlass(pos.Menge, satz).Euro())
 		}
@@ -238,7 +238,7 @@ func zeichneBerichtKennzahlen(p *gofpdf.Fpdf, tr func(string) string, bestellung
 		beschriftung, wert string
 		haupt              bool
 	}
-	kacheln := []kachel{{"Bestellungen", fmt.Sprintf("%d", bestellungen), false}, {"Exemplare", fmt.Sprintf("%d", exemplare), false}}
+	kacheln := []kachel{{"Bestellungen", betrag.Ganzzahl(bestellungen), false}, {"Exemplare", betrag.Ganzzahl(exemplare), false}}
 	if mitPreisen {
 		kacheln = append(kacheln, kachel{"Gesamtbetrag", summe.Euro(), true})
 	}
