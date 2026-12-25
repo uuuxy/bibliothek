@@ -151,6 +151,44 @@ func zeichneLeserKacheln(p *gofpdf.Fpdf, tr func(string) string, name, beschrift
 	p.Ln(5)
 }
 
+// Kennzahl ist eine Kachel unter dem Titel: eine Zahl und was sie zählt. Haupt hebt die wichtigste
+// hervor.
+type Kennzahl struct {
+	Beschriftung string
+	Wert         string
+	Haupt        bool
+}
+
+// zeichneKennzahlen setzt die Kacheln nebeneinander; die hervorgehobene steht größer auf der Fläche der
+// Hauptfarbe.
+func zeichneKennzahlen(p *gofpdf.Fpdf, tr func(string) string, kennzahlen []Kennzahl) {
+	const abstand, hoehe = 4.0, 21.0
+	links, platz := satzspiegel(p)
+	breite := (platz - abstand*float64(len(kennzahlen)-1)) / float64(len(kennzahlen))
+	y := p.GetY()
+	for i, k := range kennzahlen {
+		x := links + float64(i)*(breite+abstand)
+		beschriftung, wert, groesse := farbeOnSurfaceVariant, farbeOnSurface, 16.0
+		setzeFuellung(p, farbeSurfaceContainerLow)
+		if k.Haupt {
+			setzeFuellung(p, farbePrimaryContainer)
+			beschriftung, wert, groesse = farbeOnPrimaryContainer, farbeOnPrimaryContainer, 18.0
+		}
+		fuelleFlaeche(p, x, y, breite, hoehe, 2.5)
+		p.SetXY(x+2, y+3)
+		p.SetFont(pdfzeichen.Schrift, "", 8.5)
+		setzeTinte(p, beschriftung)
+		p.CellFormat(breite-4, 5, tr(k.Beschriftung), "", 0, "L", false, 0, "")
+		p.SetXY(x+2, y+9.5)
+		p.SetFont(pdfzeichen.Schrift, "B", groesse)
+		setzeTinte(p, wert)
+		p.CellFormat(breite-4, 8, tr(k.Wert), "", 0, "L", false, 0, "")
+	}
+	setzeTinte(p, farbeOnSurface)
+	p.SetXY(links, y+hoehe)
+	p.Ln(10)
+}
+
 // fussMitTag nennt für die Fußzeile das Blatt und den Tag des Drucks: Auf einer Folgeseite steht er
 // sonst nirgends.
 func fussMitTag(titel string) string {

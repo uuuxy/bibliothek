@@ -75,6 +75,7 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 	// Recht der Seite genügt; aus der Datenbank kommt nur der Kopf der Schule. Zettel für
 	// zurückgelegte Stapel drucken nur die beiden letzten.
 	mux.Handle("POST /api/print/liste", s.verlangeRecht("view_books", "view_students", "view_dunning", "view_stats", "manage_inventory", "handle_requests", "handle_reports")(s.druck().Liste()))
+	mux.Handle("GET /api/print/jahresstatistik", s.verlangeRecht("view_stats")(s.system().JahresstatistikPDF()))
 	mux.Handle("POST /api/print/zettel", s.verlangeRecht("handle_requests", "handle_reports")(s.druck().Zettel()))
 
 	// Übersicht und Statistik

@@ -42,6 +42,26 @@ test('Bericht-Download liefert das PDF, nicht die App', async ({ page, context }
 	await tab.close();
 });
 
+// Die Jahresstatistik geht denselben Weg, geöffnet aus dem Menü ihres Knopfs.
+test('Die Jahresstatistik öffnet das gewählte Jahr als PDF im neuen Tab', async ({
+	page,
+	context
+}) => {
+	await uiLogin(page);
+	await gehZu(page, '/statistiken');
+	const jahr = new Date().getFullYear() - 1;
+	const adresse = `/api/print/jahresstatistik?jahr=${jahr}`;
+	const antwort = context.waitForEvent('response', (r) => r.url().endsWith(adresse));
+	const neuerTab = context.waitForEvent('page');
+
+	await page.getByRole('button', { name: 'Jahresstatistik drucken' }).click();
+	await page.getByRole('menuitem', { name: String(jahr) }).click();
+
+	expect((await antwort).headers()['content-type']).toContain('application/pdf');
+	await (await neuerTab).close();
+	await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
 // Firefox und Safari kennen kein Monatsfeld und zeigen ein Textfeld. Ein unlesbarer Monat führte zu
 // einer Fehlerseite im neuen Tab; jetzt ist der Link gesperrt, und das Feld sagt warum. Das geleerte
 // Feld ist der Fall, den auch Chromium kennt.

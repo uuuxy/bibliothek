@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"bibliothek/internal/pgtest"
+	"bibliothek/internal/pkg/schulzeit"
 )
 
 // Der Vergleich mit dem Vorjahr zählt die Ausleihen desselben Kalendermonats ein Jahr davor,
@@ -127,5 +128,54 @@ func TestLadeAusleihenJeFach_ZaehltBestandUndAusleihenImZeitraum(t *testing.T) {
 	}
 	if z, _ := zeileZu("", "", ""); z.Exemplare != ohneFachVorher.Exemplare+1 {
 		t.Errorf("ohne Fach: %d Exemplare, erwartet %d", z.Exemplare, ohneFachVorher.Exemplare+1)
+	}
+}
+
+// Das Alter eines Fachs ist der Durchschnitt über seine Exemplare im Bestand, ab dem Erscheinungsjahr.
+// Ohne Jahr oder mit einem, das keines sein kann, zählt ein Exemplar nicht mit; ein künftiges Jahr
+// zählt als neu.
+func TestLadeAusleihenJeFach_RechnetDasAlterJeExemplar(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	tx := beginne(t, pool)
+	defer func() {
+		if err := tx.Rollback(ctx); err != nil {
+			t.Errorf("zurückrollen: %v", err)
+		}
+	}()
+	jahr := schulzeit.Jetzt().Year()
+	if _, err := tx.Exec(ctx, `
+		WITH k AS (INSERT INTO systematik_kategorien (kuerzel, bezeichnung) VALUES ('ALT-1', 'Alter-Probe'), ('ALT-2', 'Alter-Probe ohne Jahr')),
+		     x (titel, fach, jahr, anzahl, aus) AS (VALUES
+		         ('Alter 10', 'Alter-Probe', $1::int - 10, 3, false),
+		         ('Alter 30', 'Alter-Probe', $1 - 30, 1, false),
+		         ('Alter künftig', 'Alter-Probe', $1 + 5, 1, false),
+		         ('Alter unmöglich', 'Alter-Probe', 9999, 1, false),
+		         ('Alter unbekannt', 'Alter-Probe', NULL, 1, false),
+		         ('Alter ausgesondert', 'Alter-Probe', $1 - 100, 1, true),
+		         ('Alter fehlt', 'Alter-Probe ohne Jahr', NULL, 2, false)),
+		     ti AS (INSERT INTO buecher_titel (titel, subject, erscheinungsjahr) SELECT titel, fach, jahr FROM x RETURNING id, titel)
+		INSERT INTO buecher_exemplare (titel_id, barcode_id, zugang_am, ist_ausgesondert, aussonderung_grund, ist_ausleihbar)
+		SELECT ti.id, ti.titel || ' ' || n, CURRENT_DATE, x.aus, CASE WHEN x.aus THEN 'AUSSORTIERT' END, NOT x.aus
+		FROM ti JOIN x USING (titel), generate_series(1, x.anzahl) n`, jahr); err != nil {
+		t.Fatalf("Titel mit Erscheinungsjahr anlegen: %v", err)
+	}
+	zeilen, err := LadeAusleihenJeFach(ctx, tx, "", "")
+	if err != nil {
+		t.Fatalf("LadeAusleihenJeFach: %v", err)
+	}
+	const ohneAlter = -1
+	alter := map[string]int{}
+	for _, z := range zeilen {
+		alter[z.Fach] = ohneAlter
+		if z.Alter != nil {
+			alter[z.Fach] = *z.Alter
+		}
+	}
+	if n := alter["Alter-Probe"]; n != 12 {
+		t.Errorf("Alter %d, erwartet 12: dreimal 10, einmal 30, einmal 0 Jahre", n)
+	}
+	if n, da := alter["Alter-Probe ohne Jahr"]; !da || n != ohneAlter {
+		t.Errorf("Fach ohne Erscheinungsjahr: Alter %d (gefunden %v), erwartet keins", n, da)
 	}
 }

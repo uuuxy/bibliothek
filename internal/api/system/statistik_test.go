@@ -39,7 +39,7 @@ func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 	mock.ExpectQuery(`WITH monate AS \([\s\S]*AND t\.ist_lernmittel`).
 		WillReturnRows(pgxmock.NewRows([]string{"monat", "ausleihen", "rueckgaben", "ausleihen_vorjahr"}).AddRow("2026-10", 3, 1, 2))
 	mock.ExpectQuery(`WITH bestand AS \([\s\S]*AND t\.ist_lernmittel[\s\S]*FULL JOIN`).
-		WillReturnRows(pgxmock.NewRows([]string{"fach", "exemplare", "ausleihen"}).AddRow("Mathematik", 120, 35))
+		WillReturnRows(pgxmock.NewRows([]string{"fach", "exemplare", "jahre", "ausleihen"}).AddRow("Mathematik", 120, 12, 35))
 	mock.ExpectQuery(`WITH bestand AS \(\s*SELECT e\.titel_id[\s\S]*AND t\.ist_lernmittel[\s\S]*FULL JOIN`).
 		WithArgs("Mathematik").
 		WillReturnRows(pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "signatur", "erscheinungsjahr", "exemplare", "count", "frueher_geliehen"}).
@@ -68,7 +68,7 @@ func TestStatistik_BestandsFilterErreichtJedeAbfrage(t *testing.T) {
 		`"aktuell_verliehen":57`,
 		`"nicht_gelesen":[]`,
 		`"ausleihen_vorjahr":2`,
-		`"faecher":[{"fach":"Mathematik","exemplare":120,"ausleihen":35}]`,
+		`"faecher":[{"fach":"Mathematik","exemplare":120,"alter":12,"ausleihen":35}]`,
 		`"fach_titel":[{"id":"t1","titel":"LMF-Mathe 7","autor":"Verlag","isbn":"978-3","cover_url":"","systematik":"Ma 7","erscheinungsjahr":2023,"exemplare":30,"count":42}]`,
 	} {
 		if !strings.Contains(body, want) {
@@ -106,7 +106,7 @@ func TestStatistik_LesefehlerNenntDenAbschnitt(t *testing.T) {
 				{"kennzahlen", `aktive_ausleihen AS \(`, pgxmock.NewRows([]string{"gesamt", "aktiv", "verliehen", "verlorene", "wiederbeschaffung", "verlust_quote", "zirkulationsquote"}).
 					AddRow(10, 9, 2, 0, 0.0, 0.0, 22.2)},
 				{"monats_trend", `WITH monate AS \(`, pgxmock.NewRows([]string{"monat", "ausleihen", "rueckgaben", "ausleihen_vorjahr"}).AddRow("2026-10", 3, 1, 2)},
-				{"faecher", `WITH bestand AS \(`, pgxmock.NewRows([]string{"fach", "exemplare", "ausleihen"}).AddRow("Deutsch", 40, 9)},
+				{"faecher", `WITH bestand AS \(`, pgxmock.NewRows([]string{"fach", "exemplare", "jahre", "ausleihen"}).AddRow("Deutsch", 40, nil, 9)},
 				{"fach_titel", `WITH bestand AS \(\s*SELECT e\.titel_id`, pgxmock.NewRows([]string{"id", "titel", "autor", "isbn", "cover_url", "signatur", "erscheinungsjahr", "exemplare", "count", "frueher_geliehen"}).
 					AddRow("t3", "Tschick", "Herrndorf", "", "", "De 3", 2010, 2, 5, false)},
 			}

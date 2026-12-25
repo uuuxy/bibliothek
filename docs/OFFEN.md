@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 22.12.2026
+Stand: 25.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -77,6 +77,7 @@ Nur, was kein Test leisten kann.
 - [x] Mein Portal, Reiter „Schulbücher“: Er führt auch Schulbücher auf, von denen es kein Exemplar gibt.
   (5.285)
 - [x] Titelmaske: Ein neues Schulbuch steht nach dem Nachschlagen der ISBN auf „Bibliothek“. (5.286)
+- [ ] Schülerkonto, auf lange Sicht: Schüler sehen ihre Ausleihen und Fristen selbst. (5.287)
 
 ### Termin
 
@@ -131,6 +132,15 @@ das Update den Stand am Server auch nach dem Umschreiben.
   den Text an den Support schreibe ich.
 
 Nächster Schritt: deine Antwort auf die Frage, dann deine Meldung, dass die IT eingespielt hat.
+
+### 5.287 Schülerkonto
+
+Auf lange Sicht gewünscht (25.12.2026): Schüler melden sich an und sehen ihre ausgeliehenen Bücher
+mit Frist. Vorhanden ist „Deine Ausleihen“ in „Mein Portal“ (`GET /api/ausleihen/eigene`), aber nur
+für Konten aus „Benutzer & Rechte“; Schüler stehen nur in der Leserdatei.
+
+Nächster Schritt: ein Konzept, womit sich Schüler anmelden, welches Konto zu welchem Leser gehört und
+was es sehen darf; danach entscheiden.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 

@@ -7,7 +7,7 @@ import { signaturenDerZeile } from './exemplarSignaturen.js';
 import { statistikSatz } from '../components/statistik/statistikAbruf.svelte.js';
 
 /** @typedef {{ zeitraum: string, medientyp: string }} StatistikFilter */
-/** @typedef {{ fach: string, exemplare: number, ausleihen: number }} FachZeile */
+/** @typedef {{ fach: string, exemplare: number, alter?: number | null, ausleihen: number }} FachZeile */
 /** @typedef {{ titel: string, autor: string, systematik?: string, exemplare?: number, count?: number, signaturen?: { signatur: string, gesamt: number }[] }} FachTitel */
 
 /** Titel ohne Fach stehen unter „Ohne Fach“. @param {string} fach */
@@ -22,6 +22,9 @@ export const quoteText = (f) =>
 			})
 		: '–';
 
+/** Das Alter in Jahren; ohne Erscheinungsjahr gibt es keins. @param {FachZeile} f */
+export const alterText = (f) => (f.alter == null ? '–' : formatZahl(f.alter));
+
 /** Der Satz unter dem Namen des Fachs, auf der Seite und auf dem Blatt. @param {string} fach @param {StatistikFilter} filter */
 export const fachSatz = (fach, filter) =>
 	statistikSatz(filter, `Titel ${fach ? 'des Fachs' : 'ohne Fach'} nach Anzahl der Ausleihen`);
@@ -34,15 +37,25 @@ export const fachSatz = (fach, filter) =>
 export function baueFaecherListe(faecher, filter) {
 	return {
 		titel: 'Fächer',
-		nebenzeile: statistikSatz(filter, 'Exemplare im Bestand und Ausleihen'),
+		nebenzeile: statistikSatz(
+			filter,
+			'Exemplare im Bestand, Alter ab Erscheinungsjahr und Ausleihen'
+		),
 		spalten: [
 			{ kopf: 'Fach' },
 			{ kopf: 'Exemplare', art: 'zahl' },
+			{ kopf: 'Alter in Jahren', art: 'zahl' },
 			{ kopf: 'Ausleihen', art: 'zahl' },
 			{ kopf: 'Ausleihen je Exemplar', art: 'zahl' }
 		],
 		zeilen: faecher.map((f) => ({
-			zellen: [fachName(f.fach), formatZahl(f.exemplare), formatZahl(f.ausleihen), quoteText(f)]
+			zellen: [
+				fachName(f.fach),
+				formatZahl(f.exemplare),
+				alterText(f),
+				formatZahl(f.ausleihen),
+				quoteText(f)
+			]
 		}))
 	};
 }

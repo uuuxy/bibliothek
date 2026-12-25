@@ -46,7 +46,7 @@ func (t *Tueren) Liste() http.HandlerFunc {
 			if len(z.Zellen) > len(liste.Spalten) {
 				return apierrors.BadRequest("Eine Zeile der Liste hat mehr Werte als Spalten", nil)
 			}
-			liste.Zeilen = append(liste.Zeilen, pdf.ListenZeile(z))
+			liste.Zeilen = append(liste.Zeilen, pdf.ListenZeile{Gruppe: z.Gruppe, Zellen: z.Zellen, Ueberfaellig: z.Ueberfaellig})
 		}
 		return t.antworteBlatt(w, r, "Liste.pdf", func(schule pdf.SchuleInfo) ([]byte, error) {
 			return pdf.ErzeugeListe(liste, schule)

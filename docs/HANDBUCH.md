@@ -331,9 +331,15 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
   Auf der Karte stehen acht; alle stehen in der Titel-Verwaltung, sobald sie nach „Zuletzt geliehen“
   geordnet ist.
   Ein bestelltes Buch zählt erst zum Bestand, wenn es eingetroffen ist. (§11)
+- **Jahresstatistik drucken** setzt ein Kalenderjahr neben das davor auf ein Blatt: Bestand, Zugänge,
+  Abgänge, Ausleihen und, mit Preisen im Bestellwesen, die Ausgaben je Topf. „Gesamtbestand“ auf der
+  Seite zählt auch die ausgesonderten Exemplare, „Exemplare im Bestand“ auf dem Blatt nur die
+  vorhandenen. Wird ein Buch gelöscht, verschwinden seine Ausleihen auch aus früheren Jahren; ein
+  späterer Druck desselben Jahres nennt dann weniger Ausleihen. (§11)
 - Die gestrichelte Linie im Monatsverlauf zählt die Ausleihen desselben Monats ein Jahr davor, die
   übernommenen früheren Ausleihen eingeschlossen. Unter **Fächer** stehen je Fach die Exemplare im
-  Bestand, die Ausleihen im gewählten Zeitraum und die Ausleihen je Exemplar. Die Ausleihen eines
+  Bestand, ihr durchschnittliches Alter ab dem Erscheinungsjahr, die Ausleihen im gewählten Zeitraum
+  und die Ausleihen je Exemplar. Die Ausleihen eines
   ausgesonderten Exemplars zählen weiter, das Exemplar selbst nicht mehr; ein Fach ohne Exemplar im
   Bestand hat deshalb Ausleihen, aber keine Quote. Ein Klick auf ein Fach zeigt seine Titel mit
   Exemplaren und Ausleihen, die meistgeliehenen zuerst, auch die nie geliehenen; zusammen ergeben sie

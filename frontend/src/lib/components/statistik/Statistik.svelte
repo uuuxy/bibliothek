@@ -1,6 +1,7 @@
 <script>
 	import { anzahlText, formatEuro as euro, formatZahl as num } from '../../utils/format.js';
 	import { appState } from '../../../inventur/lib/store.svelte.js';
+	import JahresstatistikKnopf from './JahresstatistikKnopf.svelte';
 	import StatistikAnalysen from './StatistikAnalysen.svelte';
 	import UeberfaelligQuote from './UeberfaelligQuote.svelte';
 	import StatistikVerlauf from './StatistikVerlauf.svelte';
@@ -90,6 +91,7 @@
 				onwahl={(v) => (auswahl.medientyp = v)}
 			/>
 		</div>
+		<JahresstatistikKnopf />
 	</div>
 
 	{#if abruf.loading && neuerBestand}

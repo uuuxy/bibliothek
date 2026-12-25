@@ -800,8 +800,27 @@ Lernmittel ist) oder nur „Lernmittel“:
 Der Zeitraum (Alle, Schuljahr, Monat) gilt für Renner und Fächer und steht deshalb an deren Karte. „Verluste &
 Schäden“ zählt seit Beginn, der Verlauf die letzten zwölf Monate, alles andere den heutigen Stand.
 
-Gezählt werden Ausleihen, nicht Personen. Eine Auswertung je Jahrgang oder Klasse, eine
-Warnübersicht für Schäden und Mahnungen und einen Export der Statistik gibt es nicht.
+Gezählt werden Ausleihen, nicht Personen. Eine Auswertung je Jahrgang oder Klasse und eine
+Warnübersicht für Schäden und Mahnungen gibt es nicht. Auf Papier kommen die Jahresstatistik, die
+Fächer und die Titel eines Fachs.
+
+---
+
+### 11.x Jahresstatistik
+
+„Jahresstatistik drucken“ setzt ein Kalenderjahr neben das davor auf ein Blatt: Exemplare im Bestand
+am letzten Tag, Zugänge, Abgänge mit den verlorenen und beschädigten, Ausleihen, jeweils nach
+Bibliothek und Lernmitteln, dazu die Ausgaben je Topf. Es gilt das Kalenderjahr, weil das Geld der
+Töpfe und die Deutsche Bibliotheksstatistik nach ihm rechnen. Das laufende Jahr zählt bis heute, das
+davor ganz; beide Stichtage stehen auf dem Blatt.
+
+Das Blatt zählt wie die übrigen Nachweise (`internal/repository/jahresstatistik.go`): Zugänge und
+Abgänge wie Zugangs- und Abgangsbuch, die Ausgaben wie der Bestellbericht, der Bestand von heute ist
+der aktive Bestand der Kennzahlen. Ein gelöschtes Exemplar zählt bis zu seinem Abgang mit, seine
+Ausleihen sind mit ihm gelöscht. Ein Exemplar ohne Zugangstag gehörte von Anfang an zum Bestand, ein
+ausgesondertes ohne Abgangstag zählt in keinem Jahr. Ein Strich heißt: In diesem Jahr ist davon nichts
+verzeichnet. Die Ausgaben stehen nur darauf, wenn das Bestellwesen Preise führt und das Konto
+Bestellungen sehen darf (`view_orders`).
 
 ---
 
@@ -827,6 +846,10 @@ weil Ladenhüter in einem alten Bestand die meisten Titel stellen; ein Filter bl
 aus. Zuerst steht, was nie ausgeliehen war, der älteste Zugang vorn, dann die älteste Ausleihe.
 Gerade Verliehenes und ganz Gesperrtes (Präsenzbestand, nicht auffindbar) steht am Ende: Es ist nicht
 auszusondern.
+
+Unter „Fächer“ steht je Fach auch das Alter der Exemplare im Bestand: ihr Durchschnitt in Jahren ab dem
+Erscheinungsjahr des Titels. Es zeigt, wo sich das Aussondern lohnt. Titel ohne Erscheinungsjahr zählen
+dabei nicht mit.
 
 Unter „Fächer“ öffnet ein Fach dieselbe Detailseite als Liste seiner Titel (`?fach=`, leer für die
 Titel ohne Fach): die mit Exemplaren im Bestand oder Ausleihen im Zeitraum, gezählt wie die Zeile des

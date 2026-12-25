@@ -22,9 +22,10 @@
 = Topf: Alle Töpfe mit Aufteilung oder nur einer.
 ## Zahlen ansehen | Berichte › Statistiken | view_stats
 > Zahlen zur Bibliothek, ohne Schülernamen.
-~ Auswertung, Kennzahlen, Ausleihzahlen
+~ Auswertung, Kennzahlen, Ausleihzahlen, Jahreszahlen, Bibliotheksstatistik
 @ karte statistik
 - Gesamt, Bibliothek, Lernmittel: Welcher Bestand gezählt wird.
+- Jahresstatistik drucken: Ein Blatt mit Bestand, Zugängen, Abgängen, Ausleihen und Ausgaben eines Jahres, daneben das Jahr davor. Wähl dafür das Jahr.
 - Aktivität pro Monat: Ausleihen und Rückgaben der letzten 12 Monate.
 - Überfällige Ausleihen: Wie viele und wie lange („Verteilung nach Dauer“). „Im Mahnwesen bearbeiten“ führt hin.
 - Alle, Schuljahr, Monat: Der Zeitraum für Renner und Fächer.
@@ -40,8 +41,9 @@
 - Nach Fach filtern, Nach Signatur filtern: Grenzt die Liste ein.
 - Zurück zur Statistik: Der Pfeil oben links.
 ## Fächer | Berichte › Statistiken › Fächer | view_stats
-~ Fach, Sachgruppe, Ausleihen je Exemplar, Titel eines Fachs
-- Fächer: Je Fach die Exemplare im Bestand, die Ausleihen im Zeitraum und die Ausleihen je Exemplar. Ein Klick auf den Kopf einer Spalte ordnet danach.
+~ Fach, Sachgruppe, Ausleihen je Exemplar, Titel eines Fachs, Alter, veraltet, aussondern
+- Fächer: Je Fach die Exemplare im Bestand, ihr Alter, die Ausleihen im Zeitraum und die Ausleihen je Exemplar. Ein Klick auf den Kopf einer Spalte ordnet danach.
+- Alter in Jahren: Der Durchschnitt ab dem Erscheinungsjahr. Zwei Klicks auf den Kopf der Spalte stellen das Fach mit den ältesten Büchern nach oben.
 - Fach: Ein Klick zeigt seine Titel, die meistgeliehenen zuerst, auch die nie geliehenen.
 - Liste drucken: Das Druckersymbol neben „Fächer“ druckt die Tabelle; auf der Seite eines Fachs druckt der Knopf alle seine Titel.
 - Mehr laden: Zeigt die nächsten 50 Titel des Fachs.

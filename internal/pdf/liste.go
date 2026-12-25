@@ -16,6 +16,8 @@ type Liste struct {
 	// Nebenzeile nennt den Ausschnitt, etwa die Klasse und die Zahl der Einträge: Ohne sie sähe ein
 	// Teil der Liste aus wie die ganze.
 	Nebenzeile string
+	// Kennzahlen stehen als Kacheln über der Tabelle.
+	Kennzahlen []Kennzahl
 	Spalten    []ListenSpalte
 	Zeilen     []ListenZeile
 }
@@ -48,6 +50,8 @@ type ListenZeile struct {
 	Gruppe       string
 	Zellen       []string
 	Ueberfaellig bool
+	// Summe setzt die Zeile fett.
+	Summe bool
 }
 
 // ErzeugeListe setzt die Liste mit dem Kopf der Schule. Die Spalten teilen sich die Breite nach ihrem
@@ -57,6 +61,9 @@ func ErzeugeListe(l Liste, schule SchuleInfo) ([]byte, error) {
 	tr := pdfzeichen.Ersetze
 	p.AddPage()
 	zeichneBlattKopf(p, tr, schule, l.Titel, l.Nebenzeile)
+	if len(l.Kennzahlen) > 0 {
+		zeichneKennzahlen(p, tr, l.Kennzahlen)
+	}
 	zeichneListe(p, tr, l)
 	zeichneBlattFuss(p, tr, 1, fussMitTag(l.Titel))
 
@@ -100,7 +107,7 @@ func (l Liste) zellen(z ListenZeile) []tabellenZelle {
 	zellen := make([]tabellenZelle, len(l.Spalten))
 	for i, s := range l.Spalten {
 		if i < len(z.Zellen) {
-			zellen[i] = tabellenZelle{Text: z.Zellen[i], Warnung: z.Ueberfaellig && s.Art == ListenFrist}
+			zellen[i] = tabellenZelle{Text: z.Zellen[i], Fett: z.Summe, Warnung: z.Ueberfaellig && s.Art == ListenFrist}
 		}
 	}
 	return zellen

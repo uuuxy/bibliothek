@@ -1618,6 +1618,7 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
 | DSGVO-Auskunft                   | `internal/auskunft/blatt*.go`                         | Aus derselben Antwort wie die abgerufene Auskunft                      |
 | Barcodebogen für den Händler     | `internal/api/bestellung/bestellbestaetigung_etiketten.go` | Für Händler, die selbst etikettieren                              |
 | Listen vom Bildschirm, Zettel    | `internal/pdf/liste.go`, `zettel.go`                  | Auswahl, Reihenfolge und Wortlaut schickt die Seite (`utils/listenDruck.js`) |
+| Jahresstatistik                  | `internal/api/system/jahresstatistik.go`              | Eine Liste, deren Zeilen und Kennzahlen der Server baut; zählt wie Zugangsbuch, Abgangsbuch und Bestellbericht |
 | Ausleih-Quittung                 | `leserakte/AusleihQuittung.svelte`                    | Druckt der Browser aus der offenen Akte (Strg + P), gesetzt wie der Kontoauszug |
 
 - Strichcodes sind Code 128 ohne Prüfzeichen; alte Code-39-Aufdrucke liest `internal/pkg/code39`

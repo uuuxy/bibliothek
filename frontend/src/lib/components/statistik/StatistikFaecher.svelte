@@ -1,5 +1,5 @@
 <!-- @component StatistikFaecher — die Analyse „Fächer“ der Statistik: je Fach die Exemplare im
-     Bestand, die Ausleihen im gewählten Zeitraum und die Ausleihen je Exemplar, sortierbar.
+     Bestand, ihr Alter, die Ausleihen im gewählten Zeitraum und die Ausleihen je Exemplar, sortierbar.
      Ein eigenes Bauteil neben der Titeltabelle der Renner und Ladenhüter, weil die Zeilen Fächer
      sind: kein Cover, kein Autor, vier Zahlenspalten. Ein Fach öffnet die Seite seiner Titel;
      drucke() ruft das Symbol im Kopf der Karte. -->
@@ -8,11 +8,11 @@
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import { formatZahl as num } from '../../utils/format.js';
 	import { druckeListe, ORDNUNG } from '../../utils/listenDruck.js';
-	import { baueFaecherListe, fachName, quoteText } from '../../utils/statistikDruck.js';
+	import { alterText, baueFaecherListe, fachName, quoteText } from '../../utils/statistikDruck.js';
 	import Tabelle from '../ui/Tabelle.svelte';
 	import TabelleSortierKopf, { naechsteSortierung, ordne } from '../ui/TabelleSortierKopf.svelte';
 
-	/** @typedef {{ fach: string, exemplare: number, ausleihen: number }} FachZeile */
+	/** @typedef {import('../../utils/statistikDruck.js').FachZeile} FachZeile */
 	/** @type {{ faecher: FachZeile[] }} */
 	let { faecher } = $props();
 
@@ -23,6 +23,8 @@
 	const SPALTEN = {
 		fach: (a, b) => ORDNUNG.compare(name(a), name(b)),
 		exemplare: (a, b) => a.exemplare - b.exemplare,
+		// Ein Fach ohne Erscheinungsjahr steht beim Pfeil nach unten am Ende.
+		alter: (a, b) => (a.alter ?? -1) - (b.alter ?? -1),
 		ausleihen: (a, b) => a.ausleihen - b.ausleihen,
 		quote: (a, b) => quote(a) - quote(b)
 	};
@@ -45,9 +47,9 @@
 </script>
 
 <p class="text-sm text-on-surface-variant mb-3">
-	Ausleihen im gewählten Zeitraum, geteilt durch die Exemplare des Fachs im Bestand
+	Das Alter zählt im Durchschnitt ab dem Erscheinungsjahr, die Ausleihen im gewählten Zeitraum
 </p>
-<Tabelle beschriftung="Fächer: Exemplare und Ausleihen je Fach" sticky>
+<Tabelle beschriftung="Fächer: Exemplare, Alter und Ausleihen je Fach" sticky>
 	<thead>
 		<tr>
 			<TabelleSortierKopf {sortierung} onsortiere={sortiere} spalte="fach" text="Fach" />
@@ -56,6 +58,13 @@
 				onsortiere={sortiere}
 				spalte="exemplare"
 				text="Exemplare"
+				class="text-right"
+			/>
+			<TabelleSortierKopf
+				{sortierung}
+				onsortiere={sortiere}
+				spalte="alter"
+				text="Alter in Jahren"
 				class="text-right"
 			/>
 			<TabelleSortierKopf
@@ -90,6 +99,7 @@
 					</button>
 				</td>
 				<td class="tabular-nums text-right">{num(f.exemplare)}</td>
+				<td class="tabular-nums text-right">{alterText(f)}</td>
 				<td class="tabular-nums text-right">{num(f.ausleihen)}</td>
 				<td class="tabular-nums text-right text-body-medium-emphasized">{quoteText(f)}</td>
 			</tr>

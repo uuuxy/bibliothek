@@ -6,16 +6,22 @@ const BIO = { titel: 'Bio Band 4', autor: '', systematik: 'Bio 4', exemplare: 2,
 
 describe('statistikDruck', () => {
 	it('druckt die Fächer mit Zahlen am rechten Rand und nennt die Auswahl', () => {
-		const liste = baueFaecherListe([{ fach: '', exemplare: 0, ausleihen: 1200 }], {
-			zeitraum: 'schuljahr',
-			medientyp: 'lmf'
-		});
+		const liste = baueFaecherListe(
+			[
+				{ fach: 'Kunst', exemplare: 1100, alter: 14, ausleihen: 550 },
+				{ fach: '', exemplare: 0, alter: null, ausleihen: 1200 }
+			],
+			{ zeitraum: 'schuljahr', medientyp: 'lmf' }
+		);
 		expect(liste.titel).toBe('Fächer');
 		expect(liste.nebenzeile).toBe(
-			'Exemplare im Bestand und Ausleihen im laufenden Schuljahr, nur Lernmittel'
+			'Exemplare im Bestand, Alter ab Erscheinungsjahr und Ausleihen im laufenden Schuljahr, nur Lernmittel'
 		);
-		expect(liste.spalten.map((s) => s.art)).toEqual([undefined, 'zahl', 'zahl', 'zahl']);
-		expect(liste.zeilen).toEqual([{ zellen: ['Ohne Fach', '0', '1.200', '–'] }]);
+		expect(liste.spalten.map((s) => s.art)).toEqual([undefined, 'zahl', 'zahl', 'zahl', 'zahl']);
+		expect(liste.zeilen).toEqual([
+			{ zellen: ['Kunst', '1.100', '14', '550', '0,5'] },
+			{ zellen: ['Ohne Fach', '0', '–', '1.200', '–'] }
+		]);
 	});
 
 	it('druckt die Titel eines Fachs mit Signatur, Exemplaren und Ausleihen', () => {

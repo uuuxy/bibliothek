@@ -64,6 +64,7 @@ func (s tabellenSpalte) ausrichtung() string {
 // tabellenZelle ist der Wert einer Spalte in einer Zeile.
 type tabellenZelle struct {
 	Text string
+	Fett bool
 	// Warnung setzt den Wert fett und rot, etwa eine Frist, die vorbei ist.
 	Warnung bool
 }
@@ -71,7 +72,7 @@ type tabellenZelle struct {
 // setzeSchrift wählt die Schrift, in der die Spalte eine Zelle misst und druckt.
 func (s tabellenSpalte) setzeSchrift(p *gofpdf.Fpdf, z tabellenZelle) {
 	stil := ""
-	if s.Fett || z.Warnung {
+	if s.Fett || z.Fett || z.Warnung {
 		stil = "B"
 	}
 	p.SetFont(pdfzeichen.Schrift, stil, tabellenSchrift)

@@ -84,6 +84,30 @@ func TestListe_GruppeStehtBeiIhrerErstenZeile(t *testing.T) {
 	}
 }
 
+func TestListe_HebtSummeUndKennzahlHervor(t *testing.T) {
+	_, seiten := druckeListe(t, Liste{Titel: "Probe", Spalten: []ListenSpalte{{}, {Kopf: "2026", Art: ListenZahl}},
+		Kennzahlen: []Kennzahl{{Beschriftung: "Bestand", Wert: "1.234.567"}, {Beschriftung: "Ausgaben", Wert: "1.234.567,89 €"},
+			{Beschriftung: "Ausleihen", Wert: "7.654.321", Haupt: true}},
+		Zeilen: []ListenZeile{{Zellen: []string{"Bibliothek", "12"}}, {Zellen: []string{"Zusammen", "34"}, Summe: true}}})
+	seite := seiten[0]
+	for text, schnitt := range map[string]string{"Bibliothek": "", "12": "", "Zusammen": "B", "34": "B"} {
+		if ist := seite.mussStehen(t, text).schnitt; ist != schnitt {
+			t.Errorf("%q steht im Schnitt %q, erwartet %q", text, ist, schnitt)
+		}
+	}
+
+	bestand, ausgaben, ausleihen := seite.mussStehen(t, "1.234.567"), seite.mussStehen(t, "1.234.567,89 €"), seite.mussStehen(t, "7.654.321")
+	if ausleihen.groesse <= bestand.groesse || !fast(ausgaben.groesse, bestand.groesse) {
+		t.Errorf("die Kacheln tragen %.1f, %.1f und %.1f Punkt; größer ist nur die hervorgehobene", bestand.groesse, ausgaben.groesse, ausleihen.groesse)
+	}
+	// Zwischen zwei Kacheln liegen 4 mm, der Text beginnt 2 mm hinter dem Rand der Kachel.
+	for _, paar := range [][2]gesetzterText{{bestand, ausgaben}, {ausgaben, ausleihen}} {
+		if paar[0].rechts() > paar[1].x-6 {
+			t.Errorf("%q ragt mit %.1f mm aus seiner Kachel", paar[0].text, paar[0].rechts())
+		}
+	}
+}
+
 func TestListe_OhneZeilenSagtEs(t *testing.T) {
 	_, seiten := druckeListe(t, Liste{Titel: "Probe", Spalten: []ListenSpalte{{Kopf: "Barcode"}},
 		Zeilen: []ListenZeile{{Gruppe: "Regal Physik"}}})

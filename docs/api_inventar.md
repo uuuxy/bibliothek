@@ -6,7 +6,6 @@
 
 (SSE `/events`, Dashboards und Public-Endpoints können legitim ohne SPA-Aufrufer sein — vor dem Löschen prüfen!)
 
-- `GET /api/public/schule`
 
 ## Frontend-Aufrufe ohne Go-Route (Geister-Aufrufe = Bugs!)
 
@@ -16,7 +15,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (248)
+## Alle registrierten Routen (249)
 
 - `/`
 - `/favicon.ico`
@@ -125,6 +124,7 @@
 - `GET /api/portal/lernmittel`
 - `GET /api/portal/lernmittel/export`
 - `GET /api/print/etikettenboegen`
+- `GET /api/print/jahresstatistik`
 - `GET /api/print/kontoauszug/{schueler_id}`
 - `GET /api/print/rechnung/{schueler_id}`
 - `GET /api/public/bestellung/{token}`

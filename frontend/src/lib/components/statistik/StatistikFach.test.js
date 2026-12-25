@@ -80,7 +80,9 @@ describe('Fächer in der Karte: Klick und Druck', () => {
 			'Mathematik',
 			'Ohne Fach'
 		]);
-		expect(gedruckt().nebenzeile).toBe('Exemplare im Bestand und Ausleihen, alle Zeiträume');
+		expect(gedruckt().nebenzeile).toBe(
+			'Exemplare im Bestand, Alter ab Erscheinungsjahr und Ausleihen, alle Zeiträume'
+		);
 	});
 
 	it('zeigt das Symbol nur bei den Fächern', () => {

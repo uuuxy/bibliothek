@@ -231,41 +231,14 @@ func zeichneBerichtTopfSumme(p *gofpdf.Fpdf, tr func(string) string, topf Bestel
 	zeichneSummenband(p, tr, "Summe "+topf.Beschriftung, mengen, wert)
 }
 
-// zeichneBerichtKennzahlen setzt die Kacheln unter dem Titel: Bestellungen, Exemplare und, mit
-// Preisen, der Gesamtbetrag als größte Zahl auf der Fläche der Hauptfarbe.
-func zeichneBerichtKennzahlen(p *gofpdf.Fpdf, tr func(string) string, bestellungen, exemplare int, summe betrag.Cent, mitPreisen bool) {
-	type kachel struct {
-		beschriftung, wert string
-		haupt              bool
-	}
-	kacheln := []kachel{{"Bestellungen", betrag.Ganzzahl(bestellungen), false}, {"Exemplare", betrag.Ganzzahl(exemplare), false}}
+// berichtKennzahlen sind die Kacheln des Berichts: Bestellungen, Exemplare und, mit Preisen, der
+// Gesamtbetrag.
+func berichtKennzahlen(bestellungen, exemplare int, summe betrag.Cent, mitPreisen bool) []Kennzahl {
+	kacheln := []Kennzahl{{Beschriftung: "Bestellungen", Wert: betrag.Ganzzahl(bestellungen)}, {Beschriftung: "Exemplare", Wert: betrag.Ganzzahl(exemplare)}}
 	if mitPreisen {
-		kacheln = append(kacheln, kachel{"Gesamtbetrag", summe.Euro(), true})
+		kacheln = append(kacheln, Kennzahl{Beschriftung: "Gesamtbetrag", Wert: summe.Euro(), Haupt: true})
 	}
-	const abstand, hoehe = 4.0, 21.0
-	breite := (blattBreite - abstand*float64(len(kacheln)-1)) / float64(len(kacheln))
-	y := p.GetY()
-	for i, k := range kacheln {
-		x := blattRandLinks + float64(i)*(breite+abstand)
-		beschriftung, wert, groesse := farbeOnSurfaceVariant, farbeOnSurface, 16.0
-		setzeFuellung(p, farbeSurfaceContainerLow)
-		if k.haupt {
-			setzeFuellung(p, farbePrimaryContainer)
-			beschriftung, wert, groesse = farbeOnPrimaryContainer, farbeOnPrimaryContainer, 18.0
-		}
-		fuelleFlaeche(p, x, y, breite, hoehe, 2.5)
-		p.SetXY(x+2, y+3)
-		p.SetFont(pdfzeichen.Schrift, "", 8.5)
-		setzeTinte(p, beschriftung)
-		p.CellFormat(breite-4, 5, tr(k.beschriftung), "", 0, "L", false, 0, "")
-		p.SetXY(x+2, y+9.5)
-		p.SetFont(pdfzeichen.Schrift, "B", groesse)
-		setzeTinte(p, wert)
-		p.CellFormat(breite-4, 8, tr(k.wert), "", 0, "L", false, 0, "")
-	}
-	setzeTinte(p, farbeOnSurface)
-	p.SetXY(blattRandLinks, y+hoehe)
-	p.Ln(10)
+	return kacheln
 }
 
 // ErzeugeBestellbericht setzt den Bericht: Kopf der Schule, Zeitraum, Kennzahlen, in der
@@ -284,7 +257,7 @@ func ErzeugeBestellbericht(b Bestellbericht, schule SchuleInfo) ([]byte, error) 
 		gesamtBetrag += o.Gesamtbetrag
 		gesamtExemplare += o.AnzahlExemplare
 	}
-	zeichneBerichtKennzahlen(p, tr, len(bestellungen), gesamtExemplare, gesamtBetrag, b.MitPreisen)
+	zeichneKennzahlen(p, tr, berichtKennzahlen(len(bestellungen), gesamtExemplare, gesamtBetrag, b.MitPreisen))
 
 	// Im Jahresbericht steht die Übersicht allein auf der ersten Seite, die Bestellungen folgen.
 	if b.Jahresansicht {

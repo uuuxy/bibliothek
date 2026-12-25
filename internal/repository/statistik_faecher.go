@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 	"fmt"
+
+	"bibliothek/internal/pkg/schulzeit"
 )
 
 // FachAusleihen ist eine Zeile der Statistik je Fach: die Exemplare im Bestand und ihre
@@ -10,18 +12,24 @@ import (
 type FachAusleihen struct {
 	Fach      string `json:"fach"`
 	Exemplare int    `json:"exemplare"`
-	Ausleihen int    `json:"ausleihen"`
+	// Alter ist das durchschnittliche Alter der Exemplare in Jahren ab dem Erscheinungsjahr ihres
+	// Titels; nil, wenn keiner eines trägt.
+	Alter     *int `json:"alter"`
+	Ausleihen int  `json:"ausleihen"`
 }
 
 // LadeAusleihenJeFach zählt je Fach (buecher_titel.subject) die Exemplare im Bestand und die
 // Ausleihen im Zeitraum. Zum Bestand zählt, was eingetroffen und nicht ausgesondert ist, wie der
 // aktive Bestand der Kennzahlen; die Ausleihen eines inzwischen ausgesonderten Exemplars zählen
 // weiter, sie haben stattgefunden. Ein Fach mit Ausleihen, aber ohne Exemplar im Bestand bleibt
-// deshalb als Zeile stehen. Titel ohne Fach stehen als eigene Zeile am Ende.
+// deshalb als Zeile stehen. Titel ohne Fach stehen als eigene Zeile am Ende. Ins Alter geht nur ein
+// Jahr ein, das eines sein kann (katalogdienste.IstErscheinungsjahr); die Übernahme speicherte jedes.
 func LadeAusleihenJeFach(ctx context.Context, db Datenbank, ausleihenFilter, typFilter string) ([]FachAusleihen, error) {
 	q := fmt.Sprintf(`
 		WITH bestand AS (
-			SELECT COALESCE(t.subject, '') AS fach, COUNT(*)::int AS n
+			SELECT COALESCE(t.subject, '') AS fach, COUNT(*)::int AS n,
+			       ROUND(AVG(GREATEST(EXTRACT(YEAR FROM %[4]s) - t.erscheinungsjahr, 0))
+			             FILTER (WHERE t.erscheinungsjahr BETWEEN 1001 AND 2099))::int AS jahre
 			FROM buecher_exemplare e
 			JOIN buecher_titel t ON t.id = e.titel_id
 			WHERE %[3]s AND NOT e.ist_ausgesondert %[2]s
@@ -34,11 +42,11 @@ func LadeAusleihenJeFach(ctx context.Context, db Datenbank, ausleihenFilter, typ
 			WHERE TRUE %[1]s %[2]s
 			GROUP BY 1
 		)
-		SELECT COALESCE(b.fach, al.fach), COALESCE(b.n, 0), COALESCE(al.n, 0)
+		SELECT COALESCE(b.fach, al.fach), COALESCE(b.n, 0), b.jahre, COALESCE(al.n, 0)
 		FROM bestand b
 		FULL JOIN ausl al ON al.fach = b.fach
 		ORDER BY (COALESCE(b.fach, al.fach) = ''), COALESCE(b.fach, al.fach) COLLATE deutsch
-	`, ausleihenFilter, typFilter, sqlWarImBestand)
+	`, ausleihenFilter, typFilter, sqlWarImBestand, schulzeit.SQLHeute)
 	zeilen, err := db.Query(ctx, q)
 	if err != nil {
 		return nil, err
@@ -47,7 +55,7 @@ func LadeAusleihenJeFach(ctx context.Context, db Datenbank, ausleihenFilter, typ
 	faecher := []FachAusleihen{}
 	for zeilen.Next() {
 		var f FachAusleihen
-		if err := zeilen.Scan(&f.Fach, &f.Exemplare, &f.Ausleihen); err != nil {
+		if err := zeilen.Scan(&f.Fach, &f.Exemplare, &f.Alter, &f.Ausleihen); err != nil {
 			return nil, zeileUnlesbar(err)
 		}
 		faecher = append(faecher, f)

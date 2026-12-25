@@ -250,6 +250,9 @@ func probeListe(t *testing.T, anzahl int) []blattProbe {
 		l.Zeilen = append(l.Zeilen, ListenZeile{Ueberfaellig: i%2 == 0,
 			Zellen: []string{probeTitel(i), "9783127330716", "03.09.2026", probeTitel(i + 1), "1.234"}})
 	}
+	l.Zeilen = append(l.Zeilen, ListenZeile{Zellen: []string{umlautText, "", "", "", "1.234.567"}, Summe: true})
+	l.Kennzahlen = []Kennzahl{{Beschriftung: "Exemplare im Bestand", Wert: "1.234.567"}, {Beschriftung: "Ausgaben", Wert: "1.234.567,89 €"},
+		{Beschriftung: "Ausleihen", Wert: "1.234.567", Haupt: true}}
 	leer := l
 	leer.Zeilen = nil
 	return []blattProbe{{roh: mussDrucken(t)(ErzeugeListe(l, testSchule()))},

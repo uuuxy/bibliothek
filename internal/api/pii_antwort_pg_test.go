@@ -452,6 +452,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		// Tür ist ein POST.
 		"GET /api/print/rechnung/{schueler_id}":    {URL: "/api/print/rechnung/" + w.schuelerID, Positiv: []string{"Vogelbeere", "Kanariweg", "Kanaristadt"}},
 		"GET /api/print/kontoauszug/{schueler_id}": {URL: "/api/print/kontoauszug/" + w.schuelerID, Positiv: []string{"Vogelbeere"}},
+		"GET /api/print/jahresstatistik":           {URL: "/api/print/jahresstatistik", Positiv: []string{"Jahresstatistik"}},
 		"GET /api/dashboard/summary":               {URL: "/api/dashboard/summary"},
 		"GET /api/statistiken":                     {URL: "/api/statistiken?fach="},
 		"GET /api/systematics":                     {URL: "/api/systematics"},

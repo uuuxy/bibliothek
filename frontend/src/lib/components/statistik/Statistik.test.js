@@ -299,23 +299,23 @@ describe('Statistik: Weg zum Buch', () => {
 	});
 });
 
-// Die Fächer: je Fach die Exemplare im Bestand, die Ausleihen und die Ausleihen je Exemplar, die
-// gefragtesten zuerst. Ein Fach ohne Exemplar im Bestand hat keine Quote und steht am Ende.
+// Die Fächer: je Fach die Exemplare im Bestand, ihr Alter, die Ausleihen und die Ausleihen je
+// Exemplar, die gefragtesten zuerst. Ein Fach ohne Exemplar im Bestand hat keine Quote und steht am Ende.
 describe('Statistik: Fächer', () => {
 	beforeEach(() => {
 		vi.mocked(apiFetch).mockReset();
 	});
 
 	const FAECHER = [
-		{ fach: 'Deutsch', exemplare: 40, ausleihen: 20 },
-		{ fach: 'Mathematik', exemplare: 10, ausleihen: 15 },
-		{ fach: 'Biologie', exemplare: 0, ausleihen: 3 },
-		{ fach: 'Kunst', exemplare: 8, ausleihen: 0 },
-		{ fach: '', exemplare: 5, ausleihen: 1 }
+		{ fach: 'Deutsch', exemplare: 40, alter: 12, ausleihen: 20 },
+		{ fach: 'Mathematik', exemplare: 10, alter: 0, ausleihen: 15 },
+		{ fach: 'Biologie', exemplare: 0, alter: null, ausleihen: 3 },
+		{ fach: 'Kunst', exemplare: 8, alter: 31, ausleihen: 0 },
+		{ fach: '', exemplare: 5, alter: null, ausleihen: 1 }
 	];
 	// Die Seite steht im document.body; `seite` fragt dort, mit den Typen der Testing Library.
 	const tabelle = () =>
-		within(seite.getByRole('table', { name: 'Fächer: Exemplare und Ausleihen je Fach' }));
+		within(seite.getByRole('table', { name: 'Fächer: Exemplare, Alter und Ausleihen je Fach' }));
 	const zeilen = () =>
 		tabelle()
 			.getAllByRole('row')
@@ -331,11 +331,11 @@ describe('Statistik: Fächer', () => {
 		render(Statistik);
 		await zeigeFaecher();
 		expect(zeilen()).toEqual([
-			['Mathematik', '10', '15', '1,5'],
-			['Deutsch', '40', '20', '0,5'],
-			['Ohne Fach', '5', '1', '0,2'],
-			['Kunst', '8', '0', '0,0'],
-			['Biologie', '0', '3', '–']
+			['Mathematik', '10', '0', '15', '1,5'],
+			['Deutsch', '40', '12', '20', '0,5'],
+			['Ohne Fach', '5', '–', '1', '0,2'],
+			['Kunst', '8', '31', '0', '0,0'],
+			['Biologie', '0', '–', '3', '–']
 		]);
 		expect(seite.queryByRole('button', { name: 'Alle anzeigen' })).toBeNull();
 	});
@@ -350,6 +350,22 @@ describe('Statistik: Fächer', () => {
 			'Deutsch',
 			'Kunst',
 			'Mathematik',
+			'Ohne Fach'
+		]);
+	});
+
+	it('stellt nach zwei Klicks auf „Alter in Jahren“ das älteste Fach nach oben, ohne Jahr ans Ende', async () => {
+		antworte([], { faecher: FAECHER });
+		render(Statistik);
+		await zeigeFaecher();
+		const kopf = () => tabelle().getByRole('button', { name: /^Nach Alter in Jahren/ });
+		await fireEvent.click(kopf());
+		await fireEvent.click(kopf());
+		expect(zeilen().map((z) => z[0])).toEqual([
+			'Kunst',
+			'Deutsch',
+			'Mathematik',
+			'Biologie',
 			'Ohne Fach'
 		]);
 	});
