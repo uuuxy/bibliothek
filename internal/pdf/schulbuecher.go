@@ -219,9 +219,9 @@ func zeichneSchulbuchZeile(pdf *gofpdf.Fpdf, tr func(string) string, t Schulbuch
 	if mitGezaehlt {
 		pdf.CellFormat(spGezaehlt, zeilenH, tr(t.Gezaehlt), "", 0, "L", false, 0, "")
 	}
-	pdf.CellFormat(spZahl, zeilenH, betrag.Ganzzahl(t.Gesamt), "", 0, "R", false, 0, "")
-	pdf.CellFormat(spZahl, zeilenH, betrag.Ganzzahl(t.Verliehen), "", 0, "R", false, 0, "")
-	pdf.CellFormat(spZahl, zeilenH, betrag.Ganzzahl(t.Verfuegbar), "", 1, "R", false, 0, "")
+	pdf.CellFormat(spZahl, zeilenH, tr(betrag.Ganzzahl(t.Gesamt)), "", 0, "R", false, 0, "")
+	pdf.CellFormat(spZahl, zeilenH, tr(betrag.Ganzzahl(t.Verliehen)), "", 0, "R", false, 0, "")
+	pdf.CellFormat(spZahl, zeilenH, tr(betrag.Ganzzahl(t.Verfuegbar)), "", 1, "R", false, 0, "")
 	zeichneTrennlinie(pdf, farbeOutlineVariant, 0.15, pdf.GetY())
 }
 
