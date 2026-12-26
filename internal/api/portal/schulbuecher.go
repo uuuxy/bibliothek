@@ -53,12 +53,12 @@ func (t *Tueren) SchulbuecherExport() http.HandlerFunc {
 		filter := lernmittelFilterParam(r)
 		titel, err := repository.NewTitelAbfragen(t.DB.Pool).LadeLernmittelTitel(r.Context(), fachName, !gewaehlt, filter)
 		if err != nil {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, "export konnte nicht erstellt werden", fmt.Errorf("titel für den export der schulbücher laden: %w", err))
+			apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("titel für den export der schulbücher laden: %w", err))
 			return
 		}
 		schule, err := tuer.LadeSchule(r.Context(), t.DB.Pool)
 		if err != nil {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, "export konnte nicht erstellt werden", fmt.Errorf("schule für den export der schulbücher laden: %w", err))
+			apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("schule für den export der schulbücher laden: %w", err))
 			return
 		}
 		ueberschrift := ""
@@ -67,7 +67,7 @@ func (t *Tueren) SchulbuecherExport() http.HandlerFunc {
 		}
 		datei, err := pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(titel), ueberschrift, filterKlartext(filter), schule)
 		if err != nil {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusInternalServerError, "export konnte nicht erstellt werden", fmt.Errorf("pdf der schulbücher erzeugen: %w", err))
+			apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("pdf der schulbücher erzeugen: %w", err))
 			return
 		}
 		name := "schulbuecher"
