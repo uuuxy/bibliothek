@@ -5,8 +5,8 @@
 -- Sperrgrund)") nimmt beim Anonymisieren und beim endgültigen Löschen eines Lesers fünf
 -- Schlüssel aus seinen Einträgen im Admin-Protokoll: lusd_id, barcode, aufgeloest_barcode,
 -- grund und reason. Die Einträge selbst bleiben (Aktion, Zeit, Bearbeiter, die Kennung als
--- Pseudonym). lusd_id kam am 22.08.2026 dazu (6d01f27a), die Barcodes am 02.09.2026
--- (131a534a), grund und reason am 24.09.2026 (5b50202d).
+-- Pseudonym). lusd_id kam am 22.08.2026 dazu (da441a8e), die Barcodes am 02.09.2026
+-- (6db1f351), grund und reason am 24.09.2026 (02032e04).
 --
 -- Wer vorher endgültig gelöscht wurde, behielt diese Schlüssel, ebenso ein Leser, den ein
 -- Skript direkt gelöscht hat (scripts/entferne_demo_daten.sql). Die nächtliche

@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Migration 089: Zeitpunkt des Abschlusses einer Klassensatz-Reservierung
 -- =============================================================================
--- Anlass (31.08.2026, Raster-Durchgang über e4d0b889): Das Anliegen speichert
+-- Anlass (31.08.2026, Raster-Durchgang über d533450a): Das Anliegen speichert
 -- erledigt_am, die Reservierung nur erledigt=true/false — „erledigt am …" ließ sich
 -- nirgends anzeigen, und die Bibliotheks-Notiz (Migration 088) hatte außerhalb der
 -- Bereit-Mail keinen dauerhaften Rückweg (Portal und Theke lesen sie erst seit

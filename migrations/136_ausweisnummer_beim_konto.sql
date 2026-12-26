@@ -24,7 +24,7 @@
 -- TABELLE leser samt gelöschter Zeilen, wie bisher.
 --
 -- Nummer 136, nicht 135: 135 war am 22.09.2026 kurz auf dem Testserver eingetragen und ist
--- zurückgenommen (7981e347, scripts/repair_klasse_nach_135.sql). Trüge eine Datenbank sie
+-- zurückgenommen (41191130, scripts/repair_klasse_nach_135.sql). Trüge eine Datenbank sie
 -- noch in schema_migrations, liefe eine neue 135 dort nie.
 
 CREATE OR REPLACE FUNCTION ausweis_nummer_start()

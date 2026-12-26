@@ -4,7 +4,7 @@
 -- fünf CREATE INDEX (GIN-Trigramm für die Suche), CREATE TABLE role_permissions,
 -- CREATE TABLE lieferanten und ein ALTER TABLE, das eine ENUM-Spalte auf VARCHAR hob.
 -- Vier davon waren längst tot — Extension, Indexe und lieferanten stehen in jeder
--- Baseline seit e5740b95 (05.06.2026). Eine war lebendig und unsichtbar: role_permissions
+-- Baseline seit 1467e6e9 (05.06.2026). Eine war lebendig und unsichtbar: role_permissions
 -- stand in KEINER Migration und in keiner Zeile von schema.sql. Eine frische Anlage
 -- bekam die Rechte-Tabelle ausschließlich dadurch, dass der Go-Prozess sie beim ersten
 -- Start erzeugte.

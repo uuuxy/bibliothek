@@ -14,7 +14,7 @@ import { authStore } from '../../stores/authStore.svelte.js';
 //
 // Bis zum Rasterdurchgang am 06.09.2026 stand hier `if (res.ok) book = ...` ohne `else`
 // und ohne Sequenznummer, und beim Wechsel wurde nichts zurückgesetzt. Das ist der
-// Zwilling des Schülerakten-Fundes desselben Tages (529def4d) — nur hängt hier ein
+// Zwilling des Schülerakten-Fundes desselben Tages (44970b6d) — nur hängt hier ein
 // unumkehrbarer Massenlöschbefehl daran:
 //
 //   „Gesamten Titel löschen" schickt `buch.id`. Stand dort noch der VORIGE Titel, fällt

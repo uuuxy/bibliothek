@@ -12,7 +12,7 @@ import { findeVerschluckteFehlantworten } from './fehlerausgangScanner.js';
 //   - Die Theke zeigte unter dem neuen Suchtext die Treffer des alten; ein Klick buchte
 //     auf den falschen Schüler (22173001).
 //   - Der Ausweis-Designer schrieb nach einem fehlgeschlagenen Laden das VORGABE-Design
-//     an alle Arbeitsplätze — ohne Klick, nur durch Öffnen des Bildschirms (c2be1069).
+//     an alle Arbeitsplätze — ohne Klick, nur durch Öffnen des Bildschirms (2becbc80).
 //
 // Die Reste stehen hier mit Begründung. Das ist ein Bestand bewusster
 // Ausnahmen, KEINE Erlaubnis: Neues gehört behandelt, nicht eingetragen.

@@ -13,7 +13,7 @@
 -- wird „unbekannt". Ein Mehrjahresband behält seine Spanne: Den Schalter hat jemand an der
 -- Maske neben der angezeigten Spanne gesetzt, und chk_mehrjahresband_spanne verlangt sie.
 --
--- Gemessen am Testserver am 08.10.2026 (Stand 293a9a91, lesend): 13.062 Titel, davon 13.056
+-- Gemessen am Testserver am 08.10.2026 (Stand f622862e, lesend): 13.062 Titel, davon 13.056
 -- mit 5 bis 10 (12.481 ohne, 575 mit Lernmittel-Kennung) und sechs mit eigener Spanne (5–5,
 -- 5–6, zweimal 6–6, 8–8, 10–10); kein Mehrjahresband; keine Zeile außerhalb von 1 bis 13 oder
 -- mit „von" über „bis". Die Änderung lässt sich zurücknehmen: Jede Zeile, die hier NULL wird,

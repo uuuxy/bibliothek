@@ -33,7 +33,7 @@ test('Lehrerportal: Lehrkraft reserviert einen Klassensatz', async ({ page }) =>
 	// den Test unabhängig davon, welcher Tab beim Start gewinnt.
 	await uiLogin(page, LEHRER_EMAIL);
 	await menuepunkt(page, 'Mein Portal').click();
-	// KEINE Ueberschrift pruefen: Seiten tragen seit a3e4184 bewusst keinen eigenen
+	// KEINE Ueberschrift pruefen: Seiten tragen seit a1fffdb bewusst keinen eigenen
 	// Titel — die Seitenleiste sagt, wo man ist. Geprueft wird stattdessen das, was die
 	// Seite AUSMACHT: ihr Suchfeld — ueber den zugaenglichen Namen, nicht ueber den
 	// Platzhaltertext. Genau der hat sich am 10.08.2026 geaendert, als alle Suchfelder auf

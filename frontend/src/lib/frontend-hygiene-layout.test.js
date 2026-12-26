@@ -13,7 +13,7 @@ import { srcRoot, sammleQuelldateien } from './hygiene-quellen.js';
 // Die Zustaendigkeiten seitdem:
 //   Flaeche  -> App.svelte (weiss, edge-to-edge)
 //   Kopf     -> Seitenrahmen.svelte (Titel, Unterzeile, Aktionen)
-// KEINE Breitenbegrenzung und KEINE Karten-Wrapper: f2320e1, e81ce75 und 95d5d33
+// KEINE Breitenbegrenzung und KEINE Karten-Wrapper: 4c9a22b, d23b2b0 und 256c689
 // haben das Floating-Card-Muster und die max-w-Einengung ausdruecklich abgeschafft.
 // Ich hatte beides am 07.08. wieder eingefuehrt — genau das ist aufgefallen.
 // Eine Route, die davon etwas selbst setzt, bricht genau eine dieser drei.
@@ -65,7 +65,7 @@ describe('Seitengeruest', () => {
 		expect(routenKomponenten().length).toBeGreaterThan(10);
 	});
 
-	// Seiten tragen KEINEN eigenen Titel. a3e4184 (20.06.2026) hat "redundant page
+	// Seiten tragen KEINEN eigenen Titel. a1fffdb (20.06.2026) hat "redundant page
 	// headers and description subtitles" aus fuenf Arbeitsbereichen entfernt: Die
 	// Seitenleiste sagt bereits, wo man ist, und ein Satz wie "Bedarf erfassen,
 	// bestellen und Zulauf verbuchen" erklaert einem Sekretariat nichts, das die Seite
@@ -84,7 +84,7 @@ describe('Seitengeruest', () => {
 		expect(
 			gefunden,
 			'Diese Route rendert eine eigene <h1>. Der Seitenname steht in der\n' +
-				'Seitenleiste; ein zweites Mal darueber ist redundant (siehe a3e4184):\n  ' +
+				'Seitenleiste; ein zweites Mal darueber ist redundant (siehe a1fffdb):\n  ' +
 				gefunden.join('\n  ')
 		).toEqual([]);
 	});

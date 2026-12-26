@@ -60,7 +60,7 @@ describe('Rolle Leitung in der Oberfläche', () => {
 	// einmal jetzt Kollegium bei Rollen haben? das braucht doch niemand!"
 	//
 	// Die Spalte war nicht neu (sie stand dort seit dem 10.08.2026, als die Rolle
-	// „lehrer" in „kollegium" umbenannt wurde, 15d2806e), aber sie widersprach dem
+	// „lehrer" in „kollegium" umbenannt wurde, 42fe7b60), aber sie widersprach dem
 	// Modell: Kollegium ist der Grundzustand jeder Lehrkraft, keine Rolle neben Leitung
 	// und Mitarbeiter. Seine Rechte stehen fest in internal/db/rechte_vorgabe.go und sind eine
 	// Produktentscheidung, kein Schalter je Schule.

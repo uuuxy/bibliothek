@@ -134,7 +134,7 @@ export function erzeugeOmniboxReihe({
 	// Die wartenden Scans werden nicht gebucht. Das Banner nennt sie, bis sie nachgescannt
 	// sind oder das Konto wechselt; der Ton sagt es dem, der nicht hinsieht. Ein Ausweis, der
 	// noch unterwegs ist, öffnet danach kein Konto und wird ohne Netz nicht gemerkt; die Antwort
-	// auf ein Buch kommt an, sonst scannte man es noch einmal (49ffa173e).
+	// auf ein Buch kommt an, sonst scannte man es noch einmal (a16cf8760).
 	/** @param {string} [gescheitert] der Scan, an dem die Reihe hielt */
 	function verwirfWartende(gescheitert) {
 		if (laufendeNummer && ordneScanEin(laufendeNummer, buchBarcodes.istBuch).art === 'ausweis') {

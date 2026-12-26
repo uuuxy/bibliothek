@@ -85,7 +85,7 @@ test('Wareneingang → Druck-Vorschlag öffnet den Etikettendruck (keine weiße 
 
 	// Ein Exemplar „Im Zulauf" ohne gedrucktes Etikett (Amazon-Fall) — genau das löst
 	// nach dem Einbuchen den Druck-Vorschlag aus (etikett_gedruckt = false).
-	// Seit Migration 071 (d8ef561a) trägt die SPALTE bestellstatus den Zustand; die
+	// Seit Migration 071 (a9bfb233) trägt die SPALTE bestellstatus den Zustand; die
 	// Notiz ist reiner Freitext. Dieser Seed schrieb nur noch die Notiz — der Test war
 	// seitdem still rot (0 Positionen im Zulauf), weil die Go-Ratsche gegen den
 	// Magie-Text JS-Seeds nicht sieht.

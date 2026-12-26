@@ -297,7 +297,7 @@ func TestLMFPlan_VorschlagAusVorjahrOderRegel(t *testing.T) {
 		t.Errorf("Sommerferien: %+v", f)
 	}
 	// Das Vokabular zeigt Klassen in seiner Anzeigeform (Migration 087: „09H1"). Am Ende
-	// stehen die zwei Zeilen ohne Klasse, mit denen dem Excel der Schule endet (ab67484a).
+	// stehen die zwei Zeilen ohne Klasse, mit denen dem Excel der Schule endet (849474de).
 	if klassenFolge(a.Vorschlag.Zeilen) != "09H1,08G1,," {
 		t.Errorf("Regel-Reihenfolge (Abschluss zuerst): %+v", a.Vorschlag.Zeilen)
 	}

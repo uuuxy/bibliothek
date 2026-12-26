@@ -65,8 +65,8 @@ Thumbs.db
 !migrations/
 !migrations/*.sql
 # Eingefrorene historische Baseline für den Schema-Paritätstest — reines DDL
-# (das schema.sql von Commit e5740b95), keine Daten. Bewusst nur diese EINE Datei.
-!internal/db/testdata/schema_baseline_e5740b95.sql
+# (das schema.sql von Commit 1467e6e9), keine Daten. Bewusst nur diese EINE Datei.
+!internal/db/testdata/schema_baseline_1467e6e9.sql
 # Die SQL-Skripte des Repositorys, je Datei genannt: Ein Muster wie scripts/*.sql ließe auch
 # einen Dump durch, der dort abgelegt wird. Ein neues Skript bekommt hier seine Zeile.
 !scripts/bestand_leeren.sql

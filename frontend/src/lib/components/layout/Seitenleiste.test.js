@@ -8,7 +8,7 @@ import Seitenleiste from './Seitenleiste.svelte';
 
 // Der Weg zur Ausleihe gibt dem Scanfeld nach 50 ms den Fokus (omnibox.svelte.js,
 // fokussiereScanfeld). Ohne Abräumen feuert der Zeitgeber nach dem Abbau von jsdom ins Leere und
-// reißt den Lauf mit („document is not defined", CI zu 57c192833).
+// reißt den Lauf mit („document is not defined", CI zu 0b5c542d1).
 afterEach(() => omniboxStore.stoppeZeitgeber());
 
 /** Die Antwort des Browsers auf die Breitenabfrage; `matches` heißt „schmaler als 1280 px“. */

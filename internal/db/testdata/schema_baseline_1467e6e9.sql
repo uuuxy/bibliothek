@@ -1,5 +1,5 @@
 -- EINGEFRORENE BASELINE für den Schema-Paritätstest (migrationen_schema_paritaet_pg_test.go).
--- Stand: schema.sql aus Commit e5740b95 (05.06.2026), die älteste Fassung mit Migrations-
+-- Stand: schema.sql aus Commit 1467e6e9 (05.06.2026), die älteste Fassung mit Migrations-
 -- Seed-Liste (bis 006). Gewachsener Pfad = diese Baseline + alle späteren Migrationen;
 -- frischer Pfad = das heutige schema.sql. Beide müssen dieselbe Struktur ergeben.
 -- NIEMALS aktualisieren — der Wert dieser Datei ist gerade, dass sie ALT ist.

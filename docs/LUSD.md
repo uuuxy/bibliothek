@@ -382,4 +382,4 @@ Entpackt wiegt ein solcher Bericht das Siebenfache; die Grenze dafür liegt bei 
 (`internal/pkg/xlsxgrenze`).
 
 Einen früheren Lauf mit 1.890 Schülern und zwei echten Exporten zeigt der Verlauf des Repositorys:
-`git show 424f186a:docs/lusd-simulation-2026-09-02.md`.
+`git show 1bd5f001:docs/lusd-simulation-2026-09-02.md`.

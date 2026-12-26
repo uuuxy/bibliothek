@@ -27,7 +27,7 @@ import (
 // abgelegte Dateien, die es im Prüflauf nicht gibt.
 //
 // Blindheit: ein Dateiname ohne Ordner (router.go), ein Muster (internal/api/bestell*.go), ein Ordner
-// ohne Datei, ein Pfad hinter einem Commit (git show 424f186a:docs/x.md meint die Geschichte),
+// ohne Datei, ein Pfad hinter einem Commit (git show 1bd5f001:docs/x.md meint die Geschichte),
 // eine Datei, die .gitignore ausnimmt, eine neue Datei vor git add, im Go-Code alles außer den
 // Kommentaren, Migrationen und schema.sql (sie beschreiben den Stand ihres Tages), und ob die
 // Datei noch enthält, was der Verweis meint.
@@ -298,7 +298,7 @@ func goKommentare(quelle []byte) []textstueck {
 
 var (
 	pfadLauf = regexp.MustCompile(`[A-Za-z0-9_.@~/-]+`)
-	// Hinter einem Commit meint der Pfad die Geschichte: git show 424f186a:docs/x.md.
+	// Hinter einem Commit meint der Pfad die Geschichte: git show 1bd5f001:docs/x.md.
 	hinterCommit = regexp.MustCompile(`[0-9a-f]{7,40}:$`)
 	linkZiel     = regexp.MustCompile(`\]\(([^)\s]+)\)`)
 )
@@ -367,7 +367,7 @@ func TestDateiverweise_Selbstprobe(t *testing.T) {
 		"Der Speicher (frontend/src/lib/stores/meldung.svelte.js) und src/lib/fehlt.js.",                      // 3: einer da, einer ab frontend/ ohne Datei
 		"Kein Verweis: router.go, internal/api/bestell*.go, internal/api/, bibliothek/internal/api/fehlt.go,", // 4
 		"https://example.org/docs/fehlt.md, ../api/fehlt.go, internal/pkg/lmf.SQLBedingung,",                  // 5
-		"git show 424f186a:docs/geschichte.md, ${wurzel}/api/fehlt.go, andere/fehlt.go,",                      // 6
+		"git show 1bd5f001:docs/geschichte.md, ${wurzel}/api/fehlt.go, andere/fehlt.go,",                      // 6
 		"import x from '$lib/fehlt.js' und internal/api/v1.2 und internal/service.",                           // 7
 		"Links: [Plan](OFFEN.md), [Nachweis](datenschutz/nachweis.md#frist), [oben](#kopf),",                  // 8
 		"[Netz](https://example.org/x.md), [weg](FEHLT.md), [hoch](../README.md).",                            // 9

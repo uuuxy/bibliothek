@@ -533,7 +533,7 @@ describe('Die Nummern im Banner bleiben, bis sie nachgescannt sind oder das Kont
 
 	// Ein Ausweis, der beim Schließen des Kontos noch unterwegs ist, öffnet danach keines und wird
 	// ohne Netz nicht gemerkt: Das nächste Buch ginge sonst an ihn. Die Antwort auf ein Buch kommt
-	// an (49ffa173e).
+	// an (a16cf8760).
 	it.each([
 		['Escape', (/** @type {any} */ t) => (t.escapeGedrueckt(), (t.aktiverLeser = null))],
 		['„Akte schließen“', (/** @type {any} */ t) => (t.aktiverLeser = null)],

@@ -108,7 +108,7 @@ describe('authStore Session-Restore (Boot)', () => {
 		expect(authStore.sessionChecked).toBe(true);
 	});
 
-	// Raster-Durchgang 12.09.2026 über die Änderungen vom 11.09.: Seit 5cc80b89 antwortet
+	// Raster-Durchgang 12.09.2026 über die Änderungen vom 11.09.: Seit da829070 antwortet
 	// der Server bei einem Datenbank-Aussetzer mit 503 statt 401 — damit ein kurzer
 	// Aussetzer nicht alle Arbeitsplätze abmeldet. Der Boot-Restore las aber nur `res.ok`:
 	// Wer währenddessen neu lud, landete trotz gültigem Cookie am Login.

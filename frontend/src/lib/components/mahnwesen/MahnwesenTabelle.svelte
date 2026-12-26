@@ -69,8 +69,8 @@
 		Keine überfälligen Ausleihen vorhanden
 	</div>
 {:else}
-	<!-- Kein Kartenrahmen. Die Kontur kam mit 160e298 dazu, weil der Arbeitsbereich
-	     damals grau war und die Tabelle sich sonst nicht abgehoben hätte. a4133a2 hat
+	<!-- Kein Kartenrahmen. Die Kontur kam mit fd863db dazu, weil der Arbeitsbereich
+	     damals grau war und die Tabelle sich sonst nicht abgehoben hätte. 5a2b252 hat
 	     die getönte Leinwand wieder zurückgenommen — damit ist der Grund entfallen, der
 	     Rahmen aber stehen geblieben. Er war zuletzt die einzige Tabelle im Haus mit
 	     Kasten: Schülerdatei, Abgänger, Medienkatalog und Inventur stehen alle

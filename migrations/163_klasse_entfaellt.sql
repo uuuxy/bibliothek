@@ -9,7 +9,7 @@
 -- Die Werte verfallen (entschieden am 08.10.2026), in die Spanne wird nichts übernommen: Was
 -- die Zahl meinte, ist nicht belegt, und mehrjährige Bände trugen ein einziges Jahr.
 --
--- Gemessen am Testserver am 08.10.2026 (Stand 009f5189, Migrationen bis 161, lesend): 13.062
+-- Gemessen am Testserver am 08.10.2026 (Stand 3e71dc3c, Migrationen bis 161, lesend): 13.062
 -- Titel, 155 mit einer Klasse von 1 bis 13 (22 davon die 5, die Vorgabe der früheren Maske),
 -- 12.907 ohne. 150 der 155 tragen die Vorgabe-Spanne 5 bis 10 und sind nach Migration 162 ohne
 -- Jahrgang; fünf tragen eine eigene Spanne, die Klasse liegt bei allen darin. Kein Wert

@@ -8,7 +8,7 @@
 -- subjects legte schema.sql mit 16 Fächern an. Kein Programmteil und keine Sicht liest oder
 -- schreibt die Tabelle; die Fächer des Programms stehen in systematik_kategorien.
 --
--- Gemessen am Testserver am 16.10.2026 (Stand 50f9951f, lesend): subjects hält die 16 Fächer
+-- Gemessen am Testserver am 16.10.2026 (Stand 78fd58e7, lesend): subjects hält die 16 Fächer
 -- aus schema.sql; von 3 Schadensfällen trägt einer den Vermerk samt Zeitpunkt.
 --
 -- Nicht umkehrbar: Die Werte stehen danach nur noch in der Sicherung, die update.sh vor dem

@@ -45,7 +45,7 @@
 	     der Inhalt darunter — gemessen bei 1600 px begannen die Reiter bei 352, die
 	     Überschriften bei 320. Der Kommentar an den Reiter-Inhalten ahnte das bereits
 	     („nur zufällig ähnlich weit eingerückt … wäre bei anderer Fensterbreite
-	     auseinandergelaufen"). Die Inhaltsbreite ist mit a4133a2 ohnehin abgeschafft:
+	     auseinandergelaufen"). Die Inhaltsbreite ist mit 5a2b252 ohnehin abgeschafft:
 	     „Es gibt keine Inhaltsbreite mehr, nur noch volle." -->
 	<Reiter etikett="Druck-Center" aktiv={aktiverReiter} onwahl={(id) => (gewaehlt = id)} {reiter} />
 

@@ -3,7 +3,7 @@
 --
 -- Bis hierher verglich unique_schueler_name_gebdatum Vor- und Nachname roh (Migration
 -- 048: case-sensitiv, keine Normalform), der LUSD-Import rechnet seinen Schlüssel seit
--- 3848c9f6 in suchnorm (Umlaute, ß, Groß/Klein). Folge: Die Datenbank ließ „Anna Müller"
+-- b222e63d in suchnorm (Umlaute, ß, Groß/Klein). Folge: Die Datenbank ließ „Anna Müller"
 -- und „Anna Mueller" mit gleichem Geburtsdatum als zwei Zeilen zu (Handanlage), der
 -- Import sah darin einen mehrdeutigen Schlüssel und fasste beide nicht an. Kein stiller
 -- Schaden — die Mehrdeutig-Meldung fing es —, aber der Index versprach weniger, als der

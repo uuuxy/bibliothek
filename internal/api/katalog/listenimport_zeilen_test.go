@@ -95,7 +95,7 @@ func TestVerarbeiteImportZeile_FachNurWennFach(t *testing.T) {
 
 // Eine Liste nur mit ISBN und Bestand, deren ISBN kein Katalogdienst kennt: Der neue Titel heißt
 // „Unbekannter Titel“ wie bei einem Treffer ohne Titel und nicht leer. Beim Anlegen braucht ein
-// Buch ohne Katalogtreffer einen Namen (7c2d3d2f4); einen vorhandenen Titel überschreibt der
+// Buch ohne Katalogtreffer einen Namen (a97cae8f3); einen vorhandenen Titel überschreibt der
 // Platzhalter nicht (titelBeiKonflikt).
 func TestVerarbeiteImportZeile_OhneTitelUndOhneTrefferHatEinenNamen(t *testing.T) {
 	cfg := importZeile{

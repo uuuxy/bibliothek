@@ -15,7 +15,7 @@ jedem Weg — Melde-Dialog, Bescheid aus einer Forderung, Bescheid aus einer üb
 Ausleihe — und die wählbare Berechnungsgrundlage. Offen sind aus Abschnitt 4.7 das
 Übergabe-PDF (Etappe 2), die Rechnung für den Schulträger (Etappe 3) und der Rest der
 Etappe 4 (Altbriefe abräumen). Die ausgearbeiteten Bauschritte dazu stehen in einer
-früheren Fassung von OFFEN.md (4.4, 5.3, 5.4): `git show c8049cf8:docs/OFFEN.md`.
+früheren Fassung von OFFEN.md (4.4, 5.3, 5.4): `git show 101a2a04:docs/OFFEN.md`.
 Teil B ist im ersten Schnitt gebaut (Abschnitt 7.3).
 
 **Wie der Bescheid eingebaut ist (drei Entscheidungen, abgesprochen am 10.09.2026):** Der

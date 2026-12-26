@@ -495,7 +495,7 @@ const UMLEITUNGEN = {
  * Bildschirmen abklappert, misst dann den Kiosk mehrfach und bleibt grün — es hat den
  * gemeinten Bildschirm nur nie gesehen.
  *
- * Genau das war am 10.08.2026 der Fall. Der Rollen-Umbau (15d2806) benannte den Tab von
+ * Genau das war am 10.08.2026 der Fall. Der Rollen-Umbau (42fe7b6) benannte den Tab von
  * `lehrer` in `kollegium` um, der Router führt seither `/kollegium-portal`. Die beiden
  * Gates control-hoehen.spec.js und icon-trefferflaechen.spec.js besuchten weiter
  * `/lehrer-portal` und maßen ab da den Kiosk statt des Portals — ohne dass irgendetwas

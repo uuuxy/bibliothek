@@ -51,7 +51,7 @@
 //         | xargs grep -L Dialog.svelte | grep -v /Dialog.svelte
 //     Bis zum 16.09.2026 standen hier „elf" und als Beispiele LeserSperreDialog und
 //     SchadenMeldenDialog — beide benutzen das Bauteil seit dem Durchgang bis zum
-//     07.09.2026 (dc99bad2), die Liste war also älter als der Code.
+//     07.09.2026 (7483668c), die Liste war also älter als der Code.
 //     Eine Quelltext-Zählung fand am 04.09.2026 vierzig Kandidaten mit Rahmen und
 //     Schatten in derselben Klassenliste; der grösste Teil davon sitzt in genau
 //     diesen Overlays. Sie sind bewusst NICHT pauschal geändert worden: Bei

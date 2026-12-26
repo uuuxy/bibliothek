@@ -89,7 +89,7 @@ func TestSchemaParitaet_GewachsenGleichFrisch(t *testing.T) {
 	// Migration 055 die Tabelle voraussetzte. Das Nachspielen legt sie deshalb vor dem Lauf
 	// an (sqlRechtetabelleAusDemStart); Migration 106 läuft nach 055 und kann nicht vor sie
 	// treten.
-	fuehreDateiAus(t, ctx, gewachsen, "testdata/schema_baseline_e5740b95.sql")
+	fuehreDateiAus(t, ctx, gewachsen, "testdata/schema_baseline_1467e6e9.sql")
 	if _, err := gewachsen.Exec(ctx, sqlRechtetabelleAusDemStart); err != nil {
 		t.Fatalf("role_permissions (Startup-Tabelle) anlegen: %v", err)
 	}

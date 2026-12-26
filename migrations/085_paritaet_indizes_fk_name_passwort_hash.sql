@@ -5,7 +5,7 @@
 -- eingefrorene Baseline (05.06.) durch. Eine Installation, die aus einem schema.sql
 -- ZWISCHEN dem 14.06. (011 geseedet) bzw. 21.06. (021 geseedet) und dem 21.08. entstand,
 -- hat vier Indexe nie bekommen — sie standen nur in den Migrationen 011/021, die dort
--- als „angewendet" galten, und kamen in schema.sql erst mit 8409dc1e zurück; 082 heilte
+-- als „angewendet" galten, und kamen in schema.sql erst mit f637b638 zurück; 082 heilte
 -- bewusst nur die Gegenrichtung. Außerdem trägt eine Baseline vom 21.06. die tote Spalte
 -- benutzer.passwort_hash (012 geseedet, erst 24.06. aus schema.sql entfernt), und der
 -- Fremdschlüssel aus 063 heißt gewachsen anders als frisch (Prüfung 22.08.2026).

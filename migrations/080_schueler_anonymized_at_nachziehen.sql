@@ -5,7 +5,7 @@
 -- unser Runner (db/migrations.go) kennt goose nicht und führt die DATEI ALS GANZES
 -- aus: erst das ADD COLUMN aus dem Up-Teil, dann sofort das DROP COLUMN aus dem
 -- Down-Teil. Netto-Effekt: nichts. Jede gewachsene Datenbank (auch Prod) hat die
--- Spalte deshalb NIE bekommen; schema.sql führt sie erst seit f71c3b57 (18.08.2026).
+-- Spalte deshalb NIE bekommen; schema.sql führt sie erst seit 967848ba (18.08.2026).
 -- Ohne sie scheitert das UPDATE der DSGVO-Anonymisierung (jobs/cron_dsgvo.go) zur
 -- Planzeit — still, nur als Logzeile.
 --

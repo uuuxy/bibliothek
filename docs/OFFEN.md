@@ -43,8 +43,8 @@ Nur, was kein Test leisten kann.
 
 - [x] Bestellungen: Nachlass je Topf am Lieferanten, im Warenkorb, an der Bestellung, in Mail und
   Anschreiben; der Topf überall auf einen Blick, auch im Wareneingang. (5.273)
-- [ ] Alte Stände und Texte auf GitHub bereinigen (Schritt 2): die Texte, sobald der Zugang sie ändern
-  darf; die Stände nach deiner Antwort zur Mail-Adresse in den alten Commits. (5.277)
+- [ ] Alte Texte auf GitHub bereinigen (Schritt 2), sobald der Zugang sie ändern darf; die alten Stände
+  sind umgeschrieben. (5.277)
 - [x] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
 - [x] CI: `internal/pdf` braucht unter `-race` bis nah an die zehn Minuten, die ein Paket hat;
@@ -117,32 +117,23 @@ Bestellung und Einkaufspreis der Exemplare zu niedrig, und die Mail nennt den Na
 Nächster Schritt: die Liste unter Einstellungen → Lieferanten einmal durchsehen und bei einem
 Lieferanten ohne Nachlass 0 eintragen.
 
-### 5.277 Alte Stände und Texte auf GitHub bereinigen
+### 5.277 Alte Texte auf GitHub bereinigen
 
-Schritt 1 ist online (cd183b442): Dateien und neue Texte nennen nur noch die „bisherige
-Bibliothekssoftware“. Schritt 2 schreibt die alten Stände um und ersetzt die alten Texte auf GitHub
-(23 Versionsbeschreibungen, 24 Issues und Pull-Requests, 14 Kommentare). Er ist vorbereitet und an
-einer Kopie geprüft; die Unterlagen liegen außerhalb des Repositorys. Seit 7.11.2 (de03eef31) findet
-das Update den Stand am Server auch nach dem Umschreiben.
+Die alten Stände sind umgeschrieben; jeder Commit trägt eine neue Kennung. Die Sicherung des Stands
+davor und die Liste alter und neuer Kennungen liegen außerhalb des Repositorys. Offen sind die Texte
+auf GitHub, die ein Umschreiben nicht erreicht:
 
-- Die alten Texte dürfen mit deinem GitHub-Zugang geändert werden. Der Zugang, mit dem hier gearbeitet
-  wird, darf Versionsbeschreibungen, Issues und Pull-Requests bisher nur lesen; zum Ändern braucht er
-  Schreibrecht für „Contents“, „Issues“ und „Pull requests“. Die 23 Versionsbeschreibungen lassen sich
-  dann sofort ersetzen, auch vor dem Umschreiben; die Ersatztexte liegen bei den Unterlagen.
-- Umschreiben: Die umgeschriebene Fassung ist an einer Kopie geprüft. Der Inhalt von `main` und von
-  jeder Version ab 7.11.0 ist derselbe wie vorher, und die Prüfung „nur vorwärts“ aus dem heutigen
-  `update.sh` findet von jeder dieser Versionen aus ihren Stand wieder. GitHub lehnt das Hochladen ab: Die Commits
-  bis Anfang November tragen die private Mail-Adresse des Autors, und das Konto sperrt Pushes, die sie
-  veröffentlichen.
-- Offene Frage: Soll die Adresse in diesen Commits durch die GitHub-Adresse des Kontos ersetzt werden?
-  Der Name bleibt an jedem Commit. Empfehlung: ja. Sonst muss die Sperre in den Einstellungen des
-  Kontos für das Hochladen abgeschaltet werden.
-- Danach den Testserver einmal neu ausrichten ([DEPLOYMENT.md](DEPLOYMENT.md) 2.4); wer eine
-  Arbeitskopie des Repositorys hat, klont neu. Alte Fassungen
-  von Pull-Request-Seiten und geänderten Texten zeigt GitHub weiter, bis sein Support sie löscht;
-  den Text an den Support schreibe ich.
+- 23 Versionsbeschreibungen, 24 Issues und Pull-Requests und 14 Kommentare nennen noch die alten
+  Namen; die Ersatztexte liegen bei den Unterlagen.
+- In 77 der 84 Versionsbeschreibungen nennt die Liste der Commits die alten Kennungen. Sie werden im
+  selben Zug übersetzt.
+- Ändern darf sie der Zugang, mit dem hier gearbeitet wird, bisher nicht: Er braucht Schreibrecht für
+  „Contents“, „Issues“ und „Pull requests“.
+- Deine Handgriffe: den Testserver einmal neu ausrichten ([DEPLOYMENT.md](DEPLOYMENT.md) 2.4), jede
+  andere Arbeitskopie neu klonen und den vorbereiteten Text an den Support von GitHub schicken. Bis
+  der Support sie löscht, zeigt GitHub alte Fassungen auf den Seiten der Pull-Requests weiter.
 
-Nächster Schritt: deine Antwort auf die Frage zur Adresse; für die Texte das Schreibrecht.
+Nächster Schritt: das Schreibrecht am Zugang.
 
 ### 5.287 Schülerkonto
 

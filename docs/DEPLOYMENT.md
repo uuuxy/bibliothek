@@ -661,7 +661,7 @@ git tag -a "$TAG" -m "$TAG — drei Stichworte" -m "$(cat notiz.md)" && git push
 
 Nur das Muster `v<major>.<minor>.<patch>` (mit führendem „v") löst beides aus — derselbe
 Filter in beiden Workflows, damit Release und Image nie auseinanderlaufen. Das
-Release „1.0" (ohne „v", von Hand angelegt) zeigt fest auf `dd8a31c6` und hat kein
+Release „1.0" (ohne „v", von Hand angelegt) zeigt fest auf `889e6aea` und hat kein
 versioniertes Image; es bleibt stehen.
 
 `latest` heißt „neuester main", nicht „neuestes Release": Der Tag-Lauf setzt `latest` nicht
