@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 25.12.2026
+Stand: 26.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -151,10 +151,11 @@ Vorschlag, noch nicht bestätigt:
 - **Stufen:** 1. Server; 2. die Seite `/konto` und der Schalter dafür in den Einstellungen, ab Werk
   aus; 3. von zu Hause. Stufe 3 öffnet die Anmeldung zum Internet hin (A29) und braucht eine strengere
   Bremse und die Zustimmung der Stelle, die das Verzeichnis betreut.
-- Erst an der Schule zu prüfen: ob Suchordner und Filter die Schüler treffen und wie das Geburtsdatum
-  im Verzeichnis geschrieben ist.
+- Erst an der Schule zu prüfen: ob Suchordner und Filter die Schüler treffen, ob das Dienstkonto das
+  Geburtsdatum lesen darf und wie es im Verzeichnis geschrieben ist. Bisher sucht das Programm dort nur
+  Personen mit einer Zeile in `benutzer`; ein Suchordner ohne die Schüler fiele deshalb nicht auf.
 
-Nächster Schritt: die Antwort, ob es so gebaut wird.
+Zurückgestellt, bis das an der Schule geklärt ist. Nächster Schritt: die Antwort, ob es so gebaut wird.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 
