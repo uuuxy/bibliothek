@@ -28,6 +28,9 @@ Der Echtbetrieb beginnt am Schulserver mit einer leeren Datenbank und der Übern
 
 Nur, was kein Test leisten kann.
 
+- [ ] Nach dem Umschreiben der alten Stände: beim nächsten Update den Testserver einmal neu ausrichten
+  ([DEPLOYMENT.md](DEPLOYMENT.md) 2.4), andere Arbeitskopien neu klonen, den vorbereiteten Text an den
+  Support von GitHub schicken.
 - [ ] Unter Einstellungen → Lieferanten den Nachlass jedes Lieferanten ansehen; wer keinen gibt,
   bekommt 0 %. (5.276)
 - [ ] Frage: Kleben Etiketten mit einer Nummer „B-…“ aus der Zeit am Testserver an Büchern? (7.2)
@@ -43,8 +46,7 @@ Nur, was kein Test leisten kann.
 
 - [x] Bestellungen: Nachlass je Topf am Lieferanten, im Warenkorb, an der Bestellung, in Mail und
   Anschreiben; der Topf überall auf einen Blick, auch im Wareneingang. (5.273)
-- [ ] Alte Texte auf GitHub bereinigen (Schritt 2), sobald der Zugang sie ändern darf; die alten Stände
-  sind umgeschrieben. (5.277)
+- [x] Alte Stände auf GitHub umschreiben (Schritt 2); die alten Texte dort bleiben stehen. (5.277)
 - [x] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
 - [x] CI: `internal/pdf` braucht unter `-race` bis nah an die zehn Minuten, die ein Paket hat;
@@ -116,24 +118,6 @@ Bestellung und Einkaufspreis der Exemplare zu niedrig, und die Mail nennt den Na
 
 Nächster Schritt: die Liste unter Einstellungen → Lieferanten einmal durchsehen und bei einem
 Lieferanten ohne Nachlass 0 eintragen.
-
-### 5.277 Alte Texte auf GitHub bereinigen
-
-Die alten Stände sind umgeschrieben; jeder Commit trägt eine neue Kennung. Die Sicherung des Stands
-davor und die Liste alter und neuer Kennungen liegen außerhalb des Repositorys. Offen sind die Texte
-auf GitHub, die ein Umschreiben nicht erreicht:
-
-- 23 Versionsbeschreibungen, 24 Issues und Pull-Requests und 14 Kommentare nennen noch die alten
-  Namen; die Ersatztexte liegen bei den Unterlagen.
-- In 77 der 84 Versionsbeschreibungen nennt die Liste der Commits die alten Kennungen. Sie werden im
-  selben Zug übersetzt.
-- Ändern darf sie der Zugang, mit dem hier gearbeitet wird, bisher nicht: Er braucht Schreibrecht für
-  „Contents“, „Issues“ und „Pull requests“.
-- Deine Handgriffe: den Testserver einmal neu ausrichten ([DEPLOYMENT.md](DEPLOYMENT.md) 2.4), jede
-  andere Arbeitskopie neu klonen und den vorbereiteten Text an den Support von GitHub schicken. Bis
-  der Support sie löscht, zeigt GitHub alte Fassungen auf den Seiten der Pull-Requests weiter.
-
-Nächster Schritt: das Schreibrecht am Zugang.
 
 ### 5.287 Schülerkonto
 
