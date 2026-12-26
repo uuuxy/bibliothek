@@ -43,8 +43,8 @@ Nur, was kein Test leisten kann.
 
 - [x] Bestellungen: Nachlass je Topf am Lieferanten, im Warenkorb, an der Bestellung, in Mail und
   Anschreiben; der Topf überall auf einen Blick, auch im Wareneingang. (5.273)
-- [ ] Alte Stände und Texte auf GitHub bereinigen (Schritt 2), sobald die IT 7.11.2 oder neuer
-  eingespielt hat; vorher deine Antwort auf die Frage zu den Texten. (5.277)
+- [ ] Alte Stände und Texte auf GitHub bereinigen (Schritt 2): die Texte, sobald der Zugang sie ändern
+  darf; die Stände, sobald die IT 7.11.2 oder neuer eingespielt hat. (5.277)
 - [x] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
 - [x] CI: `internal/pdf` braucht unter `-race` bis nah an die zehn Minuten, die ein Paket hat;
@@ -125,13 +125,18 @@ Bibliothekssoftware“. Schritt 2 schreibt die alten Stände um und ersetzt die 
 einer Kopie geprüft; die Unterlagen liegen außerhalb des Repositorys. Seit 7.11.2 (de03eef31) findet
 das Update den Stand am Server auch nach dem Umschreiben.
 
-- Offene Frage: Dürfen die alten Texte mit deinem GitHub-Zugang geändert werden? Empfehlung: ja.
-- Reihenfolge: Die IT spielt 7.11.2 oder neuer ein, du meldest es, dann wird hochgeladen.
+- Die alten Texte dürfen mit deinem GitHub-Zugang geändert werden. Der Zugang, mit dem hier gearbeitet
+  wird, darf Versionsbeschreibungen, Issues und Pull-Requests bisher nur lesen; zum Ändern braucht er
+  Schreibrecht für „Contents“, „Issues“ und „Pull requests“. Die 23 Versionsbeschreibungen lassen sich
+  dann sofort ersetzen, auch vor dem Umschreiben; die Ersatztexte liegen bei den Unterlagen.
+- Reihenfolge beim Umschreiben: Die IT spielt 7.11.2 oder neuer ein, du meldest es, dann wird
+  hochgeladen.
 - Danach den Testserver einmal neu ausrichten ([DEPLOYMENT.md](DEPLOYMENT.md) 2.4). Alte Fassungen
   von Pull-Request-Seiten und geänderten Texten zeigt GitHub weiter, bis sein Support sie löscht;
   den Text an den Support schreibe ich.
 
-Nächster Schritt: deine Antwort auf die Frage, dann deine Meldung, dass die IT eingespielt hat.
+Nächster Schritt: das Schreibrecht für die Texte; fürs Umschreiben deine Meldung, dass die IT eingespielt
+hat.
 
 ### 5.287 Schülerkonto
 
