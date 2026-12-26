@@ -44,7 +44,7 @@ Nur, was kein Test leisten kann.
 - [x] Bestellungen: Nachlass je Topf am Lieferanten, im Warenkorb, an der Bestellung, in Mail und
   Anschreiben; der Topf überall auf einen Blick, auch im Wareneingang. (5.273)
 - [ ] Alte Stände und Texte auf GitHub bereinigen (Schritt 2): die Texte, sobald der Zugang sie ändern
-  darf; die Stände, sobald die IT 7.11.2 oder neuer eingespielt hat. (5.277)
+  darf; die Stände nach deiner Antwort zur Mail-Adresse in den alten Commits. (5.277)
 - [x] Buchakte: Wer ein bestelltes Exemplar sperrt, verliert die Sperre beim Einbuchen; entscheiden, ob
   es dafür einen eigenen Stand „Bestellt“ gibt. (5.268)
 - [x] CI: `internal/pdf` braucht unter `-race` bis nah an die zehn Minuten, die ein Paket hat;
@@ -129,14 +129,20 @@ das Update den Stand am Server auch nach dem Umschreiben.
   wird, darf Versionsbeschreibungen, Issues und Pull-Requests bisher nur lesen; zum Ändern braucht er
   Schreibrecht für „Contents“, „Issues“ und „Pull requests“. Die 23 Versionsbeschreibungen lassen sich
   dann sofort ersetzen, auch vor dem Umschreiben; die Ersatztexte liegen bei den Unterlagen.
-- Reihenfolge beim Umschreiben: Die IT spielt 7.11.2 oder neuer ein, du meldest es, dann wird
-  hochgeladen.
-- Danach den Testserver einmal neu ausrichten ([DEPLOYMENT.md](DEPLOYMENT.md) 2.4). Alte Fassungen
+- Umschreiben: Die umgeschriebene Fassung ist an einer Kopie geprüft. Der Inhalt von `main` und von
+  jeder Version ab 7.11.0 ist derselbe wie vorher, und die Prüfung „nur vorwärts“ aus dem heutigen
+  `update.sh` findet von jeder dieser Versionen aus ihren Stand wieder. GitHub lehnt das Hochladen ab: Die Commits
+  bis Anfang November tragen die private Mail-Adresse des Autors, und das Konto sperrt Pushes, die sie
+  veröffentlichen.
+- Offene Frage: Soll die Adresse in diesen Commits durch die GitHub-Adresse des Kontos ersetzt werden?
+  Der Name bleibt an jedem Commit. Empfehlung: ja. Sonst muss die Sperre in den Einstellungen des
+  Kontos für das Hochladen abgeschaltet werden.
+- Danach den Testserver einmal neu ausrichten ([DEPLOYMENT.md](DEPLOYMENT.md) 2.4); wer eine
+  Arbeitskopie des Repositorys hat, klont neu. Alte Fassungen
   von Pull-Request-Seiten und geänderten Texten zeigt GitHub weiter, bis sein Support sie löscht;
   den Text an den Support schreibe ich.
 
-Nächster Schritt: das Schreibrecht für die Texte; fürs Umschreiben deine Meldung, dass die IT eingespielt
-hat.
+Nächster Schritt: deine Antwort auf die Frage zur Adresse; für die Texte das Schreibrecht.
 
 ### 5.287 Schülerkonto
 
