@@ -38,7 +38,8 @@ func pruefeLoeschroutinen(l Lage) Befund {
 		b.Folge = "Mindestens eine nächtliche Löschroutine läuft nicht oder scheitert still. Personendaten bleiben über die Frist hinaus stehen (Art. 5 Abs. 1 lit. e DSGVO)."
 		b.Abhilfe = "Einstellungen → Fehler im Log: nachsehen, woran die genannte Routine in der Nacht gescheitert ist. " +
 			"Steht dort nichts, zeigen die Container-Logs der Nacht, ob sie überhaupt lief. " +
-			"Die Routinen laufen jede Nacht und holen den Rückstand von selbst nach, sobald die Ursache behoben ist."
+			"Die Routinen laufen jede Nacht und holen den Rückstand von selbst nach, sobald die Ursache behoben ist. " +
+			"Wurde heute eine Frist verkürzt oder ein Lernmittel zur Schülerbücherei umgestellt, ist nichts gescheitert: Die nächste Nacht nimmt mit, was dadurch fällig wurde."
 		return b
 	}
 
