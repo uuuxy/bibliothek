@@ -1,4 +1,5 @@
 <script>
+	import { onMount } from 'svelte';
 	import AusweisDesigner from '../../designer/AusweisDesigner.svelte';
 	import AusweiseJeKlasse from '../leser/AusweiseJeKlasse.svelte';
 	import Etikettendruck from './Etikettendruck.svelte';
@@ -27,6 +28,12 @@
 	const aktiverReiter = $derived(
 		reiter.some((r) => r.id === gewaehlt) ? gewaehlt : (reiter[0]?.id ?? '')
 	);
+
+	// Bestellen, Anlegen, Aussondern und Löschen ändern die Zahl, ohne sie neu zu holen; hier wird
+	// sie gelesen.
+	onMount(() => {
+		if (hatRecht(authStore.currentUser, 'edit_copies')) uiStore.fetchOffeneEtiketten();
+	});
 
 	// Ein Verweis aus einer anderen Ansicht (z. B. der Hinweis auf offene Etiketten im
 	// Bestellwesen) bestimmt den Reiter. Sofort zurücksetzen, sonst klebt die Wahl am

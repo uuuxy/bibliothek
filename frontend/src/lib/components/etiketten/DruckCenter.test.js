@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import DruckCenter from './DruckCenter.svelte';
 import { authStore } from '../../stores/authStore.svelte.js';
-import { apiGet } from '../../apiFetch.js';
+import { apiFetch, apiGet } from '../../apiFetch.js';
+import { uiStore } from '../../stores/uiStore.svelte.js';
 
 // Die Reiter laden beim Öffnen; hier zählt nur, welche es gibt.
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
@@ -52,6 +53,24 @@ describe('Druck-Center', () => {
 		await fireEvent.click(await screen.findByLabelText('B-1 von „Natura 2“ auswählen'));
 		expect(!!screen.queryByRole('button', { name: /an den Druck übergeben/i })).toBe(druck);
 		vi.mocked(apiGet).mockImplementation(() => Promise.resolve(null));
+	});
+
+	// Bestellen, Anlegen, Aussondern und Löschen ändern die Zahl, und der Takt der Seitenleiste holt
+	// sie nur alle zwei Minuten: Wer gerade fünf Exemplare angelegt hat, sähe hier noch die alte.
+	it('holt beim Öffnen die Zahl der fehlenden Etiketten neu', async () => {
+		const abruf = '/api/exemplare/etiketten-offen/anzahl';
+		vi.mocked(apiFetch).mockClear();
+		uiStore.offeneEtiketten = 2;
+		reiter(['view_books']);
+		expect(apiFetch).not.toHaveBeenCalledWith(abruf);
+
+		vi.mocked(apiFetch).mockImplementation(
+			async () => /** @type {any} */ ({ ok: true, json: async () => ({ anzahl: 5 }) })
+		);
+		reiter(['view_books', 'edit_copies']);
+		await vi.waitFor(() => expect(uiStore.offeneEtiketten).toBe(5));
+		expect(apiFetch).toHaveBeenCalledWith(abruf);
+		uiStore.offeneEtiketten = 0;
 	});
 
 	// Gedruckt wird zu jedem Schuljahr, das Design einmal eingerichtet: Wer nur Leser sieht, landet

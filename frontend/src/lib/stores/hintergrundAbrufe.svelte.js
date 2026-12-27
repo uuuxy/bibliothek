@@ -40,8 +40,8 @@ export function starteHintergrundAbrufe(user) {
 	}
 	if (hatRecht(user, 'edit_copies')) {
 		// GET /api/exemplare/etiketten-offen/anzahl — speist das Badge an „Druck-Center".
-		// Seltener als die Reservierungen: Offene Etiketten ändern sich nur beim
-		// Einbuchen und beim Drucken, nicht im Minutentakt.
+		// Seltener als die Reservierungen: Das Druck-Center holt die Zahl beim Öffnen und nach
+		// jedem Druck selbst, dieser Takt hält nur die Seitenleiste nach.
 		uiStore.fetchOffeneEtiketten();
 		timer.push(setInterval(() => uiStore.fetchOffeneEtiketten(), 120_000));
 	}
