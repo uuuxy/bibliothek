@@ -149,7 +149,8 @@ Zurückgestellt, bis das an der Schule geklärt ist. Nächster Schritt: die Antw
    ([ARCHITEKTUR.md](ARCHITEKTUR.md) 11.5).
 2. Exemplare mit LMF-Nummer: Am Testserver sind sie Sammelbestände, die Nummer klebt auf keinem Buch;
    fast alle ihre Titel stehen mit derselben ISBN in der bisherigen Bibliothekssoftware. Was dort fehlt und in der Schule steht,
-   kommt über den Listenimport herein, der es ohne Etikett anlegt.
+   kommt über den Listenimport herein, der es ohne Etikett anlegt. Er legt jeden neuen Titel als
+   „Bibliothek“ an, auch ein Schulbuch; „Lernmittel“ ist danach in der Titelmaske zu wählen.
 3. Etiketten mit `B-`-Nummern aus der Zeit am Testserver: Dort sind welche als gedruckt vermerkt, und
    die neue Datenbank vergibt ab `B-10001` neu. Klebt ein solches Etikett an einem Buch der Schule,
    bekäme ein anderes Buch dieselbe Nummer. Dann gehört `barcode_seq` über die höchste des
