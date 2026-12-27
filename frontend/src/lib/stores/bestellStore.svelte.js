@@ -140,8 +140,7 @@ class BestellStore {
 			return; // Daten sind da und frisch genug — nichts tun.
 		}
 		if (this.#zuletztGeladen !== 0) {
-			// Daten sind da, aber älter: im Hintergrund auffrischen. Bewusst ohne await —
-			// die Ansicht zeigt sofort den vorhandenen Stand.
+			// Ohne await: Die Ansicht zeigt den vorhandenen Stand, aufgefrischt wird im Hintergrund.
 			void this.#ladeAlles();
 			return;
 		}
@@ -187,8 +186,7 @@ class BestellStore {
 	// Erfolg, sonst lädt der nächste Mount sofort neu.
 	async loadSuppliers() {
 		const kam = await this.#hole('lieferanten', '/api/lieferanten', (l) => (this.suppliers = l));
-		// Auswahl per ID stabil halten; Index-basierte Auswahl kippt bei Reload/Umsortierung
-		//
+		// Auswahl per ID stabil halten; Index-basierte Auswahl kippt bei Reload/Umsortierung.
 		// Vorgewählt wird der als Standard hinterlegte Lieferant: Einmal vergessen hieße, die
 		// Bestellung geht an den falschen raus.
 		const standard = this.suppliers.find((s) => s.ist_hauptlieferant);
@@ -196,8 +194,7 @@ class BestellStore {
 
 		// Der hinterlegte Standard greift auch, wenn schon eine gültige Auswahl steht. Sonst bliebe
 		// ein neu markierter Standard an der Oberfläche wirkungslos.
-		//
-		// Nur bei LEEREM Warenkorb: Mitten in einer angefangenen Bestellung darf der
+		// Nur bei leerem Warenkorb: Mitten in einer angefangenen Bestellung darf der
 		// Lieferant nicht unter der Hand wechseln, sonst geht sie an den falschen raus.
 		const standardWeicht = standard && standard.id !== this.selectedSupplierId;
 		if (auswahlUngueltig || (this.cart.length === 0 && standardWeicht)) {
@@ -219,7 +216,6 @@ class BestellStore {
 			this.nichtGeladen = { ...this.nichtGeladen, konfiguration: '' };
 			return true;
 		} catch (e) {
-			// Bewusst KEIN Zurücksetzen: Ein unbekannter Zustand ist nicht „kein Problem".
 			this.rueckfrage = true;
 			this.nichtGeladen = { ...this.nichtGeladen, konfiguration: fehlertext(e) };
 			return false;
@@ -400,11 +396,10 @@ class BestellStore {
 	}
 
 	/**
-	 * Löst je Topf EINE Bestellung aus — nacheinander, damit ein Fehler bei der zweiten die erste
-	 * nicht verschleiert: Was durch ist, verlässt den Warenkorb sofort; was scheitert, bleibt liegen
-	 * und lässt sich erneut auslösen (mit demselben Schlüssel). Bestellt wird, was der Warenkorb
-	 * zeigt: Erst kommt an, was noch unterwegs ist, und die Lieferanten laden neu, weil der Server an
-	 * die Adresse schickt, die er führt; dann prüft `nochGleich` die Rückfrage davor.
+	 * Löst je Topf eine Bestellung aus, nacheinander: Was durch ist, verlässt den Warenkorb sofort;
+	 * was scheitert, bleibt liegen und lässt sich mit demselben Schlüssel erneut auslösen. Bestellt
+	 * wird, was dasteht: Erst kommt an, was noch unterwegs ist, und die Lieferanten laden neu, weil
+	 * der Server an die Adresse schickt, die er führt; dann prüft `nochGleich` die Rückfrage davor.
 	 * @param {() => boolean} [nochGleich] Stimmt die Rückfrage noch (BestellZusammenfassung)?
 	 */
 	async submitOrder(nochGleich = () => true) {
