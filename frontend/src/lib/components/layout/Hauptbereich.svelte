@@ -20,7 +20,11 @@
      Der Hauptbereich rollt und reicht seitlich in den Rand des Anwendungsrahmens (dieselben
      Maße, -mx und px heben sich auf): Ein rollender Bereich schneidet ab, und ein Symbolknopf
      am Rand des Inhalts verlöre sonst den Teil seiner Trefferfläche, der über ihn hinausragt
-     (e2e/icon-trefferflaechen.spec.js). -->
+     (e2e/icon-trefferflaechen.spec.js).
+
+     relative: Ein absolut gesetztes Element ohne eigenen Bezugsrahmen, etwa ein Text nur für
+     Bildschirmleser, gehört damit zu diesem Bereich. An einem Vorfahren gemessen, verlängerte es
+     den, und neben diesem Bildlauf stünde ein zweiter. -->
 <script>
 	import { beginntOben } from '../../actions/beginntOben.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
@@ -40,7 +44,7 @@
 <main
 	id="hauptinhalt"
 	tabindex="-1"
-	class="print-flow -mx-4 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 outline-none sm:-mx-6 sm:px-6"
+	class="print-flow relative -mx-4 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 outline-none sm:-mx-6 sm:px-6"
 >
 	<h1 class="sr-only" use:beginntOben={uiStore.activeTab}>{bildschirmTitel(uiStore.activeTab)}</h1>
 	{@render children()}

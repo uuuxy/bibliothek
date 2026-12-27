@@ -49,14 +49,20 @@ function lage(ziel) {
 	);
 	if (!knopf || !kaestchen) throw new Error('Knopf oder Kästchen fehlt in der Zusammenfassung');
 	const k = knopf.getBoundingClientRect();
+	// Nur dieser Bereich scrollt, weder das Fenster noch ein Bereich um ihn herum: Sonst stehen
+	// zwei Balken am rechten Rand.
+	let aussenScrollt = (document.scrollingElement?.scrollHeight ?? 0) > window.innerHeight + 1;
+	for (let e = seite.parentElement; e && e !== document.body; e = e.parentElement) {
+		if (/(auto|scroll)/.test(getComputedStyle(e).overflowY))
+			aussenScrollt ||= e.scrollHeight > e.clientHeight + 1;
+	}
 	return {
 		spalteUnten: Math.round(spalte.getBoundingClientRect().bottom),
 		knopfOben: Math.round(k.top),
 		knopfUnten: Math.round(k.bottom),
 		kaestchenUnten: Math.round(kaestchen.getBoundingClientRect().bottom),
 		seiteScrollt: seite.scrollHeight > seite.clientHeight + 1,
-		// Nur der Bereich scrollt, nie das Fenster: Sonst stehen zwei Balken am rechten Rand.
-		fensterScrollt: (document.scrollingElement?.scrollHeight ?? 0) > window.innerHeight + 1,
+		aussenScrollt,
 		fenster: window.innerHeight
 	};
 }
@@ -99,8 +105,8 @@ for (const [breite, hoehe] of FENSTER) {
 				true
 			);
 			expect(
-				m.fensterScrollt,
-				'Das Fenster scrollt mit: Ein Element ohne Bezugsrahmen im Inhalt verlängert die Seite (Anwendungsrahmen.svelte).'
+				m.aussenScrollt,
+				'Um den Inhalt scrollt noch etwas: Ein Element ohne Bezugsrahmen verlängert das Fenster oder den Rahmen (Hauptbereich.svelte).'
 			).toBe(false);
 			expect(
 				m.knopfOben >= 0 && m.knopfUnten <= hoehe,

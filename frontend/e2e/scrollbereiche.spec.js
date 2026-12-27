@@ -157,6 +157,47 @@ test('Wareneingang: die Positionen scrollen mit der Seite, und nur ein Bereich s
 	}
 });
 
+// Die Hülle einer Tabelle soll nur in der Breite rollen. Die 40 px eines Kästchens ragen unter einer
+// einzeiligen letzten Zeile hervor; ohne Platz dafür bekäme die Hülle einen zweiten Balken.
+test('Ehemalige: unter einer einzeiligen Zeile mit Kästchen rollt die Tabelle nicht in der Höhe', async ({
+	page
+}) => {
+	const s = uniqueSuffix().slice(0, 8);
+	seedSQL(`
+		INSERT INTO leser (barcode_id, vorname, nachname, klasse, abgaenger_jahr, ist_abgaenger, abgaenger_seit)
+		VALUES ('E2E-EZ-${s}', 'Ez', '${s}', '10a', EXTRACT(YEAR FROM CURRENT_DATE)::int, true, CURRENT_DATE);
+	`);
+	try {
+		await uiLogin(page);
+		await gehZu(page, '/schuelerdatei');
+		await page.getByRole('tab', { name: 'Ehemalige' }).click();
+		await page.getByRole('searchbox', { name: 'Ehemalige suchen' }).fill(s);
+		const zeile = page.getByRole('table', { name: 'Ehemalige' }).locator('tbody tr');
+		await expect(zeile).toHaveCount(1);
+		const messe = () =>
+			zeile.evaluate((z) => {
+				let huelle = z.closest('table')?.parentElement;
+				while (huelle && !/(auto|scroll)/.test(getComputedStyle(huelle).overflowX))
+					huelle = huelle.parentElement;
+				if (!huelle) throw new Error('Um die Tabelle rollt nichts mehr in der Breite');
+				return {
+					zeile: z.getBoundingClientRect().height,
+					ueberhang: huelle.scrollHeight - huelle.clientHeight
+				};
+			});
+		expect((await messe()).zeile, 'Die Zeile ist nicht einzeilig: falscher Fall').toBeLessThan(40);
+		// Wartend: Beim Einblenden steht die Zeile noch ein paar Pixel tiefer.
+		await expect
+			.poll(async () => (await messe()).ueberhang, {
+				timeout: 3000,
+				message: 'Die Hülle der Tabelle rollt in der Höhe (ui/Tabelle.svelte)'
+			})
+			.toBe(0);
+	} finally {
+		seedSQL(`DELETE FROM leser WHERE barcode_id = 'E2E-EZ-${s}';`);
+	}
+});
+
 test('Buchmaske: zwanzig Exemplare ohne eigenen Scrollkasten, und nur der Kopf bleibt stehen', async ({
 	page
 }) => {
