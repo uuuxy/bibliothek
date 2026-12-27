@@ -82,9 +82,8 @@
 
 	// Ein Klick auf „Speichern" verlässt das ISBN-Feld und stößt dessen Abfrage an. Gespeichert wird
 	// erst mit ihren Angaben: Der Server trägt nichts nach. Die Art gilt, wie sie beim Klick dasteht;
-	// „Lernmittel", danach vorgewählt, bleibt nur in der Maske stehen, wenn der Klick nicht speichert.
-	// Fragt die Abfrage nach einem vorhandenen Titel, entscheidet die Antwort darauf, nicht dieser
-	// Klick. Wer in der Zeit schließt, hat verworfen; onSave speicherte sonst, was dann offen ist.
+	// „Lernmittel", danach vorgewählt, bleibt in der Maske, solange nicht gespeichert ist. Fragt die
+	// Abfrage nach einem vorhandenen Titel oder schließt jemand die Maske, gilt der Klick nicht mehr.
 	async function speichern() {
 		const vorher = abfrage.artVorgewaehlt;
 		if ((await abfrage.ruht()) || !nochOffen()) return;
@@ -92,8 +91,10 @@
 		verlangt = true;
 		const leer = leeresPflichtfeld(zuSpaet ? { ...formular, istLernmittel: false } : formular);
 		if (leer) return fuehreZu(leer);
-		if (zuSpaet) setzeArt(formular, false);
-		onSave();
+		const maske = formular;
+		if (zuSpaet) setzeArt(maske, false);
+		await onSave();
+		if (zuSpaet && nochOffen()) setzeArt(maske, true);
 	}
 </script>
 
@@ -105,11 +106,10 @@
 	in:fade={{ duration: 400, easing: emphasizedDecelerate }}
 	use:enterSpeichert={speichern}
 >
-	<!-- Der Kopf ist das einzige stehende Band der Maske: Schließen, Überschrift und die eine
-	     Aktion, die die ganze Seite betrifft. Alles Weitere steht in der rechten Spalte, damit
-	     die Höhe den Feldern bleibt. „Speichern" steht am rechten Rand (Material 3, Dialogs:
-	     „Buttons are aligned to the trailing edge of the dialog"); die Meldungen erscheinen
-	     unten und liegen nicht über ihm. -->
+	<!-- Der Kopf ist das einzige stehende Band der Maske: Schließen, Überschrift und die eine Aktion
+	     für die ganze Seite. Alles Weitere steht rechts, damit die Höhe den Feldern bleibt.
+	     „Speichern" steht am rechten Rand (Material 3, Dialogs: „Buttons are aligned to the trailing
+	     edge of the dialog"); die Meldungen erscheinen unten und liegen nicht über ihm. -->
 	<div
 		class="h-14 px-4 border-b border-outline-variant flex items-center gap-2 bg-surface-container-lowest sticky top-0 z-10"
 	>

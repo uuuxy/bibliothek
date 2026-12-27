@@ -143,6 +143,24 @@ describe('BuchFormular: Speichern während der ISBN-Abfrage', () => {
 			await erwarteVorauswahl(screen);
 			expect(onSave).not.toHaveBeenCalled();
 		});
+
+		// speichereAenderungen meldet den Fehler selbst und lässt die Maske offen.
+		it('der Server lehnt ab, und der zweite Klick speichert das Schulbuch', async () => {
+			const formular = $state({ ...leeresBuchFormular(), isbn: ISBN, signatur: 'Eng 3' });
+			/** @type {any[]} */
+			const gespeichertAls = [];
+			const onSave = vi.fn(async () => {
+				gespeichertAls.push(formular.istLernmittel);
+			});
+
+			const screen = await verlasseIsbnUndSpeichere(formular, onSave);
+			await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+			await erwarteVorauswahl(screen);
+
+			await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+			await waitFor(() => expect(onSave).toHaveBeenCalledTimes(2));
+			expect(gespeichertAls, 'erst wie beim Klick, dann wie es dasteht').toEqual([false, true]);
+		});
 	});
 
 	it('„Lernmittel“, von Hand gewählt, während die Abfrage läuft, geht so hinaus', async () => {
