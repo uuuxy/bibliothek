@@ -58,7 +58,7 @@ type BestellungKopf struct {
 	// kein offener gescheiterter Versand.
 	MailGescheitertAm *time.Time `json:"mail_gescheitert_am,omitempty"`
 
-	// LinkNichtErhalten: Der Bestätigungs-Link stand in einer Mail, die nicht rausging
+	// LinkNichtErhalten: Die Bestellmail ging nicht oder ohne den Bestätigungs-Link raus
 	// (sqlBestelllinkNichtErhalten). Der Bestätigungsblock sagt dann nicht, er sei unterwegs.
 	LinkNichtErhalten bool `json:"link_nicht_erhalten"`
 	// PerMailHinaus: Die Bestellung ist per Mail beim Händler (sqlPerMailHinaus). Nur dann bietet

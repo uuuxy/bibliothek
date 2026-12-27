@@ -1,8 +1,9 @@
 <!-- @component Der Stand einer Bestellung: Mail nicht versendet, bestätigt, noch nicht bestätigt
      oder wartet auf den Händler. Bestellhistorie und Wareneingang zeigen denselben Chip. Ohne
      Abweichung steht hier nichts, auffallen soll nur sie. Der gescheiterte Versand steht zuerst,
-     ohne Mail kann der Händler nichts bestätigen. Hat er trotzdem geliefert, fehlt ihm der Link
-     weiter: „Noch nicht bestätigt" wie in der Bestellung (BestellStatusBlock), nicht „Wartet". -->
+     ohne Mail kann der Händler nichts bestätigen. Hat er trotzdem geliefert oder ging die Mail ohne
+     Link hinaus, fehlt ihm der Link weiter: „Noch nicht bestätigt" wie in der Bestellung
+     (BestellStatusBlock), nicht „Wartet". -->
 <script module>
 	/**
 	 * Der Rang für die Spalte „Stand“: zuerst, was zu tun ist (Mail nachsenden, Zusage nachtragen,

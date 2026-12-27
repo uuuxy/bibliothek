@@ -22,8 +22,8 @@ func LadeBestelllinkTage(ctx context.Context, pool db.Pool) int {
 }
 
 // ladeLinkEnde liefert das Ende des Links einer neuen Bestellung. Ohne öffentliche Adresse geht die
-// Mail ohne ihn hinaus; er ist dann sofort abgelaufen, damit an der Bestellung steht, dass keiner
-// unterwegs ist, und sich dort einer erzeugen lässt.
+// Mail ohne ihn hinaus; er endet dann mit der Bestellung, damit an ihr steht, dass der Händler ihn
+// nicht hat (repository.sqlBestelllinkNichtErhalten), und sich dort einer erzeugen lässt.
 func ladeLinkEnde(ctx context.Context, pool db.Pool) time.Time {
 	jetzt := schulzeit.Jetzt()
 	einstellungen, err := repository.NewEinstellungsAbfragen(pool).Lade(ctx)

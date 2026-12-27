@@ -1,7 +1,6 @@
 <!-- @component BestelllinkHinweis — der Wächter über dem Bestellwesen.
      Es gibt einen Hauptlieferanten, aber keine öffentliche Adresse: Seine Bestellmails
-     gehen dann ohne Bestätigungs-Link raus, und die Bestellhistorie wartet auf eine
-     Bestätigung, die niemand geben kann.
+     gehen dann ohne Bestätigungs-Link raus, und er kann keine davon bestätigen.
 
      Der Hinweis steht VOR dem Bestellen, nicht als Warnung danach (die gibt es zusätzlich,
      siehe bestellVersandMeldung im Backend): Eine schon versendete Mail lässt sich nicht

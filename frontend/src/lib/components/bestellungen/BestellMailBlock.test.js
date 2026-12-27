@@ -185,6 +185,22 @@ describe('Bestellung: gescheiterter Versand der Bestellmail', () => {
 		expect(screen.getByText(/Der Händler hat den Bestätigungs-Link nicht erhalten/)).toBeTruthy();
 	});
 
+	// Ohne öffentliche Adresse geht die Mail hinaus, nur der Link fehlt darin.
+	it.each([
+		[false, 'Die Bestellmail ist nicht rausgegangen'],
+		[true, 'Die Bestellmail ging ohne ihn hinaus']
+	])('der Block sagt, warum der Link fehlt (Mail hinaus: %s)', (per_mail_hinaus, grund) => {
+		const screen = render(BestellStatusBlock, {
+			b: { ...gescheitert, mail_gescheitert_am: undefined, link_aktiv: false, per_mail_hinaus },
+			darfAendern: true,
+			onAktualisieren: async () => {}
+		});
+
+		expect(
+			screen.getByText(`Der Händler hat den Bestätigungs-Link nicht erhalten: ${grund}`)
+		).toBeTruthy();
+	});
+
 	it('die Zeile der Bestellhistorie nennt den gescheiterten Versand', () => {
 		const geliefert = { ...gescheitert, id: 'b2', mail_gescheitert_am: undefined };
 		const zeilen = [gescheitert, geliefert, { ...geliefert, id: 'b3', link_nicht_erhalten: false }];

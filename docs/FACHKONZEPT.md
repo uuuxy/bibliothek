@@ -516,7 +516,8 @@ Die Software verwaltet Bedarfe und Lieferungen:
   Bestellhistorie, geöffnete Bestellung und Wareneingang zeigen denselben Chip (`BestellStandChip`):
   „Mail nicht versendet“, „Bestätigt“ mit Tag, „Wartet auf Händler“ oder „Noch nicht bestätigt“; der
   Altbestand ohne Bestellung trägt keinen. „Noch nicht bestätigt“ steht an einer Bestellung, deren Mail
-  scheiterte und aus der trotzdem ein Exemplar eintraf: Der Händler hat den Link nie bekommen, also
+  scheiterte und aus der trotzdem ein Exemplar eintraf, und an einer, deren Mail ohne öffentliche
+  Adresse ohne Link hinausging: Der Händler hat den Link nie bekommen, also
   zählt sie im Kopf der Bestellhistorie nicht zu den wartenden (`sqlBestelllinkNichtErhalten`). Bestätigt der Händler oder trägt die Bibliothek die Zusage nach, wechselt der Stand in
   allen offenen Fenstern von selbst, ohne Meldung, und ein Bildschirmleser liest den Wechsel vor (WCAG
   4.1.3); was bei unterbrochener Leitung geschah, holt das Fenster beim Wiederaufbau nach, ein

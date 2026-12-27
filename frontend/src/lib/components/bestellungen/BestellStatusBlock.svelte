@@ -52,10 +52,11 @@
 	);
 
 	// Ist die Bestellmail nicht rausgegangen, hat der Händler auch den Link darin nicht, auch
-	// wenn er auf anderem Weg geliefert hat und der Hinweis zur Mail deshalb fehlt.
+	// wenn er auf anderem Weg geliefert hat und der Hinweis zur Mail deshalb fehlt. Ohne
+	// öffentliche Adresse geht sie ohne ihn hinaus.
 	let linkSatz = $derived.by(() => {
 		if (b.link_nicht_erhalten) {
-			return 'Der Händler hat den Bestätigungs-Link nicht erhalten: Die Bestellmail ist nicht rausgegangen';
+			return `Der Händler hat den Bestätigungs-Link nicht erhalten: Die Bestellmail ${b.per_mail_hinaus ? 'ging ohne ihn hinaus' : 'ist nicht rausgegangen'}`;
 		}
 		if (!b.link_aktiv) return 'Für diese Bestellung ist kein gültiger Link unterwegs';
 		const frist = b.link_gueltig_bis ? ` bis zum ${formatDatum(b.link_gueltig_bis)}` : '';
@@ -131,7 +132,7 @@
 			<div class="flex items-start gap-3">
 				<Icon name="schedule" class="mt-0.5 text-warning" />
 				<div>
-					<!-- Ohne die Mail hat der Händler nichts, worauf man warten könnte. -->
+					<!-- Ohne den Link kann der Händler nichts bestätigen, worauf man warten könnte. -->
 					<p class="text-body-medium-emphasized text-on-surface">
 						{b.link_nicht_erhalten ? 'Noch nicht bestätigt' : 'Warten auf den Händler'}
 					</p>

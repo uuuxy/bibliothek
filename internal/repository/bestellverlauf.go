@@ -70,7 +70,7 @@ type BestellVerlaufEintrag struct {
 	// solange die Bestellung weder bestätigt noch geliefert ist (sqlBestellmailOffen). nil =
 	// kein offener gescheiterter Versand.
 	MailGescheitertAm *time.Time `json:"mail_gescheitert_am,omitempty"`
-	// LinkNichtErhalten: Der Bestätigungs-Link stand in einer Mail, die nicht rausging
+	// LinkNichtErhalten: Die Bestellmail ging nicht oder ohne den Bestätigungs-Link raus
 	// (sqlBestelllinkNichtErhalten). Auf seine Bestätigung wartet dann niemand.
 	LinkNichtErhalten bool `json:"link_nicht_erhalten"`
 }

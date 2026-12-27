@@ -22,11 +22,13 @@ const sqlBestellmailOffen = `CASE WHEN b.bestaetigt_am IS NULL AND NOT EXISTS (
 	SELECT 1 FROM buecher_exemplare e WHERE e.bestellung_id = b.id AND e.zugang_am IS NOT NULL)
 	THEN b.mail_gescheitert_am END`
 
-// sqlBestelllinkNichtErhalten sagt, ob der Bestätigungs-Link in einer Mail stand, die nicht
-// rausging. Anders als der Vermerk bleibt das nach dem Wareneingang wahr: Geliefert hat der
-// Händler dann auf einem anderen Weg, den Link hat er trotzdem nicht. Die Bestellung muss als
-// `b` gebunden sein.
-const sqlBestelllinkNichtErhalten = `(` + sqlBestellungMitBestaetigung + ` AND b.mail_gescheitert_am IS NOT NULL)`
+// sqlBestelllinkNichtErhalten sagt, ob der Händler den Bestätigungs-Link nie bekam: Er stand in
+// einer Mail, die nicht rausging, oder sie ging ohne ihn, weil die öffentliche Adresse fehlte. Dann
+// endet er mit der Bestellung (ladeLinkEnde, LasseBestaetigungsLinkAblaufen); ein verschickter gilt
+// mindestens bis zum nächsten Tag. Anders als der Vermerk bleibt das nach dem Wareneingang wahr:
+// Geliefert hat der Händler dann auf einem anderen Weg. Die Bestellung muss als `b` gebunden sein.
+const sqlBestelllinkNichtErhalten = `(` + sqlBestellungMitBestaetigung + ` AND (b.mail_gescheitert_am IS NOT NULL
+	OR coalesce(b.token_gueltig_bis < b.bestelldatum + interval '1 minute', false)))`
 
 // sqlBestellungMitBestaetigung sagt, ob die Bestellung mit einem Bestätigungs-Link rausging.
 // Für sie zeigt die Oberfläche den Bestätigungsblock, in dem sich die Zusage des Händlers
