@@ -29,7 +29,7 @@ import (
 //   - Schuleintritt (schul_eintritt_am): übersteht jede Umbenennung.
 //     Ein „Neuzugang", dessen Eintritt Jahre zurückliegt, ist fast sicher keiner.
 //   - Geburtsdatum, Name (Vor- oder Nachname), Klasse (gleich oder Nachbarjahrgang),
-//     Anschrift (Straße + PLZ).
+//     Anschrift (Straße mit Hausnummer + PLZ).
 //
 // „sicher" (vorangekreuzt): Eintritt + Name, oder Eintritt + Geburtsdatum + Vorname.
 // Ein abweichender Vorname bei gleichem Geburtsdatum ist ein Gegen-Signal (Zwillinge!):
@@ -139,7 +139,7 @@ func lesePaarSignale(zeile Zeile, s *bestandsSchueler) paarSignale {
 		vorname:  istNamensteilGleich(zeile.Vorname, s.Vorname),
 		klasse:   istKlassenNachbar(s.Klasse, zeile.Klasse),
 		adresse: zeile.PLZ != "" && zeile.Strasse != "" &&
-			normierterName(zeile.PLZ) == normierterName(s.PLZ) && normierterName(zeile.Strasse) == normierterName(s.Strasse),
+			normierterName(zeile.PLZ) == normierterName(s.PLZ) && normierterName(zeile.Strasse+zeile.Hausnummer) == normierterName(s.Strasse),
 	}
 }
 

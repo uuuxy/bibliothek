@@ -91,6 +91,35 @@ func TestVielleichtDoppelt_AelterVornUndNeinBleibt(t *testing.T) {
 	}
 }
 
+// Wer von Hand angelegt ist, trägt die Hausnummer in einem eigenen Feld; die LUSD führt sie meist hinter
+// der Straße. Hier hält allein die Anschrift das Paar: Geburtsdatum und Klasse sind vertippt.
+func TestVielleichtDoppelt_HausnummerImEigenenFeld(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	admin := testdaten.LegeBearbeiterAn(t, pool)
+	vonHand := testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Nils", Nachname: "Wolf", Klasse: "05A", Barcode: "VD-H1", Geburtsdatum: testdaten.Datum(2012, 5, 6)})
+	ausLUSD := testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Nils", Nachname: "Wolf", Klasse: "08B", Barcode: "VD-H2", Geburtsdatum: testdaten.Datum(2012, 6, 5)})
+	if _, err := pool.Exec(context.Background(), `UPDATE schueler SET lusd_bestaetigt_am = NULL WHERE id = $1`, vonHand); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, fall := range []struct {
+		nummer string
+		paare  int
+	}{{"12", 1}, {"14", 0}} {
+		for id, anschrift := range map[string][2]string{vonHand: {"Musterweg", fall.nummer}, ausLUSD: {"Musterweg 12", ""}} {
+			if _, err := pool.Exec(context.Background(), `UPDATE schueler SET strasse = $2, hausnummer = NULLIF($3, ''), plz = '12345' WHERE id = $1`,
+				id, anschrift[0], anschrift[1]); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if paare := vdHole(t, srv, admin); len(paare) != fall.paare {
+			t.Errorf("Musterweg und %s gegen „Musterweg 12“: %d Paare, erwartet %d", fall.nummer, len(paare), fall.paare)
+		}
+	}
+}
+
 func TestNichtDoppelt_AbweisungNenntDenGrund(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)

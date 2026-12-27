@@ -125,6 +125,12 @@ func TestBewertePaar_Signale(t *testing.T) {
 	if _, ok := bewertePaar(0, Zeile{Vorname: "Lea", Nachname: "Klein", Klasse: "09A", Geburtsdatum: geb, Strasse: "Weg 1", PLZ: "12345"}, &s); !ok {
 		t.Error("Geburtsdatum + Anschrift muss ein Paar ergeben")
 	}
+	// Manche Berichte führen die Hausnummer in einer eigenen Spalte.
+	for nummer, gleich := range map[string]bool{"1": true, "2": false} {
+		if _, ok := bewertePaar(0, Zeile{Vorname: "Lea", Nachname: "Klein", Klasse: "09A", Geburtsdatum: geb, Strasse: "Weg", Hausnummer: nummer, PLZ: "12345"}, &s); ok != gleich {
+			t.Errorf("Geburtsdatum + Straße mit Hausnummer %s in eigener Spalte: Paar %v, erwartet %v", nummer, ok, gleich)
+		}
+	}
 	s.Strasse = ""
 	if _, ok := bewertePaar(0, Zeile{Vorname: "Lea", Nachname: "Klein", Klasse: "09A", Geburtsdatum: geb, PLZ: "12345"}, &s); ok {
 		t.Error("Geburtsdatum + Postleitzahl ohne Straße darf kein Paar ergeben")

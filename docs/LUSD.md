@@ -138,7 +138,8 @@ Import Paare, die nach allem, was der Export sonst hergibt, dieselbe Person sind
    zurückliegt, ist fast sicher keiner.
 2. Geburtsdatum, Name (Vor- oder Nachname in der Normalform des Schlüssels, dazu ohne
    Bindestrich, Leerzeichen und Punkt; ein zweiter Vorname darf fehlen),
-   Klasse (gleich oder Nachbarjahrgang: „05F1" ↔ „06F1"), Anschrift (Straße + PLZ).
+   Klasse (gleich oder Nachbarjahrgang: „05F1" ↔ „06F1"), Anschrift (Straße mit Hausnummer, in
+   einem Feld oder in zweien, + PLZ).
 
 | Einstufung     | Bedingung                                                                                         | Vorschau                    |
 | -------------- | ------------------------------------------------------------------------------------------------- | --------------------------- |

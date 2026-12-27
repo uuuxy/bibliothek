@@ -72,7 +72,8 @@ func NamensteilNorm(s string) string {
 // aus einem früheren, auch wenn kein Abgleich sie bestätigt hat, sofern niemand sie geändert hat. Der
 // Stempel der letzten Änderung taugt dafür nicht, eine Migration kann ihn bei allen neu setzen.
 //
-// Geburtsdatum, EintrittAm, Strasse und PLZ trägt die Zeile roh mit: Die Umbenennungs-Paarung
+// Strasse nennt die Hausnummer mit, auch wenn die Akte sie in einem eigenen Feld führt: Viele Berichte
+// der LUSD schreiben beide in ein Feld. Geburtsdatum, EintrittAm und PLZ stehen roh da: Die Umbenennungs-Paarung
 // (internal/lusd/paarung.go) vergleicht damit einen Abgänger mit einem vermeintlichen
 // Neuzugang; gleiches Geburtsdatum, gleicher Schuleintritt und gleiche Anschrift sind die
 // Signale, die eine Namensänderung überstehen. Anonymisiert sagt, ob die Zeile ihre
@@ -107,7 +108,7 @@ func LadeLUSDBestand(ctx context.Context, tx pgx.Tx) ([]LUSDBestandsSchueler, er
 	rows, err := tx.Query(ctx, `
 		SELECT id, klasse, vorname, nachname, lusd_id, geburtsdatum, ist_abgaenger,
 		       lusd_bestaetigt_am IS NOT NULL, schul_eintritt_am,
-		       COALESCE(strasse, ''), COALESCE(plz, ''), anonymized_at IS NOT NULL,
+		       COALESCE(NULLIF(strasse, '') || COALESCE(' ' || hausnummer, ''), ''), COALESCE(plz, ''), anonymized_at IS NOT NULL,
 		       erstellt_am < $1
 		FROM schueler WHERE deleted_at IS NULL AND art = 'schueler'`, schulzeit.SchuljahrBeginn(schulzeit.Jetzt()))
 	if err != nil {
