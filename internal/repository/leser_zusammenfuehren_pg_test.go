@@ -271,8 +271,12 @@ func TestZusammenfuehren_JedeTabelleWandert(t *testing.T) {
 		}
 	}
 
-	if _, err := repository.FuehreLeserZusammen(ctx, pool, repository.ZusammenfuehrenAuftrag{ZielID: ziel, QuelleID: quelle}); err != nil {
+	erg, err := repository.FuehreLeserZusammen(ctx, pool, repository.ZusammenfuehrenAuftrag{ZielID: ziel, QuelleID: quelle})
+	if err != nil {
 		t.Fatalf("Zusammenführen: %v", err)
+	}
+	if erg.NachbuchMeldungen != 1 {
+		t.Errorf("Ergebnis nennt %d Nachbuch-Meldungen, erwartet 1", erg.NachbuchMeldungen)
 	}
 
 	for _, z := range zaehlungen {
@@ -616,6 +620,11 @@ func TestZusammenfuehren_JuengeresFotoGewinnt(t *testing.T) {
 	if n := zfZaehle(t, pool, `SELECT count(*) FROM schueler_fotos`); n != 1 {
 		t.Errorf("Fotos = %d, erwartet genau eins", n)
 	}
+	// Das Foto des Ziels ist damit verloren, und der Rückweg-Eintrag sagt es.
+	if n := zfZaehle(t, pool, `SELECT count(*) FROM audit_log WHERE aktion = 'ZUSAMMENGEFUEHRT' AND datensatz_id = $1::uuid
+		AND details->'gewandert'->>'ziel_foto_gewichen' = 'true'`, ziel); n != 1 {
+		t.Errorf("Rückweg-Einträge mit dem gewichenen Foto = %d, erwartet 1", n)
+	}
 }
 
 // Die Gegenrichtung: Ist das Foto des Ziels das jüngere, bleibt es. Das ältere der Quelle verdrängt
@@ -645,7 +654,8 @@ func TestZusammenfuehren_JuengeresFotoDesZielsBleibt(t *testing.T) {
 	}
 }
 
-// Hat nur eine der beiden Seiten Angaben aus der Altsoftware, bleiben sie, gleich welche führt.
+// Hat nur eine der beiden Seiten Angaben aus der Altsoftware oder eine Bemerkung, bleiben sie, gleich
+// welche führt.
 func TestZusammenfuehren_AltdatenEinerSeiteBleiben(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()
@@ -655,18 +665,22 @@ func TestZusammenfuehren_AltdatenEinerSeiteBleiben(t *testing.T) {
 			"ziel":   testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Alt", Nachname: "Daten", Klasse: "07A", Barcode: "ZF-A1"}),
 			"quelle": testweg.LegeLUSDSchuelerAn(t, pool, testweg.LUSDSchuelerNeu{Vorname: "Neu", Nachname: "Daten", Klasse: "08A", Barcode: "ZF-A2"}),
 		}
-		if _, err := pool.Exec(ctx, `UPDATE leser SET altdaten = '[{"Leser":[{"Nr":"1"}]}]' WHERE id = $1`, kennung[spalte]); err != nil {
+		if _, err := pool.Exec(ctx, `UPDATE leser SET altdaten = '[{"Leser":[{"Nr":"1"}]}]', bemerkung = 'Etui' WHERE id = $1`, kennung[spalte]); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := repository.FuehreLeserZusammen(ctx, pool, repository.ZusammenfuehrenAuftrag{ZielID: kennung["ziel"], QuelleID: kennung["quelle"]}); err != nil {
 			t.Fatalf("Zusammenführen: %v", err)
 		}
-		var altdaten string
-		if err := pool.QueryRow(ctx, `SELECT coalesce(altdaten::text, '-') FROM leser WHERE id = $1`, kennung["ziel"]).Scan(&altdaten); err != nil {
+		var altdaten, bemerkung string
+		if err := pool.QueryRow(ctx, `SELECT coalesce(altdaten::text, '-'), coalesce(bemerkung, '-') FROM leser WHERE id = $1`, kennung["ziel"]).
+			Scan(&altdaten, &bemerkung); err != nil {
 			t.Fatal(err)
 		}
 		if want := `[{"Leser": [{"Nr": "1"}]}]`; altdaten != want {
 			t.Errorf("Altdaten nur an %s = %s, erwartet %s", seite, altdaten, want)
+		}
+		if bemerkung != "Etui" {
+			t.Errorf("Bemerkung nur an %s = %q, erwartet %q", seite, bemerkung, "Etui")
 		}
 	}
 }

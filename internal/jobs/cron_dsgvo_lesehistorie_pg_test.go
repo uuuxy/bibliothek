@@ -229,7 +229,8 @@ func TestLesehistorieBefristung_TrenntNachFristUndKlasse(t *testing.T) {
 
 // Ein Gerät hat kein Exemplar: Sein Protokoll trägt das Gerät als datensatz_id. Solange es beim
 // Schüler ist oder ein offener Schaden daran hängt, behält das Protokoll den Schüler, wie bei
-// einem Buch. Ein zurückgegebenes Gerät ohne Schaden verliert ihn nach der kurzen Frist.
+// einem Buch. Ein zurückgegebenes Gerät ohne Schaden verliert ihn nach der kurzen Frist, auch wenn es
+// längst der Nächste hat oder ein Schaden daran dem Nächsten gehört.
 func TestLesehistorieBefristung_OffenesGeraetBehaeltSeinProtokoll(t *testing.T) {
 	adminDSN := os.Getenv(datenbankVariable)
 	if adminDSN == "" {
@@ -278,6 +279,17 @@ func TestLesehistorieBefristung_OffenesGeraetBehaeltSeinProtokoll(t *testing.T) 
 		t.Fatalf("Schaden am Gerät: %v", err)
 	}
 	zurueck, _ := geraet("G-ZURUECK", true)
+	naechster := testdaten.LegeSchuelerAn(t, pool, "S-NAECHSTER", "Nele", "7b")
+	weitergegeben, _ := geraet("G-WEITER", true)
+	beschaedigt, _ := geraet("G-WEITER-SCHADEN", true)
+	if _, err := pool.Exec(ctx, `INSERT INTO ausleihen (geraet_id, schueler_id, rueckgabe_frist)
+		VALUES ($1, $2, NOW() + interval '10 days')`, weitergegeben, naechster); err != nil {
+		t.Fatalf("Ausleihe des Nächsten: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `INSERT INTO schadensfaelle (geraet_id, schueler_id, beschreibung, betrag, ist_bezahlt)
+		VALUES ($1, $2, 'Hülle fehlt', 15.00, false)`, beschaedigt, naechster); err != nil {
+		t.Fatalf("Schaden des Nächsten: %v", err)
+	}
 
 	NewZeitplan(pool, repository.NewProtokollAbfragen(pool)).fuehreLesehistorieBefristungAus(ctx)
 
@@ -288,6 +300,8 @@ func TestLesehistorieBefristung_OffenesGeraetBehaeltSeinProtokoll(t *testing.T) 
 		"noch ausgeliehen":            {offen, true},
 		"zurück, mit offenem Schaden": {mitSchaden, true},
 		"zurück, ohne Schaden":        {zurueck, false},
+		"zurück, jetzt beim Nächsten": {weitergegeben, false},
+		"zurück, Schaden am Nächsten": {beschaedigt, false},
 	} {
 		var traegt bool
 		if err := pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM audit_log

@@ -109,15 +109,33 @@ func TestSchuelerAnonymisierung_LeertAllePII(t *testing.T) {
 	if strings.Contains(zeile, "2011-05-05") {
 		t.Errorf("Geburtsdatum überlebt die Anonymisierung: %s", zeile)
 	}
-	// Spalten vom Typ DATE fallen aus der Marke als Text heraus, deshalb je Spalte prüfen: Der
-	// Schuleintritt ist mit abgaenger_jahr ein Merkmal, das eine Person über den Jahrgang erkennbar
-	// macht, und darf die Anonymisierung ebenfalls nicht überleben.
-	var eintrittWeg bool
-	if err := pool.QueryRow(ctx, `SELECT schul_eintritt_am IS NULL FROM schueler WHERE id = $1`, id).Scan(&eintrittWeg); err != nil {
+	// Was keine Marke als Text tragen kann, wird je Spalte geprüft: Der Schuleintritt ist mit
+	// abgaenger_jahr ein Merkmal, das eine Person über den Jahrgang erkennbar macht, und „12a“ stünde
+	// auch in einer zufälligen Kennung.
+	for spalte, leer := range map[string]string{
+		"schul_eintritt_am": "schul_eintritt_am IS NULL",
+		"klasse":            "klasse = ''",
+		"hausnummer":        "hausnummer IS NULL",
+		"plz":               "plz IS NULL",
+	} {
+		var weg bool
+		if err := pool.QueryRow(ctx, `SELECT `+leer+` FROM schueler WHERE id = $1`, id).Scan(&weg); err != nil {
+			t.Fatal(err)
+		}
+		if !weg {
+			t.Errorf("%s überlebt die Anonymisierung", spalte)
+		}
+	}
+
+	// In der nächsten Nacht ist derselbe Schüler nicht noch einmal dran.
+	z.fuehreSchuelerAnonymisierungAus(ctx)
+	var laeufe int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM audit_log
+		WHERE tabelle = 'schueler' AND aktion = 'ANONYMIZE'`).Scan(&laeufe); err != nil {
 		t.Fatal(err)
 	}
-	if !eintrittWeg {
-		t.Error("schul_eintritt_am überlebt die Anonymisierung")
+	if laeufe != 1 {
+		t.Errorf("Protokolleinträge nach der zweiten Nacht = %d, erwartet 1", laeufe)
 	}
 }
 
