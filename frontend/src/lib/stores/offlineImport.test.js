@@ -85,6 +85,23 @@ describe('Einspielen einer Offline-Sicherung', () => {
 		expect(enqueueSpy).toHaveBeenCalledWith(eintrag);
 	});
 
+	// Der Anker ist die Uhr der Seite, auf der gescannt wurde. An einem anderen Rechner rückte der
+	// Zeitpunkt sonst um den Sprung der hiesigen Uhr.
+	it('legt den Uhr-Anker der anderen Seite ab', async () => {
+		const { offlineSync } = await import('./offlineSync.svelte.js');
+		const eintrag = {
+			id: 'f2-2',
+			art: 'rueckgabe',
+			barcode: 'B-4713',
+			leser_id: null,
+			gescannt_am: 1757900000000
+		};
+		await offlineSync.importiereWarteschlange(
+			sicherungsdatei([{ ...eintrag, mono: 4711, ursprung: 1757890000000 }])
+		);
+		expect(enqueueSpy).toHaveBeenCalledWith(eintrag);
+	});
+
 	it('vergibt beim zweiten Einspielen derselben Datei KEINE neue ID', async () => {
 		const { offlineSync } = await import('./offlineSync.svelte.js');
 		const datei = () =>

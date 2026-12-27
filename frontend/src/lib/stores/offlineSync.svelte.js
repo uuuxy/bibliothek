@@ -1,5 +1,5 @@
 import { ladeWarteschlange } from './offlineWarteschlange.js';
-import { baueNachbuchPayload } from './offlineNachbuchPayload.js';
+import { baueNachbuchPayload, ordneNachScan } from './offlineNachbuchPayload.js';
 import { apiClient, leseApiFehler } from '../apiFetch.js';
 import { wartenHilft } from '../utils/wartenHilft.js';
 import { spieleErfolgston } from '../utils/audio.js';
@@ -138,9 +138,9 @@ function erzeugeOfflineSync() {
 			}
 			if (q.length === 0 || stand !== standBeimStart) break;
 
-			// ladeWarteschlange liefert nach Scan-Zeitpunkt geordnet. Die Tür nimmt bis zu 50; von 25
-			// läuft nach einem Abbruch weniger noch einmal.
-			const batchItems = q.slice(0, 25);
+			// Erst ordnen, dann schneiden: Gebucht wird Portion für Portion. Die Tür nimmt bis zu 50;
+			// von 25 läuft nach einem Abbruch weniger noch einmal.
+			const batchItems = ordneNachScan(q).slice(0, 25);
 			const payload = baueNachbuchPayload(batchItems);
 
 			const ok = await sendeBatch(payload, batchItems, q.length);

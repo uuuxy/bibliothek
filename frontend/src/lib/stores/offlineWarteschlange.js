@@ -63,11 +63,11 @@ async function getDB() {
  * Netz. Fehlt es (Rückgabe, ältere Sicherung), bleibt ein Buch, das sie schon hat, bei ihr.
  *
  * `mono` und `ursprung` sind der Uhr-Anker: `performance.now()` beim Scan und der
- * Zeitursprung des Seitenaufrufs. Aus ihnen bestimmt der Sync den Scan-Zeitpunkt neu,
- * wenn der Eintrag aus DEMSELBEN Seitenaufruf stammt — die Wanduhr eines Theken-Rechners
- * wird gern in dem Moment korrigiert, in dem das Netz zurueckkommt, also zwischen Scan
- * und Versand. Fehlen sie (Eintrag aus einem frueheren Seitenaufruf, eingespielte
- * Sicherung, Format 1), gilt `gescannt_am` unveraendert — dort gibt es nichts Besseres.
+ * Zeitursprung des Seitenaufrufs. Aus ihnen bestimmt der Sync den Scan-Zeitpunkt neu
+ * (offlineNachbuchPayload.js) — die Wanduhr eines Theken-Rechners wird gern in dem Moment
+ * korrigiert, in dem das Netz zurueckkommt, also zwischen Scan und Versand. Fehlen sie
+ * (eingespielte Sicherung, Format 1), gilt `gescannt_am` unveraendert — dort gibt es nichts
+ * Besseres.
  */
 
 /**

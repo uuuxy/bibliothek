@@ -57,6 +57,9 @@ export async function importiereWarteschlange(file, beiEingereiht) {
 				if (!eintrag) continue;
 				gelesen++;
 				if (wartend.has(eintrag.id)) continue;
+				// Der Uhr-Anker gilt nur auf der Seite, die gescannt hat (offlineNachbuchPayload.js).
+				delete eintrag.mono;
+				delete eintrag.ursprung;
 				wartend.add(eintrag.id);
 				await enqueueOfflineAction(eintrag);
 			}

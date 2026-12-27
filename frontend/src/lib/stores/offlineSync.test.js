@@ -512,6 +512,37 @@ describe('offlineSync: die Nachbuch-Tuer', () => {
 			0
 		);
 	});
+
+	// Sprang die Wanduhr zwischen zwei Scans zurück, trägt der spätere die frühere Zeit. Ginge er
+	// deshalb mit der ersten Portion hinaus, buchte der Server ihn vor allem, was vorher gescannt ist.
+	it('schneidet die Portionen in der Reihenfolge der Scans, nicht nach der Wanduhr', async () => {
+		const anker = Math.round(performance.now());
+		const ursprung = Math.round(performance.timeOrigin ?? 0);
+		const vorDemSprung = Date.now() + 5 * 60 * 1000;
+		for (let i = 0; i < 26; i++) {
+			await enqueueOfflineAction({
+				...rueckgabe(`B-${2000 + i}`),
+				gescannt_am: vorDemSprung + i * 1000,
+				mono: anker - 60000 + i * 1000,
+				ursprung
+			});
+		}
+		await enqueueOfflineAction({
+			...ausleihe('B-2025', 'leser-3'),
+			gescannt_am: Date.now(),
+			mono: anker - 10000,
+			ursprung
+		});
+		vi.mocked(apiClient.post).mockImplementation(antworte(wieGescannt));
+
+		await offlineSync.starteAbgleich();
+
+		const gesendet = vi
+			.mocked(apiClient.post)
+			.mock.calls.flatMap((c) => c[1].eintraege.map((/** @type {any} */ e) => e.absicht));
+		expect(gesendet).toHaveLength(27);
+		expect(gesendet.indexOf('ausleihe'), 'zuletzt gescannt, zuletzt gesendet').toBe(26);
+	});
 });
 
 // Der Wortlaut dessen, was der Bediener von Hand prüfen soll: Barcode, Grund und Reihenfolge.
