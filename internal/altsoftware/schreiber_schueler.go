@@ -3,7 +3,6 @@ package altsoftware
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
@@ -59,11 +58,6 @@ func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser)
 		klasse = repository.KlasseEhemalige
 	}
 
-	var geburtsdatum *time.Time
-	if g, ok := geburtsdatumAus(l.Geburtsdatum, p.s.opt.Jetzt); ok {
-		geburtsdatum = &g
-	}
-
 	// lusd_id trägt die Herkunft: Ohne eine wiedererkennbare Marke wäre nach dem Import nicht mehr
 	// feststellbar, welche Zeilen aus der bisherigen Bibliothekssoftware stammen — die Wiederholungssperre in PruefeZielbestand
 	// hängt daran.
@@ -74,7 +68,7 @@ func (p *personenlauf) schreibeSchueler(ctx context.Context, tx pgx.Tx, l Leser)
 		p.ausweis(l), p.kuerze(l, "vorname", l.Vorname, uebernahme.MaxMedientyp),
 		p.kuerze(l, "nachname", l.Nachname, uebernahme.MaxMedientyp),
 		p.kuerze(l, "klasse", klasse, uebernahme.MaxKlasse),
-		geburtsdatum, jahr, herkunft, p.s.opt.Jetzt,
+		p.geburtsdatum(l), jahr, herkunft, p.s.opt.Jetzt,
 		p.kuerzeNullbar(l, "strasse", l.Strasse, uebernahme.MaxFreitext),
 		p.kuerzeNullbar(l, "plz", l.PLZ, uebernahme.MaxPLZ),
 		p.kuerzeNullbar(l, "ort", l.Ort, uebernahme.MaxFreitext),

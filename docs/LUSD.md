@@ -85,6 +85,10 @@ Bestandsschüler erst in der Normalform zusammen (Bauer/Baur) und trägt eine Ze
 diesen Schlüssel, meldet die Vorschau sie als mehrdeutig und fasst sie nicht an — weder
 Zuordnung noch Abgang. Ohne eine solche Zeile fehlen beide wie jeder andere.
 
+Der Abgleich sieht nur Schüler. Steht jemand auch im Kollegium, etwa ein Schüler, den die bisherige
+Bibliothekssoftware als Helfer führte, legt der Import ihn als Schüler an und lässt den Eintrag im
+Kollegium stehen; Name und Geburtsdatum sind nur unter Schülern eindeutig (Migration 219).
+
 Gedächtnis `lusd_bestaetigt_am`: Jeder Import stempelt jede Zeile, die er im Export
 wiedergefunden oder angelegt hat. Zu den **Ehemaligen** zählt, wer in der Datei fehlt und diesen
 Stempel trägt oder aus der bisherigen Bibliothekssoftware kam (Marke `altsoftware:…` in `lusd_id`): die bisherige Bibliothekssoftware führt auch Schüler

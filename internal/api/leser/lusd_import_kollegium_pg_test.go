@@ -79,8 +79,8 @@ func TestLUSDImport_VordertuerMitKollegiumImBestand(t *testing.T) {
 	}
 
 	// ── Der Export: Mia wechselt die Klasse, ein Kind kommt neu dazu, Tim fehlt ──
-	// Namen, die es im Bestand als Kollegen gibt, stehen bewusst nicht darin: Durch die
-	// LUSD kommen keine Lehrkräfte.
+	// Namen, die es im Bestand als Kollegen gibt, stehen nicht darin; steht jemand in beidem,
+	// spielt das TestLUSDImport_PersonStehtAuchImKollegium.
 	//
 	// Ohne LUSD-ID-Spalte — das ist der Namensmodus, und er ist der gefährliche: Im
 	// ID-Modus hat ein Kollege gar keine Kennung und fiele schon deshalb nur unter

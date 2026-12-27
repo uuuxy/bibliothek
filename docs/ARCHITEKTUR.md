@@ -115,7 +115,7 @@ verliert (Q2 vor Q4).
 | Svelte/JavaScript (`frontend/src`) | 155.209 Zeilen in 1.297 Dateien, davon 386 `.svelte`        |
 | e2e (Playwright, `frontend/e2e`)   | 238 Dateien, davon 229 Specs                                |
 | Registrierte HTTP-Routen           | 250                                                         |
-| Datenbank-Migrationen              | 221 Dateien, die höchste Nummer ist 218                     |
+| Datenbank-Migrationen              | 222 Dateien, die höchste Nummer ist 219                     |
 | Tabellen / Sichten in `schema.sql` | 49 Tabellen, 2 Sichten (`schueler`, `view_buecher_bestand`) |
 
 Die Befehle zum Nachmessen stehen im [Anhang von Kapitel 5](#anhang-die-zahlen-selbst-nachmessen).

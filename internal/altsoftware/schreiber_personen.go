@@ -304,12 +304,8 @@ func (p *personenlauf) schreibeLehrkraft(ctx context.Context, tx pgx.Tx, l Leser
 			return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
 		}
 	}
-	geburtsdatum, err := p.geburtsdatumKollegium(ctx, tx, l)
-	if err != nil {
-		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
-	}
 	tag, err := tx.Exec(ctx, sqlLeserzeileNachtragen,
-		p.nummer(l, konto), l.Art.zielArt(), ziel.LeserID, uebernahme.Nullbar(l.Bemerkung), p.telefon(l), geburtsdatum)
+		p.nummer(l, konto), l.Art.zielArt(), ziel.LeserID, uebernahme.Nullbar(l.Bemerkung), p.telefon(l), p.geburtsdatum(l))
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("bei der Lehrkraft %s: %w", l.ID, err)
 	}
@@ -322,23 +318,13 @@ func (p *personenlauf) schreibeLehrkraft(ctx context.Context, tx pgx.Tx, l Leser
 	return ziel, nil
 }
 
-// geburtsdatumKollegium ist das Geburtsdatum einer Person im Kollegium, nil ohne. Steht dieselbe Person
-// schon einmal da, trägt die zweite Zeile keines: Name und Geburtsdatum gibt es unter den Lesern ohne
-// LUSD-Nummer nur einmal (unique_schueler_name_gebdatum).
-func (p *personenlauf) geburtsdatumKollegium(ctx context.Context, tx pgx.Tx, l Leser) (*time.Time, error) {
+// geburtsdatum ist das Geburtsdatum des Lesers, nil ohne ein lesbares.
+func (p *personenlauf) geburtsdatum(l Leser) *time.Time {
 	geboren, ok := geburtsdatumAus(l.Geburtsdatum, p.s.opt.Jetzt)
 	if !ok {
-		return nil, nil
+		return nil
 	}
-	var vergeben bool
-	err := tx.QueryRow(ctx, `
-		SELECT EXISTS (SELECT 1 FROM leser WHERE geburtsdatum = $1::date AND deleted_at IS NULL AND lusd_id IS NULL
-		                  AND suchnorm(vorname) = suchnorm($2) AND suchnorm(nachname) = suchnorm($3))`,
-		geboren, l.Vorname, l.Nachname).Scan(&vergeben)
-	if err != nil || vergeben {
-		return nil, err
-	}
-	return &geboren, nil
+	return &geboren
 }
 
 // nummer ist die Ausweisnummer einer Lehrkraft, nil, wo die an ihrem Konto schon stimmt: die bisherige Bibliothekssoftware führt
@@ -363,16 +349,12 @@ func (p *personenlauf) telefon(l Leser) *string {
 // schreibeOhneKonto legt Praktikum und Fachbereich als Leserzeile ohne Konto an. Ausweis und
 // Name wie im Kollegium; keine Klasse (chk_leser_schueler_pflichtfelder gilt nur für Schüler).
 func (p *personenlauf) schreibeOhneKonto(ctx context.Context, tx pgx.Tx, l Leser) (Zielleser, error) {
-	geburtsdatum, err := p.geburtsdatumKollegium(ctx, tx, l)
-	if err != nil {
-		return Zielleser{}, fmt.Errorf("beim Konto %s: %w", l.ID, err)
-	}
 	var leserID string
-	err = tx.QueryRow(ctx, sqlLeserOhneKontoEinfuegen,
+	err := tx.QueryRow(ctx, sqlLeserOhneKontoEinfuegen,
 		uebernahme.Nullbar(p.ausweis(l)),
 		p.kuerze(l, "vorname", l.Vorname, uebernahme.MaxMedientyp),
 		p.kuerze(l, "nachname", l.Nachname, uebernahme.MaxMedientyp),
-		l.Art.zielArt(), p.s.opt.Jetzt, uebernahme.Nullbar(l.Bemerkung), p.telefon(l), geburtsdatum,
+		l.Art.zielArt(), p.s.opt.Jetzt, uebernahme.Nullbar(l.Bemerkung), p.telefon(l), p.geburtsdatum(l),
 	).Scan(&leserID)
 	if err != nil {
 		return Zielleser{}, fmt.Errorf("beim Konto %s: %w", l.ID, err)

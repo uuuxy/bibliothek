@@ -272,8 +272,10 @@ CREATE INDEX idx_schueler_barcode_lower_trgm ON leser USING gin (lower(barcode_i
 -- analog uniq_schueler_lusd_id_active). Siehe Migration 048.
 -- In der Normalform suchnorm (Migration 108): „Anna Müller" und „Anna Mueller" mit gleichem
 -- Geburtsdatum sind EIN Mensch — dieselbe Regel wie der LUSD-Schlüssel (internal/repository/lusd_bestand.go).
+-- Nur unter Schülern (Migration 219): Wer im Kollegium steht und als Schüler in der LUSD-Datei, hielte
+-- sonst den ganzen Import auf.
 CREATE UNIQUE INDEX unique_schueler_name_gebdatum ON leser (suchnorm(vorname), suchnorm(nachname), geburtsdatum)
-    WHERE geburtsdatum IS NOT NULL AND deleted_at IS NULL AND lusd_id IS NULL;
+    WHERE art = 'schueler' AND geburtsdatum IS NOT NULL AND deleted_at IS NULL AND lusd_id IS NULL;
 -- lusd_id ist nur unter AKTIVEN Schülern eindeutig; eine soft-gelöschte lusd_id
 -- darf bei Wiederanmeldung neu vergeben werden (siehe Migration 035).
 CREATE UNIQUE INDEX uniq_schueler_lusd_id_active ON leser (lusd_id) WHERE deleted_at IS NULL AND lusd_id IS NOT NULL;
@@ -2113,7 +2115,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('215_bestellsumme_je_zeile.sql'),
 ('216_kollegen_als_ehemalige.sql'),
 ('217_haendlermail_nennt_die_schule.sql'),
-('218_haendlermail_ohne_bogen_im_text.sql')
+('218_haendlermail_ohne_bogen_im_text.sql'),
+('219_name_und_geburtsdatum_nur_unter_schuelern.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

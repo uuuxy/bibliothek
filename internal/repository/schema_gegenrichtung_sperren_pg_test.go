@@ -234,8 +234,9 @@ var eindeutigkeitBestand = []string{
 	// Befragt: Anlegen und Ändern eines Schülers antworten mit 409 und Satz
 	// (meldungSchuelerDuplikat), das Wiederherstellen nennt den Zwilling. Der LUSD-Abgleich und die
 	// Übernahme aus der bisherigen Bibliothekssoftware ordnen über Name und Geburtsdatum zu, bevor sie schreiben
-	// (internal/lusd/klassifizierung.go, internal/altsoftware/schreiber_personen.go).
-	"unique_schueler_name_gebdatum @ leser (suchnorm((vorname)::text), suchnorm((nachname)::text), geburtsdatum) WHERE ((geburtsdatum IS NOT NULL) AND (deleted_at IS NULL) AND (lusd_id IS NULL))",
+	// (internal/lusd/klassifizierung.go, internal/altsoftware/schreiber_personen.go). Beide sehen nur
+	// Schüler, deshalb gilt auch der Index nur unter ihnen (Migration 219).
+	"unique_schueler_name_gebdatum @ leser (suchnorm((vorname)::text), suchnorm((nachname)::text), geburtsdatum) WHERE (((art)::text = 'schueler'::text) AND (geburtsdatum IS NOT NULL) AND (deleted_at IS NULL) AND (lusd_id IS NULL))",
 	// Befragt: Das Vormerken erkennt die zweite Vormerkung am Constraint und antwortet mit 409 und
 	// Satz (ErrVormerkungBereitsVorhanden); die Zusammenführung räumt doppelte Vormerkungen vor dem
 	// Umhängen ab.

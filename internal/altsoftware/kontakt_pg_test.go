@@ -57,7 +57,8 @@ func TestKontaktUndBemerkungKommenMit(t *testing.T) {
 }
 
 // Das Geburtsdatum kommt im Kollegium mit und Konto oder keins spielt dabei keine Rolle. Steht dieselbe
-// Person zweimal in der bisherigen Bibliothekssoftware, trägt die zweite Zeile keines: Name und Geburtsdatum gibt es nur einmal.
+// Person zweimal in der bisherigen Bibliothekssoftware, tragen es beide Zeilen; eindeutig sind Name und
+// Geburtsdatum nur unter Schülern (Migration 219).
 func TestGeburtsdatumImKollegium(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -77,7 +78,7 @@ func TestGeburtsdatumImKollegium(t *testing.T) {
 	if err != nil || bericht.Uebersprungen != 0 {
 		t.Fatalf("schreibePersonen: %v, übersprungen %d", err, bericht.Uebersprungen)
 	}
-	for ausweis, soll := range map[string]string{"101": "1968-03-04", "102": "1968-03-04", "103": "-", "104": "-"} {
+	for ausweis, soll := range map[string]string{"101": "1968-03-04", "102": "1968-03-04", "103": "1968-03-04", "104": "-"} {
 		var ist string
 		if err := pool.QueryRow(ctx, `SELECT coalesce(geburtsdatum::text, '-') FROM leser WHERE barcode_id = $1`, ausweis).Scan(&ist); err != nil {
 			t.Fatalf("Ausweis %s: %v", ausweis, err)
@@ -192,7 +193,7 @@ func TestWasKeinFeldBekamStehtInDenAltdaten(t *testing.T) {
 		WHERE k NOT IN ('Buchungsnummer', 'Lesernummer', 'Lesergruppe', 'Titel'))`
 	want := []string{
 		"101: Adresse=Weg 1, Bemerkung=Schlüssel Nr. 4, Geburtsdatum=03/04/68 00:00:0, Info=Info, Mobiltelefon=0170 1, Ort=Ort, PLZ=12345, Telefon=06000 9999",
-		"102: -", "103: Geburtsdatum=03/04/68 00:00:0", "104: Nachname=Mueller, Vorname=Hans", "105: -",
+		"102: -", "103: -", "104: Nachname=Mueller, Vorname=Hans", "105: -",
 		"106: Geburtsdatum=kein Datum", "107: Adresse=SSSSSSSSSSSSSSSS, Vorname=VVVVVVVVVVVVVVVV",
 		"108: -", "109: GesperrtAm=01/02/24 00:00:0",
 	}
