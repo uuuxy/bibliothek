@@ -102,8 +102,25 @@ func (z jahreszahlen) ausgabenGesamt() (summe betrag.Cent) {
 	return summe
 }
 
-// jahresstatistikListe setzt die Zahlen in Zeilen: links das Jahr, rechts das davor. Hat ein Jahr in
-// einem Abschnitt keinen einzigen Eintrag, steht dort ein Strich: Dann begann die Aufzeichnung später.
+// anzahlOderStrich schreibt n. Hat das Jahr im Abschnitt keinen einzigen Eintrag, steht ein Strich:
+// Dann begann die Aufzeichnung später.
+func anzahlOderStrich(n, imAbschnitt int) string {
+	if imAbschnitt == 0 {
+		return "–"
+	}
+	return betrag.Ganzzahl(n)
+}
+
+// ausgabenOderStrich schreibt c; ohne eine Bestellung im Jahr steht ein Strich.
+func (z jahreszahlen) ausgabenOderStrich(c betrag.Cent) string {
+	if len(z.ausgaben) == 0 {
+		return "–"
+	}
+	return c.Euro()
+}
+
+// jahresstatistikListe setzt die Zahlen in Zeilen: links das Jahr, rechts das davor. Die Kacheln
+// darüber sagen dasselbe wie die Zeilen „Zusammen“.
 func jahresstatistikListe(jahr, davor jahreszahlen, mitAusgaben bool) pdf.Liste {
 	bestand := func(t repository.JahresstatistikTeil) int { return t.Bestand }
 	ausleihen := func(t repository.JahresstatistikTeil) int { return t.Ausleihen }
@@ -113,7 +130,7 @@ func jahresstatistikListe(jahr, davor jahreszahlen, mitAusgaben bool) pdf.Liste 
 		Titel: fmt.Sprintf("Jahresstatistik %d", jahr.von.Year()),
 		Nebenzeile: fmt.Sprintf("Zeitraum: %s bis %s · zum Vergleich das ganze Jahr %d",
 			jahr.von.Format(statistikTag), jahr.bis.Format(statistikTag), davor.von.Year()),
-		Kennzahlen: []pdf.Kennzahl{{Beschriftung: "Exemplare im Bestand", Wert: betrag.Ganzzahl(jahr.summe(bestand))}},
+		Kennzahlen: []pdf.Kennzahl{{Beschriftung: "Exemplare im Bestand", Wert: anzahlOderStrich(jahr.summe(bestand), jahr.summe(bestand))}},
 		Spalten: []pdf.ListenSpalte{{}, {Kopf: strconv.Itoa(jahr.von.Year()), Art: pdf.ListenZahl},
 			{Kopf: strconv.Itoa(davor.von.Year()), Art: pdf.ListenZahl}},
 	}
@@ -122,12 +139,7 @@ func jahresstatistikListe(jahr, davor jahreszahlen, mitAusgaben bool) pdf.Liste 
 	}
 	abschnitt := func(ueberschrift string, zaehle func(repository.JahresstatistikTeil) int) {
 		oderStrich := func(n func(jahreszahlen) int) func(jahreszahlen) string {
-			return func(z jahreszahlen) string {
-				if z.summe(zaehle) == 0 {
-					return "–"
-				}
-				return betrag.Ganzzahl(n(z))
-			}
+			return func(z jahreszahlen) string { return anzahlOderStrich(n(z), z.summe(zaehle)) }
 		}
 		l.Zeilen = append(l.Zeilen, pdf.ListenZeile{Gruppe: ueberschrift})
 		zeile("Bibliothek", oderStrich(func(z jahreszahlen) int { return zaehle(z.Bibliothek) }), false)
@@ -139,29 +151,21 @@ func jahresstatistikListe(jahr, davor jahreszahlen, mitAusgaben bool) pdf.Liste 
 	abschnitt("Zugänge", func(t repository.JahresstatistikTeil) int { return t.Zugaenge })
 	abschnitt("Abgänge", abgaenge)
 	zeile("davon verloren oder beschädigt", func(z jahreszahlen) string {
-		if z.summe(abgaenge) == 0 {
-			return "–"
-		}
-		return betrag.Ganzzahl(z.summe(func(t repository.JahresstatistikTeil) int { return t.Verluste }))
+		return anzahlOderStrich(z.summe(func(t repository.JahresstatistikTeil) int { return t.Verluste }), z.summe(abgaenge))
 	}, false)
 	abschnitt("Ausleihen", ausleihen)
 	if mitAusgaben {
-		l.Kennzahlen = append(l.Kennzahlen, pdf.Kennzahl{Beschriftung: "Ausgaben", Wert: jahr.ausgabenGesamt().Euro()})
+		l.Kennzahlen = append(l.Kennzahlen, pdf.Kennzahl{Beschriftung: "Ausgaben", Wert: jahr.ausgabenOderStrich(jahr.ausgabenGesamt())})
 		l.Zeilen = append(l.Zeilen, ausgabenZeilen(jahr, davor)...)
 	}
-	l.Kennzahlen = append(l.Kennzahlen, pdf.Kennzahl{Beschriftung: "Ausleihen", Wert: betrag.Ganzzahl(jahr.summe(ausleihen)), Haupt: true})
+	l.Kennzahlen = append(l.Kennzahlen, pdf.Kennzahl{Beschriftung: "Ausleihen", Wert: anzahlOderStrich(jahr.summe(ausleihen), jahr.summe(ausleihen)), Haupt: true})
 	return l
 }
 
 // ausgabenZeilen nennt die Beträge der Bestellungen je Topf; ein Topf ohne Bestellung in beiden Jahren
 // bekommt keine Zeile.
 func ausgabenZeilen(jahr, davor jahreszahlen) []pdf.ListenZeile {
-	euro := func(z jahreszahlen, c betrag.Cent) string {
-		if len(z.ausgaben) == 0 {
-			return "–"
-		}
-		return c.Euro()
-	}
+	euro := jahreszahlen.ausgabenOderStrich
 	zeilen := []pdf.ListenZeile{{Gruppe: "Ausgaben laut Bestellungen"}}
 	for _, topf := range mitteltopf.Reihenfolge() {
 		if jahr.ausgaben[topf] != 0 || davor.ausgaben[topf] != 0 {

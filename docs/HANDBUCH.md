@@ -338,8 +338,9 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
 - **Jahresstatistik drucken** setzt ein Kalenderjahr neben das davor auf ein Blatt: Bestand, Zugänge,
   Abgänge, Ausleihen und, mit Preisen im Bestellwesen, die Ausgaben je Topf. „Gesamtbestand“ auf der
   Seite zählt auch die ausgesonderten Exemplare, „Exemplare im Bestand“ auf dem Blatt nur die
-  vorhandenen. Wird ein Buch gelöscht, verschwinden seine Ausleihen auch aus früheren Jahren; ein
-  späterer Druck desselben Jahres nennt dann weniger Ausleihen. (§11)
+  vorhandenen. Ein späterer Druck desselben Jahres kann andere Zahlen nennen: Ein gelöschtes Buch
+  nimmt seine Ausleihen mit, ein ausgesondertes und wiedergefundenes zählt nicht mehr als Abgang, und
+  wechselt ein Titel zwischen Bibliothek und Lernmittel, wechseln seine Zahlen in allen Jahren mit. (§11)
 - Die gestrichelte Linie im Monatsverlauf zählt die Ausleihen desselben Monats ein Jahr davor, die
   übernommenen früheren Ausleihen eingeschlossen. Unter **Fächer** stehen je Fach die Exemplare im
   Bestand, ihr durchschnittliches Alter ab dem Erscheinungsjahr, die Ausleihen im gewählten Zeitraum

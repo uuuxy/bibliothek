@@ -821,8 +821,10 @@ Das Blatt zählt wie die übrigen Nachweise (`internal/repository/jahresstatisti
 Abgänge wie Zugangs- und Abgangsbuch, die Ausgaben wie der Bestellbericht, der Bestand von heute ist
 der aktive Bestand der Kennzahlen. Ein gelöschtes Exemplar zählt bis zu seinem Abgang mit, seine
 Ausleihen sind mit ihm gelöscht. Ein Exemplar ohne Zugangstag gehörte von Anfang an zum Bestand, ein
-ausgesondertes ohne Abgangstag zählt in keinem Jahr. Ein Strich heißt: In diesem Jahr ist davon nichts
-verzeichnet. Die Ausgaben stehen nur darauf, wenn das Bestellwesen Preise führt und das Konto
+ausgesondertes ohne Abgangstag zählt in keinem Jahr. Kommt ein ausgesondertes zurück, war der Abgang
+ein Irrtum und zählt auch im alten Jahr nicht mehr; ob ein Buch Bibliothek oder Lernmittel ist, sagt
+der Titel von heute. Ein Strich heißt, in der Tabelle wie in den Kacheln: In diesem Jahr ist davon
+nichts verzeichnet. Die Ausgaben stehen nur darauf, wenn das Bestellwesen Preise führt und das Konto
 Bestellungen sehen darf (`view_orders`).
 
 ---

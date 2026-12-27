@@ -85,6 +85,14 @@ func TestJahresstatistik_TuerDrucktBeideJahre(t *testing.T) {
 		}
 	}
 
+	// Vor der Aufzeichnung: Die Kachel sagt dasselbe wie die Tabelle, nicht „0,00 €“ über einem Strich.
+	leer := drucke(auth.RolleAdmin, "?jahr=2017")
+	for _, stueck := range []string{"|Exemplare im Bestand|–|", "|Ausgaben|–|", "|Ausleihen|–|"} {
+		if !strings.Contains(leer, stueck) {
+			t.Errorf("auf dem Blatt eines Jahres ohne Einträge fehlt %q:\n%s", stueck, leer)
+		}
+	}
+
 	ohneRecht := drucke("helfer", "?jahr=2019")
 	setzePreise("false")
 	for name, blatt := range map[string]string{"ohne view_orders": ohneRecht, "ohne Preise": drucke(auth.RolleAdmin, "?jahr=2019")} {
