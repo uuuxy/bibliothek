@@ -70,6 +70,32 @@ describe('LusdImport: Massenabgang-Bestätigung', () => {
 		await findByRole('button', { name: /Import finalisieren/ });
 		expect(queryByRole('button', { name: /Massenabgang/ })).toBeNull();
 	});
+
+	// Jedes angekreuzte Paar ist ein Ehemaliger weniger: Der Server hat eine andere Zahl gebremst.
+	it('gilt nicht für danach angekreuzte Paare', async () => {
+		const paar = { zeile: 3, schueler_id: 's1', name: 'Mia Alt', neuer_name: 'Mia Neu' };
+		vi.mocked(apiFetch)
+			.mockResolvedValueOnce(
+				/** @type {any} */ (antwort(true, 200, { ...vorschau, umbenennungen: [paar] }))
+			)
+			.mockResolvedValueOnce(
+				/** @type {any} */ (antwort(false, 409, { error: 'Auffällig viele Ehemalige' }))
+			)
+			.mockResolvedValueOnce(/** @type {any} */ (antwort(true, 200, vorschau)));
+		const { container, getByRole, findByRole, queryByRole } = render(LusdImport);
+
+		await waehleDatei(container, 'export.csv');
+		await fireEvent.click(getByRole('button', { name: /Vorschau laden/ }));
+		await fireEvent.click(await findByRole('button', { name: /Import finalisieren/ }));
+		await findByRole('button', { name: /Massenabgang/ });
+
+		await fireEvent.click(getByRole('checkbox'));
+		expect(queryByRole('button', { name: /Massenabgang/ })).toBeNull();
+		await fireEvent.click(getByRole('button', { name: /Import finalisieren/ }));
+		const rumpf = /** @type {FormData} */ (vi.mocked(apiFetch).mock.lastCall?.[1]?.body);
+		expect(rumpf.get('umbenennungen')).toBe('[{"zeile":3,"schueler_id":"s1"}]');
+		expect(rumpf.get('confirm_graduates')).toBeNull();
+	});
 });
 
 // Der Import einer Schule dauert Sekunden. Wer inzwischen eine andere Kategorie aufschlägt, sieht das

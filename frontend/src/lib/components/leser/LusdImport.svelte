@@ -46,8 +46,10 @@
 			vorschau.active_db_students > 0 &&
 			vorschau.graduates.length / vorschau.active_db_students >= 0.3
 	);
-	/** Serverseitige 409-Bremse hat gegriffen — zweite, bewusste Bestätigung nötig. */
-	let needsGraduateConfirm = $state(false);
+	const wahl = $derived(umbenennungenFormwert(probeErgebnis?.umbenennungen ?? [], gewaehltePaare));
+	/** Die Auswahl, die der Server gebremst hat (409): Nur für sie gilt die zweite Bestätigung, denn
+	 *  jedes Paar ändert die Zahl der Ehemaligen. */
+	let gebremst = $state(/** @type {string | null} */ (null));
 
 	function beiDateiwahl(/** @type {Event} */ e) {
 		const datei = nimmDatei(e);
@@ -62,7 +64,7 @@
 		probeErgebnis = null;
 		importErgebnis = null;
 		fehler = null;
-		needsGraduateConfirm = false;
+		gebremst = null;
 		gewaehltePaare.clear();
 		stage = 'upload';
 	}
@@ -72,7 +74,6 @@
 		const formulardaten = new FormData();
 		formulardaten.append('csvFile', /** @type {File} */ (gewaehlteDatei));
 		if (confirmGraduates) formulardaten.append('confirm_graduates', 'true');
-		const wahl = umbenennungenFormwert(probeErgebnis?.umbenennungen ?? [], gewaehltePaare);
 		if (wahl) formulardaten.append('umbenennungen', wahl);
 
 		const res = await apiFetch(url, { method: 'POST', body: formulardaten });
@@ -87,7 +88,6 @@
 		if (!gewaehlteDatei || probeLaeuft) return;
 		probeLaeuft = true;
 		fehler = null;
-		needsGraduateConfirm = false;
 		try {
 			probeErgebnis = await submitLusdFile('/api/lusd/preview');
 			gewaehltePaare.clear();
@@ -106,15 +106,15 @@
 		if (!gewaehlteDatei || importLaeuft) return;
 		importLaeuft = true;
 		fehler = null;
+		const gesendet = wahl;
 		const lauf = anfrage.beginne();
 		try {
 			importErgebnis = await submitLusdFile('/api/lusd/import', confirmGraduates);
 			stage = 'done';
-			needsGraduateConfirm = false;
 			snackbars.addToast('LUSD-Import erfolgreich übernommen', 'success');
 			onImported(/** @type {LusdPreviewResult} */ (importErgebnis));
 		} catch (err) {
-			needsGraduateConfirm = /** @type {any} */ (err).status === 409;
+			gebremst = /** @type {any} */ (err).status === 409 ? gesendet : null;
 			lauf.fehler(`LUSD-Import: ${fehlertext(err)}`, () => (fehler = fehlertext(err)));
 		} finally {
 			importLaeuft = false;
@@ -225,7 +225,7 @@
 
 				<div class="flex justify-end gap-3 pt-2">
 					<Button variant="secondary" onclick={resetFlow}>Andere Datei wählen</Button>
-					{#if needsGraduateConfirm}
+					{#if gebremst === wahl}
 						<Button
 							variant="danger-solid"
 							onclick={() => finalizeImport(true)}
