@@ -994,7 +994,7 @@ gebucht ist; die Gleichzeitigkeit des Lasttests zählt so nicht in jeder Runde g
 | Scan eines Exemplars                   | die aktive Ausleihe, danach die Exemplarzeile (ihr Stand darunter neu gelesen) | `AusleihAbfragen.SperreOffene` (`internal/repository/ausleihe.go`), `sperreUndPruefeExemplar` (`internal/service/ausleihe_am_leser.go`) |
 | Ausleihe an einen Leser (Schüler wie Kollegium), Sperren, Anonymisieren und Löschen am Leser | die Leser-Zeile; die Ausleihe liest darunter neu, ob er im Papierkorb liegt, gesperrt oder anonymisiert ist | `SperreLeserzeile` (`internal/repository/ausleihe_zeilensperren.go`), `LeserSperren` |
 | Rückgabe mit Vormerkung, Nachrücken    | die Vormerkung, `FOR UPDATE OF v SKIP LOCKED`: `OF v`, damit der JOIN nicht auch die nur gelesene Leser-Zeile sperrt (sie könnte sich mit der Ausleihe verklemmen, und mit `SKIP LOCKED` fiele ein Wartender aus der Reihe); ein Verbund nennt seine Tabelle (`zeilensperre_verbund_ratsche_test.go`) | `SperreNaechsteWartendeVormerkung`, `bedieneNaechstenWartenden` |
-| Geräte-Ausleihe                        | die aktive Geräte-Ausleihe, beim Verleihen danach die Gerätezeile (gesperrt oder ausgesondert?) und zuletzt die Leser-Zeile; darunter neu geprüft werden Sperre und Hinweise (offene Forderung, überfällig). Die Leser-Zeile kommt anders als beim Buch zuletzt, in der Folge der Verlust- oder Schadensmeldung (`meldeSchaden`: Ausleihe, Gerät, über den Fremdschlüssel der Forderung der Leser); zuerst gesperrt, verklemmte sie sich mit einer Meldung zum selben Gerät | `SperreOffeneGeraeteAusleihe`, `SperreGeraetezeile`, `SperreAktivenLeser` (`internal/service/geraet.go`) |
+| Geräte-Ausleihe                        | die aktive Geräte-Ausleihe, beim Verleihen danach die Gerätezeile (gesperrt oder ausgesondert?) und zuletzt die Leser-Zeile; darunter neu geprüft werden Sperre und Hinweise (offene Forderung, überfällig). Die Leser-Zeile kommt anders als beim Buch zuletzt; die Verlust- oder Schadensmeldung sperrt sie vor dem Gerät (R2) | `SperreOffeneGeraeteAusleihe`, `SperreGeraetezeile`, `SperreAktivenLeser` (`internal/service/geraet.go`) |
 | Nachbuchen                             | erst `leser`, dann die offene Ausleihe des Exemplars, dann `buecher_exemplare` | `internal/service/nachbuchen.go`                                    |
 | Leserzeile und Konto ändern oder löschen | erst die Leser-Zeile, dann das Konto; andersherum verklemmten sich Akte und Benutzerverwaltung an derselben Person | `AendereLeser`, `SetzeEhemalig`, `KontoAbfragen.Aendere`, `LoescheKonto` (`sperreLeserzeileDesKontos`) |
 | Verlust oder Schaden melden            | die Ausleihe-Zeile, sonst legten zwei Klicks zwei Schadensfälle an; danach die Leser-Zeile (`FOR KEY SHARE`, Papierkorb), gegen die Folge (R2) | `internal/repository/schaden_melden.go` (`ladeSchadensAusleihe`)   |
@@ -2354,9 +2354,11 @@ Transaktion ändern: `ErhoeheMahnstufe` beim Druck der Mahnbriefe, `KoppleLMFPla
 Jeder schreibt in einer Transaktion: Postgres nimmt sie ganz zurück, die Anfrage endet mit 500 und
 Fehlermail, ein zweiter Versuch bucht. Gegen die Folge sperrt auch die Schadensmeldung
 (`ladeSchadensAusleihe`): erst die Ausleihe, dann den Leser, um den Papierkorb zu prüfen. Löscht
-ein anderer Platz denselben Leser im selben Augenblick, endet eine der beiden ebenso. Umgebaut wird
-erst, wenn eine solche Fehlermail aus dem Betrieb kommt; dann sperrt der Pfad seine Zeilen in
-fester Folge (`ORDER BY id … FOR UPDATE`).
+ein anderer Platz denselben Leser im selben Augenblick, endet eine der beiden ebenso. Beim Gerät
+kommt ein Fall dazu, weil die Theke dort erst das Gerät und dann den Leser sperrt: Ein Platz leiht
+ein Gerät an jemanden aus, der es schon einmal hatte, während ein anderer den Schaden aus dessen
+früherer Ausleihe meldet. Umgebaut wird erst, wenn eine solche Fehlermail aus dem Betrieb kommt;
+dann sperrt der Pfad seine Zeilen in fester Folge (`ORDER BY id … FOR UPDATE`).
 Für das Löschen einer früheren Inventur (`LoescheAbgeschlossenenLauf`) ist kein Abbruch
 nachgestellt: Neben einem zweiten Löschen desselben Laufs, „Gefunden“ und endgültigem Löschen
 seiner Verluste in beiden Reihenfolgen, Scan und Abschluss eines offenen Laufs bleibt es
