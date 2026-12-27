@@ -222,7 +222,9 @@ Vormerkungen auf einmal). Die Meldung nennt weder Namen noch Buch.
   ebenso nach der Rückkehr eines Verlusts, deren Leser die Tür nicht kennt. Die Mahnliste lädt die
   Forderungen und Bescheide des Reiters „Schadensersatz“ mit.
   Katalog und Buchakte laden nicht nach: Die Meldung müsste das Buch nennen, und mit der Kennung des
-  Lesers ergäbe das eine Lesehistorie neben der befristeten.
+  Lesers ergäbe das eine Lesehistorie neben der befristeten. Auch die Liste der Leserdatei lädt nicht
+  nach: Ihr Status („Forderung offen“, „Gesperrt“) ist der vom Öffnen, von der letzten Suche oder vom
+  Schließen einer Akte. Entschieden wird in der Akte, und die ist aktuell.
 - **Vormerkungen:** Die offene Leserakte zeigt die Warteliste neu. Der Hinweis „liegt im Abholfach
   bereit“ an der Theke nimmt heraus, was laut Warteliste nicht mehr bereitliegt; was neu
   bereitliegt, nennt er erst beim nächsten Scan des Ausweises, denn der Scan wählt enger aus (kein
