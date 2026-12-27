@@ -24,17 +24,18 @@
 	/** @type {{ onMahnlauf: () => void, darfMahnen: boolean }} */
 	let { onMahnlauf, darfMahnen } = $props();
 
+	/** Der Name der Gruppe auf dem Server (GruppeEhemalige in internal/repository/mahnwesen.go). */
+	const EHEMALIGE = 'Ehemalige';
+
 	// Eine Klassenliste für alle Reiter: die der Mahnliste und die der Forderungen, sortiert wie
 	// auf dem Server (COLLATE deutsch = de-u-kn), die Ehemaligen am Ende.
-	const klassen = $derived.by(() => {
-		const gruppen = mahnwesenStore.klassen;
-		const ehemalige = gruppen.filter((/** @type {any} */ k) => k.ehemalige).map((k) => k.klasse);
-		const uebrige = gruppen.filter((/** @type {any} */ k) => !k.ehemalige).map((k) => k.klasse);
-		const alle = [...new Set([...uebrige, ...bescheideStore.klassen])].filter(
-			(k) => !ehemalige.includes(k)
-		);
-		return [...alle.sort((a, b) => a.localeCompare(b, 'de', { numeric: true })), ...ehemalige];
-	});
+	const klassen = $derived(
+		[...new Set([...mahnwesenStore.klassen.map((k) => k.klasse), ...bescheideStore.klassen])].sort(
+			(a, b) =>
+				Number(a === EHEMALIGE) - Number(b === EHEMALIGE) ||
+				a.localeCompare(b, 'de', { numeric: true })
+		)
+	);
 </script>
 
 <div class="no-print mt-4 flex flex-col gap-3">

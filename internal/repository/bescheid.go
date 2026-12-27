@@ -88,8 +88,8 @@ const bescheidFristAbgelaufen = `(b.status = 'offen' AND b.frist_bis < ` + sqlSc
 
 // bescheidSpalten ist die gemeinsame Auswahl der Lesewege, damit Liste, Akte und Einzelabruf
 // dieselben Felder in derselben Reihenfolge liefern.
-const bescheidSpalten = `
-	b.id, b.schueler_id, coalesce(s.vorname || ' ' || s.nachname, ''), coalesce(s.nachname, ''), coalesce(s.klasse, ''),
+var bescheidSpalten = `
+	b.id, b.schueler_id, coalesce(s.vorname || ' ' || s.nachname, ''), coalesce(s.nachname, ''), ` + sqlKlasseOderEhemalige("s") + `,
 	b.mittel, b.referenznummer, b.kassenjahr, b.laufende_nr, b.brief_datum, b.frist_bis,
 	b.gesamtbetrag,
 	` + bescheidStatus + `,

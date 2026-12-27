@@ -34,7 +34,7 @@ type ForderungOhneBescheid struct {
 // auf keinem Brief. Leser im Papierkorb bleiben draußen, wie in der Mahnliste.
 func (a *BescheidAbfragen) LadeForderungenOhneBescheid(ctx context.Context) ([]ForderungOhneBescheid, error) {
 	rows, err := a.db.Query(ctx, `
-		SELECT s.id, s.vorname || ' ' || s.nachname, s.nachname, coalesce(s.klasse, ''),
+		SELECT s.id, s.vorname || ' ' || s.nachname, s.nachname, `+sqlKlasseOderEhemalige("s")+`,
 		       count(*)::int, coalesce(sum(f.betrag), 0), min(f.erstellt_am),
 		       bool_or(e.id IS NOT NULL AND `+ExemplarTopfSQL+` = 'land')
 		FROM schadensfaelle f
@@ -46,7 +46,7 @@ func (a *BescheidAbfragen) LadeForderungenOhneBescheid(ctx context.Context) ([]F
 		  AND f.ist_bezahlt = false
 		  AND f.storniert_am IS NULL
 		  AND s.deleted_at IS NULL
-		GROUP BY s.id, s.vorname, s.nachname, s.klasse
+		GROUP BY s.id, s.vorname, s.nachname, s.klasse, s.ist_abgaenger
 		ORDER BY min(f.erstellt_am), s.nachname COLLATE deutsch, s.vorname COLLATE deutsch, s.id
 		LIMIT 500`)
 	if err != nil {

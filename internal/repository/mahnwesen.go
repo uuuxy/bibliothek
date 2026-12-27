@@ -58,8 +58,16 @@ type UeberfaelligerSchueler struct {
 	Medien []UeberfaelligesMedium `json:"medien"`
 }
 
-// GruppeEhemalige ist der Name, unter dem die Mahnliste führt, wer die Schule verlassen hat.
+// GruppeEhemalige ist der Name, unter dem die Mahnliste und jede Liste mit einem Klassenfilter
+// führt, wer die Schule verlassen hat.
 const GruppeEhemalige = "Ehemalige"
+
+// sqlKlasseOderEhemalige nennt die Klasse des Lesers aus der Tabelle leser, bei einem Ehemaligen
+// den Namen seiner Gruppe: Er behält seine letzte Klasse, und im nächsten Schuljahr heißen die
+// Jüngeren so. Im Klassenfilter stünde er sonst zwischen ihnen.
+func sqlKlasseOderEhemalige(leser string) string {
+	return `CASE WHEN ` + leser + `.ist_abgaenger THEN '` + GruppeEhemalige + `' ELSE coalesce(` + leser + `.klasse, '') END`
+}
 
 // MahnwesenKlasse gruppiert überfällige Schüler und Ausleihen nach ihren Schulklassen für die Mahnwesen-Übersicht.
 type MahnwesenKlasse struct {

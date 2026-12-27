@@ -100,7 +100,7 @@ func LadeAusleiherDesTitels(ctx context.Context, db Datenbank, titelID string) (
 			SELECT
 			  COALESCE(l.vorname, 'Anonym') AS vorname,
 			  COALESCE(l.nachname, '') AS nachname,
-			  COALESCE(l.klasse, '') AS klasse,
+			  ` + sqlKlasseOderEhemalige("l") + ` AS klasse,
 			  COALESCE(l.art, '') AS art,
 			  COALESCE(l.barcode_id, '') AS ausleiher_barcode,
 			  e.barcode_id, a.ausgeliehen_am, a.rueckgabe_frist, a.ist_handapparat, a.gesucht_seit
