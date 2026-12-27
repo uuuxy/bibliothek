@@ -41,13 +41,17 @@ function gemeinteListe() {
 	return kandidaten.length === 1 ? kandidaten[0] : null;
 }
 
-/** @param {HTMLElement} liste */
+/**
+ * Das Kästchen für alle zählt auch die Zeilen hinter „Mehr laden“; wo ein Knopf oder nichts
+ * dergleichen steht, zählt, was dasteht.
+ * @param {HTMLElement} liste
+ */
 function alleWaehlen(liste) {
 	const offen = zeilenKaestchen(liste).filter((k) => !k.disabled);
-	if (offen.every((k) => k.checked)) return;
 	const alle = /** @type {HTMLButtonElement | HTMLInputElement | null} */ (
 		liste.querySelector('[data-auswahl-alle]')
 	);
+	if (alle instanceof HTMLInputElement ? alle.checked : offen.every((k) => k.checked)) return;
 	if (alle && !alle.disabled) alle.click();
 	else for (const k of offen) if (!k.checked) k.click();
 }

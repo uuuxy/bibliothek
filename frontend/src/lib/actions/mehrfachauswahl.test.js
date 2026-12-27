@@ -13,30 +13,35 @@ afterEach(() => {
 	document.body.innerHTML = '';
 });
 
-/** @param {{ anzahl?: number, alle?: boolean }} [o] */
-function liste({ anzahl = 5, alle = true } = {}) {
+/**
+ * gesamt: so viele Zeilen hat die Liste, anzahl davon stehen da, der Rest hinter „Mehr laden“.
+ * @param {{ anzahl?: number, gesamt?: number, alle?: boolean }} [o]
+ */
+function liste({ anzahl = 5, gesamt = anzahl, alle = true } = {}) {
 	const el = document.createElement('div');
 	el.getClientRects = () => /** @type {DOMRectList} */ (/** @type {unknown} */ ([{}]));
 	/** @type {Set<number>} */
 	const gewaehlt = new Set();
+	const kopf = document.createElement('input');
 	const zeilen = Array.from({ length: anzahl }, (_, i) => {
 		const k = document.createElement('input');
 		k.type = 'checkbox';
-		k.addEventListener('change', () => (k.checked ? gewaehlt.add(i) : gewaehlt.delete(i)));
+		k.addEventListener('change', () => {
+			if (k.checked) gewaehlt.add(i);
+			else gewaehlt.delete(i);
+			kopf.checked = gewaehlt.size === gesamt;
+		});
 		el.append(k);
 		return k;
 	});
 	if (alle) {
-		const kopf = document.createElement('input');
 		kopf.type = 'checkbox';
 		kopf.dataset.auswahlAlle = '';
 		kopf.addEventListener('click', () => {
-			const ziel = gewaehlt.size !== anzahl;
-			zeilen.forEach((k, i) => {
-				k.checked = ziel;
-				if (ziel) gewaehlt.add(i);
-				else gewaehlt.delete(i);
-			});
+			const ziel = gewaehlt.size !== gesamt;
+			for (const k of zeilen) k.checked = ziel;
+			gewaehlt.clear();
+			for (let i = 0; ziel && i < gesamt; i++) gewaehlt.add(i);
 		});
 		el.prepend(kopf);
 	}
@@ -126,6 +131,19 @@ describe('mehrfachauswahl: Strg/Cmd+A wählt alle', () => {
 		expect(gewaehlt.size).toBe(5);
 		strgA();
 		expect(gewaehlt.size).toBe(5);
+	});
+
+	// Mahnliste und Titel-Verwaltung zeigen zuerst 50 Zeilen. Sind die alle angehakt, steht im Kopf
+	// der Strich, und Strg+A wählt den Rest wie bei jeder anderen Teilauswahl.
+	it('wählt auch, was hinter „Mehr laden“ steht, wenn alle gezeigten Zeilen angehakt sind', () => {
+		const { zeilen, gewaehlt } = liste({ anzahl: 3, gesamt: 5 });
+		klick(zeilen[0]);
+		klick(zeilen[2], true);
+		expect(sortiert(gewaehlt)).toEqual([0, 1, 2]);
+		expect(strgA()).toBe(true);
+		expect(sortiert(gewaehlt)).toEqual([0, 1, 2, 3, 4]);
+		strgA();
+		expect(sortiert(gewaehlt), 'eine volle Auswahl bleibt').toEqual([0, 1, 2, 3, 4]);
 	});
 
 	it('klickt ohne Kästchen für alle jedes leere Kästchen', () => {
