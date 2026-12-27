@@ -503,7 +503,7 @@ func TestErzeugeSchulbuecher_QuerformatBleibtInSeinerSpalte(t *testing.T) {
 func TestAuflagenText_HoechstensDreiZeilen(t *testing.T) {
 	pdf := pdfzeichen.NewDokument()
 	pdf.AddPage()
-	pdf.SetFont(pdfzeichen.Schrift, "", 6.5)
+	pdf.SetFont(pdfzeichen.Schrift, "", zusatzSchrift)
 	pdf.SetCellMargin(berichtZellRand)
 	tr := pdfzeichen.Ersetze
 	breite := titelBreite(true)
@@ -554,7 +554,7 @@ func TestErzeugeSchulbuecher_SpaltenTragenIhrenInhalt(t *testing.T) {
 			delete(inhalt, text)
 		}
 		if spalte, ok := koepfe[text]; ok {
-			pdftest.InSpalteFett(t, text, text, 7.5, spalte-2*berichtZellRand)
+			pdftest.InSpalteFett(t, text, text, tabellenKopfSchrift, spalte-2*berichtZellRand)
 			delete(koepfe, text)
 		}
 	}
