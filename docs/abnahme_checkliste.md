@@ -1,6 +1,6 @@
 # Abnahme-Checkliste: Admin-Flows mit echten Daten
 
-> Stand: 2026-12-14. Für die Abnahme mit dem Sekretariat.
+> Stand: 2026-12-27. Für die Abnahme mit dem Sekretariat.
 > Alle vier Flows sind technisch fertig und durch automatische Tests (Go, Vitest, E2E)
 > abgesichert — die Abnahme prüft nur noch, ob die **echten Daten** (Spaltenformat der
 > LUSD-Exportdatei, reale Klassenbezeichnungen, gewachsener Buchbestand) so aussehen wie
@@ -55,7 +55,9 @@ zuordnen kann, und sagt es im Banner über der Vorschau:
      Klassenleitungen von Hand eintragen
 
    **Ändert sich**:
-   - **Neue Schüler** → Stichprobe: echte Neuzugänge?
+   - **Neue Schüler** → Stichprobe: echte Neuzugänge? In der ersten Datei nach der Übernahme sind es
+     einzelne ([LUSD.md](LUSD.md) §9). Hunderte heißen, dass Datei und Bestand nicht zusammenpassen:
+     nicht importieren
    - **Zusammengeführt** (Bestandsschüler, den der Export eindeutig trifft) → bekommt
      fehlende LUSD-ID bzw. fehlendes Geburtsdatum nachgetragen, **kein** Duplikat
    - **Klassenwechsel** → Stichprobe: stimmen alte und neue Klasse?
