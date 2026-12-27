@@ -135,6 +135,8 @@ describe('Bestellung: Titel ohne Preis', () => {
 // Exemplaren, Summe und der Adresse, an die die Mail geht. „Abbrechen“ schickt nichts, und hat ein
 // anderer Rechner den geteilten Warenkorb geändert, solange das Fenster offen war, auch nicht.
 describe('Bestellung auslösen: erst die Rückfrage', () => {
+	/** @type {any[]} */
+	let beimServer = [];
 	beforeEach(() => {
 		bestellStore.suppliers = [
 			{
@@ -147,8 +149,14 @@ describe('Bestellung auslösen: erst die Rückfrage', () => {
 		bestellStore.preiseErfassen = true;
 		warenkorb.positionen = [{ ...BUCH, menge: 3, preis: 24.95 }];
 		vi.mocked(apiPost).mockClear();
+		// Der Server führt dieselben Lieferanten, bis ein Test sie dort ändert.
+		beimServer = bestellStore.suppliers.map((l) => ({ ...l }));
+		vi.mocked(apiGet).mockImplementation(async (url) =>
+			url === '/api/lieferanten' ? beimServer : []
+		);
 	});
 	afterEach(() => {
+		vi.mocked(apiGet).mockImplementation(async () => []);
 		warenkorb.positionen = [];
 		bestellStore.suppliers = [];
 		bestellStore.selectedSupplierId = '';
@@ -228,6 +236,29 @@ describe('Bestellung auslösen: erst die Rückfrage', () => {
 		await waitFor(() =>
 			expect(toast).toHaveBeenCalledWith(
 				'Nicht gesendet, der Warenkorb hat sich inzwischen geändert',
+				'warning'
+			)
+		);
+		expect(gesendet()).toBe(false);
+		toast.mockRestore();
+	});
+
+	// Die Lieferanten lädt die Seite beim Öffnen. Ändert ein anderer Platz danach die Adresse, nennt
+	// das Fenster die alte, und der Server schickte an die neue. Am Hauptlieferanten hängt der Haken
+	// „Barcodes mitschicken“.
+	it.each([
+		['die Adresse ändert', () => [{ ...beimServer[0], email: 'neu@haupt.example' }]],
+		['den Lieferanten löscht', () => [ANDERER]],
+		['den Hauptlieferanten abwählt', () => [{ ...beimServer[0], ist_hauptlieferant: false }]]
+	])('geht nicht hinaus, wenn ein anderer Rechner %s', async (_, danach) => {
+		const toast = vi.spyOn(snackbars, 'addToast');
+		const dialog = await oeffne();
+		beimServer = danach();
+
+		await fireEvent.click(within(dialog).getByRole('button', { name: 'Bestellung senden' }));
+		await waitFor(() =>
+			expect(toast).toHaveBeenCalledWith(
+				'Nicht gesendet, der Lieferant hat sich inzwischen geändert',
 				'warning'
 			)
 		);

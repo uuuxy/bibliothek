@@ -119,13 +119,16 @@ const zugaenge = () =>
 /** Die Änderungen, die an den Warenkorb gingen. */
 const patches = () => vi.mocked(apiClient.patch).mock.calls.map((c) => [c[0], c[1]]);
 
-// Der Server: Laden liefert seinen Warenkorb, eine Änderung schreibt die genannten Felder. Die Suche
-// antwortet leer: Ein Test darunter lässt sie offen, und die CI mischt die Reihenfolge.
+// Der Server: Laden liefert seinen Warenkorb und die Lieferanten, die das Fenster schon hat, eine
+// Änderung schreibt die genannten Felder. Die Suche antwortet leer: Ein Test darunter lässt sie
+// offen, und die CI mischt die Reihenfolge.
 beforeEach(() => {
 	vi.mocked(apiClient.post).mockReset();
-	vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ url) =>
-		url === '/api/warenkorb' ? serverKorb.map((z) => ({ ...z })) : []
-	);
+	vi.mocked(apiGet).mockImplementation(async (/** @type {string} */ url) => {
+		if (url === '/api/warenkorb') return serverKorb.map((z) => ({ ...z }));
+		if (url === '/api/lieferanten') return bestellStore.suppliers.map((l) => ({ ...l }));
+		return [];
+	});
 	vi.mocked(apiClient.patch).mockImplementation(async (url, aenderung) => {
 		const id = String(url).split('/').pop();
 		serverKorb = serverKorb.map((z) => (z.id === id ? { ...z, ...aenderung } : z));

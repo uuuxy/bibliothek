@@ -19,23 +19,27 @@
 	const ohnePreis = $derived(bestellStore.preiseErfassen ? ohnePreisSatz(bestellStore.cart) : '');
 
 	// Die Mail an den Händler lässt sich nicht zurückholen: Erst zeigt das Fenster, was hinausgeht,
-	// und bestellt wird nur, was es zeigte. Den Warenkorb teilen alle, die bestellen dürfen; ändert
-	// ihn ein anderer Rechner, solange das Fenster offen ist, geht nichts hinaus. Ist die Rückfrage
+	// und bestellt wird nur, was es zeigte. Warenkorb und Lieferanten teilen alle, die bestellen
+	// dürfen; ändert ein anderer Rechner etwas daran, geht nichts hinaus. Ist die Rückfrage
 	// abgeschaltet (Einstellungen › Bestellwesen), sendet der Knopf sofort.
 	async function ausloesen() {
 		if (!bestellStore.rueckfrage) return bestellStore.submitOrder();
 		const frage = bestellFrage(bestellStore);
-		// Die Titel nennt das Fenster nicht, hinaus gehen sie doch: Tauscht jemand ein Buch gegen ein
-		// anderes, sähe es ohne Preise aus wie zuvor.
+		// Titel und Barcodes nennt das Fenster nicht, hinaus gehen sie doch: Tauscht jemand ein Buch
+		// gegen ein anderes, sähe es ohne Preise aus wie zuvor.
 		const stand = () =>
 			JSON.stringify([
 				bestellFrage(bestellStore),
+				bestellStore.attachBarcodes,
 				bestellStore.cart.map((p) => [p.id, p.mittel, p.menge])
 			]);
 		const gezeigt = stand();
+		const lieferant = JSON.stringify(bestellStore.selectedSupplier);
 		const nochGleich = () => {
 			if (stand() === gezeigt) return true;
-			snackbars.addToast('Nicht gesendet, der Warenkorb hat sich inzwischen geändert', 'warning');
+			const was =
+				JSON.stringify(bestellStore.selectedSupplier) === lieferant ? 'Warenkorb' : 'Lieferant';
+			snackbars.addToast(`Nicht gesendet, der ${was} hat sich inzwischen geändert`, 'warning');
 			return false;
 		};
 		if ((await bestaetigen(frage)) && nochGleich()) await bestellStore.submitOrder(nochGleich);

@@ -401,7 +401,8 @@ class BestellStore {
 	 * Löst je Topf EINE Bestellung aus — nacheinander, damit ein Fehler bei der zweiten die erste
 	 * nicht verschleiert: Was durch ist, verlässt den Warenkorb sofort; was scheitert, bleibt liegen
 	 * und lässt sich erneut auslösen (mit demselben Schlüssel). Bestellt wird, was der Warenkorb
-	 * zeigt: Erst kommt an, was noch unterwegs ist, dann prüft `nochGleich` die Rückfrage davor.
+	 * zeigt: Erst kommt an, was noch unterwegs ist, und die Lieferanten laden neu, weil der Server an
+	 * die Adresse schickt, die er führt; dann prüft `nochGleich` die Rückfrage davor.
 	 * @param {() => boolean} [nochGleich] Stimmt die Rückfrage noch (BestellZusammenfassung)?
 	 */
 	async submitOrder(nochGleich = () => true) {
@@ -409,7 +410,9 @@ class BestellStore {
 		if (!this.cart.length || !lieferant || this.submitting) return; // auch kein zweiter Lauf
 		this.submitting = true;
 		try {
-			if (!(await warenkorb.abgeschlossen()) || !nochGleich()) return;
+			if (!(await warenkorb.abgeschlossen())) return;
+			await this.loadSuppliers();
+			if (!nochGleich()) return;
 			const meldungen = [];
 			for (const gruppe of this.gruppen) {
 				meldungen.push(await this.#bestelleGruppe(lieferant.id, gruppe));
