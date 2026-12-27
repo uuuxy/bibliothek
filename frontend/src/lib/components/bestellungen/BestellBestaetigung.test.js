@@ -63,6 +63,31 @@ describe('Bestellbestätigung des Lieferanten: laden', () => {
 	});
 });
 
+// Nach der Bestätigung nennt die Seite, was bis zum Ablauf des Links erreichbar bleibt. Etiketten
+// bietet sie nur an, wenn es welche gibt; ohne sie verspräche der Satz etwas, das nirgends steht.
+describe('Bestellbestätigung des Lieferanten: nach der Bestätigung', () => {
+	it.each([
+		[true, 'Seite und Etiketten bleiben bis zum 01. Dezember 2026 erreichbar'],
+		[false, 'die Seite bleibt bis zum 01. Dezember 2026 erreichbar']
+	])('Etiketten vorhanden: %s', async (etiketten_vorhanden, satz) => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			serverAntwort(200, {
+				...BESTELLUNG,
+				etiketten_vorhanden,
+				bestaetigt_am: '2026-10-02T08:00:00Z',
+				link_gueltig_bis: '2026-12-01T08:00:00Z'
+			})
+		);
+		render(BestellBestaetigung);
+
+		await screen.findByRole('heading', { name: 'Bestellung bestätigt' });
+		expect(
+			screen.getByText(/^Eingegangen am/).textContent?.trim(),
+			'der Satz unter der Überschrift'
+		).toBe(`Eingegangen am 02. Oktober 2026; Sie müssen nichts weiter tun, ${satz}`);
+	});
+});
+
 // Zwei Titel ohne ISBN mit gleichem Namen (zwei Ausgaben eines Arbeitshefts) gaben denselben
 // Schlüssel der Liste, und Svelte brach die Seite mit each_key_duplicate ab. Die Seite des
 // Lieferanten trägt keine Kennung der Position; die Reihenfolge ist der Schlüssel.

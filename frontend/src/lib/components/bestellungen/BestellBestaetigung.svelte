@@ -172,7 +172,7 @@
 					<h2 class="text-primary text-title-medium">Bestellung bestätigt</h2>
 					<p class="text-on-surface-variant mt-1 text-sm">
 						Eingegangen am {datum(bestellung.bestaetigt_am)}; Sie müssen nichts weiter tun{bestellung.link_gueltig_bis
-							? `, Seite und Etiketten bleiben bis zum ${datum(bestellung.link_gueltig_bis)} erreichbar`
+							? `, ${bestellung.etiketten_vorhanden ? 'Seite und Etiketten bleiben' : 'die Seite bleibt'} bis zum ${datum(bestellung.link_gueltig_bis)} erreichbar`
 							: ''}
 					</p>
 				{:else}
