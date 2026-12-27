@@ -36,5 +36,5 @@
 @ karte inventuren
 - Fortsetzen: Unter „Laufende Inventuren“. Macht mit einer weiter.
 - Verwerfen: Bricht ab. Es wird nichts gebucht. {manage_inventory}
-- Löschen: Im Menü einer früheren. Die Bücher bleiben als verloren gebucht. {manage_inventory}
+- Löschen: Im Menü einer früheren. Was noch fehlt, bleibt als verloren gebucht. {manage_inventory}
 - Mehr laden: Zeigt ältere. {manage_inventory}
