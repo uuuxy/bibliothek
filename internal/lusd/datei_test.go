@@ -212,3 +212,32 @@ func TestLeseCSV_AnschriftTeilweise(t *testing.T) {
 		t.Errorf("fehlende Adressspalten sollen leer bleiben: %+v", rows[0])
 	}
 }
+
+// Ein unmöglicher Schuleintritt zählt als leer: Ein gleicher Eintritt trägt das Häkchen unter
+// „Vermutlich dieselbe Person“, und ein Platzhalter wie der 01.01.1900 stünde bei vielen Kindern.
+func TestPlausiblerEintritt(t *testing.T) {
+	geb, eintritt := tag(2013, 5, 4), tag(2024, 8, 19)
+	morgen := time.Now().UTC().AddDate(0, 0, 1)
+	for _, f := range []struct {
+		name          string
+		eintritt, geb *time.Time
+		gilt          bool
+	}{
+		{"nach der Geburt", eintritt, geb, true},
+		{"ohne Geburtsdatum", eintritt, nil, true},
+		{"am ersten Tag des Jahres 1990", tag(1990, 1, 1), nil, true},
+		{"Platzhalter 01.01.1900", tag(1900, 1, 1), nil, false},
+		{"in der Zukunft", &morgen, geb, false},
+		{"am Tag der Geburt", geb, geb, false},
+		{"vor der Geburt", tag(2012, 8, 13), geb, false},
+		{"leer", nil, geb, false},
+	} {
+		soll := f.eintritt
+		if !f.gilt {
+			soll = nil
+		}
+		if ist := plausiblerEintritt(f.eintritt, f.geb); ist != soll {
+			t.Errorf("%s: plausiblerEintritt(…) = %v, erwartet %v", f.name, ist, soll)
+		}
+	}
+}

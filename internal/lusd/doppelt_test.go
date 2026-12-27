@@ -37,10 +37,15 @@ func TestFindeDoppelte_NamensaenderungUndHandanlage(t *testing.T) {
 	importiert := doppeltSchueler("b1", "Jonas", "Becker", "09A", doppeltGeb(2011, 11, 2))
 	importiert.LUSDBestaetigt = true
 	fremd := doppeltSchueler("c1", "Mia", "Krüger", "05A", doppeltGeb(2015, 1, 1))
+	// Gleicher Nachname und gleiches Geburtsdatum: Das Paar steht in zwei Vergleichsgruppen und
+	// trotzdem nur einmal in der Liste, bei gleicher Stärke nach dem Nachnamen geordnet.
+	lang := doppeltSchueler("d1", "Lea Marie", "Koch", "06A", doppeltGeb(2014, 5, 5))
+	lang.LUSDBestaetigt = true
+	kurz := doppeltSchueler("d2", "Lea", "Koch", "06A", doppeltGeb(2014, 5, 5))
 
-	got := doppeltIDs(findeDoppelte([]bestandsSchueler{alt, neu, hand, importiert, fremd}, map[string]bool{}))
-	if fmt.Sprint(got) != "[a1|a2 b1|b2]" {
-		t.Errorf("Paare = %v, erwartet [a1|a2 b1|b2]", got)
+	got := doppeltIDs(findeDoppelte([]bestandsSchueler{alt, neu, hand, importiert, fremd, lang, kurz}, map[string]bool{}))
+	if fmt.Sprint(got) != "[d1|d2 a1|a2 b1|b2]" {
+		t.Errorf("Paare = %v, erwartet [d1|d2 a1|a2 b1|b2]", got)
 	}
 }
 
@@ -68,8 +73,10 @@ func TestFindeDoppelte_UebergehtWasZweiMenschenSind(t *testing.T) {
 	k1 := doppeltSchueler("k1", "Ben", "Ahrens", "07C", doppeltGeb(2013, 11, 12))
 	k2 := doppeltSchueler("k2", "Lia", "Yildiz", "07C", doppeltGeb(2013, 11, 12))
 	k1.LUSDBestaetigt = true
+	// Derselbe Nachname wie k1, sonst nichts.
+	h1 := doppeltSchueler("h1", "Eva", "Ahrens", "10A", doppeltGeb(2010, 5, 6))
 
-	bestand := []bestandsSchueler{z1, z2, g1, g2, l1, l2, n1, n2, v1, v2, k1, k2}
+	bestand := []bestandsSchueler{z1, z2, g1, g2, l1, l2, n1, n2, v1, v2, k1, k2, h1}
 	if got := doppeltIDs(findeDoppelte(bestand, map[string]bool{"v1|v2": true})); len(got) != 0 {
 		t.Errorf("Paare = %v, erwartet keins", got)
 	}

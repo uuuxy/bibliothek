@@ -22,8 +22,8 @@ func TestNormiereKopf(t *testing.T) {
 }
 
 func TestOrdneSpaltenZu_ExportMitPraefix(t *testing.T) {
-	// "Individueller Bericht" mit Tabellen-Präfixen (Fall A).
-	headers := []string{"Schueler_Vorname", "Schueler_Nachname", "Klassen_Klassenbezeichnung", "lusd_id", "Ansprechpartner_Email"}
+	// "Individueller Bericht" mit Tabellen-Präfixen (Fall A). Steht ein Feld in zwei Spalten, gilt die erste.
+	headers := []string{"Schueler_Vorname", "Schueler_Nachname", "Klassen_Klassenbezeichnung", "lusd_id", "Ansprechpartner_Email", "Klasse"}
 
 	hm, err := ordneSpaltenZu(headers)
 	if err != nil {

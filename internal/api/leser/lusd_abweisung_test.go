@@ -33,6 +33,34 @@ func TestLUSDLaufFehler_MassenabgangMitPunkt(t *testing.T) {
 	}
 }
 
+// Nach zwanzig Zeilen endet die Aufzählung mit der Zahl der übrigen, eine einzelne steht als Wort da.
+// In einer Mappe mit mehreren Blättern trägt jede Zeile ihr Blatt, weil jedes bei Zeile 1 beginnt.
+func TestFundstellenText(t *testing.T) {
+	zeilen := func(n int) []lusd.Fundstelle {
+		var stellen []lusd.Fundstelle
+		for i := range n {
+			stellen = append(stellen, lusd.Fundstelle{Zeile: 2 + i})
+		}
+		return stellen
+	}
+	const zwanzig = "Zeile 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20"
+	for _, f := range []struct {
+		stellen []lusd.Fundstelle
+		soll    string
+	}{
+		{zeilen(1), "Zeile 2"},
+		{zeilen(2), "Zeile 2 und 3"},
+		{zeilen(20), zwanzig + " und 21"},
+		{zeilen(21), zwanzig + ", 21 und einer weiteren"},
+		{zeilen(22), zwanzig + ", 21 und 2 weiteren"},
+		{[]lusd.Fundstelle{{Blatt: "7b", Zeile: 3}, {Blatt: "7c", Zeile: 2}}, "Zeile 3 im Blatt „7b“ und Zeile 2 im Blatt „7c“"},
+	} {
+		if ist := fundstellenText(&lusd.ZeileFehler{Fundstelle: f.stellen[0], Weitere: f.stellen[1:]}); ist != f.soll {
+			t.Errorf("fundstellenText(%d Stellen) = %q, erwartet %q", len(f.stellen), ist, f.soll)
+		}
+	}
+}
+
 // Ein abgewiesener Abgleich steht als Warnung im Log, mit dem Grund aus der Antwort: Den sieht
 // sonst nur, wer den Abgleich gerade macht, und die Alarm-Mail nennt ihn mit dem Schalter
 // alarm_warnungen. Datei und Auswahl werden gelesen, bevor der Abgleich die Datenbank braucht.

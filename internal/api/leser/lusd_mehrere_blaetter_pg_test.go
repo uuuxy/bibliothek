@@ -86,6 +86,10 @@ func TestLUSDUmbenennung_MappeMitEinemBlattJeKlasse(t *testing.T) {
 			if rec := sendeLUSDMappe(t, s, admin, "/api/lusd/import", xlsx, string(wahl)); rec.Code != http.StatusOK {
 				t.Fatalf("Übernahme = %d: %s", rec.Code, rec.Body.String())
 			}
+			if n := pgtest.ZaehleZeilen(t, pool, `SELECT count(*) FROM audit_logs WHERE aktion = 'LUSD_IMPORT'
+				AND admin_id = $1 AND details->>'umbenennungen_bestaetigt' = '1'`, adminID); n != 1 {
+				t.Errorf("%d Einträge im Protokoll nennen ein bestätigtes Paar, erwartet 1", n)
+			}
 			var vorname, nachname, klasse string
 			if err := pool.QueryRow(t.Context(), `SELECT vorname, nachname, klasse FROM schueler WHERE id = $1`, annaID).Scan(&vorname, &nachname, &klasse); err != nil {
 				t.Fatal(err)

@@ -119,6 +119,27 @@ func TestKlassenSprungPaare_ZeileNurEinmal(t *testing.T) {
 	}
 }
 
+// Ein Namensvetter in einem fernen Jahrgang verdeckt das richtige Paar nicht: Die Zeile sucht weiter
+// unter allen, die in der Datei fehlen. Die Paare stehen in der Reihenfolge der Datei.
+func TestKlassifiziere_KlassenSprungVerdecktDasStaerkerePaarNicht(t *testing.T) {
+	geb := tag(2015, 6, 7)
+	bestand := []bestandsSchueler{
+		sprungBestand("vetter", "Max", "Muster", "10a", nil, true),
+		sprungBestand("max", "Max", "Beispiel", "5a", geb, true),
+		sprungBestand("tom", "Tom", "Probe", "10b", nil, true),
+	}
+	datei := Datei{Modus: ModusName, Zeilen: []Zeile{
+		{Nr: 2, Vorname: "Tom", Nachname: "Probe", Klasse: "5b", Geburtsdatum: tag(2015, 1, 2)},
+		{Nr: 3, Vorname: "Max", Nachname: "Muster", Klasse: "5a", Geburtsdatum: geb},
+	}}
+	vorschau := leereVorschau()
+	z := klassifiziere(datei, baueIndex(bestand, datei.Modus), vorschau)
+	paare := klassenSprungPaare(datei, z, findeUmbenennungen(datei, bestand, z))
+	if len(paare) != 2 || paare[0].Zeile != 2 || paare[0].SchuelerID != "tom" || paare[1].Zeile != 3 || paare[1].SchuelerID != "max" {
+		t.Errorf("Paare %+v, erwartet Zeile 2 ↔ tom und Zeile 3 ↔ max", paare)
+	}
+}
+
 // Zwei Schüler gleichen Namens stehen in der Datei, einer im Bestand ohne Geburtsdatum: Die Zeile, die
 // in der Datei zuerst kommt, darf ihn nicht übernehmen, sonst trägt ein Kind Ausweis und Bücher des
 // anderen. Zugeordnet wird nur, wenn eine einzige offene Zeile zu seiner Klasse passt.

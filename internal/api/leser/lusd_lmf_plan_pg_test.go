@@ -19,6 +19,7 @@ import (
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
 	"bibliothek/internal/testdaten"
+	"bibliothek/internal/tuertest"
 )
 
 // Nach dem Abgleich über die Tür des Imports steht der Büchertausch-Plan, der noch nicht begonnen
@@ -73,8 +74,13 @@ func TestLUSDImport_PasstLMFPlanAn(t *testing.T) {
 
 	t.Run("vor dem ersten Termin", func(t *testing.T) {
 		s, admin := bereite(t)
+		broker, zaehleBisMarke := tuertest.BeobachteLeitung(t)
+		s.Broker = broker
 		s.Uhr = func() time.Time { return time.Date(2026, 12, 4, 10, 0, 0, 0, schulzeit.Zone()) }
 		importiere(t, s, admin)
+		if n := zaehleBisMarke("lmf-plan"); n != 1 {
+			t.Errorf("%d Meldungen zum geänderten Plan, erwartet 1: Ein offener Planer bliebe auf dem alten Stand", n)
+		}
 		stand := ladeLMFPlan(t, pool)
 		ist := make([]string, 0, len(stand.Zeilen))
 		for _, z := range stand.Zeilen {

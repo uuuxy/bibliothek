@@ -21,7 +21,8 @@ func TestLeseDatei_XLSXMitTitelzeilenUndDatumszellen(t *testing.T) {
 			{"Klassenliste 05G1 — Schuljahr 2026/27"}, // Titelzeile über der Kopfzeile
 			{},
 			{"Nachname", "Vorname", "Klasse", "Geburtsdatum"},
-			{"Mustermann", "Max", "05G1", geb},            // echte Datumszelle (Serienzahl)
+			{"Mustermann", "Max", "05G1", geb}, // echte Datumszelle (Serienzahl)
+			{},                                 // Leerzeile in der Liste, etwa zwischen zwei Klassen
 			{"Musterfrau", "Erika", "05G1", "05.06.2011"}, // Datum als Text
 			{}, // Leerzeile am Ende
 		},
@@ -45,10 +46,12 @@ func TestLeseDatei_XLSXMitTitelzeilenUndDatumszellen(t *testing.T) {
 }
 
 func TestLeseDatei_XLSXNimmtDasBlattMitKopfzeile(t *testing.T) {
-	// Das erste Blatt ist ein Deckblatt ohne Tabelle; die Daten stehen im zweiten.
+	// Ein Deckblatt ohne Tabelle, ein leeres Blatt, wie es Excel beim Anlegen dazusetzt, und das
+	// Blatt mit den Daten.
 	xlsx := xlsxtest.Baue(t, map[string][][]any{
 		"Deckblatt": {{"Erika-Muster-Schule"}, {"Export vom 01.08.2026"}},
 		"Schueler":  {{"Vorname", "Nachname", "Klasse"}, {"Max", "Mustermann", "6a"}},
+		"Tabelle3":  {},
 	})
 	datei, err := LeseDatei(xlsx)
 	if err != nil {
@@ -79,7 +82,8 @@ func TestLeseDatei_AltesXlsWirdAbgewiesen(t *testing.T) {
 }
 
 func TestLeseDatei_CSVMitTitelzeileUeberKopfzeile(t *testing.T) {
-	csv := "Klassenliste 2026/27\n\nNachname;Vorname;Klasse;Geburtsdatum\nMustermann;Max;5a;1.2.2012\n"
+	// Eine leere Zeile schreibt Excel als „;;;“.
+	csv := "Klassenliste 2026/27\n\nNachname;Vorname;Klasse;Geburtsdatum\nMustermann;Max;5a;1.2.2012\n;;;\n"
 	datei, err := LeseDatei([]byte(csv))
 	if err != nil {
 		t.Fatalf("unerwarteter Fehler: %v", err)

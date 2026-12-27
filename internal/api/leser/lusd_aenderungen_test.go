@@ -67,7 +67,7 @@ func TestLUSDAenderungen_MassenabgangHaeltVorJedemSchreiben(t *testing.T) {
 	defer mock.Close()
 	s := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: mock}}}
 
-	// 10 aktive Schüler in der DB, CSV enthält nur 2 davon → 8 Abgänger (80%).
+	// 10 aktive Schüler in der DB, die Datei enthält 7 davon → 3 Abgänger, genau die Schwelle von 30 %.
 	erwarteEinstellungen(mock)
 	mock.ExpectBegin()
 	// uebernehmen=true: Zuerst kommen die Sperren des Imports und der Versetzung; sie reihen
@@ -81,9 +81,9 @@ func TestLUSDAenderungen_MassenabgangHaeltVorJedemSchreiben(t *testing.T) {
 	// greifen. Unerwartete Exec-Aufrufe ließen die Attrappe fehlschlagen.
 	mock.ExpectRollback()
 
-	records := []lusd.Zeile{
-		{LUSDID: "L-a", Vorname: "Vora", Nachname: "Nacha", Klasse: "8A"},
-		{LUSDID: "L-b", Vorname: "Vorb", Nachname: "Nachb", Klasse: "8A"},
+	var records []lusd.Zeile
+	for _, id := range []string{"a", "b", "c", "d", "e", "f", "g"} {
+		records = append(records, lusd.Zeile{LUSDID: "L-" + id, Vorname: "Vor" + id, Nachname: "Nach" + id, Klasse: "8A"})
 	}
 
 	_, err = s.berechneLUSDAenderungen(t.Context(), records, true, false)
@@ -91,7 +91,7 @@ func TestLUSDAenderungen_MassenabgangHaeltVorJedemSchreiben(t *testing.T) {
 	if !errors.As(err, &massErr) {
 		t.Fatalf("s.berechneLUSDAenderungen(…) = %v, erwartet lusd.MassenabgangFehler", err)
 	}
-	if massErr.Abgaenger != 8 || massErr.Aktive != 10 {
+	if massErr.Abgaenger != 3 || massErr.Aktive != 10 {
 		t.Errorf("Zahlen falsch: %+v", massErr)
 	}
 	if err := mock.ExpectationsWereMet(); err != nil {

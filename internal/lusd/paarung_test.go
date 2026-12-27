@@ -5,6 +5,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/go-cmp/cmp"
+
 	"bibliothek/internal/repository"
 	"bibliothek/internal/xlsxtest"
 )
@@ -77,7 +79,8 @@ func TestIstNamensteilGleich_WeiterAlsDerSchluessel(t *testing.T) {
 }
 
 // Die Signal-Matrix: sicher nur mit Schuleintritt; vermutlich mit Geburtsdatum + einem
-// weiteren Signal oder Name + Klasse; ohne tragendes Signal kein Paar.
+// weiteren Signal oder Name + Klasse; ohne tragendes Signal kein Paar. Den Grund liest, wer
+// ankreuzt: Er nennt jede Übereinstimmung und nur sie.
 func TestBewertePaar_Signale(t *testing.T) {
 	geb, eintritt := tag(2013, 5, 4), tag(2024, 8, 19)
 	s := bestandsZeile("s1", "Anna", "Müller", "05F1", geb, eintritt)
@@ -87,28 +90,44 @@ func TestBewertePaar_Signale(t *testing.T) {
 		paar, sicher bool
 		grund        string
 	}{
-		{"Umbenennung mit Eintritt", Zeile{Vorname: "Anna", Nachname: "Mueller-Schmidt", Klasse: "06F1", Geburtsdatum: geb, EintrittAm: eintritt}, true, true, "gleicher Schuleintritt"},
-		{"Datumskorrektur mit Eintritt", Zeile{Vorname: "Anna", Nachname: "Müller", Klasse: "09A", Geburtsdatum: tag(2013, 5, 14), EintrittAm: eintritt}, true, true, "gleicher Name"},
-		{"Umlaut ohne Punkte, Datumskorrektur mit Eintritt", Zeile{Vorname: "Anna", Nachname: "Muller", Klasse: "09A", Geburtsdatum: tag(2013, 5, 14), EintrittAm: eintritt}, true, true, "gleicher Name"},
-		{"Nachname neu, gleiche Klasse", Zeile{Vorname: "Anna", Nachname: "Schulz", Klasse: "05F1", Geburtsdatum: geb}, true, false, "gleicher Vorname"},
-		{"Datumskorrektur ohne Eintritt", Zeile{Vorname: "Anna", Nachname: "Müller", Klasse: "06F1", Geburtsdatum: tag(2013, 5, 14)}, true, false, "Korrektur"},
+		{"Umbenennung mit Eintritt", Zeile{Vorname: "Anna", Nachname: "Mueller-Schmidt", Klasse: "06F1", Geburtsdatum: geb, EintrittAm: eintritt}, true, true,
+			"gleicher Schuleintritt, gleiches Geburtsdatum, gleicher Name, gleiche oder benachbarte Klasse"},
+		{"ganz neuer Nachname mit Eintritt", Zeile{Vorname: "Anna", Nachname: "Schulz", Klasse: "06F1", Geburtsdatum: geb, EintrittAm: eintritt}, true, true,
+			"gleicher Schuleintritt, gleiches Geburtsdatum, gleicher Vorname, gleiche oder benachbarte Klasse"},
+		{"Datumskorrektur mit Eintritt", Zeile{Vorname: "Anna", Nachname: "Müller", Klasse: "09A", Geburtsdatum: tag(2013, 5, 14), EintrittAm: eintritt}, true, true,
+			"gleicher Schuleintritt, gleicher Name"},
+		{"Umlaut ohne Punkte, Datumskorrektur mit Eintritt", Zeile{Vorname: "Anna", Nachname: "Muller", Klasse: "09A", Geburtsdatum: tag(2013, 5, 14), EintrittAm: eintritt}, true, true,
+			"gleicher Schuleintritt, gleicher Name"},
+		{"Nachname neu, gleiche Klasse", Zeile{Vorname: "Anna", Nachname: "Schulz", Klasse: "05F1", Geburtsdatum: geb}, true, false,
+			"gleiches Geburtsdatum, gleicher Vorname, gleiche oder benachbarte Klasse"},
+		{"Datumskorrektur ohne Eintritt", Zeile{Vorname: "Anna", Nachname: "Müller", Klasse: "06F1", Geburtsdatum: tag(2013, 5, 14)}, true, false,
+			"gleicher Name, gleiche oder benachbarte Klasse, Geburtsdatum abweichend, vielleicht eine Korrektur"},
+		{"Geburtsdatum + Vorname", Zeile{Vorname: "Anna", Nachname: "Schulz", Klasse: "09A", Geburtsdatum: geb}, true, false,
+			"gleiches Geburtsdatum, gleicher Vorname"},
+		{"Geburtsdatum + Nachname", Zeile{Vorname: "Ben", Nachname: "Müller", Klasse: "09A", Geburtsdatum: geb}, true, false,
+			"gleiches Geburtsdatum, gleicher Nachname, Vorname abweichend, vielleicht ein Zwilling"},
+		{"Geburtsdatum + Klasse", Zeile{Vorname: "Ben", Nachname: "Schulz", Klasse: "05F1", Geburtsdatum: geb}, true, false,
+			"gleiches Geburtsdatum, gleiche oder benachbarte Klasse, Vorname abweichend, vielleicht ein Zwilling"},
+		// Ein ganzer Jahrgang tritt am selben Tag ein: Mit dem Vornamen allein ist es ein anderes Kind.
+		{"Vorname und Eintritt, anderes Geburtsdatum", Zeile{Vorname: "Anna", Nachname: "Schulz", Klasse: "05F1", Geburtsdatum: tag(2013, 9, 9), EintrittAm: eintritt}, false, false, ""},
 		{"nur Geburtsdatum", Zeile{Vorname: "Ben", Nachname: "Schulz", Klasse: "09A", Geburtsdatum: geb}, false, false, ""},
 		{"nur Name, andere Klasse, anderes Datum", Zeile{Vorname: "Anna", Nachname: "Müller", Klasse: "09A", Geburtsdatum: tag(2013, 5, 14)}, false, false, ""},
 		{"Anschrift + Geburtsdatum", Zeile{Vorname: "Lea", Nachname: "Klein", Klasse: "09A", Geburtsdatum: geb, Strasse: "Weg 1", PLZ: "12345"}, false, false, ""},
 	}
 	for _, f := range faelle {
 		k, ok := bewertePaar(0, f.rec, &s)
-		if ok != f.paar || k.sicher != f.sicher {
-			t.Errorf("%s: paar=%v sicher=%v (grund %q), erwartet paar=%v sicher=%v", f.name, ok, k.sicher, k.grund, f.paar, f.sicher)
-		}
-		if ok && !strings.Contains(k.grund, f.grund) {
-			t.Errorf("%s: Grund %q nennt %q nicht", f.name, k.grund, f.grund)
+		if ok != f.paar || k.sicher != f.sicher || k.grund != f.grund {
+			t.Errorf("%s: paar=%v sicher=%v grund %q, erwartet paar=%v sicher=%v grund %q", f.name, ok, k.sicher, k.grund, f.paar, f.sicher, f.grund)
 		}
 	}
-	// Anschrift zählt, wenn der Bestand sie hat.
+	// Anschrift zählt, wenn der Bestand sie hat; eine Postleitzahl allein teilt der halbe Ort.
 	s.Strasse, s.PLZ = "Weg 1", "12345"
 	if _, ok := bewertePaar(0, Zeile{Vorname: "Lea", Nachname: "Klein", Klasse: "09A", Geburtsdatum: geb, Strasse: "Weg 1", PLZ: "12345"}, &s); !ok {
 		t.Error("Geburtsdatum + Anschrift muss ein Paar ergeben")
+	}
+	s.Strasse = ""
+	if _, ok := bewertePaar(0, Zeile{Vorname: "Lea", Nachname: "Klein", Klasse: "09A", Geburtsdatum: geb, PLZ: "12345"}, &s); ok {
+		t.Error("Geburtsdatum + Postleitzahl ohne Straße darf kein Paar ergeben")
 	}
 }
 
@@ -297,6 +316,35 @@ func TestWaehlePaare_GleichstandKeinPaarUndReihenfolgeEgal(t *testing.T) {
 		p := findeUmbenennungen(datei, reihenfolge, z)
 		if len(p) != 1 || p[0].SchuelerID != "lena" {
 			t.Errorf("Reihenfolge %s/%s = %+v, erwartet genau Lena", reihenfolge[0].ID, reihenfolge[1].ID, p)
+		}
+	}
+}
+
+// Der Gleichstand gilt auch für einen Schüler und zwei Zeilen. Wer schon in einem stärkeren Paar
+// steht, zählt dabei nicht mit, sonst fiele das Paar des anderen grundlos weg.
+func TestWaehlePaare_WerFuerDenGleichstandZaehlt(t *testing.T) {
+	bestand := map[string]*bestandsSchueler{"a": {ID: "a"}, "b": {ID: "b"}}
+	datei := Datei{Zeilen: []Zeile{{Nr: 2}, {Nr: 3}}}
+	paar := func(zeile int, id string, signale int) paarKandidat {
+		return paarKandidat{zeile: zeile, s: bestand[id], signale: signale}
+	}
+	for _, f := range []struct {
+		name       string
+		kandidaten []paarKandidat
+		soll       map[int]string // Nr der Zeile zum Schüler
+	}{
+		{"ein Schüler, zwei gleich starke Zeilen", []paarKandidat{paar(0, "a", 3), paar(1, "a", 3)}, map[int]string{}},
+		{"der zweite Schüler steht schon in einem stärkeren Paar", []paarKandidat{paar(0, "b", 4), paar(1, "a", 3), paar(1, "b", 3)}, map[int]string{2: "b", 3: "a"}},
+		{"die zweite Zeile steht schon in einem stärkeren Paar", []paarKandidat{paar(1, "a", 4), paar(0, "b", 3), paar(1, "b", 3)}, map[int]string{2: "b", 3: "a"}},
+		{"zwei gleich starke Paare ohne Überschneidung", []paarKandidat{paar(0, "a", 3), paar(1, "b", 3)}, map[int]string{2: "a", 3: "b"}},
+		{"ein schwächeres Paar daneben", []paarKandidat{paar(0, "a", 3), paar(0, "b", 2), paar(1, "a", 2)}, map[int]string{2: "a"}},
+	} {
+		ist := map[int]string{}
+		for _, p := range waehlePaare(datei, f.kandidaten) {
+			ist[p.Zeile] = p.SchuelerID
+		}
+		if diff := cmp.Diff(f.soll, ist); diff != "" {
+			t.Errorf("%s: Paare (-erwartet +ist):\n%s", f.name, diff)
 		}
 	}
 }

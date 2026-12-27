@@ -103,6 +103,47 @@ func TestKlassifiziere_WerInDerDateiFehlt(t *testing.T) {
 	}
 }
 
+// Trifft eine Zeile zwei Ehemalige, oder im Modus Nur Name einen, sagt die Datei nicht, wer
+// zurückkommt: Die Zeile wird gemeldet und legt niemanden an, sonst bekäme ein Kind die Bücher eines
+// anderen oder eine zweite Akte.
+func TestKlassifiziere_RueckkehrNurEindeutig(t *testing.T) {
+	geb := tag(2012, 3, 4)
+	ehemalig := func(id, klasse string) bestandsSchueler {
+		s := sprungBestand(id, "Max", "Muster", klasse, geb, true)
+		s.IstAbgaenger = true
+		return s
+	}
+	for _, f := range []struct {
+		name       string
+		modus      Modus
+		bestand    []bestandsSchueler
+		rueckkehr  string
+		alteKlasse string // der mehrdeutigen Zeile
+	}{
+		{"ein Ehemaliger", ModusName, []bestandsSchueler{ehemalig("a", "7a")}, "a", ""},
+		{"zwei Ehemalige", ModusName, []bestandsSchueler{ehemalig("a", "7a"), ehemalig("b", "7b")}, "", ""},
+		{"ein Ehemaliger, nur der Name", ModusNurName, []bestandsSchueler{ehemalig("a", "7a")}, "", "7a"},
+	} {
+		t.Run(f.name, func(t *testing.T) {
+			datei := Datei{Modus: f.modus, Zeilen: []Zeile{{Nr: 2, Vorname: "Max", Nachname: "Muster", Klasse: "8a", Geburtsdatum: geb}}}
+			vorschau := leereVorschau()
+			z := klassifiziere(datei, baueIndex(f.bestand, f.modus), vorschau)
+
+			if f.rueckkehr != "" {
+				if len(vorschau.Rueckkehrer) != 1 || z.zielID[0] != f.rueckkehr || z.ueberspringen[0] {
+					t.Errorf("Rückkehrer %+v, zielID %v, erwartet %s", vorschau.Rueckkehrer, z.zielID, f.rueckkehr)
+				}
+				return
+			}
+			if len(vorschau.Mehrdeutig) != 1 || vorschau.Mehrdeutig[0].AlteKlasse != f.alteKlasse || !z.ueberspringen[0] ||
+				len(z.zielID)+len(vorschau.Rueckkehrer)+len(vorschau.Neuzugaenge) != 0 {
+				t.Errorf("mehrdeutig %+v, übersprungen %v, zielID %v, Rückkehrer %+v, neu %+v; erwartet nur die Meldung, alte Klasse %q",
+					vorschau.Mehrdeutig, z.ueberspringen, z.zielID, vorschau.Rueckkehrer, vorschau.Neuzugaenge, f.alteKlasse)
+			}
+		})
+	}
+}
+
 // Die Vorschau nennt die Ehemaligen nach Klasse und Name: Aus einer zufälligen Reihenfolge von
 // tausend Namen liest niemand, dass eine ganze Klasse in der Datei fehlt.
 func TestKlassifiziere_OrdnetDieListenNachKlasseUndName(t *testing.T) {
