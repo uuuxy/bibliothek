@@ -213,3 +213,16 @@ func TestBaueWarnungenImLog_UndTrennung(t *testing.T) {
 		t.Errorf("Rest der Warnungen = %+v, erwartet „1 weitere Warnung im Log“", m)
 	}
 }
+
+func TestFehlerImLog_AnzahlenMitPunkt(t *testing.T) {
+	for got, erwartet := range map[string]string{
+		fehlermeldungen(1234):        "1.234 Fehlermeldungen",
+		warnungenText(1234):          "1.234 Warnungen",
+		weitereWarnungen(1234):       "1.234 weitere Warnungen im Log",
+		weitereFehlermeldungen(1234): "1.234 weitere Fehlermeldungen unter System → Einstellungen → Fehler im Log",
+	} {
+		if got != erwartet {
+			t.Errorf("%q, erwartet %q", got, erwartet)
+		}
+	}
+}

@@ -22,18 +22,18 @@ func TestPruefeAltsoftwareUebernahme(t *testing.T) {
 		muss  []string
 	}{
 		{"nie gelaufen", nil, StufeOK, []string{"Keine Übernahme aus der bisherigen Bibliothekssoftware verzeichnet"}},
-		{"abgebrochen", &altsoftware.Ergebnis{Zeitpunkt: vorZweiTagen, Abgebrochen: true, Fehler: 1, Protokoll: protokoll},
-			StufeKritisch, []string{"am 18.01.2027 13:00 ist abgebrochen; das Protokoll nennt 1 Fehler und 0 Warnungen", protokoll}},
-		{"unvollständig", &altsoftware.Ergebnis{Zeitpunkt: vorZweiTagen, Fehler: 3, Warnungen: 5, Protokoll: protokoll},
-			StufeKritisch, []string{"ist unvollständig; das Protokoll nennt 3 Fehler und 5 Warnungen", protokoll}},
+		{"abgebrochen", &altsoftware.Ergebnis{Zeitpunkt: vorZweiTagen, Abgebrochen: true, Fehler: 1200, Protokoll: protokoll},
+			StufeKritisch, []string{"am 18.01.2027 13:00 ist abgebrochen; das Protokoll nennt 1.200 Fehler und 0 Warnungen", protokoll}},
+		{"unvollständig", &altsoftware.Ergebnis{Zeitpunkt: vorZweiTagen, Fehler: 1003, Warnungen: 5, Protokoll: protokoll},
+			StufeKritisch, []string{"ist unvollständig; das Protokoll nennt 1.003 Fehler und 5 Warnungen", protokoll}},
 		{"vollständig mit Warnungen", &altsoftware.Ergebnis{Zeitpunkt: vorZweiTagen, Vollstaendig: true, Warnungen: 3812, Protokoll: protokoll},
-			StufeWarnung, []string{"ist vollständig, mit 3812 Warnungen", protokoll}},
+			StufeWarnung, []string{"ist vollständig, mit 3.812 Warnungen", protokoll}},
 		{"vollständig ohne Warnung", &altsoftware.Ergebnis{Zeitpunkt: vorZweiTagen, Vollstaendig: true, Protokoll: protokoll},
 			StufeOK, []string{"ist vollständig, ohne Warnung"}},
 		{"genau eine Woche her: noch ein Befund", &altsoftware.Ergebnis{Zeitpunkt: jetzt.Add(-altsoftwareBefundDauer), Fehler: 1, Protokoll: protokoll},
 			StufeKritisch, []string{"unvollständig"}},
-		{"länger als eine Woche her: erledigt", &altsoftware.Ergebnis{Zeitpunkt: jetzt.Add(-8 * 24 * time.Hour), Fehler: 3, Warnungen: 2, Protokoll: protokoll},
-			StufeOK, []string{"Letzte Übernahme am 12.01.2027 13:00: unvollständig, 3 Fehler und 2 Warnungen"}},
+		{"länger als eine Woche her: erledigt", &altsoftware.Ergebnis{Zeitpunkt: jetzt.Add(-8 * 24 * time.Hour), Fehler: 1003, Warnungen: 2004, Protokoll: protokoll},
+			StufeOK, []string{"Letzte Übernahme am 12.01.2027 13:00: unvollständig, 1.003 Fehler und 2.004 Warnungen"}},
 	}
 	for _, fall := range faelle {
 		t.Run(fall.name, func(t *testing.T) {

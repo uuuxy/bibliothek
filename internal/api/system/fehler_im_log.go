@@ -15,6 +15,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/bereitschaft"
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/logger"
 	"bibliothek/internal/pkg/schulzeit"
 )
@@ -149,7 +150,7 @@ func weitereFehlermeldungen(n int) string {
 	if n == 1 {
 		return "1 weitere Fehlermeldung unter System → Einstellungen → Fehler im Log"
 	}
-	return fmt.Sprintf("%d weitere Fehlermeldungen unter System → Einstellungen → Fehler im Log", n)
+	return betrag.Ganzzahl(n) + " weitere Fehlermeldungen unter System → Einstellungen → Fehler im Log"
 }
 
 // weitereWarnungen zählt die Warnungen, die die Mail nicht einzeln nennt; eine Seite für sie gibt
@@ -158,14 +159,14 @@ func weitereWarnungen(n int) string {
 	if n == 1 {
 		return "1 weitere Warnung im Log"
 	}
-	return fmt.Sprintf("%d weitere Warnungen im Log", n)
+	return betrag.Ganzzahl(n) + " weitere Warnungen im Log"
 }
 
 func warnungenText(n int) string {
 	if n == 1 {
 		return "1 Warnung"
 	}
-	return fmt.Sprintf("%d Warnungen", n)
+	return betrag.Ganzzahl(n) + " Warnungen"
 }
 
 // fehlerZeilen nennt je Meldung eine Zeile, höchstens hoechstens (0 heißt alle); die Zeilen der
@@ -233,7 +234,7 @@ func fehlermeldungen(n int) string {
 	if n == 1 {
 		return "1 Fehlermeldung"
 	}
-	return fmt.Sprintf("%d Fehlermeldungen", n)
+	return betrag.Ganzzahl(n) + " Fehlermeldungen"
 }
 
 // zeitpunkt nennt eine Zeit für einen Satz: „heute um 11:47", „gestern um 16:10", „am 24.10. um 23:58".

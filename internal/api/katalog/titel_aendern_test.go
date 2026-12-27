@@ -108,7 +108,7 @@ func TestBereinigeTitelEingabe(t *testing.T) {
 			name:    "Bestand über der Grenze",
 			eingabe: titelAnfrage{Bestand: zeigerAuf(repository.HoechsterBestandJeTitel + 1)},
 			wantErr: true,
-			errMsg:  "Der Bestand darf höchstens 5000 Exemplare betragen",
+			errMsg:  "Der Bestand darf höchstens 5.000 Exemplare betragen",
 		},
 		{
 			name:    "Bestand an der Grenze",

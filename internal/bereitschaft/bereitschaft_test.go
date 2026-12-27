@@ -220,10 +220,10 @@ func TestBetriebsbereitschaft_MeldetJedeLuecke(t *testing.T) {
 		},
 		{
 			name:     "Ehemalige mit offenem Vorgang seit über einem Jahr",
-			aendere:  func(l *Lage) { l.EhemaligeMitOffenenVorgaengen = zahl(3) },
+			aendere:  func(l *Lage) { l.EhemaligeMitOffenenVorgaengen = zahl(1003) },
 			bereich:  "Ehemalige mit offenen Vorgängen",
 			stufe:    StufeWarnung,
-			enthaelt: "Verlust",
+			enthaelt: "1.003 Ehemalige haben",
 		},
 		{
 			// 2026 + 2 > 2027: zwei Jahre vor dem Ende der Tabelle kommt die Warnung.

@@ -13,6 +13,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/auth"
+	"bibliothek/internal/lusd"
 	"bibliothek/internal/pkg/csvutil"
 )
 
@@ -21,6 +22,14 @@ func TestLUSDDateiMeldung_ZuVieleZeilen(t *testing.T) {
 	meldung := lusdDateiMeldung(fmt.Errorf("lesen: %w", &csvutil.ZuVieleZeilen{Hoechstens: 5}))
 	if meldung != "Die Datei hat mehr als 5 Zeilen, höchstens 5 sind möglich" {
 		t.Errorf("Meldung %q, erwartet die Grenze", meldung)
+	}
+}
+
+// Die Schülerzahl steht in der Meldung wie im Hinweis derselben Seite (LusdImport.svelte): „1.250“.
+func TestLUSDLaufFehler_MassenabgangMitPunkt(t *testing.T) {
+	_, meldung := lusdLaufFehler(&lusd.MassenabgangFehler{Abgaenger: 1100, Aktive: 1250, SchwelleProzent: 30})
+	if !strings.HasPrefix(meldung, "1.100 von 1.250 aktiven Schülern würden zu Ehemaligen, die Schwelle liegt bei 30%.") {
+		t.Errorf("Meldung %q, erwartet beide Zahlen mit Punkt", meldung)
 	}
 }
 

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"strings"
+
+	"bibliothek/internal/pkg/betrag"
 )
 
 // HoechstensZeilen ist die Zahl der Datenzeilen, die ein Import ohne eigene Grenze höchstens
@@ -24,7 +26,8 @@ func (e *ZuVieleZeilen) Error() string {
 
 // Meldung ist der Satz für die Person, die die Datei hochlädt.
 func (e *ZuVieleZeilen) Meldung() string {
-	return fmt.Sprintf("Die Datei hat mehr als %d Zeilen, höchstens %d sind möglich", e.Hoechstens, e.Hoechstens)
+	grenze := betrag.Ganzzahl(e.Hoechstens)
+	return "Die Datei hat mehr als " + grenze + " Zeilen, höchstens " + grenze + " sind möglich"
 }
 
 // LeseZeilen liest die Kopfzeile und höchstens hoechstens Datenzeilen, sonst *ZuVieleZeilen.

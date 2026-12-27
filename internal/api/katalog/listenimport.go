@@ -15,6 +15,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/katalogdienste"
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/csvutil"
 	"bibliothek/internal/pkg/isbnutil"
 	"bibliothek/internal/pkg/lmf"
@@ -202,7 +203,7 @@ func (t *Tueren) bereiteImportZeilenVor(w http.ResponseWriter, r *http.Request) 
 	}
 
 	if len(datenZeilen) > maxImportZeilen {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, fmt.Sprintf("Die Datei hat %d Zeilen, höchstens %d sind möglich", len(datenZeilen), maxImportZeilen), nil)
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, fmt.Sprintf("Die Datei hat %s Zeilen, höchstens %s sind möglich", betrag.Ganzzahl(len(datenZeilen)), betrag.Ganzzahl(maxImportZeilen)), nil)
 		return nil, nil, false
 	}
 
@@ -309,22 +310,21 @@ func pruefeImportMenge(eintraege []repository.KatalogTitel) (int, map[string]any
 		return 0, nil
 	}
 	return http.StatusBadRequest, map[string]any{"error": fmt.Sprintf(
-		"Nichts importiert: Die Liste nennt zusammen %d Exemplare, auf einmal gehen höchstens %d. Steht in der Spalte des Bestands wirklich die Stückzahl?",
-		summe, repository.HoechstensNummernJeVergabe)}
+		"Nichts importiert: Die Liste nennt zusammen %s Exemplare, auf einmal gehen höchstens %s. Steht in der Spalte des Bestands wirklich die Stückzahl?",
+		betrag.Ganzzahl(summe), betrag.Ganzzahl(repository.HoechstensNummernJeVergabe))}
 }
 
-// importAntwort formt das Ergebnis eines Laufs — eine Stelle, weil dieselbe Antwort
-// beim Wiederholungsaufruf aus dem Idempotenz-Gedächtnis kommt. Der Text des Fehlers ist für das
-// Log geschrieben und geht nicht hinaus (docs/STIL.md 11); die Meldung nennt nur einen Grund, den
-// repository für die Oberfläche formuliert hat.
+// importAntwort formt das Ergebnis eines Laufs, auch für den Wiederholungsaufruf aus dem
+// Idempotenz-Gedächtnis. Der Text des Fehlers ist für das Log geschrieben und geht nicht hinaus
+// (docs/STIL.md 11); die Meldung nennt nur einen Grund, den repository für die Oberfläche formuliert.
 func importAntwort(importiert, gescheitert int32, ersterFehler error) (int, map[string]any) {
 	if importiert == 0 && gescheitert > 0 {
 		return http.StatusBadRequest, map[string]any{"error": repository.MitGrund("Keine Zeile der Liste ließ sich importieren", ersterFehler)}
 	}
 
-	zusammenfassung := fmt.Sprintf("%d Titel importiert", importiert)
+	zusammenfassung := betrag.Ganzzahl(int(importiert)) + " Titel importiert"
 	if gescheitert > 0 {
-		zusammenfassung += fmt.Sprintf(", %d fehlgeschlagen", gescheitert)
+		zusammenfassung += ", " + betrag.Ganzzahl(int(gescheitert)) + " fehlgeschlagen"
 	}
 	return http.StatusOK, map[string]any{
 		"message":  zusammenfassung,

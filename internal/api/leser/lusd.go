@@ -15,6 +15,7 @@ import (
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
 	"bibliothek/internal/lusd"
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/closeutil"
 	"bibliothek/internal/pkg/csvutil"
 	"bibliothek/internal/repository"
@@ -208,9 +209,9 @@ func lusdLaufFehler(err error) (status int, meldung string) {
 	var wahl *lusd.UmbenennungUngueltigFehler
 	switch {
 	case errors.As(err, &massenabgang):
-		return http.StatusConflict, fmt.Sprintf("%d von %d aktiven Schülern würden zu Ehemaligen, die Schwelle liegt bei %d%%. "+
+		return http.StatusConflict, fmt.Sprintf("%s von %s aktiven Schülern würden zu Ehemaligen, die Schwelle liegt bei %d%%. "+
 			"Bitte die Datei prüfen. Ist der Massenabgang zum Schuljahreswechsel beabsichtigt, den Import mit "+
-			"Bestätigung wiederholen.", massenabgang.Abgaenger, massenabgang.Aktive, massenabgang.SchwelleProzent)
+			"Bestätigung wiederholen.", betrag.Ganzzahl(massenabgang.Abgaenger), betrag.Ganzzahl(massenabgang.Aktive), massenabgang.SchwelleProzent)
 	case errors.As(err, &wahl):
 		return http.StatusBadRequest, fmt.Sprintf("Die Zuordnung für %s ist nicht mehr gültig. Bitte die Vorschau neu laden.", fundstelleText(wahl.Fundstelle))
 	}

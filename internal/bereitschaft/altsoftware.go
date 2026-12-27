@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/schulzeit"
 )
 
@@ -38,17 +39,17 @@ func pruefeAltsoftwareUebernahme(l Lage) Befund {
 	switch {
 	case e.Abgebrochen:
 		b.Stufe = StufeKritisch
-		b.Befund = fmt.Sprintf("Die Übernahme am %s ist abgebrochen; das Protokoll nennt %d Fehler und %s", am, e.Fehler, warnungenText(e.Warnungen))
+		b.Befund = fmt.Sprintf("Die Übernahme am %s ist abgebrochen; das Protokoll nennt %s Fehler und %s", am, betrag.Ganzzahl(e.Fehler), warnungenText(e.Warnungen))
 		b.Folge = "Aus der bisherigen Bibliothekssoftware ist nichts angekommen: Ein abgebrochener Lauf schreibt nichts"
 		b.Abhilfe = protokoll + " Die Ursache steht in der Ausgabe des Laufs und im Protokoll; danach die Übernahme neu starten"
 	case !e.Vollstaendig:
 		b.Stufe = StufeKritisch
-		b.Befund = fmt.Sprintf("Die Übernahme am %s ist unvollständig; das Protokoll nennt %d Fehler und %s", am, e.Fehler, warnungenText(e.Warnungen))
+		b.Befund = fmt.Sprintf("Die Übernahme am %s ist unvollständig; das Protokoll nennt %s Fehler und %s", am, betrag.Ganzzahl(e.Fehler), warnungenText(e.Warnungen))
 		b.Folge = "Nicht jeder Datensatz aus der bisherigen Bibliothekssoftware ist angekommen"
 		b.Abhilfe = protokoll + " Es nennt jeden fehlenden Datensatz mit seiner Kennung aus der bisherigen Bibliothekssoftware"
 	case e.Warnungen > 0:
 		b.Stufe = StufeWarnung
-		b.Befund = fmt.Sprintf("Die Übernahme am %s ist vollständig, mit %d Warnungen im Protokoll", am, e.Warnungen)
+		b.Befund = fmt.Sprintf("Die Übernahme am %s ist vollständig, mit %s Warnungen im Protokoll", am, betrag.Ganzzahl(e.Warnungen))
 		b.Folge = "Jeder Datensatz ist angekommen; die Warnungen nennen, was dabei angepasst wurde, etwa eine ungültige ISBN"
 		b.Abhilfe = protokoll
 	default:
@@ -62,9 +63,9 @@ func pruefeAltsoftwareUebernahme(l Lage) Befund {
 func altsoftwareZusammenfassung(abgebrochen, vollstaendig bool, fehler, warnungen int) string {
 	switch {
 	case abgebrochen:
-		return fmt.Sprintf("abgebrochen, %d Fehler und %s", fehler, warnungenText(warnungen))
+		return fmt.Sprintf("abgebrochen, %s Fehler und %s", betrag.Ganzzahl(fehler), warnungenText(warnungen))
 	case !vollstaendig:
-		return fmt.Sprintf("unvollständig, %d Fehler und %s", fehler, warnungenText(warnungen))
+		return fmt.Sprintf("unvollständig, %s Fehler und %s", betrag.Ganzzahl(fehler), warnungenText(warnungen))
 	}
 	return "vollständig, " + warnungenText(warnungen)
 }
@@ -74,5 +75,5 @@ func warnungenText(n int) string {
 	if n == 1 {
 		return "1 Warnung"
 	}
-	return fmt.Sprintf("%d Warnungen", n)
+	return betrag.Ganzzahl(n) + " Warnungen"
 }

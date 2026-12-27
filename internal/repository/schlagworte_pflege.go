@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"bibliothek/internal/db"
+	"bibliothek/internal/pkg/betrag"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -294,19 +295,18 @@ type SchlagwortLoeschung struct {
 	Namen    []string
 }
 
-// LoescheSchlagworte löscht die gewählten Wörter in einer Transaktion — alle oder keins; die
-// Titel verlieren sie, die Verweise darauf fallen mit (ON DELETE CASCADE). Mehrere auf einmal
-// wie in der bisherigen Bibliothekssoftware („Datenbearbeitung", Markieren und Löschen), für das Aufräumen nach dem
-// Einlesen der Schlagworte aus der bisherigen Bibliothekssoftware. Ein einzelnes Wort ist eine Liste mit
-// einem Eintrag: eine Tür, eine Regel. Gibt es eine Kennung nicht (mehr), löscht die Tür
-// nichts (ErrSchlagwortNichtGefunden) — die Pflegeseite lädt dann den neuen Stand.
+// LoescheSchlagworte löscht die gewählten Wörter in einer Transaktion, alle oder keins; die Titel
+// verlieren sie, die Verweise darauf fallen mit (ON DELETE CASCADE). Mehrere auf einmal braucht das
+// Aufräumen nach dem Einlesen der Schlagworte aus der bisherigen Bibliothekssoftware; ein einzelnes
+// Wort ist eine Liste mit einem Eintrag. Gibt es eine Kennung nicht (mehr), löscht die Tür nichts
+// (ErrSchlagwortNichtGefunden), und die Pflegeseite lädt den neuen Stand.
 func LoescheSchlagworte(ctx context.Context, q Datenbank, ids []string) (SchlagwortLoeschung, error) {
 	var ergebnis SchlagwortLoeschung
 	if len(ids) == 0 {
 		return ergebnis, regelVerletzt(ErrSchlagwortUngueltig, "kein Schlagwort gewählt")
 	}
 	if len(ids) > schlagworteLoeschenMax {
-		return ergebnis, regelVerletzt(ErrSchlagwortUngueltig, "höchstens %d Schlagworte auf einmal", schlagworteLoeschenMax)
+		return ergebnis, regelVerletzt(ErrSchlagwortUngueltig, "höchstens %s Schlagworte auf einmal", betrag.Ganzzahl(schlagworteLoeschenMax))
 	}
 	tx, err := q.Begin(ctx)
 	if err != nil {

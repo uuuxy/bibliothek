@@ -81,3 +81,10 @@ func TestLeseZeilen_BrichtUeberDerGrenzeAb(t *testing.T) {
 		t.Errorf("Kopfzeile und 4 Zeilen: %v, erwartet *ZuVieleZeilen mit 3", err)
 	}
 }
+
+func TestZuVieleZeilen_MeldungMitPunkt(t *testing.T) {
+	const erwartet = "Die Datei hat mehr als 1.000.000 Zeilen, höchstens 1.000.000 sind möglich"
+	if got := (&ZuVieleZeilen{Hoechstens: HoechstensZeilen}).Meldung(); got != erwartet {
+		t.Errorf("Meldung() = %q, erwartet %q", got, erwartet)
+	}
+}

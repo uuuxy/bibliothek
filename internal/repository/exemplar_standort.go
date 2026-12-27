@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	"bibliothek/internal/db"
+	"bibliothek/internal/pkg/betrag"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -274,7 +275,7 @@ func pruefeStandortAenderung(a StandortAenderung) error {
 	case len(a.ExemplarIDs) == 0:
 		return regelVerletzt(ErrStandortUngueltig, "kein Exemplar gewählt")
 	case len(a.ExemplarIDs) > exemplarStandortListeMax:
-		return regelVerletzt(ErrStandortUngueltig, "höchstens %d Exemplare auf einmal", exemplarStandortListeMax)
+		return regelVerletzt(ErrStandortUngueltig, "höchstens %s Exemplare auf einmal", betrag.Ganzzahl(exemplarStandortListeMax))
 	case a.BearbeiterID == "":
 		return regelVerletzt(ErrStandortUngueltig, "ohne Bearbeiter")
 	}

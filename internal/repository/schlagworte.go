@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"bibliothek/internal/db"
+	"bibliothek/internal/pkg/betrag"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -239,7 +240,7 @@ func SetzeSchlagwortAnTiteln(ctx context.Context, q Datenbank, a SchlagwortAnTit
 		return "", nil, err
 	}
 	if len(a.TitelIDs) > schlagwortTitelMax {
-		return "", nil, regelVerletzt(ErrSchlagwortUngueltig, "höchstens %d Titel auf einmal, genannt waren %d", schlagwortTitelMax, len(a.TitelIDs))
+		return "", nil, regelVerletzt(ErrSchlagwortUngueltig, "höchstens %s Titel auf einmal, genannt waren %s", betrag.Ganzzahl(schlagwortTitelMax), betrag.Ganzzahl(len(a.TitelIDs)))
 	}
 	tx, err := q.Begin(ctx)
 	if err != nil {

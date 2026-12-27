@@ -141,7 +141,7 @@ func TestEtikettenAuswahl_FachUndNummernbereich(t *testing.T) {
 		FROM generate_series(1, $1::int) n`, MaxBuchEtiketten+1); err != nil {
 		t.Fatalf("viele Exemplare: %v", err)
 	}
-	abgelehnt(url.Values{"fach": {"Deutsch"}}, "Mehr als 5000 Exemplare")
-	abgelehnt(url.Values{"von": {"M-1"}, "bis": {"M-6000"}}, "Mehr als 5000 Exemplare")
+	abgelehnt(url.Values{"fach": {"Deutsch"}}, "Mehr als 5.000 Exemplare")
+	abgelehnt(url.Values{"von": {"M-1"}, "bis": {"M-6000"}}, "Mehr als 5.000 Exemplare")
 	erwarte(url.Values{"von": {"M-4999"}, "bis": {"M-5001"}}, "M-4999", "M-5000", "M-5001")
 }

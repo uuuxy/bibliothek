@@ -245,7 +245,7 @@ func pruefeBestand(bestand *int) error {
 		return apierrors.BadRequest("Der Bestand darf nicht negativ sein", nil)
 	}
 	if *bestand > repository.HoechsterBestandJeTitel {
-		return apierrors.BadRequest(fmt.Sprintf("Der Bestand darf höchstens %d Exemplare betragen", repository.HoechsterBestandJeTitel), nil)
+		return apierrors.BadRequest(fmt.Sprintf("Der Bestand darf höchstens %s Exemplare betragen", betrag.Ganzzahl(repository.HoechsterBestandJeTitel)), nil)
 	}
 	return nil
 }

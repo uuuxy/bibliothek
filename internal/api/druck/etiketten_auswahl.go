@@ -11,6 +11,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
 )
@@ -32,7 +33,7 @@ func (t *Tueren) EtikettenAuswahl() http.HandlerFunc {
 		}
 		if len(zeilen) > MaxBuchEtiketten {
 			return apierrors.BadRequest(fmt.Sprintf(
-				"Mehr als %d Exemplare auf einmal. Bitte einen kleineren Nummernbereich wählen.", MaxBuchEtiketten), nil)
+				"Mehr als %s Exemplare auf einmal. Bitte einen kleineren Nummernbereich wählen.", betrag.Ganzzahl(MaxBuchEtiketten)), nil)
 		}
 		liste := make([]ExemplarOhneEtikett, 0, len(zeilen))
 		for _, z := range zeilen {

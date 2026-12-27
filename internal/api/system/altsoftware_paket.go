@@ -11,6 +11,7 @@ import (
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/auth"
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/closeutil"
 	"bibliothek/internal/service"
 )
@@ -211,6 +212,6 @@ func paketFehlerantwort(err error) (int, string) {
 
 // meldungBelegteDatenbank nennt, was schon im Programm steht.
 func meldungBelegteDatenbank(f *altsoftware.BelegteDatenbankFehler) string {
-	return fmt.Sprintf("Im Programm stehen schon %d Titel, %d Exemplare, %d Schüler und %d Ausleihen. "+
-		"Die Übernahme braucht ein leeres Programm.", f.Titel, f.Exemplare, f.Schueler, f.Ausleihen)
+	return fmt.Sprintf("Im Programm stehen schon %s Titel, %s Exemplare, %s Schüler und %s Ausleihen. "+
+		"Die Übernahme braucht ein leeres Programm.", betrag.Ganzzahl(f.Titel), betrag.Ganzzahl(f.Exemplare), betrag.Ganzzahl(f.Schueler), betrag.Ganzzahl(f.Ausleihen))
 }

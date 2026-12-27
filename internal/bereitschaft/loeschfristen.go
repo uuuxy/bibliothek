@@ -3,6 +3,8 @@ package bereitschaft
 import (
 	"fmt"
 	"strings"
+
+	"bibliothek/internal/pkg/betrag"
 )
 
 // pruefeLoeschroutinen fragt, ob die nächtlichen Löschroutinen tun, was sie sollen. Gemessen
@@ -75,7 +77,7 @@ func pruefeEhemaligeOffen(l Lage) Befund {
 	n := *l.EhemaligeMitOffenenVorgaengen
 	if n > 0 {
 		b.Stufe = StufeWarnung
-		b.Befund = fmt.Sprintf("%d Ehemalige haben seit mehr als einem Jahr ein offenes Buch oder eine unbezahlte Forderung", n)
+		b.Befund = betrag.Ganzzahl(n) + " Ehemalige haben seit mehr als einem Jahr ein offenes Buch oder eine unbezahlte Forderung"
 		b.Folge = "Solange der Vorgang offen ist, bleiben Name und Anschrift gespeichert. Karenz, Anonymisierung und Löschung greifen nicht (Art. 5 Abs. 1 lit. e DSGVO)."
 		b.Abhilfe = "Leserdatei → Ehemalige → Akte öffnen: das Buch als Verlust melden, das schließt die Ausleihe und legt die Forderung an, dann die Forderung als bezahlt oder storniert buchen. Danach anonymisiert und löscht das System von selbst."
 		return b
@@ -104,7 +106,7 @@ func pruefeNachbuchMeldungenOffen(l Lage) Befund {
 	n := *l.NachbuchMeldungenOffen
 	if n > 0 {
 		b.Stufe = StufeWarnung
-		b.Befund = fmt.Sprintf("%d Nachbuch-Meldungen sind seit mehr als zwei Wochen nicht quittiert", n)
+		b.Befund = betrag.Ganzzahl(n) + " Nachbuch-Meldungen sind seit mehr als zwei Wochen nicht quittiert"
 		b.Folge = "Ein umgebuchtes oder abgewiesenes Buch aus dem Offline-Betrieb hat niemand angesehen; die Beteiligten stehen mit Namen darin, ohne Frist"
 		b.Abhilfe = "Theke → Meldungen: jede Zeile prüfen und quittieren. Quittierte Meldungen löscht das System nach der Lesehistorie-Frist von selbst."
 		return b

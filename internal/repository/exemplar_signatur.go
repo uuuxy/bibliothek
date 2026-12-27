@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"bibliothek/internal/db"
+	"bibliothek/internal/pkg/betrag"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -135,7 +136,7 @@ func pruefeSignaturAenderung(a SignaturAenderung) error {
 	case len(a.ExemplarIDs) == 0:
 		return regelVerletzt(ErrSignaturUngueltig, "kein Exemplar gewählt")
 	case len(a.ExemplarIDs) > exemplarEigentumListeMax:
-		return regelVerletzt(ErrSignaturUngueltig, "höchstens %d Exemplare auf einmal", exemplarEigentumListeMax)
+		return regelVerletzt(ErrSignaturUngueltig, "höchstens %s Exemplare auf einmal", betrag.Ganzzahl(exemplarEigentumListeMax))
 	case a.BearbeiterID == "":
 		return regelVerletzt(ErrSignaturUngueltig, "ohne Bearbeiter")
 	case utf8.RuneCountInString(a.Signatur) > exemplarSignaturMaxZeichen:

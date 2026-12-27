@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -36,7 +35,7 @@ func TestEtikettenbogen_ZuGrosserAuftrag(t *testing.T) {
 			if rec.Code != http.StatusBadRequest {
 				t.Fatalf("Status %d, erwartet 400", rec.Code)
 			}
-			if !strings.Contains(rec.Body.String(), strconv.Itoa(druck.MaxBuchEtiketten)) {
+			if !strings.Contains(rec.Body.String(), "Höchstens 5.000 Etiketten je Druckauftrag, gewählt sind 5.001") {
 				t.Errorf("die Meldung nennt die Grenze nicht: %s", rec.Body.String())
 			}
 		})

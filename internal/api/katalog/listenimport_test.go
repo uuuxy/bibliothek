@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+
+	"bibliothek/internal/repository"
 )
 
 func TestLeseCSVZeilen(t *testing.T) {
@@ -199,5 +201,18 @@ func TestVerarbeiteImportZeile_ZeileEndetVorDerISBN(t *testing.T) {
 	eintrag, err := verarbeiteImportZeile(context.Background(), konfig)
 	if err != nil || eintrag != nil {
 		t.Errorf("verarbeiteImportZeile = %v, %v; erwartet eine übersprungene Zeile", eintrag, err)
+	}
+}
+
+// Anzahlen ab tausend stehen in den Meldungen wie auf der Seite: „1.234“.
+func TestListenimport_MeldungenMitPunkt(t *testing.T) {
+	if _, antwort := importAntwort(1234, 1005, nil); antwort["message"] != "1.234 Titel importiert, 1.005 fehlgeschlagen" {
+		t.Errorf("importAntwort(1234, 1005) = %v", antwort["message"])
+	}
+	_, antwort := pruefeImportMenge([]repository.KatalogTitel{{Bestand: repository.HoechstensNummernJeVergabe + 1}})
+	const erwartet = "Nichts importiert: Die Liste nennt zusammen 200.001 Exemplare, auf einmal gehen höchstens 200.000. " +
+		"Steht in der Spalte des Bestands wirklich die Stückzahl?"
+	if antwort["error"] != erwartet {
+		t.Errorf("pruefeImportMenge(200001) = %v, erwartet %q", antwort["error"], erwartet)
 	}
 }

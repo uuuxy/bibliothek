@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"bibliothek/internal/db"
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/mitteltopf"
 
 	"github.com/jackc/pgx/v5"
@@ -148,7 +149,7 @@ func pruefeEigentumAenderung(a EigentumAenderung) error {
 	case len(a.ExemplarIDs) == 0:
 		return regelVerletzt(ErrEigentumUngueltig, "kein Exemplar gewählt")
 	case len(a.ExemplarIDs) > exemplarEigentumListeMax:
-		return regelVerletzt(ErrEigentumUngueltig, "höchstens %d Exemplare auf einmal", exemplarEigentumListeMax)
+		return regelVerletzt(ErrEigentumUngueltig, "höchstens %s Exemplare auf einmal", betrag.Ganzzahl(exemplarEigentumListeMax))
 	case a.Eigentum != "" && !mitteltopf.IstGueltig(a.Eigentum):
 		return regelVerletzt(ErrEigentumUngueltig, "unbekanntes Eigentum „%s“", a.Eigentum)
 	case strings.TrimSpace(a.Grund) == "":

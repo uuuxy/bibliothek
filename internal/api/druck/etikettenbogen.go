@@ -11,6 +11,7 @@ import (
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/buchetikett"
 	"bibliothek/internal/pdf"
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/repository"
 
 	"github.com/phpdave11/gofpdf"
@@ -62,8 +63,8 @@ func pruefeEtikettenbogenAnfrage(req *etikettenbogenAnfrage) error {
 		return apierrors.BadRequest("Keine Exemplare angegeben", nil)
 	}
 	if len(req.Etiketten) > MaxBuchEtiketten {
-		return apierrors.BadRequest(fmt.Sprintf("Höchstens %d Etiketten je Druckauftrag, gewählt sind %d",
-			MaxBuchEtiketten, len(req.Etiketten)), nil)
+		return apierrors.BadRequest(fmt.Sprintf("Höchstens %s Etiketten je Druckauftrag, gewählt sind %s",
+			betrag.Ganzzahl(MaxBuchEtiketten), betrag.Ganzzahl(len(req.Etiketten))), nil)
 	}
 	if req.SignaturSchrift == 0 {
 		req.SignaturSchrift = pdf.SignaturSchriftVorgabe
