@@ -9,7 +9,7 @@
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Menue from '../ui/Menue.svelte';
 	import { bestaetigen, loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
-	import { formatDatum, formatZeitpunkt, verbindeSaetze } from '../../utils/format.js';
+	import { formatDatum, formatZahl, formatZeitpunkt, verbindeSaetze } from '../../utils/format.js';
 
 	/**
 	 * Die Felder der Inventur-Fassade (useInventur), die diese Abschnitte lesen.
@@ -74,9 +74,8 @@
 				<div class="min-w-0">
 					<div class="truncate text-body-large-emphasized">{session.label}</div>
 					<div class="text-xs">
-						{session.erwartet - session.fehlend} von {session.erwartet} erfasst · seit {formatZeitpunkt(
-							session.gestartet_am
-						)}
+						{formatZahl(session.erwartet - session.fehlend)} von {formatZahl(session.erwartet)} erfasst
+						· seit {formatZeitpunkt(session.gestartet_am)}
 					</div>
 				</div>
 				<div class="flex items-center gap-2 shrink-0">
@@ -120,11 +119,13 @@
 				<div class="min-w-0">
 					<div class="text-on-surface truncate text-body-large-emphasized">{inventur.label}</div>
 					<div class="text-xs text-on-surface-variant">
-						{formatDatum(inventur.abgeschlossen_am)} · {inventur.erfasst} erfasst ·
+						{formatDatum(inventur.abgeschlossen_am)} · {formatZahl(inventur.erfasst)} erfasst ·
 						{#if inventur.verworfen}
 							verworfen
 						{:else if inventur.verluste > 0}
-							<span class="text-error text-body-small-emphasized">{inventur.verluste} fehlend</span>
+							<span class="text-error text-body-small-emphasized">
+								{formatZahl(inventur.verluste)} fehlend
+							</span>
 						{:else}
 							vollständig
 						{/if}

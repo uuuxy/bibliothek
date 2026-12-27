@@ -109,7 +109,7 @@
 								{bucket.label}
 							</span>
 							<span class="text-body-medium-emphasized tabular-nums text-on-surface">
-								{bucket.count}
+								{formatZahl(bucket.count)}
 							</span>
 						</div>
 						<!-- Grau; nur die längst-überfällige Gruppe steht in der Warnrolle. -->

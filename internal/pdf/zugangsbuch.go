@@ -2,11 +2,11 @@ package pdf
 
 import (
 	"bytes"
-	"fmt"
 	"time"
 
 	"github.com/phpdave11/gofpdf"
 
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/pdfzeichen"
 )
 
@@ -89,7 +89,7 @@ func zugangsbuchAbschnitt(p *gofpdf.Fpdf, tr func(string) string, abschnitt Zuga
 	t.beginne(p, tr)
 	for _, z := range zeilen {
 		t.zeichneZeile(p, tr, textZellen(
-			z.Datum.Format(datumsformat), z.Titel, fmt.Sprint(z.Anzahl), z.Barcodes, z.Lieferant)...)
+			z.Datum.Format(datumsformat), z.Titel, betrag.Ganzzahl(z.Anzahl), z.Barcodes, z.Lieferant)...)
 	}
 
 	p.Ln(2)

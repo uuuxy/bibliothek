@@ -157,7 +157,7 @@
 			{#if titelListe.length > appState.titelGezeigt}
 				<div class="flex justify-center p-4">
 					<Button variant="secondary" onclick={() => (appState.titelGezeigt += 50)}>
-						Weitere Bücher laden, noch {titelListe.length - appState.titelGezeigt} übrig
+						Weitere Bücher laden, noch {formatZahl(titelListe.length - appState.titelGezeigt)} übrig
 					</Button>
 				</div>
 			{/if}

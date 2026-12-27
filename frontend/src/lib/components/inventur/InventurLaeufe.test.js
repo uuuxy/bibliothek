@@ -137,6 +137,19 @@ describe('InventurLaeufe', () => {
 		await vi.waitFor(() => expect(a.verwerfeLauf).toHaveBeenCalledWith(lauf));
 	});
 
+	// Eine Inventur der ganzen Bibliothek zählt in Tausendern.
+	it('schreibt Anzahlen ab tausend mit Punkt', () => {
+		const a = ablauf({
+			offeneLaeufe: [{ session_id: 's1', label: 'Alles', erwartet: 6321, fehlend: 2201 }],
+			frueher: frueheres({ laeufe: [{ ...fruehereInventur, erfasst: 5204, verluste: 1117 }] })
+		});
+		const screen = render(InventurLaeufe, { ablauf: a, darfVerwalten: true });
+
+		expect(screen.getByText(/4\.120 von 6\.321 erfasst/)).toBeTruthy();
+		expect(screen.getByText(/5\.204 erfasst/)).toBeTruthy();
+		expect(screen.getByText('1.117 fehlend')).toBeTruthy();
+	});
+
 	// Ältere Inventuren stehen nicht still außerhalb der Liste: „Mehr laden" nennt ihre Zahl und
 	// holt sie; ohne weitere steht kein Knopf da.
 	it('holt mit „Mehr laden" die älteren Inventuren und nennt ihre Zahl', async () => {

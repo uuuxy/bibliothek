@@ -42,6 +42,7 @@
 	import Icon from '../ui/Icon.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
 	import BestellStandChip from './BestellStandChip.svelte';
+	import { formatZahl } from '../../utils/format.js';
 
 	/**
 	 * @type {{
@@ -129,7 +130,7 @@
 						<BestellStandChip bestellung={b} />
 					</td>
 					<td class="text-right whitespace-nowrap tabular-nums">
-						{b.anzahl_exemplare}
+						{formatZahl(b.anzahl_exemplare)}
 					</td>
 					{#if bestellStore.preiseErfassen}
 						<td class="text-right whitespace-nowrap tabular-nums text-body-medium-emphasized">

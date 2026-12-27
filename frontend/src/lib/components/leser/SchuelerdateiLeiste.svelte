@@ -3,6 +3,7 @@
 	import Suchpille from '../ui/Suchpille.svelte';
 	import Button from '../ui/Button.svelte';
 	import Select from '../ui/Select.svelte';
+	import { formatZahl } from '../../utils/format.js';
 
 	/**
 	 * jahrgang: '' = alle; eine Auswahl nach Jahrgängen, nicht nach Klassen.
@@ -80,9 +81,9 @@
 			{#if gekuerzt}
 				<!-- Der Satz unter der Zeile sagt es. -->
 			{:else if suchend}
-				Treffer: {trefferzahl}
+				Treffer: {formatZahl(trefferzahl)}
 			{:else}
-				Einträge: {trefferzahl}
+				Einträge: {formatZahl(trefferzahl)}
 			{/if}
 		</div>
 	</div>

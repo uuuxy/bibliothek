@@ -6,6 +6,7 @@
 <script>
 	import Dialog from '../ui/Dialog.svelte';
 	import Button from '../ui/Button.svelte';
+	import { anzahlText, formatZahl } from '../../utils/format.js';
 
 	/** @type {{ open: boolean, anzahl: number, laeuft: boolean, onConfirm: () => void, onClose: () => void }} */
 	let { open, anzahl, laeuft, onConfirm, onClose } = $props();
@@ -17,15 +18,14 @@
 	{/snippet}
 	<div class="p-6 space-y-4">
 		<p class="text-sm text-on-surface-variant">
-			{anzahl}
-			{anzahl === 1 ? 'Exemplar wird' : 'Exemplare werden'} unwiderruflich aus dem Katalog entfernt. Der
-			Fehlbestandsbericht selbst bleibt erhalten, nur die Datensätze der Exemplare sind danach weg, das
-			lässt sich nicht rückgängig machen.
+			{anzahlText(anzahl, 'Exemplar wird', 'Exemplare werden')} unwiderruflich aus dem Katalog entfernt.
+			Der Fehlbestandsbericht selbst bleibt erhalten, nur die Datensätze der Exemplare sind danach weg,
+			das lässt sich nicht rückgängig machen.
 		</p>
 		<div class="flex justify-end gap-2 pt-2">
 			<Button variant="ghost" onclick={onClose}>Abbrechen</Button>
 			<Button variant="danger-solid" onclick={onConfirm} disabled={laeuft}>
-				{laeuft ? 'Wird gelöscht …' : `${anzahl} endgültig löschen`}
+				{laeuft ? 'Wird gelöscht …' : `${formatZahl(anzahl)} endgültig löschen`}
 			</Button>
 		</div>
 	</div>

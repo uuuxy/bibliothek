@@ -20,6 +20,11 @@ describe('OmniboxTreffer: Überschrift der Gruppe', () => {
 		expect(screen.getByText('Leser · 2 von 37')).toBeTruthy();
 	});
 
+	it('schreibt eine Gesamtzahl ab tausend mit Punkt', () => {
+		const screen = zeige({ students: leser(2), studentsTotal: 1342 });
+		expect(screen.getByText('Leser · 2 von 1.342')).toBeTruthy();
+	});
+
 	it('nennt nur die Zahl, wenn alle Treffer dastehen', () => {
 		const screen = zeige({ students: leser(2), studentsTotal: 2 });
 		expect(screen.getByText('Leser · 2')).toBeTruthy();

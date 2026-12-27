@@ -102,7 +102,7 @@ func abgangsbuchAbschnitt(p *gofpdf.Fpdf, tr func(string) string, abschnitt Abga
 	t.beginne(p, tr)
 	for _, z := range zeilen {
 		t.zeichneZeile(p, tr, textZellen(
-			z.Datum.Format(datumsformat), z.Titel, z.Signatur, z.GrundText, fmt.Sprint(z.Anzahl), z.Barcodes)...)
+			z.Datum.Format(datumsformat), z.Titel, z.Signatur, z.GrundText, betrag.Ganzzahl(z.Anzahl), z.Barcodes)...)
 	}
 
 	p.Ln(2)

@@ -19,7 +19,7 @@
 		umbenennungenFormwert,
 		vorausgewaehlteZeilen
 	} from './lusdPaare.js';
-	import { formatDateigroesse as groesse } from '../../utils/format.js';
+	import { anzahlText, formatDateigroesse as groesse, formatZahl } from '../../utils/format.js';
 
 	/** @typedef {import('./lusdVorschauRubriken.js').LusdPreviewResult} LusdPreviewResult */
 
@@ -33,8 +33,7 @@
 	let probeErgebnis = $state(/** @type {LusdPreviewResult | null} */ (null));
 	let importErgebnis = $state(/** @type {LusdPreviewResult | null} */ (null));
 	let fehler = $state(/** @type {string | null} */ (null));
-	/** Vom Admin bestätigte Umbenennungs-Paare (Zeilennummern der Datei); wird in
-	 *  place geändert — SvelteSet ist selbst reaktiv, ein $state-Umschlag wäre doppelt. */
+	/** Bestätigte Umbenennungs-Paare (Zeilennummern der Datei); SvelteSet ist selbst reaktiv. */
 	const gewaehltePaare = new SvelteSet();
 
 	const vorschau = $derived(probeErgebnis && mitGewaehltenPaaren(probeErgebnis, gewaehltePaare));
@@ -215,8 +214,9 @@
 						class="flex items-center gap-2 rounded-xl bg-warning-container px-4 py-3 text-sm text-on-warning-container"
 					>
 						<Icon name="warning" /><span>
-							Auffällig viele Ehemalige: {vorschau.graduates.length} von {vorschau.active_db_students}
-							aktiven Schülern. Datei vor dem Import genau prüfen.
+							Auffällig viele Ehemalige: {formatZahl(vorschau.graduates.length)} von
+							{anzahlText(vorschau.active_db_students, 'aktivem Schüler', 'aktiven Schülern')}.
+							Datei vor dem Import genau prüfen.
 						</span>
 					</div>
 				{/if}

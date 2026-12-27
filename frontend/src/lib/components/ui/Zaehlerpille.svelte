@@ -1,4 +1,6 @@
 <script>
+	import { formatZahl } from '../../utils/format.js';
+
 	/**
 	 * @component Zaehlerpille — das Zähler-Badge nach Material 3 („large badge"), eine
 	 * Fassung für Seitenleiste und Reiter: Mit zweien stünde dieselbe Zahl einmal als
@@ -43,5 +45,5 @@
 	>
 		{text}
 	</span>
-	<span class="sr-only">{anzahl} {beschreibung}</span>
+	<span class="sr-only">{formatZahl(anzahl)} {beschreibung}</span>
 {/if}

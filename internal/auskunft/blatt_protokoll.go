@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
@@ -108,7 +107,7 @@ func dsgvoVerwaltungsVorgang(aktion string) string {
 }
 
 func dsgvoProtokollAbschnitt(b *pdf.AuskunftBlatt, eintraege []ProtokollEintrag) {
-	b.ZeichneAbschnitt(fmt.Sprintf("8. Protokolleinträge zu diesem Datensatz: %d", len(eintraege)))
+	b.ZeichneAbschnitt("8. Protokolleinträge zu diesem Datensatz: " + betrag.Ganzzahl(len(eintraege)))
 	if len(eintraege) == 0 {
 		dsgvoLeer(b)
 		return
@@ -131,7 +130,7 @@ func dsgvoProtokollAbschnitt(b *pdf.AuskunftBlatt, eintraege []ProtokollEintrag)
 // dsgvoVerwaltungAbschnitt listet die Einträge des Verwaltungsprotokolls (audit_logs), die
 // den Leser nennen.
 func dsgvoVerwaltungAbschnitt(b *pdf.AuskunftBlatt, eintraege []VerwaltungsEintrag) {
-	b.ZeichneAbschnitt(fmt.Sprintf("9. Verwaltungsprotokolle zu diesem Datensatz: %d", len(eintraege)))
+	b.ZeichneAbschnitt("9. Verwaltungsprotokolle zu diesem Datensatz: " + betrag.Ganzzahl(len(eintraege)))
 	if len(eintraege) == 0 {
 		dsgvoLeer(b)
 		return
@@ -260,7 +259,7 @@ func dsgvoWertNachArt(art repository.ProtokollWertArt, wert any) (string, bool) 
 		}
 	case []any:
 		if art == repository.ProtokollAnzahl {
-			return strconv.Itoa(len(w)), true
+			return betrag.Ganzzahl(len(w)), true
 		}
 	}
 	return "", false

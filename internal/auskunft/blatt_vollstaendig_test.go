@@ -118,8 +118,9 @@ func (w *pruefwerte) fuelle(t *testing.T, v reflect.Value, pfad string) {
 		v.SetString(wort)
 		w.merke(pfad, wort)
 	case v.Kind() == reflect.Int:
-		v.SetInt(int64(7000 + w.n))
-		w.merke(pfad, fmt.Sprint(7000+w.n))
+		// Unter tausend: Darüber trägt eine Anzahl einen Punkt und ein Jahr keinen.
+		v.SetInt(int64(700 + w.n))
+		w.merke(pfad, fmt.Sprint(700+w.n))
 	case v.Kind() == reflect.Bool:
 		v.SetBool(true) // Blindheit, siehe oben
 	default:

@@ -1,6 +1,6 @@
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { ladeFehlbestand, meldeVerlustGefunden, loescheVerlustEndgueltig } from './inventurApi.js';
-import { formatEuro, anzahlText, verbindeSaetze } from '../../utils/format.js';
+import { formatEuro, formatZahl, anzahlText, verbindeSaetze } from '../../utils/format.js';
 
 /**
  * Der Fehlbestandsbericht: Liste und die zwei Handlungen darauf (Gefunden / endgültig
@@ -107,7 +107,7 @@ export function useFehlbestand() {
 			);
 		} else if (uebersprungen > 0) {
 			snackbars.addToast(
-				`${geloeschteIds.length} endgültig gelöscht, ${uebersprungen} übersprungen, weil nicht mehr als Verlust gebucht`,
+				`${formatZahl(geloeschteIds.length)} endgültig gelöscht, ${formatZahl(uebersprungen)} übersprungen, weil nicht mehr als Verlust gebucht`,
 				'warning'
 			);
 		} else {

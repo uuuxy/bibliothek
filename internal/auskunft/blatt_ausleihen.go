@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"bibliothek/internal/pdf"
+	"bibliothek/internal/pkg/betrag"
 )
 
 // ausleihUeberschrift nennt die Zahl der Einträge der Ausleihhistorie; bei einem einzigen steht
@@ -12,7 +13,7 @@ func ausleihUeberschrift(n int) string {
 	if n == 1 {
 		return "3. Ausleihhistorie: 1 Eintrag"
 	}
-	return fmt.Sprintf("3. Ausleihhistorie: %d Einträge", n)
+	return "3. Ausleihhistorie: " + betrag.Ganzzahl(n) + " Einträge"
 }
 
 // dsgvoAusleihAbschnitt nennt jede Ausleihe des Lesers, eine gesuchte mit dem Tag und der Notiz

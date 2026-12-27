@@ -18,6 +18,7 @@
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { erzeugePapierkorb, istAnonymisiert } from './papierkorbListe.svelte.js';
 	import { istKollegium, leserArtText } from './leserArt.js';
+	import { formatZahl } from '../../utils/format.js';
 
 	let { onRestoreSuccess = () => {}, darfEndgueltigLoeschen = false } = $props();
 
@@ -81,7 +82,8 @@
 		     gibt es hier nicht, der Satz sagt deshalb nur, dass Ältere fehlen, wie im Logbuch. -->
 		{#if papierkorb.gekappt}
 			<p class="px-6 pt-4 text-sm text-on-surface-variant">
-				Die {papierkorb.liste.length} zuletzt gelöschten Leser. Ältere Löschungen sind hier nicht sichtbar.
+				Die {formatZahl(papierkorb.liste.length)} zuletzt gelöschten Leser. Ältere Löschungen sind hier
+				nicht sichtbar.
 			</p>
 		{/if}
 		<div class="overflow-x-auto w-full text-left">

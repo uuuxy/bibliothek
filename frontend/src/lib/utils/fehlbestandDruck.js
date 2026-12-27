@@ -2,7 +2,7 @@
 // Der Fehlbestand einer Inventur für den Druck: die Exemplare, die noch fehlen, in der
 // Reihenfolge des Regals und mit einem Kästchen zum Abhaken.
 
-import { verbindeAngaben } from './format.js';
+import { formatZahl, verbindeAngaben } from './format.js';
 
 /**
  * @param {any[]} offene Die Exemplare, die noch fehlen, in der Reihenfolge des Berichts
@@ -18,9 +18,9 @@ export function baueFehlbestandListe(offene, { label = '', gebucht }) {
 		// Bericht zählt, sähe sonst aus wie ein unvollständiger Ausdruck.
 		nebenzeile: verbindeAngaben(
 			label,
-			`als Verlust gebucht: ${gebucht}`,
-			geklaert > 0 ? `bereits geklärt: ${geklaert}` : '',
-			`noch offen: ${offene.length}`,
+			`als Verlust gebucht: ${formatZahl(gebucht)}`,
+			geklaert > 0 ? `bereits geklärt: ${formatZahl(geklaert)}` : '',
+			`noch offen: ${formatZahl(offene.length)}`,
 			'nach Signatur sortiert'
 		),
 		spalten: [

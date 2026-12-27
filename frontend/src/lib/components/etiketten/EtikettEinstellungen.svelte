@@ -10,6 +10,7 @@
 	import Select from '../ui/Select.svelte';
 	import { klassenLadefehler } from '../leser/klassenVorschlaege.svelte.js';
 	import EtikettFachBereich from './EtikettFachBereich.svelte';
+	import { anzahlText } from '../../utils/format.js';
 </script>
 
 {#snippet oder()}
@@ -35,7 +36,7 @@
 					<p class="mt-1 text-sm leading-relaxed font-medium">
 						<!-- Ohne Herkunft: Die Übergabe kommt aus dem Wareneingang, dem Nachdruck oder
 						     der Buchakte — „aus der freigegebenen Lieferung" stimmte nur für den ersten. -->
-						{anzahl === 1 ? '1 Etikett' : `${anzahl} Etiketten`} zum Drucken übernommen
+						{anzahlText(anzahl, 'Etikett', 'Etiketten')} zum Drucken übernommen
 					</p>
 				</div>
 			</div>

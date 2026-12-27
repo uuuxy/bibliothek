@@ -147,7 +147,7 @@
 			autor: e.autor
 		}));
 		snackbars.addToast(
-			`${auswahl.length} ${auswahl.length === 1 ? 'Etikett' : 'Etiketten'} im Druck übernommen`,
+			`${anzahlText(auswahl.length, 'Etikett', 'Etiketten')} im Druck übernommen`,
 			'success'
 		);
 		onUebergeben?.();
@@ -164,7 +164,7 @@
 		await vermerken(
 			'/api/exemplare/etiketten-gedruckt',
 			gewaehltOffen.map((e) => e.barcode_id),
-			(n) => `${n} als erledigt vermerkt`
+			(n) => `${formatZahl(n)} als erledigt vermerkt`
 		);
 	}
 
@@ -179,7 +179,7 @@
 		await vermerken(
 			'/api/exemplare/etiketten-zuruecksetzen',
 			gewaehltErledigt.map((e) => e.barcode_id),
-			(n) => `${n} wieder als offen vermerkt`
+			(n) => `${formatZahl(n)} wieder als offen vermerkt`
 		);
 	}
 

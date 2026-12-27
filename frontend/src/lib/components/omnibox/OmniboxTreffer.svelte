@@ -1,6 +1,7 @@
 <script>
 	import LeserTreffer from './LeserTreffer.svelte';
 	import TitelTreffer from './TitelTreffer.svelte';
+	import { formatZahl } from '../../utils/format.js';
 
 	let { suchTreffer, markierterTreffer, onSelect } = $props();
 
@@ -13,7 +14,7 @@
 	 * @param {number} gesamt
 	 */
 	function gruppenTitel(label, gezeigt, gesamt) {
-		if (gesamt > gezeigt) return `${label} · ${gezeigt} von ${gesamt}`;
+		if (gesamt > gezeigt) return `${label} · ${gezeigt} von ${formatZahl(gesamt)}`;
 		return `${label} · ${gezeigt}`;
 	}
 </script>

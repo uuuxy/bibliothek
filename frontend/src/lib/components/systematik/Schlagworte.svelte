@@ -11,7 +11,7 @@
 	import { apiPut, apiPost } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
-	import { anzahlText } from '../../utils/format.js';
+	import { anzahlText, formatZahl } from '../../utils/format.js';
 	import AuswahlLeiste from '../ui/AuswahlLeiste.svelte';
 	import Button from '../ui/Button.svelte';
 	import Icon from '../ui/Icon.svelte';
@@ -146,7 +146,7 @@
 			     200 Zeilen sähe sie nur, wer bis ans Ende scrollt. -->
 			{#if liste.treffer > sichtbar.length}
 				<p class="text-sm text-on-surface-variant">
-					{sichtbar.length} von {liste.treffer} angezeigt, die Suche grenzt ein
+					{sichtbar.length} von {formatZahl(liste.treffer)} angezeigt, die Suche grenzt ein
 				</p>
 			{/if}
 			<SchlagwortTabelle

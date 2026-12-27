@@ -12,7 +12,7 @@
 	import Button from '../ui/Button.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
-	import { formatEuro, anzahlText } from '../../utils/format.js';
+	import { formatEuro, formatZahl, anzahlText } from '../../utils/format.js';
 
 	const anzahlBestellungen = $derived(bestellStore.gruppen.length);
 	const exemplare = $derived(anzahlText(bestellStore.totalQty, 'Exemplar', 'Exemplare'));
@@ -111,7 +111,7 @@
 				{:else}
 					<span class="text-body-medium-emphasized text-on-surface-variant">Exemplare</span>
 					<span class="text-xl font-bold text-on-surface tabular-nums">
-						{bestellStore.totalQty}
+						{formatZahl(bestellStore.totalQty)}
 					</span>
 				{/if}
 			</div>

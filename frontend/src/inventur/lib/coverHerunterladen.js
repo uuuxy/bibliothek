@@ -1,5 +1,6 @@
 import { bestaetigen } from '../../lib/stores/bestaetigung.svelte.js';
 import { fehlertext } from '../../lib/utils/fehlertext.js';
+import { formatZahl } from '../../lib/utils/format.js';
 import { holeExterneCover, retryExterneCover } from './admin_api.js';
 import { melde } from './store.svelte.js';
 
@@ -17,7 +18,7 @@ export async function ladeCoverHerunter(ladeListe) {
 		}
 		if (
 			!(await bestaetigen({
-				titel: `${externe.length} Cover aus dem Netz herunterladen?`,
+				titel: `${formatZahl(externe.length)} Cover aus dem Netz herunterladen?`,
 				aktion: 'Herunterladen'
 			}))
 		)
@@ -27,7 +28,7 @@ export async function ladeCoverHerunter(ladeListe) {
 		const ergebnis = await retryExterneCover(ids);
 		await ladeListe();
 		melde(
-			`Cover heruntergeladen: ${ergebnis.updated} gespeichert, ${ergebnis.skipped} übersprungen, ${ergebnis.failed} Fehler`,
+			`Cover heruntergeladen: ${formatZahl(ergebnis.updated)} gespeichert, ${formatZahl(ergebnis.skipped)} übersprungen, ${formatZahl(ergebnis.failed)} Fehler`,
 			'info'
 		);
 	} catch (err) {

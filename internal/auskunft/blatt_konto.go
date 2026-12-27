@@ -1,10 +1,10 @@
 package auskunft
 
 import (
-	"fmt"
 	"strings"
 
 	"bibliothek/internal/pdf"
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 )
@@ -33,7 +33,7 @@ func dsgvoKontoAbschnitt(b *pdf.AuskunftBlatt, k *repository.DSGVOZugangskonto) 
 	dsgvoZeile(b, "Zuletzt geändert", dsgvoZeit(k.AktualisiertAm))
 	dsgvoZeile(b, "Klassenleitung", strings.Join(k.Klassenleitungen, ", "))
 
-	b.ZeichneUnterabschnitt(fmt.Sprintf("Wünsche, Meldungen und Reservierungen im Kollegiums-Portal: %d", len(k.Anfragen)))
+	b.ZeichneUnterabschnitt("Wünsche, Meldungen und Reservierungen im Kollegiums-Portal: " + betrag.Ganzzahl(len(k.Anfragen)))
 	if len(k.Anfragen) == 0 {
 		dsgvoLeer(b)
 	}
@@ -41,13 +41,13 @@ func dsgvoKontoAbschnitt(b *pdf.AuskunftBlatt, k *repository.DSGVOZugangskonto) 
 		dsgvoEintrag(b, a.Titel, dsgvoAnfrageZeile(a))
 	}
 
-	b.ZeichneUnterabschnitt(fmt.Sprintf("Einträge im Verwaltungsprotokoll zu diesem Konto: %d", len(k.Ereignisse)))
+	b.ZeichneUnterabschnitt("Einträge im Verwaltungsprotokoll zu diesem Konto: " + betrag.Ganzzahl(len(k.Ereignisse)))
 	if len(k.Ereignisse) == 0 {
 		dsgvoLeer(b)
 	}
 	dsgvoKontoEreignisse(b, k.Ereignisse)
 
-	b.ZeichneUnterabschnitt(fmt.Sprintf("Vorgänge, die diese Person im System bearbeitet hat: %d", len(k.EigeneVorgaenge)))
+	b.ZeichneUnterabschnitt("Vorgänge, die diese Person im System bearbeitet hat: " + betrag.Ganzzahl(len(k.EigeneVorgaenge)))
 	b.ZeichneHinweis("Ohne Angaben zu anderen Personen (Art. 15 Abs. 4 DSGVO). Eine Buchung kann zweimal " +
 		"stehen: als Ausleihvorgang, solange die bearbeitende Person daran gespeichert ist (bis 14 Tage nach " +
 		"der Rückgabe), und als Protokolleintrag.")
@@ -70,7 +70,7 @@ func dsgvoAnfrageZeile(a repository.DSGVOAnfrage) string {
 		teile = append(teile, "Klasse: "+a.Klasse)
 	}
 	if a.Anzahl > 0 {
-		teile = append(teile, fmt.Sprintf("Anzahl: %d", a.Anzahl))
+		teile = append(teile, "Anzahl: "+betrag.Ganzzahl(a.Anzahl))
 	}
 	teile = append(teile, "gestellt: "+dsgvoDatum(a.ErstelltAm))
 	switch {
@@ -97,7 +97,7 @@ func dsgvoFruehereKontenAbschnitt(b *pdf.AuskunftBlatt, konten []repository.DSGV
 	if len(konten) == 0 {
 		return
 	}
-	b.ZeichneUnterabschnitt(fmt.Sprintf("Frühere Zugangskonten: %d", len(konten)))
+	b.ZeichneUnterabschnitt("Frühere Zugangskonten: " + betrag.Ganzzahl(len(konten)))
 	b.ZeichneHinweis("Gelöschte Konten, die auf diesen Leserdatensatz zeigten, mit den Einträgen im " +
 		"Verwaltungsprotokoll über das Konto. Was die Person mit einem solchen Konto selbst bearbeitet hat, " +
 		"ist ihr nach dem Löschen nicht mehr zuzuordnen.")

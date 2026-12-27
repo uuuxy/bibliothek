@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"bibliothek/internal/pdf"
+	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/pkg/leserart"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
@@ -108,7 +109,7 @@ func dsgvoFotoAbschnitt(b *pdf.AuskunftBlatt, foto Foto) {
 }
 
 func dsgvoSchadensAbschnitt(b *pdf.AuskunftBlatt, schaeden []Schadensfall) {
-	b.ZeichneAbschnitt(fmt.Sprintf("4. Schadens- und Verlustfälle: %d", len(schaeden)))
+	b.ZeichneAbschnitt("4. Schadens- und Verlustfälle: " + betrag.Ganzzahl(len(schaeden)))
 	if len(schaeden) == 0 {
 		dsgvoLeer(b)
 		return
@@ -131,7 +132,7 @@ func dsgvoSchadensAbschnitt(b *pdf.AuskunftBlatt, schaeden []Schadensfall) {
 }
 
 func dsgvoVormerkAbschnitt(b *pdf.AuskunftBlatt, vormerkungen []Vormerkung) {
-	b.ZeichneAbschnitt(fmt.Sprintf("5. Vormerkungen: %d", len(vormerkungen)))
+	b.ZeichneAbschnitt("5. Vormerkungen: " + betrag.Ganzzahl(len(vormerkungen)))
 	if len(vormerkungen) == 0 {
 		dsgvoLeer(b)
 		return
@@ -146,7 +147,7 @@ func dsgvoVormerkAbschnitt(b *pdf.AuskunftBlatt, vormerkungen []Vormerkung) {
 // waren. Die Positionen stehen als Schadensfälle in Abschnitt 4; hier steht der Brief selbst
 // mit Nummer, Frist, Summe und Zustand.
 func dsgvoBescheidAbschnitt(b *pdf.AuskunftBlatt, bescheide []Bescheid) {
-	b.ZeichneAbschnitt(fmt.Sprintf("6. Schadensersatz-Bescheide: %d", len(bescheide)))
+	b.ZeichneAbschnitt("6. Schadensersatz-Bescheide: " + betrag.Ganzzahl(len(bescheide)))
 	if len(bescheide) == 0 {
 		dsgvoLeer(b)
 		return
@@ -162,7 +163,7 @@ func dsgvoBescheidAbschnitt(b *pdf.AuskunftBlatt, bescheide []Bescheid) {
 // hat ohne Netz gescannt, und beim späteren Buchen wich das Ergebnis vom Scan ab. Eine Meldung
 // nennt keine andere Person, nur die Rolle, in der diese hier beteiligt war.
 func dsgvoNachbuchAbschnitt(b *pdf.AuskunftBlatt, meldungen []NachbuchMeldung) {
-	b.ZeichneAbschnitt(fmt.Sprintf("7. Meldungen zu Buchungen nach einem Netzausfall: %d", len(meldungen)))
+	b.ZeichneAbschnitt("7. Meldungen zu Buchungen nach einem Netzausfall: " + betrag.Ganzzahl(len(meldungen)))
 	if len(meldungen) == 0 {
 		dsgvoLeer(b)
 		return

@@ -39,6 +39,13 @@ describe('baueFehlbestandListe', () => {
 		);
 	});
 
+	it('schreibt Anzahlen ab tausend mit Punkt, wie die Blätter des Servers', () => {
+		const offene = Array.from({ length: 1200 }, () => ATLAS);
+		expect(baueFehlbestandListe(offene, { gebucht: 6000 }).nebenzeile).toBe(
+			'als Verlust gebucht: 6.000 · bereits geklärt: 4.800 · noch offen: 1.200 · nach Signatur sortiert'
+		);
+	});
+
 	it('kommt ohne Signatur und Autor aus', () => {
 		expect(baueFehlbestandListe([ATLAS], { gebucht: 1 }).zeilen).toEqual([
 			{ zellen: ['–', 'Diercke Weltatlas', '', '3'] }

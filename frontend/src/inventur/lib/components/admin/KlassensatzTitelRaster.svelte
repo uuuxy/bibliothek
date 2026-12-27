@@ -3,7 +3,7 @@
 	import BuchCover from '../../../../lib/components/ui/BuchCover.svelte';
 	import Suchpille from '../../../../lib/components/ui/Suchpille.svelte';
 	import StatusChip from '../../../../lib/components/ui/StatusChip.svelte';
-	import { jahrgangSpanne, anzahlText } from '../../../../lib/utils/format.js';
+	import { jahrgangSpanne, anzahlText, formatZahl } from '../../../../lib/utils/format.js';
 	import { buecherSuchen } from '../../titelsuche.js';
 	// buecherFehler: Der Abruf der Bücher ist gescheitert. Ein leeres Gitter sähe sonst aus
 	// wie „kein Buch im Bestand" — der Dialog wäre unbenutzbar, ohne zu sagen, warum.
@@ -63,7 +63,7 @@
 </div>
 
 {#snippet nachlaufend()}
-	<StatusChip text="{gefilterteTitel.length} Treffer" />
+	<StatusChip text="{formatZahl(gefilterteTitel.length)} Treffer" />
 {/snippet}
 
 <!-- Ab 1440 px so viele Spalten, wie passen, mindestens 12rem breit wie in „Suche & Filter“

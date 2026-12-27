@@ -78,19 +78,32 @@ func TestBlaetter_JederErzeugerStehtInDerPruefung(t *testing.T) {
 
 // zahlenOhnePunkt sind die Stellen je Datei, an denen eine Zahl keine Anzahl ist und keinen Punkt trägt.
 var zahlenOhnePunkt = map[string]int{
+	"../auskunft/blatt.go":                    1, // Abgangsjahr
+	"../auskunft/blatt_protokoll.go":          1, // Rückfall für einen Wert, der sich nicht als JSON schreiben lässt
+	"../auskunft/pflichtangaben.go":           6, // Fristen in Tagen und Wochen
+	"../auskunft/pflichtangaben_kollegium.go": 2, // Fristen in Tagen und Monaten
 	"blatt.go":          2, // Seite x von y
 	"bestellbericht.go": 1, // Nachlass in Prozent
 	"lmfplan.go":        1, // Schulstunde
-	"schulbuecher.go":   3, // Jahrgang von und bis, Erscheinungsjahr
+	"schulbuecher.go":   4, // Jahrgang, allein und als von und bis, Erscheinungsjahr
 }
 
-// Eine Anzahl steht auf dem Papier wie am Bildschirm, mit Punkt ab tausend: betrag.Ganzzahl.
+// Eine Anzahl steht auf dem Papier wie am Bildschirm, mit Punkt ab tausend: betrag.Ganzzahl. Die
+// Auskunft setzt ihre Blätter in einem eigenen Paket.
 func TestBlaetter_AnzahlMitPunkt(t *testing.T) {
 	dateien, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)
 	}
-	roheZahl := regexp.MustCompile(`%d|strconv\.Itoa\(`)
+	auskunft, err := filepath.Glob("../auskunft/*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(auskunft) < 5 {
+		t.Fatalf("nur %d Dateien der Auskunft gefunden", len(auskunft))
+	}
+	dateien = append(dateien, auskunft...)
+	roheZahl := regexp.MustCompile(`%d|strconv\.Itoa\(|fmt\.Sprint\(`)
 	gelesen := 0
 	for _, datei := range dateien {
 		if strings.HasSuffix(datei, "_test.go") {

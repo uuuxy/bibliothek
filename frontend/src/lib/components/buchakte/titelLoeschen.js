@@ -55,7 +55,7 @@ export function baueLoeschfrage(anzahlTitel, name, folgen) {
 	let text = 'Das lässt sich nicht rückgängig machen';
 	if (imHaus === 1) text = 'Das Exemplar im Haus kommt mit diesem Grund ins Abgangsbuch';
 	else if (imHaus > 1)
-		text = `Die ${imHaus} Exemplare im Haus kommen mit diesem Grund ins Abgangsbuch`;
+		text = `Die ${exemplare(imHaus)} im Haus kommen mit diesem Grund ins Abgangsbuch`;
 	else if (verliehen.length > 0) text = 'Im Haus ist kein Exemplar';
 	if (verliehen.length === 0) return { titel, text };
 
@@ -72,18 +72,18 @@ export function baueLoeschfrage(anzahlTitel, name, folgen) {
 		zusatz: {
 			hinweis: eines
 				? 'Ein Exemplar ist verliehen:'
-				: `${verliehen.length} Exemplare sind verliehen:`,
+				: `${exemplare(verliehen.length)} sind verliehen:`,
 			liste: namen,
 			nachsatz: eines
 				? `Es bleibt beim Leser, und ${bleibt}, bis es zurück ist`
 				: `Sie bleiben bei den Lesern, und ${bleibt}, bis sie zurück sind`,
 			kaestchen: eines
 				? 'Auch dieses Exemplar löschen und aus dem Leserkonto austragen'
-				: `Auch diese ${verliehen.length} Exemplare löschen und aus den Leserkonten austragen`,
+				: `Auch diese ${exemplare(verliehen.length)} löschen und aus den Leserkonten austragen`,
 			aktionMit:
 				imHaus + verliehen.length === 1
 					? 'Das Exemplar löschen'
-					: `Alle ${imHaus + verliehen.length} Exemplare löschen`,
+					: `Alle ${exemplare(imHaus + verliehen.length)} löschen`,
 			noetig: imHaus === 0
 		}
 	};

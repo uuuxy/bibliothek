@@ -25,7 +25,7 @@ describe('Zaehlerpille', () => {
 			anzahl: 20000,
 			beschreibung: 'Etiketten offen'
 		});
-		expect(getByText('20000 Etiketten offen').className).toContain('sr-only');
+		expect(getByText('20.000 Etiketten offen').className).toContain('sr-only');
 		expect(getByText('999+').getAttribute('aria-hidden')).toBe('true');
 		expect(container.querySelector('[aria-label]')).toBeNull();
 	});
@@ -60,6 +60,6 @@ describe('Zaehlerpille als Text der Navigation', () => {
 		expect(klassen).toContain('text-label-large');
 		expect(klassen).toContain('text-on-surface-variant');
 		expect(klassen).not.toContain('bg-error');
-		expect(getByText('20000 offen').className).toContain('sr-only');
+		expect(getByText('20.000 offen').className).toContain('sr-only');
 	});
 });

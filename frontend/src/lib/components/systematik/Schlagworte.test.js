@@ -92,7 +92,7 @@ describe('Schlagworte', () => {
 					};
 		});
 		const screen = render(Schlagworte);
-		await waitFor(() => expect(screen.container.textContent).toMatch(/200 von 12345 angezeigt/));
+		await waitFor(() => expect(screen.container.textContent).toMatch(/200 von 12\.345 angezeigt/));
 		expect(screen.getByRole('heading', { name: '12.345 Schlagworte' })).toBeTruthy();
 		expect(screen.getByText('1 als Filter im Portal')).toBeTruthy();
 

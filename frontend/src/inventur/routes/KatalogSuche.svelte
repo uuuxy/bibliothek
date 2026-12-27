@@ -22,6 +22,7 @@
 	import { buecherJeBuch } from '$lib/startseiten_api.js';
 	import { erstelleTitelListe } from '$lib/titelListe.svelte.js';
 	import { buecherSuchen } from '$lib/titelsuche.js';
+	import { formatZahl } from '../../lib/utils/format.js';
 	import { gewaehlteBuecher, schalteAuswahlUm, waehleAlle } from '$lib/buecherAuswahl.svelte.js';
 	import {
 		erzeugeExemplarFrage,
@@ -142,7 +143,7 @@
 		{#if appState.katalogGezeigt < gefilterteTitel.length}
 			<div class="mt-8 flex justify-center">
 				<Button variant="secondary" onclick={() => (appState.katalogGezeigt += 50)} class="px-6">
-					Mehr laden, noch {gefilterteTitel.length - appState.katalogGezeigt} übrig
+					Mehr laden, noch {formatZahl(gefilterteTitel.length - appState.katalogGezeigt)} übrig
 				</Button>
 			</div>
 		{/if}

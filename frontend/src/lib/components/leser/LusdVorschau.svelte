@@ -4,6 +4,7 @@
 	import Icon from '../ui/Icon.svelte';
 	import LusdUmbenennungen from './LusdUmbenennungen.svelte';
 	import { modusInfo, rubriken } from './lusdVorschauRubriken.js';
+	import { formatZahl } from '../../utils/format.js';
 
 	/**
 	 * @type {{
@@ -85,7 +86,7 @@
 				</div>
 			</div>
 			<span class="text-lg font-black tabular-nums shrink-0 ml-4 {rubrik.valueClass}">
-				{rubrik.items.length}
+				{formatZahl(rubrik.items.length)}
 			</span>
 		</summary>
 		<ul class="pb-2">

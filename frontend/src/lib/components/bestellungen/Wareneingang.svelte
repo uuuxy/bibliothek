@@ -11,6 +11,7 @@
 	import { fokusAuffangen } from '../ui/fokusAuffangen.svelte.js';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
+	import { anzahlText } from '../../utils/format.js';
 
 	// Die Tür verlangt receive_deliveries; ohne das Recht scheiterte der Klick mit 403. Wie in
 	// BestellDetail steht der Knopf dann nicht da.
@@ -107,9 +108,7 @@
 	     Ein Knopf im Kopf wäre bei einer langen Lieferung aus dem Bild, sobald man markiert. -->
 	{#if gewaehlteExemplare.length > 0}
 		<AuswahlLeiste
-			satz={gewaehlteExemplare.length === 1
-				? '1 Exemplar ausgewählt'
-				: `${gewaehlteExemplare.length} Exemplare ausgewählt`}
+			satz={`${anzahlText(gewaehlteExemplare.length, 'Exemplar', 'Exemplare')} ausgewählt`}
 			beschriftung="Aktionen für die ausgewählten Positionen"
 			onleeren={() => (gewaehlteExemplare = [])}
 		>

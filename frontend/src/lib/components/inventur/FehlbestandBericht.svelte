@@ -21,6 +21,7 @@
 	import VerlustLoeschenDialog from './VerlustLoeschenDialog.svelte';
 	import FehlbestandTabelle from './FehlbestandTabelle.svelte';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
+	import { anzahlText, formatZahl } from '../../utils/format.js';
 
 	/** @type {{ eintraege: any[], etikett?: string, onSchliessen: () => void,
 	 *   onGefunden: (exemplarId: string) => Promise<void>,
@@ -79,11 +80,10 @@
 					Fehlbestand{etikett ? ` · ${etikett}` : ''}
 				</h2>
 				<p class="mt-0.5 text-sm text-on-surface-variant">
-					{eintraege.length}
-					{eintraege.length === 1 ? 'Exemplar wurde' : 'Exemplare wurden'} als Verlust gebucht{#if offene.length !== eintraege.length}<span
+					{anzahlText(eintraege.length, 'Exemplar wurde', 'Exemplare wurden')} als Verlust gebucht{#if offene.length !== eintraege.length}<span
 							class="font-medium text-success"
 						>
-							, {eintraege.length - offene.length} davon bereits geklärt
+							, {formatZahl(eintraege.length - offene.length)} davon bereits geklärt
 						</span>{/if}
 				</p>
 			</div>
@@ -97,7 +97,7 @@
 					data-tip="Weiterhin fehlende Exemplare unwiderruflich aus dem Katalog entfernen"
 				>
 					<Icon name="delete" />
-					{offene.length} endgültig löschen
+					{formatZahl(offene.length)} endgültig löschen
 				</Button>
 			{/if}
 			<Button variant="secondary" size="sm" onclick={drucken} disabled={offene.length === 0}>
