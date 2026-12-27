@@ -216,7 +216,7 @@ func (t *Tueren) antworteNichtWiederhergestellt(ctx context.Context, w http.Resp
 	case err == nil && anonymisiert:
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, "Dieser Datensatz ist bereits anonymisiert (DSGVO) und lässt sich nicht wiederherstellen", nil)
 	case err == nil || errors.Is(err, pgx.ErrNoRows):
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Schüler nicht im Papierkorb gefunden", nil)
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Leser nicht im Papierkorb gefunden", nil)
 	default:
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
 	}
@@ -264,7 +264,7 @@ func (t *Tueren) LeserWiederherstellen() http.HandlerFunc {
 
 		tuer.AntworteJSON(w, http.StatusOK, map[string]any{
 			"status":  "success",
-			"message": "Schüler wiederhergestellt",
+			"message": "Leser wiederhergestellt",
 		})
 	}
 }

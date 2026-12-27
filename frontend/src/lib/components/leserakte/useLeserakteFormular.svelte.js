@@ -117,7 +117,7 @@ export function useLeserakteFormular({ getStudent, onSave, showSnackbar }) {
 	async function speichere() {
 		const leser = getStudent();
 		if (!leser?.id) {
-			showSnackbar('Kein Schüler ausgewählt', 'error');
+			showSnackbar('Kein Leser ausgewählt', 'error');
 			return;
 		}
 		const payload = mitVereinheitlichterNummer(geaendert());

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { render, fireEvent } from '@testing-library/svelte';
 
 // Das echte Modul bleibt, weil authStore beim Laden einen Haken darin anmeldet.
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
@@ -9,7 +9,9 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 
 import LeserGefahrenzone from './LeserGefahrenzone.svelte';
 import LeserLoeschenDialog from './LeserLoeschenDialog.svelte';
+import { apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 
 // Gefahrenzone und Lösch-Dialog der Akte sagen beim Kollegium, dass mit dem Eintrag der Zugang
 // zu „Mein Portal" erlischt. Praktikum und Fachbereich haben nie einen (Migration 153), eine aus
@@ -113,6 +115,34 @@ describe('Löschen in der Akte: der Dialog sagt, was geschieht', () => {
 		);
 		expect(knopf.disabled).toBe(false);
 		expect(screen.queryByRole('textbox')).toBeNull();
+	});
+
+	// Der Dialog löscht auch Kollegen: Was scheitert, betrifft einen Leser, nicht „den Schüler“.
+	it.each([
+		[
+			'kein Netz',
+			() => Promise.reject(new TypeError('offline')),
+			'Netzwerkfehler beim Löschen des Lesers'
+		],
+		[
+			'Antwort ohne Grund',
+			() => Promise.resolve(new Response('', { status: 500 })),
+			'Fehler beim Löschen des Lesers'
+		]
+	])('Kollegium, %s: die Meldung spricht vom Leser', async (_fall, antwort, erwartet) => {
+		vi.mocked(apiFetch).mockImplementationOnce(antwort);
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const screen = render(LeserLoeschenDialog, {
+			props: {
+				open: true,
+				leser: { ...lehrkraft, id: 'k1' },
+				onclose: () => {},
+				onsuccess: () => {}
+			}
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'In den Papierkorb' }));
+		await vi.waitFor(() => expect(bestaetigungStore.anfrage?.text).toBe(erwartet));
+		bestaetigungStore.antworten(null);
 	});
 
 	// Die Liste trägt auch verliehene Geräte: Wer nur noch ein Tablet hat, hat keine Bücher.

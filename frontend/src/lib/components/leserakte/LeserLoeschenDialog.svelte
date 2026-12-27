@@ -80,13 +80,13 @@
 				onsuccess?.(id);
 			} else {
 				lauf.scheitert(
-					await leseApiFehler(res, 'Fehler beim Löschen des Schülers'),
+					await leseApiFehler(res, 'Fehler beim Löschen des Lesers'),
 					'Nicht gelöscht',
 					loescheLeser
 				);
 			}
 		} catch (err) {
-			lauf.scheitert('Netzwerkfehler beim Löschen des Schülers', 'Nicht gelöscht', loescheLeser);
+			lauf.scheitert('Netzwerkfehler beim Löschen des Lesers', 'Nicht gelöscht', loescheLeser);
 			console.error(err);
 		} finally {
 			laeuft = false;

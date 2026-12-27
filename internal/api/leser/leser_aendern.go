@@ -237,7 +237,7 @@ func (t *Tueren) pruefeUndSetzeLUSDID(ctx context.Context, w http.ResponseWriter
 	aktuell, err := repository.LadeLUSDIDDesLesers(ctx, t.DB.Pool, id)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, "Schüler nicht gefunden", nil)
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungLeserNichtGefunden, nil)
 			return "", false
 		}
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)

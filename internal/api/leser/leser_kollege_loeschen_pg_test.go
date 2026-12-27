@@ -13,6 +13,7 @@ import (
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/testdaten"
+	"bibliothek/internal/tuertest"
 )
 
 // Einen Kollegen löschen — und mit ihm seinen Zugang.
@@ -160,6 +161,15 @@ func TestKollegeLoeschen(t *testing.T) {
 		srv.LeserWiederherstellen()(rec, req)
 		if rec.Code != http.StatusOK {
 			t.Fatalf("wiederherstellen: %d %s", rec.Code, rec.Body.String())
+		}
+		// Im Papierkorb liegt auch das Kollegium: Die Antworten sagen „Leser“, nicht „Schüler“.
+		if !strings.Contains(rec.Body.String(), `"message":"Leser wiederhergestellt"`) {
+			t.Errorf("LeserWiederherstellen: Antwort %s, erwartet „Leser wiederhergestellt“", rec.Body.String())
+		}
+		nochmal := httptest.NewRecorder()
+		srv.LeserWiederherstellen()(nochmal, req)
+		if got, erwartet := tuertest.Fehlermeldung(t, nochmal), "Leser nicht im Papierkorb gefunden"; nochmal.Code != http.StatusNotFound || got != erwartet {
+			t.Errorf("zweites Wiederherstellen: %d %q, erwartet 404 %q", nochmal.Code, got, erwartet)
 		}
 
 		var imPapierkorb, gesperrt bool

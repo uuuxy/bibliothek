@@ -103,9 +103,9 @@ func (t *Tueren) etikettenDesBogens(r *http.Request, leserAbfragen *repository.L
 
 	switch {
 	case len(req.SchuelerIDs) == 0:
-		return nil, http.StatusBadRequest, apierrors.BadRequest("Keine Schüler markiert", nil)
+		return nil, http.StatusBadRequest, apierrors.BadRequest("Keine Leser markiert", nil)
 	case len(req.SchuelerIDs) > MaxSchuelerEtiketten:
-		return nil, http.StatusBadRequest, apierrors.BadRequest(fmt.Sprintf("Höchstens %d Schüler je Bogenauftrag, markiert sind %d",
+		return nil, http.StatusBadRequest, apierrors.BadRequest(fmt.Sprintf("Höchstens %d Leser je Bogenauftrag, markiert sind %d",
 			MaxSchuelerEtiketten, len(req.SchuelerIDs)), nil)
 	}
 
@@ -114,7 +114,7 @@ func (t *Tueren) etikettenDesBogens(r *http.Request, leserAbfragen *repository.L
 		return nil, http.StatusInternalServerError, fmt.Errorf("schülerdaten konnten nicht gelesen werden: %w", err)
 	}
 	if len(zeilen) == 0 {
-		return nil, http.StatusBadRequest, apierrors.BadRequest("Zu den markierten Schülern gibt es keine Daten mehr. Wurden sie inzwischen gelöscht?", nil)
+		return nil, http.StatusBadRequest, apierrors.BadRequest("Zu den markierten Lesern gibt es keine Daten mehr. Wurden sie inzwischen gelöscht?", nil)
 	}
 	// Ohne Nummer gibt es kein Strichcodebild, und das Etikett trüge nur Name und Klasse. Die
 	// Leserdatei lässt solche Leser vor dem Druck aus; ein Fenster mit älterem Stand nicht.
