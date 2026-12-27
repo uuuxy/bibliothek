@@ -1,7 +1,9 @@
 package theke
 
 import (
+	"bytes"
 	"context"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -58,5 +60,26 @@ func TestAntworteAusAblage_FehlerantwortBleibtFehler(t *testing.T) {
 	}
 	if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "Nummer unlesbar") {
 		t.Errorf("Status %d, Rumpf %s", w.Code, w.Body.String())
+	}
+}
+
+// Die abgelegte Meldung kann sagen, für wen ein Buch bereitliegt. Die Wiederholung zeigt den Satz an
+// der Theke; ins Log gehört der Name nicht (docs/STIL.md, Abschnitt 11).
+func TestAntworteAusAblage_LogNenntDenWartendenNicht(t *testing.T) {
+	var protokoll bytes.Buffer
+	vorher := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&protokoll, nil)))
+	t.Cleanup(func() { slog.SetDefault(vorher) })
+
+	s := &Tueren{Basis: &tuer.Basis{}}
+	w := httptest.NewRecorder()
+	s.antworteAusAblage(w, &repository.IdempotenzAntwort{Status: http.StatusConflict,
+		Daten: []byte(`{"error":"Achtung: dieses Exemplar ist noch für Mia Muster reserviert"}`)})
+
+	if !strings.Contains(w.Body.String(), "Mia Muster") {
+		t.Errorf("Antwort %s, erwartet die Meldung mit Namen", w.Body.String())
+	}
+	if !strings.Contains(protokoll.String(), `"status":409`) || strings.Contains(protokoll.String(), "Muster") {
+		t.Errorf("Logzeile %q, erwartet eine zum Status 409 ohne den Namen", protokoll.String())
 	}
 }

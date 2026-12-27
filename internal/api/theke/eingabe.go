@@ -148,6 +148,10 @@ func (t *Tueren) legeAntwortAb(ctx context.Context, schluessel string, daten any
 	}
 }
 
+// errAusAblage steht im Log statt der abgelegten Meldung: Die kann sagen, für wen ein Buch
+// bereitliegt.
+var errAusAblage = errors.New("abgelegte Antwort auf denselben Scan")
+
 // antworteAusAblage liefert die gespeicherte Antwort aus, falls unversehrt.
 // true = Antwort wurde gesendet (Aufrufer beendet); false = beschädigter Eintrag, Aufrufer
 // berechnet neu.
@@ -163,7 +167,7 @@ func (t *Tueren) antworteAusAblage(w http.ResponseWriter, antwort *repository.Id
 		if merkmal := fehlerDaten[sperrAblageFeld]; merkmal == sperrUebergehbar || merkmal == sperrAmLeser {
 			w.Header().Set(sperrKopf, merkmal)
 		}
-		apierrors.AntworteFehlerMitMeldung(w, status, fehlerDaten["error"], nil)
+		apierrors.AntworteFehlerMitMeldung(w, status, fehlerDaten["error"], errAusAblage)
 		return true
 	}
 
