@@ -16,8 +16,11 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 // Der Menüpunkt öffnet mit jedem Recht eines Reiters (menue.js). Dahinter steht nur, was die
 // Rolle öffnen darf: Ein Reiter, dessen Routen mit 403 antworten, wäre eine Tür ins Leere.
 describe('Druck-Center', () => {
+	// Attrappe und Zähler je Test neu: Die CI mischt die Reihenfolge.
 	beforeEach(() => {
 		authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions: [] });
+		vi.mocked(apiFetch).mockReset();
+		uiStore.offeneEtiketten = 0;
 	});
 
 	/** @param {string[]} rechte */
@@ -59,7 +62,6 @@ describe('Druck-Center', () => {
 	// sie nur alle zwei Minuten: Wer gerade fünf Exemplare angelegt hat, sähe hier noch die alte.
 	it('holt beim Öffnen die Zahl der fehlenden Etiketten neu', async () => {
 		const abruf = '/api/exemplare/etiketten-offen/anzahl';
-		vi.mocked(apiFetch).mockClear();
 		uiStore.offeneEtiketten = 2;
 		reiter(['view_books']);
 		expect(apiFetch).not.toHaveBeenCalledWith(abruf);
@@ -74,7 +76,6 @@ describe('Druck-Center', () => {
 		reiter(['view_books', 'edit_copies']);
 		await vi.waitFor(() => expect(uiStore.offeneEtiketten).toBe(5));
 		expect(apiFetch).toHaveBeenCalledWith(abruf);
-		uiStore.offeneEtiketten = 0;
 	});
 
 	// Gedruckt wird zu jedem Schuljahr, das Design einmal eingerichtet: Wer nur Leser sieht, landet
