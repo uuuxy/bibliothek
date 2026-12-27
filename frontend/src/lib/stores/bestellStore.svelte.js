@@ -208,7 +208,8 @@ class BestellStore {
 
 	/** Anzeige-Regeln des Bestellwesens laden. Bei einem Fehler, den apiGet meldet, bleiben die Werte
 	 * stehen: Fiele bestelllinkOhneAdresse auf `false`, verschwände der Hinweis darauf
-	 * (BestelllinkHinweis), und die nächsten Bestellmails gingen ohne Bestätigungs-Link hinaus. */
+	 * (BestelllinkHinweis), und die nächsten Bestellmails gingen ohne Bestätigungs-Link hinaus. Nur
+	 * die Rückfrage geht wieder an: Ohne Auskunft des Servers fragt die Seite. */
 	async loadKonfiguration() {
 		try {
 			const daten = await apiGet('/api/bestellungen/konfiguration');
@@ -219,6 +220,7 @@ class BestellStore {
 			return true;
 		} catch (e) {
 			// Bewusst KEIN Zurücksetzen: Ein unbekannter Zustand ist nicht „kein Problem".
+			this.rueckfrage = true;
 			this.nichtGeladen = { ...this.nichtGeladen, konfiguration: fehlertext(e) };
 			return false;
 		}

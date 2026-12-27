@@ -325,6 +325,13 @@ describe('Bestellung auslösen: erst die Rückfrage', () => {
 		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 
+	it('fragt, wenn der Schalter zuletzt aus war und der nächste Abruf scheitert', async () => {
+		bestellStore.rueckfrage = false;
+		vi.mocked(apiGet).mockRejectedValueOnce(new Error('Keine Verbindung zum Server'));
+		expect(await bestellStore.loadKonfiguration()).toBe(false);
+		expect(bestellStore.rueckfrage).toBe(true);
+	});
+
 	it('fragt, wenn die Konfiguration den Schalter nicht nennt', async () => {
 		bestellStore.rueckfrage = false;
 		vi.mocked(apiGet).mockResolvedValueOnce({});
