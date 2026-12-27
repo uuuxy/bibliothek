@@ -64,8 +64,12 @@ describe('Druck-Center', () => {
 		reiter(['view_books']);
 		expect(apiFetch).not.toHaveBeenCalledWith(abruf);
 
-		vi.mocked(apiFetch).mockImplementation(
-			async () => /** @type {any} */ ({ ok: true, json: async () => ({ anzahl: 5 }) })
+		// Nur auf diese Frage: Die Klassen des Reiters „Buch-Etiketten“ sind eine Liste.
+		const sonst = vi.mocked(apiFetch).getMockImplementation();
+		vi.mocked(apiFetch).mockImplementation(async (url, ...rest) =>
+			url === abruf
+				? /** @type {any} */ ({ ok: true, json: async () => ({ anzahl: 5 }) })
+				: /** @type {any} */ (sonst)(url, ...rest)
 		);
 		reiter(['view_books', 'edit_copies']);
 		await vi.waitFor(() => expect(uiStore.offeneEtiketten).toBe(5));
