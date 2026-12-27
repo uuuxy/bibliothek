@@ -17,6 +17,9 @@
 	 *    Buch erneut und nimmt es so zurück. Die Zeilen stehen, bis ein anderer Leser kommt;
 	 *    eine Snackbar ginge nicht, M3: „Only one snackbar may be displayed at a time", und sie
 	 *    verschwindet von selbst.
+	 * 4. Reserviertes Exemplar (dieselbe Liste): Das Kind nahm ein anderes als das bereitgelegte.
+	 *    Die Meldung unten sagt es auch, aber dort ist es nach Sekunden weg, und zu tun ist es
+	 *    weiter; M3: „Snackbars communicate messages that […] don’t require user action“.
 	 */
 	import { onMount } from 'svelte';
 	import Icon from '../ui/Icon.svelte';

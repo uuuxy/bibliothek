@@ -117,6 +117,21 @@ describe('Theke: Hinweise zu ausgegebenen Schulbüchern', () => {
 		expect(texte(store)).toEqual(['Ida hat „Mathe 8“ jetzt zweimal']);
 	});
 
+	// Das Kind nahm ein anderes Exemplar als das bereitgelegte. Die Meldung unten verschwindet nach
+	// Sekunden, die Arbeit bleibt: Im Abholfach sucht das Buch sonst niemand.
+	it('nennt das reservierte Exemplar, bis es selbst gescannt wird, und blitzt grün', async () => {
+		const store = neuerStore();
+		await scanne(store, { type: 'ausleihe', book: MATHE7, regalfreigabe_barcode: 'B-518-2' });
+		expect(store.rueckmeldung.bildschirmLeuchten).toBe('success');
+		await scanne(store, { type: 'ausleihe', book: MATHE8 });
+		// Auch wenn das genommene zurückkommt: Das reservierte liegt weiter im Fach.
+		await scanne(store, { type: 'rueckgabe', book: MATHE7 });
+		expect(texte(store)).toEqual(['Reserviertes Exemplar B-518-2 zurück ins Regal räumen']);
+		const reserviert = { id: 'ex-7b', titel: 'Mathe 7', barcode_id: 'B-518-2' };
+		await scanne(store, { type: 'ausleihe', book: reserviert });
+		expect(store.ausgabeHinweise).toEqual([]);
+	});
+
 	it('leert sich, wenn ein anderer Leser kommt, nicht beim selben', async () => {
 		const store = neuerStore();
 		await scanne(store, { type: 'ausleihe', book: MATHE7, klassen_hinweis: KLASSE });

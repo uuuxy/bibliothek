@@ -40,7 +40,7 @@ export function erzeugeOmniboxStore() {
 	const { leuchteBildschirm, wackle, leuchteRand, zeigeFehlerBanner } = rueckmeldung;
 
 	let nichtAusgeliehen = $state(/** @type {any} */ (null)); // utils/nichtAusgeliehen.js
-	// Die Hinweise zu ausgegebenen Schulbüchern (utils/ausgabeHinweise.js) stehen über dem Konto, bis
+	// Die Hinweise zu ausgegebenen Büchern (utils/ausgabeHinweise.js) stehen über dem Konto, bis
 	// ein anderer Leser kommt: Beim Bücherstapel nähme sonst der nächste Scan sie nach einer Sekunde.
 	let ausgabeHinweise = $state(/** @type {any[]} */ ([]));
 	let vormerkungHinweis = $state(/** @type {{titel?: string, user?: string} | null} */ (null));

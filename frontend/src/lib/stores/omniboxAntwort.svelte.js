@@ -69,7 +69,7 @@ export function erzeugeOmniboxAntwort({
 	// eben ausgegebenes Buch zurück, weil die Theke es nach einem Hinweis zurücknimmt, fällt sein
 	// Hinweis weg.
 	function verarbeiteRueckgabe(daten, reloadProfileCb) {
-		setzeAusgabeHinweise(ohneExemplar(leseAusgabeHinweise(), daten.book?.id));
+		setzeAusgabeHinweise(ohneExemplar(leseAusgabeHinweise(), daten.book));
 		const titel = daten.book?.titel ?? daten.geraet?.modellname;
 		if (daten.fremdrueckgabe) {
 			const war = `„${titel}“ war auf ${vorbesitzerName(daten)} verbucht`;
@@ -135,12 +135,13 @@ export function erzeugeOmniboxAntwort({
 	function verarbeiteAusleihe(daten, reloadProfileCb) {
 		// Gebucht ist die Ausleihe in jedem Fall, deshalb ihr Ton. Hat das Kind das Buch schon, hat
 		// es sonst niemand in der Klasse oder ist es eine andere Auflage, blitzt es wie bei der
-		// Fremdrückgabe, und eine Zeile über dem Konto sagt, was.
+		// Fremdrückgabe, und eine Zeile über dem Konto sagt, was. Muss nur ein reserviertes Exemplar
+		// zurück ins Regal, ist die Ausleihe richtig: Es blitzt grün, und die Reihe läuft weiter.
 		const vorname = (daten.student ?? leseLeser())?.vorname;
 		const neu = ausgabeHinweiseAus(daten, vorname);
-		setzeAusgabeHinweise([...ohneExemplar(leseAusgabeHinweise(), daten.book?.id), ...neu]);
+		setzeAusgabeHinweise([...ohneExemplar(leseAusgabeHinweise(), daten.book), ...neu]);
 		nimmAusDemAbholfach(daten.book?.titel);
-		const mitHinweis = neu.length > 0;
+		const mitHinweis = neu.some((h) => h.art !== 'reserviert');
 		leuchteBildschirm(mitHinweis ? 'warning' : 'success');
 		spieleErfolgston('ausleihe');
 		leuchteRand(mitHinweis ? 'orange' : 'green');

@@ -348,6 +348,20 @@ describe('Die Reihe hält an, und was wartet, wird genannt', () => {
 		expect(theke.rueckmeldung.fehler).toBe(genannt(['B-2']));
 	});
 
+	it('nicht nach dem Hinweis auf ein reserviertes Exemplar: Die Ausleihe ist richtig', async () => {
+		const theke = neueTheke();
+		theke.aktiverLeser = MIA;
+		const buch = haltendeBuchung();
+
+		const laeuft = scanne(theke, 'B-1');
+		scanne(theke, 'B-2');
+		buch.beantworte(antwort({ type: 'ausleihe', book: BUCH, regalfreigabe_barcode: 'B-9' }));
+		await laeuft;
+
+		expect(theke.ausgabeHinweise.map((/** @type {any} */ h) => h.art)).toEqual(['reserviert']);
+		expect(gebuchteNummern()).toEqual(['B-1', 'B-2']);
+	});
+
 	it('wenn der Leser von außen weggenommen wird (Escape, Akte schließen, Theke leeren)', async () => {
 		const theke = neueTheke();
 		theke.aktiverLeser = MIA;
