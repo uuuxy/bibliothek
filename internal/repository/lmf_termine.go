@@ -194,8 +194,9 @@ func (a *LMFAbfragen) SetzeLernmittelFristFuerKlassen(ctx context.Context, ex Da
 		  AND `+sqlSchulbuchFristGehtMit+`
 		  -- eine Normalform für beide Seiten (klassen_normkey): „09H1" in der
 		  -- Akte und „9h1" aus dem Plan sind dieselbe Klasse. KlassenSchluessel (Go) kennt
-		  -- die führende Null nicht — deshalb hier nicht.
-		  AND klassen_normkey(s.klasse) IN (SELECT klassen_normkey(x) FROM unnest($2::text[]) AS x)
+		  -- die führende Null nicht — deshalb hier nicht. ARRAY(…) rechnet die Klassen des Termins
+		  -- einmal um; IN (SELECT …) täte es für jede Ausleihe der Schule neu.
+		  AND klassen_normkey(s.klasse) = ANY (ARRAY(SELECT klassen_normkey(x) FROM unnest($2::text[]) AS x))
 		  AND t.ist_lernmittel
 		  AND a.rueckgabe_frist >= $3 AND a.rueckgabe_frist < $4
 		  AND ($5::date IS NULL OR (a.rueckgabe_frist AT TIME ZONE $6)::date = $5::date)`,
