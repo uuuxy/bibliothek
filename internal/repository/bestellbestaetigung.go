@@ -81,8 +81,8 @@ func LadeBestellungZuTokenHash(ctx context.Context, db Datenbank, tokenHash stri
 }
 
 // OeffentlicherBestellkopf sind die Angaben einer Bestellung für die Seite hinter dem
-// Bestätigungs-Link: ohne Preise. EtikettenVorhanden sagt, ob eine Position mit Vorab-Barcode
-// bestellt wurde; Mittel ist leer bei einer Alt-Bestellung ohne Zuordnung.
+// Bestätigungs-Link: ohne Preise. EtikettenVorhanden sagt, ob auf dem Etikettenbogen etwas steht;
+// Mittel ist leer bei einer Alt-Bestellung ohne Zuordnung.
 type OeffentlicherBestellkopf struct {
 	LieferantName      string
 	Kundennummer       string
@@ -103,8 +103,8 @@ func LadeOeffentlichenBestellkopf(ctx context.Context, db Datenbank, bestellungI
 	err := db.QueryRow(ctx, `
 		SELECT b.lieferant_name, b.kundennummer, b.bestelldatum, b.anzahl_exemplare, b.bestaetigt_am,
 		       b.token_gueltig_bis,
-		       EXISTS (SELECT 1 FROM bestellungen_positionen p
-		                WHERE p.bestellung_id = b.id AND p.mit_vorab_barcode),
+		       EXISTS (SELECT 1 FROM buecher_exemplare e
+		                WHERE e.bestellung_id = b.id AND `+sqlAufEtikettenbogenDerBestellung+`),
 		       COALESCE(b.mittel, ''), b.nachlass
 		FROM bestellungen_verlauf b WHERE b.id = $1
 	`, bestellungID).Scan(&k.LieferantName, &k.Kundennummer, &k.Bestelldatum, &k.AnzahlExemplare,

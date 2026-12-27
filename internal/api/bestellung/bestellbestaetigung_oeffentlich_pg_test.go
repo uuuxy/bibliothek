@@ -158,6 +158,37 @@ func TestOeffentlicheEtiketten_UnbekannteGroesseUndKeineEtiketten(t *testing.T) 
 	}
 }
 
+// Die Seite bietet die Etiketten genau dann an, wenn der Bogen welche hat. Sondert die Bibliothek
+// bestellte Exemplare aus, fehlen sie auf dem Bogen; nach dem letzten antwortet er mit 404, und ein
+// Druckknopf führte den Lieferanten dorthin.
+func TestOeffentlicheBestellung_BietetEtikettenNurAnWennDerBogenWelcheHat(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	token := bestellungMitEtiketten(t, srv, pool, 2)
+
+	for _, f := range []struct {
+		ausgesondert, bogen int
+		angeboten           bool
+	}{
+		{1, http.StatusOK, true},
+		{2, http.StatusNotFound, false},
+	} {
+		if _, err := pool.Exec(context.Background(), `
+			UPDATE buecher_exemplare SET ist_ausgesondert = true, ist_ausleihbar = false,
+			       aussonderung_grund = 'BESTANDSKORREKTUR', bestellstatus = NULL
+			WHERE id IN (SELECT id FROM buecher_exemplare ORDER BY barcode_id LIMIT $1)`, f.ausgesondert); err != nil {
+			t.Fatalf("%d Exemplare aussondern: %v", f.ausgesondert, err)
+		}
+		if rec := etikettenBogenHolen(t, srv, token, "klein", ""); rec.Code != f.bogen {
+			t.Errorf("%d von 2 ausgesondert: Bogen mit Status %d, erwartet %d", f.ausgesondert, rec.Code, f.bogen)
+		}
+		if got := leseAnsicht(t, holeOeffentlicheBestellung(srv, token)).EtikettenVorhanden; got != f.angeboten {
+			t.Errorf("%d von 2 ausgesondert: Die Seite bietet Etiketten an: %t, erwartet %t", f.ausgesondert, got, f.angeboten)
+		}
+	}
+}
+
 // Der Bogen öffnet sich im Browser des Lieferanten, damit er ihn direkt druckt: als PDF und
 // inline. Als Anhang landete er erst im Download-Ordner.
 func TestOeffentlicheEtiketten_BogenOeffnetSichImBrowser(t *testing.T) {

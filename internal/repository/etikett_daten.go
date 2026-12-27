@@ -19,10 +19,17 @@ type EtikettDaten struct {
 	Topf             string
 }
 
-// LadeEtikettDatenDerBestellung liefert die Exemplare einer Bestellung, beschränkt auf die
-// Positionen mit Vorab-Barcode: Die übrigen beklebt die Bibliothek selbst. Ausgesonderte fehlen
-// wie im Druck-Center (EtikettOffenBedingung). Das Jahr steht auf der Vorlage der Schule als
-// „Ansch.J." unter dem Titel.
+// sqlAufEtikettenbogenDerBestellung wählt die Exemplare e, deren Etikett der Lieferant druckt: die
+// der Positionen mit Vorab-Barcode, denn die übrigen beklebt die Bibliothek selbst. Ausgesonderte
+// fehlen wie im Druck-Center (EtikettOffenBedingung).
+const sqlAufEtikettenbogenDerBestellung = `e.ist_ausgesondert = false
+		  AND EXISTS (SELECT 1 FROM bestellungen_positionen p
+		               WHERE p.bestellung_id = e.bestellung_id
+		                 AND p.titel_id = e.titel_id
+		                 AND p.mit_vorab_barcode)`
+
+// LadeEtikettDatenDerBestellung liefert die Exemplare auf dem Etikettenbogen einer Bestellung. Das
+// Jahr steht auf der Vorlage der Schule als „Ansch.J." unter dem Titel.
 func LadeEtikettDatenDerBestellung(ctx context.Context, db Datenbank, bestellungID string) ([]EtikettDaten, error) {
 	rows, err := db.Query(ctx, `
 		SELECT e.barcode_id, t.titel, coalesce(t.autor, ''), coalesce(t.isbn, ''), coalesce(`+sqlExemplarSignatur("e", "t")+`, ''),
@@ -32,11 +39,7 @@ func LadeEtikettDatenDerBestellung(ctx context.Context, db Datenbank, bestellung
 		JOIN buecher_titel t ON t.id = e.titel_id
 		`+ExemplarTopfJoin+`
 		WHERE e.bestellung_id = $1
-		  AND e.ist_ausgesondert = false
-		  AND EXISTS (SELECT 1 FROM bestellungen_positionen p
-		               WHERE p.bestellung_id = e.bestellung_id
-		                 AND p.titel_id = e.titel_id
-		                 AND p.mit_vorab_barcode)
+		  AND `+sqlAufEtikettenbogenDerBestellung+`
 		ORDER BY t.titel COLLATE deutsch, e.barcode_id
 	`, bestellungID)
 	if err != nil {

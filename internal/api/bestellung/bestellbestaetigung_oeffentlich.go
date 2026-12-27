@@ -54,8 +54,8 @@ type oeffentlicheBestellung struct {
 	Bestelldatum    time.Time              `json:"bestelldatum"`
 	AnzahlExemplare int                    `json:"anzahl_exemplare"`
 	Positionen      []oeffentlichePosition `json:"positionen"`
-	// EtikettenVorhanden: Standen Positionen mit Vorab-Barcode in dieser Bestellung?
-	// Ohne sie zeigt die Seite keine Druckknöpfe, statt leere PDFs anzubieten.
+	// EtikettenVorhanden: Steht auf dem Etikettenbogen dieser Bestellung etwas?
+	// Sonst zeigt die Seite keine Druckknöpfe, statt eine Fehlermeldung anzubieten.
 	EtikettenVorhanden bool `json:"etiketten_vorhanden"`
 	// EtikettenFormate sind die Bogenraster, unter denen der Lieferant für die kleinen
 	// Etiketten wählen kann — er druckt auf sein eigenes Material, und davon gibt es
