@@ -5,6 +5,7 @@
 <script>
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import VerlaufFlaeche from './VerlaufFlaeche.svelte';
+	import { formatZahl } from '../../utils/format.js';
 	import { M, einblendungLinks, jahr, monatKurz, verlaufGeometrie } from './verlaufGeometrie.js';
 
 	/** @typedef {import('./verlaufGeometrie.js').TrendPunkt} TrendPunkt */
@@ -112,17 +113,23 @@
 					<div class="flex items-center gap-1.5">
 						<span class="w-2 h-2 rounded-sm" style="background:{FARBE_AUSLEIHEN}"></span>
 						Ausleihen:
-						<span class="tabular-nums text-body-small-emphasized">{hovered.ausleihen}</span>
+						<span class="tabular-nums text-body-small-emphasized">
+							{formatZahl(hovered.ausleihen)}
+						</span>
 					</div>
 					<div class="flex items-center gap-1.5">
 						<span class="w-2 h-2 rounded-sm" style="background:{FARBE_RUECKGABEN}"></span>
 						Rückgaben:
-						<span class="tabular-nums text-body-small-emphasized">{hovered.rueckgaben}</span>
+						<span class="tabular-nums text-body-small-emphasized">
+							{formatZahl(hovered.rueckgaben)}
+						</span>
 					</div>
 					<div class="flex items-center gap-1.5">
 						{@render strich('w-2')}
 						Ausleihen im Vorjahr:
-						<span class="tabular-nums text-body-small-emphasized">{hovered.ausleihen_vorjahr}</span>
+						<span class="tabular-nums text-body-small-emphasized">
+							{formatZahl(hovered.ausleihen_vorjahr)}
+						</span>
 					</div>
 				</div>
 			{/if}
@@ -146,9 +153,9 @@
 				{#each daten as d, _i (_i)}
 					<tr>
 						<td>{monatKurz(d.monat)} {jahr(d.monat)}</td>
-						<td>{d.ausleihen}</td>
-						<td>{d.rueckgaben}</td>
-						<td>{d.ausleihen_vorjahr}</td>
+						<td>{formatZahl(d.ausleihen)}</td>
+						<td>{formatZahl(d.rueckgaben)}</td>
+						<td>{formatZahl(d.ausleihen_vorjahr)}</td>
 						<td>{differenz.format(d.ausleihen - d.ausleihen_vorjahr)}</td>
 					</tr>
 				{/each}

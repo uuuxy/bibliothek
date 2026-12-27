@@ -14,6 +14,7 @@
 	import TabelleSortierKopf from '../ui/TabelleSortierKopf.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
+	import { formatZahl } from '../../utils/format.js';
 	import Switch from '../ui/Switch.svelte';
 	import Menue from '../ui/Menue.svelte';
 	import { menueEintraege } from './schlagwortPflege.js';
@@ -79,7 +80,7 @@
 							<div class="text-xs text-on-surface-variant">auch: {z.verweise.join(', ')}</div>
 						{/if}
 					</td>
-					<td class="text-right tabular-nums">{z.verweis_auf_id ? '' : z.titel}</td>
+					<td class="text-right tabular-nums">{z.verweis_auf_id ? '' : formatZahl(z.titel)}</td>
 					<td>
 						{#if !z.verweis_auf_id}
 							<Switch

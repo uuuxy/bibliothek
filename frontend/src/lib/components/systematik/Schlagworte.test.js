@@ -84,7 +84,7 @@ describe('Schlagworte', () => {
 						treffer: 1
 					}
 				: {
-						zeilen: Array.from({ length: 200 }, (_, i) => zeile(`Wort ${i}`)),
+						zeilen: Array.from({ length: 200 }, (_, i) => zeile(`Wort ${i}`, { titel: 1234 + i })),
 						gesamt: 12345,
 						verweise: 0,
 						filter: 1,
@@ -94,6 +94,7 @@ describe('Schlagworte', () => {
 		const screen = render(Schlagworte);
 		await waitFor(() => expect(screen.container.textContent).toMatch(/200 von 12\.345 angezeigt/));
 		expect(screen.getByRole('heading', { name: '12.345 Schlagworte' })).toBeTruthy();
+		expect(screen.getByRole('cell', { name: '1.234' })).toBeTruthy();
 		expect(screen.getByText('1 als Filter im Portal')).toBeTruthy();
 
 		await fireEvent.input(screen.getByLabelText('Schlagwort suchen'), {

@@ -65,6 +65,30 @@ describe('StatistikVerlauf: das Vorjahr', () => {
 		]);
 	});
 
+	it('schreibt Anzahlen ab tausend in Einblendung und Tabelle mit Punkt', async () => {
+		const { container } = render(StatistikVerlauf, {
+			daten: [{ monat: '2026-08', ausleihen: 4100, rueckgaben: 1200, ausleihen_vorjahr: 3900 }]
+		});
+		const zellen = [...container.querySelectorAll('table.sr-only tbody td')];
+		expect(zellen.map((td) => td.textContent)).toEqual([
+			'Aug 2026',
+			'4.100',
+			'1.200',
+			'3.900',
+			'+200'
+		]);
+
+		const flaeche = /** @type {SVGSVGElement} */ (container.querySelector('svg[role="img"]'));
+		vi.spyOn(flaeche, 'getBoundingClientRect').mockReturnValue(
+			/** @type {any} */ ({ left: 0, width: 640 })
+		);
+		await fireEvent.mouseMove(flaeche, { clientX: 100 });
+		const einblendung = container.querySelector('.bg-inverse-surface')?.textContent ?? '';
+		expect(einblendung).toContain('Ausleihen: 4.100');
+		expect(einblendung).toContain('Rückgaben: 1.200');
+		expect(einblendung).toContain('Ausleihen im Vorjahr: 3.900');
+	});
+
 	it('zeigt das Diagramm, wenn nur das Vorjahr Ausleihen hat', () => {
 		const { container } = render(StatistikVerlauf, {
 			daten: [{ monat: '2026-10', ausleihen: 0, rueckgaben: 0, ausleihen_vorjahr: 3 }]

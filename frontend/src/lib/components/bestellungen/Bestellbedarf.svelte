@@ -14,7 +14,7 @@
 	import { offenerBedarf } from './bedarfFilter.js';
 	import { abonniereNeuladen } from '../../liveEvents.js';
 	import { bestellStore } from '../../stores/bestellStore.svelte.js';
-	import { anzahlText } from '../../utils/format.js';
+	import { anzahlText, formatZahl } from '../../utils/format.js';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	/**
@@ -42,7 +42,7 @@
 	// Ohne das Recht hat das Konto die Kategorie „Bestellwesen“ nicht; der Satz nennt dann das Recht.
 	const darfEinschalten = $derived(hatRecht(authStore.currentUser, 'manage_school_settings'));
 	const grundlageText = $derived(
-		`gerechnet mit den Schulbüchern von ${grundlage.kinder_mit_schulbuch} der ${grundlage.kinder} Kinder`
+		`gerechnet mit den Schulbüchern von ${formatZahl(grundlage.kinder_mit_schulbuch)} der ${formatZahl(grundlage.kinder)} Kinder`
 	);
 
 	const offene = $derived(offenerBedarf(vorschlaege, bestellStore.cart));

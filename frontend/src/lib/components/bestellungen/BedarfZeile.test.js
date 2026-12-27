@@ -200,8 +200,14 @@ describe('Bestellbedarf: Kopf und Leerzustand', () => {
 	});
 
 	it('sagt bei leerer Liste, dass nichts fehlt', () => {
+		bestellStore.bedarfGrundlage = {
+			kinder: 1250,
+			kinder_mit_schulbuch: 1100,
+			ausgeschaltet: false
+		};
 		const screen = render(Bestellbedarf, { vorschlaege: [], onAddToCart: vi.fn() });
 		expect(screen.getByText('Kein Schulbuch fehlt')).toBeTruthy();
+		expect(screen.container.textContent).toContain('von 1.100 der 1.250 Kinder');
 	});
 
 	it('behauptet ohne ausgegebene Schulbücher nicht, es fehle nichts', () => {
