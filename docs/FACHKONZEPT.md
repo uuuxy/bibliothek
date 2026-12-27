@@ -1245,9 +1245,10 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
     Verweis als Filter.
   - **Themenliste:** Ein Thema ist ein Schlagwort. _Schlagwort hinzufügen_ gibt es in „Suche & Filter“
     allen angekreuzten Büchern auf einmal, an allen Auflagen (`PUT /api/buecher/titel/schlagwort`,
-    `edit_books`); ihre übrigen Schlagworte bleiben. Eine zweite Art von Liste gibt es nicht: Unter dem
-    Wort findet jede Suche die Bücher wieder, es steht über der gedruckten Bücherliste und auf Wunsch als
-    Filter in _Mein Portal_. Alle oder keiner, höchstens 1.000 Titel auf einmal
+    `edit_books`); ihre übrigen Schlagworte bleiben. Die Seite zeigt nur Titel mit Exemplar: Eine
+    bestellte, noch nicht gelieferte Auflage bekommt das Wort nicht mit. Eine zweite Art von Liste
+    gibt es nicht: Unter dem Wort findet jede Suche die Bücher wieder, es steht über der gedruckten
+    Bücherliste und auf Wunsch als Filter in _Mein Portal_. Alle oder keiner, höchstens 1.000 Titel auf einmal
     (`repository.SetzeSchlagwortAnTiteln`). „Rückgängig“ in der Meldung nimmt es nur den Titeln, die es
     dabei bekommen haben. Vorbild sind die Labels in Gmail: ankreuzen, oben das Label wählen.
   - **Suche:** Medienkatalog, öffentlicher Katalog und _Mein Portal_ finden einen Titel auch über seine
