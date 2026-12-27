@@ -55,7 +55,7 @@ const EINZAHL_BEHANDELT = /[!=]==?\s*1\b|>\s*1\b|\beines\b/;
 const AUSNAHMEN = [
 	{
 		datei: 'src/lib/components/bestellungen/Bestellbedarf.svelte',
-		stelle: '${grundlage.kinder} Kinder',
+		stelle: '${formatZahl(grundlage.kinder)} Kinder',
 		grund: 'Genitiv „von 250 der 300 Kinder": die Zahl aller Kinder der Schule.'
 	}
 ];
