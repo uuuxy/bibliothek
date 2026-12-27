@@ -48,7 +48,6 @@ func TestLernmittelDerKlasseVerlaengern(t *testing.T) {
 						// 23:59:59 UTC).
 						schulzeit.TagesEnde(kuenftigerTag),
 						"10A",
-						pgxmock.AnyArg(), // jetzt
 					).
 					WillReturnResult(pgxmock.NewResult("UPDATE", 5))
 				mock.ExpectCommit()
@@ -97,7 +96,7 @@ func TestLernmittelDerKlasseVerlaengern(t *testing.T) {
 			setupMock: func(mock pgxmock.PgxPoolIface) {
 				mock.ExpectBegin()
 				mock.ExpectExec("UPDATE ausleihen a").
-					WithArgs(pgxmock.AnyArg(), "10A", pgxmock.AnyArg()).
+					WithArgs(pgxmock.AnyArg(), "10A").
 					WillReturnError(errTest)
 				mock.ExpectRollback()
 			},
@@ -113,7 +112,7 @@ func TestLernmittelDerKlasseVerlaengern(t *testing.T) {
 			setupMock: func(mock pgxmock.PgxPoolIface) {
 				mock.ExpectBegin()
 				mock.ExpectExec("UPDATE ausleihen a").
-					WithArgs(pgxmock.AnyArg(), "10A", pgxmock.AnyArg()).
+					WithArgs(pgxmock.AnyArg(), "10A").
 					WillReturnResult(pgxmock.NewResult("UPDATE", 5))
 				mock.ExpectCommit().WillReturnError(errTest)
 				mock.ExpectRollback()

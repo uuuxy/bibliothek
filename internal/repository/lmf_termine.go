@@ -151,11 +151,14 @@ func (a *LMFAbfragen) LadeRueckgabeTerminLage(ctx context.Context, klasse string
 
 // sqlSchulbuchFristGehtMit sagt, wessen offene Schulbücher eine Frist für die ganze Klasse
 // mitnehmen: die Massenverlängerung (VerlaengereLernmittelDerKlasse) und der LMF-Plan
-// (SetzeLernmittelFristFuerKlassen); s ist die Sicht `schueler`. Es ist die Regel der Theke für
-// das Lernmittel (service.PruefeSperreAmLeser): Die Sperre von Hand hält an, ein
+// (SetzeLernmittelFristFuerKlassen); a ist die Ausleihe, s die Sicht `schueler`. Es ist die Regel
+// der Theke für das Lernmittel (service.PruefeSperreAmLeser): Die Sperre von Hand hält an, ein
 // anonymisierter Datensatz bekommt nichts, der Papierkorb ist draußen. Die Sperre, die das
-// Programm den Ehemaligen setzt (ist_gesperrt), zählt nicht.
-const sqlSchulbuchFristGehtMit = `s.deleted_at IS NULL AND s.anonymized_at IS NULL AND COALESCE(s.is_manually_blocked, false) = false`
+// Programm den Ehemaligen setzt (ist_gesperrt), zählt nicht. Aber ein Ehemaliger behält seine
+// letzte Klasse, und im nächsten Schuljahr heißen die Jüngeren so: Mit ihnen verschoben, fiele
+// sein überfälliges Buch aus der Mahnliste. Es bleibt überfällig.
+const sqlSchulbuchFristGehtMit = `s.deleted_at IS NULL AND s.anonymized_at IS NULL AND COALESCE(s.is_manually_blocked, false) = false
+		  AND (s.ist_abgaenger = false OR a.rueckgabe_frist >= CURRENT_TIMESTAMP)`
 
 // SetzeLernmittelFristFuerKlassen schreibt die Frist offener Lernmittel-Ausleihen der
 // genannten Klassen um — dieselbe Regel wie die Massenverlängerung (VerlaengereLernmittelDerKlasse):

@@ -48,7 +48,10 @@ type sperrFristFall struct {
 	geht bool
 }
 
-func sperrFristLageAnlegen(t *testing.T) *sperrFristLage {
+// jetzt ist die Uhr des Servers; die Frist aller Ausleihen endet zehn Monate danach. Die Klassenwege
+// nehmen ein überfälliges Buch eines Ehemaligen nicht mit und messen das an der Uhr der Datenbank:
+// Ihre Tests rechnen deshalb ab heute.
+func sperrFristLageAnlegen(t *testing.T, jetzt time.Time) *sperrFristLage {
 	t.Helper()
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -56,9 +59,9 @@ func sperrFristLageAnlegen(t *testing.T) *sperrFristLage {
 	l := &sperrFristLage{
 		pool:      pool,
 		srv:       &Server{Basis: tuer.Basis{DB: &db.Verbindung{Pool: pool}}},
-		alteFrist: testdaten.FristEnde(2027, time.July, 31),
+		alteFrist: schulzeit.TagesEnde(jetzt.AddDate(0, 10, 0)),
 	}
-	l.srv.Uhr = func() time.Time { return time.Date(2026, time.September, 29, 10, 0, 0, 0, schulzeit.Zone()) }
+	l.srv.Uhr = func() time.Time { return jetzt }
 
 	sperre := func(id, was, sql string) {
 		t.Helper()
@@ -107,7 +110,7 @@ func (l *sperrFristLage) pruefeFrist(t *testing.T, f sperrFristFall) {
 }
 
 func TestVerlaengerung_EhemaligeSperreNichtAmSchulbuch_Einzeln(t *testing.T) {
-	l := sperrFristLageAnlegen(t)
+	l := sperrFristLageAnlegen(t, time.Date(2026, time.September, 29, 10, 0, 0, 0, schulzeit.Zone()))
 	mux := http.NewServeMux()
 	mux.Handle("POST /api/ausleihen/{ausleihe_id}/verlaengern", l.srv.theke().AusleiheVerlaengern(&tuertest.EinstellungenAttrappe{
 		Einstellungen: &repository.SystemEinstellungen{FristBuchTage: 28},
@@ -127,7 +130,7 @@ func TestVerlaengerung_EhemaligeSperreNichtAmSchulbuch_Einzeln(t *testing.T) {
 }
 
 func TestVerlaengerung_EhemaligeSperreNichtAmSchulbuch_FristVonHand(t *testing.T) {
-	l := sperrFristLageAnlegen(t)
+	l := sperrFristLageAnlegen(t, time.Now())
 	var adminID string
 	if err := l.pool.QueryRow(context.Background(), `
 		INSERT INTO benutzer (vorname, nachname, email, rolle, aktiv)
@@ -159,10 +162,11 @@ func TestVerlaengerung_EhemaligeSperreNichtAmSchulbuch_FristVonHand(t *testing.T
 }
 
 func TestVerlaengerung_EhemaligeSperreNichtAmSchulbuch_Klasse(t *testing.T) {
-	l := sperrFristLageAnlegen(t)
+	jetzt := time.Now()
+	l := sperrFristLageAnlegen(t, jetzt)
 	rec := httptest.NewRecorder()
 	l.srv.lernmittel().LernmittelDerKlasseVerlaengern()(rec, httptest.NewRequest(http.MethodPost, "/api/ausleihen/global-extend-lmf",
-		strings.NewReader(`{"klasse":"10r1","neues_rueckgabe_datum":"2028-06-30"}`)))
+		strings.NewReader(`{"klasse":"10r1","neues_rueckgabe_datum":"`+jetzt.AddDate(1, 0, 0).Format(time.DateOnly)+`"}`)))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("Klassenverlängerung: %d %s", rec.Code, rec.Body.String())
 	}
@@ -181,11 +185,10 @@ func TestVerlaengerung_EhemaligeSperreNichtAmSchulbuch_Klasse(t *testing.T) {
 }
 
 func TestVerlaengerung_EhemaligeSperreNichtAmSchulbuch_LMFPlan(t *testing.T) {
-	l := sperrFristLageAnlegen(t)
-	von := schulzeit.SchuljahrBeginn(time.Date(2027, time.June, 28, 0, 0, 0, 0, schulzeit.Zone()))
-	bis := von.AddDate(1, 0, 0)
+	jetzt := time.Now()
+	l := sperrFristLageAnlegen(t, jetzt)
 	n, err := repository.NewLMFAbfragen(l.pool).SetzeLernmittelFristFuerKlassen(context.Background(),
-		l.pool, []string{"10r1"}, testdaten.FristEnde(2027, time.June, 28), von, bis, nil)
+		l.pool, []string{"10r1"}, jetzt.AddDate(0, 9, 0), jetzt, jetzt.AddDate(1, 0, 0), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
