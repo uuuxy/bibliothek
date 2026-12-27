@@ -184,8 +184,8 @@ func plausiblerEintritt(eintritt, geburtsdatum *time.Time) *time.Time {
 	return eintritt
 }
 
-// leseZeile parst eine Datenzeile und validiert die Pflichtfelder. Alle Spalten
-// laufen über spaltenWert, weil ID- und Geburtsdatum-Spalte fehlen dürfen.
+// leseZeile parst eine Datenzeile und validiert die Pflichtfelder; der Fehler ist die Art eines
+// ZeileFehler. Alle Spalten laufen über spaltenWert, weil ID- und Geburtsdatum-Spalte fehlen dürfen.
 func leseZeile(quelle tabellenZeile, spalten map[string]int) (Zeile, error) {
 	zellen := quelle.zellen
 	vorname := spaltenWert(zellen, spalten, spalteVorname)
@@ -193,13 +193,13 @@ func leseZeile(quelle tabellenZeile, spalten map[string]int) (Zeile, error) {
 	klasse := spaltenWert(zellen, spalten, spalteKlasse)
 
 	if vorname == "" || nachname == "" || klasse == "" {
-		return Zeile{}, &ZeileFehler{Fundstelle: quelle.fundstelle, Art: ErrPflichtfeldLeer}
+		return Zeile{}, ErrPflichtfeldLeer
 	}
 	// Excel setzt beim Speichern als „CSV“ für jeden Buchstaben, den Windows-1252 nicht kennt (ş, ł),
 	// ein Fragezeichen. Ein solcher Name träfe den richtig geschriebenen Schüler nicht und legte
 	// ihn ein zweites Mal an; in einem Namen nach DIN 91379 kommt keins vor.
 	if strings.ContainsAny(vorname+nachname, "?\uFFFD") {
-		return Zeile{}, &ZeileFehler{Fundstelle: quelle.fundstelle, Art: ErrNameMitErsatzzeichen}
+		return Zeile{}, ErrNameMitErsatzzeichen
 	}
 
 	geb := leseDatum(zellen, spalten, spalteGeburtsdatum)
@@ -247,6 +247,7 @@ func LeseDatei(inhalt []byte) (Datei, error) {
 	}
 
 	var zeilen []Zeile
+	var fehler *ZeileFehler
 	irgendeineID, irgendeinDatum := false, false
 	for i := kopfNr + 1; i < len(tabelle); i++ {
 		if istLeereZeile(tabelle[i].zellen) {
@@ -254,11 +255,15 @@ func LeseDatei(inhalt []byte) (Datei, error) {
 		}
 		zeile, err := leseZeile(tabelle[i], spalten)
 		if err != nil {
-			return Datei{}, err
+			fehler = sammleZeile(fehler, tabelle[i].fundstelle, err)
+			continue
 		}
 		irgendeineID = irgendeineID || zeile.LUSDID != ""
 		irgendeinDatum = irgendeinDatum || zeile.Geburtsdatum != nil
 		zeilen = append(zeilen, zeile)
+	}
+	if fehler != nil {
+		return Datei{}, fehler
 	}
 
 	// Eine Spalte, in der kein einziger Wert steht, zählt nicht — LUSD exportiert
@@ -275,12 +280,16 @@ func LeseDatei(inhalt []byte) (Datei, error) {
 	return Datei{Zeilen: zeilen, Modus: ModusNurName}, nil
 }
 
-// pruefeGeburtsdatumJeZeile meldet die erste Zeile ohne lesbares Geburtsdatum.
+// pruefeGeburtsdatumJeZeile meldet die Zeilen ohne lesbares Geburtsdatum.
 func pruefeGeburtsdatumJeZeile(zeilen []Zeile) error {
+	var fehler *ZeileFehler
 	for _, z := range zeilen {
 		if z.Geburtsdatum == nil {
-			return &ZeileFehler{Fundstelle: z.fundstelle, Art: ErrGeburtsdatumFehlt}
+			fehler = sammleZeile(fehler, z.fundstelle, ErrGeburtsdatumFehlt)
 		}
+	}
+	if fehler != nil {
+		return fehler
 	}
 	return nil
 }

@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"bibliothek/internal/adressabgleich"
@@ -175,21 +176,45 @@ func lusdDateiMeldung(err error) string {
 	return meldungLUSDDateiUnlesbar
 }
 
-// lusdZeilenMeldung nennt die Zeile, an der das Lesen scheiterte, und was dort fehlt.
+// lusdZeilenMeldung nennt die Zeilen, an denen das Lesen scheiterte, und was dort fehlt.
 func lusdZeilenMeldung(zeile *lusd.ZeileFehler) string {
 	switch {
 	case errors.Is(zeile, lusd.ErrPflichtfeldLeer):
-		return fmt.Sprintf("In %s ist Vorname, Nachname oder Klasse leer", fundstelleText(zeile.Fundstelle))
+		return fmt.Sprintf("In %s ist Vorname, Nachname oder Klasse leer", fundstellenText(zeile))
 	case errors.Is(zeile, lusd.ErrGeburtsdatumFehlt):
 		return fmt.Sprintf("In %s fehlt das Geburtsdatum oder ist unlesbar. Ohne LUSD-ID ordnen Name und "+
-			"Geburtsdatum die Zeile zu, deshalb muss es in jeder Zeile stehen.", fundstelleText(zeile.Fundstelle))
+			"Geburtsdatum die Zeile zu, deshalb muss es in jeder Zeile stehen.", fundstellenText(zeile))
 	case errors.Is(zeile, lusd.ErrNameMitErsatzzeichen):
 		return fmt.Sprintf("In %s steht im Namen ein Fragezeichen. Excel setzt es beim Speichern als „CSV“ "+
 			"für Buchstaben wie ş oder ł. Bitte als Excel-Arbeitsmappe oder als „CSV UTF-8“ speichern und "+
-			"erneut hochladen.", fundstelleText(zeile.Fundstelle))
+			"erneut hochladen.", fundstellenText(zeile))
 	}
 	// Unlesbar ist nur eine Zeile einer CSV-Datei; sie hat kein Blatt.
 	return fmt.Sprintf("Zeile %d der Datei ist nicht lesbar", zeile.Zeile)
+}
+
+// fundstellenText zählt die Zeilen eines Fehlers auf, höchstens zwanzig; der Rest steht als Zahl da.
+func fundstellenText(zeile *lusd.ZeileFehler) string {
+	const hoechstens = 20
+	stellen := []string{fundstelleText(zeile.Fundstelle)}
+	for _, f := range zeile.Weitere {
+		text := strconv.Itoa(f.Zeile)
+		if f.Blatt != "" {
+			text = fundstelleText(f)
+		}
+		stellen = append(stellen, text)
+	}
+	switch rest := len(stellen) - hoechstens; {
+	case rest == 1:
+		stellen = append(stellen[:hoechstens], "einer weiteren")
+	case rest > 1:
+		stellen = append(stellen[:hoechstens], betrag.Ganzzahl(rest)+" weiteren")
+	}
+	letzte := len(stellen) - 1
+	if letzte == 0 {
+		return stellen[0]
+	}
+	return strings.Join(stellen[:letzte], ", ") + " und " + stellen[letzte]
 }
 
 // fundstelleText nennt eine Zeile so, wie das Sekretariat sie in seiner Datei findet; in einer

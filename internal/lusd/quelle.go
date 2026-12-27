@@ -69,19 +69,37 @@ var (
 )
 
 // ZeileFehler nennt die Zeile der Datei, an der das Lesen scheiterte: Das Sekretariat muss sie in
-// seiner Datei finden. Art ist einer der benannten Fehler, Ursache der Fehler darunter oder nil.
+// seiner Datei finden. Weitere sind die übrigen Zeilen mit demselben Fehler, damit ein Durchgang
+// genügt. Art ist einer der benannten Fehler, Ursache der Fehler darunter oder nil.
 // Einen Namen trägt er nicht, weil der Fehler auch ins Log des Servers geht.
 type ZeileFehler struct {
 	Fundstelle
+	Weitere []Fundstelle
 	Art     error
 	Ursache error
 }
 
 func (e *ZeileFehler) Error() string {
-	if e.Ursache != nil {
-		return fmt.Sprintf("%s: %v: %v", e.text(), e.Art, e.Ursache)
+	stelle := e.text()
+	if n := len(e.Weitere); n > 0 {
+		stelle = fmt.Sprintf("%s und %d weitere", stelle, n)
 	}
-	return fmt.Sprintf("%s: %v", e.text(), e.Art)
+	if e.Ursache != nil {
+		return fmt.Sprintf("%s: %v: %v", stelle, e.Art, e.Ursache)
+	}
+	return fmt.Sprintf("%s: %v", stelle, e.Art)
+}
+
+// sammleZeile nimmt eine Zeile in den Fehler auf, die erste legt ihn an. Zeilen mit einem anderen
+// Fehler als dem der ersten bleiben draußen, damit eine Meldung eine Sache nennt.
+func sammleZeile(fehler *ZeileFehler, f Fundstelle, art error) *ZeileFehler {
+	if fehler == nil {
+		return &ZeileFehler{Fundstelle: f, Art: art}
+	}
+	if errors.Is(art, fehler.Art) {
+		fehler.Weitere = append(fehler.Weitere, f)
+	}
+	return fehler
 }
 
 // Unwrap gibt Art und Ursache frei, damit errors.Is beide findet.

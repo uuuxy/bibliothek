@@ -7,6 +7,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -143,6 +144,21 @@ func TestLUSDDatei_AblehnungenUeberDieRoute(t *testing.T) {
 			xlsxtest.Blatt{Name: "Klassenliste", Zeilen: [][]any{{"Schuljahr 2026/27"}, kopf, {"Kind", "Nummer01", "7a", "2012-01-01"}, {"Kind", "", "7a", "2012-01-02"}}})
 		erwarteMeldung(t, sendeDatei(t, "/api/lusd/preview", mappe, nil),
 			http.StatusBadRequest, "In Zeile 4 ist Vorname, Nachname oder Klasse leer")
+	})
+	// Nennte die Meldung nur die erste Zeile, bräuchte jede weitere einen eigenen Versuch.
+	t.Run("Pflichtfeld leer in drei Zeilen", func(t *testing.T) {
+		erwarteMeldung(t, sendeDatei(t, "/api/lusd/preview", []byte(export+"Kind,,7a,2012-02-01\nKind,Voll,7a,2012-02-02\nKind,Halb,,2012-02-03\n,Kurz,7a,2012-02-04\n"), nil),
+			http.StatusBadRequest, "In Zeile 8, 10 und 11 ist Vorname, Nachname oder Klasse leer")
+	})
+	t.Run("Geburtsdatum fehlt in 25 Zeilen", func(t *testing.T) {
+		datei, zeilen := export, []string{}
+		for i := range 25 {
+			datei += fmt.Sprintf("Ohne,Datum%02d,7a,\n", i)
+			zeilen = append(zeilen, strconv.Itoa(8+i))
+		}
+		erwarteMeldung(t, sendeDatei(t, "/api/lusd/preview", []byte(datei), nil), http.StatusBadRequest,
+			"In Zeile "+strings.Join(zeilen[:20], ", ")+" und 5 weiteren fehlt das Geburtsdatum oder ist unlesbar. Ohne LUSD-ID ordnen "+
+				"Name und Geburtsdatum die Zeile zu, deshalb muss es in jeder Zeile stehen.")
 	})
 	// Excel speichert „CSV“ in Windows-1252 und setzt für ş ein Fragezeichen; das ü (0xFC) zeigt dem
 	// Import die Kodierung. Ohne die Ablehnung entstünde neben „Ayşe“ eine zweite Schülerin „Ay?e“.

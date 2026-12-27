@@ -58,7 +58,9 @@ ebenso bei einem Fragezeichen im Namen, das Excel beim Speichern als „CSV“ f
 oder XLSX; mehrere Blätter (eines je Klasse) werden als eine Tabelle gelesen, jede Zeile behält
 darin eine eigene Nummer, und eine Meldung nennt Blatt und Zeile (`lusd.Fundstelle`);
 Kopfzeilen in drei Stilen (`Vorname`, `Schueler_Vorname`, `SLR_Vorname`). Altes `.xls` wird mit
-Anleitung abgewiesen.
+Anleitung abgewiesen. Fehlt in Zeilen Vorname, Nachname, Klasse oder Geburtsdatum, weist der Import
+die ganze Datei ab und nennt alle diese Zeilen, ab der 21. nur ihre Zahl; ein Durchgang in der Datei
+genügt dann.
 
 **Die Klassen der Schule,** in der Schreibweise des Programms: Jahrgang 5 und 6 als Förderstufe
 („05F1") und Gymnasialzweig („05G1"); ab Jahrgang 7 die Zweige H, R und G („07H1", „10R2",
