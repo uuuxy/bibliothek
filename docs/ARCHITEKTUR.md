@@ -112,7 +112,7 @@ verliert (Q2 vor Q4).
 | ---------------------------------- | ----------------------------------------------------------- |
 | Go-Produktivcode                   | 103.403 Zeilen                                              |
 | Go-Tests                           | 192.935 Zeilen in 1.324 Testdateien                         |
-| Svelte/JavaScript (`frontend/src`) | 156.923 Zeilen in 1.307 Dateien, davon 390 `.svelte`        |
+| Svelte/JavaScript (`frontend/src`) | 156.926 Zeilen in 1.307 Dateien, davon 390 `.svelte`        |
 | e2e (Playwright, `frontend/e2e`)   | 238 Dateien, davon 229 Specs                                |
 | Registrierte HTTP-Routen           | 254                                                         |
 | Datenbank-Migrationen              | 222 Dateien, die höchste Nummer ist 219                     |

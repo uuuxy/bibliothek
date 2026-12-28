@@ -303,7 +303,10 @@ describe('Suche in der Hilfe', () => {
 		['Schüler sperren', 'Akte: Konto-Status und Sperre'],
 		['Lehrkraft verlässt die Schule', 'Akte: Als ehemalig markieren'],
 		['Mahnbrief', 'Mahnbriefe drucken'],
-		['Passwort vergessen', 'Anmelden']
+		['Passwort vergessen', 'Anmelden'],
+		['Schüler Reservierung', 'Schülerkonto'],
+		['Schüler eigene Bücher', 'Schülerkonto'],
+		['eigene Ausleihen', 'Schülerkonto']
 	])('„%s“ findet zuerst „%s“', (frage, erwartet) => {
 		expect(finde(frage)[0]).toBe(erwartet);
 	});
