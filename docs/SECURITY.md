@@ -279,8 +279,9 @@ Zuschnitt begrenzt den Schaden:
 ### Schülerkonto im Katalog
 
 Schüler sehen dort nach der Anmeldung am Verzeichnisdienst ihre laufenden Ausleihen und merken vor
-([FACHKONZEPT.md](FACHKONZEPT.md) §16.4, [ARCHITEKTUR.md](ARCHITEKTUR.md) A31). Ab Werk ist es aus, und vom
-Internet aus ist der Katalog nicht erreichbar (A29).
+([FACHKONZEPT.md](FACHKONZEPT.md) §16.4, [ARCHITEKTUR.md](ARCHITEKTUR.md) A31). Ab Werk ist es aus. Ob der
+Katalog auch aus dem Internet erreichbar ist, legt der Server fest (A29); was hier steht, gilt in beiden
+Fällen.
 
 - **Eigenes Token, keine Sitzung:** Es öffnet keine Tür des Personals, und eine Sitzung des Personals
   öffnet kein Schülerkonto; die Schlüssel sind verschieden (`schuelerTokenSchluessel`, Gate

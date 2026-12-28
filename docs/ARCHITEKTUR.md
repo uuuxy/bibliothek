@@ -2195,11 +2195,12 @@ einer Struktur, die `nil` bleibt, kommt weiter als `null` an).
 
 ### A29 — Von außen nur die Bestellseite; die Grenze zieht Caddy
 
-Von außerhalb des Schulnetzes sind nur die Bestätigungsseite des Hauptlieferanten und `/health`
-erreichbar, auch nicht die Anmeldung und nicht der Katalog mit dem Schülerkonto. Caddy sieht Absenderadresse und Pfad, eine Firewall bei HTTPS
-nur den Port (`update_caddy.sh`, `SCHULNETZ`; ohne Wert ist alles offen). Neue Türen für den
-Lieferanten gehören unter `/api/public/bestellung/`, Seiten unter `/bestellung/`. Einrichtung:
-DEPLOYMENT.md 3. Ob die Firewall der Schule die Absenderadresse stehen lässt, zeigt nur die Probe an der
+Sind in `SCHULNETZ` die Netze der Schule eingetragen, erreicht man von außerhalb nur die
+Bestätigungsseite des Hauptlieferanten und `/health`, nicht die Anmeldung und nicht den Katalog. Ohne
+Wert ist alles offen, auch das Schülerkonto; das Programm selbst unterscheidet nicht, woher jemand
+kommt. Caddy sieht Absenderadresse und Pfad, eine Firewall bei HTTPS nur den Port (`update_caddy.sh`).
+Neue Türen für den Lieferanten gehören unter `/api/public/bestellung/`, Seiten unter `/bestellung/`.
+Einrichtung: DEPLOYMENT.md 3. Ob die Firewall der Schule die Absenderadresse stehen lässt, zeigt nur die Probe an der
 echten Anlage. Fundstelle: `update_caddy.sh`, `internal/api/routen_oeffentlich.go`.
 
 ### A30 — LDAP neben IMAP, je Konto; erst das Konto, dann der Server
