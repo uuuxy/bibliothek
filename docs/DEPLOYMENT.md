@@ -187,7 +187,7 @@ Default-Secrets (auch die Beispielwerte aus `.env.example`), fehlender Backup-Sc
 `IMAP_HOST=mock`, `APP_ENV` auf `local`/`development`/`test`, offene Produktionsschalter.
 Exit-Code 1 bei kritischem Befund, damit es sich in ein Deploy-Skript hängen lässt.
 
-**Checkliste vor dem ersten echten Prod-Deploy:** echte Werte für `JWT_SECRET`, `APP_ENCRYPTION_KEY`, `POSTGRES_PASSWORD`, `BACKUP_ENCRYPTION_KEY`; `IMAP_HOST` ist der Mailserver der Schule, nie `mock`, oder es gibt nur LDAP (`LDAP_URL`); `INITIAL_ADMIN_EMAIL` ist ein Postfach dort, ohne Mailserver steht `INITIAL_ADMIN_LDAP_KENNUNG`; `APP_ENV` bleibt `production`; der Server ist nur über HTTPS erreichbar (Caddy mit Zertifikat, auch bei Zugriff über eine IP-Adresse); keine Zeile `ENFORCE_PROD_SECRETS=false` in der `.env`; Caddy kennt die Netze der Schule (`SCHULNETZ`), und die Probe von außen ist gemacht (Abschnitt 3, „Von außen nur die Bestellseite“). Verweigert der Server den Start wegen eines dieser Werte, behebt ein anderes `APP_ENV` das nicht — es schaltet die Prüfung ab.
+**Checkliste vor dem ersten echten Prod-Deploy:** echte Werte für `JWT_SECRET`, `APP_ENCRYPTION_KEY`, `POSTGRES_PASSWORD`, `BACKUP_ENCRYPTION_KEY`; `IMAP_HOST` ist der Mailserver der Schule, nie `mock`, oder es gibt nur LDAP (`LDAP_URL`); `INITIAL_ADMIN_EMAIL` ist ein Postfach dort, ohne Mailserver steht `INITIAL_ADMIN_LDAP_KENNUNG`; `APP_ENV` bleibt `production`; der Server ist nur über HTTPS erreichbar (Caddy mit Zertifikat, auch bei Zugriff über eine IP-Adresse); keine Zeile `ENFORCE_PROD_SECRETS=false` in der `.env`; nur wenn der Zugang von außen beschränkt sein soll: Caddy kennt die Netze der Schule (`SCHULNETZ`), und die Probe von außen ist gemacht (Abschnitt 3, „Den Zugang von außen beschränken“). Verweigert der Server den Start wegen eines dieser Werte, behebt ein anderes `APP_ENV` das nicht — es schaltet die Prüfung ab.
 
 > **`APP_ENCRYPTION_KEY` auf einem System mit Bestand ändern?** Nicht einfach
 > überschreiben — Schülerfotos und das gespeicherte SMTP-Passwort sind damit
@@ -314,21 +314,22 @@ gehört der Abschnitt „Bibliothek" daraus in dessen Caddyfile, samt den Friste
 (`langLaufendeFrist` in `internal/api/anfrage_frist.go`), und der SSE-Strom `/events` läuft dauerhaft. Eine
 `tls`-Zeile braucht es nicht, Caddy holt das Zertifikat selbst (ACME).
 
-### Von außen nur die Bestellseite
+### Den Zugang von außen beschränken
 
-Von außerhalb des Schulnetzes lässt der Abschnitt „Bibliothek" nur die Seite durch, auf der der
-Hauptlieferant seine Bestellung bestätigt (`/bestellung/…`, `/api/public/bestellung/…` und die
-Dateien, die sie lädt), dazu `/health` für die Ausfallmeldung (7.0). Alles andere, auch die
-Anmeldung, beantwortet Caddy mit „Die Bibliothek ist nur im Schulnetz erreichbar." Eine Firewall
-kann das nicht: Sie öffnet den ganzen Port 443, die Seite sieht erst Caddy (ARCHITEKTUR.md A29).
+Das ganze Programm ist aus dem Internet erreichbar, auch die Anmeldung und das Schülerkonto. Soll das
+nicht so sein, bekommt Caddy die Netze der Schule. Der Abschnitt „Bibliothek" lässt dann von
+außerhalb nur die Seite durch, auf der der Hauptlieferant seine Bestellung bestätigt
+(`/bestellung/…`, `/api/public/bestellung/…` und die Dateien, die sie lädt), dazu `/health` für die
+Ausfallmeldung (7.0). Alles andere, auch die Anmeldung und das Schülerkonto von zu Hause, beantwortet
+Caddy mit „Die Bibliothek ist nur im Schulnetz erreichbar." Eine Firewall kann das nicht: Sie öffnet
+den ganzen Port 443, die Seite sieht erst Caddy (ARCHITEKTUR.md A29).
 
-Die Netze der Schule bekommt Caddy als Umgebungsvariable `SCHULNETZ`, mehrere durch Leerzeichen
-getrennt, etwa `SCHULNETZ=10.20.0.0/16 192.168.5.0/24`; nutzt die Schule IPv6, gehört ihr Netz
-dazu. Fehlt die Variable oder ist sie leer, gilt jede Adresse als Schulnetz; so läuft der
-Testserver. Caddy liest sie beim Laden der Konfiguration aus der Umgebung seines Containers; eine
-geänderte Variable wirkt erst in einem neu angelegten Container.
+Die Netze stehen in der Umgebungsvariable `SCHULNETZ`, mehrere durch Leerzeichen getrennt, etwa
+`SCHULNETZ=10.20.0.0/16 192.168.5.0/24`; nutzt die Schule IPv6, gehört ihr Netz dazu. Fehlt die
+Variable oder ist sie leer, ist nichts gesperrt. Caddy liest sie beim Laden der Konfiguration aus der
+Umgebung seines Containers; eine geänderte Variable wirkt erst in einem neu angelegten Container.
 
-Am Schulserver:
+So wird es eingerichtet:
 
 1. Die Firewall der Schule leitet Port 443 und für das Zertifikat Port 80 an den Server und lässt
    dabei die Absenderadresse stehen.

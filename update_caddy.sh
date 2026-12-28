@@ -57,11 +57,11 @@ orga.fla-dev.de {
 # Subdomains braucht es das nicht: HTTP-01 auf Port 80 genügt, und das erneuert sich
 # von allein.
 #
-# Von außerhalb des Schulnetzes kommt nur die Seite durch, auf der der Hauptlieferant seine
+# Mit SCHULNETZ kommt von außerhalb nur die Seite durch, auf der der Hauptlieferant seine
 # Bestellung bestätigt, mit den Dateien, die sie lädt, und /health für die Ausfallmeldung
 # (ARCHITEKTUR.md A29). Eine Firewall öffnet nur den ganzen Port, die Seite sieht erst Caddy.
 # SCHULNETZ steht in der Umgebung des Caddy-Containers; fehlt er oder ist er leer, bleibt alles
-# offen wie auf dem Testserver. Die Zeile mit expression hält den leeren Wert offen: Ohne sie
+# offen. Die Zeile mit expression hält den leeren Wert offen: Ohne sie
 # gälte bei SCHULNETZ= keine Adresse als Schulnetz, auch nicht die Theke.
 #
 # Der zweite handle-Block hat bewusst keinen Pfad: Caddy sortiert handle-Blöcke selbst, und ein

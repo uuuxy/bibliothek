@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// Von außerhalb des Schulnetzes lässt Caddy nur die Bestellseite des Lieferanten durch
+// Mit SCHULNETZ lässt Caddy von außerhalb nur die Bestellseite des Lieferanten durch
 // (update_caddy.sh, Abschnitt „Bibliothek"; ARCHITEKTUR.md A29). Die Seite ist dieselbe index.html
 // wie das Programm: Jede Datei, die sie vom Wurzelpfad lädt, muss in der Liste des Matchers
 // @draussen stehen, sonst antwortet Caddy dem Lieferanten mit 403. So fehlte /darstellung.js, als

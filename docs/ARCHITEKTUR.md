@@ -1213,7 +1213,7 @@ Stand: 14.12.2026 · Betriebsanleitung: [DEPLOYMENT.md](DEPLOYMENT.md)
 | `GIT_COMMIT` im Image                          | Sagt, ob der Container aus diesem Commit läuft; „gesund“ heißt nicht „aktuell“         |
 | Volume auf `/var/lib/postgresql`               | Seit Postgres 18 liegt `PGDATA` darunter; der alte Mount landete in einem anonymen Volume |
 | `bibliothek_backups` benannt                   | Sicherungen überleben einen Neubau                                                     |
-| Von außen nur die Bestellseite                 | Caddy lässt von außerhalb von `SCHULNETZ` nur die Seite des Hauptlieferanten und `/health` durch (A29) |
+| Sperre nach außen erst mit `SCHULNETZ`         | Ohne Wert ist das ganze Programm aus dem Internet erreichbar; mit den Netzen der Schule lässt Caddy von außerhalb nur die Seite des Hauptlieferanten und `/health` durch (A29) |
 
 Fristen, die zueinander passen müssen:
 
@@ -1992,7 +1992,7 @@ Commits. ⚠️ heißt: sieht aus wie ein Fehler, ist die Antwort auf einen Vorf
 | A26 | Die Türen stehen je Menüpunkt in einem Paket unter `internal/api/`    |
 | A27 | Keine Swagger-Beschreibung; die Routenliste ist das Verzeichnis       |
 | A28 | Keine erzeugten Typen für die Antworten des Servers                   |
-| A29 | Von außen nur die Bestellseite; die Grenze zieht Caddy                |
+| A29 | Eine Sperre nach außen zieht Caddy, nicht das Programm                |
 | A30 | LDAP neben IMAP, je Konto; erst das Konto, dann der Server            |
 | A31 | Schülerkonto im Katalog: eigenes Token, keine Zeile in `benutzer`     |
 
@@ -2193,12 +2193,12 @@ geschlossen: Antwort ohne Hülle (`antwort_huelle_ratsche_test.go`, `frontend-hy
 Fehlertext über `leseApiFehler`, leere Listen über `httpresp.alsListe` (oberste Ebene und Werte einer Map; eine Liste in einem Feld
 einer Struktur, die `nil` bleibt, kommt weiter als `null` an).
 
-### A29 — Von außen nur die Bestellseite; die Grenze zieht Caddy
+### A29 — Eine Sperre nach außen zieht Caddy, nicht das Programm
 
-Sind in `SCHULNETZ` die Netze der Schule eingetragen, erreicht man von außerhalb nur die
-Bestätigungsseite des Hauptlieferanten und `/health`, nicht die Anmeldung und nicht den Katalog. Ohne
-Wert ist alles offen, auch das Schülerkonto; das Programm selbst unterscheidet nicht, woher jemand
-kommt. Caddy sieht Absenderadresse und Pfad, eine Firewall bei HTTPS nur den Port (`update_caddy.sh`).
+Das ganze Programm ist aus dem Internet erreichbar, auch das Schülerkonto. Erst wenn in `SCHULNETZ`
+die Netze der Schule eingetragen sind, erreicht man von außerhalb nur die Bestätigungsseite des
+Hauptlieferanten und `/health`, nicht die Anmeldung und nicht den Katalog. Das Programm selbst
+unterscheidet nicht, woher jemand kommt. Caddy sieht Absenderadresse und Pfad, eine Firewall bei HTTPS nur den Port (`update_caddy.sh`).
 Neue Türen für den Lieferanten gehören unter `/api/public/bestellung/`, Seiten unter `/bestellung/`.
 Einrichtung: DEPLOYMENT.md 3. Ob die Firewall der Schule die Absenderadresse stehen lässt, zeigt nur die Probe an der
 echten Anlage. Fundstelle: `update_caddy.sh`, `internal/api/routen_oeffentlich.go`.

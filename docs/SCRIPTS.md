@@ -428,8 +428,8 @@ Backup.
 (`/root/caddy/Caddyfile`, alle Dienste des Hosts); am Schulserver wird der Abschnitt der
 Bibliothek daraus übernommen ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 3). Die neue Fassung prüft es mit `caddy validate`
 im Container, bevor sie die laufende ersetzt, und lädt sie per `caddy reload`, ohne Caddy neu zu
-starten. Der Abschnitt der Bibliothek trägt die
-Sperre für Anfragen von außen ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 3).
+starten. Der Abschnitt der Bibliothek trägt die Sperre für Anfragen von außen, die erst mit
+`SCHULNETZ` greift ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 3).
 
 ### `scripts/stack-neu.sh` — dasselbe lokal, mit Beweis
 
