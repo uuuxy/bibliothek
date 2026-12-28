@@ -13,6 +13,8 @@ export const backupStatus = new (class {
 	data = $state(null);
 
 	#loading = false;
+	/** Zählt die Abrufe: Es gilt der jüngste, auch wenn der davor später antwortet. */
+	#abruf = 0;
 
 	/** Lädt einmalig; weitere Aufrufe sind wirkungslos. */
 	async load() {
@@ -27,7 +29,7 @@ export const backupStatus = new (class {
 		}
 	}
 
-	/** Lädt neu, nachdem die Sicherung in den Einstellungen umgeschaltet wurde. */
+	/** Lädt neu, nachdem jemand die Sicherung umgeschaltet oder einen Punkt ignoriert hat. */
 	async aktualisiere() {
 		try {
 			await this.#hole();
@@ -37,8 +39,12 @@ export const backupStatus = new (class {
 	}
 
 	async #hole() {
+		const meiner = ++this.#abruf;
 		const res = await apiFetch('/api/admin/system/backup-status');
-		if (res.ok) this.data = await res.json();
+		if (res.ok) {
+			const daten = await res.json();
+			if (meiner === this.#abruf) this.data = daten;
+		}
 	}
 
 	/** Handlungsbedarf — der Alert erscheint nur dafür. */

@@ -37,37 +37,60 @@ func TestIgnorierte_Seit(t *testing.T) {
 }
 
 // Ein ignorierter Befund bleibt in der Liste, mit seinem Text; er zählt nur nicht mehr: nicht in
-// der Stufe der ganzen Seite und nicht in der Alarm-Mail.
+// der Stufe der ganzen Seite und nicht in der Alarm-Mail, eine Warnung so wenig wie ein kritischer.
 func TestPruefe_IgnorierterBefundBleibtStehenUndZaehltNicht(t *testing.T) {
-	const auslagerung = "Auslagerung der Backups"
-	lage := lageEingerichtet()
-	lage.S3Bucket = ""
-	befunde := Pruefe(lage)
-	if b := befundZu(t, befunde, auslagerung); b.IgnoriertSeit != nil {
-		t.Fatalf("ohne Klick ist der Befund ignoriert seit %v", b.IgnoriertSeit)
-	}
-	if got := Gesamt(befunde); got != StufeKritisch {
-		t.Fatalf("Gesamt = %q, erwartet %q: Der Test misst so nichts", got, StufeKritisch)
-	}
+	for _, f := range []struct {
+		bereich, stufe string
+		aendere        func(*Lage)
+	}{
+		{"Auslagerung der Backups", StufeKritisch, func(l *Lage) { l.S3Bucket = "" }},
+		{"Demo-Daten", StufeWarnung, func(l *Lage) { l.DemoSchueler = zahl(2000) }},
+	} {
+		lage := lageEingerichtet()
+		f.aendere(&lage)
+		befunde := Pruefe(lage)
+		if b := befundZu(t, befunde, f.bereich); b.IgnoriertSeit != nil {
+			t.Fatalf("%s: ohne Klick ignoriert seit %v", f.bereich, b.IgnoriertSeit)
+		}
+		if got := Gesamt(befunde); got != f.stufe {
+			t.Fatalf("%s: Gesamt = %q, erwartet %q: Der Test misst so nichts", f.bereich, got, f.stufe)
+		}
 
-	seit := testJetzt
-	lage.Ignorierte = Ignorierte{auslagerung: {Seit: seit, Stufe: StufeKritisch}}
-	befunde = Pruefe(lage)
-	b := befundZu(t, befunde, auslagerung)
-	if b.IgnoriertSeit == nil || !b.IgnoriertSeit.Equal(seit) {
-		t.Errorf("IgnoriertSeit = %v, erwartet %v", b.IgnoriertSeit, seit)
+		lage.Ignorierte = Ignorierte{f.bereich: {Seit: testJetzt, Stufe: f.stufe}}
+		befunde = Pruefe(lage)
+		b := befundZu(t, befunde, f.bereich)
+		if b.IgnoriertSeit == nil || !b.IgnoriertSeit.Equal(testJetzt) {
+			t.Errorf("%s: IgnoriertSeit = %v, erwartet %v", f.bereich, b.IgnoriertSeit, testJetzt)
+		}
+		if b.Stufe != f.stufe || b.Befund == "" {
+			t.Errorf("%s steht mit Stufe %q und Text %q da, erwartet unverändert", f.bereich, b.Stufe, b.Befund)
+		}
+		if got := Gesamt(befunde); got != StufeOK {
+			t.Errorf("%s: Gesamt = %q, erwartet %q: Der einzige Befund ist ignoriert", f.bereich, got, StufeOK)
+		}
+		if got := AlarmPunkte(NichtIgnorierte(befunde), nil, true); len(got) != 0 {
+			t.Errorf("%s: AlarmPunkte = %q, erwartet keine", f.bereich, got)
+		}
+		if got := len(NichtIgnorierte(befunde)); got != len(befunde)-1 {
+			t.Errorf("%s: NichtIgnorierte liefert %d von %d Befunden, erwartet alle bis auf einen", f.bereich, got, len(befunde))
+		}
 	}
-	if b.Stufe != StufeKritisch || b.Befund == "" {
-		t.Errorf("der ignorierte Befund steht mit Stufe %q und Text %q da, erwartet unverändert", b.Stufe, b.Befund)
+}
+
+// Ignoriert wird der Bereich, nicht der einzelne Mangel: Fehlt erst der Schlüssel und danach das
+// Backup selbst, bleibt „Nächtliches Backup“ still.
+func TestPruefe_IgnoriertIstDerGanzeBereich(t *testing.T) {
+	lage := lageEingerichtet()
+	lage.Ignorierte = Ignorierte{BereichBackup: {Seit: testJetzt, Stufe: StufeKritisch}}
+	lage.BackupSchluesselGesetzt = false
+	ohneSchluessel := befundZu(t, Pruefe(lage), BereichBackup)
+	lage.BackupSchluesselGesetzt, lage.LetztesBackup = true, nil
+	ohneBackup := befundZu(t, Pruefe(lage), BereichBackup)
+	if ohneSchluessel.Befund == ohneBackup.Befund || ohneBackup.Stufe != StufeKritisch {
+		t.Fatalf("zweimal derselbe Mangel (%q) oder nicht kritisch: Der Test misst so nichts", ohneBackup.Befund)
 	}
-	if got := Gesamt(befunde); got != StufeOK {
-		t.Errorf("Gesamt = %q, erwartet %q: Der einzige Befund ist ignoriert", got, StufeOK)
-	}
-	if got := AlarmPunkte(NichtIgnorierte(befunde), nil, true); len(got) != 0 {
-		t.Errorf("AlarmPunkte = %q, erwartet keine", got)
-	}
-	if got := len(NichtIgnorierte(befunde)); got != len(befunde)-1 {
-		t.Errorf("NichtIgnorierte liefert %d von %d Befunden, erwartet alle bis auf einen", got, len(befunde))
+	if ohneSchluessel.IgnoriertSeit == nil || ohneBackup.IgnoriertSeit == nil {
+		t.Errorf("ignoriert seit %v und %v, erwartet beide Male gesetzt", ohneSchluessel.IgnoriertSeit, ohneBackup.IgnoriertSeit)
 	}
 }
 

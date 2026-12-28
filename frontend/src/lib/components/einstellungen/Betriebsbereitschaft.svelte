@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
@@ -17,7 +18,8 @@
 	let bericht = $state(/** @type {{ gesamt: string, befunde: Befund[] } | null} */ (null));
 	let laedt = $state(true);
 	let fehler = $state('');
-	let speichert = false;
+	/** Die Bereiche, deren „Ignorieren“ gerade gespeichert wird. */
+	const speichert = new SvelteSet();
 
 	// Dasselbe Recht, mit dem man die Alarm-Empfänger einstellt; die Tür verlangt es auch.
 	const darfIgnorieren = $derived(hatRecht(authStore.currentUser, 'manage_settings'));
@@ -80,8 +82,9 @@
 
 	/** @param {Befund} b */
 	async function schalteIgnorieren(b) {
-		if (speichert) return;
-		speichert = true;
+		// Je Bereich: Ein Doppelklick nähme sich sonst selbst zurück, der Klick auf den nächsten gilt.
+		if (speichert.has(b.bereich)) return;
+		speichert.add(b.bereich);
 		try {
 			const res = await apiFetch('/api/admin/system/betriebsbereitschaft/ignoriert', {
 				method: 'PUT',
@@ -97,7 +100,7 @@
 		} catch (e) {
 			snackbars.addToast(fehlertext(e), 'error');
 		} finally {
-			speichert = false;
+			speichert.delete(b.bereich);
 		}
 	}
 
@@ -113,7 +116,13 @@
 		{:else}
 			<span></span>
 		{/if}
-		<Button variant="secondary" onclick={laden} disabled={laedt} class="shrink-0">
+		<!-- Nicht während „Ignorieren“ speichert: Der Abruf könnte den Stand davor bringen. -->
+		<Button
+			variant="secondary"
+			onclick={laden}
+			disabled={laedt || speichert.size > 0}
+			class="shrink-0"
+		>
 			<Icon name="refresh" class={laedt ? 'animate-spin' : ''} />
 			Neu prüfen
 		</Button>

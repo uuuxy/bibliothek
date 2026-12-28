@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -144,6 +146,41 @@ func TestBetriebsbereitschaftIgnorieren_NimmtDenPunktAusDerAlarmMail(t *testing.
 	}
 	if mail := p.mailAmNaechstenTag(t); !strings.Contains(mail, auslagerung) {
 		t.Errorf("zurückgeholt, aber die Mail nennt %q nicht:\n%s", auslagerung, mail)
+	}
+}
+
+// Eine ignorierte Warnung zählt auch die Fußnote der Mail nicht mit, und mit dem Schalter
+// alarm_warnungen schreibt die Mail sie nicht aus.
+func TestBetriebsbereitschaftIgnorieren_WarnungFehltInFussnoteUndMail(t *testing.T) {
+	const bestelllink = "Bestell-Bestätigungslink"
+	p := newIgnorierProbe(t)
+	fussnote := regexp.MustCompile(`Daneben stehen (\d+) Warnungen`)
+	warnungen := func() string {
+		t.Helper()
+		mail := p.mailAmNaechstenTag(t)
+		treffer := fussnote.FindStringSubmatch(mail)
+		if treffer == nil {
+			t.Fatalf("die Mail hat keine Fußnote zu den Warnungen:\n%s", mail)
+		}
+		return treffer[1]
+	}
+	vorher := warnungen()
+	p.klicke(t, bestelllink, bereitschaft.StufeWarnung, true)
+	n, err := strconv.Atoi(vorher)
+	if got := warnungen(); err != nil || got != strconv.Itoa(n-1) {
+		t.Errorf("Fußnote zählt %s Warnungen, vor dem Klick %s, erwartet eine weniger", got, vorher)
+	}
+
+	an := true
+	if err := repository.NewEinstellungsAbfragen(p.pool).Schreibe(t.Context(), &repository.EinstellungenPatch{AlarmWarnungen: &an}); err != nil {
+		t.Fatalf("Schalter setzen: %v", err)
+	}
+	if mail := p.mailAmNaechstenTag(t); !strings.Contains(mail, "Restore-Probe") || strings.Contains(mail, bestelllink) {
+		t.Errorf("mit dem Schalter erwartet: „Restore-Probe“ ja, %q nein:\n%s", bestelllink, mail)
+	}
+	p.klicke(t, bestelllink, bereitschaft.StufeWarnung, false)
+	if mail := p.mailAmNaechstenTag(t); !strings.Contains(mail, bestelllink) {
+		t.Errorf("zurückgeholt, aber die Mail nennt %q nicht:\n%s", bestelllink, mail)
 	}
 }
 

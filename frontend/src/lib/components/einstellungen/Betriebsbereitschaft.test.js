@@ -138,6 +138,45 @@ describe('Betriebsbereitschaft: Ignorieren', () => {
 		expect(screen.getByText('Zahlstelle eintragen')).toBeTruthy();
 	});
 
+	/** Der Server antwortet auf „Ignorieren“ erst, wenn der Rückgabewert gerufen wird. */
+	function haltAuf() {
+		/** @type {(r: any) => void} */
+		let antworte = () => {};
+		server(new Promise((fertig) => (antworte = fertig)));
+		return () => antworte(serverAntwort(200, { ignoriert_seit: SEIT }));
+	}
+	const geklickt = () =>
+		vi
+			.mocked(apiFetch)
+			.mock.calls.filter(([pfad]) => String(pfad).endsWith('/ignoriert'))
+			.map(([, anfrage]) => JSON.parse(/** @type {string} */ (anfrage?.body)).bereich);
+
+	it('nimmt den Klick auf den nächsten Punkt an, bevor der erste gespeichert ist, einen Doppelklick nicht', async () => {
+		alsAdmin();
+		const antworte = haltAuf();
+		const screen = render(Betriebsbereitschaft);
+		const erster = await screen.findByRole('button', { name: 'Bescheid: Ignorieren' });
+		await fireEvent.click(erster);
+		await fireEvent.click(erster);
+		await fireEvent.click(
+			screen.getByRole('button', { name: 'Mailversand: Nicht mehr ignorieren' })
+		);
+		expect(geklickt()).toEqual(['Bescheid', 'Mailversand']);
+		antworte();
+	});
+
+	it('prüft erst neu, wenn der Klick gespeichert ist: Der Abruf brächte sonst den Stand davor', async () => {
+		alsAdmin();
+		const antworte = haltAuf();
+		const screen = render(Betriebsbereitschaft);
+		await fireEvent.click(await screen.findByRole('button', { name: 'Bescheid: Ignorieren' }));
+		const neu = screen.getByRole('button', { name: 'Neu prüfen' });
+		expect(neu).toHaveProperty('disabled', true);
+		antworte();
+		await waitFor(() => expect(neu).toHaveProperty('disabled', false));
+		expect(screen.getByText('Kein Punkt offen, 2 ignoriert')).toBeTruthy();
+	});
+
 	// Der Hinweis auf eine fehlende Sicherung steht über jeder Seite und fragt sonst nur beim Laden.
 	it('fragt danach den Stand der Sicherung neu', async () => {
 		alsAdmin();
@@ -164,16 +203,19 @@ describe('Betriebsbereitschaft: Ignorieren', () => {
 		meldung.mockRestore();
 	});
 
-	it('zeigt den Knopf nur mit dem Recht, die Technik einzustellen', async () => {
-		authStore.currentUser = /** @type {any} */ ({
-			rolle: 'mitarbeiter',
-			permissions: ['view_system_status']
-		});
-		server();
-		const screen = render(Betriebsbereitschaft);
-		expect(await screen.findByText(/Ignoriert seit 28\.12\.2026/)).toBeTruthy();
-		expect(screen.queryByRole('button', { name: /gnorieren/ })).toBeNull();
-	});
+	it.each([
+		['ohne', ['view_system_status'], 0],
+		['mit', ['view_system_status', 'manage_settings'], 2]
+	])(
+		'zeigt den Knopf nicht am Rang: %s Recht, die Technik einzustellen',
+		async (_, permissions, knoepfe) => {
+			authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions });
+			server();
+			const screen = render(Betriebsbereitschaft);
+			expect(await screen.findByText(/Ignoriert seit 28\.12\.2026/)).toBeTruthy();
+			expect(screen.queryAllByRole('button', { name: /gnorieren/ })).toHaveLength(knoepfe);
+		}
+	);
 
 	it('nennt ohne offene und ignorierte Punkte alles eingerichtet', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(
