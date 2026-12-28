@@ -77,12 +77,15 @@ const wartet = { id: 'v1', titel_id: 't1', status: 'wartend', erstellt_am: tag(0
 const eintragen = async (p) => { await p.getByLabel('Benutzername').fill('mia.sommer'); await p.getByLabel('Passwort', { exact: true }).fill('geheim'); await ruhe(p, 300); };
 await t('schuelerkonto', async () => {
 	const p = await katalog({ b: 760, h: 900, scale: 2 }, [{ id: 'v2', titel_id: 't2', status: 'abholbereit', erstellt_am: tag(-9), bereitgestellt_bis: tag(3), ...buch('Die Insel der Vögel', 'insel') }, wartet]);
-	await reiter(p, 'Deine Ausleihen'); await eintragen(p); await knopf(p, 'Anmelden', 1200); await karte(p, 'schuelerkonto', { raum: p.locator('main'), bis: p.locator('main li').last(), rand: 40, ueber: { Vorgemerkt: p.locator('main ul').first(), Ausgeliehen: p.locator('main ul').last() }, ecken: { 'Deine Ausleihen': 'unten', Abmelden: 'unten', Vorgemerkt: 'unten', Ausgeliehen: 'unten' } }); await frei(p);
+	await reiter(p, 'Deine Ausleihen'); await eintragen(p); await knopf(p, 'Anmelden', 1200);
+	// Die Überschriften so breit wie ihr Wort: Die Zahl steht dann neben dem Wort statt am rechten Rand bei „Abmelden“.
+	await p.evaluate(() => document.querySelectorAll('main h3').forEach((h) => (h.style.width = 'fit-content')));
+	await karte(p, 'schuelerkonto', { raum: p.locator('main'), bis: p.locator('main li').last(), rand: 40, ecken: { 'Deine Ausleihen': 'daneben', Abmelden: 'unten', Vorgemerkt: 'daneben', Ausgeliehen: 'daneben' } }); await frei(p);
 });
 await t('selbstvormerken', async () => {
 	seedSQL("INSERT INTO ausleihen (exemplar_id, schueler_id, ausgeliehen_am, rueckgabe_frist) SELECT e.id, l.id, now() - interval '4 days', now() + interval '17 days' FROM buecher_exemplare e JOIN buecher_titel t ON t.id = e.titel_id JOIN leser l ON l.barcode_id = 'S-10010' WHERE t.titel = 'Sternenfahrt' AND NOT EXISTS (SELECT 1 FROM ausleihen a WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL)");
 	const p = await katalog({ b: 1000, h: 760, scale: 1.5 }, [], [wartet]); const s = strecke(p, 'selbstvormerken', { links: 0 }); const f = p.getByRole('searchbox').first(); await s.stand(1, p.locator('div:has(> input[type=search])').first(), 'Buch suchen'); await f.fill('Sternenfahrt'); await ruhe(p, 1500);
-	const v = p.getByRole('button', { name: 'Sternenfahrt vormerken' }); await s.stand(2, v, 'Vormerken'); await v.click(); await ruhe(p, 900); await s.stand(3, p.getByLabel('Benutzername'), 'Benutzername und Passwort', 'oben'); await eintragen(p); const a = p.getByRole('button', { name: 'Anmelden', exact: true }); await s.stand(3, a, 'Anmelden'); await a.click(); await ruhe(p, 1500);
+	const v = p.getByRole('button', { name: 'Sternenfahrt vormerken' }); await s.stand(2, v, 'Vormerken'); await v.click(); await ruhe(p, 900); await s.stand(3, p.locator('main form'), 'Benutzername und Passwort'); await eintragen(p); const a = p.getByRole('button', { name: 'Anmelden', exact: true }); await s.stand(3, a, 'Anmelden'); await a.click(); await ruhe(p, 1500);
 	console.log('  Meldung:', await meldung(p)); await s.ende('Das Buch ist vorgemerkt und steht unter „Deine Ausleihen“.'); await frei(p);
 });
 await browser.close();

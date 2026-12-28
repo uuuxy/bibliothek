@@ -6,7 +6,7 @@
 @ karte schuelerkonto
 @ kopf Das sieht ein Kind
 - Deine Ausleihen: Hier meldet es sich mit Benutzername und Passwort vom Schulportal an.
-- Abmelden: Nach fünf Minuten ohne Eingabe geschieht es von selbst.
+- Abmelden: Abgemeldet ist auch, wer die Seite schließt, neu lädt oder fünf Minuten nichts eingibt.
 - Vorgemerkt: Bücher, auf die es wartet. Bei „Abholbereit bis“ liegt das Buch im Abholfach.
 - Vormerkung löschen: Der Papierkorb an der Zeile.
 - Ausgeliehen: Was es hat und bis wann. Die nächste Rückgabe steht oben.
@@ -25,5 +25,5 @@
 ~ Schülerkonto, Schüler, Anmeldung geht nicht, Passwort, einschalten
 > Was die Meldung heißt und was dann hilft.
 ! „Deine Ausleihen“ fehlt: Die Schule schaltet es ein unter Einstellungen › Ausleihe & Fristen.
-! Wir finden dich nicht eindeutig in der Leserdatei: Name oder Klasse stehen im Schulportal anders als in der Leserdatei. Vergleich beides.
+! Wir finden dich nicht eindeutig in der Leserdatei: Das Kind fehlt in der Leserdatei, Name oder Klasse stehen dort anders als im Schulportal, oder zwei Kinder haben denselben Namen. Sieh in der Leserdatei nach.
 ! Benutzername oder Passwort stimmt nicht: Es gelten die Zugangsdaten vom Schulportal. Die Bibliothek kann sie nicht ändern. Stimmen sie, hilft es oft, sich einmal an einem Schulrechner anzumelden.

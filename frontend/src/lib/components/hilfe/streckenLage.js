@@ -9,11 +9,27 @@
 /** Unter dieser Breite ist im ganzen Bild nichts mehr zu lesen; gezeigt wird ein Ausschnitt. */
 const SCHMAL = 640;
 const BREITE_IM_AUSSCHNITT = 900;
+/** Kleiner wird das Bild im Ausschnitt nicht, auch wenn eine breite Stelle dann nicht ganz hineinpasst. */
+const KLEINSTE_BREITE_IM_AUSSCHNITT = 720;
 const ABSTAND = 24;
 export const RAND = 8;
 
 /** @param {number} wert @param {number} min @param {number} max */
 const begrenze = (wert, min, max) => Math.max(min, Math.min(max, wert));
+
+/**
+ * Bildbreite und Blickpunkt im Ausschnitt: Eine Stelle, die samt Ring hineinpasst, steht mittig, wenn
+ * nötig in einem etwas kleineren Bild. Passt sie auch so nicht, zeigt der Ausschnitt ihren Anfang.
+ * @param {number} rahmenBreite
+ * @param {Stelle} stelle
+ */
+function ausschnitt(rahmenBreite, stelle) {
+	const passend = Math.floor((rahmenBreite - 4 * RAND) / (stelle.b / 100));
+	if (passend < KLEINSTE_BREITE_IM_AUSSCHNITT) {
+		return { breite: BREITE_IM_AUSSCHNITT, blick: stelle.blick };
+	}
+	return { breite: Math.min(BREITE_IM_AUSSCHNITT, passend), blick: stelle.x + stelle.b / 2 };
+}
 
 /**
  * @param {{ breite: number, hoehe: number }} rahmen
@@ -23,13 +39,15 @@ const begrenze = (wert, min, max) => Math.max(min, Math.min(max, wert));
  * @param {'oben' | 'unten'} wunsch - Seite des Zettels, wenn dort Platz ist
  */
 export function berechneLage(rahmen, bild, stelle, zettel, wunsch) {
-	const eng = !!stelle && rahmen.breite < SCHMAL;
-	const breite = eng ? BREITE_IM_AUSSCHNITT : rahmen.breite;
+	if (!stelle) return { breite: rahmen.breite, x: 0, y: 0, zettel: null };
+	const eng = rahmen.breite < SCHMAL;
+	const { breite, blick } = eng
+		? ausschnitt(rahmen.breite, stelle)
+		: { breite: rahmen.breite, blick: stelle.x + stelle.b / 2 };
 	const hoehe = (breite * bild.h) / bild.b;
-	if (!stelle) return { breite, x: 0, y: 0, zettel: null };
 
 	const x = eng
-		? begrenze(rahmen.breite / 2 - (stelle.blick / 100) * breite, rahmen.breite - breite, 0)
+		? begrenze(rahmen.breite / 2 - (blick / 100) * breite, rahmen.breite - breite, 0)
 		: 0;
 	const y = eng
 		? begrenze(
@@ -39,7 +57,7 @@ export function berechneLage(rahmen, bild, stelle, zettel, wunsch) {
 			)
 		: 0;
 
-	const mitte = x + ((eng ? stelle.blick : stelle.x + stelle.b / 2) / 100) * breite;
+	const mitte = x + (blick / 100) * breite;
 	const kante = y + (stelle.y / 100) * hoehe;
 	const platz = {
 		unten: kante + (stelle.h / 100) * hoehe + ABSTAND,

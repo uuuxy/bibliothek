@@ -15,6 +15,8 @@ for name,titel,autor,f1,f2 in [
  ('bio5','Biologie 5/6','Schulbuchhaus','#4d7c2a','#ffffff')]:
     b=Image.new('RGB',(400,560),f1); d=ImageDraw.Draw(b)
     d.rectangle((0,430,400,560),fill=f2); d.rectangle((28,28,372,32),fill=f2)
-    y=70
-    for z in textwrap.wrap(titel,11): d.text((32,y),z,font=schrift(58),fill=f2); y+=72
+    # Ein Wort bleibt ganz, und die breiteste Zeile endet am Rand: Die Schrift wird so weit kleiner, bis sie passt.
+    y=70; zeilen=textwrap.wrap(titel,11,break_long_words=False); g=58
+    while max(d.textlength(z,font=schrift(g)) for z in zeilen)>336: g-=2
+    for z in zeilen: d.text((32,y),z,font=schrift(g),fill=f2); y+=72
     d.text((32,470),autor,font=schrift(34),fill=f1); b.save(f'{ziel}/muster-{name}.png')

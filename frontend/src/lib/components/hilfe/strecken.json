@@ -2323,12 +2323,12 @@
 				"blick": 13.58
 			},
 			"s2": {
-				"x": 30.8,
-				"y": 41.25,
-				"b": 38.4,
-				"h": 4.74,
-				"rund": 4,
-				"blick": 50
+				"x": 27.6,
+				"y": 21.25,
+				"b": 44.8,
+				"h": 47.63,
+				"rund": 28,
+				"blick": 43.6
 			},
 			"s3": {
 				"x": 45.09,
@@ -2342,7 +2342,7 @@
 		"staende": [
 			[0, 0, "s0", "Buch suchen", "unten"],
 			[1, 1, "s1", "Vormerken", "unten"],
-			[2, 2, "s2", "Benutzername und Passwort", "oben"],
+			[2, 2, "s2", "Benutzername und Passwort", "unten"],
 			[2, 3, "s3", "Anmelden", "unten"],
 			[-1, 4, "", "", ""]
 		],

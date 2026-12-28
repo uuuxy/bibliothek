@@ -50,6 +50,26 @@ describe('Bild mit nummerierten Stellen', () => {
 		expect(umrandet(figur)).toBe('1');
 	});
 
+	it('zieht den Rahmen 4 px um die Stelle', () => {
+		const rahmen = /** @type {HTMLElement} */ (zeige(1000).figur.querySelector('.border-primary'));
+		// Links und oben 1 %, rechts und unten 89 % vom Rand; jsdom fasst die vier Seiten zusammen.
+		const seiten = rahmen.getAttribute('style')?.match(/\d+% - 4px/g);
+		expect(seiten).toEqual(['1% - 4px', '89% - 4px', '89% - 4px', '1% - 4px']);
+	});
+
+	it('stellt die Zahl neben bloßen Text statt auf seine Ecke', () => {
+		const karte = {
+			bild: { name: 'f-schule', b: 1000, h: 400 },
+			stellen: { Suche: { ...stelle, ecke: 'daneben' }, Status: stelle }
+		};
+		const { container } = render(HilfeFelder, { karte, eintraege: /** @type {any} */ (EINTRAEGE) });
+		const zahlen = [...container.querySelectorAll('figure [aria-hidden]')];
+		expect(zahlen.map((z) => z.parentElement?.className.includes('left-full'))).toEqual([
+			true,
+			false
+		]);
+	});
+
 	it('stellt ein breites Bild über die Liste, ein schmales daneben', () => {
 		expect(zeige(1000).figur.className).toContain('order-first');
 		cleanup();

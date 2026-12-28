@@ -51,7 +51,8 @@ async function bilde(p, name, clip, maus) {
 	await p.screenshot({ path: O + `roh/${name}.png`, animations: 'disabled', clip });
 }
 /** ueber: { Eintrag: Locator | null }; raum: Ausschnitt, sonst das offene Fenster oder der Inhalt.
- *  ecken: { Eintrag: 'unten' | 'rechts' }, wo die Zahl steht, wenn sie sonst auf einer anderen oder auf Text läge. */
+ *  ecken: { Eintrag: 'unten' | 'rechts' | 'daneben' }, wo die Zahl steht, wenn sie sonst auf einer anderen oder auf Text läge;
+ *  'daneben' für bloßen Text (Reiter, Überschrift), an dem die Zahl auf der Ecke den letzten Buchstaben verdeckte. */
 export async function karte(p, name, { raum, ueber = {}, rand = 14, bis, fokus = false, ecken = {} } = {}) {
 	const b = blatt('karte', name); raum ??= await raumVon(p);
 	const kasten = await raum.boundingBox(); const stellen = {}, ohne = []; let unten = 0;

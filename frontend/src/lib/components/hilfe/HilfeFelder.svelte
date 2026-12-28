@@ -20,6 +20,20 @@
 	const breit = $derived(karte.bild.b > 640);
 	const imBild = $derived(eintraege.filter((e) => karte.stellen[e.name]));
 
+	// Der Rahmen steht 4 px um die Stelle, am Bildrand endet er: Auf dem Maß der Stelle selbst
+	// schnitte er in die Schrift eines Reiters oder einer Überschrift.
+	/** @param {number} prozent - Abstand der Stelle vom Bildrand */
+	const kante = (prozent) => `max(0%, calc(${+prozent.toFixed(2)}% - 4px))`;
+
+	// Wo die Zahl steht: auf der oberen rechten Ecke, mittig darunter oder rechts daneben. An bloßem
+	// Text (Reiter, Überschrift) läge sie auf der Ecke über dem letzten Buchstaben.
+	/** @type {Record<string, string>} */
+	const PLATZ = {
+		rechts: 'top-0 right-0 translate-x-1/2 -translate-y-1/2',
+		unten: 'top-full left-1/2 -translate-x-1/2',
+		daneben: 'top-1/2 left-full ml-1 -translate-y-1/2'
+	};
+
 	let gewaehlt = $state('');
 	const gezeigt = $derived(gewaehlt || imBild[0]?.name);
 </script>
@@ -89,16 +103,12 @@
 				class="absolute rounded-lg border-2 {gezeigt === e.name
 					? 'border-primary'
 					: 'border-transparent'}"
-				style:left="{stelle.x}%"
-				style:top="{stelle.y}%"
-				style:width="{stelle.b}%"
-				style:height="{stelle.h}%"
+				style:left={kante(stelle.x)}
+				style:top={kante(stelle.y)}
+				style:right={kante(100 - stelle.x - stelle.b)}
+				style:bottom={kante(100 - stelle.y - stelle.h)}
 			>
-				<span
-					class="absolute {stelle.ecke === 'unten'
-						? 'top-full left-1/2 -translate-x-1/2'
-						: 'top-0 right-0 translate-x-1/2 -translate-y-1/2'}"
-				>
+				<span class="absolute {PLATZ[stelle.ecke] ?? PLATZ.rechts}">
 					{@render zahl(n)}
 				</span>
 			</span>

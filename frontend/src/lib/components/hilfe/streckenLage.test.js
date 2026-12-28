@@ -23,8 +23,52 @@ describe('Klickstrecke: Bild und Zettel', () => {
 
 	it('schiebt den Ausschnitt nie über den Rand des Bilds hinaus', () => {
 		const rahmen = { breite: 360, hoehe: 200 };
-		expect(berechneLage(rahmen, bild, stelle({ blick: 1 }), zettel, 'unten').x).toBe(0);
-		expect(berechneLage(rahmen, bild, stelle({ blick: 99 }), zettel, 'unten').x).toBe(360 - 900);
+		expect(berechneLage(rahmen, bild, stelle({ x: 0, b: 2 }), zettel, 'unten').x).toBe(0);
+		expect(berechneLage(rahmen, bild, stelle({ x: 98, b: 2 }), zettel, 'unten').x).toBe(360 - 900);
+	});
+
+	it('zeigt eine breite Stelle mittig, wenn sie in den Ausschnitt passt', () => {
+		const rahmen = { breite: 608, hoehe: 340 };
+		const l = berechneLage(rahmen, bild, stelle({ x: 20, b: 55, blick: 36 }), zettel, 'unten');
+		expect([l.breite, l.x]).toEqual([900, 304 - 0.475 * 900]);
+	});
+
+	it('verkleinert das Bild, bis eine breitere Stelle samt Ring hineinpasst', () => {
+		const rahmen = { breite: 608, hoehe: 340 };
+		const l = berechneLage(rahmen, bild, stelle({ x: 14, b: 72, blick: 30 }), zettel, 'unten');
+		expect(l.breite).toBe(800);
+		expect(l.x + 0.14 * l.breite).toBeGreaterThanOrEqual(16);
+		expect(l.x + 0.86 * l.breite).toBeLessThanOrEqual(608 - 16);
+	});
+
+	it('zeigt den Anfang einer Stelle, die auch im kleineren Bild nicht passt', () => {
+		const rahmen = { breite: 608, hoehe: 340 };
+		const l = berechneLage(rahmen, bild, stelle({ x: 2, b: 95, blick: 18 }), zettel, 'unten');
+		expect([l.breite, l.x]).toEqual([900, 0]);
+	});
+
+	it('zeigt in jeder Strecke jede Stelle ganz, die in den Ausschnitt passen kann', () => {
+		let geprueft = 0;
+		for (const [name, s] of Object.entries(strecken)) {
+			for (const breite of [360, 480, 608]) {
+				const rahmen = { breite, hoehe: (breite * s.h) / s.b };
+				for (const [, , wo, hier, seite] of /** @type {any[][]} */ (s.staende)) {
+					const st = /** @type {Record<string, any>} */ (s.stellen)[wo];
+					if (!st || (st.b / 100) * 720 > breite - 32) continue;
+					const l = berechneLage(rahmen, s, st, zettel, seite);
+					// Am Rand des Bilds selbst steht eine Stelle so nah am Rahmen wie im Bild.
+					const rand = (/** @type {number} */ prozent) => Math.min(16, (prozent / 100) * l.breite);
+					const links = l.x + (st.x / 100) * l.breite;
+					const wer = `${name} · ${hier} · ${breite}`;
+					expect(links, wer).toBeGreaterThanOrEqual(rand(st.x) - 0.01);
+					expect(links + (st.b / 100) * l.breite, wer).toBeLessThanOrEqual(
+						breite - rand(100 - st.x - st.b) + 0.01
+					);
+					geprueft++;
+				}
+			}
+		}
+		expect(geprueft).toBeGreaterThan(300);
 	});
 
 	it('setzt den Zettel auf die andere Seite, wenn auf der gewünschten kein Platz ist', () => {

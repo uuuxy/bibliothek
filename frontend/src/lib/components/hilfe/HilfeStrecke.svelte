@@ -80,7 +80,7 @@
 		bind:clientHeight={rahmenHoehe}
 	>
 		<div
-			class="absolute top-0 left-0 transition-transform duration-300 motion-reduce:transition-none"
+			class="absolute top-0 left-0 transition-[transform,width] duration-300 motion-reduce:transition-none"
 			style:width="{lage.breite}px"
 			style:aspect-ratio="{strecke.b} / {strecke.h}"
 			style:transform="translate({lage.x}px, {lage.y}px)"
@@ -95,7 +95,11 @@
 			{#if stelle}
 				<button
 					type="button"
-					class="stelle absolute cursor-pointer {stelle.rund > 20 ? 'rounded-full' : 'rounded-xl'}"
+					class="stelle absolute cursor-pointer {stelle.rund > 28
+						? 'rounded-full'
+						: stelle.rund > 20
+							? 'rounded-3xl'
+							: 'rounded-xl'}"
 					aria-label={stand[3]}
 					style:left="{stelle.x}%"
 					style:top="{stelle.y}%"
