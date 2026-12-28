@@ -1471,8 +1471,24 @@ Admin-Konten. Einige mit eigener Regel:
 Jeder Befund nennt **Befund**, **Folge** und **Abhilfe**, ohne die letzte landete die Meldung auf einem
 Zettel statt in der `.env`, dazu eine **Stufe**: `ok`, `warnung` (läuft, aber nicht wie gedacht) oder
 `kritisch` (löst die Alarm-Mail aus). Bewusst nur drei, eine feinere Skala liest niemand. Die Seite
-ändert nichts; die Urteile sind eine reine Funktion über eine eingesammelte Lage
+behebt nichts; die Urteile sind eine reine Funktion über eine eingesammelte Lage
 (`internal/bereitschaft/bereitschaft.go`).
+
+**Ignorieren:** Ein Punkt, den die Schule kennt und so lassen will, soll nicht täglich mailen.
+„Ignorieren“ (Recht `manage_settings`, dasselbe wie für die Alarm-Empfänger;
+`PUT /api/admin/system/betriebsbereitschaft/ignoriert`) stellt ihn still: Er wird weiter geprüft und
+steht blasser mit dem Datum hinter den offenen, zählt aber nicht als offen, und die Alarm-Mail nennt
+ihn nicht. Ist es „Nächtliches Backup“, schweigt auch der Hinweis über jeder Seite. Still bleibt der
+ganze Bereich, auch ein anderer Mangel darin. Drei Grenzen (`internal/bereitschaft/ignoriert.go`):
+- Ignoriert ist die Stufe, die beim Klick dastand. Wird aus der Warnung ein kritischer Befund, meldet
+  er sich wieder.
+- Ist der Punkt in Ordnung, endet das Ignorieren mit dem nächsten Lauf des Wächters. Tritt er später
+  wieder auf, ist er ein neuer Mangel. So hält es auch das Security Command Center von Google
+  („indefinitely until a finding no longer matches the configuration“).
+- Die Fehler im Log lassen sich nicht ignorieren.
+
+Der Stand liegt in `system_einstellungen` (`bereitschaft_ignoriert`); wer es wann getan hat, steht im
+Protokoll der Verwaltung.
 
 **Der Wächter meldet sich selbst:** Kritische Befunde gehen per Mail, solange sie bestehen, 3 Minuten
 nach jedem Start und danach täglich; ohne neuen Punkt geht die Mail erst 23 Stunden nach der letzten

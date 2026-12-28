@@ -156,6 +156,10 @@ var phantomBestand = map[string]int{
 	// Legt das Ergebnis der Restore-Probe an oder ersetzt es: Die Anweisung trifft immer
 	// genau eine Zeile.
 	"internal/repository/betriebszustand.go:SchreibeEinstellungswert": 1,
+	// Setzt ein Feld eines solchen Werts (Upsert, trifft immer eine Zeile) oder nimmt es heraus. Null
+	// Zeilen heißt dort, es war nie eins gesetzt: Der gewünschte Stand ist schon da.
+	"internal/repository/betriebszustand.go:SetzeEinstellungsfeld":   1,
+	"internal/repository/betriebszustand.go:LoescheEinstellungsfeld": 1,
 	// Ersetzt Zeilen und Auslassungen eines Plans vollständig: DELETE + INSERT. Null gelöschte
 	// Zeilen sind der Normalfall beim Anlegen; RowsAffected sagt hier nichts. SchreibePlan läuft in
 	// der Transaktion des Aufrufers. SperreNeuestenPlan nimmt davor nur die Sperre

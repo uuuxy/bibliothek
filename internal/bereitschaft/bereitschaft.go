@@ -44,6 +44,8 @@ type Befund struct {
 	Befund  string `json:"befund"`
 	Folge   string `json:"folge"`
 	Abhilfe string `json:"abhilfe"`
+	// IgnoriertSeit ist gesetzt, solange die Schule den Befund ignoriert (Ignorierte.Seit).
+	IgnoriertSeit *time.Time `json:"ignoriert_seit"`
 }
 
 // Lage ist der Zustand, über den die Prüfungen urteilen; die Tür trägt ihn zusammen. Ein
@@ -51,6 +53,10 @@ type Befund struct {
 // heißt „geprüft, nichts gefunden".
 type Lage struct {
 	Umgebung string
+
+	// Ignorierte nennt die Bereiche, die die Schule ignoriert. Sie stehen in der Lage, damit Seite
+	// und Alarm-Mail denselben Stand haben.
+	Ignorierte Ignorierte
 
 	// Auslagerung der Backups
 	S3Endpunkt          string
@@ -212,14 +218,18 @@ func Pruefe(l Lage) []Befund {
 		pruefeUebrigeFerien(l),
 		pruefeBescheidAngaben(l),
 	}
+	for i, b := range befunde {
+		befunde[i].IgnoriertSeit = l.Ignorierte.Seit(b.Bereich, b.Stufe)
+	}
 	return befunde
 }
 
-// Gesamt fasst die Befunde zu einer Stufe zusammen: Die schärfste gewinnt. Die Seite und jeder
-// andere Leser fragen sie hier, damit die Regel nicht ein zweites Mal in der Oberfläche steht.
+// Gesamt fasst die Befunde zu einer Stufe zusammen: Die schärfste gewinnt, ignorierte zählen nicht.
+// Die Seite und jeder andere Leser fragen sie hier, damit die Regel nicht ein zweites Mal in der
+// Oberfläche steht.
 func Gesamt(befunde []Befund) string {
 	gesamt := StufeOK
-	for _, b := range befunde {
+	for _, b := range NichtIgnorierte(befunde) {
 		switch b.Stufe {
 		case StufeKritisch:
 			return StufeKritisch

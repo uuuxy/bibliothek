@@ -18,7 +18,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (254)
+## Alle registrierten Routen (255)
 
 - `/`
 - `/favicon.ico`
@@ -247,6 +247,7 @@
 - `PUT /api/admin/permissions`
 - `PUT /api/admin/settings/adressabgleich`
 - `PUT /api/admin/settings/mail`
+- `PUT /api/admin/system/betriebsbereitschaft/ignoriert`
 - `PUT /api/anliegen/{id}/erledigen`
 - `PUT /api/ausweis-layout`
 - `PUT /api/benutzer/{id}`

@@ -28,7 +28,7 @@ export const rechteEinstellungen = {
 		{
 			key: 'manage_settings',
 			label: 'Technik einstellen',
-			desc: 'Unter Einstellungen Datenschutz & Sitzung, Erreichbarkeit & Alarme, Mail mit Postausgang und Adressen aus dem Webmail, Sicherung'
+			desc: 'Unter Einstellungen Datenschutz & Sitzung, Erreichbarkeit & Alarme, Mail mit Postausgang und Adressen aus dem Webmail, Sicherung; zusammen mit „Systemzustand ansehen“ auch Punkte der Betriebsbereitschaft ignorieren'
 		},
 		{
 			key: 'edit_mail_templates',

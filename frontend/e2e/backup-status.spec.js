@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, schalteSicherung } from './helpers.js';
+import { uiLogin, apiPut, schalteSicherung } from './helpers.js';
 
 // Smoke-Flow Backup-Wächter: Ist der Alert an den echten Endpunkt verdrahtet?
 //
@@ -41,6 +41,35 @@ test('Backup-Wächter schweigt, solange die eigene Sicherung aus ist', async ({ 
 		await expect(page.getByText('Eigene Sicherung aus')).toBeVisible();
 		await expect(page.getByRole('alert')).toBeHidden();
 	} finally {
+		await schalteSicherung(page, vorher);
+	}
+});
+
+// Der Hinweis ist dieselbe Warnung wie der Punkt „Nächtliches Backup“ der Betriebsbereitschaft. Wer
+// ihn dort ignoriert, will ihn auch nicht über jeder Seite; das Abzeichen in der Navigation
+// behauptet dann nicht, es sei gut.
+test('Backup-Wächter schweigt, wenn sein Punkt ignoriert ist', async ({ page }) => {
+	await uiLogin(page);
+	const ignoriere = (/** @type {boolean} */ ignoriert) =>
+		apiPut(page, '/api/admin/system/betriebsbereitschaft/ignoriert', {
+			bereich: 'Nächtliches Backup',
+			stufe: 'kritisch',
+			ignoriert
+		});
+	const vorher = await schalteSicherung(page, true);
+	try {
+		const { status } = await (await page.request.get('/api/admin/system/backup-status')).json();
+		expect((await ignoriere(true)).ok()).toBeTruthy();
+		const danach = await (await page.request.get('/api/admin/system/backup-status')).json();
+		// Läuft die Sicherung in diesem Stack, gibt es nichts zu ignorieren.
+		expect(danach.status).toBe(status === 'ok' ? 'ok' : 'ignoriert');
+
+		await page.reload();
+		await expect(page.getByRole('button', { name: 'Ausleihe', exact: true }).first()).toBeVisible();
+		await expect(page.getByRole('alert')).toHaveCount(0);
+		if (status !== 'ok') await expect(page.getByText(/Backup/)).toHaveCount(0);
+	} finally {
+		await ignoriere(false);
 		await schalteSicherung(page, vorher);
 	}
 });

@@ -44,7 +44,8 @@ export const backupStatus = new (class {
 	/** Handlungsbedarf — der Alert erscheint nur dafür. */
 	get needsAction() {
 		// "aus": Die Schule hat die eigene Sicherung abgeschaltet (Einstellungen → Sicherung).
-		return !!this.data && this.data.status !== 'ok' && this.data.status !== 'aus';
+		// "ignoriert": Sie kennt den Mangel und ignoriert ihn in der Betriebsbereitschaft.
+		return !!this.data && !['ok', 'aus', 'ignoriert'].includes(this.data.status);
 	}
 
 	get message() {

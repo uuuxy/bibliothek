@@ -79,11 +79,15 @@ func pruefeRestoreProbe(l Lage, echt bool) Befund {
 const abhilfeBackupGescheitert = "Einstellungen → Fehler im Log: nachsehen, woran das Backup in der Nacht gescheitert ist. " +
 	"Steht dort nichts, zeigen die Container-Logs, ob der Job überhaupt lief."
 
+// BereichBackup ist der Name des Bereichs, nach dem auch der Hinweis über jeder Seite fragt, ob er
+// ignoriert wird (internal/api/system/backup_stand.go).
+const BereichBackup = "Nächtliches Backup"
+
 // pruefeBackupAlter bringt den Zustand des Backups in die Befunde und damit in die tägliche
 // Alarm-Mail. Die Schwellen stehen nur in jobs.BackupStatus, damit das Abzeichen im Rahmen
 // der Anwendung und der Alarm nicht auseinanderlaufen.
 func pruefeBackupAlter(l Lage, echt bool) Befund {
-	b := Befund{Bereich: "Nächtliches Backup"}
+	b := Befund{Bereich: BereichBackup}
 	if l.SicherungAus {
 		return befundSicherungAus(b.Bereich, "Keine Nachtsicherung.")
 	}

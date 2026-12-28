@@ -144,6 +144,7 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 		{http.MethodPut, "/api/mail-templates/" + keineKennung, "manage_settings", "edit_mail_templates", http.StatusNotFound, ""},
 		{http.MethodGet, "/api/admin/system/backup-status", "manage_settings", "view_system_status", http.StatusOK, ""},
 		{http.MethodGet, "/api/admin/system/betriebsbereitschaft", "manage_settings", "view_system_status", http.StatusOK, ""},
+		{http.MethodPut, "/api/admin/system/betriebsbereitschaft/ignoriert", "view_system_status", "manage_settings", http.StatusBadRequest, ""},
 		{http.MethodGet, "/api/admin/system/fehler-im-log", "manage_settings", "view_system_status", http.StatusOK, ""},
 		{http.MethodGet, "/api/import/altsoftware-paket", "manage_settings", "import_altsoftware", http.StatusOK, ""},
 		{http.MethodPost, "/api/import/altsoftware-paket", "manage_settings", "import_altsoftware", http.StatusBadRequest, ""},

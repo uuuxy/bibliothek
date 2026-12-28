@@ -118,11 +118,14 @@
 = Jede Nacht selbst sichern: Einschalten, wenn der Server der Schule nicht selbst gesichert wird.
 * Ist sie an, prüft das Programm jeden Sonntag, ob sich die Sicherung wieder einspielen lässt.
 ## Betriebsbereitschaft | Einstellungen › Betriebsbereitschaft | view_system_status
-~ Prüfung, was fehlt, Selbstprüfung
+~ Prüfung, was fehlt, Selbstprüfung, ignorieren, Alarm abstellen, Warnung ausschalten
 > Was eingerichtet, aber nicht in Betrieb ist, mit Abhilfe.
 - Neu prüfen: Prüft noch einmal.
+- Ignorieren: Für einen Punkt, den du kennst und so lassen willst. Er bleibt mit Datum stehen, zählt nicht mehr als offen und löst keine Alarm-Mail aus. Das gilt für den ganzen Punkt, auch für einen anderen Mangel darin. Wird aus der Warnung etwas Kritisches, meldet er sich wieder, ebenso, wenn er behoben war und neu auftritt. {manage_settings}
+- Nicht mehr ignorieren: Nimmt das zurück. Der Punkt zählt wieder als offen. {manage_settings}
 ! Noch kein Backup vorhanden, Seit … kein Backup: Der Hinweis steht oben auf jeder Seite. Klick auf „Betriebsbereitschaft öffnen“. Dort steht, was zu tun ist.
 ## Fehler im Log | Einstellungen › Fehler im Log | view_system_status
 ~ Fehlermeldung, Absturz
 > Was in den letzten 24 Stunden schiefgegangen ist, mit Ursache.
 - Aktualisieren: Lädt die Liste neu.
+* Fehler lassen sich nicht ignorieren. Sie kommen immer per Mail.

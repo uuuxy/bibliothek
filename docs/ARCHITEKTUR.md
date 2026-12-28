@@ -1778,7 +1778,8 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
   Wächter nach einem Neustart früher läuft (`erinnerungsAbstand` in `internal/bereitschaft/alarm.go`),
   wie `repeat_interval` im Alertmanager. Was gemeldet ist, steht in `bereitschafts_alarm_gemeldet`:
   je Befund der Bereich, je Fehlermeldung Text und Route, ohne Zahlen und Uhrzeiten. Ein
-  gescheiterter Versand zählt nicht als gemeldet.
+  gescheiterter Versand zählt nicht als gemeldet. Bereiche, die die Schule ignoriert, nennt er nicht
+  ([FACHKONZEPT.md](FACHKONZEPT.md) §15).
 - Vorlagen mit Platzhaltern liegen in `mail_vorlagen`.
 
 ---

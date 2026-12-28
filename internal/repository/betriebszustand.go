@@ -212,6 +212,29 @@ func (a *BetriebszustandAbfragen) SchreibeEinstellungswert(ctx context.Context, 
 	return err
 }
 
+// SetzeEinstellungsfeld setzt ein Feld in einem Wert, der ein JSON-Objekt ist, und legt den Wert an,
+// wenn es ihn nicht gibt. Eine Anweisung statt Lesen und Schreiben: Zwei, die zugleich verschiedene
+// Felder setzen, überschreiben einander nicht.
+func (a *BetriebszustandAbfragen) SetzeEinstellungsfeld(ctx context.Context, schluessel, feld, wert string) error {
+	_, err := a.pool.Exec(ctx, `
+		INSERT INTO system_einstellungen AS e (schluessel, wert)
+		VALUES ($1, jsonb_build_object($2::text, $3::jsonb)::text)
+		ON CONFLICT (schluessel) DO UPDATE
+		  SET wert = (e.wert::jsonb || EXCLUDED.wert::jsonb)::text, aktualisiert_am = CURRENT_TIMESTAMP`,
+		schluessel, feld, wert)
+	return err
+}
+
+// LoescheEinstellungsfeld nimmt ein Feld wieder heraus: das Gegenstück zu SetzeEinstellungsfeld. Ein
+// Feld, das nicht da ist, ist kein Fehler.
+func (a *BetriebszustandAbfragen) LoescheEinstellungsfeld(ctx context.Context, schluessel, feld string) error {
+	_, err := a.pool.Exec(ctx, `
+		UPDATE system_einstellungen
+		SET wert = (wert::jsonb - $2::text)::text, aktualisiert_am = CURRENT_TIMESTAMP
+		WHERE schluessel = $1`, schluessel, feld)
+	return err
+}
+
 // ZaehleEhemaligeMitOffenenVorgaengen zählt Weggegangene (ist_abgaenger, nicht gelöscht), die
 // seit mehr als `tage` Tagen weg sind und noch ein offenes Buch oder eine unbezahlte Forderung
 // haben. Der offene Vorgang schützt den Datensatz vor Anonymisierung und Löschung; schließt

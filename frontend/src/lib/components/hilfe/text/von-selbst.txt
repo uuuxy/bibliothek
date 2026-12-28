@@ -52,7 +52,7 @@
 ## Betrieb und Datenschutz: was von selbst geschieht | Einstellungen | manage_settings|view_system_status
 ~ automatisch, Automatik, von allein, Backup, Alarm, Löschfrist
 @ kopf Das macht das Programm
-- Selbstprüfung: Das Programm prüft sich jeden Tag. Nur wenn etwas nicht stimmt, schickt es eine Mail, dieselbe höchstens einmal am Tag. Sie geht an die Alarm-Empfänger, ohne Eintrag an alle Admins. Einstellbar unter Einstellungen › Erreichbarkeit & Alarme.
+- Selbstprüfung: Das Programm prüft sich jeden Tag. Nur wenn etwas nicht stimmt, schickt es eine Mail, dieselbe höchstens einmal am Tag. Sie geht an die Alarm-Empfänger, ohne Eintrag an alle Admins. Einstellbar unter Einstellungen › Erreichbarkeit & Alarme. Was unter Einstellungen › Betriebsbereitschaft ignoriert ist, nennt die Mail nicht.
 - Sicherung: Läuft jede Nacht, wenn „Jede Nacht selbst sichern“ an ist (Einstellungen › Sicherung). Jeden Sonntag prüft das Programm, ob sie sich wieder einspielen lässt. Die letzten 14 bleiben, dazu 12 wöchentliche.
 - Erledigte Reservierungen und Meldungen: Löscht das Programm nach 365 Tagen. Einstellbar unter Einstellungen › Datenschutz & Sitzung.
 - Protokolle: Einträge löscht das Programm nach 24 Monaten. Einstellbar unter Einstellungen › Datenschutz & Sitzung.

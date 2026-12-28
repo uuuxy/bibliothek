@@ -6,11 +6,13 @@ package system
 // backup_*.sql.gz.enc-Datei im BACKUP_DIR.
 
 import (
+	"context"
 	"net/http"
 	"os"
 	"time"
 
 	"bibliothek/internal/api/tuer"
+	"bibliothek/internal/bereitschaft"
 	"bibliothek/internal/jobs"
 	"bibliothek/internal/repository"
 )
@@ -21,7 +23,8 @@ type backupStandAntwort struct {
 	SchluesselGesetzt bool       `json:"encryption_key_set"`
 	SchluesselSchwach bool       `json:"encryption_key_weak"` // gesetzt, aber zu kurz (unter MinBackupSchluesselLaenge)
 	// "ok" | "warning" | "critical", oder "aus", wenn die Schule die eigene Sicherung abgeschaltet
-	// hat (Einstellungen → Sicherung): Dann gibt es nichts anzumahnen.
+	// hat (Einstellungen → Sicherung), oder "ignoriert", wenn sie den Punkt in der
+	// Betriebsbereitschaft ignoriert: Dann gibt es nichts anzumahnen.
 	Status string `json:"status"`
 }
 
@@ -68,6 +71,9 @@ func (t *Tueren) BackupStand() http.HandlerFunc {
 		if einst, err := repository.NewEinstellungsAbfragen(t.DB.Pool).Lade(r.Context()); err == nil && !einst.SicherungAn {
 			status = "aus"
 		}
+		if t.istBackupIgnoriert(r.Context(), status) {
+			status = "ignoriert"
+		}
 		tuer.AntworteJSON(w, http.StatusOK, backupStandAntwort{
 			LetztesBackup:     letztes,
 			SchluesselGesetzt: gesetzt,
@@ -75,4 +81,18 @@ func (t *Tueren) BackupStand() http.HandlerFunc {
 			Status:            status,
 		})
 	}
+}
+
+// istBackupIgnoriert sagt, ob die Schule den Punkt der Betriebsbereitschaft ignoriert, der zu diesem
+// Stand (jobs.BackupStatus) gehört. Der Hinweis über jeder Seite ist dieselbe Warnung.
+func (t *Tueren) istBackupIgnoriert(ctx context.Context, status string) bool {
+	stufe, mahnt := map[string]string{
+		"warning":  bereitschaft.StufeWarnung,
+		"critical": bereitschaft.StufeKritisch,
+	}[status]
+	if !mahnt {
+		return false
+	}
+	ignorierte := ladeIgnorierte(ctx, repository.NewBetriebszustandAbfragen(t.DB.Pool))
+	return ignorierte.Seit(bereitschaft.BereichBackup, stufe) != nil
 }

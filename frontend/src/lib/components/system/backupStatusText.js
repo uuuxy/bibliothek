@@ -4,7 +4,7 @@
  * bleiben die Date-Instanzen hier lokal und kurzlebig (im .svelte.js-Store würden sie
  * gegen svelte/prefer-svelte-reactivity laufen), und die Formatierung ist für sich testbar.
  *
- * @typedef {{ last_backup_at: string | null, encryption_key_set: boolean, encryption_key_weak?: boolean, status: 'ok'|'warning'|'critical'|'aus' }} BackupStatus
+ * @typedef {{ last_backup_at: string | null, encryption_key_set: boolean, encryption_key_weak?: boolean, status: 'ok'|'warning'|'critical'|'aus'|'ignoriert' }} BackupStatus
  */
 import { formatDatum, anzahlText } from '../../utils/format.js';
 

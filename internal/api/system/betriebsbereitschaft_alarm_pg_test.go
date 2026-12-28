@@ -17,17 +17,20 @@ import (
 	"bibliothek/internal/testdaten"
 )
 
-// alarmPost zählt die zugestellten Alarm-Mails; mit scheitert lehnt sie jede ab.
+// alarmPost zählt die zugestellten Alarm-Mails und behält den Text der letzten; mit scheitert lehnt
+// sie jede ab.
 type alarmPost struct {
 	zugestellt int
+	letzte     string
 	scheitert  bool
 }
 
-func (p *alarmPost) Sende(context.Context, mailservice.Nachricht) error {
+func (p *alarmPost) Sende(_ context.Context, n mailservice.Nachricht) error {
 	if p.scheitert {
 		return errors.New("mailserver antwortet nicht")
 	}
 	p.zugestellt++
+	p.letzte = n.Text
 	return nil
 }
 

@@ -26,6 +26,8 @@ export const BEREICHE = {
 export const VERWALTUNG_AKTIONEN = {
 	ABGAENGER_KONTOAUSZUG_MAIL: 'Kontoauszug an Abgänger verschickt',
 	ADRESSE_AUS_WEBMAIL: 'Adresse aus dem Webmail übernommen',
+	BEREITSCHAFT_IGNORIERT: 'Punkt der Betriebsbereitschaft ignoriert',
+	BEREITSCHAFT_NICHT_MEHR_IGNORIERT: 'Punkt der Betriebsbereitschaft nicht mehr ignoriert',
 	BESTAND_IMPORT: 'Bestand importiert',
 	BESTELLMAIL_ERNEUT_GESENDET: 'Bestellmail erneut gesendet',
 	BESTELLMAIL_VERMERK_ENTFERNT: 'Vermerk über gescheiterten Versand entfernt',

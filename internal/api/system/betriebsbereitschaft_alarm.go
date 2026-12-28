@@ -11,7 +11,8 @@ package system
 //
 // Warnungen lösen eine Mail nur mit dem Schalter alarm_warnungen aus (Einstellungen →
 // Erreichbarkeit & Alarme): Ohne ihn wäre die Demo-Daten-Warnung Dauerrauschen, und ein Alarm,
-// der dauernd feuert, wird stummgeschaltet; ihre Zahl steht dann als Fußnote in der Mail.
+// der dauernd feuert, wird stummgeschaltet; ihre Zahl steht dann als Fußnote in der Mail. Was die
+// Schule ignoriert, nennt die Mail gar nicht (internal/bereitschaft/ignoriert.go).
 
 import (
 	"context"
@@ -48,6 +49,8 @@ func (t *Tueren) BereitschaftsAlarm(ctx context.Context) {
 	}
 
 	befunde := bereitschaft.Pruefe(lage)
+	beendeErledigte(ctx, zustandAbfragen, lage.Ignorierte, befunde)
+	befunde = bereitschaft.NichtIgnorierte(befunde)
 	gruppen := t.fehlergruppen(lage.Jetzt)
 	fehlerGruppen, warnGruppen := trenneWarnungen(gruppen)
 	fehler := baueFehlerImLog(fehlerGruppen, lage.Jetzt, hoechstzahlMeldungenInDerMail)

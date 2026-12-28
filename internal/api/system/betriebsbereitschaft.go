@@ -58,6 +58,7 @@ func (t *Tueren) sammleLage(
 		SMTPKlartextErlaubt:      os.Getenv("SMTP_ALLOW_PLAINTEXT") == "true",
 		SelbstanmeldeDomain:      auth.SelbstanmeldeDomain(),
 		VertrauteProxys:          t.VertrauteProxys,
+		Ignorierte:               ladeIgnorierte(ctx, zustandAbfragen),
 	}
 
 	// Öffentliche Adresse und SMTP-Host kommen aus der Datenbank, nicht aus der .env:

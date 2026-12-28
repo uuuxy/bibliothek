@@ -1,11 +1,12 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { backupStatus } from './backupStatus.svelte.js';
 
-/** @param {'ok'|'warning'|'critical'|'aus'} status @returns {any} */
+/** @param {'ok'|'warning'|'critical'|'aus'|'ignoriert'} status @returns {any} */
 const stand = (status) => ({ last_backup_at: null, encryption_key_set: true, status });
 
 // Der Alert über dem Inhalt erscheint genau bei Handlungsbedarf: bei Warnung und kritischem
-// Stand, nicht bei „ok“, nicht bei abgeschalteter eigener Sicherung und nicht vor der Antwort.
+// Stand, nicht bei „ok“, nicht bei abgeschalteter eigener Sicherung, nicht bei einem ignorierten
+// Mangel und nicht vor der Antwort.
 describe('backupStatus.needsAction', () => {
 	afterEach(() => {
 		backupStatus.data = null;
@@ -18,8 +19,8 @@ describe('backupStatus.needsAction', () => {
 		}
 	});
 
-	it('schweigt bei ok, bei abgeschalteter Sicherung und ohne Antwort', () => {
-		for (const status of /** @type {const} */ (['ok', 'aus'])) {
+	it('schweigt bei ok, abgeschalteter Sicherung, ignoriertem Mangel und ohne Antwort', () => {
+		for (const status of /** @type {const} */ (['ok', 'aus', 'ignoriert'])) {
 			backupStatus.data = stand(status);
 			expect(backupStatus.needsAction, status).toBe(false);
 		}

@@ -12,6 +12,7 @@
 import { test, expect } from '@playwright/test';
 import {
 	uiLogin,
+	apiPut,
 	seedBenutzer,
 	einstellungsKategorie,
 	menuepunkt,
@@ -92,6 +93,51 @@ async function pruefeAuslagerungsMangel(page) {
 	// Und sie sagt, wie viel offen ist — die Zahl ist das, was man beim Öffnen sucht.
 	await expect(page.getByText(/Punkt(e)? offen/)).toBeVisible();
 }
+
+// Der Klick landet in der Datenbank, die Seite zeigt ihn nach dem Neuladen, und derselbe Knopf nimmt
+// ihn zurück. Dass die Alarm-Mail den Punkt dann nicht mehr nennt, prüft der Go-Test am Wächter
+// (internal/api/system/betriebsbereitschaft_ignorieren_pg_test.go).
+test('Ein ignorierter Punkt bleibt stehen, zählt nicht als offen und lässt sich zurückholen', async ({
+	page
+}) => {
+	const bereich = 'Auslagerung der Backups';
+	const oeffne = async () => {
+		await page.goto('/einstellungen');
+		await einstellungsKategorie(page, 'Betriebsbereitschaft').click();
+	};
+	const ignorieren = page.getByRole('button', { name: `${bereich}: Ignorieren`, exact: true });
+	const zurueck = page.getByRole('button', {
+		name: `${bereich}: Nicht mehr ignorieren`,
+		exact: true
+	});
+	const abhilfe = page.getByText('S3_ENDPOINT', { exact: false });
+
+	await uiLogin(page);
+	const vorher = await schalteSicherung(page, true);
+	try {
+		await oeffne();
+		await expect(abhilfe).toBeVisible();
+		await ignorieren.click();
+		await expect(zurueck).toBeVisible();
+		await expect(page.getByText(/offen, 1 ignoriert$/)).toBeVisible();
+
+		await oeffne();
+		await expect(page.getByText(bereich, { exact: true })).toBeVisible();
+		await expect(page.getByText(/^Ignoriert seit \d\d\.\d\d\.\d{4}/)).toBeVisible();
+		await expect(abhilfe).toHaveCount(0);
+
+		await zurueck.click();
+		await expect(ignorieren).toBeVisible();
+		await expect(abhilfe).toBeVisible();
+	} finally {
+		await apiPut(page, '/api/admin/system/betriebsbereitschaft/ignoriert', {
+			bereich,
+			stufe: 'kritisch',
+			ignoriert: false
+		});
+		await schalteSicherung(page, vorher);
+	}
+});
 
 test('Fehler im Log nennt den Stand des Zählers am Server', async ({ page }) => {
 	await uiLogin(page);

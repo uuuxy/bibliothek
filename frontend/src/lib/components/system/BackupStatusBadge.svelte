@@ -3,7 +3,8 @@
      Diese Zeile beantwortet nur die passive Frage „läuft es?" — sie zeigt
      ausschließlich den ok-Fall. Handlungsbedarf gehört nicht in die Navigation
      und wird von BackupHinweis über dem Inhalt gemeldet (mit Weg zur Behebung).
-     Eingeklappt bleibt ein Punkt als Hinweis, dass es dazu etwas zu sehen gibt. -->
+     Eingeklappt bleibt ein Punkt als Hinweis, dass es dazu etwas zu sehen gibt. Ist der Mangel in
+     der Betriebsbereitschaft ignoriert, steht hier nichts: Der Haken davor hieße, es sei gut. -->
 <script>
 	import { onMount } from 'svelte';
 	import { backupStatus } from '../../stores/backupStatus.svelte.js';
@@ -15,7 +16,7 @@
 	onMount(() => backupStatus.load());
 </script>
 
-{#if backupStatus.data}
+{#if backupStatus.data && backupStatus.data.status !== 'ignoriert'}
 	{#if collapsed}
 		{#if backupStatus.needsAction}
 			<div class="flex justify-center py-2" data-tip={backupStatus.message}>

@@ -1,8 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import Betriebsbereitschaft from './Betriebsbereitschaft.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { serverAntwort } from '../../serverAntwort.js';
+import { authStore } from '../../stores/authStore.svelte.js';
+import { backupStatus } from '../../stores/backupStatus.svelte.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
@@ -50,5 +53,133 @@ describe('Betriebsbereitschaft: Kopfzeile', () => {
 		const knopf = screen.getByRole('button', { name: /Neu prüfen/ });
 		expect(stand.parentElement).toBe(knopf.parentElement);
 		expect(screen.queryByText(/Was ist eingerichtet/)).toBeNull();
+	});
+});
+
+// Ein bekannter Punkt soll keinen Alarm mehr auslösen, aber stehen bleiben. Wer ihn nicht abstellen
+// darf, sieht, dass es jemand getan hat.
+describe('Betriebsbereitschaft: Ignorieren', () => {
+	const SEIT = '2026-12-28T20:15:00+01:00';
+	const befunde = () => [
+		{ bereich: 'Ferientabelle', stufe: 'ok', befund: 'Bis 2030' },
+		{
+			bereich: 'Mailversand',
+			stufe: 'kritisch',
+			befund: 'Kein Postausgang',
+			folge: 'Mahnungen gehen nicht hinaus',
+			abhilfe: 'Postausgang eintragen',
+			ignoriert_seit: SEIT
+		},
+		{
+			bereich: 'Bescheid',
+			stufe: 'warnung',
+			befund: 'Es fehlt die Zahlstelle',
+			folge: 'Kein Bescheid möglich',
+			abhilfe: 'Zahlstelle eintragen',
+			ignoriert_seit: null
+		}
+	];
+	const server = (antwort = serverAntwort(200, { ignoriert_seit: SEIT })) =>
+		vi.mocked(apiFetch).mockImplementation(async (/** @type {any} */ pfad) => {
+			if (pfad.endsWith('/ignoriert')) return antwort;
+			if (pfad.endsWith('/backup-status')) return serverAntwort(200, { status: 'ok' });
+			return serverAntwort(200, { gesamt: 'warnung', befunde: befunde() });
+		});
+	const alsAdmin = () => (authStore.currentUser = /** @type {any} */ ({ rolle: 'admin' }));
+	/** @param {import('@testing-library/svelte').RenderResult<any>} screen */
+	const bereiche = (screen) =>
+		[...screen.container.querySelectorAll('p.text-body-large-emphasized')].map(
+			(p) => p.textContent
+		);
+
+	afterEach(() => {
+		authStore.currentUser = null;
+		backupStatus.data = null;
+	});
+
+	it('zeigt Ignoriertes nach dem Offenen, mit Datum und ohne Folge und Abhilfe', async () => {
+		alsAdmin();
+		server();
+		const screen = render(Betriebsbereitschaft);
+
+		expect(await screen.findByText('1 Punkt offen, 1 ignoriert')).toBeTruthy();
+		expect(bereiche(screen)).toEqual(['Bescheid', 'Mailversand', 'Ferientabelle']);
+		expect(screen.getByText('Kein Postausgang')).toBeTruthy();
+		expect(screen.getByText('Ignoriert seit 28.12.2026, löst keine Alarm-Mail aus')).toBeTruthy();
+		expect(screen.queryByText('Postausgang eintragen')).toBeNull();
+		expect(screen.getByText('Zahlstelle eintragen')).toBeTruthy();
+		expect(screen.queryByRole('button', { name: /Ferientabelle/ })).toBeNull();
+	});
+
+	it('ignoriert mit einem Klick, an Ort und Stelle, und nimmt es mit demselben Knopf zurück', async () => {
+		alsAdmin();
+		server();
+		const screen = render(Betriebsbereitschaft);
+		const knopf = await screen.findByRole('button', { name: 'Bescheid: Ignorieren' });
+		await fireEvent.click(knopf);
+
+		expect(await screen.findByText('Kein Punkt offen, 2 ignoriert')).toBeTruthy();
+		const anfrage = vi
+			.mocked(apiFetch)
+			.mock.calls.find(([pfad]) => String(pfad).endsWith('/ignoriert'));
+		expect(anfrage?.[1]?.method).toBe('PUT');
+		expect(JSON.parse(/** @type {string} */ (anfrage?.[1]?.body))).toEqual({
+			bereich: 'Bescheid',
+			stufe: 'warnung',
+			ignoriert: true
+		});
+		expect(bereiche(screen)).toEqual(['Bescheid', 'Mailversand', 'Ferientabelle']);
+		expect(knopf.isConnected).toBe(true);
+		expect(knopf.textContent?.trim()).toBe('Nicht mehr ignorieren');
+
+		server(serverAntwort(200, { ignoriert_seit: null }));
+		await fireEvent.click(knopf);
+		expect(await screen.findByText('1 Punkt offen, 1 ignoriert')).toBeTruthy();
+		expect(screen.getByText('Zahlstelle eintragen')).toBeTruthy();
+	});
+
+	// Der Hinweis auf eine fehlende Sicherung steht über jeder Seite und fragt sonst nur beim Laden.
+	it('fragt danach den Stand der Sicherung neu', async () => {
+		alsAdmin();
+		server();
+		const screen = render(Betriebsbereitschaft);
+		await fireEvent.click(await screen.findByRole('button', { name: 'Bescheid: Ignorieren' }));
+		await waitFor(() => expect(backupStatus.data?.status).toBe('ok'));
+	});
+
+	it('meldet, wenn der Server ablehnt, und lässt den Punkt offen', async () => {
+		alsAdmin();
+		server(serverAntwort(500, { error: 'Datenbank nicht erreichbar' }));
+		const meldung = vi.spyOn(snackbars, 'addToast');
+		const screen = render(Betriebsbereitschaft);
+		await fireEvent.click(await screen.findByRole('button', { name: 'Bescheid: Ignorieren' }));
+
+		await waitFor(() =>
+			expect(meldung).toHaveBeenCalledWith(
+				expect.stringContaining('Datenbank nicht erreichbar'),
+				'error'
+			)
+		);
+		expect(screen.getByText('1 Punkt offen, 1 ignoriert')).toBeTruthy();
+		meldung.mockRestore();
+	});
+
+	it('zeigt den Knopf nur mit dem Recht, die Technik einzustellen', async () => {
+		authStore.currentUser = /** @type {any} */ ({
+			rolle: 'mitarbeiter',
+			permissions: ['view_system_status']
+		});
+		server();
+		const screen = render(Betriebsbereitschaft);
+		expect(await screen.findByText(/Ignoriert seit 28\.12\.2026/)).toBeTruthy();
+		expect(screen.queryByRole('button', { name: /gnorieren/ })).toBeNull();
+	});
+
+	it('nennt ohne offene und ignorierte Punkte alles eingerichtet', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			serverAntwort(200, { gesamt: 'ok', befunde: [befunde()[0]] })
+		);
+		const screen = render(Betriebsbereitschaft);
+		expect(await screen.findByText('Alles eingerichtet, nichts liegt still')).toBeTruthy();
 	});
 });
