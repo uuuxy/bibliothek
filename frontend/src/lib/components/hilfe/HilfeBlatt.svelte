@@ -114,7 +114,8 @@
 	{#if karte}
 		<section>
 			<Abschnitt
-				titel={eintragen.length > 0 ? 'Was du hier einstellen kannst' : 'Was du hier tun kannst'}
+				titel={blatt.kopf ||
+					(eintragen.length > 0 ? 'Was du hier einstellen kannst' : 'Was du hier tun kannst')}
 			/>
 			<HilfeFelder {karte} eintraege={[...eintragen, ...tun]} />
 		</section>

@@ -53,11 +53,36 @@ await t('bedarf', async () => {
 	seedSQL(sechs);
 	const p = await seite('mitarbeit@schule.example', { b: 1180, h: 900, scale: 2 }); await geh(p, '/bestellungen', 1500); console.log('  Bedarf:', (await p.locator('section[aria-label=Bestellbedarf]').innerText()).replace(/\s+/g, ' ').slice(0, 200)); await karte(p, 'bedarf', { raum: p.locator('section[aria-label=Bestellbedarf]'), bis: p.locator('section[aria-label=Bestellbedarf] li').last(), ueber: { '… hinzufügen': p.locator('section[aria-label=Bestellbedarf] [data-hinzufuegen]').first(), 'Neue Auflage bestellen …': p.getByRole('button', { name: /^Weitere Aktionen zu/ }).first(), 'Als PDF': p.getByRole('link', { name: 'Bestellliste als PDF' }), 'Weitere … anzeigen': null } }); await frei(p);
 });
-// Zuletzt, weil die Ausleihen für Karla sonst in Zahlen und Listen der übrigen Aufnahmen stünden; das Tablet hat sie aus welt2.sql.
+// Zuletzt, weil die Ausleihen für Karla und Emma sonst in Zahlen und Listen der übrigen Aufnahmen stünden; das Tablet hat Karla aus welt2.sql.
 await t('portalausleihen', async () => {
 	const leihe = (titel, tage, anzahl) => seedSQL(`INSERT INTO ausleihen (exemplar_id, schueler_id, ausgeliehen_am, rueckgabe_frist, ist_handapparat) SELECT e.id, l.id, now() - interval '${tage} days', now() + interval '300 days', true FROM buecher_exemplare e JOIN buecher_titel t ON t.id = e.titel_id JOIN leser l ON l.barcode_id = 'A-10011' WHERE t.titel = '${titel}' AND e.ist_ausleihbar AND NOT EXISTS (SELECT 1 FROM ausleihen a JOIN buecher_exemplare x ON x.id = a.exemplar_id WHERE a.rueckgabe_am IS NULL AND (x.id = e.id OR (x.titel_id = t.id AND a.schueler_id = l.id))) ORDER BY e.barcode_id LIMIT ${anzahl}`);
 	leihe('Der Wald im Winter', 9, 1); leihe('Biologie 5/6', 45, 3);
 	const p = await seite('lehrkraft@schule.example', { b: 1180, h: 700, scale: 2 }); await geh(p, '/kollegium-portal'); await reiter(p, 'Deine Ausleihen'); console.log('  Zeilen:', (await p.locator('#hauptinhalt li').allInnerTexts()).map((z) => z.replace(/\s+/g, ' ')).join(' | '));
 	await karte(p, 'portalausleihen', { bis: p.locator('#hauptinhalt li').last(), ueber: { seit: p.locator('#hauptinhalt li').getByText('seit').first(), 'Stück': p.locator('#hauptinhalt li').getByText('Stück').first() } }); await frei(p);
+});
+// Das Schülerkonto im Katalog. Einen Verzeichnisdienst, an dem sich Schüler anmelden, hat die Instanz nicht: Was die Türen
+// des Schülerkontos antworten, steht deshalb hier. Suche, Seite und Meldungen sind die des Programms.
+const tag = (n) => new Date(Date.now() + n * 864e5).toISOString();
+const buch = (titel, bild) => ({ titel, cover_url: `/uploads/muster-${bild}.png` });
+const katalog = async ({ b, h, scale }, vormerkungen, danach = vormerkungen) => {
+	const konto = { name: 'Mia Sommer', klasse: '07A', vormerkungen, ausleihen: [{ ausleihe_id: 'a1', ist_geraet: false, rueckgabe_frist: tag(6), ...buch('Kommissar Blau ermittelt', 'blau') }, { ausleihe_id: 'a2', ist_geraet: false, rueckgabe_frist: tag(17), ...buch('Der Wald im Winter', 'wald') }] };
+	const c = await browser.newContext({ baseURL: BASIS, viewport: { width: b, height: h }, locale: 'de-DE', deviceScaleFactor: scale, serviceWorkers: 'block' }); const p = await c.newPage(); p.setDefaultTimeout(7000);
+	await p.route('**/api/public/schule', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, json: { ...(await a.json()), schuelerkonto: true } }); });
+	await p.route('**/api/public/schuelerkonto', (r) => r.fulfill({ json: konto }));
+	await p.route('**/api/public/schuelerkonto/anmelden', (r) => r.fulfill({ json: { token: 'aufnahme' } }));
+	await p.route('**/api/public/schuelerkonto/vormerkungen', (r) => { konto.vormerkungen = danach; return r.fulfill({ status: 201, json: { id: 'v1' } }); });
+	await geh(p, '/katalog', 1200); return p;
+};
+const wartet = { id: 'v1', titel_id: 't1', status: 'wartend', erstellt_am: tag(0), ...buch('Sternenfahrt', 'stern') };
+const eintragen = async (p) => { await p.getByLabel('Benutzername').fill('mia.sommer'); await p.getByLabel('Passwort', { exact: true }).fill('geheim'); await ruhe(p, 300); };
+await t('schuelerkonto', async () => {
+	const p = await katalog({ b: 760, h: 900, scale: 2 }, [{ id: 'v2', titel_id: 't2', status: 'abholbereit', erstellt_am: tag(-9), bereitgestellt_bis: tag(3), ...buch('Die Insel der Vögel', 'insel') }, wartet]);
+	await reiter(p, 'Deine Ausleihen'); await eintragen(p); await knopf(p, 'Anmelden', 1200); await karte(p, 'schuelerkonto', { raum: p.locator('main'), bis: p.locator('main li').last(), rand: 40, ueber: { Vorgemerkt: p.locator('main ul').first(), Ausgeliehen: p.locator('main ul').last() }, ecken: { 'Deine Ausleihen': 'unten', Abmelden: 'unten', Vorgemerkt: 'unten', Ausgeliehen: 'unten' } }); await frei(p);
+});
+await t('selbstvormerken', async () => {
+	seedSQL("INSERT INTO ausleihen (exemplar_id, schueler_id, ausgeliehen_am, rueckgabe_frist) SELECT e.id, l.id, now() - interval '4 days', now() + interval '17 days' FROM buecher_exemplare e JOIN buecher_titel t ON t.id = e.titel_id JOIN leser l ON l.barcode_id = 'S-10010' WHERE t.titel = 'Sternenfahrt' AND NOT EXISTS (SELECT 1 FROM ausleihen a WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL)");
+	const p = await katalog({ b: 1000, h: 760, scale: 1.5 }, [], [wartet]); const s = strecke(p, 'selbstvormerken', { links: 0 }); const f = p.getByRole('searchbox').first(); await s.stand(1, p.locator('div:has(> input[type=search])').first(), 'Buch suchen'); await f.fill('Sternenfahrt'); await ruhe(p, 1500);
+	const v = p.getByRole('button', { name: 'Sternenfahrt vormerken' }); await s.stand(2, v, 'Vormerken'); await v.click(); await ruhe(p, 900); await s.stand(3, p.getByLabel('Benutzername'), 'Benutzername und Passwort', 'oben'); await eintragen(p); const a = p.getByRole('button', { name: 'Anmelden', exact: true }); await s.stand(3, a, 'Anmelden'); await a.click(); await ruhe(p, 1500);
+	console.log('  Meldung:', await meldung(p)); await s.ende('Das Buch ist vorgemerkt und steht unter „Deine Ausleihen“.'); await frei(p);
 });
 await browser.close();

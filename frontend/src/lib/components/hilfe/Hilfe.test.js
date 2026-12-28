@@ -102,12 +102,20 @@ describe('Seite „Hilfe“', () => {
 			'Ausleihe (Theke)',
 			'Medienkatalog',
 			'Klassensätze',
+			'Schülerkonto',
 			'Ohne Anmeldung',
 			'Was mache ich, wenn …',
 			'Wörter erklärt'
 		]);
 		expect(screen.getByRole('button', { name: /^Ein Buch ausleihen/ })).toBeTruthy();
 		expect(screen.queryByRole('button', { name: /^Verlängern/ })).toBeNull();
+	});
+
+	it('nennt über dem Bild mit Zahlen die Überschrift aus dem Blatt', async () => {
+		oeffne('seite-ohne-kapitel');
+		await fireEvent.click(within(kapitel()).getByRole('button', { name: 'Schülerkonto' }));
+		await fireEvent.click(screen.getByRole('button', { name: /^Eigene Bücher ansehen/ }));
+		expect(screen.getByRole('heading', { name: 'Das sieht ein Kind' })).toBeTruthy();
 	});
 
 	it('führt vom Blatt mit dem Pfeil zurück zum Kapitel', async () => {

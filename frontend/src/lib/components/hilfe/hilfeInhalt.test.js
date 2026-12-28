@@ -52,7 +52,8 @@ describe('Inhalt der Hilfe', () => {
 			['berechtigungen', 4],
 			['settings', 16],
 			['kollegium_portal', 6],
-			['ohne', 4],
+			['schuelerkonto', 3],
+			['ohne', 3],
 			['wenn', 5],
 			['woerter', 1]
 		]);
@@ -76,6 +77,7 @@ describe('Inhalt der Hilfe', () => {
 				.map((i) => /** @type {[string, string]} */ ([i.id, i.label])),
 			['start', 'Erste Schritte'],
 			['suchen', 'Suchen und finden'],
+			['schuelerkonto', 'Schülerkonto'],
 			['ohne', 'Ohne Anmeldung'],
 			['wenn', 'Was mache ich, wenn …'],
 			['woerter', 'Wörter erklärt']
@@ -304,11 +306,12 @@ describe('Suche in der Hilfe', () => {
 		['Lehrkraft verlässt die Schule', 'Akte: Als ehemalig markieren'],
 		['Mahnbrief', 'Mahnbriefe drucken'],
 		['Passwort vergessen', 'Anmelden'],
-		['Schüler Reservierung', 'Schülerkonto'],
-		['Schüler eigene Bücher', 'Schülerkonto'],
-		['eigene Ausleihen', 'Schülerkonto'],
-		['Schüler von zu Hause', 'Schülerkonto'],
-		['zuhause', 'Schülerkonto']
+		['Schülerkonto', 'Eigene Bücher ansehen'],
+		['Schüler Reservierung', 'Bücher selbst vormerken'],
+		['Schüler eigene Bücher', 'Eigene Bücher ansehen'],
+		['eigene Ausleihen', 'Eigene Bücher ansehen'],
+		['Schüler von zu Hause', 'Eigene Bücher ansehen'],
+		['zuhause', 'Eigene Bücher ansehen']
 	])('„%s“ findet zuerst „%s“', (frage, erwartet) => {
 		expect(finde(frage)[0]).toBe(erwartet);
 	});

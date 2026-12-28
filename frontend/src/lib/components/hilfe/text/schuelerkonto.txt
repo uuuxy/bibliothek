@@ -1,0 +1,29 @@
+# Schülerkonto | schuelerkonto | person
+> Schüler sehen im Katalog ihre eigenen Bücher und merken selbst vor
+## Eigene Bücher ansehen | Katalog › Deine Ausleihen | -
+~ Schülerkonto, Schüler, Übersicht, eigene Ausleihen ansehen, Schulportal, Anmeldung, zu Hause, zuhause
+> Auch Schüler haben eine Übersicht: Im Katalog sehen sie, was sie ausgeliehen haben und bis wann.
+@ karte schuelerkonto
+@ kopf Das sieht ein Kind
+- Deine Ausleihen: Hier meldet es sich mit Benutzername und Passwort vom Schulportal an.
+- Abmelden: Nach fünf Minuten ohne Eingabe geschieht es von selbst.
+- Vorgemerkt: Bücher, auf die es wartet. Bei „Abholbereit bis“ liegt das Buch im Abholfach.
+- Vormerkung löschen: Der Papierkorb an der Zeile.
+- Ausgeliehen: Was es hat und bis wann. Die nächste Rückgabe steht oben.
+* Das Schülerkonto geht auch von zu Hause.
+* Die Schule schaltet es ein unter Einstellungen › Ausleihe & Fristen.
+## Bücher selbst vormerken | Katalog › Bücher suchen | -
+~ Schülerkonto, Schüler, Vormerkung, reservieren, Reservierung
+> Ist ein Buch verliehen, merkt ein Kind es im Katalog selbst vor.
+@ klick selbstvormerken
+1. Das Kind sucht im Katalog das Buch.
+2. Es klickt darunter auf „Vormerken“. Der Knopf steht nur da, wenn alle Exemplare verliehen sind.
+3. Es meldet sich mit Benutzername und Passwort vom Schulportal an.
+* Ein Kind kann höchstens so viele Bücher vormerken, wie es ausleihen darf.
+* Kommt das Buch zurück, meldet es die Theke wie jede Vormerkung. Das Kind sieht dann „Abholbereit bis“.
+## Ein Kind kommt nicht hinein | Katalog › Deine Ausleihen | -
+~ Schülerkonto, Schüler, Anmeldung geht nicht, Passwort, einschalten
+> Was die Meldung heißt und was dann hilft.
+! „Deine Ausleihen“ fehlt: Die Schule schaltet es ein unter Einstellungen › Ausleihe & Fristen.
+! Wir finden dich nicht eindeutig in der Leserdatei: Name oder Klasse stehen im Schulportal anders als in der Leserdatei. Vergleich beides.
+! Benutzername oder Passwort stimmt nicht: Es gelten die Zugangsdaten vom Schulportal. Die Bibliothek kann sie nicht ändern. Stimmen sie, hilft es oft, sich einmal an einem Schulrechner anzumelden.

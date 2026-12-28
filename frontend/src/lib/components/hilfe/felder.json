@@ -2856,5 +2856,49 @@
 				"ecke": "rechts"
 			}
 		}
+	},
+	"schuelerkonto": {
+		"bild": {
+			"name": "k-schuelerkonto",
+			"b": 760,
+			"h": 648
+		},
+		"stellen": {
+			"Deine Ausleihen": {
+				"x": 18.73,
+				"y": 16.14,
+				"b": 13.47,
+				"h": 4.94,
+				"ecke": "unten"
+			},
+			"Abmelden": {
+				"x": 83.89,
+				"y": 24.94,
+				"b": 12.95,
+				"h": 5.56,
+				"ecke": "unten"
+			},
+			"Vorgemerkt": {
+				"x": 3.16,
+				"y": 36.68,
+				"b": 93.68,
+				"h": 24.86,
+				"ecke": "unten"
+			},
+			"Vormerkung löschen": {
+				"x": 92.63,
+				"y": 40.39,
+				"b": 4.21,
+				"h": 4.94,
+				"ecke": "unten"
+			},
+			"Ausgeliehen": {
+				"x": 3.16,
+				"y": 68.96,
+				"b": 93.68,
+				"h": 24.86,
+				"ecke": "unten"
+			}
+		}
 	}
 }

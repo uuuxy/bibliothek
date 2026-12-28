@@ -8,7 +8,7 @@
 = Eigentumsvermerk: Letzte Zeile auf dem Etikett der Lernmittel.
 = Eigentumsvermerk Schülerbücherei: Für Bücher aus Mitteln des Schulträgers.
 ## Ausleihe & Fristen | Einstellungen › Ausleihe & Fristen | manage_school_settings
-~ Leihfrist, wie lange, Anzahl Bücher, Ferien, Schülerkonto
+~ Leihfrist, wie lange, Anzahl Bücher, Ferien
 @ karte eausleihe
 = Leihfrist Bücher: In Tagen, Vorgabe 21.
 = Leihfrist Medien: CDs und DVDs, Vorgabe 7.

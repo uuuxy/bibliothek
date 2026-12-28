@@ -645,7 +645,8 @@ python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/componen
 - Ohne Verzeichnisdienst ist der Schalter „Schülerkonto im Katalog“ gesperrt. Für die Karte `eausleihe`
   bekommt die Instanz deshalb einen, den niemand fragt: `INSTANZ_ENV="LDAP_URL=ldaps://127.0.0.1:636
   LDAP_BIND_DN=CN=Dienst LDAP_BIND_PASSWORT=geheim LDAP_BASIS_DN=DC=schule LDAP_FILTER=(uid=%s)"` vor
-  `frisch.sh`.
+  `frisch.sh`. Das Kapitel „Schülerkonto“ braucht keinen: Was die Anmeldung und die Türen dahinter
+  antworten, gibt `a5.mjs` vor.
 - Belegt ein anderes Programm den Datenbank-Port 55483, stellt `INSTANZ_DBPORT` ihn um
   (`INSTANZ_DBPORT=55485 bash scripts/hilfe/frisch.sh alles`); sonst scheitert der Container mit
   Exit 125.

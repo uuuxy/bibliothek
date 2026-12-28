@@ -2294,5 +2294,58 @@
 			[-1, 4, "", "", ""]
 		],
 		"ende": "Beide Bücher tragen das Schlagwort."
+	},
+	"selbstvormerken": {
+		"b": 1000,
+		"h": 760,
+		"bilder": [
+			"s-selbstvormerken-1",
+			"s-selbstvormerken-2",
+			"s-selbstvormerken-3",
+			"s-selbstvormerken-4",
+			"s-selbstvormerken-5"
+		],
+		"stellen": {
+			"s0": {
+				"x": 14,
+				"y": 23.36,
+				"b": 72,
+				"h": 6.32,
+				"rund": 999,
+				"blick": 30
+			},
+			"s1": {
+				"x": 8.8,
+				"y": 86.84,
+				"b": 9.56,
+				"h": 4.21,
+				"rund": 999,
+				"blick": 13.58
+			},
+			"s2": {
+				"x": 30.8,
+				"y": 41.25,
+				"b": 38.4,
+				"h": 4.74,
+				"rund": 4,
+				"blick": 50
+			},
+			"s3": {
+				"x": 45.09,
+				"y": 59.41,
+				"b": 9.82,
+				"h": 5.26,
+				"rund": 999,
+				"blick": 50
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Buch suchen", "unten"],
+			[1, 1, "s1", "Vormerken", "unten"],
+			[2, 2, "s2", "Benutzername und Passwort", "oben"],
+			[2, 3, "s3", "Anmelden", "unten"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Das Buch ist vorgemerkt und steht unter „Deine Ausleihen“."
 	}
 }
