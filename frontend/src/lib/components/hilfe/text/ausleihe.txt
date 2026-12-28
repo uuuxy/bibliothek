@@ -134,7 +134,7 @@
 ! Achtung, dieses Exemplar ist noch für … reserviert: Das Buch liegt für jemand anderen bereit. Es ist nicht ausgeliehen. Leg es zurück ins Abholfach.
 ! Reserviertes Exemplar … zurück ins Regal räumen: Das Kind hat ein anderes Exemplar bekommen. Das Buch aus dem Abholfach kommt ins Regal.
 ! Du hast bei offenem Fenster weiter gescannt: Diese Bücher sind nicht gebucht. Klick auf „Verstanden“ und scanne sie noch einmal.
-* Schüler merken auch selbst vor, im Katalog unter „Deine Ausleihen“. Dort steht auch, bis wann das Buch bereitliegt.
+* Schüler merken auch selbst vor, im Katalog unter dem Buch. Bis wann es bereitliegt, steht dort unter „Deine Ausleihen“.
 * Es liegt drei Tage bereit. Fällt der letzte auf ein Wochenende oder in die Ferien, gilt der nächste Schultag. Holt es niemand ab, bekommt es von selbst der Nächste auf der Warteliste.
 ## Die Ausleihe ist blockiert | Ausleihe | perform_actions
 ~ gesperrt, Sperre, Ausleihe blockiert

@@ -20,10 +20,11 @@ verweisen die §-Angaben hin.
   Ausleihe. Je Titel stehen Cover und „N von M verfügbar“.
 - **Schülerkonto** im Katalog, wenn es unter _Einstellungen → Ausleihe & Fristen_ eingeschaltet ist:
   Unter „Deine Ausleihen“ sehen Schüler nach der Anmeldung mit den Zugangsdaten vom Schulportal ihre
-  Bücher mit dem Tag der Rückgabe und merken vor, was ganz verliehen ist, höchstens so viele Bücher,
-  wie _Max. Ausleihen_ erlaubt. An der Theke ist es eine Vormerkung wie jede andere. Eine Nachricht
-  bekommt das Kind nicht; „Abholbereit bis“ steht dort. Löscht es die Vormerkung, erfährt die Theke das
-  nicht. Lässt der Server den Katalog nur im Schulnetz zu, geht auch das Schülerkonto nur dort. (§16.4)
+  Bücher mit dem Tag der Rückgabe. Was ganz verliehen ist, merken sie in der Suche vor, höchstens so
+  viele Bücher, wie _Max. Ausleihen_ erlaubt. An der Theke ist es eine Vormerkung wie jede andere. Eine
+  Nachricht bekommt das Kind nicht; „Abholbereit bis“ steht unter „Deine Ausleihen“. Löscht es die
+  Vormerkung, erfährt die Theke das nicht. Lässt der Server den Katalog nur im Schulnetz zu, geht auch
+  das Schülerkonto nur dort. (§16.4)
 - **Monitor** (`https://<schule>/monitor`): Buch des Monats hat die meisten Ausleihen in 30 Tagen.
   Schulbücher kommen nicht vor, Klassensätze an Lehrkräfte zählen nicht. Die Folie _Heute_ nennt
   Stunden und Klassen des Tages; der Hinweis aus dem Plan ist dort für alle lesbar. Der Monitor
