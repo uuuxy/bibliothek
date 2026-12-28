@@ -74,7 +74,7 @@
 	bind:clientHeight={hoehe}
 >
 	{#each snackbars.toasts as toast (toast.id)}
-		{@const symbol = symbole[toast.type] ?? 'info'}
+		{const symbol = $derived(symbole[toast.type] ?? 'info')}
 		<!-- Fehler sind alert (der Screenreader unterbricht), alles andere status (er
 		     wartet). Maus oder Fokus auf dem Toast halten die Standzeit an — siehe
 		     snackbars.pausieren.

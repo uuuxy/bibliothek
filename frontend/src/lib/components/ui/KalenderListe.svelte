@@ -38,7 +38,7 @@
 	onkeydown={taste}
 >
 	{#each eintraege as { zahl, name } (zahl)}
-		{@const gewaehlt = zahl === aktuell}
+		{const gewaehlt = $derived(zahl === aktuell)}
 		<button
 			type="button"
 			role="option"

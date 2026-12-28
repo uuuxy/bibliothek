@@ -128,7 +128,7 @@
 				class="max-h-64 overflow-y-auto border border-outline-variant rounded-lg divide-y divide-outline-variant"
 			>
 				{#each klassen as k (k.klasse)}
-					{@const ziel = emailGetrimmt || k.lehrer_email}
+					{const ziel = $derived(emailGetrimmt || k.lehrer_email)}
 					<label class="m3-state flex items-center gap-3 px-3 py-3 cursor-pointer text-sm">
 						<Kaestchen checked={ausgewaehlt.includes(k.klasse)} onchange={() => toggle(k.klasse)} />
 						<span class="w-16 shrink-0 text-on-surface text-body-medium-emphasized">

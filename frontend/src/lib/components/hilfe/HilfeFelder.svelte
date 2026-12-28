@@ -84,7 +84,7 @@
 			class="block h-auto w-full rounded-xl"
 		/>
 		{#each imBild as e, n (e.name)}
-			{@const stelle = karte.stellen[e.name]}
+			{const stelle = $derived(karte.stellen[e.name])}
 			<span
 				class="absolute rounded-lg border-2 {gezeigt === e.name
 					? 'border-primary'

@@ -96,8 +96,8 @@
 		<tbody>
 			{#each geordnet as book (book.id || book.barcode_id || Math.random())}
 				<!-- Dauerleihe (Kollegium): keine Frist, nie überfällig — wie in der Sperr-Automatik. -->
-				{@const ueberfaellig = istUeberfaellig(book)}
-				{@const ausleiheId = book.ausleihe_id || book.id}
+				{const ueberfaellig = $derived(istUeberfaellig(book))}
+				{const ausleiheId = $derived(book.ausleihe_id || book.id)}
 				<tr>
 					<!-- max-w-0 mit w-full: Die Zelle nimmt den Rest der Breite, und der Titel kürzt
 					     sich, statt die Tabelle zu weiten. -->

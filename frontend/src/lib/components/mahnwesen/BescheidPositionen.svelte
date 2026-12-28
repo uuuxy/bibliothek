@@ -46,7 +46,7 @@
 			<section class="space-y-2">
 				<h3 class="text-label-medium text-on-surface">{g.titel}</h3>
 				{#each g.items as p (p.key)}
-					{@const ungueltig = gewaehlt[p.key] && !betragGueltig(betraege[p.key])}
+					{const ungueltig = $derived(gewaehlt[p.key] && !betragGueltig(betraege[p.key]))}
 					<div class="flex items-start gap-3 border-b border-outline-variant py-2 last:border-0">
 						<div class="flex pt-1">
 							<Kaestchen

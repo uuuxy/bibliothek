@@ -52,8 +52,8 @@
 	</p>
 	<div class="space-y-8">
 		{#each GRUPPEN as gruppe (gruppe.key)}
-			{@const zeilen = gefuellt.filter((r) => r.gruppe === gruppe.key)}
-			{@const mitPaaren = paare.length > 0 && gruppe.key === paareGruppe}
+			{const zeilen = $derived(gefuellt.filter((r) => r.gruppe === gruppe.key))}
+			{const mitPaaren = $derived(paare.length > 0 && gruppe.key === paareGruppe)}
 			{#if zeilen.length > 0 || mitPaaren || gruppe.leer}
 				<section aria-label={gruppe.titel}>
 					<h4 class="text-title-small text-on-surface-variant">{gruppe.titel}</h4>

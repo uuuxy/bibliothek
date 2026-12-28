@@ -67,7 +67,7 @@
 </script>
 
 {#snippet statusBadge(s)}
-	{@const status = STATUS[leserStatus(s)]}
+	{const status = $derived(STATUS[leserStatus(s)])}
 	<div class="inline-flex items-center justify-end gap-1.5 py-1 whitespace-nowrap">
 		<span class="w-1.5 h-1.5 rounded-full {status.punkt}" aria-hidden="true"></span>
 		<span class="text-body-medium-emphasized {status.farbe}">{status.text}</span>

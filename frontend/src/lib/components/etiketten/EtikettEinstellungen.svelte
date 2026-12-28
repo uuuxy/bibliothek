@@ -25,7 +25,7 @@
      Auswahlfelder auch im breiten Fenster eine Kante behalten. -->
 <div class="md:col-span-7 max-w-maske space-y-6 text-left">
 	{#if (druckWarteschlange.copies?.length ?? 0) > 0}
-		{@const anzahl = druckWarteschlange.copies?.length ?? 0}
+		{const anzahl = $derived(druckWarteschlange.copies?.length ?? 0)}
 		<div
 			class="animate-fade-in space-y-4 border-l-2 border-primary bg-primary-container/50 p-4 text-left text-on-primary-container"
 		>

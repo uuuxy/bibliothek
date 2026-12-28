@@ -130,7 +130,7 @@
 				<div class="flex justify-center py-4"><Ladekreis etikett="Vorlagen laden" /></div>
 			{:else}
 				{#each vorlagen as t, _i (_i)}
-					{@const gewaehlt = gewaehlteKennung === t.id}
+					{const gewaehlt = $derived(gewaehlteKennung === t.id)}
 					<button
 						type="button"
 						aria-current={gewaehlt ? 'true' : undefined}

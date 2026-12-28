@@ -82,7 +82,7 @@
 	{:else if bericht}
 		<div class="divide-y divide-outline-variant border-y border-outline-variant">
 			{#each sortiert as b (b.bereich)}
-				{@const stil = AUSSEHEN[b.stufe] ?? AUSSEHEN.ok}
+				{const stil = $derived(AUSSEHEN[b.stufe] ?? AUSSEHEN.ok)}
 
 				<div class="flex gap-4 py-4 {stil.flaeche}">
 					<Icon name={stil.symbol} class="mt-0.5 {stil.farbe}" />

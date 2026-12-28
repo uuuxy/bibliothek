@@ -115,8 +115,8 @@
 			<tbody class="font-medium">
 				{#each geordnet as user (user.id)}
 					<!-- Das eigene Konto löscht niemand; der Server lehnt es ab, der Knopf sagt es vorher. -->
-					{@const eigenes = user.id === authStore.currentUser?.user_id}
-					{@const gesperrt = nurAdmin(user)}
+					{const eigenes = $derived(user.id === authStore.currentUser?.user_id)}
+					{const gesperrt = $derived(nurAdmin(user))}
 					<tr>
 						<!-- Name und Adresse geben nach, notfalls mitten im Wort: Sonst schöbe ein langer
 						     Nachname oder eine Adresse die Knöpfe aus dem Fenster. -->

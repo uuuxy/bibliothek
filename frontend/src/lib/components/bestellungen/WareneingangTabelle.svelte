@@ -109,8 +109,10 @@
 				<Tabelle beschriftung="Bestellte Exemplare im Zulauf">
 					<tbody>
 						{#each group.items as item (item.titel_id)}
-							{@const gewaehlt = item.exemplar_ids.every((/** @type {string} */ id) =>
-								gewaehlteExemplare.includes(id)
+							{const gewaehlt = $derived(
+								item.exemplar_ids.every((/** @type {string} */ id) =>
+									gewaehlteExemplare.includes(id)
+								)
 							)}
 							<tr aria-selected={gewaehlt}>
 								<td class="w-12">

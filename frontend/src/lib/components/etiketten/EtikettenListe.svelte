@@ -99,7 +99,7 @@
 		</thead>
 		<tbody>
 			{#each geordnet as e (e.barcode_id)}
-				{@const markiert = gewaehlt.includes(e.barcode_id)}
+				{const markiert = $derived(gewaehlt.includes(e.barcode_id))}
 				<!-- Gewählt = secondary-container, wie überall in dieser Anwendung
 				     (styles/rollen.css). -->
 				<tr aria-selected={markiert}>

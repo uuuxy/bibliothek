@@ -46,7 +46,7 @@
 <div class="space-y-6">
 	<div class="flex items-start justify-between gap-4">
 		{#if stand}
-			{@const zeichen = ZEICHEN[stand.stufe] ?? ZEICHEN.ok}
+			{const zeichen = $derived(ZEICHEN[stand.stufe] ?? ZEICHEN.ok)}
 
 			<p class="flex items-start gap-3 text-sm font-medium text-on-surface">
 				<Icon name={zeichen.symbol} class={zeichen.farbe} />

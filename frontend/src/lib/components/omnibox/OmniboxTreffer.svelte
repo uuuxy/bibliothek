@@ -51,7 +51,7 @@
 			)}
 		</div>
 		{#each suchTreffer.books as book, j (j)}
-			{@const index = j + suchTreffer.students.length}
+			{const index = $derived(j + suchTreffer.students.length)}
 			<TitelTreffer treffer={book} {index} gewaehlt={markierterTreffer === index} {onSelect} />
 		{/each}
 	{/if}

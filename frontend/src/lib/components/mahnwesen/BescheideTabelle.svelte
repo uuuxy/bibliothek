@@ -134,7 +134,7 @@
 						</tr>
 					{/each}
 					{#each geordnet.zeilen as b (b.id)}
-						{@const stand = bescheidStatus(b, datum)}
+						{const stand = $derived(bescheidStatus(b, datum))}
 						<tr>
 							<!-- Optik gehört in die Zelle, nicht an sie (Tabellen-Ratsche): <td> trägt
 							     nur Breite, Ausrichtung, Umbruch und Ziffernform. -->

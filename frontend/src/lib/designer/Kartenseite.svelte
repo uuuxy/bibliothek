@@ -50,14 +50,15 @@
 {/each}
 
 {#snippet cardElement(/** @type {any} */ el)}
-	{@const isBox = el.type === 'box'}
-	{@const isBarcode =
-		el.type === 'barcode' || (typeof el.content === 'string' && el.content.includes('{{barcode}}'))}
-	{@const isText =
-		!isBarcode &&
-		['header', 'address', 'name', 'validity', 'dokumenttyp', 'text'].includes(el.type)}
-	{@const isImage = !isBarcode && (el.type === 'image' || el.type === 'logo')}
-	{@const isPhoto = !isBarcode && el.type === 'photo'}
+	{const isBox = $derived(el.type === 'box')}
+	{const isBarcode = $derived(
+		el.type === 'barcode' || (typeof el.content === 'string' && el.content.includes('{{barcode}}'))
+	)}
+	{const isText = $derived(
+		!isBarcode && ['header', 'address', 'name', 'validity', 'dokumenttyp', 'text'].includes(el.type)
+	)}
+	{const isImage = $derived(!isBarcode && (el.type === 'image' || el.type === 'logo'))}
+	{const isPhoto = $derived(!isBarcode && el.type === 'photo')}
 
 	{#if isBox}
 		<!-- Farbfläche (Kopf-/Fußband, Streifen): druckt als Hintergrundfarbe — die

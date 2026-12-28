@@ -27,7 +27,7 @@
 
 <nav aria-label={etikett} class="flex w-full shrink-0 flex-col gap-1 lg:w-80">
 	{#each kategorien as k (k.id)}
-		{@const gewaehlt = k.id === aktiv}
+		{const gewaehlt = $derived(k.id === aktiv)}
 		<button
 			type="button"
 			aria-current={gewaehlt ? 'page' : undefined}

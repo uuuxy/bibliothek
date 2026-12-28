@@ -131,7 +131,7 @@
 			{/if}
 			<div class="space-y-4">
 				{#each suche.treffer as book (book.id ?? book.titel_id)}
-					{@const titelId = book.id ?? book.titel_id}
+					{const titelId = $derived(book.id ?? book.titel_id)}
 					<PortalTrefferkarte
 						treffer={book}
 						formular={reservierung.form(titelId)}

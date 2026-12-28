@@ -100,7 +100,7 @@
 </script>
 
 {#snippet anliegenRow(a)}
-	{@const gesucht = a.art === 'gesucht'}
+	{const gesucht = $derived(a.art === 'gesucht')}
 	<BuchZeile
 		titel={a.titel_text}
 		titelId={gesucht ? a.titel_id : ''}

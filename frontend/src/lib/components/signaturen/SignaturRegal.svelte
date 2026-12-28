@@ -109,7 +109,7 @@
 				</span>
 			</h2>
 			{#if onbenennen}
-				{@const tat = gruppe.name ? 'Umbenennen' : 'Benennen'}
+				{const tat = $derived(gruppe.name ? 'Umbenennen' : 'Benennen')}
 				<Button
 					variant="symbol"
 					size="sm"

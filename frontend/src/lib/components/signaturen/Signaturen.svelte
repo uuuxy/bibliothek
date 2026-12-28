@@ -127,7 +127,7 @@
 				{/if}
 				<ul use:resthoehe class="max-h-112 overflow-y-auto lg:max-h-(--resthoehe)">
 					{#each gefiltert as s (s.signatur)}
-						{@const aktiv = s.signatur === appState.systematikSignatur}
+						{const aktiv = $derived(s.signatur === appState.systematikSignatur)}
 						<li>
 							<button
 								type="button"

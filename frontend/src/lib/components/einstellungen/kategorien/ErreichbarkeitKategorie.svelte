@@ -134,7 +134,7 @@
 		</p>
 		<ul class="mt-3 space-y-2">
 			{#each oeffentlicheSeiten as seite (seite.pfad)}
-				{@const url = (basis || 'https://bibliothek.schule.de') + seite.pfad}
+				{const url = $derived((basis || 'https://bibliothek.schule.de') + seite.pfad)}
 				<li class="border-outline-variant flex items-center gap-3 rounded-lg border px-3 py-2">
 					<div class="min-w-0 flex-1">
 						<div class="text-on-surface text-sm font-medium">{seite.name}</div>

@@ -55,7 +55,7 @@
 			</thead>
 			<tbody>
 				{#each leser.entliehene_buecher as buch, _i (_i)}
-					{@const frist = rueckgabe(buch)}
+					{const frist = $derived(rueckgabe(buch))}
 					<tr>
 						<td class="titel">
 							{buch.titel}

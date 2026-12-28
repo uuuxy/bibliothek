@@ -40,7 +40,7 @@
 
 		<div class="space-y-4">
 			{#each bescheide as b (b.id)}
-				{@const stand = bescheidStatus(b, datum)}
+				{const stand = $derived(bescheidStatus(b, datum))}
 				<div class="border-b border-outline-variant py-4 flex items-start justify-between gap-4">
 					<div class="flex flex-col gap-1">
 						<h4 class="font-mono text-on-surface text-title-medium">{b.referenznummer}</h4>

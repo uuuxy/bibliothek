@@ -158,7 +158,7 @@
 			{#each wochen as woche (woche[0])}
 				<div role="row" class="flex">
 					{#each woche as tag (tag)}
-						{@const imMonat = tag.slice(0, 7) === fokus.slice(0, 7)}
+						{const imMonat = $derived(tag.slice(0, 7) === fokus.slice(0, 7))}
 						<div
 							role="gridcell"
 							class="grid size-12 place-items-center"

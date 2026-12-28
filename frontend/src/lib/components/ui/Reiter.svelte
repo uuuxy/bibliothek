@@ -47,7 +47,7 @@
 	class="no-print flex gap-6 border-b border-outline-variant overflow-x-auto {klasse}"
 >
 	{#each reiter as r (r.id)}
-		{@const gewaehlt = r.id === aktiv}
+		{const gewaehlt = $derived(r.id === aktiv)}
 		<button
 			type="button"
 			role="tab"

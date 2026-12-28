@@ -17,7 +17,7 @@
 	<!-- Key ist die Titel-ID: Titel+ISBN taugt nicht, zwei Titel dürfen gleich
 	     heissen und beide ohne ISBN sein (doppelter Key = Absturz der Ansicht). -->
 	{#each zeilen as row (row.id)}
-		{@const signaturen = signaturenDerZeile(row)}
+		{const signaturen = $derived(signaturenDerZeile(row))}
 		<li class="py-3.5 flex items-center gap-4">
 			<BuchCover
 				coverUrl={row.cover_url}

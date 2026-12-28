@@ -61,7 +61,7 @@
 		</thead>
 		<tbody>
 			{#each geordnet as e (e.barcode_id)}
-				{@const istGefunden = Boolean(e.gefunden_am)}
+				{const istGefunden = $derived(Boolean(e.gefunden_am))}
 				<tr>
 					<td class="whitespace-nowrap">{e.signatur || '–'}</td>
 					<!-- w-full: Die Zelle nimmt den Rest der Breite, und ein langer Titel läuft um.

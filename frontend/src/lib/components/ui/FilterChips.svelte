@@ -37,7 +37,7 @@
 
 <div role="group" aria-label={etikett} class="flex flex-wrap gap-2">
 	{#each optionen as o (o.wert)}
-		{@const gewaehlt = o.wert === wert}
+		{const gewaehlt = $derived(o.wert === wert)}
 		<button
 			type="button"
 			aria-pressed={gewaehlt}

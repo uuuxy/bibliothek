@@ -116,11 +116,12 @@
 						Neu aus der DNB
 					</div>
 					{#each dnbTreffer as b, _i (_i)}
-						{@const isDuplicate =
+						{const isDuplicate = $derived(
 							b.is_duplicate ||
-							katalogTreffer.some(
-								(l) => (l.isbn || '').replace(/-/g, '') === (b.isbn || '').replace(/-/g, '')
-							)}
+								katalogTreffer.some(
+									(l) => (l.isbn || '').replace(/-/g, '') === (b.isbn || '').replace(/-/g, '')
+								)
+						)}
 						<button
 							onclick={() => !isDuplicate && waehleTitel(b)}
 							disabled={isDuplicate}

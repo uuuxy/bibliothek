@@ -41,10 +41,12 @@
 	class="inline-grid h-9 grid-flow-col auto-cols-fr overflow-hidden rounded-full border {rahmen} {klasse}"
 >
 	{#each optionen as o, i (o.wert)}
-		{@const gewaehlt = o.wert === wert}
-		{@const zustand = disabled
-			? `cursor-default text-on-surface/38 ${gewaehlt ? 'bg-on-surface/12' : ''}`
-			: `cursor-pointer ${gewaehlt ? 'bg-secondary-container text-on-secondary-container' : 'text-on-surface'}`}
+		{const gewaehlt = $derived(o.wert === wert)}
+		{const zustand = $derived(
+			disabled
+				? `cursor-default text-on-surface/38 ${gewaehlt ? 'bg-on-surface/12' : ''}`
+				: `cursor-pointer ${gewaehlt ? 'bg-secondary-container text-on-secondary-container' : 'text-on-surface'}`
+		)}
 		<button
 			type="button"
 			aria-pressed={gewaehlt}

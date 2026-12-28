@@ -102,7 +102,7 @@
 			<!-- 2 Spalten fix (nicht viewport-abhängig): die Card ist immer schmal. -->
 			<div class="grid grid-cols-2 gap-x-4 gap-y-2.5 min-h-0 overflow-y-auto">
 				{#each buckets as bucket, _i (_i)}
-					{@const alt = bucket.label === 'über 60 Tage' && bucket.count > 0}
+					{const alt = $derived(bucket.label === 'über 60 Tage' && bucket.count > 0)}
 					<div>
 						<div class="flex items-baseline justify-between gap-2 mb-1.5">
 							<span class="text-xs font-medium text-on-surface-variant truncate">

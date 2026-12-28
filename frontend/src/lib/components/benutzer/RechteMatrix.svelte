@@ -29,8 +29,8 @@
      auf den Stand der Matrix zurück — schlägt der PUT fehl, bliebe der Schalter sonst
      umgelegt, obwohl das Recht unverändert ist. -->
 {#snippet roleToggle(item, roleLabel, roleKey)}
-	{@const isUpdating = updatingKeys[`${roleKey}-${item.key}`]}
-	{@const wert = rechteJeRolle[roleKey]?.[item.key] ?? false}
+	{const isUpdating = $derived(updatingKeys[`${roleKey}-${item.key}`])}
+	{const wert = $derived(rechteJeRolle[roleKey]?.[item.key] ?? false)}
 	<div class="flex items-center gap-3">
 		<span class="text-body-small-emphasized text-on-surface-variant tracking-wider w-24 text-right">
 			{roleLabel}

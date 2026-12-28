@@ -37,8 +37,8 @@
 	<ul class="divide-y divide-outline-variant">
 		{#each zeilen as b, _i (_i)}
 			<!-- Dauerleihe (Kollegium): keine Frist, nie überfällig — wie in der Akte. -->
-			{@const dauerleihe = !!b.ist_dauerleihe}
-			{@const ueberfaellig = istUeberfaellig(b)}
+			{const dauerleihe = $derived(!!b.ist_dauerleihe)}
+			{const ueberfaellig = $derived(istUeberfaellig(b))}
 			<li class="px-5 py-3.5 flex items-center justify-between group">
 				<div class="flex items-center gap-3 min-w-0">
 					<div

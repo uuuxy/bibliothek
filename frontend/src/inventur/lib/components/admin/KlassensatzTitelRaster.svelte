@@ -73,7 +73,7 @@
 	class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1440px]:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-4 sm:gap-6 pb-2 mt-6 sm:mt-8"
 >
 	{#each sichtbareBuecher as book (book.id)}
-		{@const jahrgang = jahrgangSpanne(book.jahrgangVon, book.jahrgangBis)}
+		{const jahrgang = $derived(jahrgangSpanne(book.jahrgangVon, book.jahrgangBis))}
 		<button
 			onclick={() => schalteTitelUm(book.id)}
 			aria-pressed={gewaehlteKennungen.has(book.id)}

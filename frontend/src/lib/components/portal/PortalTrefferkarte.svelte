@@ -120,7 +120,9 @@
 					/>
 					{#if zulaufDazu}<StatusChip text={zulaufSatz(treffer.im_zulauf)} />{/if}
 					{#if vorgemerkt > 0 && rechnerischFrei != null}
-						{@const frei = `${vorgemerkt} vorgemerkt · ${rechnerischFrei} rechnerisch frei`}
+						{const frei = $derived(
+							`${vorgemerkt} vorgemerkt · ${rechnerischFrei} rechnerisch frei`
+						)}
 						<StatusChip
 							ton={rechnerischFrei > 0 ? 'neutral' : 'fehler'}
 							text={frei}
@@ -135,7 +137,7 @@
 			     Titel will, stellt sich an. Ohne diese Zeile erführe die Lehrkraft erst aus
 			     der Bestätigung, dass die 8a vor ihr dran ist. -->
 			{#each warteschlange as o, _i (_i)}
-				{@const satz = `${o.anzahl} reserviert für ${o.klasse} seit ${o.erstellt_am}`}
+				{const satz = $derived(`${o.anzahl} reserviert für ${o.klasse} seit ${o.erstellt_am}`)}
 				<p class="mt-1 flex"><StatusChip text={satz} kuerzen tip={satz} /></p>
 			{/each}
 		</div>
