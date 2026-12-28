@@ -38,8 +38,8 @@ func lageEingerichtet() Lage {
 		VertrauteProxys:       []string{"172.16.0.0/12", "10.0.0.0/8", "192.168.0.0/16"},
 		OeffentlicheAdresse:   "https://bibliothek.schule.example",
 		SMTPHost:              "mail.schule.example",
-		DemoSchueler:          0,
-		DemoExemplare:         0,
+		DemoSchueler:          zahl(0),
+		DemoExemplare:         zahl(0),
 		// Lieferanten: erhoben, keiner trägt eine Kennung der früheren Startdaten.
 		BeispielLieferanten: []string{},
 		RechteLive:          rechteWieVorgabe(),
@@ -314,15 +314,22 @@ func TestBetriebsbereitschaft_MeldetJedeLuecke(t *testing.T) {
 		},
 		{
 			name:     "Demo-Daten im Bestand",
-			aendere:  func(l *Lage) { l.DemoSchueler = 2000 },
+			aendere:  func(l *Lage) { l.DemoSchueler = zahl(2000) },
 			bereich:  "Demo-Daten",
 			stufe:    StufeWarnung,
 			enthaelt: "2000",
 		},
 		{
+			name:     "Demo-Daten nicht gezählt",
+			aendere:  func(l *Lage) { l.DemoExemplare = nil },
+			bereich:  "Demo-Daten",
+			stufe:    StufeWarnung,
+			enthaelt: "Nicht erhoben",
+		},
+		{
 			// Halb aufgeräumt: Schüler weg, Exemplare noch da.
 			name:     "Demo-Exemplare ohne Demo-Schüler",
-			aendere:  func(l *Lage) { l.DemoExemplare = 300 },
+			aendere:  func(l *Lage) { l.DemoExemplare = zahl(300) },
 			bereich:  "Demo-Daten",
 			stufe:    StufeWarnung,
 			enthaelt: "300 Demo-Exemplare",

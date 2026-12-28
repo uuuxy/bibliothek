@@ -1470,7 +1470,8 @@ Admin-Konten. Einige mit eigener Regel:
 
 Jeder Befund nennt **Befund**, **Folge** und **Abhilfe**, ohne die letzte landete die Meldung auf einem
 Zettel statt in der `.env`, dazu eine **Stufe**: `ok`, `warnung` (läuft, aber nicht wie gedacht) oder
-`kritisch` (löst die Alarm-Mail aus). Bewusst nur drei, eine feinere Skala liest niemand. Die Seite
+`kritisch` (löst die Alarm-Mail aus). Bewusst nur drei, eine feinere Skala liest niemand. Was sich
+nicht lesen ließ, ist eine Warnung und nie in Ordnung. Die Seite
 behebt nichts; die Urteile sind eine reine Funktion über eine eingesammelte Lage
 (`internal/bereitschaft/bereitschaft.go`).
 

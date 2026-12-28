@@ -58,6 +58,13 @@ func TestAltsoftwareUebernahmeUndSchalterErreichenDieSelbstpruefung(t *testing.T
 		t.Errorf("unvollständige Übernahme: %+v, erwartet kritisch mit den Zahlen", b)
 	}
 
+	if err := zustandRepo.SchreibeEinstellungswert(ctx, altsoftware.ErgebnisSchluessel, "{"); err != nil {
+		t.Fatalf("Unlesbares ablegen: %v", err)
+	}
+	if b := befund(); b.Stufe != bereitschaft.StufeWarnung || !strings.Contains(b.Befund, "nicht lesbar") {
+		t.Errorf("unlesbares Ergebnis: %+v, erwartet eine Warnung", b)
+	}
+
 	if lage().AlarmWarnungen {
 		t.Fatal("Vorgabe des Schalters: an, erwartet aus")
 	}

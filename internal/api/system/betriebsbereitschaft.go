@@ -24,6 +24,8 @@ import (
 	"bibliothek/internal/pkg/lmfplan"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // betriebsbereitschaftAntwort ist die Antwort des Endpunkts. Gesamt fasst die Befunde zusammen
@@ -87,13 +89,12 @@ func (t *Tueren) sammleLage(
 		lage.SMTPHost = strings.TrimSpace(mail.SMTPHost)
 	}
 
-	// Ein Fehler hier ist kein Grund, die ganze Auskunft zu verweigern: Der Bereich ist
-	// eine Warnung, und 0 heisst schlicht „keine gefunden".
-	if anzahl, err := zustandAbfragen.ZaehleDemoSchueler(ctx); err == nil {
-		lage.DemoSchueler = anzahl
+	// Demo-Daten: bei Fehler nil. Mit 0 hieße der Punkt in Ordnung, und ein Ignorieren endete.
+	if n, err := zustandAbfragen.ZaehleDemoSchueler(ctx); err == nil {
+		lage.DemoSchueler = &n
 	}
-	if anzahl, err := zustandAbfragen.ZaehleDemoExemplare(ctx); err == nil {
-		lage.DemoExemplare = anzahl
+	if n, err := zustandAbfragen.ZaehleDemoExemplare(ctx); err == nil {
+		lage.DemoExemplare = &n
 	}
 	// Bei einem Fehler bleibt die Liste nil — „nicht lesbar", nicht „keiner".
 	if namen, err := zustandAbfragen.LadeBeispielLieferanten(ctx); err == nil {
@@ -186,12 +187,11 @@ func sicherungUndFerienInDieLage(ctx context.Context, zustandAbfragen *repositor
 			lage.RestoreProbe = &probe
 		}
 	}
-	if ergebnisJSON, err := zustandAbfragen.LadeEinstellungswert(ctx, altsoftware.ErgebnisSchluessel); err == nil {
-		var ergebnis altsoftware.Ergebnis
-		if json.Unmarshal([]byte(ergebnisJSON), &ergebnis) == nil {
-			lage.AltsoftwareUebernahme = &ergebnis
-		}
+	ergebnisJSON, err := zustandAbfragen.LadeEinstellungswert(ctx, altsoftware.ErgebnisSchluessel)
+	if err == nil {
+		err = json.Unmarshal([]byte(ergebnisJSON), &lage.AltsoftwareUebernahme)
 	}
+	lage.AltsoftwareUnlesbar = err != nil && !errors.Is(err, pgx.ErrNoRows)
 }
 
 // Betriebsbereitschaft beantwortet: Was ist eingerichtet, aber nicht in Betrieb?

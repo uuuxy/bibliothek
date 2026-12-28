@@ -19,6 +19,13 @@ const altsoftwareBefundDauer = 7 * 24 * time.Hour
 // abgebrochenen oder unvollständigen Übernahme.
 func pruefeAltsoftwareUebernahme(l Lage) Befund {
 	b := Befund{Bereich: "Übernahme aus der bisherigen Bibliothekssoftware"}
+	if l.AltsoftwareUnlesbar {
+		b.Stufe = StufeWarnung
+		b.Befund = "Das Ergebnis der letzten Übernahme ist nicht lesbar, nicht geprüft"
+		b.Folge = "Unklar, ob bei der Übernahme etwas gefehlt hat"
+		b.Abhilfe = abhilfeDBNeuLaden
+		return b
+	}
 	e := l.AltsoftwareUebernahme
 	if e == nil {
 		b.Stufe = StufeOK

@@ -40,8 +40,7 @@ func NewBetriebszustandAbfragen(pool db.Pool) *BetriebszustandAbfragen {
 // ZaehleDemoSchueler zählt die Schüler aus scripts/seed_demo.sql.
 //
 // Die Abfrage hat eine eigene kurze Frist: Die Selbstprüfung ist eine Auskunft und hält
-// keine Seite auf. Bleibt die Antwort aus, meldet der Rufer „keine Demo-Daten gefunden";
-// der Bereich ist nur eine Warnung.
+// keine Seite auf. Bleibt die Antwort aus, meldet der Rufer „nicht erhoben“.
 func (a *BetriebszustandAbfragen) ZaehleDemoSchueler(ctx context.Context) (int, error) {
 	ctx, abbrechen := context.WithTimeout(ctx, 3*time.Second)
 	defer abbrechen()

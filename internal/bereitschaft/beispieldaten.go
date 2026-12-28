@@ -7,14 +7,21 @@ import (
 
 func pruefeDemodaten(l Lage) Befund {
 	b := Befund{Bereich: "Demo-Daten"}
-	if l.DemoSchueler == 0 && l.DemoExemplare == 0 {
+	if l.DemoSchueler == nil || l.DemoExemplare == nil {
+		b.Stufe = StufeWarnung
+		b.Befund = "Nicht erhoben: Die Zählung der Demo-Datensätze ist fehlgeschlagen"
+		b.Folge = "Unklar, ob Demo-Schüler oder Demo-Exemplare im Bestand stehen"
+		b.Abhilfe = abhilfeDBNeuLaden
+		return b
+	}
+	if *l.DemoSchueler == 0 && *l.DemoExemplare == 0 {
 		b.Stufe = StufeOK
 		b.Befund = "Keine Demo-Datensätze im Bestand"
 		return b
 	}
 	b.Stufe = StufeWarnung
-	b.Befund = strconv.Itoa(l.DemoSchueler) + " Demo-Schüler und " +
-		strconv.Itoa(l.DemoExemplare) + " Demo-Exemplare im Bestand"
+	b.Befund = strconv.Itoa(*l.DemoSchueler) + " Demo-Schüler und " +
+		strconv.Itoa(*l.DemoExemplare) + " Demo-Exemplare im Bestand"
 	b.Folge = "Statistik, Mahnwesen und Bestellbedarf mischen echte Zahlen mit Fiktion. " +
 		"Demo-Eltern-Adressen enden auf example.invalid, ein Mahnlauf erreicht sie nie."
 	// Nicht der Block am Anfang von seed_demo.sql: Der bricht auf einem benutzten System an

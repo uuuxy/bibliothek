@@ -92,9 +92,9 @@ type Lage struct {
 	SMTPUnsicheresTLSErlaubt bool
 	SMTPKlartextErlaubt      bool
 
-	// Was scripts/seed_demo.sql angelegt hat (Schüler DEMO-S-, Exemplare DEMO-B-).
-	DemoSchueler  int
-	DemoExemplare int
+	// Was scripts/seed_demo.sql angelegt hat (Schüler DEMO-S-, Exemplare DEMO-B-). nil: nicht erhoben.
+	DemoSchueler  *int
+	DemoExemplare *int
 
 	// BeispielLieferanten nennt die Lieferanten mit einer Kennung der früheren Startdaten
 	// (Migration 107): Beispiel-Adresse oder Beispiel-Kundennummer. Eine Bestellung an so
@@ -174,8 +174,9 @@ type Lage struct {
 	NachbuchMeldungenOffen *int
 
 	// AltsoftwareUebernahme ist das Ergebnis des letzten schreibenden Laufs von altsoftware-altbestand.
-	// nil: nie gelaufen oder nicht lesbar.
+	// nil: nie gelaufen. AltsoftwareUnlesbar heißt, dass ein Ergebnis dasteht, das sich nicht lesen lässt.
 	AltsoftwareUebernahme *altsoftware.Ergebnis
+	AltsoftwareUnlesbar   bool
 }
 
 // IstEchterBetrieb sagt, ob die Umgebung der Betrieb ist. In local, development und test
