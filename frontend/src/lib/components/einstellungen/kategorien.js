@@ -36,7 +36,7 @@ export const KATEGORIEN = [
 	{
 		id: 'ausleihe',
 		titel: 'Ausleihe & Fristen',
-		kurz: 'Fristen, Limits, Ferien-Leseclub',
+		kurz: 'Fristen, Limits, Ferien-Leseclub, Schülerkonto',
 		icon: 'calendar_clock',
 		rechte: ['manage_school_settings']
 	},

@@ -856,49 +856,56 @@
 		"bild": {
 			"name": "k-eausleihe",
 			"b": 708,
-			"h": 539
+			"h": 660
 		},
 		"stellen": {
 			"Leihfrist Bücher": {
 				"x": 0.56,
-				"y": 27.09,
+				"y": 22.12,
 				"b": 21.33,
-				"h": 6.68,
+				"h": 5.45,
 				"ecke": "rechts"
 			},
 			"Leihfrist Medien": {
 				"x": 26.41,
-				"y": 27.09,
+				"y": 22.12,
 				"b": 21.33,
-				"h": 6.68,
+				"h": 5.45,
 				"ecke": "rechts"
 			},
 			"Leihfrist Geräte": {
 				"x": 52.26,
-				"y": 27.09,
+				"y": 22.12,
 				"b": 21.33,
-				"h": 6.68,
+				"h": 5.45,
 				"ecke": "rechts"
 			},
 			"Max. Ausleihen": {
 				"x": 78.11,
-				"y": 27.09,
+				"y": 22.12,
 				"b": 21.33,
-				"h": 6.68,
+				"h": 5.45,
 				"ecke": "rechts"
 			},
 			"Eingangsjahrgänge": {
 				"x": 0.56,
-				"y": 45.83,
+				"y": 37.42,
 				"b": 21.33,
-				"h": 6.68,
+				"h": 5.45,
 				"ecke": "rechts"
 			},
 			"Ferien-Leseclub": {
 				"x": 92.09,
-				"y": 70.13,
+				"y": 57.27,
 				"b": 7.34,
-				"h": 5.94,
+				"h": 4.85,
+				"ecke": "unten"
+			},
+			"Schülerkonto im Katalog": {
+				"x": 92.09,
+				"y": 75.61,
+				"b": 7.34,
+				"h": 4.85,
 				"ecke": "unten"
 			}
 		}

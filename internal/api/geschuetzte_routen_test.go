@@ -9,9 +9,9 @@ import (
 )
 
 // TestAlleRoutenSindGeschuetzt hält versehentlich ungeschützte Endpunkte fern. Jede in
-// router.go oder routen_*.go angemeldete Route erfüllt eine der drei Bedingungen:
+// router.go oder routen_*.go angemeldete Route erfüllt eine der beiden Bedingungen:
 //
-//  1. Sie trägt eine Prüfung des Zugriffs (verlangeRecht oder VerlangeAnmeldung).
+//  1. Sie trägt eine Prüfung des Zugriffs (verlangeRecht, VerlangeAnmeldung oder verlangeSchueler).
 //  2. Sie steht bewusst auf der Liste der öffentlichen Routen unten.
 //
 // Eine neue Route ohne Schutz macht diesen Test rot; so geht kein Endpunkt unbemerkt ohne
@@ -23,7 +23,7 @@ func TestAlleRoutenSindGeschuetzt(t *testing.T) {
 	oeffentlicheRouten := map[string]string{
 		"/api/public/opac/suche": "öffentlicher Katalog (nur Titel/Autor/Verfügbarkeit, keine PII)",
 		"/api/monitor/slides":    "öffentlicher Bibliotheks-Monitor (nur Buchdaten)",
-		"/api/public/schule":     "Name und Anschrift der Schule für Katalog und Monitor",
+		"/api/public/schule":     "Name und Anschrift der Schule für Katalog und Monitor, und ob es das Schülerkonto gibt",
 		"/api/images/cover":      "öffentlicher Cover-Proxy (SSRF-Host-Allowlist in internal/api/katalog/cover.go)",
 		"/api/csrf-token":        "CSRF-Bootstrap-Endpunkt",
 		// Bestätigungs-Link an den Lieferanten. Keine Anmeldung, aber auch kein offener
@@ -47,9 +47,11 @@ func TestAlleRoutenSindGeschuetzt(t *testing.T) {
 		"/api/auth/sperren":    "Auth-Endpunkt (validiert das Token selbst, sperrt nur die eigene Anmeldung)",
 		"/api/auth/entsperren": "Auth-Endpunkt (validiert das Token selbst, prüft das Passwort; Rate-Limit-Middleware)",
 		"/login":               "Login (Rate-Limit-Middleware, es existiert noch kein Token)",
-		"/health":              "Health-Check",
-		"/favicon.ico":         "statisches Asset",
-		"/":                    "SPA-Fallback (statisches Frontend)",
+		// Die übrigen Türen des Schülerkontos stehen hinter verlangeSchueler.
+		"/api/public/schuelerkonto/anmelden": "Anmeldung am Schülerkonto (Bremse je Adresse und je Benutzername)",
+		"/health":                            "Health-Check",
+		"/favicon.ico":                       "statisches Asset",
+		"/":                                  "SPA-Fallback (statisches Frontend)",
 	}
 
 	registrierung := regexp.MustCompile(`mux\.Handle(?:Func)?\("([^"]+)"`)
@@ -81,7 +83,10 @@ func TestAlleRoutenSindGeschuetzt(t *testing.T) {
 				// richtige Schwelle für Endpunkte, die jede angemeldete Rolle öffnet
 				// (nur_sitzung_liste_test.go nennt sie). Bewusst hier und nicht auf der Liste der
 				// öffentlichen Routen: Ohne Sitzung kommt niemand durch.
-				strings.Contains(ausdruck, "VerlangeAnmeldung(")
+				strings.Contains(ausdruck, "VerlangeAnmeldung(") ||
+				// verlangeSchueler verlangt das Token des Schülerkontos; dahinter liegt nur, was
+				// dem Schüler selbst gehört.
+				strings.Contains(ausdruck, "verlangeSchueler(")
 			if geschuetzt {
 				continue
 			}
@@ -89,7 +94,7 @@ func TestAlleRoutenSindGeschuetzt(t *testing.T) {
 				continue
 			}
 			t.Errorf("Route %q (in %s) hat KEINEN Autorisierungs-Wrapper und steht nicht auf der Public-Allowlist.\n"+
-				"→ Entweder mit verlangeRecht(...) schützen (VerlangeAnmeldung(...), wenn jede Sitzung genügt), oder — falls bewusst öffentlich — "+
+				"→ Entweder mit verlangeRecht(...) schützen (VerlangeAnmeldung(...), wenn jede Sitzung genügt; verlangeSchueler(...) im Schülerkonto), oder — falls bewusst öffentlich — "+
 				"mit Begründung in oeffentlicheRouten (geschuetzte_routen_test.go) aufnehmen.", muster, datei)
 		}
 	}

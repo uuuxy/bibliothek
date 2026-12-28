@@ -1,11 +1,14 @@
 # API-Inventar (generiert)
 
-> Generiert von `scripts/api_inventar.sh` am 2026-12-25. Nicht von Hand editieren.
+> Generiert von `scripts/api_inventar.sh` am 2026-12-28. Nicht von Hand editieren.
 
 ## Go-Routen ohne Frontend-Aufrufer
 
 (SSE `/events`, Dashboards und Public-Endpoints können legitim ohne SPA-Aufrufer sein — vor dem Löschen prüfen!)
 
+- `DELETE /api/public/schuelerkonto/vormerkungen/{id}`
+- `POST /api/public/schuelerkonto/anmelden`
+- `POST /api/public/schuelerkonto/vormerkungen`
 
 ## Frontend-Aufrufe ohne Go-Route (Geister-Aufrufe = Bugs!)
 
@@ -15,7 +18,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (250)
+## Alle registrierten Routen (254)
 
 - `/`
 - `/favicon.ico`
@@ -29,6 +32,7 @@
 - `DELETE /api/klassen-mapping/{klasse}`
 - `DELETE /api/lieferanten/{id}`
 - `DELETE /api/lmf-plan/{art}`
+- `DELETE /api/public/schuelerkonto/vormerkungen/{id}`
 - `DELETE /api/schueler`
 - `DELETE /api/schueler/deleted/{id}`
 - `DELETE /api/schueler/{id}`
@@ -130,6 +134,7 @@
 - `GET /api/public/bestellung/{token}`
 - `GET /api/public/bestellung/{token}/etiketten/{groesse}`
 - `GET /api/public/opac/suche`
+- `GET /api/public/schuelerkonto`
 - `GET /api/public/schule`
 - `GET /api/reservierungen/klassensatz`
 - `GET /api/reservierungen/klassensatz/anzahl`
@@ -219,6 +224,8 @@
 - `POST /api/print/schueler-etiketten`
 - `POST /api/print/zettel`
 - `POST /api/public/bestellung/{token}/bestaetigen`
+- `POST /api/public/schuelerkonto/anmelden`
+- `POST /api/public/schuelerkonto/vormerkungen`
 - `POST /api/reservierungen/klassensatz`
 - `POST /api/schadensfaelle/{id}/bezahlt`
 - `POST /api/schadensfaelle/{id}/storno`

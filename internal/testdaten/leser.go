@@ -141,3 +141,20 @@ func LadeSchuelerStatus(t *testing.T, pool *pgxpool.Pool, id string) (gesperrt, 
 	}
 	return
 }
+
+// SchalteSchuelerkontoEin schaltet das Schülerkonto im Katalog für die Dauer des Tests ein. Offen
+// ist es erst, wenn auch ein Verzeichnisdienst in der Umgebung steht.
+func SchalteSchuelerkontoEin(t *testing.T, pool *pgxpool.Pool) {
+	t.Helper()
+	ctx := context.Background()
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO system_einstellungen (schluessel, wert) VALUES ('schuelerkonto_aktiv', 'true')
+		ON CONFLICT (schluessel) DO UPDATE SET wert = EXCLUDED.wert`); err != nil {
+		t.Fatalf("Schülerkonto einschalten: %v", err)
+	}
+	t.Cleanup(func() {
+		if _, err := pool.Exec(ctx, `DELETE FROM system_einstellungen WHERE schluessel = 'schuelerkonto_aktiv'`); err != nil {
+			t.Errorf("Schülerkonto ausschalten: %v", err)
+		}
+	})
+}

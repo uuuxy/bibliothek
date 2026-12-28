@@ -124,6 +124,7 @@ internal/testdaten/leser.go: unreachable func: LegeBearbeiterAn
 internal/testdaten/leser.go: unreachable func: SetzeKlassenleitung
 internal/testdaten/leser.go: unreachable func: LegeAdminKontoAn
 internal/testdaten/leser.go: unreachable func: LadeSchuelerStatus
+internal/testdaten/leser.go: unreachable func: SchalteSchuelerkontoEin
 internal/testdaten/rechte.go: unreachable func: SetzeGenauEinRecht
 internal/testdaten/ausleihe.go: unreachable func: LegeAusleiheMitFristAn
 internal/testdaten/ausleihe.go: unreachable func: LegeAusleiheAmTagAn
@@ -182,6 +183,28 @@ internal/tuertest/mail.go: unreachable func: FangeMailAb
 internal/tuertest/mail.go: unreachable func: FangeMailAbMit
 internal/tuertest/rechte.go: unreachable func: SetzeGenauEinRecht
 internal/tuertest/sitzung.go: unreachable func: AdminSitzung
+
+# Testinfrastruktur per Paket-Design: ein Verzeichnisdienst, der LDAP über TLS spricht, für die
+# Tests der Anmeldung in internal/auth, internal/api und internal/api/portal. Das Paket wird
+# ausschließlich von *_test.go importiert.
+internal/ldaptest/verzeichnis.go: unreachable func: Starte
+internal/ldaptest/verzeichnis.go: unreachable func: Verzeichnis.Gesehen
+internal/ldaptest/verzeichnis.go: unreachable func: Verzeichnis.GesuchteBasen
+internal/ldaptest/verzeichnis.go: unreachable func: Verzeichnis.beantworteSuche
+internal/ldaptest/verzeichnis.go: unreachable func: Verzeichnis.bediene
+internal/ldaptest/verzeichnis.go: unreachable func: Verzeichnis.istPasswort
+internal/ldaptest/verzeichnis.go: unreachable func: Verzeichnis.lesbareFelder
+internal/ldaptest/verzeichnis.go: unreachable func: Verzeichnis.merkeBind
+internal/ldaptest/verzeichnis.go: unreachable func: Verzeichnis.merkeSuche
+internal/ldaptest/verzeichnis.go: unreachable func: leitung.beantworte
+internal/ldaptest/verzeichnis.go: unreachable func: leitung.beantworteBind
+internal/ldaptest/verzeichnis.go: unreachable func: leitung.beantworteStartTLS
+internal/ldaptest/verzeichnis.go: unreachable func: eintrag
+internal/ldaptest/verzeichnis.go: unreachable func: ergebnis
+internal/ldaptest/verzeichnis.go: unreachable func: erzeugeZertifikat
+internal/ldaptest/verzeichnis.go: unreachable func: huelle
+internal/ldaptest/verzeichnis.go: unreachable func: schreibe
+internal/ldaptest/verzeichnis.go: unreachable func: text
 
 # Testinfrastruktur per Paket-Design: der ganze Router mit einem angemeldeten Admin-Konto, für
 # Tests über den Router, die als eigenes Testpaket im Ordner eines Themas stehen.

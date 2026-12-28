@@ -60,8 +60,9 @@ func probewert(schluessel string) string {
 		return "true"
 	case strings.HasSuffix(schluessel, "_aktiv"), schluessel == "preise_erfassen":
 		// Die Schalter haben verschiedene Vorgaben: "false" weicht von
-		// bestellbedarf_warnung_aktiv und preise_erfassen ab, "true" vom Leseclub.
-		if schluessel == "ferien_leseclub_aktiv" {
+		// bestellbedarf_warnung_aktiv und preise_erfassen ab, "true" vom Leseclub und vom
+		// Schülerkonto.
+		if schluessel == "ferien_leseclub_aktiv" || schluessel == "schuelerkonto_aktiv" {
 			return "true"
 		}
 		return "false"

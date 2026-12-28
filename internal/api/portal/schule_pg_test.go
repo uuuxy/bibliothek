@@ -19,7 +19,7 @@ func TestSchule_NenntNameUndAnschriftOhneAnmeldung(t *testing.T) {
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/public/schule", nil))
 
-	const want = `{"name":"Testschule","strasse":"Schulweg 1","plz":"12345","ort":"Musterstadt"}` + "\n"
+	const want = `{"name":"Testschule","strasse":"Schulweg 1","plz":"12345","ort":"Musterstadt","schuelerkonto":false}` + "\n"
 	if got := rec.Body.String(); rec.Code != http.StatusOK || got != want {
 		t.Errorf("GET /api/public/schule = %d %s, erwartet 200 %s", rec.Code, got, want)
 	}

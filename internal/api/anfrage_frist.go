@@ -81,7 +81,7 @@ func istLangLaufend(pfad string) bool {
 // (auth.AnmeldeFrist); eine kürzere hier kappte sie, und genau der Weg für den gestörten Server
 // fände einen abgelaufenen Kontext vor. Die Lesefrist der Verbindung bleibt die Vorgabe: Eine
 // Anmeldung ist klein.
-var anmeldePfade = []string{"/login", "/api/auth/entsperren"}
+var anmeldePfade = []string{"/login", "/api/auth/entsperren", "/api/public/schuelerkonto/anmelden"}
 
 // anmeldungsFrist lässt der Frist der Türen Luft für das Schreiben der Antwort.
 const anmeldungsFrist = auth.AnmeldeFrist + 5*time.Second

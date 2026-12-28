@@ -23,6 +23,7 @@ import (
 type EinstellungenPatch struct {
 	FerienLeseclubAktiv     *bool   `json:"ferien_leseclub_aktiv,omitempty" recht:"manage_school_settings"`
 	FerienLeseclubZieldatum *string `json:"ferien_leseclub_zieldatum,omitempty" recht:"manage_school_settings"`
+	SchuelerkontoAktiv      *bool   `json:"schuelerkonto_aktiv,omitempty" recht:"manage_school_settings"`
 	LMFEingangsjahrgaenge   *string `json:"lmf_eingangsjahrgaenge,omitempty" recht:"manage_school_settings"`
 	// Sommerferien ist die JSON-Liste eigener Jahre. Die Tür bringt sie vor dem Speichern in
 	// Normalform (lmfplan.NormalisiereSommerferien) und lehnt Unlesbares ab.
@@ -143,6 +144,7 @@ func paareAusPatch(p *EinstellungenPatch) [][2]string {
 
 	s.schalter("ferien_leseclub_aktiv", p.FerienLeseclubAktiv)
 	s.text("ferien_leseclub_zieldatum", p.FerienLeseclubZieldatum)
+	s.schalter("schuelerkonto_aktiv", p.SchuelerkontoAktiv)
 	// Leer heißt Vorgabe, nie „niemand": Ohne Eingangsjahrgänge hätte der Ausgabe-Plan keine
 	// Klasse, und vor den Ferien gäbe niemand „nur zurück".
 	if p.LMFEingangsjahrgaenge != nil && strings.TrimSpace(*p.LMFEingangsjahrgaenge) == "" {

@@ -76,6 +76,8 @@ var listenGrenze = map[string]string{
 	"GET /api/search $.books":                                             "LIMIT 10 (grenze in internal/api/theke/suche.go, KatalogAbfragen.FindeTitelUnscharf); die Zahl vor der Grenze steht in books_total",
 	"GET /api/search $.students":                                          "LIMIT 10 (grenze in internal/api/theke/suche.go, LeserAbfragen.FindeUnscharf); die Zahl vor der Grenze steht in students_total",
 	"GET /api/buecher/titel/suche $.books":                                "LIMIT 10 (internal/api/druck/titel_suche.go, KatalogAbfragen.FindeTitelUnscharf)",
+	"GET /api/public/schuelerkonto $.ausleihen":                           "keine Obergrenze in der Abfrage; die laufenden Ausleihen des einen angemeldeten Schülers (repository.LadeLaufendeAusleihen)",
+	"GET /api/public/schuelerkonto $.vormerkungen":                        "keine Obergrenze in der Abfrage; die Vormerkungen des einen angemeldeten Schülers, selbst legt er höchstens so viele an, wie er ausleihen darf (repository.LegeEigeneAn)",
 	"GET /api/public/opac/suche $":                                        "LIMIT 50 (opacGrenze, internal/api/portal/opac.go; repository.FindeImKatalog)",
 	"GET /api/mail-templates $":                                           "keine Obergrenze in der Abfrage; je Art der Vorlage eine Zeile, typ ist eindeutig (UNIQUE in mail_vorlagen; repository.LadeMailVorlagen)",
 	"GET /api/admin/system/betriebsbereitschaft $.befunde":                "einundzwanzig feste Bereiche, je einer ein Befund (bereitschaft.Pruefe)",
@@ -239,12 +241,10 @@ func TestListenNennenIhreGrenze(t *testing.T) {
 
 	gefunden := map[string]bool{}
 	for _, route := range routen {
-		permission, mitSitzung := rechtFuerZeile(matrix[route].Recht)
+		permission, _ := rechtFuerZeile(matrix[route].Recht)
 		tuertest.SetzeGenauEinRecht(t, pool, &srv.Rechte, permission)
 		req := httptest.NewRequest(http.MethodGet, aufrufe[route].URL, nil)
-		if mitSitzung {
-			req.AddCookie(&http.Cookie{Name: "session_token", Value: welt.anmeldeToken})
-		}
+		welt.weiseAus(req, matrix[route].Recht)
 		rec := httptest.NewRecorder()
 		router.ServeHTTP(rec, req)
 		if rec.Code >= 400 || !strings.HasPrefix(rec.Header().Get("Content-Type"), "application/json") {

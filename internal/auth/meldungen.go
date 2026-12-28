@@ -22,6 +22,7 @@ const (
 	meldungEmailFehlt            = "Bitte die E-Mail-Adresse eingeben"
 	meldungPasswortFehlt         = "Bitte das Passwort eingeben"
 	meldungAnmeldungFalsch       = "E-Mail-Adresse oder Passwort stimmt nicht"
+	meldungBenutzernameFalsch    = "Benutzername oder Passwort stimmt nicht"
 	meldungPasswortFalsch        = "Das Passwort stimmt nicht"
 	meldungAnmeldedienstGestoert = "Die Anmeldung ist gerade gestört. Bitte später erneut versuchen."
 	meldungZugangBeantragt       = "Zugang beantragt. Die Bibliothek muss ihn noch freischalten."

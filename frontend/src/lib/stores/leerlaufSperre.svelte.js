@@ -25,10 +25,10 @@ import { beobachteAndereFenster, meldeAktivitaet, meldeSperre } from './fensterS
 import { netzLage } from './netzLage.svelte.js';
 import { offlineSync } from './offlineSync.svelte.js';
 import { stelleSperrSchildAuf } from '../components/auth/sperrSchild.js';
+import { AKTIVITAETS_EREIGNISSE } from '../utils/leerlauf.js';
 import { entsperreAmServer, leseSperrzustand, sperreBisZumServer } from './sperreAmServer.js';
 import { thekeLeeren as thekeLeerenAusfuehren } from './thekeLeeren.js';
 
-const AKTIVITAETS_EREIGNISSE = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'];
 /** Mehr als einmal pro Sekunde muss die Uhr nicht neu gestellt werden. */
 const DROSSEL_MS = 1000;
 

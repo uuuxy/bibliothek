@@ -12,6 +12,8 @@ export class Schule {
 	/** Leer bis zur ersten Antwort: Ein vorläufiger Name spränge beim Laden um. */
 	name = $state('');
 	anschrift = $state('');
+	/** Der Katalog zeigt den Schülern auch ihre Ausleihen (Einstellungen). */
+	schuelerkonto = $state(false);
 	#ort = $state('');
 
 	async lade() {
@@ -21,10 +23,11 @@ export class Schule {
 				this.#ohneAntwort();
 				return;
 			}
-			const { name, strasse, plz, ort } = await res.json();
+			const { name, strasse, plz, ort, schuelerkonto } = await res.json();
 			this.name = name || OHNE_NAMEN;
 			this.anschrift = strasse && ort ? `${strasse} · ${plz} ${ort}` : '';
 			this.#ort = ort;
+			this.schuelerkonto = schuelerkonto === true;
 		} catch {
 			this.#ohneAntwort();
 		}

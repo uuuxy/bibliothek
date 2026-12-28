@@ -45,7 +45,8 @@ Verzeichnisdienst, außer über die Selbstanmeldung; ein Active Directory, das n
 sperrt, sperrt so niemanden, nur weil jemand an der Bibliothek Namen durchprobiert. Damit die
 Antwortzeit nicht verrät, welche Eingaben ein Konto haben, kommt jede Absage „E-Mail-Adresse
 oder Passwort stimmt nicht" frühestens nach drei Sekunden (`mindestdauerAbsage`, Gate
-`internal/auth/anmelden_verfahren_test.go`). Der Brute-Force-Schutz unten schützt auch **Mailserver und
+`internal/auth/anmelden_verfahren_test.go`). Das Schülerkonto im Katalog fragt den Verzeichnisdienst ohne
+Konto davor und bremst dafür strenger, siehe [unten](#schülerkonto-im-katalog). Der Brute-Force-Schutz unten schützt auch **Mailserver und
 Verzeichnisdienst** vor Credential-Stuffing über diesen Weg.
 
 Für die Dauer einer Anmeldung hält der Server einen **Prüfwert** des Passworts (Tabelle
@@ -115,8 +116,8 @@ Anmeldung prüft allein der Mailserver; ist er nicht erreichbar, kann sich niema
   2000 × 2000 Pixel groß und trägt höchstens 80 Zeichen (`internal/pkg/strichcode`, Gate
   `internal/api/druck/barcode_bild_grenze_pg_test.go`); ohne die Grenze legte eine Anfrage ein Bild in
   der verlangten Größe an, bei 100000 × 100000 Pixeln 40 GB, und der Prozess endete.
-- **Anmelde-Rumpf begrenzt** (`anmeldeRumpfMaxBytes` = 16 KB): `/login` ist der
-  eine unangemeldete Endpunkt, der JSON liest, und die serverweite 100-MB-Grenze gilt den
+- **Anmelde-Rumpf begrenzt** (`AnmeldeRumpfMaxBytes` = 16 KB): `/login` und die Anmeldung am
+  Schülerkonto lesen JSON, bevor jemand angemeldet ist, und die serverweite 100-MB-Grenze gilt den
   Importen. `json.Decoder` puffert einen Zeichenkettenwert vollständig — fünfzig parallele
   100-MB-Rümpfe wären fünf Gigabyte Speicher ohne ein gültiges Passwort.
 
@@ -234,6 +235,7 @@ Bewusst öffentlich sind:
 | `GET /api/public/opac/suche`                                                                  | Katalogsuche: Titel/Autor/Verfügbarkeit, keine personenbezogenen Daten. LMF-Schulbücher sind ausgefiltert.                                                                                                                              |
 | `GET /api/monitor/slides`                                                                     | Bibliotheks-Monitor: Buchdaten, an einem Tag des LMF-Plans dessen Zeilen (Klassennamen, Vermerk).                                                                                                                                                                                                     |
 | `GET /api/images/cover`, `/uploads/`                                                          | Cover-Bilder (SSRF-Host-Allowlist). Schülerfotos liegen **nicht** hier, sondern AES-verschlüsselt in der Datenbank. Grenzen siehe unten.                                                                                                |
+| `POST /api/public/schuelerkonto/anmelden`                                                     | Anmeldung am Schülerkonto, selbst-authentifizierend. Die drei Türen dahinter (`/api/public/schuelerkonto`, `…/vormerkungen`) verlangen das Token des Schülerkontos, siehe unten.                                                        |
 | `GET /api/csrf-token`, `/api/auth/*`, `POST /login`                                           | Bootstrap bzw. selbst-authentifizierend.                                                                                                                                                                                                |
 | `GET /api/public/bestellung/{token}` + `/etiketten/{groesse}?format=…` + `POST …/bestaetigen` | Bestätigungs-Link an den Lieferanten — siehe unten. `format` wählt das Bogenraster der kleinen Etiketten und wird gegen die Allowlist in `internal/pdf/etikett_formate.go` geprüft: Unbekanntes ergibt **400**, nicht stillschweigend die Vorgabe. |
 | `GET /health`                                                                                 | Betriebszustand: antwortet nur `healthy` oder `unhealthy` (Datenbank erreichbar oder nicht), keine Daten.                                                                                                                               |
@@ -273,6 +275,29 @@ Zuschnitt begrenzt den Schaden:
   die Hash-Speicherung.
 - **CSRF gilt weiter:** Die Seite nutzt den normalen Double-Submit-Weg; ein POST ohne
   `X-CSRF-Token` wird mit 403 abgewiesen (nachgewiesen am laufenden Server).
+
+### Schülerkonto im Katalog
+
+Schüler sehen dort nach der Anmeldung am Verzeichnisdienst ihre laufenden Ausleihen und merken vor
+([FACHKONZEPT.md](FACHKONZEPT.md) §16.4, [ARCHITEKTUR.md](ARCHITEKTUR.md) A31). Ab Werk ist es aus, und vom
+Internet aus ist der Katalog nicht erreichbar (A29).
+
+- **Eigenes Token, keine Sitzung:** Es öffnet keine Tür des Personals, und eine Sitzung des Personals
+  öffnet kein Schülerkonto; die Schlüssel sind verschieden (`schuelerTokenSchluessel`, Gate
+  `internal/auth/schuelerzugang_test.go`). Es liegt nur im Speicher der Seite: nach dem Neuladen, dem
+  Abmelden und fünf Minuten ohne Eingabe ist es weg, nach einer Stunde ungültig.
+- **Nur Eigenes:** Wer der Schüler ist, sagt das Token, keine Angabe der Anfrage; eine fremde Vormerkung
+  findet die Tür nicht (404). Die Antwort trägt Name, Klasse, Titel und Fristen, sonst nichts (Gate
+  `internal/api/portal/schuelerkonto_pg_test.go`).
+- **Im Zweifel keine Liste:** Passen Name und Klasse nicht zu genau einem Schüler, bleibt das Konto zu.
+- **Bremse je Benutzername, ohne Adresse:** Das Passwort gilt für alles an der Schule. Fünf Fehlversuche
+  in 15 Minuten, egal von welchem Rechner, danach fragt das Programm den Verzeichnisdienst nicht mehr;
+  ein Verzeichnisdienst, der nach mehr Fehlversuchen sperrt, sperrt so niemanden wegen des Katalogs.
+  Dazu je Adresse höchstens 50 (`internal/api/anmelde_bremse.go`), gezählt getrennt vom Personal: Eine
+  Klasse, die sich vertippt, hält die Theke nicht auf. Die Absage kommt frühestens nach drei Sekunden und
+  lautet immer gleich, ob es den Benutzernamen gibt oder nicht.
+- **Nichts im Log, was ein Kind nennt:** Die Zeilen heißen „Schülerkonto“ und tragen weder Benutzername
+  noch Name, weil der Benutzername eines Schülers sein Name ist.
 
 ---
 
@@ -399,15 +424,16 @@ ebenso, wenn die Katalogdienste beim Anlegen eines Titels ein Cover holen.
   abschalten lässt sich die Prüfung des Zertifikats nicht. Eine eigene Zertifizierungsstelle
   kommt über `LDAP_CA_DATEI` hinzu.
 - Die Kennung geht maskiert in den Filter (`ldap.EscapeFilter`, RFC 4515): Eine Eingabe wie
-  `*)(uid=*` ändert den Filter nicht. Gesucht wird ohnehin mit der gespeicherten Kennung des
-  Kontos, nicht mit der Eingabe.
+  `*)(uid=*` ändert den Filter nicht. Beim Personal wird ohnehin mit der gespeicherten Kennung des
+  Kontos gesucht, nicht mit der Eingabe; am Schülerkonto ist es die Eingabe.
 - Ein leeres Passwort erreicht den Server nicht; es wäre dort eine anonyme Anmeldung, die
   gelingt (RFC 4513, 5.1.2).
 - Trifft die Kennung mehrere Einträge, wird keiner angemeldet. Nur Code 49 und eine Kennung
   ohne Eintrag heißen falsches Passwort; alles andere ist ein Ausfall (503, kein Fehlversuch).
 - Das Passwort des Dienstkontos (`LDAP_BIND_PASSWORT`) steht in der `.env`; das Dienstkonto
   braucht nur Leserechte.
-- Gates: `internal/auth/ldap_test.go` gegen einen Verzeichnisdienst im Test, der LDAP über TLS spricht.
+- Gates: `internal/auth/ldap_test.go` gegen einen Verzeichnisdienst im Test, der LDAP über TLS spricht
+  (`internal/ldaptest`).
 
 ---
 

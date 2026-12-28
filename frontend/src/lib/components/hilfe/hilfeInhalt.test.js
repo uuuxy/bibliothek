@@ -52,7 +52,7 @@ describe('Inhalt der Hilfe', () => {
 			['berechtigungen', 4],
 			['settings', 16],
 			['kollegium_portal', 6],
-			['ohne', 3],
+			['ohne', 4],
 			['wenn', 5],
 			['woerter', 1]
 		]);

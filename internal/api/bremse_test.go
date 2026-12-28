@@ -4,12 +4,16 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"bibliothek/internal/db"
 	"bibliothek/internal/pkg/clientip"
+	"bibliothek/internal/sse"
+	"bibliothek/internal/tuertest"
 )
 
 // scheitereNMal schickt n Anfragen durch die Bremse b, deren innere Tür immer 401 liefert
@@ -373,6 +377,40 @@ func TestAnfrageBremse_GrenzeAusDerUmgebung(t *testing.T) {
 		t.Setenv("RATE_LIMIT", tc.roh)
 		if got := anfragenJeSekundeAusUmgebung(); got != tc.want {
 			t.Errorf("anfragenJeSekundeAusUmgebung() mit RATE_LIMIT=%q = %d, erwartet %d", tc.roh, got, tc.want)
+		}
+	}
+}
+
+// Personal und Schüler kommen hinter dem Router der Schule mit einer Adresse an. Ist deren Vorrat an
+// Fehlversuchen an der einen Anmeldung verbraucht, nimmt die andere weiter an: Eine Klasse, die sich
+// am Schülerkonto vertippt, sperrt die Theke nicht aus.
+func TestAnmeldeBremse_SchuelerkontoUndPersonalZaehlenGetrennt(t *testing.T) {
+	const adresse = "203.0.113.20"
+	verbraucht := func() map[string]*fehlversuche {
+		return map[string]*fehlversuche{adresse: {anzahl: maxAnmeldeFehlversucheJeAdresse, erster: time.Now()}}
+	}
+	for _, fall := range []struct {
+		name                        string
+		personal, schueler          map[string]*fehlversuche
+		personalZu, schuelerkontoZu bool
+	}{
+		{"Vorrat der Schüler verbraucht", nil, verbraucht(), false, true},
+		{"Vorrat des Personals verbraucht", verbraucht(), nil, true, false},
+	} {
+		srv := NewServer(&db.Verbindung{}, baueTestAnmeldung(t, geheimnisDerBremse, time.Hour), sse.NewBroker(), ServerKonfig{})
+		srv.bremse.jeAdresse, srv.schuelerBremse.jeAdresse = fall.personal, fall.schueler
+		router := srv.Routes()
+		for _, tuer := range []struct {
+			pfad string
+			zu   bool
+		}{{"/login", fall.personalZu}, {"/api/public/schuelerkonto/anmelden", fall.schuelerkontoZu}} {
+			req := tuertest.MitCSRF(httptest.NewRequest(http.MethodPost, tuer.pfad, strings.NewReader("{}")))
+			req.RemoteAddr = adresse + ":40000"
+			rec := httptest.NewRecorder()
+			router.ServeHTTP(rec, req)
+			if got := rec.Code == http.StatusTooManyRequests; got != tuer.zu {
+				t.Errorf("%s: POST %s = %d, gebremst erwartet: %v", fall.name, tuer.pfad, rec.Code, tuer.zu)
+			}
 		}
 	}
 }

@@ -127,21 +127,42 @@ func (k ldapKonfig) tlsKonfig(host string) (*tls.Config, error) {
 	return konfig, nil
 }
 
+// ldapZugang ist eine Anmeldung am Verzeichnisdienst: Kennung und Passwort einer Person und die
+// Attribute, die der Rufer von ihrem Eintrag braucht. konto steht im Log und nennt keine Person.
+type ldapZugang struct {
+	konto, kennung, passwort string
+	attribute                []string
+}
+
 // pruefeLDAPAnmeldung prüft das Passwort des Eintrags, den die LDAP-Kennung des Kontos im
-// Verzeichnisdienst trifft: Das Dienstkonto sucht ihn mit LDAP_FILTER, dann meldet sich der
-// Eintrag selbst mit dem Passwort an.
+// Verzeichnisdienst trifft.
+func pruefeLDAPAnmeldung(ctx context.Context, kontoID, kennung, passwort string) error {
+	err := alsLDAPEintrag(ctx, ldapZugang{
+		konto: kontoID, kennung: kennung, passwort: passwort,
+		// "1.1" verlangt keine Attribute (RFC 4511, 4.5.1.8): Gebraucht wird nur der DN.
+		attribute: []string{"1.1"},
+	}, func(*ldap.Conn, *ldap.Entry) error { return nil })
+	if errors.Is(err, errKennungOhneEintrag) {
+		slog.Warn("LDAP: Die Kennung trifft keinen Eintrag", "konto", kontoID)
+	}
+	return err
+}
+
+// alsLDAPEintrag prüft das Passwort des Eintrags, den die Kennung im Verzeichnisdienst trifft: Das
+// Dienstkonto sucht ihn mit LDAP_FILTER, dann meldet sich der Eintrag selbst mit dem Passwort an.
+// Gelingt das, läuft fn mit der Verbindung, die jetzt seine ist.
 //
 // Wie bei IMAP heißt nur die Antwort „Zugangsdaten falsch" (Code 49) falsches Passwort, dazu eine
 // Kennung ohne Eintrag. Alles andere ist ein Ausfall und zählt keinen Fehlversuch.
-func pruefeLDAPAnmeldung(ctx context.Context, kontoID, kennung, passwort string) error {
+func alsLDAPEintrag(ctx context.Context, zugang ldapZugang, fn func(verbindung *ldap.Conn, eintrag *ldap.Entry) error) error {
 	// Ein leeres Passwort wäre eine anonyme Anmeldung, und die gelingt am Verzeichnisdienst
 	// (RFC 4513, 5.1.2).
-	if passwort == "" {
+	if zugang.passwort == "" {
 		return errAnmeldungAbgelehnt
 	}
 	k := leseLDAPKonfig()
 	if !k.istEingerichtet() {
-		slog.Error("LDAP-Konto, aber LDAP_URL ist nicht gesetzt", "konto", kontoID)
+		slog.Error("LDAP-Konto, aber LDAP_URL ist nicht gesetzt", "konto", zugang.konto)
 		return errAnmeldeserverNichtErreichbar
 	}
 	if err := k.pruefe(); err != nil {
@@ -166,22 +187,21 @@ func pruefeLDAPAnmeldung(ctx context.Context, kontoID, kennung, passwort string)
 		slog.Error("LDAP: Dienstkonto abgelehnt", "fehler", err)
 		return errAnmeldeserverNichtErreichbar
 	}
-	dn, err := findeLDAPEintrag(verbindung, k, kontoID, kennung)
+	eintrag, err := findeLDAPEintrag(verbindung, k, zugang)
 	if err != nil {
 		return err
 	}
-	if dn == "" {
-		slog.Warn("LDAP: Die Kennung trifft keinen Eintrag", "konto", kontoID)
-		return errAnmeldungAbgelehnt
+	if eintrag == nil {
+		return errKennungOhneEintrag
 	}
-	if err := verbindung.Bind(dn, passwort); err != nil {
+	if err := verbindung.Bind(eintrag.DN, zugang.passwort); err != nil {
 		if ldap.IsErrorWithCode(err, ldap.LDAPResultInvalidCredentials) {
 			return errAnmeldungAbgelehnt
 		}
-		slog.Warn("LDAP: Anmeldung ohne Entscheidung", "konto", kontoID, "fehler", err)
+		slog.Warn("LDAP: Anmeldung ohne Entscheidung", "konto", zugang.konto, "fehler", err)
 		return errAnmeldeserverNichtErreichbar
 	}
-	return nil
+	return fn(verbindung, eintrag)
 }
 
 // verbindeLDAP öffnet die Verbindung zum Verzeichnisdienst über TLS. Bei ldap:// ist StartTLS
@@ -242,41 +262,44 @@ func (k ldapKonfig) suchbasen() []string {
 	return basen
 }
 
-// findeLDAPEintrag sucht den Eintrag zur Kennung in jedem Suchordner und liefert seinen DN, ""
-// ohne Treffer. Liegen die Ordner ineinander, zählt ein Eintrag, den zwei finden, einmal. Trifft
+// findeLDAPEintrag sucht den Eintrag zur Kennung in jedem Suchordner und liefert ihn, nil ohne
+// Treffer. Liegen die Ordner ineinander, zählt ein Eintrag, den zwei finden, einmal. Trifft
 // die Kennung mehr als einen Eintrag, ist das ein Fehler der Einrichtung: Welcher gemeint ist,
 // lässt sich nicht entscheiden, und angemeldet wird keiner.
-func findeLDAPEintrag(verbindung *ldap.Conn, k ldapKonfig, kontoID, kennung string) (string, error) {
-	gefunden := map[string]string{}
+func findeLDAPEintrag(verbindung *ldap.Conn, k ldapKonfig, zugang ldapZugang) (*ldap.Entry, error) {
+	gefunden := map[string]*ldap.Entry{}
 	for _, basis := range k.suchbasen() {
-		dns, err := sucheInBasis(verbindung, basis, k.baueFilter(kennung))
+		eintraege, err := sucheInBasis(verbindung, basis, k.baueFilter(zugang.kennung), zugang.attribute)
 		if err != nil && !errors.Is(err, errMehrereEintraege) {
-			return "", err
+			return nil, err
 		}
-		for _, dn := range dns {
-			gefunden[strings.ToLower(dn)] = dn
+		for _, eintrag := range eintraege {
+			gefunden[strings.ToLower(eintrag.DN)] = eintrag
 		}
 		if err != nil || len(gefunden) > 1 {
-			slog.Error("LDAP: Die Kennung trifft mehrere Einträge", "konto", kontoID)
-			return "", errAnmeldungAbgelehnt
+			slog.Error("LDAP: Die Kennung trifft mehrere Einträge", "konto", zugang.konto)
+			return nil, errAnmeldungAbgelehnt
 		}
 	}
-	for _, dn := range gefunden {
-		return dn, nil
+	for _, eintrag := range gefunden {
+		return eintrag, nil
 	}
-	return "", nil
+	return nil, nil
 }
+
+// errKennungOhneEintrag lehnt eine Anmeldung ab, deren Kennung niemanden trifft. Am Konto
+// eingetragen ist das ein Fehler der Einrichtung, getippt nur ein Tippfehler; ins Log schreibt es
+// deshalb der Rufer.
+var errKennungOhneEintrag = fmt.Errorf("%w: kennung ohne eintrag", errAnmeldungAbgelehnt)
 
 // errMehrereEintraege heißt: Ein Suchordner hält mehr Treffer, als die Suche abholt.
 var errMehrereEintraege = errors.New("ldap: mehr als ein eintrag im suchordner")
 
 // sucheInBasis sucht in einem Ordner. Gibt es den Ordner nicht (Code 32), steht das im Log, und
 // gesucht wird in den übrigen weiter: Ein vertippter Ordner soll nicht alle anderen aussperren.
-func sucheInBasis(verbindung *ldap.Conn, basis, filter string) ([]string, error) {
+func sucheInBasis(verbindung *ldap.Conn, basis, filter string, attribute []string) ([]*ldap.Entry, error) {
 	anfrage := ldap.NewSearchRequest(basis, ldap.ScopeWholeSubtree, ldap.NeverDerefAliases,
-		2, int(ldapBefehlsfrist/time.Second), false, filter,
-		// "1.1" verlangt keine Attribute (RFC 4511, 4.5.1.8): Gebraucht wird nur der DN.
-		[]string{"1.1"}, nil)
+		2, int(ldapBefehlsfrist/time.Second), false, filter, attribute, nil)
 	ergebnis, err := verbindung.Search(anfrage)
 	switch {
 	case ldap.IsErrorWithCode(err, ldap.LDAPResultSizeLimitExceeded):
@@ -288,11 +311,7 @@ func sucheInBasis(verbindung *ldap.Conn, basis, filter string) ([]string, error)
 		slog.Warn("LDAP: Suche gescheitert", "fehler", err)
 		return nil, errAnmeldeserverNichtErreichbar
 	}
-	dns := make([]string, 0, len(ergebnis.Entries))
-	for _, eintrag := range ergebnis.Entries {
-		dns = append(dns, eintrag.DN)
-	}
-	return dns, nil
+	return ergebnis.Entries, nil
 }
 
 // errKeinAnmeldeserver heißt: Weder Mailserver noch Verzeichnisdienst ist eingetragen.

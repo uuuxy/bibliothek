@@ -61,8 +61,8 @@ const AnmeldeFrist = imapFrist + 10*time.Second
 // falsches Passwort beantwortet (Dovecot, auth_failure_delay: Vorgabe 2 Sekunden).
 const mindestdauerAbsage = 3 * time.Second
 
-// anmeldeRumpfMaxBytes begrenzt den Rumpf der Anmeldung (E-Mail und Passwort als JSON).
-const anmeldeRumpfMaxBytes = 16 << 10
+// AnmeldeRumpfMaxBytes begrenzt den Rumpf einer Anmeldung (Name und Passwort als JSON).
+const AnmeldeRumpfMaxBytes = 16 << 10
 
 // Anmelden liefert die Tür der Anmeldung. Angemeldet wird mit E-Mail oder LDAP-Kennung und
 // Passwort; das Passwort prüft der Server, den das Konto nennt: der Mailserver der Schule (IMAP)
@@ -71,12 +71,12 @@ func Anmelden(pool db.Pool, anmeldung *Anmeldung) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		adresse := adresseDerAnfrage(r)
 
-		// Eigene Grenze für den Rumpf vor dem Lesen: Die Tür ist die eine ohne Anmeldung, die
-		// JSON liest, und die Grenze des Servers (100 MB, für die Importe) ist hier keine.
+		// Eigene Grenze für den Rumpf vor dem Lesen: Die Tür liest JSON ohne Anmeldung, und die
+		// Grenze des Servers (100 MB, für die Importe) ist hier keine.
 		// json.Decoder puffert einen Text von 100 MB vollständig, fünfzig gleichzeitige Aufrufe
 		// wären fünf Gigabyte Speicher ohne ein gültiges Passwort. E-Mail und Passwort passen in
 		// ein paar hundert Byte.
-		r.Body = http.MaxBytesReader(w, r.Body, anmeldeRumpfMaxBytes)
+		r.Body = http.MaxBytesReader(w, r.Body, AnmeldeRumpfMaxBytes)
 
 		var anfrage anmeldeAnfrage
 		if err := json.NewDecoder(r.Body).Decode(&anfrage); err != nil {

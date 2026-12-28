@@ -1,0 +1,320 @@
+package portal_test
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"bibliothek/internal/ldaptest"
+	"bibliothek/internal/pgtest"
+	"bibliothek/internal/routertest"
+	"bibliothek/internal/testdaten"
+	"bibliothek/internal/tuertest"
+
+	"github.com/google/go-cmp/cmp"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+const (
+	schuelerkontoPfad     = "/api/public/schuelerkonto"
+	schuelerAnmeldenPfad  = schuelerkontoPfad + "/anmelden"
+	schuelerVormerkenPfad = schuelerkontoPfad + "/vormerkungen"
+)
+
+// schuelerkontoFall ist der ganze Router mit eingeschaltetem Schülerkonto und einem
+// Verzeichnisdienst, der Mia (7a, in der Leserdatei) und Ole (nicht in der Leserdatei) kennt.
+type schuelerkontoFall struct {
+	pool    *pgxpool.Pool
+	router  http.Handler
+	sitzung string
+	mia     string
+}
+
+func legeSchuelerkontoFallAn(t *testing.T) schuelerkontoFall {
+	t.Helper()
+	const miaDN, oleDN = "cn=mia,ou=schueler,dc=schule,dc=test", "cn=ole,ou=schueler,dc=schule,dc=test"
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	testdaten.SchalteSchuelerkontoEin(t, pool)
+	ldaptest.Starte(t, &ldaptest.Verzeichnis{
+		Treffer: func(_, filter string) []string {
+			switch filter {
+			case "(sAMAccountName=mia.muster)":
+				return []string{miaDN}
+			case "(sAMAccountName=ole.ohne)":
+				return []string{oleDN}
+			}
+			return nil
+		},
+		Passwoerter: map[string]string{miaDN: "geheim-mia", oleDN: "geheim-ole"},
+		Felder: map[string]map[string]string{
+			miaDN: {"givenName": "Mia Sophie", "sn": "Muster", "streetAddress": "07A"},
+			oleDN: {"givenName": "Ole", "sn": "Ohne", "streetAddress": "07A"},
+		},
+	})
+	_, sitzung, router := routertest.MitSitzung(t, pool, "schuelerkonto@schule.example", "Test", "Admin")
+	return schuelerkontoFall{
+		pool: pool, router: router, sitzung: sitzung,
+		mia: testdaten.LegeSchuelerMitNamenAn(t, pool, "SK-MIA", "Mia", "Muster", "07A", 2031),
+	}
+}
+
+// rufe schickt eine Anfrage mit dem Token des Schülerkontos; ohne Token bleibt sie unangemeldet.
+func (f schuelerkontoFall) rufe(methode, pfad, rumpf, token string) *httptest.ResponseRecorder {
+	req := tuertest.MitCSRF(httptest.NewRequest(methode, pfad, strings.NewReader(rumpf)))
+	req.Header.Set("Content-Type", "application/json")
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	rec := httptest.NewRecorder()
+	f.router.ServeHTTP(rec, req)
+	return rec
+}
+
+func (f schuelerkontoFall) meldeAn(t *testing.T) (token string) {
+	t.Helper()
+	rec := f.rufe(http.MethodPost, schuelerAnmeldenPfad, `{"benutzername":"mia.muster","passwort":"geheim-mia"}`, "")
+	var antwort struct {
+		Token string `json:"token"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &antwort); err != nil || rec.Code != http.StatusOK || antwort.Token == "" {
+		t.Fatalf("Anmeldung = %d %s (%v), erwartet ein Token", rec.Code, rec.Body.String(), err)
+	}
+	return antwort.Token
+}
+
+// legeVerliehenAn legt einen Titel des Katalogs an, dessen einziges Exemplar der Leser hat.
+func (f schuelerkontoFall) legeVerliehenAn(t *testing.T, titel, leserID string, frist time.Time) (titelID string) {
+	t.Helper()
+	ausleihe := testdaten.LegeAusleiheMitFristAn(t, f.pool, leserID, titel, frist)
+	if err := f.pool.QueryRow(context.Background(), `SELECT e.titel_id FROM ausleihen a
+		JOIN buecher_exemplare e ON e.id = a.exemplar_id WHERE a.id = $1`, ausleihe).Scan(&titelID); err != nil {
+		t.Fatalf("Titel der Ausleihe lesen: %v", err)
+	}
+	return titelID
+}
+
+// kontoZeilen liest aus der Antwort, was die Seite in welcher Reihenfolge zeigt. Ein Feld, das hier
+// nicht steht, macht den Test rot: Die Antwort erscheint an Rechnern, die viele benutzen, und trägt
+// weder die Nummer eines Exemplars noch die Notiz der Bibliothek.
+func kontoZeilen(t *testing.T, rec *httptest.ResponseRecorder) (name, klasse string, ausleihen, vormerkungen []string) {
+	t.Helper()
+	type bild struct {
+		ISBN     string `json:"isbn"`
+		CoverURL string `json:"cover_url"`
+	}
+	var konto struct {
+		Name      string `json:"name"`
+		Klasse    string `json:"klasse"`
+		Ausleihen []struct {
+			bild
+			AusleiheID     string    `json:"ausleihe_id"`
+			Titel          string    `json:"titel"`
+			IstGeraet      bool      `json:"ist_geraet"`
+			RueckgabeFrist time.Time `json:"rueckgabe_frist"`
+		} `json:"ausleihen"`
+		Vormerkungen []struct {
+			bild
+			ID                string    `json:"id"`
+			TitelID           string    `json:"titel_id"`
+			Titel             string    `json:"titel"`
+			ErstelltAm        time.Time `json:"erstellt_am"`
+			Status            string    `json:"status"`
+			BereitgestelltBis time.Time `json:"bereitgestellt_bis"`
+		} `json:"vormerkungen"`
+	}
+	leser := json.NewDecoder(rec.Body)
+	leser.DisallowUnknownFields()
+	if err := leser.Decode(&konto); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("Schülerkonto = %d, %v", rec.Code, err)
+	}
+	for _, a := range konto.Ausleihen {
+		ausleihen = append(ausleihen, a.Titel)
+	}
+	for _, v := range konto.Vormerkungen {
+		vormerkungen = append(vormerkungen, v.Titel+" "+v.Status)
+	}
+	return konto.Name, konto.Klasse, ausleihen, vormerkungen
+}
+
+// Der Weg eines Kindes am Katalog: anmelden, die eigenen Ausleihen sehen (was zuerst zurück muss,
+// zuerst), ein verliehenes Buch vormerken und die Vormerkung wieder löschen. Von anderen Lesern
+// steht nichts dabei.
+func TestSchuelerkonto_AnmeldenSehenVormerkenLoeschen(t *testing.T) {
+	f := legeSchuelerkontoFallAn(t)
+	tom := testdaten.LegeSchuelerAn(t, f.pool, "SK-TOM", "Tom", "07A")
+	jetzt := time.Now()
+	f.legeVerliehenAn(t, "Später fällig", f.mia, jetzt.AddDate(0, 0, 20))
+	eigenes := f.legeVerliehenAn(t, "Bald fällig", f.mia, jetzt.AddDate(0, 0, 2))
+	fremdes := f.legeVerliehenAn(t, "Bei Tom", tom, jetzt.AddDate(0, 0, 5))
+	token := f.meldeAn(t)
+
+	name, klasse, ausleihen, vormerkungen := kontoZeilen(t, f.rufe(http.MethodGet, schuelerkontoPfad, "", token))
+	if name != "Mia Muster" || klasse != "07A" {
+		t.Errorf("angemeldet ist %q, Klasse %q, erwartet Mia Muster, 07A", name, klasse)
+	}
+	if diff := cmp.Diff([]string{"Bald fällig", "Später fällig"}, ausleihen); diff != "" {
+		t.Errorf("Ausleihen (-erwartet +ist):\n%s", diff)
+	}
+	if len(vormerkungen) != 0 {
+		t.Errorf("Vormerkungen = %v, erwartet keine", vormerkungen)
+	}
+
+	merkeVor := func(titelID string) *httptest.ResponseRecorder {
+		return f.rufe(http.MethodPost, schuelerVormerkenPfad, `{"titel_id":"`+titelID+`"}`, token)
+	}
+	rec := merkeVor(fremdes)
+	var neu struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &neu); err != nil || rec.Code != http.StatusCreated || neu.ID == "" {
+		t.Fatalf("Vormerken = %d %s (%v), erwartet 201 mit Kennung", rec.Code, rec.Body.String(), err)
+	}
+	if _, _, _, vormerkungen = kontoZeilen(t, f.rufe(http.MethodGet, schuelerkontoPfad, "", token)); !cmp.Equal(vormerkungen, []string{"Bei Tom wartend"}) {
+		t.Errorf("Vormerkungen = %v, erwartet „Bei Tom“", vormerkungen)
+	}
+
+	frei := testdaten.LegeTitelAn(t, f.pool, "Steht im Regal")
+	testdaten.LegeExemplarAn(t, f.pool, frei, "SK-FREI", true, "")
+	lernmittel := testdaten.LegeLernmittelAn(t, f.pool, "Schulbuch 7")
+	for _, fall := range []struct {
+		name, titelID string
+		status        int
+		meldung       string
+	}{
+		{"zweimal", fremdes, http.StatusConflict, "Dieses Buch hast du schon vorgemerkt"},
+		{"selbst ausgeliehen", eigenes, http.StatusConflict, "Dieses Buch hast du schon ausgeliehen"},
+		{"steht im Regal", frei, http.StatusConflict, "Das Buch ist wieder da. Du kannst es in der Bibliothek ausleihen."},
+		{"nicht im Katalog", lernmittel, http.StatusNotFound, "Dieses Buch steht nicht mehr im Katalog"},
+	} {
+		rec := merkeVor(fall.titelID)
+		if got := tuertest.Fehlermeldung(t, rec); rec.Code != fall.status || got != fall.meldung {
+			t.Errorf("Vormerken, %s = %d %q, erwartet %d %q", fall.name, rec.Code, got, fall.status, fall.meldung)
+		}
+	}
+
+	if rec := f.rufe(http.MethodDelete, schuelerVormerkenPfad+"/"+neu.ID, "", token); rec.Code != http.StatusOK {
+		t.Errorf("Löschen = %d %s, erwartet 200", rec.Code, rec.Body.String())
+	}
+	rec = f.rufe(http.MethodDelete, schuelerVormerkenPfad+"/"+neu.ID, "", token)
+	if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusNotFound || got != "Diese Vormerkung gibt es nicht mehr" {
+		t.Errorf("zweites Löschen = %d %q, erwartet 404", rec.Code, got)
+	}
+}
+
+// Ein Schüler merkt höchstens so viele Bücher vor, wie er ausleihen darf.
+func TestSchuelerkonto_HoechstensSovieleVormerkungenWieAusleihen(t *testing.T) {
+	f := legeSchuelerkontoFallAn(t)
+	ctx := context.Background()
+	if _, err := f.pool.Exec(ctx, `INSERT INTO system_einstellungen (schluessel, wert) VALUES ('max_ausleihen_schueler', '1')
+		ON CONFLICT (schluessel) DO UPDATE SET wert = EXCLUDED.wert`); err != nil {
+		t.Fatalf("Höchstzahl setzen: %v", err)
+	}
+	t.Cleanup(func() {
+		pgtest.RaeumeAuf(t, f.pool, `DELETE FROM system_einstellungen WHERE schluessel = 'max_ausleihen_schueler'`)
+	})
+	tom := testdaten.LegeSchuelerAn(t, f.pool, "SK-TOM", "Tom", "07A")
+	frist := time.Now().AddDate(0, 0, 5)
+	token := f.meldeAn(t)
+
+	erstes, zweites := f.legeVerliehenAn(t, "Erstes", tom, frist), f.legeVerliehenAn(t, "Zweites", tom, frist)
+	if rec := f.rufe(http.MethodPost, schuelerVormerkenPfad, `{"titel_id":"`+erstes+`"}`, token); rec.Code != http.StatusCreated {
+		t.Fatalf("erste Vormerkung = %d %s, erwartet 201", rec.Code, rec.Body.String())
+	}
+	rec := f.rufe(http.MethodPost, schuelerVormerkenPfad, `{"titel_id":"`+zweites+`"}`, token)
+	const want = "Mehr Bücher kannst du nicht vormerken. Lösche zuerst eine andere Vormerkung."
+	if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusConflict || got != want {
+		t.Errorf("zweite Vormerkung = %d %q, erwartet 409 %q", rec.Code, got, want)
+	}
+}
+
+// Stimmt das Passwort und fehlt der Schüler in der Leserdatei, sagt die Antwort, wohin er geht, und
+// stellt kein Token aus.
+func TestSchuelerkonto_OhneTrefferInDerLeserdatei(t *testing.T) {
+	f := legeSchuelerkontoFallAn(t)
+	rec := f.rufe(http.MethodPost, schuelerAnmeldenPfad, `{"benutzername":"ole.ohne","passwort":"geheim-ole"}`, "")
+	const want = "Dein Passwort stimmt, aber wir finden dich nicht eindeutig in der Leserdatei. Bitte komm in die Bibliothek."
+	if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusForbidden || got != want {
+		t.Errorf("Anmeldung = %d %q, erwartet 403 %q", rec.Code, got, want)
+	}
+}
+
+// Hinter das Schülerkonto kommt nur sein Token: nicht ohne, nicht mit der Sitzung eines
+// Administrators, nicht nach dem Abgang von der Schule. Umgekehrt öffnet das Token keine Tür des
+// Personals.
+func TestSchuelerkonto_NurMitEigenemToken(t *testing.T) {
+	f := legeSchuelerkontoFallAn(t)
+	token := f.meldeAn(t)
+	tueren := []struct{ methode, pfad string }{
+		{http.MethodGet, schuelerkontoPfad},
+		{http.MethodPost, schuelerVormerkenPfad},
+		{http.MethodDelete, schuelerVormerkenPfad + "/11111111-1111-4111-8111-111111111111"},
+	}
+	pruefeAbgewiesen := func(fall, token string) {
+		t.Helper()
+		for _, tuer := range tueren {
+			if rec := f.rufe(tuer.methode, tuer.pfad, "{}", token); rec.Code != http.StatusUnauthorized {
+				t.Errorf("%s: %s %s = %d %s, erwartet 401", fall, tuer.methode, tuer.pfad, rec.Code, rec.Body.String())
+			}
+		}
+	}
+	pruefeAbgewiesen("ohne Token", "")
+	pruefeAbgewiesen("Sitzung des Personals als Token", f.sitzung)
+	alsPersonal := tuertest.RouterAufruf(f.router, f.sitzung)
+	for _, tuer := range tueren {
+		if rec := alsPersonal(t, tuer.methode, tuer.pfad, "{}"); rec.Code != http.StatusUnauthorized {
+			t.Errorf("Sitzung des Personals: %s %s = %d, erwartet 401", tuer.methode, tuer.pfad, rec.Code)
+		}
+	}
+	alsSchueler := tuertest.RouterAufruf(f.router, token)
+	for _, pfad := range []string{"/api/schueler", "/api/auth/me", "/api/einstellungen/sitzung"} {
+		if rec := alsSchueler(t, http.MethodGet, pfad, ""); rec.Code != http.StatusUnauthorized {
+			t.Errorf("Token des Schülerkontos als Sitzung: GET %s = %d, erwartet 401", pfad, rec.Code)
+		}
+	}
+
+	if _, err := f.pool.Exec(context.Background(), `UPDATE leser SET ist_abgaenger = true WHERE id = $1`, f.mia); err != nil {
+		t.Fatalf("Mia verlässt die Schule: %v", err)
+	}
+	pruefeAbgewiesen("Schülerin nicht mehr an der Schule", token)
+}
+
+// Das Schülerkonto gibt es nur, wenn die Schule es einschaltet und ein Verzeichnisdienst
+// eingetragen ist; sonst bietet der Katalog es nicht an, und keine seiner Türen antwortet.
+func TestSchuelerkonto_NurEingeschaltetUndMitVerzeichnisdienst(t *testing.T) {
+	f := legeSchuelerkontoFallAn(t)
+	token := f.meldeAn(t)
+	pruefe := func(fall string, offen bool) {
+		t.Helper()
+		var schule struct {
+			Schuelerkonto bool `json:"schuelerkonto"`
+		}
+		rec := f.rufe(http.MethodGet, "/api/public/schule", "", "")
+		if err := json.Unmarshal(rec.Body.Bytes(), &schule); err != nil || schule.Schuelerkonto != offen {
+			t.Errorf("%s: GET /api/public/schule = %s (%v), erwartet schuelerkonto=%v", fall, rec.Body.String(), err, offen)
+		}
+		if offen {
+			return
+		}
+		for _, rec := range []*httptest.ResponseRecorder{
+			f.rufe(http.MethodPost, schuelerAnmeldenPfad, `{"benutzername":"mia.muster","passwort":"geheim-mia"}`, ""),
+			f.rufe(http.MethodGet, schuelerkontoPfad, "", token),
+		} {
+			if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusNotFound || got != "Das Schülerkonto ist nicht eingeschaltet" {
+				t.Errorf("%s: Antwort %d %q, erwartet 404", fall, rec.Code, got)
+			}
+		}
+	}
+	pruefe("eingeschaltet", true)
+	if _, err := f.pool.Exec(context.Background(), `UPDATE system_einstellungen SET wert = 'false' WHERE schluessel = 'schuelerkonto_aktiv'`); err != nil {
+		t.Fatalf("Schülerkonto ausschalten: %v", err)
+	}
+	pruefe("ausgeschaltet", false)
+	testdaten.SchalteSchuelerkontoEin(t, f.pool)
+	t.Setenv("LDAP_URL", "")
+	pruefe("ohne Verzeichnisdienst", false)
+}

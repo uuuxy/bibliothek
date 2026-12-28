@@ -38,7 +38,8 @@ Schülerdaten; für den Betrieb ist ein Server der Schule vorgesehen.
   Ein zweiter Ort für die Sicherungen ist vorbereitet, aber nicht eingerichtet (Abschnitt 9). Bei
   einem Netzausfall hält der Theken-Rechner die Ausweis- und Buchnummern der Scans, keine Namen,
   bis zum Nachbuchen.
-- **Anmeldung:** mit dem Postfach des Schul-Mailservers. Das Programm speichert kein Passwort.
+- **Anmeldung:** mit dem Postfach des Schul-Mailservers oder am Verzeichnisdienst der Schule. Das
+  Programm speichert kein Passwort.
   Für die Dauer einer Anmeldung hält es einen Prüfwert davon, damit die Sperre nach Inaktivität
   auch bei einem Ausfall des Mailservers aufgeht; beim Abmelden wird er gelöscht.
 - **Wohin Daten gehen:** Klassenleitungen bekommen die Mahnliste ihrer Klasse per Mail an die
@@ -58,6 +59,11 @@ Schülerdaten; für den Betrieb ist ein Server der Schule vorgesehen.
 | 1     | Name, Klasse, Ausweisnummer, Sperrstatus, Hinweise der Theke; beim Zurückgeben, wer das Buch hatte, und bei einer offenen Forderung deren Betrag oder Bescheid; Kollegen: Art, ob ehemalig | der Theke, auch Helfern                                                 |
 | 2     | dazu Geburtsdatum, Abgangsjahr, Sperrgrund, LUSD-ID, Ausleihen (befristet, Abschnitt 4)  | Admin, Leitung, Mitarbeiter                                             |
 | 3     | dazu Anschrift, Eltern-E-Mail, Telefon, Bemerkung, Foto, Forderungen mit Namen; Altdaten aus der bisherigen Bibliothekssoftware nur in der Auskunft | Admin, Leitung, Mitarbeiter; die Auskunft (Abschnitt 7) Admin und Leitung |
+
+Schaltet die Schule das Schülerkonto ein (ab Werk aus), sehen Schüler im Katalog sich selbst: Name,
+Klasse, laufende Ausleihen mit Frist, eigene Vormerkungen. Sie melden sich mit den Zugangsdaten vom
+Schulportal am Verzeichnisdienst der Schule an; das Programm prüft dort Benutzername und Passwort, liest
+Name und Klasse und speichert nichts davon. Passt beides nicht zu genau einem Schüler, bleibt das Konto zu.
 
 Das Kollegium sieht nur sein Portal: Klassensätze, Wünsche, Meldungen, die eigenen Ausleihen, keine
 Schülerdaten. Der Server prüft jedes Recht selbst, nicht nur das Menü. Was eine Rolle darf, kann der
@@ -129,6 +135,7 @@ falsch, wird der Test rot, und aus diesem Stand entsteht kein Release.
 | Zusage                                                                                       | Test                                                                                                   |
 | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Katalog, Monitor und Bilder liefern keine Personendaten; jede Adresse liefert höchstens ihre Stufe | `internal/api/pii_antwort_pg_test.go` ruft jede lesende Adresse mit dem Recht ihrer Zeile auf und sucht in der Antwort nach eingestreuten Prüfwerten |
+| Ein Schüler sieht und ändert im Schülerkonto nur Eigenes                                      | `internal/api/portal/schuelerkonto_pg_test.go`, `internal/auth/schuelerzugang_test.go`                    |
 | Jede Adresse des Programms ist eingestuft und verlangt ein Recht                              | `internal/api/pii_matrix_test.go`, `internal/api/geschuetzte_routen_test.go`                                           |
 | Ohne das Recht wird jeder schreibende Aufruf abgewiesen, auch am Menü vorbei                  | `internal/api/rechte_schreibwege_pg_test.go`                                                                     |
 | Die Löschläufe halten Frist und Reihenfolge; Löschlauf und Warnung folgen derselben Regel     | `internal/jobs/cron_dsgvo_karenz_pg_test.go`, `internal/jobs/cron_dsgvo_abgaenger_pg_test.go`, `internal/jobs/cron_dsgvo_lesehistorie_pg_test.go`, `internal/jobs/cron_dsgvo_anliegen_pg_test.go`, `internal/jobs/cron_dsgvo_kulanz_pg_test.go`, `internal/jobs/loeschrueckstand_paarung_pg_test.go`, `internal/repository/nachtlauf_ratsche_test.go` |

@@ -258,7 +258,7 @@ Das System verwaltet den Mangel an verfügbaren Büchern durch zwei Konzepte:
 
 ### 4.1. Einzel-Vormerkungen
 
-- Ein Schüler kann ein Buch vormerken, wenn kein Exemplar mehr frei ist; steht eins verfügbar im Regal, lehnt die Tür mit 409 ab („ausleihen statt vormerken“, `ErrVormerkungExemplarFrei`). Ein bestelltes oder ganz verliehenes Buch lässt sich vormerken. Vormerken können nur Schüler (entschieden am 24.09.2026): Die Oberfläche bietet zum Vormerken nur Schüler an, und die Tür lehnt einen Kollegen mit 409 ab (`ErrVormerkungNurFuerSchueler`). Ebenso einen Ehemaligen und einen Leser im Papierkorb (`ErrVormerkungNurFuerAktive`): Die Oberfläche sucht unter den aktiven Schülern, und wer geht, holt nichts ab (siehe unten).
+- Ein Schüler kann ein Buch vormerken, wenn kein Exemplar mehr frei ist; steht eins verfügbar im Regal, lehnt die Tür mit 409 ab („ausleihen statt vormerken“, `ErrVormerkungExemplarFrei`). Ein bestelltes oder ganz verliehenes Buch lässt sich vormerken. Vorgemerkt wird an der Theke oder vom Schüler selbst im Schülerkonto des Katalogs (§16.4). Vormerken können nur Schüler (entschieden am 24.09.2026): Die Oberfläche bietet zum Vormerken nur Schüler an, und die Tür lehnt einen Kollegen mit 409 ab (`ErrVormerkungNurFuerSchueler`). Ebenso einen Ehemaligen und einen Leser im Papierkorb (`ErrVormerkungNurFuerAktive`): Die Oberfläche sucht unter den aktiven Schülern, und wer geht, holt nichts ab (siehe unten).
 - **Rückgabe-Match:** Wird ein Exemplar dieses Titels zurückgegeben, prüft das System, ob eine Vormerkung vorliegt. Ebenso, wenn es ohne Rückgabe in den Bestand kommt: im Wareneingang, beim Scan eines gesperrten, bestellten oder verlorenen Buchs an der Theke, mit „Verfügbar“ in der Buchakte und mit „Gefunden“ im Fehlbestandsbericht (`repository.bedieneWartendenMitEingang`). Die Theke zeigt dann dasselbe Fenster „Achtung! Vorgemerkt!“ wie bei der Rückgabe, die übrigen Stellen das Fenster „Ins Abholfach legen“ (`ui/AbholfachDialog`). Das Nachbuchen teilt nichts zu: Es bucht, was der Scan ohne Netz getan hat, und an der Theke sah niemand einen Hinweis. Neue Exemplare aus der Bestandskorrektur der Buchmaske („Aktueller Bestand“) gehen ins Regal und bedienen keinen Wartenden: Beim Speichern klebt noch auf keinem ein Etikett (`etikett_gedruckt` bleibt falsch), das Fenster nennte eine Nummer, die auf keinem Buch steht, und der Weg ist selten; der Wartende bekommt das nächste zurückgegebene Buch.
 - **Abholbereitschaft:** Das Buch wird nicht freigegeben, sondern direkt dem wartenden Schüler zugeteilt (Status `abholbereit`). Es landet physisch im Bereitstellungsregal.
 - **Abholfrist** (entschieden am 28.09.2026): Das Buch liegt drei Tage bereit, gerechnet ab der Zuteilung — bei der Rückgabe oder wenn der Nächste nachrückt. Fällt das Ende auf ein Wochenende, einen Feiertag oder in die Ferien, gilt wie bei der Leihfrist der nächste Schultag, bis Tagesende (`repository.BestimmeAbholfrist`, §2.1). Kommt ein Buch kurz vor den Ferien zurück, liegt es also bis nach den Ferien bereit. Eine Einstellung dafür gibt es nicht. Danach verfällt die Vormerkung gleich nach Mitternacht beim Lauf zur vollen Stunde (lief der Server da nicht, bei seinem Start), und das Buch geht an den Nächsten in der Warteschlange (`LasseAbgelaufeneVerfallen`).
@@ -1503,7 +1503,8 @@ Mailadressen stehen in der Mail nur mit ihrer Domain. Jede einzelne Zeile zeigt 
 Drei Adressen sind bewusst **vor** dem Login-Zweig eingehängt (`App.svelte`): Sie rendern, ohne
 dass jemand angemeldet ist, und sie liefern ausschließlich Titeldaten — nie Ausleiher, nie
 Namen, nie Klassen (Nachweis: `docs/PII_MATRIX.de.md`, Zeilen zu `/api/public/opac/suche`,
-`/api/monitor/slides`, `/api/public/bestellung/*`). Keine der drei Seiten hat einen Menüpunkt; ihre
+`/api/monitor/slides`, `/api/public/bestellung/*`). Eigene Angaben zeigt nur das Schülerkonto im
+Katalog, nach einer Anmeldung (§16.4). Keine der drei Seiten hat einen Menüpunkt; ihre
 Adressen stehen unter _Einstellungen → Erreichbarkeit & Alarme_ zum Kopieren.
 
 ### 16.1 Katalog (OPAC) — `/katalog`
@@ -1582,6 +1583,40 @@ Der Link aus der Bestellmail (§7). Der Händler sieht die Positionen, druckt be
 Etiketten und bestätigt; der Token steht im Pfad und wird deshalb nie protokolliert (Fund
 „Geheimnis im Pfad landet im Log"). Sicherheitszuschnitt in SECURITY.md.
 
+### 16.4 Schülerkonto — „Deine Ausleihen“ im Katalog
+
+Schüler sehen im Katalog ihre Ausleihen mit dem Tag der Rückgabe und merken selbst vor. Es ist keine
+eigene Seite: Neben „Bücher suchen“ steht der Reiter „Deine Ausleihen“
+(`frontend/src/lib/components/katalog/`, `internal/api/portal/schuelerkonto.go`).
+
+- **Einschalten:** _Einstellungen → Ausleihe & Fristen → Schülerkonto im Katalog_
+  (`schuelerkonto_aktiv`), ab Werk aus. Ohne Verzeichnisdienst (`LDAP_URL`) lässt es sich nicht
+  einschalten. Ist es aus, zeigt der Katalog keine Reiter, und die Türen antworten 404.
+- **Suchen braucht keine Anmeldung.** Sie kommt erst mit „Deine Ausleihen“ oder „Vormerken“; das
+  gewählte Buch ist danach vorgemerkt, ohne zweiten Klick.
+- **Anmeldung** mit Benutzername und Passwort des Schulportals am Verzeichnisdienst der Schule. Das
+  Programm legt dafür kein Konto an und speichert weder Passwort noch Zeitpunkt.
+- **Zuordnung über Name und Klasse:** Eine gemeinsame Kennung haben Verzeichnisdienst und Leserdatei
+  nicht, ein Geburtsdatum liefert er nicht. Unter den aktiven Schülern mit dem Nachnamen gilt der,
+  dessen Vornamen Wort für Wort gleich beginnen und dessen Klasse dieselbe ist oder derselbe Zug im
+  Nachbarjahrgang: Nach den Sommerferien nennt der Verzeichnisdienst schon die neue Klasse, die
+  Leserdatei bis zum LUSD-Import die alte. Passen zwei, gilt der mit genau denselben Vornamen. Sonst
+  gibt es keine Liste, sondern die Bitte, in die Bibliothek zu kommen: Geraten sähe ein Kind die
+  Bücher eines anderen (`service.FindeSchuelerkonto`).
+- **Sichtbar** sind Name, Klasse, die laufenden Ausleihen mit Frist und die eigenen Vormerkungen. Keine
+  Forderung, keine Sperre, keine Bemerkung, keine Nummer eines Exemplars, nichts Zurückgegebenes.
+- **Vormerken:** „Vormerken“ steht unter einem Titel, von dem kein Exemplar frei ist. Es gelten die
+  Regeln der Theke (§4.1), dazu zwei: Der Titel steht im Katalog (kein Lernmittel, §16.1), und mehr
+  Vormerkungen, als ein Schüler Bücher ausleihen darf (Einstellung „Max. Ausleihen“), hat niemand;
+  die an der Theke angelegten zählen mit (`VormerkungsAbfragen.LegeEigeneAn`). Was danach geschieht,
+  ist dasselbe wie bei jeder Vormerkung: Fenster an der Theke, Abholfach, Abholfrist.
+- **Löschen** kann ein Schüler nur eigene Vormerkungen. Lag das Buch schon im Abholfach, bekommt es
+  der Nächste.
+- **Keine Nachricht an das Kind:** „Abholbereit bis …“ steht unter „Deine Ausleihen“ und am Treffer der
+  Suche.
+- **Abmelden:** mit dem Knopf, beim Neuladen der Seite und nach fünf Minuten ohne Eingabe, denn der
+  Katalog steht auch an Rechnern, die viele benutzen.
+
 ---
 
 ## 17. Einstellungen — die 16 Kategorien
@@ -1604,7 +1639,7 @@ der Auftrag 403, und nichts wird gespeichert.
 | #   | Kategorie                   | Inhalt                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Recht                                                           |
 | --- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | 1   | **Schule**                  | Name, Anschrift und zwei Eigentumsvermerke fürs Etikett: Lernmittel (leer = Vorgabe) und Schülerbücherei, für Bücher aus Mitteln des Schulträgers (leer = kein Vermerk)                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `manage_school_settings`                                        |
-| 2   | **Ausleihe & Fristen**      | Tage je Buch / je Medium / je Gerät (Vorgabe 21, 7 und 14), Ausleihlimit je Schüler (Vorgabe 5), Eingangsjahrgänge (`lmf_eingangsjahrgaenge`, Vorgabe „5, 7"), Ferien-Leseclub                                                                                                                                                                                                                                                                                                                                                                                                                              | `manage_school_settings`                                        |
+| 2   | **Ausleihe & Fristen**      | Tage je Buch / je Medium / je Gerät (Vorgabe 21, 7 und 14), Ausleihlimit je Schüler (Vorgabe 5), Eingangsjahrgänge (`lmf_eingangsjahrgaenge`, Vorgabe „5, 7"), Ferien-Leseclub, Schülerkonto im Katalog (`schuelerkonto_aktiv`, Vorgabe aus, §16.4)                                                                                                                                                                                                                                                                                                                                                                                                                              | `manage_school_settings`                                        |
 | 3   | **Mahnwesen**               | automatische Ausleihsperre: ab wie vielen überfälligen Medien und nach wie vielen Toleranztagen (`max_overdue_items`, `max_overdue_days`), ohne Geräte und Dauerleihen                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `manage_school_settings`                                        |
 | 4   | **Klassenleitungen**        | Klasse → E-Mail der Klassenleitung (`klassen_lehrer_mapping`); Empfänger für Sammel-Mahnlauf und Abgänger-Kontoauszüge; kommt aus der LUSD-Datei oder von Hand und rückt zum Schuljahreswechsel mit auf, mit der Versetzung wie mit dem LUSD-Import ([LUSD.md](LUSD.md) §6); zieht mit, wenn das Zugangskonto dieser Adresse eine andere bekommt, und fällt mit ihm, danach meldet die Selbstprüfung die Klasse ohne Klassenleitung; die Adresse eines Ehemaligen gilt nicht (§8.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `assign_class_teachers`                                         |
 | 5   | **Bestellwesen**            | Bedarfswarnung an/aus (Schulbücher, deren Bestand nicht für die Kinder im nächsten Schuljahr reicht, §7), Preise erfassen, Rückfrage vor dem Senden einer Bestellung (`bestellrueckfrage_aktiv`, Vorgabe an), Gültigkeit des Bestätigungs-Links für den Händler in Tagen (`bestelllink_gueltigkeit_tage`, Vorgabe 21)                                                                                                                                                                                                                                                                                                           | `manage_school_settings`                                        |

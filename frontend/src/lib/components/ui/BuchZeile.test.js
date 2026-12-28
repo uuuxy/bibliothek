@@ -168,3 +168,15 @@ describe('BuchZeile: rechts', () => {
 		expect([...li, ...links, ...rechts].filter((k) => k.startsWith('@'))).toEqual([]);
 	});
 });
+
+describe('BuchZeile: ein Symbolknopf als Aktion', () => {
+	const aktion = createRawSnippet(() => ({ render: () => '<button>Löschen</button>' }));
+	/** @param {ReturnType<typeof zeile>} s */
+	const text = (s) => s.container.querySelector('li')?.firstElementChild;
+
+	// Mit 320 px für Bild und Text rutschte er am Handy allein in eine eigene Zeile.
+	it('verlangt weniger Platz für den Text, damit der Knopf daneben bleibt', () => {
+		expect(text(zeile({ aktion, symbolAktion: true }))?.classList).toContain('basis-48');
+		expect(text(zeile({ aktion }))?.classList).toContain('basis-80');
+	});
+});

@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/ldaptest"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -395,8 +397,8 @@ func TestSperre_LDAPKontoSchliesstAmVerzeichnisdienstAuf(t *testing.T) {
 		`UPDATE benutzer SET anmeldeverfahren = 'ldap', ldap_kennung = 'mmueller' WHERE id = $1`, kontoID); err != nil {
 		t.Fatalf("Konto auf LDAP stellen: %v", err)
 	}
-	v := &miniVerzeichnis{treffer: einEintrag, passwoerter: map[string]string{testKontoDN: testKontoPasswort}}
-	starteMiniVerzeichnis(t, v)
+	v := &ldaptest.Verzeichnis{Treffer: einEintrag, Passwoerter: map[string]string{testKontoDN: testKontoPasswort}}
+	ldaptest.Starte(t, v)
 	t.Setenv(selbstanmeldeDomainVariable, "")
 
 	a := sperreAnmeldung(t, pool, time.Hour)

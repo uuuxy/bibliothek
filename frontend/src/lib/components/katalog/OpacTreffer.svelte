@@ -1,0 +1,94 @@
+<script>
+	/**
+	 * @component OpacTreffer — die Treffer der Suche im öffentlichen Katalog als Kacheln.
+	 *
+	 * @prop {any[]} ergebnisse
+	 * @prop {number} gesamt - alle Treffer; der Katalog zeigt höchstens 50
+	 * @prop {ReturnType<typeof import('./eigenesKonto.svelte.js').erzeugeEigenesKonto>} eigenes
+	 * @prop {(buch: any) => void} [onvormerken] - gibt es das Schülerkonto, lässt sich vormerken, was
+	 *   gerade verliehen ist
+	 */
+	import BuchCover from '../ui/BuchCover.svelte';
+	import Button from '../ui/Button.svelte';
+	import Ladekreis from '../ui/Ladekreis.svelte';
+	import StatusChip from '../ui/StatusChip.svelte';
+	import { anzahlText } from '../../utils/format.js';
+	import { vormerkungStand } from '../../utils/vormerkungStand.js';
+
+	/** @type {{ ergebnisse: any[], gesamt: number, eigenes: ReturnType<typeof import('./eigenesKonto.svelte.js').erzeugeEigenesKonto>, onvormerken?: (buch: any) => void }} */
+	let { ergebnisse, gesamt, eigenes, onvormerken = undefined } = $props();
+
+	/** @param {string} titelId */
+	const vormerkungZu = (titelId) => eigenes.konto?.vormerkungen.find((v) => v.titel_id === titelId);
+</script>
+
+<!-- Ist die Antwort gekappt, nennt die Zeile beide Zahlen: Sonst stünde die Kappung
+     des Servers da wie die Zahl der Bücher. Derselbe Satz wie in „Mein Portal". -->
+<p class="text-sm text-on-surface-variant mb-4">
+	{#if gesamt > ergebnisse.length}
+		{ergebnisse.length} von {anzahlText(gesamt, 'Treffer', 'Treffern')}. Ein Suchwort grenzt ein.
+	{:else}
+		{ergebnisse.length} Treffer
+	{/if}
+</p>
+<!-- Dieselbe Kachel wie im internen Katalog: Das Cover ist die Kachel, 2:3 wie ein
+     Buch, keine Karte, kein Rahmen; so wird es nicht beschnitten. -->
+<div class="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-3 gap-y-4">
+	{#each ergebnisse as book (book.id)}
+		{const vorgemerkt = $derived(vormerkungZu(book.id))}
+		<div class="flex flex-col gap-3 p-3">
+			<div class="relative">
+				<BuchCover
+					coverUrl={book.cover_url}
+					isbn={book.isbn}
+					titel={book.titel}
+					groesse="kachel"
+					nurGespeichert
+					dekorativ
+				/>
+				<!-- Nichts im Regal ist grau, nicht rot, wie im Katalog und im Portal (BestandChip). -->
+				<div class="absolute top-2 right-2">
+					<StatusChip
+						text={book.verfuegbar > 0 ? 'Verfügbar' : 'Ausgeliehen'}
+						punkt={book.verfuegbar > 0 ? 'erfolg' : 'aus'}
+					/>
+				</div>
+			</div>
+			<div class="flex flex-col gap-1 text-sm text-on-surface-variant">
+				<h3
+					class="line-clamp-2 text-title-medium leading-snug wrap-break-word text-on-surface"
+					data-tip={book.titel}
+				>
+					{book.titel}
+				</h3>
+				{#if book.autor}
+					<p class="line-clamp-1">{book.autor}</p>
+				{/if}
+				<p>{book.verfuegbar} von {book.gesamt} verfügbar</p>
+				{#if vorgemerkt}
+					<div class="mt-2">
+						{#if vorgemerkt.status === 'abholbereit'}
+							<StatusChip ton="erfolg" text={vormerkungStand(vorgemerkt)} />
+						{:else}
+							<StatusChip ton="warten" text="Vorgemerkt" />
+						{/if}
+					</div>
+				{:else if onvormerken && book.verfuegbar === 0}
+					<Button
+						variant="tonal"
+						size="sm"
+						class="mt-2 self-start"
+						disabled={eigenes.merktVor === book.id}
+						onclick={() => onvormerken(book)}
+						aria-label="{book.titel} vormerken"
+					>
+						{#if eigenes.merktVor === book.id}
+							<Ladekreis size="sm" farbe="aktuell" />
+						{/if}
+						Vormerken
+					</Button>
+				{/if}
+			</div>
+		</div>
+	{/each}
+</div>

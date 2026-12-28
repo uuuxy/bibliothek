@@ -4,13 +4,15 @@
 	 * Wie lange ausgeliehen wird und wie viel gleichzeitig — dazu der Ferien-Leseclub,
 	 * der genau diese Fristen für die Ferien pauschal ersetzt. Er steht deshalb hier
 	 * und nicht in einer eigenen Kategorie: Er ist eine Ausnahme von den Fristen
-	 * darüber, keine Sache für sich.
+	 * darüber, keine Sache für sich. Das Schülerkonto zeigt den Schülern diese Fristen, und
+	 * die Obergrenze gilt auch für ihre Vormerkungen.
 	 */
 	import Feld from '../../ui/Feld.svelte';
 	import Datumsfeld from '../../ui/Datumsfeld.svelte';
 	import KategorieRahmen from '../KategorieRahmen.svelte';
 	import Switch from '../../ui/Switch.svelte';
-	import { untrack } from 'svelte';
+	import { apiFetch } from '../../../apiFetch.js';
+	import { onMount, untrack } from 'svelte';
 
 	/** @type {{ daten: Record<string, any>, onSaved?: () => void | Promise<void> }} */
 	let { daten, onSaved } = $props();
@@ -31,7 +33,8 @@
 		max_ausleihen_schueler: start.max_ausleihen_schueler ?? 5,
 		lmf_eingangsjahrgaenge: start.lmf_eingangsjahrgaenge ?? '5, 7',
 		ferien_leseclub_aktiv: start.ferien_leseclub_aktiv ?? false,
-		ferien_leseclub_zieldatum: start.ferien_leseclub_zieldatum ?? ''
+		ferien_leseclub_zieldatum: start.ferien_leseclub_zieldatum ?? '',
+		schuelerkonto_aktiv: start.schuelerkonto_aktiv ?? false
 	};
 	let fristBuch = $state(geladen.frist_buch_tage);
 	let fristMedien = $state(geladen.frist_medien_tage);
@@ -40,13 +43,22 @@
 	let lmfEingang = $state(geladen.lmf_eingangsjahrgaenge);
 	let leseclubAktiv = $state(geladen.ferien_leseclub_aktiv);
 	let leseclubZieldatum = $state(geladen.ferien_leseclub_zieldatum);
+	let schuelerkonto = $state(geladen.schuelerkonto_aktiv);
+
+	// Die Schüler melden sich am Verzeichnisdienst an: Ohne ihn lässt sich der Schalter nur ausschalten.
+	let mitVerzeichnisdienst = $state(true);
+	onMount(async () => {
+		const res = await apiFetch('/api/auth/domain').catch(() => null);
+		if (res?.ok) mitVerzeichnisdienst = (await res.json()).ldap === true;
+	});
 
 	const eingabe = () => ({
 		geladen,
 		felder: {
 			lmf_eingangsjahrgaenge: lmfEingang,
 			ferien_leseclub_aktiv: leseclubAktiv,
-			ferien_leseclub_zieldatum: leseclubZieldatum
+			ferien_leseclub_zieldatum: leseclubZieldatum,
+			schuelerkonto_aktiv: schuelerkonto
 		},
 		zahlen: [
 			{ schluessel: 'frist_buch_tage', label: 'Leihfrist Bücher', wert: fristBuch, min: 1 },
@@ -64,7 +76,7 @@
 
 <KategorieRahmen
 	titel="Ausleihe & Fristen"
-	kurz="Rückgabefristen, Ausleih-Obergrenze und Eingangsjahrgänge der Lernmittelfreiheit"
+	kurz="Rückgabefristen, Ausleih-Obergrenze, Eingangsjahrgänge der Lernmittelfreiheit und Schülerkonto"
 	{eingabe}
 	{onSaved}
 >
@@ -84,6 +96,13 @@
 			Der Ferien-Leseclub überschreibt diese Fristen: Solange er aktiv ist, bekommt jede neue
 			Ausleihe das eingetragene Ferienende als Rückgabetermin, außer Schulbüchern und allem, was
 			Abgänger leihen. Das ist spätestens am letzten Schultag vor den Sommerferien fällig.
+		</p>
+		<p>
+			Mit dem Schülerkonto steht im Katalog neben der Suche „Deine Ausleihen“. Wer sich dort mit den
+			Zugangsdaten vom Schulportal anmeldet, sieht die eigenen Bücher mit dem Tag der Rückgabe und
+			merkt vor, was gerade verliehen ist, höchstens so viele Bücher, wie „Max. Ausleihen“ erlaubt.
+			Kommt eins zurück, liegt es wie jede Vormerkung im Abholfach. Die Leserakte findet das
+			Programm über Name und Klasse; passt keine eindeutig, bittet es in die Bibliothek.
 		</p>
 	{/snippet}
 
@@ -139,6 +158,22 @@
 				<Datumsfeld bind:value={leseclubZieldatum} etikett="Ferienende" />
 			</div>
 		{/if}
+	</div>
+
+	<div class="flex items-start justify-between gap-4 border-t border-outline-variant pt-6">
+		<div class="flex flex-col gap-1">
+			<span class="text-sm font-medium text-on-surface">Schülerkonto im Katalog</span>
+			<span class="text-sm text-on-surface-variant">
+				{mitVerzeichnisdienst
+					? 'Schüler melden sich mit ihren Zugangsdaten vom Schulportal an, sehen ihre Ausleihen und merken verliehene Bücher vor'
+					: 'Dafür braucht der Server den Verzeichnisdienst der Schule (LDAP)'}
+			</span>
+		</div>
+		<Switch
+			bind:checked={schuelerkonto}
+			etikett="Schülerkonto im Katalog umschalten"
+			disabled={!mitVerzeichnisdienst && !schuelerkonto}
+		/>
 	</div>
 </KategorieRahmen>
 

@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 26.12.2026
+Stand: 28.12.2026
 
 Oben der Fahrplan: je Schritt eine Zeile mit Kästchen, in der Reihenfolge der Arbeit. Die Nummer
 in Klammern führt zu den Einzelheiten. Einen zweiten Ort für Offenes gibt es nicht; wie die Liste
@@ -79,7 +79,7 @@ Nur, was kein Test leisten kann.
 - [x] Mein Portal, Reiter „Schulbücher“: Er führt auch Schulbücher auf, von denen es kein Exemplar gibt.
   (5.285)
 - [x] Titelmaske: Ein neues Schulbuch steht nach dem Nachschlagen der ISBN auf „Bibliothek“. (5.286)
-- [ ] Schülerkonto: Schüler sehen ihre Ausleihen und Fristen selbst. (5.287)
+- [x] Schülerkonto: Schüler sehen im Katalog ihre Ausleihen und Fristen selbst und merken vor. (5.287)
 
 ### Termin
 
@@ -118,30 +118,6 @@ Bestellung und Einkaufspreis der Exemplare zu niedrig, und die Mail nennt den Na
 
 Nächster Schritt: die Liste unter Einstellungen → Lieferanten einmal durchsehen und bei einem
 Lieferanten ohne Nachlass 0 eintragen.
-
-### 5.287 Schülerkonto
-
-Beauftragt am 25.12.2026: Schüler melden sich an und sehen ihre ausgeliehenen Bücher mit Frist. Der
-Vorschlag, noch nicht bestätigt:
-
-- **Anmeldung** mit dem Zugang, den die Schüler an den Schulrechnern haben, am Verzeichnisdienst der
-  Schule (`internal/auth/ldap.go`). Kein eigenes Passwort (A2) und keine Zeile in `benutzer`: Das
-  Programm legt über die Schüler nichts Neues an.
-- **Zuordnung** über Vorname, Nachname und Geburtsdatum wie beim LUSD-Import
-  (`repository.LUSDSchluessel`); das Verzeichnis führt alle drei. Ohne eindeutigen Treffer kommt keine
-  Liste, sondern der Hinweis auf die Bibliothek.
-- **Sichtbar** sind nur die eigenen laufenden Ausleihen mit Frist (`LadeLaufendeAusleihen`,
-  `ui/BuchZeile`), keine Forderung, keine Sperre, keine Bemerkung. Die Schüler bekommen eine eigene
-  Sitzung, die nur diese eine Tür öffnet; neun Türen verlangen heute nur irgendeine Anmeldung, darunter
-  die Live-Leitung.
-- **Stufen:** 1. Server; 2. die Seite `/konto` und der Schalter dafür in den Einstellungen, ab Werk
-  aus; 3. von zu Hause. Stufe 3 öffnet die Anmeldung zum Internet hin (A29) und braucht eine strengere
-  Bremse und die Zustimmung der Stelle, die das Verzeichnis betreut.
-- Erst an der Schule zu prüfen: ob Suchordner und Filter die Schüler treffen, ob das Dienstkonto das
-  Geburtsdatum lesen darf und wie es im Verzeichnis geschrieben ist. Bisher sucht das Programm dort nur
-  Personen mit einer Zeile in `benutzer`; ein Suchordner ohne die Schüler fiele deshalb nicht auf.
-
-Zurückgestellt, bis das an der Schule geklärt ist. Nächster Schritt: die Antwort, ob es so gebaut wird.
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 

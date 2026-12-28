@@ -336,7 +336,7 @@ func TestAnmelden_MailserverAusfallIstKeinFalschesPasswort(t *testing.T) {
 	}
 }
 
-// Der Rumpf der Anmeldung ist begrenzt (anmeldeRumpfMaxBytes): Ohne eigene Grenze gälte die
+// Der Rumpf der Anmeldung ist begrenzt (AnmeldeRumpfMaxBytes): Ohne eigene Grenze gälte die
 // Grenze des Servers von 100 MB für die Importe, und wer nicht angemeldet ist, könnte je Aufruf
 // einen Text von 100 MB in den Decoder schieben. Ohne die Grenze liefert der Test 401 (der Rumpf
 // wird gelesen und als falsches Passwort behandelt) statt 400.
@@ -352,7 +352,7 @@ func TestAnmelden_UebergrosserRumpfWirdAbgewiesen(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	rumpf := `{"email":"x@example.test","password":"` + strings.Repeat("a", anmeldeRumpfMaxBytes) + `"}`
+	rumpf := `{"email":"x@example.test","password":"` + strings.Repeat("a", AnmeldeRumpfMaxBytes) + `"}`
 	rec := rufeAnmelden(t, a, mock, rumpf)
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("Status = %d; erwartet 400 — der Rumpf darf nicht bis zur Anmeldung kommen", rec.Code)

@@ -174,6 +174,15 @@ func (s *Server) verlangeRecht(recht string, oder ...string) func(http.Handler) 
 	}
 }
 
+// verlangeSchueler lässt eine Anfrage nur mit dem Token des Schülerkontos durch
+// (tuer.Basis.PruefeSchueler). Eine Sitzung des Personals öffnet diese Türen nicht, das Token
+// keine anderen.
+func (s *Server) verlangeSchueler(next http.Handler) http.Handler {
+	return uuidPfadMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		s.PruefeSchueler(w, r, next)
+	}))
+}
+
 // tokenPfade sind die einzigen Pfade, die ein Geheimnis tragen: Im Bestätigungs-Link an
 // den Lieferanten steht der Token in der Adresse, sowohl beim Aufruf der Seite selbst
 // als auch bei ihren API-Aufrufen. Die längere Variante steht zuerst, damit sie greift.

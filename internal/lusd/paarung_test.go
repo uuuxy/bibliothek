@@ -36,8 +36,8 @@ func TestIstKlassenNachbar(t *testing.T) {
 		{"9F1", "10F1", true}, {"10F1", "11F1", true}, {"11", "12", true},
 	}
 	for _, f := range faelle {
-		if got := istKlassenNachbar(f.a, f.b); got != f.soll {
-			t.Errorf("istKlassenNachbar(%q,%q)=%v, erwartet %v", f.a, f.b, got, f.soll)
+		if got := IstKlassenNachbar(f.a, f.b); got != f.soll {
+			t.Errorf("IstKlassenNachbar(%q,%q)=%v, erwartet %v", f.a, f.b, got, f.soll)
 		}
 	}
 }

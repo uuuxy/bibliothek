@@ -18,6 +18,11 @@ verweisen die §-Angaben hin.
 - **Katalog** (`https://<schule>/katalog`): höchstens 50 Treffer; gibt es mehr, steht die
   Gesamtzahl darüber. Vorn steht, wessen Titel mit den getippten Wörtern beginnt, wie an der
   Ausleihe. Je Titel stehen Cover und „N von M verfügbar“.
+- **Schülerkonto** im Katalog, wenn es unter _Einstellungen → Ausleihe & Fristen_ eingeschaltet ist:
+  Unter „Deine Ausleihen“ sehen Schüler nach der Anmeldung mit den Zugangsdaten vom Schulportal ihre
+  Bücher mit dem Tag der Rückgabe und merken vor, was ganz verliehen ist, höchstens so viele Bücher,
+  wie _Max. Ausleihen_ erlaubt. An der Theke ist es eine Vormerkung wie jede andere. Eine Nachricht
+  bekommt das Kind nicht; „Abholbereit bis“ steht dort. (§16.4)
 - **Monitor** (`https://<schule>/monitor`): Buch des Monats hat die meisten Ausleihen in 30 Tagen.
   Schulbücher kommen nicht vor, Klassensätze an Lehrkräfte zählen nicht. Die Folie _Heute_ nennt
   Stunden und Klassen des Tages; der Hinweis aus dem Plan ist dort für alle lesbar. Der Monitor
@@ -510,5 +515,9 @@ aufzuheben oder zu übergehen. Ein Durchgang mit einem Screenreader hat nicht st
   nicht am Rechner; das Programm liest den Bindestrich auch vorher, andere Programme am Rechner erst
   danach. Ausdrucken für den eigenen Betrieb erlaubt die Anleitung in ihrem Impressum; ins Programm
   kommt sie nur als Link, weil sein Code öffentlich ist.
+- **Ein Kind kommt nicht in sein Schülerkonto** („wir finden dich nicht eindeutig in der Leserdatei“):
+  Name und Klasse müssen in der Leserdatei stehen wie im Schulportal; ein zweiter Vorname darf auf
+  einer Seite fehlen. Steht dort „Benutzername oder Passwort stimmt nicht“, gelten die Zugangsdaten vom
+  Schulportal, die Bibliothek kann sie nicht ändern.
 - **Netz weg:** Die Theke bleibt bedienbar und sperrt sich nicht. Namen suchen geht nicht, weil auf dem
   Theken-Rechner keine Personendaten stehen.

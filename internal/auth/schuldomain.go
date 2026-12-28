@@ -35,6 +35,6 @@ type domainAntwort struct {
 func Domain() http.HandlerFunc {
 	return func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set(headerContentType, contentTypeJSON)
-		httpresp.SchreibeJSON(w, domainAntwort{Domain: SelbstanmeldeDomain(), LDAP: leseLDAPKonfig().istEingerichtet()})
+		httpresp.SchreibeJSON(w, domainAntwort{Domain: SelbstanmeldeDomain(), LDAP: IstLDAPEingerichtet()})
 	}
 }

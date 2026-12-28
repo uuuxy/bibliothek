@@ -48,7 +48,7 @@ func Entsperren(pool db.Pool, anmeldung *Anmeldung) http.HandlerFunc {
 			return
 		}
 
-		r.Body = http.MaxBytesReader(w, r.Body, anmeldeRumpfMaxBytes)
+		r.Body = http.MaxBytesReader(w, r.Body, AnmeldeRumpfMaxBytes)
 		var anfrage entsperrenAnfrage
 		if err := json.NewDecoder(r.Body).Decode(&anfrage); err != nil {
 			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, apierrors.MeldungAnfrageUnlesbar, err)

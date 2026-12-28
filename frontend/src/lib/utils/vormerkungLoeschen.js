@@ -11,18 +11,22 @@ import { melde } from '../../inventur/lib/store.svelte.js';
 export const loeschtVormerkung = new SvelteSet();
 
 /**
- * Löscht eine Vormerkung nach der Rückfrage, in der Leser- wie in der Buchakte. Lag das Buch für
- * den Leser an der Theke im Abholfach, nennt der Hinweis dort es danach nicht mehr; die anderen
- * Plätze erfahren es über die Live-Leitung (OmniboxThekeHinweise).
+ * Löscht eine Vormerkung nach der Rückfrage, in der Leser- wie in der Buchakte und im
+ * Schülerkonto. Lag das Buch für den Leser an der Theke im Abholfach, nennt der Hinweis dort es
+ * danach nicht mehr; die anderen Plätze erfahren es über die Live-Leitung (OmniboxThekeHinweise).
  * @param {{ id: string, status?: string, titel?: string, schueler_id?: string }} v
+ * @param {() => Promise<Response>} [sende] die Anfrage, im Schülerkonto die eigene
  * @returns {Promise<boolean>} ob die Vormerkung gelöscht ist
  */
-export async function loescheVormerkung(v) {
+export async function loescheVormerkung(
+	v,
+	sende = () => apiFetch(`/api/vormerkungen/${v.id}`, { method: 'DELETE' })
+) {
 	if (loeschtVormerkung.has(v.id)) return false;
 	if (!(await loeschenBestaetigen('Vormerkung löschen?'))) return false;
 	loeschtVormerkung.add(v.id);
 	try {
-		const res = await apiFetch(`/api/vormerkungen/${v.id}`, { method: 'DELETE' });
+		const res = await sende();
 		if (!res.ok) {
 			melde(await leseApiFehler(res, 'Fehler beim Löschen'), 'error');
 			return false;

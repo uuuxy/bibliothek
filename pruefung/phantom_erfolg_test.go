@@ -227,6 +227,7 @@ var phantomBestand = map[string]int{
 	"internal/testdaten/bestellung.go:SetzeOeffentlicheAdresse":   2,
 	"internal/testdaten/etikett.go:SetzeVermerkSchuelerbuecherei": 2,
 	"internal/testdaten/leser.go:SetzeKlassenleitung":             1,
+	"internal/testdaten/leser.go:SchalteSchuelerkontoEin":         2,
 	"internal/testdaten/rechte.go:SetzeGenauEinRecht":             2,
 	"internal/testdaten/schaden.go:SetzeBescheidAngaben":          2,
 	"internal/testdaten/schaden.go:LegeLernmittelAn":              1,

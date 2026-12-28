@@ -37,6 +37,8 @@ Menüpunkt zum Ordner und nennt die Stelle für häufige Änderungen.
   Cover und Verfügbarkeit, Bibliotheks-Monitor (`/monitor`) als Endlos-Slideshow für den
   Bildschirm im Flur (Buch des Monats, Neuzugänge, Beliebt diese Woche). Beide liefern nur
   Titeldaten, nie Ausleiher.
+- **Schülerkonto im Katalog** (ab Werk aus) — Schüler melden sich mit den Zugangsdaten vom
+  Schulportal an, sehen ihre Ausleihen mit Frist und merken verliehene Bücher vor.
 - **Kollegium** — eigenes Portal, Selbstanmeldung mit dem Schul-Postfach, Klassensatz-
   Reservierungen, Meldungen an die Bibliothek und die eigenen Ausleihen. Das ist der Grundzustand
   jeder Lehrkraft und keine vergebene Rolle; Rollen (Leitung, Mitarbeiter, Helfer, Admin)

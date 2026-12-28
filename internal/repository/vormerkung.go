@@ -43,9 +43,12 @@ var ErrVormerkungExemplarFrei = errors.New("ein exemplar des titels ist frei")
 
 // Vormerkung ist die Vormerkung eines Schülers auf einen Titel.
 type Vormerkung struct {
-	ID           string    `json:"id"`
-	TitelID      string    `json:"titel_id"`
-	TitelName    string    `json:"titel"`
+	ID        string `json:"id"`
+	TitelID   string `json:"titel_id"`
+	TitelName string `json:"titel"`
+	// ISBN und CoverURL sind für das Bild des Buchs im Schülerkonto.
+	ISBN         string    `json:"isbn,omitempty"`
+	CoverURL     string    `json:"cover_url,omitempty"`
 	Notiz        string    `json:"notiz,omitempty"`
 	ErstelltAm   time.Time `json:"erstellt_am"`
 	SchuelerID   string    `json:"schueler_id,omitempty"`
@@ -151,35 +154,26 @@ var ErrVormerkungFilterFehlt = errors.New("vormerkungen ohne titel und ohne sch�
 // Titel fehlt, wer im Papierkorb liegt: Er wird nicht bedient, bis er zurückkommt. Ohne einen der
 // beiden Filter liefert es ErrVormerkungFilterFehlt.
 func (a *VormerkungsAbfragen) LadeListe(ctx context.Context, titelID, schuelerID string) ([]Vormerkung, error) {
-	var rows pgx.Rows
-	var err error
-
-	if titelID != "" {
-		rows, err = a.db.Query(ctx, `
-			SELECT v.id, v.titel_id, bt.titel, COALESCE(v.notiz, ''), v.erstellt_am,
-			       COALESCE(s.id::text, ''), COALESCE(s.vorname || ' ' || s.nachname || ', ' || s.klasse, ''),
-			       v.status, v.bereitgestellt_bis
-			FROM vormerkungen v
-			JOIN buecher_titel bt ON bt.id = v.titel_id
-			LEFT JOIN schueler s ON s.id = v.schueler_id
-			WHERE v.titel_id = $1 AND s.deleted_at IS NULL
-			ORDER BY v.erstellt_am ASC
-		`, titelID)
-	} else if schuelerID != "" {
-		rows, err = a.db.Query(ctx, `
-			SELECT v.id, v.titel_id, bt.titel, COALESCE(v.notiz, ''), v.erstellt_am,
-			       COALESCE(s.id::text, ''), COALESCE(s.vorname || ' ' || s.nachname || ', ' || s.klasse, ''),
-			       v.status, v.bereitgestellt_bis
-			FROM vormerkungen v
-			JOIN buecher_titel bt ON bt.id = v.titel_id
-			LEFT JOIN schueler s ON s.id = v.schueler_id
-			WHERE v.schueler_id = $1
-			ORDER BY v.erstellt_am ASC
-		`, schuelerID)
-	} else {
+	var bedingung, kennung string
+	switch {
+	case titelID != "":
+		bedingung, kennung = "v.titel_id = $1 AND s.deleted_at IS NULL", titelID
+	case schuelerID != "":
+		bedingung, kennung = "v.schueler_id = $1", schuelerID
+	default:
 		return nil, ErrVormerkungFilterFehlt
 	}
 
+	rows, err := a.db.Query(ctx, `
+		SELECT v.id, v.titel_id, bt.titel, COALESCE(bt.isbn, ''), COALESCE(bt.cover_url, ''),
+		       COALESCE(v.notiz, ''), v.erstellt_am,
+		       COALESCE(s.id::text, ''), COALESCE(s.vorname || ' ' || s.nachname || ', ' || s.klasse, ''),
+		       v.status, v.bereitgestellt_bis
+		FROM vormerkungen v
+		JOIN buecher_titel bt ON bt.id = v.titel_id
+		LEFT JOIN schueler s ON s.id = v.schueler_id
+		WHERE `+bedingung+`
+		ORDER BY v.erstellt_am ASC`, kennung)
 	if err != nil {
 		return nil, err
 	}
@@ -188,8 +182,8 @@ func (a *VormerkungsAbfragen) LadeListe(ctx context.Context, titelID, schuelerID
 	var vormerkungen []Vormerkung
 	for rows.Next() {
 		var v Vormerkung
-		if err := rows.Scan(&v.ID, &v.TitelID, &v.TitelName, &v.Notiz, &v.ErstelltAm, &v.SchuelerID, &v.SchuelerName,
-			&v.Status, &v.BereitgestelltBis); err != nil {
+		if err := rows.Scan(&v.ID, &v.TitelID, &v.TitelName, &v.ISBN, &v.CoverURL, &v.Notiz, &v.ErstelltAm,
+			&v.SchuelerID, &v.SchuelerName, &v.Status, &v.BereitgestelltBis); err != nil {
 			return nil, err
 		}
 		vormerkungen = append(vormerkungen, v)
@@ -213,6 +207,16 @@ func (a *VormerkungsAbfragen) LegeAn(ctx context.Context, titelID, notiz, schuel
 		return "", err
 	}
 	defer db.Verwerfe(ctx, tx)
+	id, err := schreibeVormerkung(ctx, tx, titelID, notiz, schuelerID)
+	if err != nil {
+		return "", err
+	}
+	return id, tx.Commit(ctx)
+}
+
+// schreibeVormerkung prüft Schüler und Titel und schreibt die Vormerkung, für die Theke (LegeAn)
+// und das Schülerkonto (LegeEigeneAn).
+func schreibeVormerkung(ctx context.Context, tx pgx.Tx, titelID, notiz, schuelerID string) (string, error) {
 	if schuelerID != "" {
 		if err := pruefeSchuelerFuerVormerkung(ctx, tx, titelID, schuelerID); err != nil {
 			return "", err
@@ -223,7 +227,7 @@ func (a *VormerkungsAbfragen) LegeAn(ctx context.Context, titelID, notiz, schuel
 	}
 
 	var id string
-	err = tx.QueryRow(ctx, `
+	err := tx.QueryRow(ctx, `
 		INSERT INTO vormerkungen (titel_id, notiz, schueler_id)
 		VALUES ($1, NULLIF($2, ''), NULLIF($3, '')::uuid)
 		RETURNING id
@@ -236,10 +240,7 @@ func (a *VormerkungsAbfragen) LegeAn(ctx context.Context, titelID, notiz, schuel
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "vormerkungen_titel_id_schueler_id_key" {
 		return "", ErrVormerkungBereitsVorhanden
 	}
-	if err != nil {
-		return "", err
-	}
-	return id, tx.Commit(ctx)
+	return id, err
 }
 
 // pruefeTitelFuerVormerkung lehnt einen Titel ab, den es nicht gibt (ErrTitelNichtGefunden) oder
@@ -283,8 +284,7 @@ func pruefeTitelFuerVormerkung(ctx context.Context, tx pgx.Tx, titelID string) e
 func pruefeSchuelerFuerVormerkung(ctx context.Context, tx pgx.Tx, titelID, schuelerID string) error {
 	var aktiv bool
 	err := tx.QueryRow(ctx, `
-		SELECT deleted_at IS NULL AND COALESCE(ist_abgaenger, false) = false AND anonymized_at IS NULL
-		FROM schueler WHERE id = $1 FOR SHARE`, schuelerID).Scan(&aktiv)
+		SELECT `+sqlSchuelerAktiv+` FROM schueler WHERE id = $1 FOR SHARE`, schuelerID).Scan(&aktiv)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ErrVormerkungNurFuerSchueler
 	}
@@ -320,21 +320,28 @@ func pruefeSchuelerFuerVormerkung(ctx context.Context, tx pgx.Tx, titelID, schue
 // Exemplar gälte als frei. Geliefert wird der Leser, dessen Akte sich geändert hat; leer, wenn ein
 // zweiter nachgerückt ist.
 func (a *VormerkungsAbfragen) Loesche(ctx context.Context, id string) (string, error) {
+	return a.loesche(ctx, id, "")
+}
+
+// loesche löscht die Vormerkung; mit nurVon nur, wenn sie diesem Schüler gehört. Eine fremde ist
+// dann ErrVormerkungNichtGefunden, wie eine, die es nicht gibt.
+func (a *VormerkungsAbfragen) loesche(ctx context.Context, id, nurVon string) (string, error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
 		return "", err
 	}
 	defer db.Verwerfe(ctx, tx)
-	if err := sperreAbholfach(ctx, tx, `id = $1`, id); err != nil {
+	const diese = `id = $1 AND ($2 = '' OR schueler_id::text = $2)`
+	if err := sperreAbholfach(ctx, tx, diese, id, nurVon); err != nil {
 		return "", err
 	}
 	var titelID, leserID string
 	var bereitgestellt *string
 	err = tx.QueryRow(ctx, `
-		DELETE FROM vormerkungen WHERE id = $1
+		DELETE FROM vormerkungen WHERE `+diese+`
 		RETURNING titel_id::text, COALESCE(schueler_id::text, ''),
 		          CASE WHEN status = 'abholbereit' THEN bereitgestellt_exemplar_id::text END`,
-		id).Scan(&titelID, &leserID, &bereitgestellt)
+		id, nurVon).Scan(&titelID, &leserID, &bereitgestellt)
 	// Keine Zeile heißt unbekannte ID; „gelöscht" wäre dann falsch.
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", ErrVormerkungNichtGefunden

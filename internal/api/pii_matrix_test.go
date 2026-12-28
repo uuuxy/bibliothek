@@ -28,9 +28,13 @@ import (
 // beim Anlegen der Zeile von Hand an der Tür nachzuprüfen: Diese Tests erzwingen, dass die
 // Einordnung stattfindet, pii_antwort_pg_test.go misst ihr Ergebnis auf dem Lesepfad.
 
+// rechtSchuelerkonto steht in der Rechte-Spalte, wo eine Route das Token des Schülerkontos
+// verlangt.
+const rechtSchuelerkonto = "Schülerkonto"
+
 type matrixZeile struct {
 	Route  string // "GET /api/vormerkungen"
-	Recht  string // "view_students", "öffentlich", "Sitzung", ...
+	Recht  string // "view_students", "öffentlich", "Sitzung", "Schülerkonto", ...
 	Stufe  string // "0".."3"
 	Quelle string // Dateiname laut Abschnittsüberschrift im Dokument
 }
@@ -190,12 +194,18 @@ func TestPIIMatrixRechtStimmtMitCodeUeberein(t *testing.T) {
 			// Keine Prüfung des Zugriffs davor: Token-Routen weisen sich über den Token im
 			// Link aus, selbst prüfende (internal/auth/*) prüfen das Sitzungscookie in der Tür.
 			if strings.Contains(zeile, "verlangeRecht(") ||
-				strings.Contains(zeile, "VerlangeAnmeldung(") {
+				strings.Contains(zeile, "VerlangeAnmeldung(") ||
+				strings.Contains(zeile, "verlangeSchueler(") {
 				t.Errorf("%s: Matrix sagt %q, Code hat einen Wrapper: %s", route, z.Recht, strings.TrimSpace(zeile))
 			}
 			continue
 		case "Sitzung":
 			if !strings.Contains(zeile, "VerlangeAnmeldung(") {
+				t.Errorf("%s: Matrix dokumentiert Recht %q, die Registrierung sagt etwas anderes: %s", route, z.Recht, strings.TrimSpace(zeile))
+			}
+			continue
+		case rechtSchuelerkonto:
+			if !strings.Contains(zeile, "verlangeSchueler(") {
 				t.Errorf("%s: Matrix dokumentiert Recht %q, die Registrierung sagt etwas anderes: %s", route, z.Recht, strings.TrimSpace(zeile))
 			}
 			continue
@@ -222,5 +232,24 @@ func TestPIIMatrixOeffentlichIstStufe0(t *testing.T) {
 		if ohneSitzung && z.Stufe != "0" {
 			t.Errorf("%s ist ohne Fachrecht erreichbar (%s), aber als Stufe %s eingestuft — solche Routen müssen Stufe 0 sein", route, z.Recht, z.Stufe)
 		}
+	}
+}
+
+// TestPIIMatrixSchuelerkontoIstHoechstensStufe1: Das Schülerkonto läuft am offenen Katalog, oft an
+// einem Rechner für alle. Dort steht über den angemeldeten Schüler, was auch die Theke zeigt, und
+// nichts darüber: kein Geburtsdatum, keine Sperre mit Grund, keine Forderung.
+func TestPIIMatrixSchuelerkontoIstHoechstensStufe1(t *testing.T) {
+	gefunden := 0
+	for route, z := range leseMatrix(t) {
+		if z.Recht != rechtSchuelerkonto {
+			continue
+		}
+		gefunden++
+		if z.Stufe > "1" {
+			t.Errorf("%s steht hinter dem Schülerkonto, aber auf Stufe %s — erlaubt ist höchstens Stufe 1", route, z.Stufe)
+		}
+	}
+	if gefunden == 0 {
+		t.Fatal("keine Zeile mit dem Recht „" + rechtSchuelerkonto + "“ gefunden, diese Prüfung wäre still grün")
 	}
 }

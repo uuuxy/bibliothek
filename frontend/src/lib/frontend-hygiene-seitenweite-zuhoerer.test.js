@@ -28,7 +28,9 @@ const OHNE_SCHILD = {
 const NAME_AUS_VARIABLE = {
 	'src/lib/stores/leerlaufSperre.svelte.js':
 		'zählt Bedienung für die Uhr der Sperre; aktivitaet() steigt aus, solange gesperrt ist',
-	'src/lib/components/auth/sperrSchild.js': 'der Schild selbst'
+	'src/lib/components/auth/sperrSchild.js': 'der Schild selbst',
+	'src/lib/utils/leerlauf.js':
+		'zählt Bedienung am Schülerkonto des Katalogs, einer öffentlichen Seite ohne Sperre'
 };
 
 /**

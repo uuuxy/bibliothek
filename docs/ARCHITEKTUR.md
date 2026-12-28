@@ -56,7 +56,7 @@ der Grund meist als Randbedingung in Kapitel 2 oder in [Kapitel 9](#9-architektu
 | F3  | Bis zu acht Stationen gleichzeitig, ohne Doppelbuchung und ohne Phantom-Erfolg                       | `migrations/033_unique_active_loan.sql`, `internal/sse/`                       |
 | F4  | Mahnstufe steigt nur beim PDF-Druck; Listen gehen an die Klassenleitung                              | `internal/api/mahnwesen/mahnbriefe.go`                                         |
 | F5  | Schülerdaten unter DSGVO: Fristen, Karenz, Anonymisierung, verschlüsselte Fotos, Auskunft, Protokoll | `internal/jobs/cron_dsgvo*.go`, `internal/crypto`, [SECURITY.md](SECURITY.md) |
-| F6  | Öffentliche Seiten (`/katalog`, `/monitor`) mit Titeldaten, nie Personendaten                        | `internal/api/portal/opac.go`, `internal/api/portal/monitor.go`                |
+| F6  | Öffentliche Seiten (`/katalog`, `/monitor`) mit Titeldaten, nie Personendaten; im Katalog das Schülerkonto hinter einer eigenen Anmeldung (A31) | `internal/api/portal/opac.go`, `internal/api/portal/monitor.go`, `internal/api/portal/schuelerkonto.go` |
 | F7  | „Mein Portal“ mit Selbstanmeldung, Klassensatz-Reservierung, Meldungen und den eigenen Ausleihen     | `internal/auth/selbstanmeldung.go`, `frontend/src/lib/components/portal/KollegiumPortal.svelte` |
 | F8  | Übernahme des Altbestands aus der bisherigen Bibliothekssoftware, verlustfrei und nachweisbar                                       | `internal/altsoftware`, `internal/altsoftwareexcel`, `internal/uebernahme`, `cmd/altsoftware-altbestand`, `cmd/altsoftware-paket` |
 | F9  | Bestellwesen bis zum Wareneingang, mit Bestätigungslink für Händler                                  | `internal/api/bestellung/bestellbestaetigung*.go`                              |
@@ -97,7 +97,7 @@ verliert (Q2 vor Q4).
 | Mitarbeiter                        | Tagesgeschäft an der Theke ohne Systemwissen                      | Omnibox; Fehler sagen auf Deutsch die nächste Handlung                                     |
 | Helfer (Eltern, Hilfskräfte)       | Ausleihe, Rückgabe, Auskunft zum Bestand                          | Drei Rechte (`perform_actions`, `view_books`, `view_stock_books`); die Akte hängt an `view_students` |
 | Kollegium                          | Selbst anmelden, Klassensätze reservieren, LMF-Termine, Meldungen, eigene Ausleihen | Selbstanmeldung mit Freischaltung durch die Bibliothek; Portal am Recht `create_reservations` |
-| Schüler und Eltern                 | Sehen, ob ein Buch da ist, ohne Konto                             | Öffentlicher Katalog und Monitor nur mit Titeldaten                                        |
+| Schüler und Eltern                 | Sehen, ob ein Buch da ist, ohne Konto; Schüler dazu ihre Ausleihen | Öffentlicher Katalog und Monitor nur mit Titeldaten; Schülerkonto im Katalog, ab Werk aus (A31) |
 | Sekretariat                        | Schülerdaten ohne Doppelerfassung; Versetzung und Abgang          | LUSD-Import mit Zuordnung, Umbenennung und Karenz ([LUSD.md](LUSD.md))                     |
 | Datenschutzbeauftragte(r)          | Fristen, Rechtsgrundlagen, Verzeichnis, Auskunft                  | PII-Matrix mit Gate, Löschroutinen, Entwürfe unter `docs/datenschutz/`                     |
 | Schulträger                        | Zugangs- und Abgangsbuch, Bestandsnachweis, getrennte Töpfe       | Bestandsbücher mit Druckblatt, Mittelherkunft an der Bestellung ([mittel_konzept.md](mittel_konzept.md)) |
@@ -193,7 +193,7 @@ Anmeldequelle und für die Nachsicht mit alten Barcodes.
 | `gosec`, CodeQL, Trivy, `npm audit`                         | Unabhängige Blickwinkel; begründete Nicht-Befunde in `.jules/sentinel.md`               |
 | Playwright gegen den gebauten Container                     | e2e misst, was ausgeliefert wird                                                        |
 | `internal/pgtest`, `*_pg_test.go`                           | Constraints lassen sich nicht mocken; ohne `TEST_DATABASE_URL` meldet der Hook die übersprungenen Tests |
-| `internal/smtptest`, `internal/pdftest`                     | Mail und PDF werden am Ergebnis geprüft                                                 |
+| `internal/smtptest`, `internal/pdftest`, `internal/ldaptest` | Mail, PDF und die Anmeldung am Verzeichnisdienst werden am Ergebnis geprüft             |
 | `scripts/api_inventar.sh`                                   | Erzeugt [api_inventar.md](api_inventar.md): Routen gegen Aufrufer, in beide Richtungen  |
 
 ---
@@ -472,7 +472,7 @@ project“); oben daneben nur `pruefung/`, `docs/` und `scripts/`.
 | `internal/pdf/`, `internal/mailservice/`, `internal/sse/`, `internal/apierrors/` | Dokumente (8.9); Mail (8.10); SSE (5.4.4); Fehlerantworten (8.6)    |
 | `internal/db/`           | Pool, Migrationen, Rechte je Rolle ab Werk (`rechte_vorgabe.go`), erster Admin                    |
 | `internal/pkg/`          | Regeln und Hilfen ohne Abhängigkeit nach oben (Tabelle unten)                                     |
-| `internal/pgtest/`, `smtptest/`, `pdftest/`, `xlsxtest/`, `testdaten/`, `testweg/`, `tuertest/`, `routertest/` | Prüfhilfen, nur von Tests eingebunden |
+| `internal/pgtest/`, `smtptest/`, `ldaptest/`, `pdftest/`, `xlsxtest/`, `testdaten/`, `testweg/`, `tuertest/`, `routertest/` | Prüfhilfen, nur von Tests eingebunden |
 | `migrations/`, `docs/` (Go) | Schritte des Schemas, laufen beim Start; Gates der Dokumente                                   |
 
 ##### Themen unter `internal/api/`
@@ -922,6 +922,8 @@ Inaktivität oder 10 Stunden nach der letzten Passworteingabe: 423 bis zur Einga
 Ein Aussetzer der Datenbank ergibt 503, nicht 401, und „gesperrt“ ist 423: Beides soll den
 Arbeitsplatz nicht abmelden.
 
+Schüler melden sich im Katalog an, mit eigener Tür und eigenem Token statt Sitzung (A31).
+
 ---
 
 ### 6.2 Scan an der Theke (der Kernablauf)
@@ -1366,7 +1368,7 @@ Stellen zugleich.
 | Rate-Limit         | 100 Anfragen je Sekunde und Anmeldung, ohne gültige Anmeldung je IP, je IP zusammen höchstens das Zehnfache (`anfrageBremse`): Hinter dem Router einer Schule kommen alle Geräte mit einer IP an; ohne Bilder, Barcodes, Passbilder und Programmdateien (`/api/images/cover`, `/uploads/`, `/api/barcode`, `GET /api/schueler/<Ausweisnummer>/photo`, `/assets/`); die Abweisung trägt `Retry-After: 1`, und die Oberfläche wiederholt sie still (`anfrageBremse.js`); der Aufbau der Live-Leitung (`/events`) zählt mit; je Konto höchstens 20 SSE-Ströme, zusammen 1000 (429); der teure Zweig des Cover-Proxys hat eine eigene Bremse |
 | CSRF               | Double-Submit-Cookie; `GET /api/csrf-token` vor der ersten Änderung                             |
 | Anmeldung          | IMAP über TLS oder LDAP; kein gespeichertes Passwort (A2, A30)                                  |
-| Brute-Force        | Schlüssel `lower(email)\|ip`, 5 Fehlversuche je 15 Minuten, je Adresse allein 50; nur nach IP sperrte eine Schul-NAT die ganze Schule aus (`internal/api/anmelde_bremse.go`) |
+| Brute-Force        | Schlüssel `lower(email)\|ip`, 5 Fehlversuche je 15 Minuten, je Adresse allein 50; nur nach IP sperrte eine Schul-NAT die ganze Schule aus (`internal/api/anmelde_bremse.go`); das Schülerkonto zählt für sich und je Benutzername (A31) |
 | Sitzung            | JWT nur HMAC, 12 h, erneuert ab der Hälfte; 10 h nach der Passworteingabe 423; Cookie `HttpOnly`, `SameSite=Strict`, `Secure`; Sperrliste |
 | Fail-closed        | Ist Sperrliste oder Kontostatus nicht lesbar: 503, nicht durchlassen und nicht 401              |
 | Rechte             | `verlangeRecht` je Route: Recht, Kontostatus, UUID                                              |
@@ -1992,6 +1994,7 @@ Commits. ⚠️ heißt: sieht aus wie ein Fehler, ist die Antwort auf einen Vorf
 | A28 | Keine erzeugten Typen für die Antworten des Servers                   |
 | A29 | Von außen nur die Bestellseite; die Grenze zieht Caddy                |
 | A30 | LDAP neben IMAP, je Konto; erst das Konto, dann der Server            |
+| A31 | Schülerkonto im Katalog: eigenes Token, keine Zeile in `benutzer`     |
 
 ---
 
@@ -2193,7 +2196,7 @@ einer Struktur, die `nil` bleibt, kommt weiter als `null` an).
 ### A29 — Von außen nur die Bestellseite; die Grenze zieht Caddy
 
 Von außerhalb des Schulnetzes sind nur die Bestätigungsseite des Hauptlieferanten und `/health`
-erreichbar, auch nicht die Anmeldung. Caddy sieht Absenderadresse und Pfad, eine Firewall bei HTTPS
+erreichbar, auch nicht die Anmeldung und nicht der Katalog mit dem Schülerkonto. Caddy sieht Absenderadresse und Pfad, eine Firewall bei HTTPS
 nur den Port (`update_caddy.sh`, `SCHULNETZ`; ohne Wert ist alles offen). Neue Türen für den
 Lieferanten gehören unter `/api/public/bestellung/`, Seiten unter `/bestellung/`. Einrichtung:
 DEPLOYMENT.md 3. Ob die Firewall der Schule die Absenderadresse stehen lässt, zeigt nur die Probe an der
@@ -2205,8 +2208,8 @@ Jedes Konto nennt sein Verfahren (`benutzer.anmeldeverfahren`: `imap` oder `ldap
 ein LDAP-Konto trägt seine Kennung (`ldap_kennung`). Geprüft wird mit Suchen-dann-Binden
 (`LDAP_BIND_DN`, `LDAP_FILTER`, `LDAP_BASIS_DN`). Erst wird das Konto gelesen, dann sein Server
 gefragt; eine Eingabe ohne Konto erreicht keinen Server, damit ein Verzeichnis, das nach
-Fehlversuchen sperrt, keine Konten sperrt. Die Ausnahme ist die Selbstanmeldung, die den
-Mailserver fragt, ob es das Postfach gibt.
+Fehlversuchen sperrt, keine Konten sperrt. Ausnahmen sind die Selbstanmeldung, die den
+Mailserver fragt, ob es das Postfach gibt, und das Schülerkonto (A31).
 
 - Die Kennung öffnet ein Konto wie die E-Mail und geht durch dieselbe Tür (`manage_users`,
   Admin-Schutz, Protokoll); das eigene Verfahren und die eigene Kennung ändert niemand selbst (`pruefeSelbstschutz`).
@@ -2228,6 +2231,35 @@ Mailserver fragt, ob es das Postfach gibt.
 Fundstelle: `internal/auth/ldap.go`, `internal/auth/anmelden.go`, `internal/api/benutzer/konto_pruefungen.go`,
 `internal/api/tuer/ldap_kennung.go`; Gates `internal/auth/ldap_test.go`, `internal/auth/anmelden_verfahren_test.go`,
 `internal/repository/anmeldeverfahren_pg_test.go`, `internal/api/leser/leser_anlegen_ldap_pg_test.go`.
+
+### A31 — Schülerkonto im Katalog: eigenes Token, keine Zeile in `benutzer`
+
+Schüler melden sich am Verzeichnisdienst an und bekommen ein Token, das nur die vier Türen unter
+`/api/public/schuelerkonto` öffnet. Eine Zeile in `benutzer` gäbe jedem Schüler eine Sitzung, und mehrere
+Türen des Personals verlangen nur irgendeine Anmeldung, darunter die Live-Leitung. Der Schlüssel des
+Tokens ist aus `JWT_SECRET` abgeleitet, aber ein anderer als der der Sitzungen: Keines gilt als das
+andere.
+
+- Das Token steht im Speicher der Seite und im Kopf `Authorization`, nicht in einem Cookie. Neuladen
+  meldet ab, und an einem Rechner, an dem auch das Personal arbeitet, berühren sich beide nicht. Es gilt
+  höchstens eine Stunde; jede Anfrage prüft dazu, ob das Schülerkonto noch eingeschaltet und der Schüler
+  noch aktiv ist (`tuer.Basis.PruefeSchueler`).
+- Eine Kennung des Verzeichnisdienstes führt die Leserdatei nicht; anders als in A30 geht die Eingabe
+  deshalb gleich an den Server. Dafür zählt die Bremse je Benutzername allein, ohne Adresse: Nach fünf
+  Fehlversuchen in 15 Minuten fragt sie den Verzeichnisdienst nicht mehr, damit der Katalog niemanden
+  am Schulportal aussperrt. Der Preis: Wer den Benutzernamen kennt, hält jemanden 15 Minuten vom
+  Schülerkonto fern.
+- Name und Klasse kommen aus `givenName`, `sn` und `streetAddress`, wie das Schulportal sie schreibt; ein
+  Attribut für die Klasse kennt ein Active Directory nicht. Darf das Dienstkonto sie nicht lesen, liest
+  sie die angemeldete Person selbst. Wer gemeint ist, entscheidet `service.FindeSchuelerkonto`
+  ([FACHKONZEPT.md](FACHKONZEPT.md) §16.4).
+- Ins Log kommen weder Benutzername noch Name, denn der Benutzername eines Schülers ist sein Name.
+
+Fundstelle: `internal/auth/schuelerzugang.go`, `internal/api/tuer/schueler.go`,
+`internal/api/portal/schuelerkonto.go`, `internal/repository/schuelerkonto.go`,
+`frontend/src/lib/components/katalog/eigenesKonto.svelte.js`; Gates `internal/auth/schuelerzugang_test.go`,
+`internal/api/portal/schuelerkonto_pg_test.go`, `internal/service/schuelerkonto_test.go`,
+`internal/repository/schuelerkonto_pg_test.go`.
 
 ---
 
@@ -2642,6 +2674,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Nachbuchen             | Einbuchen offline erfasster Scans                                           | `internal/api/theke/nachbuchen.go`                      |
 | Omnibox                | Das eine Eingabefeld der Theke                                              | `internal/service/omnibox.go`, `components/omnibox/Omnibox.svelte` |
 | OPAC                   | Der öffentliche Katalog `/katalog`                                          | `internal/api/portal/opac.go`                           |
+| Schülerkonto           | „Deine Ausleihen“ im Katalog, hinter der Anmeldung am Verzeichnisdienst     | `internal/api/portal/schuelerkonto.go`                  |
 | Regaladresse, Signatur | Teil der Aufschrift vor „ / “; trägt einen Namen („Kri“ heißt „Krimi“)      | `internal/repository/signatur_praefix.go`, `signatur_namen` |
 | Schlagwort, Verweis    | Freies Wort am Titel; eine Schreibweise, die auf ein Schlagwort umleitet    | `schlagworte`, `schlagworte.verweis_auf`                |
 | Schnellrückgabe        | Theke nimmt nur zurück, bis ein Ausweis kommt                               | `OmniboxSchnellrueckgabe.svelte`                        |

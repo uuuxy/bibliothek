@@ -5,6 +5,8 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/ldaptest"
+
 	"github.com/pashagolub/pgxmock/v6"
 )
 
@@ -19,8 +21,8 @@ var anmeldeKontoSpalten = []string{"id", "rolle", "vorname", "nachname", "aktiv"
 func TestAnmelden_OhneKontoFragtKeinenServer(t *testing.T) {
 	a, mock := newTestAnmeldung(t, 12*time.Hour)
 	befehle := mitMiniIMAP(t, a, "OK")
-	v := &miniVerzeichnis{treffer: einEintrag, passwoerter: map[string]string{testKontoDN: testKontoPasswort}}
-	starteMiniVerzeichnis(t, v)
+	v := &ldaptest.Verzeichnis{Treffer: einEintrag, Passwoerter: map[string]string{testKontoDN: testKontoPasswort}}
+	ldaptest.Starte(t, v)
 	t.Setenv(selbstanmeldeDomainVariable, "")
 
 	mock.ExpectQuery(benutzerSelect).
@@ -36,7 +38,7 @@ func TestAnmelden_OhneKontoFragtKeinenServer(t *testing.T) {
 		t.Errorf("Mailserver bekam %q, erwartet nichts für eine Eingabe ohne Konto", zeile)
 	default:
 	}
-	if binds, _, _ := v.gesehen(); len(binds) != 0 {
+	if binds, _, _ := v.Gesehen(); len(binds) != 0 {
 		t.Errorf("Verzeichnisdienst bekam Binds %q, erwartet keine", binds)
 	}
 }
@@ -46,8 +48,8 @@ func TestAnmelden_OhneKontoFragtKeinenServer(t *testing.T) {
 func TestAnmelden_LDAPKontoMeldetSichMitKennungAn(t *testing.T) {
 	a, mock := newTestAnmeldung(t, 12*time.Hour)
 	befehle := mitMiniIMAP(t, a, "NO nicht hier")
-	v := &miniVerzeichnis{treffer: einEintrag, passwoerter: map[string]string{testKontoDN: testKontoPasswort}}
-	starteMiniVerzeichnis(t, v)
+	v := &ldaptest.Verzeichnis{Treffer: einEintrag, Passwoerter: map[string]string{testKontoDN: testKontoPasswort}}
+	ldaptest.Starte(t, v)
 	t.Setenv(selbstanmeldeDomainVariable, "")
 
 	mock.ExpectQuery(benutzerSelect).
@@ -60,7 +62,7 @@ func TestAnmelden_LDAPKontoMeldetSichMitKennungAn(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("Anmelden: Status %d, erwartet 200: %s", rec.Code, rec.Body.String())
 	}
-	if binds, _, _ := v.gesehen(); len(binds) != 2 || binds[1] != testKontoDN {
+	if binds, _, _ := v.Gesehen(); len(binds) != 2 || binds[1] != testKontoDN {
 		t.Errorf("Binds = %q, erwartet Dienstkonto und dann %q", binds, testKontoDN)
 	}
 	select {

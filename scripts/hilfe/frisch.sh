@@ -8,7 +8,7 @@ R=$(cd "$H/../.." && pwd)
 A=${HILFE_ABLAGE:-/tmp/hilfe-aufnahme}
 mkdir -p "$A/inst"
 export PATH="/opt/homebrew/opt/libpq/bin:$PATH" INSTANZ_REPO=$R
-export INSTANZ_ENV="SMTP_HOST=127.0.0.1 SMTP_PORT=2526 SMTP_ALLOW_PLAINTEXT=true SMTP_FROM=bibliothek@schule.example"
+export INSTANZ_ENV="SMTP_HOST=127.0.0.1 SMTP_PORT=2526 SMTP_ALLOW_PLAINTEXT=true SMTP_FROM=bibliothek@schule.example ${INSTANZ_ENV:-}"
 python3 "$H/instanz.py" stop "$A/inst"
 : > "$A/inst/backend.log"
 python3 "$H/instanz.py" start "$A/inst" "$R/frontend/dist" || exit 1

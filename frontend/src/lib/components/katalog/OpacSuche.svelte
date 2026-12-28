@@ -6,23 +6,41 @@
 	import LogoRelief from '../ui/LogoRelief.svelte';
 	import Suchpille from '../ui/Suchpille.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
-	import BuchCover from '../ui/BuchCover.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
 	import NeueFassung from '../layout/NeueFassung.svelte';
+	import Reiter from '../ui/Reiter.svelte';
+	import OpacAusleihen from './OpacAusleihen.svelte';
+	import OpacTreffer from './OpacTreffer.svelte';
+	import { ABMELDEN_NACH_MS, erzeugeEigenesKonto } from './eigenesKonto.svelte.js';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { schule } from '../../stores/schule.svelte.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
-	import { anzahlText } from '../../utils/format.js';
+	import { nachLeerlauf } from '../../utils/leerlauf.js';
 
 	onMount(() => void schule.lade());
+
+	let reiter = $state('suche');
+	const eigenes = erzeugeEigenesKonto();
+	$effect(() => {
+		if (eigenes.konto) return nachLeerlauf(ABMELDEN_NACH_MS, eigenes.abmelden);
+	});
+	/** @param {any} buch */
+	async function merkeVor(buch) {
+		await eigenes.merkeVor(buch);
+		if (!eigenes.konto) reiter = 'ausleihen';
+	}
+	/** @param {string} id */
+	function waehleReiter(id) {
+		reiter = id;
+		eigenes.vergissVorhaben();
+	}
 
 	let suche = $state('');
 	/** @type {any[]} */
 	let ergebnisse = $state.raw([]);
 	let laedt = $state(false);
 	let searched = $state(false);
-	// Der Grund, wenn die Suche scheiterte: „Keine Titel gefunden" hieße, der Katalog habe das Buch
-	// nicht.
+	// Der Grund, wenn die Suche scheiterte: „Keine Titel gefunden" wäre eine falsche Auskunft.
 	let ladefehler = $state('');
 	/** Alle Treffer der Suche — der Katalog zeigt höchstens 50 (Kopf X-Treffer-Gesamt, internal/api/portal/opac.go). */
 	let gesamt = $state(0);
@@ -79,7 +97,6 @@
 <main class="min-h-screen bg-surface flex flex-col relative overflow-x-hidden">
 	<LogoRelief />
 
-	<!-- Header -->
 	<header
 		class="bg-surface-container-lowest border-b border-outline-variant px-6 py-4 flex items-center justify-between relative z-10"
 	>
@@ -91,95 +108,88 @@
 				<p class="text-sm text-on-surface-variant">Öffentlicher Medienkatalog</p>
 			</div>
 		</div>
-		<StatusChip icon="verified_user" text="DSGVO-konform · Keine Ausleihdaten sichtbar" />
+		{#if schule.name && !schule.schuelerkonto}
+			<StatusChip icon="verified_user" text="DSGVO-konform · Keine Ausleihdaten sichtbar" />
+		{/if}
 	</header>
 
-	<!-- Search bar: mittig wie die ganze Seite; die Pille selbst ist höchstens 720 px breit. -->
-	<div class="w-full max-w-4xl mx-auto px-6 pt-10 pb-6 flex flex-col items-center relative z-10">
-		<!-- Der OPAC steht als Katalog-Terminal im Raum, und dieses Feld ist der einzige
-		     Zweck der Seite — deshalb Fokus beim Betreten. Ohne ihn tippt der erste
-		     Anschlag ins Leere, und beim Barcode-Scanner geht der Scan verloren, ohne dass
-		     jemand einen Fehler sieht. -->
-		<!-- Der Hinweis nach einem Update steht über dem Inhalt wie in der Anwendung; zwischen
-		     Suchfeld und Treffern trennte er die beiden. -->
-		<NeueFassung />
-		<Suchpille
-			id="opac-suchfeld"
-			bind:wert={suche}
-			oninput={onInput}
-			platzhalter="Titel, Autor oder ISBN eingeben …"
-			etikett="Im Medienkatalog suchen"
-			autofokus
-			{nachlaufend}
-		/>
-	</div>
+	{#if schule.schuelerkonto}
+		<div class="w-full max-w-4xl mx-auto px-6 pt-6 relative z-10">
+			<NeueFassung />
+			<Reiter
+				etikett="Katalog-Bereiche"
+				reiter={[
+					{ id: 'suche', label: 'Bücher suchen', steuert: 'panel-suche' },
+					{ id: 'ausleihen', label: 'Deine Ausleihen', steuert: 'panel-ausleihen' }
+				]}
+				aktiv={reiter}
+				onwahl={waehleReiter}
+			/>
+		</div>
+	{/if}
 
-	<!-- Results / empty states -->
-	<div class="flex-1 w-full max-w-4xl mx-auto px-6 pb-10 relative z-10">
-		{#if ladefehler}
-			<LadeFehler titel="Katalog nicht geladen" text={ladefehler} onerneut={starteSuche} />
-		{:else if ergebnisse.length > 0}
-			<!-- Ist die Antwort gekappt, nennt die Zeile beide Zahlen: Sonst stünde die Kappung
-			     des Servers da wie die Zahl der Bücher. Derselbe Satz wie in „Mein Portal". -->
-			<p class="text-sm text-on-surface-variant mb-4">
-				{#if gesamt > ergebnisse.length}
-					{ergebnisse.length} von {anzahlText(gesamt, 'Treffer', 'Treffern')}. Ein Suchwort grenzt
-					ein.
-				{:else}
-					{ergebnisse.length} Treffer
-				{/if}
-			</p>
-			<!-- Dieselbe Kachel wie im internen Katalog: Das Cover ist die Kachel, 2:3 wie ein
-			     Buch, keine Karte, kein Rahmen; so wird es nicht beschnitten. -->
-			<div class="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-3 gap-y-4">
-				{#each ergebnisse as book (book.id)}
-					<div class="flex flex-col gap-3 p-3">
-						<div class="relative">
-							<BuchCover
-								coverUrl={book.cover_url}
-								isbn={book.isbn}
-								titel={book.titel}
-								groesse="kachel"
-								nurGespeichert
-								dekorativ
-							/>
-							<!-- Nichts im Regal ist grau, nicht rot, wie im Katalog und im Portal (BestandChip). -->
-							<div class="absolute top-2 right-2">
-								<StatusChip
-									text={book.verfuegbar > 0 ? 'Verfügbar' : 'Ausgeliehen'}
-									punkt={book.verfuegbar > 0 ? 'erfolg' : 'aus'}
-								/>
-							</div>
-						</div>
-						<div class="flex flex-col gap-1 text-sm text-on-surface-variant">
-							<h3
-								class="line-clamp-2 text-title-medium leading-snug wrap-break-word text-on-surface"
-								data-tip={book.titel}
-							>
-								{book.titel}
-							</h3>
-							{#if book.autor}
-								<p class="line-clamp-1">{book.autor}</p>
-							{/if}
-							<p>{book.verfuegbar} von {book.gesamt} verfügbar</p>
-						</div>
-					</div>
-				{/each}
+	{#if reiter === 'ausleihen'}
+		<div
+			id="panel-ausleihen"
+			role="tabpanel"
+			aria-labelledby="tab-ausleihen"
+			class="w-full max-w-4xl mx-auto px-6 pt-6 pb-10 relative z-10"
+		>
+			<OpacAusleihen {eigenes} />
+		</div>
+	{:else}
+		<div
+			id="panel-suche"
+			role={schule.schuelerkonto ? 'tabpanel' : undefined}
+			aria-labelledby={schule.schuelerkonto ? 'tab-suche' : undefined}
+			class="flex flex-1 flex-col"
+		>
+			<!-- Search bar: mittig wie die ganze Seite; die Pille selbst ist höchstens 720 px breit. -->
+			<div
+				class="w-full max-w-4xl mx-auto px-6 pt-10 pb-6 flex flex-col items-center relative z-10"
+			>
+				<!-- Der Hinweis nach einem Update steht über dem Inhalt wie in der Anwendung; zwischen
+				     Suchfeld und Treffern trennte er die beiden. -->
+				{#if !schule.schuelerkonto}<NeueFassung />{/if}
+				<!-- Der Katalog steht als Terminal im Raum: Ohne Fokus beim Betreten tippt der erste
+				     Anschlag ins Leere, und ein Scan geht verloren, ohne dass es jemand sieht. -->
+				<Suchpille
+					id="opac-suchfeld"
+					bind:wert={suche}
+					oninput={onInput}
+					platzhalter="Titel, Autor oder ISBN eingeben …"
+					etikett="Im Medienkatalog suchen"
+					autofokus
+					{nachlaufend}
+				/>
 			</div>
-		{:else if searched && !laedt}
-			<SuchZustand
-				symbol="search"
-				titel="Keine Titel gefunden"
-				hinweis="Versuche es mit einem anderen Titel oder Autor"
-			/>
-		{:else if !searched}
-			<SuchZustand
-				symbol="menu_book"
-				titel="Suche nach einem Buch"
-				hinweis="Titel, Autor oder ISBN eingeben"
-			/>
-		{/if}
-	</div>
+
+			<div class="flex-1 w-full max-w-4xl mx-auto px-6 pb-10 relative z-10">
+				{#if ladefehler}
+					<LadeFehler titel="Katalog nicht geladen" text={ladefehler} onerneut={starteSuche} />
+				{:else if ergebnisse.length > 0}
+					<OpacTreffer
+						{ergebnisse}
+						{gesamt}
+						{eigenes}
+						onvormerken={schule.schuelerkonto ? merkeVor : undefined}
+					/>
+				{:else if searched && !laedt}
+					<SuchZustand
+						symbol="search"
+						titel="Keine Titel gefunden"
+						hinweis="Versuche es mit einem anderen Titel oder Autor"
+					/>
+				{:else if !searched}
+					<SuchZustand
+						symbol="menu_book"
+						titel="Suche nach einem Buch"
+						hinweis="Titel, Autor oder ISBN eingeben"
+					/>
+				{/if}
+			</div>
+		</div>
+	{/if}
 </main>
 
 <!-- Der Ladepunkt sitzt IN der Pille — dieselbe Stelle wie im Kollegiums-Portal. -->

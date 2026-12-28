@@ -137,7 +137,7 @@ func lesePaarSignale(zeile Zeile, s *bestandsSchueler) paarSignale {
 		geb:      istDatumGleich(zeile.Geburtsdatum, s.Geburtsdatum),
 		nachname: istNamensteilGleich(zeile.Nachname, s.Nachname),
 		vorname:  istNamensteilGleich(zeile.Vorname, s.Vorname),
-		klasse:   istKlassenNachbar(s.Klasse, zeile.Klasse),
+		klasse:   IstKlassenNachbar(s.Klasse, zeile.Klasse),
 		adresse: zeile.PLZ != "" && zeile.Strasse != "" &&
 			normierterName(zeile.PLZ) == normierterName(s.PLZ) && normierterName(zeile.Strasse+zeile.Hausnummer) == normierterName(s.Strasse),
 	}
@@ -366,9 +366,9 @@ func istNamensteilGleich(a, b string) bool {
 	return na == nb || strings.HasPrefix(na, nb) || strings.HasPrefix(nb, na)
 }
 
-// istKlassenNachbar: gleiche Klasse (Normkey) oder derselbe Zug im Nachbarjahrgang —
-// „05F1" und „06F1" sind beim Schuljahreswechsel dieselbe Klasse ein Jahr später.
-func istKlassenNachbar(a, b string) bool {
+// IstKlassenNachbar sagt, ob beide Klassen gleich sind (Normkey) oder derselbe Zug im
+// Nachbarjahrgang: „05F1" und „06F1" sind beim Schuljahreswechsel dieselbe Klasse ein Jahr später.
+func IstKlassenNachbar(a, b string) bool {
 	ka, kb := KlassenSchluessel(a), KlassenSchluessel(b)
 	if ka == kb {
 		return true

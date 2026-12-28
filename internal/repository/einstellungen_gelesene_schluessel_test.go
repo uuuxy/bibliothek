@@ -77,6 +77,7 @@ func TestKeineNeuenRohenEinstellungsLeser(t *testing.T) {
 		"internal/repository/ausweis_layout.go":  "eigene Tür (internal/api/druck/ausweis_layout.go), schreibt und liest dieselbe Zeile",
 		"internal/testdaten/bestellung.go":       "Prüfhilfe der Tests: setzt und entfernt die öffentliche Adresse",
 		"internal/testdaten/etikett.go":          "Prüfhilfe der Tests: setzt und entfernt den Eigentumsvermerk der Schülerbücherei",
+		"internal/testdaten/leser.go":            "Prüfhilfe der Tests: schaltet das Schülerkonto im Katalog ein und aus",
 		"internal/testdaten/schaden.go":          "Prüfhilfe der Tests: setzt und entfernt die Pflichtangaben des Bescheids",
 		"internal/testweg/lesefehler.go":         "Prüfhilfe der Tests: nennt die Abfrage der Einstellungen, um sie scheitern zu lassen; liest nichts",
 	}

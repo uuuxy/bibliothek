@@ -65,6 +65,8 @@ type Server struct {
 	fehlerstand *logger.Fehlerstand
 	// bremse zählt die gescheiterten Anmeldungen je Adresse; der Nullwert ist leer.
 	bremse anmeldeBremse
+	// schuelerBremse zählt ebenso die am Schülerkonto, getrennt vom Personal.
+	schuelerBremse anmeldeBremse
 	// katalogdienste fragt DNB, Google Books und OpenLibrary, ein Client für alle Türen.
 	katalogdienste *katalogdienste.MetadatenClient
 }

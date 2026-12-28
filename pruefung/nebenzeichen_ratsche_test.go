@@ -60,14 +60,15 @@ var (
 )
 
 // nebenAufrufe sind Aufrufe, deren Zeichenketten kein Text für einen Menschen sind: Fehler,
-// Log, reguläre Ausdrücke, Zeitzonen, SQL und Muster für fremde Daten.
+// Log, reguläre Ausdrücke, Zeitzonen, SQL, die Suche im Verzeichnisdienst und Muster für fremde
+// Daten.
 var nebenAufrufe = map[string]bool{
 	"New": true, "Errorf": true, "Error": true, "Warn": true, "Info": true, "Debug": true,
 	"ErrorContext": true, "WarnContext": true, "InfoContext": true, "DebugContext": true,
 	"Printf": true, "Println": true, "Fatal": true, "Fatalf": true,
 	"MustCompile": true, "Compile": true, "LoadLocation": true,
 	"HasPrefix": true, "TrimPrefix": true, "CutPrefix": true, "HasSuffix": true, "TrimSuffix": true, "CutSuffix": true,
-	"Exec": true, "Query": true, "QueryRow": true,
+	"Exec": true, "Query": true, "QueryRow": true, "NewSearchRequest": true,
 }
 
 // nebenVorlage sind Sätze aus dem Musteranschreiben, das die Schule für den Bescheid vorgelegt hat
@@ -128,10 +129,10 @@ func istKuerzelOderQuelle(s string) bool {
 }
 
 // serverDateien liefert die Dateien unter internal/ ohne Tests und ohne die Hilfen, die nur Tests
-// einbinden (Testdaten, Datenbank-, PDF- und SMTP-Prüfhilfe).
+// einbinden (Testdaten, Datenbank-, PDF-, SMTP- und LDAP-Prüfhilfe).
 func serverDateien(t *testing.T) []string {
 	t.Helper()
-	ohne := map[string]bool{"internal/testdaten": true, "internal/pdftest": true, "internal/smtptest": true, "internal/pgtest": true}
+	ohne := map[string]bool{"internal/testdaten": true, "internal/pdftest": true, "internal/smtptest": true, "internal/ldaptest": true, "internal/pgtest": true}
 	var dateien []string
 	err := filepath.WalkDir("internal", func(pfad string, d fs.DirEntry, err error) error {
 		if err != nil {

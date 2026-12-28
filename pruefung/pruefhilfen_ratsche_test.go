@@ -20,6 +20,7 @@ var pruefhilfen = []string{
 	"bibliothek/internal/pgtest",
 	"bibliothek/internal/pdftest",
 	"bibliothek/internal/smtptest",
+	"bibliothek/internal/ldaptest",
 	"bibliothek/internal/xlsxtest",
 }
 

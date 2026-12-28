@@ -18,6 +18,9 @@ import (
 type SystemEinstellungen struct {
 	FerienLeseclubAktiv     bool    `json:"ferien_leseclub_aktiv"`
 	FerienLeseclubZieldatum *string `json:"ferien_leseclub_zieldatum"` // Kalendertag „JJJJ-MM-TT" oder nil
+	// SchuelerkontoAktiv öffnet im Katalog das Schülerkonto: Ausleihen sehen und selbst vormerken,
+	// nach der Anmeldung am Verzeichnisdienst der Schule (tuer.Basis.IstSchuelerkontoOffen).
+	SchuelerkontoAktiv bool `json:"schuelerkonto_aktiv"`
 	// LMFEingangsjahrgaenge nennt die Jahrgänge, die ihre Bücher erst nach den Sommerferien
 	// bekommen, weil ihre Klassen neu gebildet werden („5, 7"; EingangsjahrgaengeAus).
 	LMFEingangsjahrgaenge string `json:"lmf_eingangsjahrgaenge"`
@@ -279,6 +282,8 @@ func setzeSchalterEinstellung(e *SystemEinstellungen, schluessel string, wert *s
 		feld = &e.ErsatzwertImmerKaufpreis
 	case "ferien_leseclub_aktiv":
 		feld = &e.FerienLeseclubAktiv
+	case "schuelerkonto_aktiv":
+		feld = &e.SchuelerkontoAktiv
 	case "bestellbedarf_warnung_aktiv":
 		feld = &e.BestellbedarfWarnungAktiv
 	case "alarm_warnungen":

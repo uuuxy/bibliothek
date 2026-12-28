@@ -87,6 +87,7 @@ func verboteneKanarien(stufe int) []string {
 type kanarienWelt struct {
 	mitarbeiterID, anmeldeToken string
 	schuelerID, abgaengerID     string
+	schuelerToken               string
 	titelID, exemplarID         string
 	zweitTitelID                string
 	buchBarcode                 string
@@ -126,6 +127,13 @@ func baueKanarienWelt(t *testing.T, pool *pgxpool.Pool, a *auth.Anmeldung) kanar
 		RETURNING id`).Scan(&w.schuelerID); err != nil {
 		t.Fatalf("Schüler anlegen: %v", err)
 	}
+	// Derselbe Schüler, angemeldet am Schülerkonto des Katalogs. Der Verzeichnisdienst muss nur
+	// eingetragen sein; gefragt wird er erst bei einer Anmeldung.
+	if w.schuelerToken, err = a.ErzeugeSchuelerToken(w.schuelerID); err != nil {
+		t.Fatalf("Token des Schülerkontos: %v", err)
+	}
+	t.Setenv("LDAP_URL", "ldaps://verzeichnis.invalid")
+	testdaten.SchalteSchuelerkontoEin(t, pool)
 	// Schüler einer Abschlussklasse mit offener Ausleihe; sonst bleibt die Abgängerliste
 	// (Abschlussklassen, noch an der Schule) leer, und ihre Zeile der Stufe 2 wäre trivial
 	// grün. Der Router läuft dafür mit der Uhr in der Saison (Mai–Juli), siehe unten.
@@ -412,6 +420,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		"GET /api/public/opac/suche":                             {URL: "/api/public/opac/suche?q=Antwortgate"},
 		"GET /api/monitor/slides":                                {URL: "/api/monitor/slides"},
 		"GET /api/public/schule":                                 {URL: "/api/public/schule"},
+		"GET /api/public/schuelerkonto":                          {URL: "/api/public/schuelerkonto", Positiv: []string{"Pruefkanari", "Antwortgate Testband", "Antwortgate Zweitband"}},
 		"GET /api/public/bestellung/{token}":                     {URL: "/api/public/bestellung/gate-dummy-token"},
 		"GET /api/public/bestellung/{token}/etiketten/{groesse}": {URL: "/api/public/bestellung/gate-dummy-token/etiketten/klein"},
 		"GET /api/search":                                        {URL: "/api/search?q=Vogelbeere", Positiv: []string{"Pruefkanari"}},
@@ -517,10 +526,21 @@ var bewusstAusgelassen = map[string]string{
 
 // ── Der Aufruf-Apparat ───────────────────────────────────────────────────────
 
+// weiseAus hängt an, was die Rechte-Spalte der Matrix verlangt: die Sitzung des Personals, das
+// Token des Schülerkontos oder nichts.
+func (w kanarienWelt) weiseAus(req *http.Request, recht string) {
+	if _, mitSitzung := rechtFuerZeile(recht); mitSitzung {
+		req.AddCookie(&http.Cookie{Name: "session_token", Value: w.anmeldeToken})
+	}
+	if recht == rechtSchuelerkonto {
+		req.Header.Set("Authorization", "Bearer "+w.schuelerToken)
+	}
+}
+
 // rechtFuerZeile übersetzt die Rechte-Spalte der Matrix in (Fachrecht, Cookie?).
 func rechtFuerZeile(recht string) (permission string, mitSitzung bool) {
 	switch recht {
-	case "öffentlich", "Token":
+	case "öffentlich", "Token", rechtSchuelerkonto:
 		return "", false
 	case "Sitzung", "selbst-prüfend":
 		return "", true
@@ -670,13 +690,11 @@ func TestPIIAntwortenHaltenIhreStufe(t *testing.T) {
 		}
 
 		stufe := int(zeile.Stufe[0] - '0')
-		permission, mitSitzung := rechtFuerZeile(zeile.Recht)
+		permission, _ := rechtFuerZeile(zeile.Recht)
 		tuertest.SetzeGenauEinRecht(t, pool, &srv.Rechte, permission)
 
 		req := httptest.NewRequest(http.MethodGet, aufruf.URL, nil)
-		if mitSitzung {
-			req.AddCookie(&http.Cookie{Name: "session_token", Value: welt.anmeldeToken})
-		}
+		welt.weiseAus(req, zeile.Recht)
 		rec := httptest.NewRecorder()
 		router.ServeHTTP(rec, req)
 		text := antwortText(t, rec)
@@ -809,14 +827,12 @@ func TestPIIAntwortenHaltenIhreStufe_LesendePosts(t *testing.T) {
 			continue
 		}
 		stufe := int(zeile.Stufe[0] - '0')
-		permission, mitSitzung := rechtFuerZeile(zeile.Recht)
+		permission, _ := rechtFuerZeile(zeile.Recht)
 		tuertest.SetzeGenauEinRecht(t, pool, &srv.Rechte, permission)
 
 		for _, fall := range aufrufe[route] {
 			req := fall.Anfrage(t)
-			if mitSitzung {
-				req.AddCookie(&http.Cookie{Name: "session_token", Value: welt.anmeldeToken})
-			}
+			welt.weiseAus(req, zeile.Recht)
 			rec := httptest.NewRecorder()
 			router.ServeHTTP(rec, req)
 			text := antwortText(t, rec)

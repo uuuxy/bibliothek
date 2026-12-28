@@ -1,0 +1,220 @@
+package portal
+
+import (
+	"cmp"
+	"errors"
+	"net/http"
+	"slices"
+	"time"
+
+	"bibliothek/internal/api/tuer"
+	"bibliothek/internal/apierrors"
+	"bibliothek/internal/auth"
+	"bibliothek/internal/repository"
+	"bibliothek/internal/service"
+)
+
+// Die Türen des Schülerkontos im Katalog (/katalog, „Deine Ausleihen“). Ein Schüler sieht dort,
+// was er ausgeliehen und vorgemerkt hat, und merkt selbst vor. Seine Antworten tragen nur, was er
+// über sich braucht: keine Nummer eines Exemplars, keine Notiz der Bibliothek, keine Sperre und
+// keine Forderung.
+
+// meldungSchuelerUnbekannt antwortet einem Schüler, dessen Passwort stimmt, zu dem die Leserdatei
+// aber keinen eindeutigen Leser hat.
+const meldungSchuelerUnbekannt = "Dein Passwort stimmt, aber wir finden dich nicht eindeutig in der Leserdatei. Bitte komm in die Bibliothek."
+
+// schuelerAnmeldungAnfrage ist die Anmeldung mit den Zugangsdaten des Schulportals.
+type schuelerAnmeldungAnfrage struct {
+	Benutzername string `json:"benutzername" validate:"required,max=255"`
+	Passwort     string `json:"passwort" validate:"required"`
+}
+
+// SchuelerAnmelden prüft die Zugangsdaten am Verzeichnisdienst der Schule, sucht den Schüler dazu
+// und stellt das Token für die übrigen Türen des Schülerkontos aus
+// (POST /api/public/schuelerkonto/anmelden).
+func (t *Tueren) SchuelerAnmelden() http.HandlerFunc {
+	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
+		offen, err := t.IstSchuelerkontoOffen(r.Context())
+		if err != nil {
+			return apierrors.Internal(tuer.MeldungEinstellungenUnlesbar, err)
+		}
+		if !offen {
+			return apierrors.NotFound(tuer.MeldungSchuelerkontoZu, nil)
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, auth.AnmeldeRumpfMaxBytes)
+		var anfrage schuelerAnmeldungAnfrage
+		if !tuer.LeseAnfrage(w, r, &anfrage) {
+			return nil
+		}
+
+		person, err := t.Auth.PruefeSchuelerZugang(r.Context(), anfrage.Benutzername, anfrage.Passwort)
+		if err != nil {
+			return err
+		}
+		schueler, gefunden, err := service.FindeSchuelerkonto(r.Context(), t.DB.Pool, person.Vorname, person.Nachname, person.Klasse)
+		if err != nil {
+			return apierrors.Internal("Fehler beim Suchen des Schülers", err)
+		}
+		if !gefunden {
+			return apierrors.New(http.StatusForbidden, meldungSchuelerUnbekannt, nil)
+		}
+		token, err := t.Auth.ErzeugeSchuelerToken(schueler.ID)
+		if err != nil {
+			return apierrors.Internal("Fehler beim Anmelden", err)
+		}
+		tuer.AntworteJSON(w, http.StatusOK, map[string]string{"token": token})
+		return nil
+	})
+}
+
+// schuelerkontoAntwort ist, was „Deine Ausleihen“ zeigt.
+type schuelerkontoAntwort struct {
+	Name         string                 `json:"name"`
+	Klasse       string                 `json:"klasse"`
+	Ausleihen    []schuelerAusleihe     `json:"ausleihen"`
+	Vormerkungen []schuelerVorgemerktes `json:"vormerkungen"`
+}
+
+// schuelerAusleihe ist ein Buch oder Gerät, das der Schüler hat.
+type schuelerAusleihe struct {
+	AusleiheID     string    `json:"ausleihe_id"`
+	Titel          string    `json:"titel"`
+	ISBN           string    `json:"isbn,omitempty"`
+	CoverURL       string    `json:"cover_url,omitempty"`
+	IstGeraet      bool      `json:"ist_geraet"`
+	RueckgabeFrist time.Time `json:"rueckgabe_frist"`
+}
+
+// schuelerVorgemerktes ist ein Titel, auf den der Schüler wartet oder der für ihn bereitliegt.
+type schuelerVorgemerktes struct {
+	ID                string     `json:"id"`
+	TitelID           string     `json:"titel_id"`
+	Titel             string     `json:"titel"`
+	ISBN              string     `json:"isbn,omitempty"`
+	CoverURL          string     `json:"cover_url,omitempty"`
+	ErstelltAm        time.Time  `json:"erstellt_am"`
+	Status            string     `json:"status"`
+	BereitgestelltBis *time.Time `json:"bereitgestellt_bis,omitempty"`
+}
+
+// Schuelerkonto liefert dem angemeldeten Schüler seine Ausleihen, die nächste Rückgabe zuerst, und
+// seine Vormerkungen (GET /api/public/schuelerkonto).
+func (t *Tueren) Schuelerkonto() http.HandlerFunc {
+	return mitSchueler(func(w http.ResponseWriter, r *http.Request, schueler repository.AktiverSchueler) error {
+		ausleihen, err := repository.NewLeserAbfragen(t.DB.Pool).LadeLaufendeAusleihen(r.Context(), schueler.ID)
+		if err != nil {
+			return apierrors.Internal("Fehler beim Laden der Ausleihen", err)
+		}
+		vormerkungen, err := repository.NewVormerkungsAbfragen(t.DB.Pool).LadeListe(r.Context(), "", schueler.ID)
+		if err != nil {
+			return apierrors.Internal("Fehler beim Abrufen der Vormerkungen", err)
+		}
+
+		antwort := schuelerkontoAntwort{
+			Name: schueler.Vorname + " " + schueler.Nachname, Klasse: schueler.Klasse,
+			Ausleihen:    make([]schuelerAusleihe, 0, len(ausleihen)),
+			Vormerkungen: make([]schuelerVorgemerktes, 0, len(vormerkungen)),
+		}
+		slices.SortStableFunc(ausleihen, func(a, b repository.LaufendeAusleihe) int {
+			return a.RueckgabeFrist.Compare(b.RueckgabeFrist)
+		})
+		for _, a := range ausleihen {
+			antwort.Ausleihen = append(antwort.Ausleihen, schuelerAusleihe{
+				AusleiheID: a.AusleiheID, Titel: a.Titel, ISBN: a.ISBN, CoverURL: a.CoverURL,
+				IstGeraet: a.IstGeraet, RueckgabeFrist: a.RueckgabeFrist,
+			})
+		}
+		// Was bereitliegt, steht oben: Die Abholfrist läuft.
+		slices.SortStableFunc(vormerkungen, func(a, b repository.Vormerkung) int {
+			return cmp.Compare(a.Status, b.Status)
+		})
+		for _, v := range vormerkungen {
+			antwort.Vormerkungen = append(antwort.Vormerkungen, schuelerVorgemerktes{
+				ID: v.ID, TitelID: v.TitelID, Titel: v.TitelName, ISBN: v.ISBN, CoverURL: v.CoverURL,
+				ErstelltAm: v.ErstelltAm, Status: v.Status, BereitgestelltBis: v.BereitgestelltBis,
+			})
+		}
+		tuer.AntworteJSON(w, http.StatusOK, antwort)
+		return nil
+	})
+}
+
+// eigeneVormerkungAnfrage nennt den Titel, den der Schüler vormerkt.
+type eigeneVormerkungAnfrage struct {
+	TitelID string `json:"titel_id" validate:"required,uuid_oder_leer"`
+}
+
+// EigeneVormerkungAnlegen merkt einen Titel für den angemeldeten Schüler vor, höchstens so viele,
+// wie er Bücher ausleihen darf (POST /api/public/schuelerkonto/vormerkungen).
+func (t *Tueren) EigeneVormerkungAnlegen() http.HandlerFunc {
+	return mitSchueler(func(w http.ResponseWriter, r *http.Request, schueler repository.AktiverSchueler) error {
+		var anfrage eigeneVormerkungAnfrage
+		if !tuer.LeseAnfrage(w, r, &anfrage) {
+			return nil
+		}
+		einst, err := repository.LadeEinstellungen(r.Context(), t.DB.Pool)
+		if err != nil {
+			return apierrors.Internal(tuer.MeldungEinstellungenUnlesbar, err)
+		}
+		id, err := repository.NewVormerkungsAbfragen(t.DB.Pool).LegeEigeneAn(
+			r.Context(), anfrage.TitelID, schueler.ID, einst.MaxAusleihenSchueler)
+		if errors.Is(err, repository.ErrTitelNichtGefunden) {
+			return apierrors.NotFound("Dieses Buch steht nicht mehr im Katalog", err)
+		}
+		if meldung := meldungVormerkenAbgelehnt(err); meldung != "" {
+			return apierrors.Conflict(meldung, err)
+		}
+		if err != nil {
+			return apierrors.Internal("Fehler beim Vormerken", err)
+		}
+		t.MeldeAusleihAenderung(schueler.ID)
+		tuer.AntworteJSON(w, http.StatusCreated, map[string]string{"id": id})
+		return nil
+	})
+}
+
+// meldungVormerkenAbgelehnt sagt dem Schüler, warum sich ein Titel nicht vormerken lässt; leer für
+// jeden anderen Fehler. Die Theke liest zu denselben Fällen ihre eigenen Sätze
+// (theke.vormerkungsKonflikt).
+func meldungVormerkenAbgelehnt(err error) string {
+	switch {
+	case errors.Is(err, repository.ErrTitelBereitsAusgeliehen):
+		return "Dieses Buch hast du schon ausgeliehen"
+	case errors.Is(err, repository.ErrVormerkungBereitsVorhanden):
+		return "Dieses Buch hast du schon vorgemerkt"
+	case errors.Is(err, repository.ErrVormerkungExemplarFrei):
+		return "Das Buch ist wieder da. Du kannst es in der Bibliothek ausleihen."
+	case errors.Is(err, repository.ErrZuVieleVormerkungen):
+		return "Mehr Bücher kannst du nicht vormerken. Lösche zuerst eine andere Vormerkung."
+	}
+	return ""
+}
+
+// EigeneVormerkungLoeschen löscht eine Vormerkung des angemeldeten Schülers; eine fremde findet
+// sie nicht (DELETE /api/public/schuelerkonto/vormerkungen/{id}).
+func (t *Tueren) EigeneVormerkungLoeschen() http.HandlerFunc {
+	return mitSchueler(func(w http.ResponseWriter, r *http.Request, schueler repository.AktiverSchueler) error {
+		leserID, err := repository.NewVormerkungsAbfragen(t.DB.Pool).LoescheEigene(r.Context(), r.PathValue("id"), schueler.ID)
+		if errors.Is(err, repository.ErrVormerkungNichtGefunden) {
+			return apierrors.NotFound("Diese Vormerkung gibt es nicht mehr", err)
+		}
+		if err != nil {
+			return apierrors.Internal("Fehler beim Löschen der Vormerkung", err)
+		}
+		t.MeldeAusleihAenderung(leserID)
+		tuer.AntworteErfolg(w)
+		return nil
+	})
+}
+
+// mitSchueler reicht der Tür den Schüler, den tuer.Basis.PruefeSchueler durchgelassen hat; ohne
+// diese Prüfung vor der Tür antwortet sie 401.
+func mitSchueler(fn func(w http.ResponseWriter, r *http.Request, schueler repository.AktiverSchueler) error) http.HandlerFunc {
+	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
+		schueler, ok := tuer.SchuelerAusKontext(r.Context())
+		if !ok {
+			return apierrors.Unauthorized(auth.MeldungNichtAngemeldet, nil)
+		}
+		return fn(w, r, schueler)
+	})
+}

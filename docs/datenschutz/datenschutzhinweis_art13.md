@@ -51,6 +51,9 @@ Klassenleitung erhält eine Liste überfälliger Bücher ihrer Klasse. Eine Weit
 Dritte außerhalb der Schule findet nicht statt; im Fall eines Schadensersatzes entscheidet
 die Schulaufsicht auf Grundlage der schulischen Unterlagen. Die Daten werden auf einem
 Server der Schule verarbeitet und nicht in Länder außerhalb der EU übermittelt.
+[Falls das Schülerkonto eingeschaltet ist: „Ihr Kind kann im Katalog der Bibliothek seine
+ausgeliehenen Bücher ansehen und Bücher vormerken. Dafür meldet es sich mit den Zugangsdaten vom
+Schulportal an; das Passwort wird nicht gespeichert.“]
 
 **Wie lange wir Daten speichern.** Ein Ausleihvorgang bleibt Ihrem Kind **zwei Jahre nach
 der Rückgabe** zugeordnet (Nachweis für die Lernmittel-Bestandskartei und etwaige

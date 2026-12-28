@@ -2,235 +2,21 @@ package auth
 
 import (
 	"context"
-	"crypto/ecdsa"
-	"crypto/elliptic"
-	"crypto/rand"
-	"crypto/tls"
-	"crypto/x509"
-	"crypto/x509/pkix"
-	"encoding/pem"
 	"errors"
-	"math/big"
 	"net"
-	"os"
-	"path/filepath"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
-	ber "github.com/go-asn1-ber/asn1-ber"
-	"github.com/go-ldap/ldap/v3"
+	"bibliothek/internal/ldaptest"
 )
 
-// Die Tests sprechen über TLS mit einem kleinen Verzeichnisdienst, der LDAP über die Leitung
-// spricht (Bind, Suche, StartTLS), nicht mit einer Attrappe der eigenen Logik. Geprüft wird, was
-// beim Server ankommt: welcher Filter, welche Anmeldung, und ob vor TLS schon etwas kam.
+// Die Tests sprechen mit dem Verzeichnisdienst aus internal/ldaptest.
 
 const (
-	testDienstDN       = "cn=leser,dc=schule,dc=test"
-	testDienstPasswort = "dienst-geheim"
-	testKontoDN        = "cn=Muster,ou=lehrkraefte,dc=schule,dc=test"
-	testKontoPasswort  = "richtig"
+	testKontoDN       = "cn=Muster,ou=lehrkraefte,dc=schule,dc=test"
+	testKontoPasswort = "richtig"
 )
-
-// miniVerzeichnis ist ein Verzeichnisdienst mit einem Dienstkonto und festen Einträgen.
-type miniVerzeichnis struct {
-	// treffer liefert zu Suchordner und Filter, wie sie ankamen, die DNs der Einträge.
-	treffer func(basis, filter string) []string
-	// fehlendeBasen sind Suchordner, die es nicht gibt: Der Server antwortet mit Code 32.
-	fehlendeBasen map[string]bool
-	// passwoerter ordnet einem DN sein Passwort zu.
-	passwoerter map[string]string
-	// mitStartTLS: Der Server spricht zuerst ohne TLS (ldap://) und nimmt StartTLS an;
-	// ohneStartTLS: ohne TLS, und StartTLS lehnt er ab. schweigt: Er beantwortet kein Bind.
-	mitStartTLS, ohneStartTLS, schweigt bool
-
-	mu       sync.Mutex
-	binds    []string
-	filter   []string
-	basen    []string
-	klartext bool
-}
-
-func (v *miniVerzeichnis) merkeBind(dn string, istTLS bool) {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	v.binds = append(v.binds, dn)
-	if !istTLS {
-		v.klartext = true
-	}
-}
-
-func (v *miniVerzeichnis) merkeSuche(basis, filter string) {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	v.filter = append(v.filter, filter)
-	v.basen = append(v.basen, basis)
-}
-
-func (v *miniVerzeichnis) gesehen() (binds, filter []string, klartext bool) {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	return append([]string(nil), v.binds...), append([]string(nil), v.filter...), v.klartext
-}
-
-// starteMiniVerzeichnis startet den Server und stellt die Umgebung darauf ein, mit dem
-// Zertifikat des Servers als LDAP_CA_DATEI und dem Filter (sAMAccountName=%s).
-func starteMiniVerzeichnis(t *testing.T, v *miniVerzeichnis) {
-	t.Helper()
-	zertifikat, pemDaten := testZertifikat(t)
-	caDatei := filepath.Join(t.TempDir(), "ca.pem")
-	if err := os.WriteFile(caDatei, pemDaten, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	tlsKonfig := &tls.Config{Certificates: []tls.Certificate{zertifikat}, MinVersion: tls.VersionTLS12}
-
-	schema := "ldaps"
-	var l net.Listener
-	var err error
-	if v.mitStartTLS || v.ohneStartTLS {
-		schema = "ldap"
-		l, err = net.Listen("tcp", "127.0.0.1:0")
-	} else {
-		l, err = tls.Listen("tcp", "127.0.0.1:0", tlsKonfig)
-	}
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		if err := l.Close(); err != nil {
-			t.Logf("Listener schließen: %v", err)
-		}
-	})
-	go func() {
-		for {
-			c, err := l.Accept()
-			if err != nil {
-				return
-			}
-			go v.bediene(c, tlsKonfig, schema == "ldaps")
-		}
-	}()
-
-	t.Setenv("LDAP_URL", schema+"://"+l.Addr().String())
-	t.Setenv("LDAP_CA_DATEI", caDatei)
-	t.Setenv("LDAP_BIND_DN", testDienstDN)
-	t.Setenv("LDAP_BIND_PASSWORT", testDienstPasswort)
-	t.Setenv("LDAP_BASIS_DN", "dc=schule,dc=test")
-	t.Setenv("LDAP_FILTER", "(sAMAccountName=%s)")
-}
-
-// bediene beantwortet die Anfragen einer Verbindung, bis der Client geht.
-func (v *miniVerzeichnis) bediene(c net.Conn, tlsKonfig *tls.Config, istTLS bool) {
-	defer func() { c.Close() }() //nolint:errcheck // Testserver: der Client ist dann schon fort
-	for {
-		paket, err := ber.ReadPacket(c)
-		if err != nil || len(paket.Children) < 2 {
-			return
-		}
-		id, ok := paket.Children[0].Value.(int64)
-		if !ok {
-			return
-		}
-		op := paket.Children[1]
-		switch op.Tag {
-		case ldap.ApplicationBindRequest:
-			dn, passwort := op.Children[1].Data.String(), op.Children[2].Data.String()
-			v.merkeBind(dn, istTLS)
-			if v.schweigt {
-				continue
-			}
-			code := ldap.LDAPResultInvalidCredentials
-			if (dn == testDienstDN && passwort == testDienstPasswort) ||
-				(v.passwoerter[dn] != "" && v.passwoerter[dn] == passwort) {
-				code = ldap.LDAPResultSuccess
-			}
-			schreibeLDAP(c, ldapErgebnis(id, ldap.ApplicationBindResponse, code))
-		case ldap.ApplicationSearchRequest:
-			basis := op.Children[0].Data.String()
-			filter, err := ldap.DecompileFilter(op.Children[6])
-			if err != nil {
-				return
-			}
-			v.merkeSuche(basis, filter)
-			if v.fehlendeBasen[basis] {
-				schreibeLDAP(c, ldapErgebnis(id, ldap.ApplicationSearchResultDone, ldap.LDAPResultNoSuchObject))
-				continue
-			}
-			for _, dn := range v.treffer(basis, filter) {
-				schreibeLDAP(c, ldapEintrag(id, dn))
-			}
-			schreibeLDAP(c, ldapErgebnis(id, ldap.ApplicationSearchResultDone, ldap.LDAPResultSuccess))
-		case ldap.ApplicationExtendedRequest:
-			if istTLS || v.ohneStartTLS {
-				schreibeLDAP(c, ldapErgebnis(id, ldap.ApplicationExtendedResponse, ldap.LDAPResultProtocolError))
-				continue
-			}
-			schreibeLDAP(c, ldapErgebnis(id, ldap.ApplicationExtendedResponse, ldap.LDAPResultSuccess))
-			sicher := tls.Server(c, tlsKonfig)
-			if err := sicher.Handshake(); err != nil {
-				return
-			}
-			c, istTLS = sicher, true
-		default:
-			return
-		}
-	}
-}
-
-// schreibeLDAP schickt eine Antwort; ist der Client fort, endet die Verbindung beim nächsten
-// Lesen ohnehin.
-func schreibeLDAP(c net.Conn, p *ber.Packet) {
-	c.Write(p.Bytes()) //nolint:errcheck // Testserver, siehe oben
-}
-
-func ldapHuelle(id int64) *ber.Packet {
-	p := ber.Encode(ber.ClassUniversal, ber.TypeConstructed, ber.TagSequence, nil, "LDAP Response")
-	p.AppendChild(ber.NewInteger(ber.ClassUniversal, ber.TypePrimitive, ber.TagInteger, id, "MessageID"))
-	return p
-}
-
-func ldapErgebnis(id int64, tag ber.Tag, code int) *ber.Packet {
-	op := ber.Encode(ber.ClassApplication, ber.TypeConstructed, tag, nil, "Response")
-	op.AppendChild(ber.NewInteger(ber.ClassUniversal, ber.TypePrimitive, ber.TagEnumerated, int64(code), "resultCode"))
-	op.AppendChild(ber.NewString(ber.ClassUniversal, ber.TypePrimitive, ber.TagOctetString, "", "matchedDN"))
-	op.AppendChild(ber.NewString(ber.ClassUniversal, ber.TypePrimitive, ber.TagOctetString, "", "diagnosticMessage"))
-	p := ldapHuelle(id)
-	p.AppendChild(op)
-	return p
-}
-
-func ldapEintrag(id int64, dn string) *ber.Packet {
-	op := ber.Encode(ber.ClassApplication, ber.TypeConstructed, ldap.ApplicationSearchResultEntry, nil, "Entry")
-	op.AppendChild(ber.NewString(ber.ClassUniversal, ber.TypePrimitive, ber.TagOctetString, dn, "objectName"))
-	op.AppendChild(ber.Encode(ber.ClassUniversal, ber.TypeConstructed, ber.TagSequence, nil, "attributes"))
-	p := ldapHuelle(id)
-	p.AppendChild(op)
-	return p
-}
-
-// testZertifikat erzeugt ein selbst signiertes Zertifikat für 127.0.0.1 und liefert es samt PEM.
-func testZertifikat(t *testing.T) (tls.Certificate, []byte) {
-	t.Helper()
-	schluessel, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	if err != nil {
-		t.Fatal(err)
-	}
-	vorlage := &x509.Certificate{
-		SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "127.0.0.1"},
-		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour),
-		IPAddresses: []net.IP{net.ParseIP("127.0.0.1")},
-		IsCA:        true, BasicConstraintsValid: true,
-		KeyUsage: x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
-	}
-	der, err := x509.CreateCertificate(rand.Reader, vorlage, vorlage, &schluessel.PublicKey, schluessel)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: schluessel},
-		pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
-}
 
 // einEintrag trifft in jedem Suchordner genau den Eintrag testKontoDN, wenn der Filter die
 // Kennung mmueller nennt.
@@ -242,14 +28,14 @@ func einEintrag(_, filter string) []string {
 }
 
 func TestPruefeLDAPAnmeldung_RichtigesPasswort(t *testing.T) {
-	v := &miniVerzeichnis{treffer: einEintrag, passwoerter: map[string]string{testKontoDN: testKontoPasswort}}
-	starteMiniVerzeichnis(t, v)
+	v := &ldaptest.Verzeichnis{Treffer: einEintrag, Passwoerter: map[string]string{testKontoDN: testKontoPasswort}}
+	ldaptest.Starte(t, v)
 
 	if err := pruefeLDAPAnmeldung(context.Background(), "konto-1", "mmueller", testKontoPasswort); err != nil {
 		t.Fatalf("pruefeLDAPAnmeldung(…) = %v, erwartet nil", err)
 	}
-	binds, filter, klartext := v.gesehen()
-	if want := []string{testDienstDN, testKontoDN}; strings.Join(binds, "|") != strings.Join(want, "|") {
+	binds, filter, klartext := v.Gesehen()
+	if want := []string{ldaptest.DienstDN, testKontoDN}; strings.Join(binds, "|") != strings.Join(want, "|") {
 		t.Errorf("Binds = %q, erwartet erst das Dienstkonto, dann den Eintrag %q", binds, want)
 	}
 	if len(filter) != 1 || filter[0] != "(sAMAccountName=mmueller)" {
@@ -274,8 +60,8 @@ func TestPruefeLDAPAnmeldung_Abgelehnt(t *testing.T) {
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
-			v := &miniVerzeichnis{treffer: f.treffer, passwoerter: map[string]string{testKontoDN: testKontoPasswort}}
-			starteMiniVerzeichnis(t, v)
+			v := &ldaptest.Verzeichnis{Treffer: f.treffer, Passwoerter: map[string]string{testKontoDN: testKontoPasswort}}
+			ldaptest.Starte(t, v)
 			err := pruefeLDAPAnmeldung(context.Background(), "konto-1", f.kennung, f.passwort)
 			if !errors.Is(err, errAnmeldungAbgelehnt) {
 				t.Fatalf("pruefeLDAPAnmeldung(…) = %v, erwartet errAnmeldungAbgelehnt", err)
@@ -287,17 +73,17 @@ func TestPruefeLDAPAnmeldung_Abgelehnt(t *testing.T) {
 // Eine Kennung mit Zeichen des Filters ändert den Filter nicht: Ohne Maskierung träfe
 // „*)(sAMAccountName=*" jeden Eintrag (RFC 4515, 3).
 func TestPruefeLDAPAnmeldung_KennungAendertDenFilterNicht(t *testing.T) {
-	v := &miniVerzeichnis{
-		treffer:     func(_, _ string) []string { return nil },
-		passwoerter: map[string]string{testKontoDN: testKontoPasswort},
+	v := &ldaptest.Verzeichnis{
+		Treffer:     func(_, _ string) []string { return nil },
+		Passwoerter: map[string]string{testKontoDN: testKontoPasswort},
 	}
-	starteMiniVerzeichnis(t, v)
+	ldaptest.Starte(t, v)
 
 	err := pruefeLDAPAnmeldung(context.Background(), "konto-1", "*)(sAMAccountName=*", testKontoPasswort)
 	if !errors.Is(err, errAnmeldungAbgelehnt) {
 		t.Fatalf("pruefeLDAPAnmeldung(…) = %v, erwartet errAnmeldungAbgelehnt", err)
 	}
-	_, filter, _ := v.gesehen()
+	_, filter, _ := v.Gesehen()
 	const want = `(sAMAccountName=\2a\29\28sAMAccountName=\2a)`
 	if len(filter) != 1 || filter[0] != want {
 		t.Errorf("Filter = %q, erwartet [%s]", filter, want)
@@ -307,13 +93,13 @@ func TestPruefeLDAPAnmeldung_KennungAendertDenFilterNicht(t *testing.T) {
 // Ein leeres Passwort wäre am Verzeichnisdienst eine anonyme Anmeldung, die gelingt; es kommt
 // gar nicht erst dort an.
 func TestPruefeLDAPAnmeldung_LeeresPasswortErreichtDenServerNicht(t *testing.T) {
-	v := &miniVerzeichnis{treffer: einEintrag, passwoerter: map[string]string{testKontoDN: ""}}
-	starteMiniVerzeichnis(t, v)
+	v := &ldaptest.Verzeichnis{Treffer: einEintrag, Passwoerter: map[string]string{testKontoDN: ""}}
+	ldaptest.Starte(t, v)
 
 	if err := pruefeLDAPAnmeldung(context.Background(), "konto-1", "mmueller", ""); !errors.Is(err, errAnmeldungAbgelehnt) {
 		t.Fatalf("pruefeLDAPAnmeldung(…) = %v, erwartet errAnmeldungAbgelehnt", err)
 	}
-	if binds, _, _ := v.gesehen(); len(binds) != 0 {
+	if binds, _, _ := v.Gesehen(); len(binds) != 0 {
 		t.Errorf("Binds = %q, erwartet keine", binds)
 	}
 }
@@ -321,7 +107,7 @@ func TestPruefeLDAPAnmeldung_LeeresPasswortErreichtDenServerNicht(t *testing.T) 
 // Ein Ausfall ist kein falsches Passwort: Die Tür antwortet 503 und zählt keinen Fehlversuch.
 func TestPruefeLDAPAnmeldung_AusfallIstKeinFalschesPasswort(t *testing.T) {
 	t.Run("Server tot", func(t *testing.T) {
-		starteMiniVerzeichnis(t, &miniVerzeichnis{treffer: einEintrag})
+		ldaptest.Starte(t, &ldaptest.Verzeichnis{Treffer: einEintrag})
 		l, err := net.Listen("tcp", "127.0.0.1:0")
 		if err != nil {
 			t.Fatal(err)
@@ -334,21 +120,21 @@ func TestPruefeLDAPAnmeldung_AusfallIstKeinFalschesPasswort(t *testing.T) {
 		pruefeAusfall(t, context.Background())
 	})
 	t.Run("Dienstkonto abgelehnt", func(t *testing.T) {
-		starteMiniVerzeichnis(t, &miniVerzeichnis{treffer: einEintrag})
+		ldaptest.Starte(t, &ldaptest.Verzeichnis{Treffer: einEintrag})
 		t.Setenv("LDAP_BIND_PASSWORT", "veraltet")
 		pruefeAusfall(t, context.Background())
 	})
 	t.Run("Zertifikat ohne LDAP_CA_DATEI nicht vertraut", func(t *testing.T) {
-		v := &miniVerzeichnis{treffer: einEintrag}
-		starteMiniVerzeichnis(t, v)
+		v := &ldaptest.Verzeichnis{Treffer: einEintrag}
+		ldaptest.Starte(t, v)
 		t.Setenv("LDAP_CA_DATEI", "")
 		pruefeAusfall(t, context.Background())
-		if binds, _, _ := v.gesehen(); len(binds) != 0 {
+		if binds, _, _ := v.Gesehen(); len(binds) != 0 {
 			t.Errorf("Binds = %q, erwartet keine über eine Verbindung ohne geprüftes Zertifikat", binds)
 		}
 	})
 	t.Run("Server schweigt", func(t *testing.T) {
-		starteMiniVerzeichnis(t, &miniVerzeichnis{treffer: einEintrag, schweigt: true})
+		ldaptest.Starte(t, &ldaptest.Verzeichnis{Treffer: einEintrag, Schweigt: true})
 		ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
 		defer cancel()
 		beginn := time.Now()
@@ -375,20 +161,20 @@ func pruefeAusfall(t *testing.T, ctx context.Context) {
 // es ab, wird nicht im Klartext weitergemacht.
 func TestPruefeLDAPAnmeldung_StartTLS(t *testing.T) {
 	t.Run("angenommen", func(t *testing.T) {
-		v := &miniVerzeichnis{treffer: einEintrag, passwoerter: map[string]string{testKontoDN: testKontoPasswort}, mitStartTLS: true}
-		starteMiniVerzeichnis(t, v)
+		v := &ldaptest.Verzeichnis{Treffer: einEintrag, Passwoerter: map[string]string{testKontoDN: testKontoPasswort}, MitStartTLS: true}
+		ldaptest.Starte(t, v)
 		if err := pruefeLDAPAnmeldung(context.Background(), "konto-1", "mmueller", testKontoPasswort); err != nil {
 			t.Fatalf("pruefeLDAPAnmeldung(…) = %v, erwartet nil", err)
 		}
-		if _, _, klartext := v.gesehen(); klartext {
+		if _, _, klartext := v.Gesehen(); klartext {
 			t.Error("ein Bind kam vor StartTLS an")
 		}
 	})
 	t.Run("abgelehnt", func(t *testing.T) {
-		v := &miniVerzeichnis{treffer: einEintrag, passwoerter: map[string]string{testKontoDN: testKontoPasswort}, ohneStartTLS: true}
-		starteMiniVerzeichnis(t, v)
+		v := &ldaptest.Verzeichnis{Treffer: einEintrag, Passwoerter: map[string]string{testKontoDN: testKontoPasswort}, OhneStartTLS: true}
+		ldaptest.Starte(t, v)
 		pruefeAusfall(t, context.Background())
-		if binds, _, _ := v.gesehen(); len(binds) != 0 {
+		if binds, _, _ := v.Gesehen(); len(binds) != 0 {
 			t.Errorf("Binds = %q, erwartet keine ohne TLS", binds)
 		}
 	})
@@ -399,7 +185,7 @@ func TestPruefeLDAPAnmeldung_StartTLS(t *testing.T) {
 func TestPruefeAnmeldeKonfig_LDAP(t *testing.T) {
 	gueltig := map[string]string{
 		"APP_ENV": "production", "IMAP_HOST": "", "LDAP_URL": "ldaps://dc.schule.test",
-		"LDAP_CA_DATEI": "", "LDAP_BIND_DN": testDienstDN, "LDAP_BIND_PASSWORT": testDienstPasswort,
+		"LDAP_CA_DATEI": "", "LDAP_BIND_DN": ldaptest.DienstDN, "LDAP_BIND_PASSWORT": "geheim",
 		"LDAP_BASIS_DN": "dc=schule,dc=test", "LDAP_FILTER": "(|(sAMAccountName=%s)(userPrincipalName=%s))",
 	}
 	faelle := []struct {
@@ -474,9 +260,9 @@ func TestPruefeLDAPAnmeldung_MehrereSuchordner(t *testing.T) {
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
-			v := &miniVerzeichnis{treffer: f.treffer, fehlendeBasen: f.fehlend,
-				passwoerter: map[string]string{testKontoDN: testKontoPasswort}}
-			starteMiniVerzeichnis(t, v)
+			v := &ldaptest.Verzeichnis{Treffer: f.treffer, FehlendeBasen: f.fehlend,
+				Passwoerter: map[string]string{testKontoDN: testKontoPasswort}}
+			ldaptest.Starte(t, v)
 			t.Setenv("LDAP_BASIS_DN", f.basen)
 
 			err := pruefeLDAPAnmeldung(context.Background(), "konto-1", "mmueller", testKontoPasswort)
@@ -486,9 +272,7 @@ func TestPruefeLDAPAnmeldung_MehrereSuchordner(t *testing.T) {
 			if !f.erfolg && !errors.Is(err, errAnmeldungAbgelehnt) {
 				t.Fatalf("pruefeLDAPAnmeldung(…) = %v, erwartet errAnmeldungAbgelehnt", err)
 			}
-			v.mu.Lock()
-			gesucht := append([]string(nil), v.basen...)
-			v.mu.Unlock()
+			gesucht := v.GesuchteBasen()
 			if strings.Join(gesucht, "|") != strings.Join(f.gesucht, "|") {
 				t.Errorf("gesucht in %q, erwartet %q", gesucht, f.gesucht)
 			}

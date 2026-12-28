@@ -42,6 +42,8 @@
 	 * @prop {{ text: string, ton?: string }} [art] - Chip an der Headline (Wunsch / Meldung)
 	 * @prop {number} [anzahl]
 	 * @prop {import('svelte').Snippet} [aktion]
+	 * @prop {boolean} [symbolAktion] - die Aktion ist ein einzelner Symbolknopf; er bleibt auch am
+	 *   Handy neben dem Text
 	 * @prop {{ gewaehlt: boolean, etikett: string, onumschalten: () => void }} [auswahl] - ein
 	 *   Kästchen vorn (M3 Lists: „Position controls at the leading or trailing end", vorn wie in den
 	 *   Tabellen). Gewählt trägt die ganze Zeile `secondary-container` („The selected state applies
@@ -54,7 +56,7 @@
 	import TitelZurAkte from '../statistik/TitelZurAkte.svelte';
 	import NameZurAkte from '../mahnwesen/NameZurAkte.svelte';
 
-	/** @type {{ titel: string, titelId?: string, leser?: { id: string, name: string }, vorsatz?: string, klasse?: string, neben?: string, notiz?: string, coverUrl?: string, isbn?: string, ohneBuch?: boolean, symbol?: import('./iconNamen.js').IconName | '', chip?: { text: string, ton?: string, tip?: string }, art?: { text: string, ton?: string }, anzahl?: number, aktion?: import('svelte').Snippet, auswahl?: { gewaehlt: boolean, etikett: string, onumschalten: () => void } }} */
+	/** @type {{ titel: string, titelId?: string, leser?: { id: string, name: string }, vorsatz?: string, klasse?: string, neben?: string, notiz?: string, coverUrl?: string, isbn?: string, ohneBuch?: boolean, symbol?: import('./iconNamen.js').IconName | '', chip?: { text: string, ton?: string, tip?: string }, art?: { text: string, ton?: string }, anzahl?: number, aktion?: import('svelte').Snippet, symbolAktion?: boolean, auswahl?: { gewaehlt: boolean, etikett: string, onumschalten: () => void } }} */
 	let {
 		titel,
 		titelId = '',
@@ -71,6 +73,7 @@
 		art = undefined,
 		anzahl = undefined,
 		aktion = undefined,
+		symbolAktion = false,
 		auswahl = undefined
 	} = $props();
 
@@ -82,7 +85,7 @@
 		? '-mx-4 px-4'
 		: ''} {auswahl?.gewaehlt ? 'bg-secondary-container' : ''}"
 >
-	<div class="flex min-w-0 grow basis-80 items-start gap-4">
+	<div class="flex min-w-0 grow {symbolAktion ? 'basis-48' : 'basis-80'} items-start gap-4">
 		{#if auswahl}
 			<div class="flex min-h-14 w-10 shrink-0 items-center justify-center">
 				<Kaestchen

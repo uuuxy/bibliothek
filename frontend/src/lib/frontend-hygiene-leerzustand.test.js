@@ -70,6 +70,10 @@ const AUSNAHMEN = {
 		1,
 		'Treffer in den Texten, die im Programm stecken; es gibt keinen Abruf'
 	],
+	'src/lib/components/katalog/OpacAusleihen.svelte': [
+		1,
+		'steht nur, wenn das Schülerkonto geladen ist; sonst steht dort die Anmeldung mit dem Grund'
+	],
 	'src/lib/components/lmfplan/LmfPlanReihenfolge.svelte': [
 		1,
 		'steht nur, wenn der Plan geladen ist (LmfPlan)'

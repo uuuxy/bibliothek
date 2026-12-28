@@ -636,6 +636,10 @@ python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/componen
   den Bogen ansehen.
 - Beide `uebernimm.py` schreiben die JSON-Dateien mit einem Wert je Zeile; Prettier fasst kurze Listen
   zusammen. Ohne den Prettier-Schritt danach weist der Pre-Commit-Hook die Dateien ab.
+- Ohne Verzeichnisdienst ist der Schalter „Schülerkonto im Katalog“ gesperrt. Für die Karte `eausleihe`
+  bekommt die Instanz deshalb einen, den niemand fragt: `INSTANZ_ENV="LDAP_URL=ldaps://127.0.0.1:636
+  LDAP_BIND_DN=CN=Dienst LDAP_BIND_PASSWORT=geheim LDAP_BASIS_DN=DC=schule LDAP_FILTER=(uid=%s)"` vor
+  `frisch.sh`.
 - Belegt ein anderes Programm den Datenbank-Port 55483, stellt `INSTANZ_DBPORT` ihn um
   (`INSTANZ_DBPORT=55485 bash scripts/hilfe/frisch.sh alles`); sonst scheitert der Container mit
   Exit 125.
