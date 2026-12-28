@@ -107,7 +107,10 @@
 	</div>
 
 	{#if formularOffen}
-		<div use:beginntOben={bearbeiteId} class="rounded-xl border border-outline-variant p-4">
+		<div
+			{@attach beginntOben(() => bearbeiteId)}
+			class="rounded-xl border border-outline-variant p-4"
+		>
 			<GeraetFelder bind:formular barcodeFest={bearbeiteId != null} />
 			<div class="mt-4 flex justify-end gap-2">
 				<Button variant="secondary" onclick={schliesseFormular}>Abbrechen</Button>

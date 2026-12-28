@@ -29,15 +29,18 @@ describe('resthoeheAus', () => {
 	});
 });
 
-// In einem Scrollbereich beobachtet die Aktion die Vorfahren bis zu ihm, nicht weiter.
+// In einem Scrollbereich beobachtet resthoehe die Vorfahren bis zu ihm, nicht weiter.
 describe('resthoehe in einem Scrollbereich', () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
 		document.body.innerHTML = '';
 	});
 
-	it('hängt sich ein und setzt die Höhe', () => {
+	it('hängt sich ein und setzt die Höhe; nach dem Abbau misst sie nicht mehr', () => {
 		const beobachtet = [];
+		const getrennt = vi.fn();
+		const imBild = vi.fn((/** @type {FrameRequestCallback} */ f) => (f(0), 0));
+		vi.stubGlobal('requestAnimationFrame', imBild);
 		vi.stubGlobal(
 			'ResizeObserver',
 			class {
@@ -45,7 +48,9 @@ describe('resthoehe in einem Scrollbereich', () => {
 				observe(el) {
 					beobachtet.push(el);
 				}
-				disconnect() {}
+				disconnect() {
+					getrennt();
+				}
 			}
 		);
 		const bereich = document.createElement('div');
@@ -56,10 +61,18 @@ describe('resthoehe in einem Scrollbereich', () => {
 		bereich.append(huelle);
 		document.body.append(bereich);
 
-		const aktion = resthoehe(liste);
+		const baueAb = resthoehe()(liste);
 
 		expect(liste.style.getPropertyValue('--resthoehe')).toMatch(/px$/);
 		expect(beobachtet).toContain(huelle);
-		aktion.destroy();
+		const ruecke = () =>
+			['scroll', 'resize'].forEach((art) => window.dispatchEvent(new Event(art)));
+		ruecke();
+		expect(imBild).toHaveBeenCalledTimes(2);
+
+		baueAb();
+		ruecke();
+		expect(imBild).toHaveBeenCalledTimes(2);
+		expect(getrennt).toHaveBeenCalledTimes(1);
 	});
 });

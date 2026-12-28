@@ -20,9 +20,9 @@
 				<!-- 60 % Deckkraft: Ohne Cover steht der Titel auf dem Platzhalter, und abgeblendet
 				     braucht er noch 4,5:1 (WCAG 1.4.3, Gate barrierefreiheit-axe). -->
 				<div
-					class="flex flex-col items-center gap-2 transition-all duration-500"
-					class:scale-110={i === coverIndex}
-					class:opacity-60={i !== coverIndex}
+					class="flex flex-col items-center gap-2 transition-all duration-500 {i === coverIndex
+						? 'scale-110'
+						: 'opacity-60'}"
 				>
 					<div class="transition-all duration-500 {i === coverIndex ? 'w-28' : 'w-16'}">
 						<BuchCover

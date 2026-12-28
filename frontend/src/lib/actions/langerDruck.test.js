@@ -8,10 +8,11 @@ import { langerDruck } from './langerDruck.js';
 let kachel;
 /** @type {HTMLButtonElement} */
 let knopf;
-let tat = vi.fn();
+/** @type {import('vitest').Mock | undefined} */
+let tat;
 let geoeffnet = vi.fn();
-/** @type {{ update: (neu: any) => void, destroy: () => void }} */
-let aktion;
+/** @type {() => void} */
+let baueAb;
 
 /** @param {string} art @param {PointerEventInit} [init] */
 function zeiger(art, init = {}) {
@@ -42,11 +43,11 @@ beforeEach(() => {
 	kachel = /** @type {HTMLElement} */ (document.querySelector('div'));
 	knopf = /** @type {HTMLButtonElement} */ (document.querySelector('button'));
 	knopf.addEventListener('click', geoeffnet);
-	aktion = langerDruck(kachel, tat);
+	baueAb = langerDruck(() => tat)(kachel);
 });
 
 afterEach(() => {
-	aktion.destroy();
+	baueAb();
 	vi.useRealTimers();
 });
 
@@ -131,19 +132,20 @@ describe('langerDruck', () => {
 	});
 
 	it('tut ohne Tat nichts, auch nicht am Kontextmenü', () => {
-		aktion.update(undefined);
+		const vorige = tat;
+		tat = undefined;
 		zeiger('pointerdown');
 		vi.advanceTimersByTime(1000);
 		expect(menue()).toBe(false);
 		zeiger('pointerup');
 		klick(1);
 		expect(geoeffnet).toHaveBeenCalledTimes(1);
-		expect(tat).not.toHaveBeenCalled();
+		expect(vorige).not.toHaveBeenCalled();
 	});
 
 	it('löst nach dem Abbau nicht mehr aus', () => {
 		zeiger('pointerdown');
-		aktion.destroy();
+		baueAb();
 		vi.advanceTimersByTime(1000);
 		expect(tat).not.toHaveBeenCalled();
 	});

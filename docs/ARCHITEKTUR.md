@@ -618,6 +618,14 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   An `/api/action` schickt nur `omniboxBuchung` (`frontend-hygiene-action-endpunkt.test.js`).
 - Ein Objektliteral mit Gettern trägt `/** @satisfies {object} */`, sonst meldet svelte-check
   keinen Zugriff auf einen fehlenden Namen (`frontend-hygiene-geschlossene-typen.test.js`).
+- Verhalten hängt mit `{@attach …}` am Element (`lib/actions/`, `ui/escapeSchliesst.js`,
+  `ui/fokusFalle.js`), ein Zwischenwert im Markup steht als `{const … = $derived(…)}`, eine Klasse je
+  Zustand im Ausdruck von `class`. `use:`, `{@const}` und `class:` meldet Svelte als veraltet, und
+  `svelte-check` wertet jede Warnung als Fehler.
+- Was ein solcher Anhang beim Einhängen liest, hängt ihn mit jeder Änderung neu ein. Eine Prop geht
+  darum als Funktion hinein (`escapeSchliesst(() => onclose?.())`): Direkt übergeben, rückte ihr
+  Wechsel den Dialog im Escape-Stapel über seine Rückfrage (`Dialog.test.js`). Zustand, den das Rollen
+  schreibt, liest er mit `untrack` (`zurStelle` in `SignaturRegal.svelte`, `Signaturen.test.js`).
 - Ein Stil im `<style>` eines Bauteils schlägt jede Tailwind-Klasse des Aufrufers (Tailwind liegt
   in `@layer utilities`); was der Aufrufer bestimmen soll, setzt das Bauteil nicht selbst.
 - Suchen, Sortieren und Filtern einer gekappten Liste geschehen am Server (`ui/TabelleSortierKopf.svelte`).
@@ -692,7 +700,7 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   Was jemand lesen muss, steht in einem Speicher mit dem Dialog in `App.svelte`, nicht im Zustand der
   Ansicht, mit der es verloren ginge (`stores/abholfach.svelte.js`).
 - Meldungen gehen über `snackbars.addToast` und stehen unten mittig, eine zur Zeit (eine neue ersetzt die
-  stehende, auch eine mit Folgehandlung), 5 s, mit Folgehandlung 10 s, Maus oder Fokus halten die Zeit an; eine Leiste am Rand trägt sich mit `use:meldungenWeichenAus` ein
+  stehende, auch eine mit Folgehandlung), 5 s, mit Folgehandlung 10 s, Maus oder Fokus halten die Zeit an; eine Leiste am Rand trägt sich mit `meldungenWeichenAus` ein
   (`frontend/e2e/meldungen-unten.spec.js`).
 
 *Felder und Eingabe*
@@ -718,10 +726,10 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
 - Den Fehlerzustand setzt `ungueltig` an `ui/Feld`, immer true oder false, nie undefined: Davon hängt
   die Hülle der Symbole ab, und käme sie erst mit dem Fehler, baute Svelte das Feld neu und nähme ihm
   den Fokus. Dann erscheint das Fehlersymbol im Feld (`frontend/e2e/feld-fehlersymbol.spec.js`).
-- Enter speichert eine Maske ohne `<form>` über `use:enterSpeichert` (`scanErkennung.js`); ein Feld,
+- Enter speichert eine Maske ohne `<form>` über `enterSpeichert` (`scanErkennung.js`); ein Feld,
   das Enter selbst braucht, ruft `preventDefault`, und das Enter eines Scans speichert nie. Wo Enter
   abschickt oder speichert (`ui/EingabeDialog`, „Benutzer bearbeiten“, „Lieferant anlegen“, der Status
-  eines Exemplars), bestätigt es nichts, und das Feld steht wie vor dem Scan (`use:scanSchutz`); ein
+  eines Exemplars), bestätigt es nichts, und das Feld steht wie vor dem Scan (`scanSchutz`); ein
   Feld mit `data-nimmt-scan` (Ausweisnummer) behält ihn. Ohne den Schutz sind nur die Masken, die einen
   Scan erwarten (Theke, Inventur, Etikett, Auskunft, neue Auflage, Barcode eines Exemplars).
   Container-Lauscher hängen mit `on` aus `svelte/events`.
@@ -731,7 +739,7 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   Zeile, die anlegt, was getippt ist; sie bleibt beim Rollen stehen (`signaturen/SignaturWahl`). Am Menü der Signatur
   zeigt `ui/MenueVorschau` bis zu zwei Cover wie ein Untermenü nach 400 ms
   (`VorschlagFeld.test.js`, `ChipFeld.test.js`, `frontend/e2e/signatur-cover-vorschau.spec.js`).
-- Jede Liste mit Kästchen trägt `use:mehrfachauswahl` (Umschalt+Klick, Strg/Cmd+A;
+- Jede Liste mit Kästchen trägt `{@attach mehrfachauswahl}` (Umschalt+Klick, Strg/Cmd+A;
   `frontend-hygiene-mehrfachauswahl.test.js`).
 
 *Zustände und Text*

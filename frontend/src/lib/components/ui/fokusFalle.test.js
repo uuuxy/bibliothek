@@ -55,16 +55,16 @@ describe('fokusFalle', () => {
 	it('setzt den Fokus beim Öffnen auf das erste Element im Dialog', async () => {
 		const { node, knoepfe } = dialog(['Abbrechen', 'Speichern']);
 
-		const falle = fokusFalle(node);
+		const baueAb = fokusFalle(node);
 		await nachDemOeffnen();
 
 		expect(document.activeElement).toBe(knoepfe[0]);
-		falle.destroy();
+		baueAb();
 	});
 
 	it('Tab auf dem letzten Element führt zum ersten, Shift+Tab auf dem ersten zum letzten', async () => {
 		const { node, knoepfe } = dialog(['Eins', 'Zwei', 'Drei']);
-		const falle = fokusFalle(node);
+		const baueAb = fokusFalle(node);
 		await nachDemOeffnen();
 
 		knoepfe[2].focus();
@@ -73,14 +73,14 @@ describe('fokusFalle', () => {
 
 		expect(tab({ shift: true })).toBe(true);
 		expect(document.activeElement).toBe(knoepfe[2]);
-		falle.destroy();
+		baueAb();
 	});
 
 	// Safari lässt beim Tab Knöpfe aus. Bliebe die Mitte dem Browser, spränge der Fokus vom letzten
 	// Feld am Knopf vorbei aus dem Dialog; im Browser-Test mit WebKit gesehen.
 	it('geht auch in der Mitte selbst weiter, vor und zurück', async () => {
 		const { node, knoepfe } = dialog(['Eins', 'Zwei', 'Drei']);
-		const falle = fokusFalle(node);
+		const baueAb = fokusFalle(node);
 		await nachDemOeffnen();
 
 		knoepfe[0].focus();
@@ -90,7 +90,7 @@ describe('fokusFalle', () => {
 		expect(document.activeElement).toBe(knoepfe[2]);
 		expect(tab({ shift: true })).toBe(true);
 		expect(document.activeElement).toBe(knoepfe[1]);
-		falle.destroy();
+		baueAb();
 	});
 
 	it('eine Radiogruppe ist ein Halt: der gewählte Knopf', async () => {
@@ -104,7 +104,7 @@ describe('fokusFalle', () => {
 			return radio;
 		});
 		knoepfe[1].before(...radios);
-		const falle = fokusFalle(node);
+		const baueAb = fokusFalle(node);
 		await nachDemOeffnen();
 
 		knoepfe[0].focus();
@@ -112,12 +112,12 @@ describe('fokusFalle', () => {
 		expect(document.activeElement).toBe(radios[1]);
 		tab();
 		expect(document.activeElement).toBe(knoepfe[1]);
-		falle.destroy();
+		baueAb();
 	});
 
 	it('lässt eine Taste stehen, die ein Bauteil im Dialog schon verbraucht hat', async () => {
 		const { node, knoepfe } = dialog(['Eins', 'Zwei']);
-		const falle = fokusFalle(node);
+		const baueAb = fokusFalle(node);
 		await nachDemOeffnen();
 		knoepfe[0].addEventListener('keydown', (e) => e.preventDefault());
 
@@ -125,12 +125,12 @@ describe('fokusFalle', () => {
 		tab();
 
 		expect(document.activeElement).toBe(knoepfe[0]);
-		falle.destroy();
+		baueAb();
 	});
 
 	it('geht über ein Element hinweg, das den Fokus nicht nimmt', async () => {
 		const { node, knoepfe } = dialog(['Eins', 'Zwei', 'Drei']);
-		const falle = fokusFalle(node);
+		const baueAb = fokusFalle(node);
 		await nachDemOeffnen();
 		knoepfe[1].focus = () => {};
 
@@ -138,27 +138,27 @@ describe('fokusFalle', () => {
 		tab();
 
 		expect(document.activeElement).toBe(knoepfe[2]);
-		falle.destroy();
+		baueAb();
 	});
 
 	it('hält den Fokus auf dem Dialog selbst, wenn nichts darin fokussierbar ist', async () => {
 		const { node } = dialog([]);
-		const falle = fokusFalle(node);
+		const baueAb = fokusFalle(node);
 		await nachDemOeffnen();
 
 		expect(tab()).toBe(true);
 		expect(document.activeElement).toBe(node);
-		falle.destroy();
+		baueAb();
 	});
 
 	// Eine Rückfrage liegt im DOM neben dem fragenden Dialog. Solange sie offen ist, gehört
 	// der Fokus ihr; die Falle darunter hält still.
 	it('nur die oberste Falle reagiert', async () => {
 		const unten = dialog(['Unten 1', 'Unten 2']);
-		const untereFalle = fokusFalle(unten.node);
+		const untereGeht = fokusFalle(unten.node);
 		await nachDemOeffnen();
 		const oben = dialog(['Oben 1', 'Oben 2']);
-		const obereFalle = fokusFalle(oben.node);
+		const obereGeht = fokusFalle(oben.node);
 		await nachDemOeffnen();
 		expect(document.activeElement, 'die obere Falle nimmt den Fokus').toBe(oben.knoepfe[0]);
 
@@ -170,23 +170,23 @@ describe('fokusFalle', () => {
 		expect(tab()).toBe(true);
 		expect(document.activeElement).toBe(oben.knoepfe[0]);
 
-		obereFalle.destroy();
+		obereGeht();
 		unten.knoepfe[1].focus();
 		expect(tab(), 'nach dem Schließen der oberen ist die untere wieder dran').toBe(true);
 		expect(document.activeElement).toBe(unten.knoepfe[0]);
-		untereFalle.destroy();
+		untereGeht();
 	});
 
 	it('öffnet eine zweite Falle, bevor die erste den Fokus gesetzt hat, bekommt ihn die zweite', async () => {
 		const unten = dialog(['Unten']);
 		const oben = dialog(['Oben']);
-		const untereFalle = fokusFalle(unten.node);
-		const obereFalle = fokusFalle(oben.node);
+		const untereGeht = fokusFalle(unten.node);
+		const obereGeht = fokusFalle(oben.node);
 		await nachDemOeffnen();
 
 		expect(document.activeElement).toBe(oben.knoepfe[0]);
-		obereFalle.destroy();
-		untereFalle.destroy();
+		obereGeht();
+		untereGeht();
 	});
 
 	it('gibt den Fokus beim Schließen an den Auslöser zurück', async () => {
@@ -194,10 +194,10 @@ describe('fokusFalle', () => {
 		document.body.appendChild(ausloeser);
 		ausloeser.focus();
 		const { node } = dialog(['Schließen']);
-		const falle = fokusFalle(node);
+		const baueAb = fokusFalle(node);
 		await nachDemOeffnen();
 
-		falle.destroy();
+		baueAb();
 
 		expect(document.activeElement).toBe(ausloeser);
 	});

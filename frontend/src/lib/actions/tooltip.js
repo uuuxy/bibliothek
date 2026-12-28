@@ -10,12 +10,9 @@
  * Verwendung: `data-tip="Buchakte öffnen"` an das Element schreiben. Mehr nicht. Wiederholt die
  * Blase nur Text, der ganz dasteht, bleibt sie weg (`blaseUeberfluessig.js`).
  *
- * Warum EIN delegierter Zuhörer am document und keine Action pro Element:
- * `use:` lässt sich nur an DOM-Elemente hängen, nicht an Svelte-Komponenten — der
- * Schließen-Knopf des Backup-Hinweises ist ein `<Button>`, wäre also außen vor geblieben.
- * Da Button seine Rest-Props auf das echte `<button>` durchreicht, wirkt `data-tip` dort
- * genauso. Ein Zuhörer deckt beide Fälle ab und muss beim Entfernen einer Tabellenzeile
- * nichts aufräumen.
+ * Warum EIN delegierter Zuhörer am document und kein `{@attach …}` pro Element: `data-tip` steht
+ * an Elementen wie an Komponenten, die ihre Rest-Props durchreichen (`<Button>`), und beim
+ * Entfernen einer Tabellenzeile ist nichts aufzuräumen.
  *
  * Warum die popover-API und kein absolut positioniertes div: Die Bestellhistorie steckt
  * in einem `overflow-x-auto`-Container. Eine normal positionierte Blase würde dort an der

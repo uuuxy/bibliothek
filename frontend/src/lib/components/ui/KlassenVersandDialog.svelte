@@ -107,7 +107,7 @@
 	{/snippet}
 
 	<div class="p-6 space-y-5">
-		<div class="space-y-2" use:mehrfachauswahl>
+		<div class="space-y-2" {@attach mehrfachauswahl}>
 			<p class="text-sm text-on-surface-variant">{beschreibung}</p>
 			<!-- Das Kästchen für alle steht über den Kästchen der Zeilen (M3, Checkbox: „A parent
 			     checkbox allows for easy selection or deselection of all items“). -->

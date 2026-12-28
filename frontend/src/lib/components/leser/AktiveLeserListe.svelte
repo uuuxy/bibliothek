@@ -86,7 +86,7 @@
 			Keine Leser im Verzeichnis gefunden
 		</div>
 	{:else}
-		<div class="overflow-x-auto w-full text-left" use:mehrfachauswahl>
+		<div class="overflow-x-auto w-full text-left" {@attach mehrfachauswahl}>
 			<Tabelle beschriftung="Leserinnen und Leser">
 				<thead class="text-title-small">
 					<tr>

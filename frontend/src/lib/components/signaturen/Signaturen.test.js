@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/svelte';
+import { tick } from 'svelte';
 
 vi.mock('../../apiFetch.js', async (original) => ({
 	.../** @type {any} */ (await original()),
@@ -155,6 +156,22 @@ describe('Signaturen', () => {
 		await fireEvent.click(zeile('Klima'));
 		await waitFor(() => expect(rechts().getByRole('heading').textContent).toContain('Klima'));
 		expect((await bereich())?.scrollTop).toBe(0);
+	});
+
+	// Der Browser rollt weiter, bevor Svelte die gemeldete Stelle verarbeitet hat.
+	it('rollt beim Rollen nicht auf die zuletzt gemeldete Stelle zurück', async () => {
+		appState.systematikSignatur = 'Kri';
+		await oeffne();
+		const tabelle = await rechts().findByRole('table', { name: 'Bücher der Signatur' });
+		const bereich = /** @type {HTMLElement} */ (tabelle.closest('.overflow-x-auto'));
+
+		bereich.scrollTop = 300;
+		bereich.dispatchEvent(new Event('scroll'));
+		bereich.scrollTop = 340;
+		await tick();
+
+		expect(appState.systematikStelle).toEqual({ signatur: 'Kri', stand: 300 });
+		expect(bereich.scrollTop).toBe(340);
 	});
 
 	// Die Liste ist bei 500 gekappt, darum ordnet der Server. Ohne Klick stehen die Bücher wie im

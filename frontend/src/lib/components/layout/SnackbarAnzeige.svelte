@@ -24,7 +24,7 @@
 	// Gemessen wird, solange eine Meldung steht: beim Erscheinen, beim Scrollen (eine
 	// Auswahlleiste klebt am unteren Rand ihrer Liste), wenn eine Leiste kommt, geht oder ihre
 	// Größe ändert, und beim Ein- und Ausklappen der Navigation. Höchstens einmal je Bild, wie
-	// use:resthoehe.
+	// actions/resthoehe.js.
 	$effect(() => {
 		if (snackbars.toasts.length === 0) return;
 		const meiden = [...snackbars.ausweichen];

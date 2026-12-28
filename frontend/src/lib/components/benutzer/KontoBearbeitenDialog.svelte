@@ -82,7 +82,7 @@
 	{/snippet}
 	<!-- Ein Scan in ein Feld hinge sich an dessen Text, und sein Enter speicherte ihn. Nur die
 	     Ausweisnummer nimmt ihn an; gespeichert wird auch sie erst mit dem Knopf. -->
-	<form onsubmit={pruefeUndSpeichere} use:scanSchutz class="p-6 space-y-4">
+	<form onsubmit={pruefeUndSpeichere} {@attach scanSchutz()} class="p-6 space-y-4">
 		<Pflichthinweis />
 		<div class="grid grid-cols-2 gap-4">
 			{#each [['vorname', 'Vorname'], ['nachname', 'Nachname']] as [id, etikett] (id)}

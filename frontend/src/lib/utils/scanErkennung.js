@@ -108,25 +108,19 @@ export function erzeugeScanSchutz(gilt, beiScan) {
 }
 
 /**
- * `use:scanSchutz={beiScan}` an einer Maske, die Enter abschickt: Das Enter eines Scans schickt
+ * `{@attach scanSchutz(beiScan)}` an einer Maske, die Enter abschickt: Das Enter eines Scans schickt
  * sie nicht ab und drückt keinen Knopf darin (erzeugeScanSchutz).
- * @param {HTMLElement} node
- * @param {(() => void) | undefined} [beiScan]
+ * @param {() => void} [beiScan]
+ * @returns {(node: HTMLElement) => () => void}
  */
-export function scanSchutz(node, beiScan) {
-	const beiTaste = erzeugeScanSchutz(
-		() => true,
-		() => beiScan?.()
-	);
-	node.addEventListener('keydown', beiTaste, true);
-	return {
-		/** @param {(() => void) | undefined} [neu] */
-		update(neu) {
-			beiScan = neu;
-		},
-		destroy() {
-			node.removeEventListener('keydown', beiTaste, true);
-		}
+export function scanSchutz(beiScan) {
+	return (node) => {
+		const beiTaste = erzeugeScanSchutz(
+			() => true,
+			() => beiScan?.()
+		);
+		node.addEventListener('keydown', beiTaste, true);
+		return () => node.removeEventListener('keydown', beiTaste, true);
 	};
 }
 
@@ -148,33 +142,28 @@ const EINZEILIG = new Set([
 ]);
 
 /**
- * `use:enterSpeichert={speichern}` an einer Maske ohne <form>: Enter in einem einzeiligen Feld
+ * `{@attach enterSpeichert(speichern)}` an einer Maske ohne <form>: Enter in einem einzeiligen Feld
  * speichert, wie ein Formular des Browsers es abschickte. Nimmt ein Feld Enter selbst
  * (preventDefault, etwa die ISBN-Abfrage oder ui/ChipFeld), bleibt es dabei, ebenso in einem
  * Dialog über der Maske. Das Enter am Ende eines Scans speichert nie.
  *
  * `on` statt addEventListener: Svelte hängt die onkeydown der Felder an die Wurzel der Seite.
  * Mit `on` laufen sie vor diesem Lauscher, und ihr preventDefault ist hier schon zu sehen.
- * @param {HTMLElement} node
  * @param {() => void} speichern
+ * @returns {(node: HTMLElement) => () => void}
  */
-export function enterSpeichert(node, speichern) {
-	const erkennung = erzeugeScanErkennung();
-	const loese = on(node, 'keydown', (e) => {
-		const scan = erkennung.taste(e);
-		const ziel = e.target;
-		if (e.key !== 'Enter' || scan || e.defaultPrevented) return;
-		if (!(ziel instanceof HTMLInputElement) || !EINZEILIG.has(ziel.type)) return;
-		const dialog = ziel.closest('[role="dialog"]');
-		if (dialog && node.contains(dialog)) return;
-		e.preventDefault();
-		speichern();
-	});
-	return {
-		/** @param {() => void} neu */
-		update(neu) {
-			speichern = neu;
-		},
-		destroy: loese
+export function enterSpeichert(speichern) {
+	return (node) => {
+		const erkennung = erzeugeScanErkennung();
+		return on(node, 'keydown', (e) => {
+			const scan = erkennung.taste(e);
+			const ziel = e.target;
+			if (e.key !== 'Enter' || scan || e.defaultPrevented) return;
+			if (!(ziel instanceof HTMLInputElement) || !EINZEILIG.has(ziel.type)) return;
+			const dialog = ziel.closest('[role="dialog"]');
+			if (dialog && node.contains(dialog)) return;
+			e.preventDefault();
+			speichern();
+		});
 	};
 }

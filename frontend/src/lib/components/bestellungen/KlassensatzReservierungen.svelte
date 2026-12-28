@@ -187,7 +187,7 @@
 			Keine offenen Klassensatz-Reservierungen
 		</div>
 	{:else}
-		<ul class="divide-y divide-outline-variant" use:mehrfachauswahl>
+		<ul class="divide-y divide-outline-variant" {@attach mehrfachauswahl}>
 			{#each reservierungen.offene as r (r.id)}
 				{@render reservierungRow(r)}
 			{/each}

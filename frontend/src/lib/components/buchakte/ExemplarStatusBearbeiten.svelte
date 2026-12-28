@@ -137,7 +137,7 @@
 
 <!-- Enter speichert in beiden Feldern, das eines Scans nicht: Er hinge an der Notiz oder machte aus
      dem Wertverlust eine andere Zahl. -->
-<div use:scanSchutz class="mt-2 rounded-xl border border-outline-variant p-3">
+<div {@attach scanSchutz()} class="mt-2 rounded-xl border border-outline-variant p-3">
 	<div class="flex items-center gap-2 mb-2">
 		<Select bind:value={neuerStatus} options={STATUS} aria-label="Status des Exemplars" />
 	</div>

@@ -149,7 +149,7 @@
 		role="menu"
 		aria-label={etikett}
 		tabindex="-1"
-		use:escapeSchliesst={() => schliessen()}
+		{@attach escapeSchliesst(() => schliessen())}
 		onkeydown={taste}
 		onfocusout={fokusWeg}
 		style="position:fixed; left:{box?.left ?? 0}px; top:{box?.top ??

@@ -45,14 +45,14 @@
 		: undefined}
 	bind:value={eingabe}
 	oninput={onInput}
-	use:tastaturNavigation={{
+	{@attach tastaturNavigation(() => ({
 		totalItems: trefferAnzahl,
 		isOpen: trefferlisteOffen,
 		selectedIndex: markierterTreffer,
-		onSelect: onSelect,
-		onIndexChange: onIndexChange,
-		onEscape: onEscape
-	}}
+		onSelect,
+		onIndexChange,
+		onEscape
+	}))}
 	class="h-full flex-1 min-w-0 bg-transparent border-none outline-none focus:ring-0 px-3 text-on-surface placeholder:text-on-surface-variant text-base"
 	placeholder={hinweis}
 />

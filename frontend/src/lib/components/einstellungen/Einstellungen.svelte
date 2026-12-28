@@ -103,7 +103,7 @@
 			</div>
 
 			<div
-				use:beginntOben={aktiv}
+				{@attach beginntOben(() => aktiv)}
 				class="min-w-0 flex-1 {detailOffen ? 'block' : 'hidden lg:block'}"
 			>
 				<div class="flex h-16 items-center lg:hidden">

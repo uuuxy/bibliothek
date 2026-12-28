@@ -76,7 +76,7 @@
 	     Kasten: Schülerdatei, Abgänger, Medienkatalog und Inventur stehen alle
 	     edge-to-edge. Getrennt wird über die Kopfzeile, nicht über eine Umrandung. -->
 	<div class="w-full pb-6">
-		<div class="overflow-x-auto w-full" use:mehrfachauswahl>
+		<div class="overflow-x-auto w-full" {@attach mehrfachauswahl}>
 			<Tabelle beschriftung="Überfällige Ausleihen nach Schüler" class="whitespace-nowrap">
 				<thead class="font-medium">
 					<tr>

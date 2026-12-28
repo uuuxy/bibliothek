@@ -70,8 +70,9 @@
 		     Die angetippte Kachel trägt einen Ring als outline: Dessen Abstand bleibt durchsichtig,
 		     auch im dunklen Design. -->
 		<div
-			class="rounded-lg {gewaehlt ? 'outline-2 outline-offset-2 outline-primary' : ''}"
-			class:m3-state={!!aktion}
+			class="rounded-lg {gewaehlt ? 'outline-2 outline-offset-2 outline-primary' : ''} {aktion
+				? 'm3-state'
+				: ''}"
 		>
 			<BuchCover
 				coverUrl={titel.coverUrl}

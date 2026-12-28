@@ -89,7 +89,7 @@
 		</div>
 
 		<div
-			use:beginntOben={`${gewaehlt} ${blattId}`}
+			{@attach beginntOben(() => `${gewaehlt} ${blattId}`)}
 			class="min-w-0 flex-1 {detailOffen || frage.trim() ? 'block' : 'hidden lg:block'}"
 		>
 			{#if frage.trim()}

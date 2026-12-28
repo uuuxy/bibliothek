@@ -75,8 +75,8 @@
 	aria-labelledby="sperre-titel"
 	data-testid="sperrbildschirm"
 	data-sperrbildschirm
-	use:fokusFalle
-	use:scanSchutz={beiScan}
+	{@attach fokusFalle}
+	{@attach scanSchutz(beiScan)}
 >
 	<form
 		onsubmit={entsperren}

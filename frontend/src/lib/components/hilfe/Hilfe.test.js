@@ -46,6 +46,24 @@ describe('Seite „Hilfe“', () => {
 		expect(ueberschrift()).toBe('Medienkatalog');
 	});
 
+	it('beginnt jedes Kapitel oben und lässt das offene beim Rollen in Ruhe', async () => {
+		const bereich = document.createElement('main');
+		bereich.style.overflowY = 'auto';
+		document.body.append(bereich);
+		uiStore.activeTab = 'hilfe';
+		authStore.currentUser = ADMIN;
+		render(Hilfe, { target: bereich });
+
+		bereich.scrollTop = 500;
+		await fireEvent.scroll(bereich);
+		expect(bereich.scrollTop).toBe(500);
+
+		await fireEvent.click(within(kapitel()).getByRole('button', { name: 'Medienkatalog' }));
+		expect(ueberschrift()).toBe('Medienkatalog');
+		expect(bereich.scrollTop).toBe(0);
+		bereich.remove();
+	});
+
 	it('beginnt auf einer Seite ohne Kapitel mit dem ersten', () => {
 		oeffne('seite-ohne-kapitel');
 		expect(ueberschrift()).toBe('Erste Schritte');

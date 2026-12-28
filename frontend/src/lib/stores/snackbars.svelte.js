@@ -26,7 +26,7 @@ export const snackbars = new (class {
 	/**
 	 * Was die Meldungen nicht verdecken dürfen: Eine Leiste am unteren Rand hebt sie an, die
 	 * Navigation links rückt ihre Mitte nach rechts (SnackbarAnzeige, meldungsPlatz.js).
-	 * Eingetragen wird nur über `use:meldungenWeichenAus`.
+	 * Eingetragen wird nur über `{@attach meldungenWeichenAus()}`.
 	 * @type {Map<HTMLElement, 'unten' | 'links'>}
 	 */
 	ausweichen = new SvelteMap();

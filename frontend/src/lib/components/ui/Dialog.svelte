@@ -99,8 +99,8 @@
 			aria-label={beschriftung}
 			aria-labelledby={benanntDurch}
 			tabindex="-1"
-			use:escapeSchliesst={onclose}
-			use:fokusFalle
+			{@attach escapeSchliesst(() => onclose?.())}
+			{@attach fokusFalle}
 		>
 			{#if header}
 				<!-- Ohne Linie und eigene Fläche: Der einfache Dialog von Material 3 hat keine

@@ -94,7 +94,7 @@
 		: ''}"
 	data-kachel
 	{onclick}
-	use:langerDruck={onwaehlen}
+	{@attach langerDruck(() => onwaehlen)}
 >
 	<BuchKarteCover
 		titel={titel.title}

@@ -187,12 +187,12 @@ describe('Schnellrückgabe', () => {
 	it('Escape beendet sie, außer es schließt gerade einen Hinweis', () => {
 		const theke = neueTheke();
 		theke.schalteSchnellrueckgabe(true);
-		const hinweis = escapeSchliesst(document.createElement('div'), () => {});
+		const hinweisGeht = escapeSchliesst(() => {})();
 
 		theke.escapeGedrueckt();
 		expect(theke.schnellrueckgabe, 'das Escape galt dem Hinweis').toBe(true);
 
-		hinweis.destroy();
+		hinweisGeht();
 		theke.escapeGedrueckt();
 		expect(theke.schnellrueckgabe).toBe(false);
 	});

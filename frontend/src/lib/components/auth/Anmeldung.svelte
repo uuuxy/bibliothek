@@ -79,7 +79,7 @@
 <main class="min-h-screen flex items-center justify-center p-6 bg-surface">
 	<form
 		onsubmit={absenden}
-		use:scanSchutz={beiScan}
+		{@attach scanSchutz(beiScan)}
 		class="w-full max-w-md p-8 rounded-3xl bg-surface-container-lowest shadow-level1 flex flex-col items-center space-y-6 animate-fade-in no-print"
 	>
 		<img src={logoUrl} alt="Bibliosys" class="w-24 h-24 object-contain" />

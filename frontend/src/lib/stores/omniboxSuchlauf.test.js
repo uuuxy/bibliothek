@@ -48,6 +48,20 @@ describe('Omnibox-Suchlauf', () => {
 		expect(apiFetch, 'die Theke wartet länger als 150 ms').toHaveBeenCalledTimes(1);
 	});
 
+	it('markiert niemanden mehr, sobald die Liste zu ist', async () => {
+		const store = erzeugeOmniboxStore();
+		vi.mocked(apiFetch).mockImplementation(async () => treffer('Schmidt'));
+		store.eingabe = 'Schmidt';
+		store.suche.verarbeiteEingabe();
+		await vi.advanceTimersByTimeAsync(150);
+		expect(store.suche.trefferlisteOffen).toBe(true);
+
+		store.suche.markierterTreffer = 0;
+		store.suche.schliesseListe();
+		expect(store.suche.trefferlisteOffen).toBe(false);
+		expect(store.suche.markierterTreffer).toBe(-1);
+	});
+
 	it('verwirft die Antwort eines überholten Suchlaufs', async () => {
 		const store = erzeugeOmniboxStore();
 		/** @type {(r: Response) => void} */

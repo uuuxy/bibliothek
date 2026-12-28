@@ -20,7 +20,7 @@
      gibt RASTER_ABSTAND, gleich in Katalog, Klassensätzen und Portal. -->
 <div
 	class="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] {RASTER_ABSTAND}"
-	use:mehrfachauswahl
+	{@attach mehrfachauswahl}
 >
 	{#each titelListe as book (book.id)}
 		<BuchKarte

@@ -100,8 +100,8 @@
 			aria-modal="true"
 			aria-labelledby="omnibox-block-titel"
 			class="bg-surface-container-lowest rounded-3xl p-8 max-w-md w-full max-h-full overflow-y-auto text-center shadow-level3 border-4 border-error"
-			use:fokusFalle
-			use:escapeSchliesst={schliessen}
+			{@attach fokusFalle}
+			{@attach escapeSchliesst(schliessen)}
 		>
 			<Icon name="block" groesse={48} class="text-error mx-auto mb-4 block" />
 			<h2 id="omnibox-block-titel" class="text-2xl text-error mb-2">Ausleihe blockiert</h2>

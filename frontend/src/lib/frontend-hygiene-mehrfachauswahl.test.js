@@ -5,7 +5,7 @@ import { srcRoot, sammleQuelldateien, relPfad, ohneKommentare, koepfe } from './
 // Ratsche: Jede Liste mit Kästchen zum Auswählen kennt Umschalt+Klick und Strg/Cmd+A.
 //
 // M3, Desktop: „Select a range: Shift + click“, „Select all: Control + A, or Cmd + A (Mac)“.
-// Die Regel steht einmal in actions/mehrfachauswahl.js; eine Liste trägt use:mehrfachauswahl,
+// Die Regel steht einmal in actions/mehrfachauswahl.js; eine Liste trägt {@attach mehrfachauswahl},
 // ihr Kästchen für alle im Tabellenkopf data-auswahl-alle. Erkannt wird eine Liste an einem
 // Kästchen in einem {#each}: <Kaestchen> oder <BuchZeile auswahl=…>, auch in einem Snippet, das
 // die Schleife rendert.
@@ -29,6 +29,8 @@ const KEINE_AUSWAHL = {
 	// Dialog den Text eines Felds, nicht alle Bereiche.
 	'src/lib/components/benutzer/KontoBearbeitenDialog.svelte': 'Optionen eines Formulars'
 };
+
+const TRAEGT_AUSWAHL = /\{@attach mehrfachauswahl\}/;
 
 /** Zeichnet der Kopf ein Kästchen: ui/Kaestchen oder ui/BuchZeile mit auswahl? @param {string} kopf */
 const istKaestchen = (kopf) => kopf.startsWith('<Kaestchen') || /\bauswahl=/.test(kopf);
@@ -132,22 +134,22 @@ describe('Mehrfachauswahl in jeder Liste mit Kästchen (M3, Desktop)', () => {
 		);
 	});
 
-	it('jede Liste mit Kästchen in einer Schleife trägt use:mehrfachauswahl', () => {
+	it('jede Liste mit Kästchen in einer Schleife trägt {@attach mehrfachauswahl}', () => {
 		const listen = dateien().filter((d) => kaestchenInSchleife(d.quelle));
 		// Fände der Detektor keine, bliebe die Ratsche still grün.
 		expect(listen.length).toBeGreaterThan(8);
 		expect(
 			listen
-				.filter((d) => !/use:mehrfachauswahl\b/.test(d.quelle) && !(d.pfad in KEINE_AUSWAHL))
+				.filter((d) => !TRAEGT_AUSWAHL.test(d.quelle) && !(d.pfad in KEINE_AUSWAHL))
 				.map((d) => d.pfad),
-			'Eine Liste mit Kästchen trägt use:mehrfachauswahl (actions/mehrfachauswahl.js).'
+			'Eine Liste mit Kästchen trägt {@attach mehrfachauswahl} (actions/mehrfachauswahl.js).'
 		).toEqual([]);
 	});
 
 	it('das Kästchen im Kopf einer solchen Liste trägt data-auswahl-alle', () => {
 		expect(
 			dateien()
-				.filter((d) => /use:mehrfachauswahl\b/.test(d.quelle) && kopfOhneMarke(d.quelle))
+				.filter((d) => TRAEGT_AUSWAHL.test(d.quelle) && kopfOhneMarke(d.quelle))
 				.map((d) => d.pfad)
 		).toEqual([]);
 	});

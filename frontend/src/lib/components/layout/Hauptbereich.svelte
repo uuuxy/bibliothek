@@ -46,6 +46,8 @@
 	tabindex="-1"
 	class="print-flow relative -mx-4 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 outline-none sm:-mx-6 sm:px-6"
 >
-	<h1 class="sr-only" use:beginntOben={uiStore.activeTab}>{bildschirmTitel(uiStore.activeTab)}</h1>
+	<h1 class="sr-only" {@attach beginntOben(() => uiStore.activeTab)}>
+		{bildschirmTitel(uiStore.activeTab)}
+	</h1>
 	{@render children()}
 </main>

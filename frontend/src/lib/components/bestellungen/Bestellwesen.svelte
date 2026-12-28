@@ -141,7 +141,7 @@
 				     Inhalt, damit overflow-y-auto Fokusring und Trefferflächen am Rand nicht
 				     abschneidet. -->
 				<aside
-					use:resthoehe={{ haftet: true }}
+					{@attach resthoehe({ haftet: true })}
 					id="zusammenfassung"
 					aria-label="Zusammenfassung der Bestellung"
 					class="lg:sticky lg:top-0 lg:-mt-2 lg:-mr-2 lg:h-(--resthoehe) lg:w-90 lg:shrink-0 lg:overflow-y-auto lg:border-l lg:border-outline-variant lg:pt-2 lg:pr-2 lg:pl-6 xl:w-103"

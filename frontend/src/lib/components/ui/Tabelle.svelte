@@ -53,14 +53,13 @@
 		setze();
 		const beobachter = new MutationObserver(setze);
 		beobachter.observe(tabelle, { childList: true, subtree: true });
-		return { destroy: () => beobachter.disconnect() };
+		return () => beobachter.disconnect();
 	}
 </script>
 
 <table
-	class="w-full border-collapse text-left text-sm text-on-surface {klasse}"
-	class:sticky
-	use:kopfzellenScope
+	class="w-full border-collapse text-left text-sm text-on-surface {klasse} {sticky ? 'sticky' : ''}"
+	{@attach kopfzellenScope}
 	{...rest}
 >
 	<caption class="sr-only">{beschriftung}</caption>

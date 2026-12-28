@@ -91,7 +91,7 @@ describe('CoverVorschau: wem Escape gehört', () => {
 	it('lässt einen Dialog darunter offen', async () => {
 		const { escapeSchliesst } = await import('./escapeSchliesst.js');
 		const zu = vi.fn();
-		const dialog = escapeSchliesst(document.createElement('div'), zu);
+		const dialogGeht = escapeSchliesst(zu)();
 		const s = aufbau();
 		await taste(s.knopf);
 		await fireEvent.keyDown(s.knopf, { key: 'Escape' });
@@ -99,6 +99,6 @@ describe('CoverVorschau: wem Escape gehört', () => {
 		expect(zu).not.toHaveBeenCalled();
 		await fireEvent.keyDown(s.knopf, { key: 'Escape' });
 		expect(zu).toHaveBeenCalledTimes(1);
-		dialog.destroy();
+		dialogGeht();
 	});
 });

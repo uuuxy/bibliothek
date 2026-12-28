@@ -15,25 +15,18 @@ function aufbau() {
 
 afterEach(() => (document.body.innerHTML = ''));
 
+// Dass ein neuer Schlüssel wieder nach oben rollt, prüft Hilfe.test.js am eingehängten Bauteil.
 describe('beginntOben', () => {
 	it('rollt beim Einhängen den Bereich nach oben, in dem die Ansicht steht, und nur den', () => {
 		const { aussen, innen, ansicht } = aufbau();
-		beginntOben(ansicht, 'eins');
+		beginntOben(() => 'eins')(ansicht);
 		expect(innen.scrollTop).toBe(0);
 		expect(aussen.scrollTop).toBe(300);
-	});
-
-	it('rollt mit jedem neuen Schlüssel wieder nach oben', () => {
-		const { innen, ansicht } = aufbau();
-		const aktion = beginntOben(ansicht, 'eins');
-		innen.scrollTop = 500;
-		aktion?.update?.('zwei');
-		expect(innen.scrollTop).toBe(0);
 	});
 
 	it('lässt eine Ansicht ohne rollenden Bereich in Ruhe', () => {
 		document.body.innerHTML = '<p id="ansicht"></p>';
 		const ansicht = /** @type {HTMLElement} */ (document.getElementById('ansicht'));
-		expect(() => beginntOben(ansicht, 'eins')).not.toThrow();
+		expect(() => beginntOben(() => 'eins')(ansicht)).not.toThrow();
 	});
 });

@@ -27,6 +27,7 @@
 		bind:this={video}
 		autoplay
 		playsinline
+		muted
 		onloadedmetadata={onBild}
 		onresize={onBild}
 		class="h-full w-full object-cover"

@@ -37,12 +37,17 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 	// gestarteten darf die Trefferliste schreiben.
 	let suchLauf = 0;
 
+	/** Mit der Liste geht die Markierung. */
+	function schliesseListe() {
+		trefferlisteOffen = false;
+		markierterTreffer = -1;
+	}
+
 	/** Trefferliste und Dropdown leeren — eine Liste darf ihren Suchtext nie überleben. */
 	function verwirfTreffer() {
 		suchTreffer = { students: [], books: [], studentsTotal: 0, booksTotal: 0 };
 		trefferText = '';
-		trefferlisteOffen = false;
-		markierterTreffer = -1;
+		schliesseListe();
 	}
 
 	function verarbeiteEingabe() {
@@ -130,7 +135,7 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 		if (index < students.length) {
 			const gewaehlterLeser = students[index];
 			setzeEingabe(`leser:${gewaehlterLeser.id}`);
-			trefferlisteOffen = false;
+			schliesseListe();
 			fuehreAktionAus(null, null); // Ohne Event
 		} else {
 			const buch = books[index - students.length];
@@ -142,9 +147,6 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 	return /** @satisfies {object} */ ({
 		get trefferlisteOffen() {
 			return trefferlisteOffen;
-		},
-		set trefferlisteOffen(v) {
-			trefferlisteOffen = v;
 		},
 		get suchTreffer() {
 			return suchTreffer;
@@ -162,6 +164,7 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 			return trefferAnzahl;
 		},
 		stoppeZeitgeber,
+		schliesseListe,
 		verarbeiteEingabe,
 		zeigeTreffer,
 		leere,

@@ -67,7 +67,7 @@
 	<!-- Der Bericht steht oben und überlebt das Zurücksetzen. Wer ihn aus der Liste der früheren
 	     Inventuren öffnet, steht unter ihm; deshalb rollt die Seite jedes Mal nach oben. -->
 	{#if ablauf.fehlbestand.length > 0}
-		<div use:beginntOben={ablauf.fehlbestandNr}>
+		<div {@attach beginntOben(() => ablauf.fehlbestandNr)}>
 			<FehlbestandBericht
 				eintraege={ablauf.fehlbestand}
 				etikett={ablauf.fehlbestandBezeichnung}

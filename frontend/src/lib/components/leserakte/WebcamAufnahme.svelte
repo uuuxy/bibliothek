@@ -156,7 +156,10 @@
 	<div
 		bind:this={inhalt}
 		class="space-y-4 p-6"
-		use:ruhtWennTraege={{ anhalten: stoppeKamera, fortsetzen: () => standbild ?? starteKamera() }}
+		{@attach ruhtWennTraege({
+			anhalten: stoppeKamera,
+			fortsetzen: () => standbild ?? starteKamera()
+		})}
 	>
 		{#if kameraFehler}
 			<div

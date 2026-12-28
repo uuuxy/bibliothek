@@ -76,7 +76,7 @@
 		Lieferant anlegen
 	</h2>
 	<!-- Mit gefüllten Pflichtfeldern legte das Enter eines Scans den Lieferanten an. -->
-	<form onsubmit={speichere} use:scanSchutz class="space-y-4 text-sm">
+	<form onsubmit={speichere} {@attach scanSchutz()} class="space-y-4 text-sm">
 		<Pflichthinweis />
 		<Feld id="n" etikett="Name" bind:value={newName} required />
 		<Feld id="e" etikett="E-Mail" type="email" bind:value={newEmail} required />

@@ -1,5 +1,6 @@
 <!-- @component SignaturRegal — die Bücher einer Signatur, wie sie im Regal stehen oder nach einer Spalte. -->
 <script>
+	import { untrack } from 'svelte';
 	import { apiGet } from '../../apiFetch.js';
 	import Button from '../ui/Button.svelte';
 	import Icon from '../ui/Icon.svelte';
@@ -87,10 +88,11 @@
 	}
 
 	/** Aus der Buchakte zurück stehen die Bücher, wo sie standen; die einer anderen Signatur beginnen
-	 *  oben. @param {HTMLElement} node */
+	 *  oben. untrack: Jedes Rollen schreibt die Stelle und liefe sonst hierher zurück.
+	 *  @param {HTMLElement} node */
 	function zurStelle(node) {
-		const { signatur: von, stand } = appState.systematikStelle;
-		if (von === signatur) node.scrollTop = stand;
+		const { signatur: von, stand } = untrack(() => appState.systematikStelle);
+		if (von === untrack(() => signatur)) node.scrollTop = stand;
 	}
 </script>
 
@@ -149,8 +151,8 @@
 			{/if}
 			<div
 				bind:this={bereich}
-				use:resthoehe
-				use:zurStelle
+				{@attach resthoehe()}
+				{@attach zurStelle}
 				onscroll={(e) => {
 					appState.systematikStelle = { signatur, stand: e.currentTarget.scrollTop };
 				}}

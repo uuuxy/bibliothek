@@ -131,7 +131,7 @@
 		hinweis="„Titel bearbeiten“ trägt den Bestand ein"
 	/>
 {:else}
-	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" use:mehrfachauswahl>
+	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" {@attach mehrfachauswahl}>
 		{#each exemplare as ex (ex.id)}
 			<ExemplarKarte
 				{darfBearbeiten}

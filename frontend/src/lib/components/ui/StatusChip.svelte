@@ -60,7 +60,7 @@
 	{/if}
 	<!-- Ein zusammengesetzter String statt zweier Knoten: Zwischen {#if}-Blöcken frisst der
 	     Formatierer die Leerzeichen, im Browser stand dann „Bestätigt  · 05.08." -->
-	<span class:truncate={kuerzen} aria-hidden={vorlesen ? 'true' : undefined}>
+	<span class={kuerzen ? 'truncate' : undefined} aria-hidden={vorlesen ? 'true' : undefined}>
 		{detail ? `${text} · ${detail}` : text}
 	</span>
 	{#if vorlesen}

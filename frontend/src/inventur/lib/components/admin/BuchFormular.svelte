@@ -104,7 +104,7 @@
 <div
 	class="flex flex-col w-full my-4"
 	in:fade={{ duration: 400, easing: emphasizedDecelerate }}
-	use:enterSpeichert={speichern}
+	{@attach enterSpeichert(speichern)}
 >
 	<!-- Der Kopf ist das einzige stehende Band der Maske: Schließen, Überschrift und die eine Aktion
 	     für die ganze Seite. Alles Weitere steht rechts, damit die Höhe den Feldern bleibt.

@@ -162,7 +162,7 @@
      nach dem Aufschließen wieder an. Der Sucher steht im dunklen Schema (styles/rollen.css). -->
 <div
 	class="schema-dunkel relative overflow-hidden rounded-xl border border-outline-variant bg-surface min-h-56 aspect-4/3 w-full max-w-sm mx-auto"
-	use:ruhtWennTraege={{ anhalten: stopScanner, fortsetzen: startScanner }}
+	{@attach ruhtWennTraege({ anhalten: stopScanner, fortsetzen: startScanner })}
 >
 	<!-- Ausgeschriebenes Schluss-Tag: <video /> ist kein void-Element, die selbstschliessende
 	     Form ist mehrdeutig und wird von Svelte angemahnt. -->

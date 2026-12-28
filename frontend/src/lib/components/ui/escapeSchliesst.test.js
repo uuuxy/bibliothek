@@ -17,16 +17,16 @@ function taste(key) {
 describe('escapeSchliesst', () => {
 	it('schließt bei Escape und lässt andere Tasten in Ruhe', () => {
 		const zu = vi.fn();
-		const a = escapeSchliesst(document.createElement('div'), zu);
+		const baueAb = escapeSchliesst(zu)();
 
 		taste('Enter');
 		expect(zu).not.toHaveBeenCalled();
 		taste('Escape');
 		expect(zu).toHaveBeenCalledTimes(1);
 
-		a.destroy();
+		baueAb();
 		taste('Escape');
-		expect(zu, 'nach destroy hört der Dialog nicht mehr zu').toHaveBeenCalledTimes(1);
+		expect(zu, 'nach dem Abbau hört der Dialog nicht mehr zu').toHaveBeenCalledTimes(1);
 	});
 
 	// Der Fall, an dem eine naive Fassung scheitert: „Gebühr wirklich stornieren?" liegt
@@ -36,17 +36,17 @@ describe('escapeSchliesst', () => {
 	it('nur der oberste Dialog reagiert', () => {
 		const unten = vi.fn();
 		const oben = vi.fn();
-		const u = escapeSchliesst(document.createElement('div'), unten);
-		const o = escapeSchliesst(document.createElement('div'), oben);
+		const untenGeht = escapeSchliesst(unten)();
+		const obenGeht = escapeSchliesst(oben)();
 
 		taste('Escape');
 		expect(oben).toHaveBeenCalledTimes(1);
 		expect(unten).not.toHaveBeenCalled();
 
-		o.destroy();
+		obenGeht();
 		taste('Escape');
 		expect(unten, 'nach dem Schließen des oberen ist der untere dran').toHaveBeenCalledTimes(1);
-		u.destroy();
+		untenGeht();
 	});
 
 	// Ein offenes Auswahlfeld IM Dialog verbraucht die Taste.
@@ -58,7 +58,7 @@ describe('escapeSchliesst', () => {
 	// verlieren.
 	it('lässt den Dialog offen, wenn ein Bauteil darin die Taste schon verarbeitet hat', () => {
 		const zu = vi.fn();
-		const a = escapeSchliesst(document.createElement('div'), zu);
+		const baueAb = escapeSchliesst(zu)();
 
 		const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
 		e.preventDefault(); // so wie ui/Select es tut, bevor das Ereignis das window erreicht
@@ -68,19 +68,7 @@ describe('escapeSchliesst', () => {
 		// Gegenprobe: ein unverbrauchtes Escape schließt weiterhin.
 		taste('Escape');
 		expect(zu).toHaveBeenCalledTimes(1);
-		a.destroy();
-	});
-
-	it('nimmt einen ausgetauschten Schließweg an', () => {
-		const alt = vi.fn();
-		const neu = vi.fn();
-		const a = escapeSchliesst(document.createElement('div'), alt);
-		a.update?.(neu);
-
-		taste('Escape');
-		expect(alt).not.toHaveBeenCalled();
-		expect(neu).toHaveBeenCalledTimes(1);
-		a.destroy();
+		baueAb();
 	});
 });
 
@@ -138,7 +126,9 @@ describe('Escape-Hygiene: wer die Taste am Fenster nimmt, meldet sich beim Stape
 		expect(nimmtEscapeAmFenster(`<td onkeydown={${handler}}>`)).toBe(false);
 		expect(nimmtEscapeAmFenster("<svelte:window onpointerdown={f} /> 'Escape'")).toBe(false);
 		expect(
-			nimmtEscapeAmFenster(`<svelte:window onkeydown={${handler}} /><div use:escapeSchliesst={z}>`)
+			nimmtEscapeAmFenster(
+				`<svelte:window onkeydown={${handler}} /><div {@attach escapeSchliesst(z)}>`
+			)
 		).toBe(false);
 		expect(nimmtEscapeAmFenster("<!-- 'Escape' --><svelte:window onkeydown={f} />")).toBe(false);
 	});
@@ -155,7 +145,7 @@ describe('Escape-Hygiene: wer die Taste am Fenster nimmt, meldet sich beim Stape
 		expect(
 			neu,
 			'Dieses Bauteil nimmt Escape am Fenster, ohne sich anzumelden — der globale Kurzbefehl ' +
-				'feuert zusätzlich, und die Ansicht springt an die Theke. `use:escapeSchliesst` an das ' +
+				'feuert zusätzlich, und die Ansicht springt an die Theke. `{@attach escapeSchliesst(…)}` an das ' +
 				'Overlay (Vorbild: designer/VorlagenGalerie.svelte).\n' +
 				neu.join('\n')
 		).toEqual([]);
@@ -187,7 +177,7 @@ describe('Overlay-Hygiene', () => {
 		expect(
 			neu,
 			'Neues Overlay ohne Tastaturweg hinaus. Der Klick auf den Hintergrund ist keiner. ' +
-				'`use:escapeSchliesst={schliessen}` oder `Dialog.svelte` — und wenn es wirklich kein ' +
+				'`{@attach escapeSchliesst(schliessen)}` oder `Dialog.svelte` — und wenn es wirklich kein ' +
 				'Dialog ist, gehört es mit Begründung in KEIN_DIALOG.\n' +
 				neu.join('\n')
 		).toEqual([]);

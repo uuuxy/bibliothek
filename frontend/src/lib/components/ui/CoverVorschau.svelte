@@ -96,8 +96,8 @@
 	// die Theke. Beim bloßen Zeigen gehört sie weiter auch der Ansicht: An der Theke ruht der
 	// Zeiger leicht auf einem Cover.
 	$effect(() => {
-		if (!offen || !gehalten || !trigger) return;
-		return escapeSchliesst(trigger, () => (offen = false)).destroy;
+		if (!offen || !gehalten) return;
+		return escapeSchliesst(() => (offen = false))();
 	});
 </script>
 

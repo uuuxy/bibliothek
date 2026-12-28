@@ -39,6 +39,28 @@ describe('Dialog: Name', () => {
 	});
 });
 
+// Den Schließweg gibt der Aufrufer herein, und er kann ihn austauschen, während über dem Dialog
+// eine Rückfrage steht. Hinge das den Dialog neu ein, läge er im Stapel über der Rückfrage, und
+// Escape schlösse ihn mit der halb ausgefüllten Eingabe.
+describe('Dialog: Escape nach einem ausgetauschten Schließweg', () => {
+	it('gehört weiter der Rückfrage darüber, danach dem Dialog mit dem neuen Weg', async () => {
+		const [alt, neu, rueckfrageZu] = [vi.fn(), vi.fn(), vi.fn()];
+		const inhalt = schnipsel('<p>Inhalt</p>');
+		const dialog = render(Dialog, { open: true, onclose: alt, children: inhalt });
+		const rueckfrage = render(Dialog, { open: true, onclose: rueckfrageZu, children: inhalt });
+
+		await dialog.rerender({ onclose: neu });
+		await fireEvent.keyDown(window, { key: 'Escape' });
+		expect(neu, 'Escape traf den Dialog unter der Rückfrage').not.toHaveBeenCalled();
+		expect(rueckfrageZu).toHaveBeenCalledTimes(1);
+
+		await rueckfrage.rerender({ open: false });
+		await fireEvent.keyDown(window, { key: 'Escape' });
+		expect(neu).toHaveBeenCalledTimes(1);
+		expect(alt).not.toHaveBeenCalled();
+	});
+});
+
 // Öffnet der erste Klick eines Doppelklicks einen Dialog („Bestellung auslösen“), trifft der zweite
 // schon den Schleier. Er schloss den Dialog, bevor jemand ihn lesen konnte; wer doppelt klickt, kam
 // so nie zur Rückfrage.

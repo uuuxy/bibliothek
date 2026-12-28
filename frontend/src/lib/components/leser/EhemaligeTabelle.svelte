@@ -26,7 +26,7 @@
 	const alleGewaehlt = $derived(zeilen.length > 0 && markiert === zeilen.length);
 </script>
 
-<div class="overflow-x-auto" use:mehrfachauswahl>
+<div class="overflow-x-auto" {@attach mehrfachauswahl}>
 	<Tabelle beschriftung="Ehemalige">
 		<thead>
 			<tr>

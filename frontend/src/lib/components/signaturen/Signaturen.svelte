@@ -125,7 +125,7 @@
 						{suche ? `Keine Signatur passt zu „${suche}“` : 'Noch keine Signatur'}
 					</p>
 				{/if}
-				<ul use:resthoehe class="max-h-112 overflow-y-auto lg:max-h-(--resthoehe)">
+				<ul {@attach resthoehe()} class="max-h-112 overflow-y-auto lg:max-h-(--resthoehe)">
 					{#each gefiltert as s (s.signatur)}
 						{const aktiv = $derived(s.signatur === appState.systematikSignatur)}
 						<li>

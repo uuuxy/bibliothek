@@ -137,7 +137,7 @@ describe('scanSchutz: das Enter eines Scans gilt nicht', () => {
 		const beiScan = vi.fn();
 		const amFeld = vi.fn();
 		feld.addEventListener('keydown', amFeld);
-		const aktion = scanSchutz(form, beiScan);
+		const baueAb = scanSchutz(beiScan)(form);
 
 		// Halb getipptes Passwort, dann der Scan: Der Browser setzt jedes Zeichen nach seinem
 		// Tastendruck ein.
@@ -173,7 +173,7 @@ describe('scanSchutz: das Enter eines Scans gilt nicht', () => {
 		expect(getippt.defaultPrevented).toBe(false);
 		expect(amFeld).toHaveBeenCalledTimes(1);
 
-		aktion.destroy();
+		baueAb();
 		form.remove();
 	});
 });
@@ -186,15 +186,15 @@ describe('enterSpeichert: Enter in einem einzeiligen Feld speichert die Maske', 
 		node.innerHTML = html;
 		huelle.append(node);
 		const speichern = vi.fn();
-		const aktion = enterSpeichert(node, speichern);
+		const baueAb = enterSpeichert(speichern)(node);
 		/** @param {string} wahl */
 		const feld = (wahl) => /** @type {HTMLElement} */ (node.querySelector(wahl));
-		return { node, speichern, feld, aktion };
+		return { node, speichern, feld, baueAb };
 	}
 	afterEach(() => document.body.replaceChildren());
 
-	it('aus Text-, Zahl- und Datumsfeld; nach destroy nicht mehr', () => {
-		const { speichern, feld, aktion } = maske(
+	it('aus Text-, Zahl- und Datumsfeld; nach dem Abbau nicht mehr', () => {
+		const { speichern, feld, baueAb } = maske(
 			'<input id="t"><input id="z" type="number"><input id="d" type="date">'
 		);
 		const enter = druecke(feld('#t'), 'Enter', 1000);
@@ -203,7 +203,7 @@ describe('enterSpeichert: Enter in einem einzeiligen Feld speichert die Maske', 
 		expect(speichern).toHaveBeenCalledTimes(3);
 		expect(enter.defaultPrevented).toBe(true);
 
-		aktion.destroy();
+		baueAb();
 		druecke(feld('#t'), 'Enter', 4000);
 		expect(speichern).toHaveBeenCalledTimes(3);
 	});

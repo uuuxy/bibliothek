@@ -119,9 +119,9 @@ describe('Escape an der Theke', () => {
 
 	it('bei offenem Dialog gehört es dem Dialog', async () => {
 		omniboxStore.aktiverLeser = MIA;
-		const dialog = escapeSchliesst(element('div'), () => {});
+		const dialogGeht = escapeSchliesst(() => {})();
 		await escape(document.body);
-		dialog.destroy();
+		dialogGeht();
 		expect(omniboxStore.aktiverLeser?.id).toBe(MIA.id);
 	});
 

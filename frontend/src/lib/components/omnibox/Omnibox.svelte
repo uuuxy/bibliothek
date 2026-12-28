@@ -131,7 +131,7 @@
 					onInput={omniboxStore.suche.verarbeiteEingabe}
 					onSelect={(idx) => omniboxStore.suche.waehleTreffer(idx, onSelectBook)}
 					onIndexChange={(idx) => (omniboxStore.suche.markierterTreffer = idx)}
-					onEscape={() => (omniboxStore.suche.trefferlisteOffen = false)}
+					onEscape={omniboxStore.suche.schliesseListe}
 					onToggleCamera={omniboxStore.kameraOffen ? stoppeKamera : starteKamera}
 				/>
 

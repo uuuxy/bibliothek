@@ -5,7 +5,7 @@ import SnackbarAnzeige from './SnackbarAnzeige.svelte';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { meldungenWeichenAus } from '../../actions/meldungenWeichenAus.js';
 
-// Die Verdrahtung: Wer sich über use:meldungenWeichenAus einträgt, verschiebt die Meldungen;
+// Die Verdrahtung: Wer sich über meldungenWeichenAus einträgt, verschiebt die Meldungen;
 // wer geht, gibt den Platz frei. Die Rechnung prüft meldungsPlatz.test.js, den Bildschirm
 // e2e/meldungen-unten.spec.js. jsdom misst nicht: Die Elemente bekommen feste Kästen.
 
@@ -41,7 +41,7 @@ afterEach(() => {
 describe('SnackbarAnzeige: Platz', () => {
 	it('steht unten am Rand, rechts der Navigation, und steigt über eine Leiste, solange sie da ist', () => {
 		const h = window.innerHeight;
-		const navigation = meldungenWeichenAus(element({ top: 0, bottom: h, right: 256 }), 'links');
+		const navigationGeht = meldungenWeichenAus('links')(element({ top: 0, bottom: h, right: 256 }));
 		const k = render(SnackbarAnzeige);
 		const flaeche = /** @type {HTMLElement} */ (k.container.firstElementChild);
 
@@ -52,14 +52,14 @@ describe('SnackbarAnzeige: Platz', () => {
 
 		// Eine Leiste 16 px über dem Fensterrand, 64 px hoch. Sie reicht in den Rand von 24 px,
 		// denn jsdom misst die Meldungen mit 0 px Höhe.
-		const leiste = meldungenWeichenAus(element({ top: h - 80, bottom: h - 16, right: 900 }));
+		const leisteGeht = meldungenWeichenAus()(element({ top: h - 80, bottom: h - 16, right: 900 }));
 		flushSync();
 		expect(flaeche.style.bottom).toBe(`${16 + 64 + 16}px`);
 
-		leiste.destroy();
+		leisteGeht();
 		flushSync();
 		expect(flaeche.style.bottom).toBe('24px');
-		navigation.destroy();
+		navigationGeht();
 	});
 });
 

@@ -45,7 +45,7 @@
 	<div class="space-y-4 border-b border-outline-variant py-5">
 		<h3 class="text-title-medium text-on-surface-variant">{SCHRITT}</h3>
 
-		<div class="space-y-2" use:mehrfachauswahl>
+		<div class="space-y-2" {@attach mehrfachauswahl}>
 			<span class="block text-xs font-medium text-on-surface-variant">{ueberschrift}</span>
 			{#if etikettenStore.laedtExemplare}
 				<div class="flex items-center justify-center py-4">

@@ -60,7 +60,7 @@
 	}
 </script>
 
-<div use:mehrfachauswahl>
+<div {@attach mehrfachauswahl}>
 	<div class="flex items-center justify-between mb-3">
 		<h3 class="text-title-medium text-on-surface-variant">
 			{anzahlText(totalItems, 'Exemplar', 'Exemplare')} erwartet

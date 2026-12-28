@@ -281,6 +281,14 @@ Für die Entwicklung und für jeden, der sie übernimmt.
   Paketnamen hebt auch den Bundler; `npm run build` kann dann an gültigem Code brechen, während
   svelte-check, ESLint und Vitest grün bleiben. Pakete deshalb einzeln heben und danach
   `npm run build` laufen lassen; der Hook vor dem Push baut das Frontend nicht.
+- **Nach einem Update von Svelte ist svelte-check rot, das Programm läuft unverändert.** Eine neue
+  Fassung kann eine Schreibweise als veraltet melden (`…_deprecated`), so 5.62.0 mit `use:`,
+  `{@const}` und `class:`; `--fail-on-warnings` macht daraus einen Fehler, und Vitest dahinter läuft
+  in der CI nicht mehr. Stummgeschaltet wird die Meldung nicht: Eine spätere Hauptfassung kann die
+  Schreibweise streichen. Umgestellt wird in einem eigenen Commit vor dem Update, solange die
+  bisherige Fassung die neue Schreibweise schon kennt; so ist jeder Stand für sich grün. Was sich
+  dabei am Verhalten ändern kann, steht in [ARCHITEKTUR.md](ARCHITEKTUR.md) 5.3 („Aufbau und
+  Zustand“).
 - **Nach einem Update von axe-core ist der Browser-Test zur Barrierefreiheit rot.** Eine neue
   Fassung kann eine Regel von sich aus einschalten, so axe-core 4.14.0 mit
   `label-content-name-mismatch` (der sichtbare Text eines Knopfs steht in seinem Namen, WCAG

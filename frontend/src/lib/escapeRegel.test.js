@@ -18,15 +18,13 @@ describe('escapeGehoertJemandAnderem', () => {
 
 	it('überlässt die Taste einem offenen Overlay — auch bei Fokus auf einem Knopf', () => {
 		const knopf = document.createElement('button');
-		const overlay = document.createElement('div');
-		document.body.append(knopf, overlay);
-		const aktion = escapeSchliesst(overlay, () => {});
+		document.body.append(knopf);
+		const overlayGeht = escapeSchliesst(() => {})();
 		const e = new KeyboardEvent('keydown', { key: 'Escape' });
 		Object.defineProperty(e, 'target', { value: knopf });
 		expect(escapeGehoertJemandAnderem(e)).toBe(true);
-		aktion.destroy();
+		overlayGeht();
 		expect(escapeGehoertJemandAnderem(e)).toBe(false);
 		knopf.remove();
-		overlay.remove();
 	});
 });

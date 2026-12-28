@@ -56,10 +56,11 @@ export function gibFokusZurueck(ausloeser, node) {
 }
 
 /**
- * `use:nimmFokus` — für ein Blatt oder ein aufgeklapptes Fenster ohne Falle: Beim Öffnen bekommt
- * der erste Knopf darin den Fokus, beim Schließen bekommt ihn zurück, was ihn zuletzt davor hatte
- * (gibFokusZurueck). Gehalten wird er nicht; daneben bleibt die Seite bedienbar.
+ * `{@attach nimmFokus}` — für ein Blatt oder ein aufgeklapptes Fenster ohne Falle: Beim Öffnen
+ * bekommt der erste Knopf darin den Fokus, beim Schließen bekommt ihn zurück, was ihn zuletzt davor
+ * hatte (gibFokusZurueck). Gehalten wird er nicht; daneben bleibt die Seite bedienbar.
  * @param {HTMLElement} node
+ * @returns {() => void}
  */
 export function nimmFokus(node) {
 	let ausloeser = document.activeElement;
@@ -70,19 +71,17 @@ export function nimmFokus(node) {
 	};
 	node.addEventListener('focusin', beiFokus);
 	queueMicrotask(() => node.querySelector('button')?.focus({ preventScroll: true }));
-	return {
-		destroy() {
-			node.removeEventListener('focusin', beiFokus);
-			gibFokusZurueck(ausloeser, node);
-		}
+	return () => {
+		node.removeEventListener('focusin', beiFokus);
+		gibFokusZurueck(ausloeser, node);
 	};
 }
 
 /**
- * `use:fokusFalle` — ein Dialog nimmt den Fokus, hält ihn und gibt ihn zurück. Sonst
+ * `{@attach fokusFalle}` — ein Dialog nimmt den Fokus, hält ihn und gibt ihn zurück. Sonst
  * bliebe der Fokus auf dem Knopf, der den Dialog geöffnet hat, und ein Tab wanderte durch
  * die Seite dahinter; für Tastatur- und Screenreader-Nutzung wäre der Dialog nur ein Bild.
- * Die Aktion steht in Dialog.svelte und gilt für jeden Dialog daran (WCAG 2.4.3
+ * Die Falle steht in Dialog.svelte und gilt für jeden Dialog daran (WCAG 2.4.3
  * Fokus-Reihenfolge, 2.1.2 keine Tastaturfalle; die hier ist die erlaubte: Escape führt
  * heraus, siehe escapeSchliesst).
  *
@@ -102,6 +101,7 @@ export function nimmFokus(node) {
  * weg ist, und bekommt den Fokus dann von deren Rückgabe.
  *
  * @param {HTMLElement} node das Element mit role="dialog"
+ * @returns {() => void}
  */
 export function fokusFalle(node) {
 	const ausloeser = document.activeElement;
@@ -135,12 +135,10 @@ export function fokusFalle(node) {
 	}
 	node.addEventListener('keydown', beiTaste);
 
-	return {
-		destroy() {
-			node.removeEventListener('keydown', beiTaste);
-			const i = stapel.lastIndexOf(node);
-			if (i >= 0) stapel.splice(i, 1);
-			gibFokusZurueck(ausloeser, node);
-		}
+	return () => {
+		node.removeEventListener('keydown', beiTaste);
+		const i = stapel.lastIndexOf(node);
+		if (i >= 0) stapel.splice(i, 1);
+		gibFokusZurueck(ausloeser, node);
 	};
 }

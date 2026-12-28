@@ -46,8 +46,7 @@ function liste({ anzahl = 5, gesamt = anzahl, alle = true } = {}) {
 		el.prepend(kopf);
 	}
 	document.body.append(el);
-	const aktion = mehrfachauswahl(el);
-	aufraeumen.push(() => aktion.destroy());
+	aufraeumen.push(mehrfachauswahl(el));
 	return { el, zeilen, gewaehlt };
 }
 

@@ -1,6 +1,6 @@
 // Mehrfachauswahl wie am Desktop, M3, Desktop: „Select a range: Shift + click“ und „Select all:
-// Control + A, or Cmd + A (Mac)“. Eine Liste mit Kästchen trägt use:mehrfachauswahl; ihr
-// Kästchen oder Knopf für alle trägt data-auswahl-alle. Die Aktion klickt die Kästchen selbst,
+// Control + A, or Cmd + A (Mac)“. Eine Liste mit Kästchen trägt {@attach mehrfachauswahl}; ihr
+// Kästchen oder Knopf für alle trägt data-auswahl-alle. Geklickt werden die Kästchen selbst,
 // damit Bereich und Alles durch dieselben Handler gehen wie ein Klick von Hand und jede Liste
 // ihren Zustand behält.
 
@@ -69,7 +69,7 @@ function beiTaste(e) {
 	alleWaehlen(liste);
 }
 
-/** @param {HTMLElement} liste */
+/** @param {HTMLElement} liste @returns {() => void} */
 export function mehrfachauswahl(liste) {
 	/** @type {HTMLInputElement | null} */
 	let anker = null;
@@ -105,7 +105,7 @@ export function mehrfachauswahl(liste) {
 		if (!k) return;
 		if (e.target !== k) {
 			// Den Klick auf den Text der Zeile reicht der Browser selbst ans Kästchen weiter,
-			// Firefox aber nicht mit Umschalt; dann übernimmt die Aktion ihn in jedem Browser.
+			// Firefox aber nicht mit Umschalt; dann geht er hier in jedem Browser ans Kästchen.
 			if (!e.shiftKey) return;
 			e.preventDefault();
 			klickeSelbst(k);
@@ -125,12 +125,10 @@ export function mehrfachauswahl(liste) {
 	if (listen.size === 0) document.addEventListener('keydown', beiTaste);
 	listen.add(liste);
 
-	return {
-		destroy() {
-			liste.removeEventListener('mousedown', beiDruck);
-			liste.removeEventListener('click', beiKlick);
-			listen.delete(liste);
-			if (listen.size === 0) document.removeEventListener('keydown', beiTaste);
-		}
+	return () => {
+		liste.removeEventListener('mousedown', beiDruck);
+		liste.removeEventListener('click', beiKlick);
+		listen.delete(liste);
+		if (listen.size === 0) document.removeEventListener('keydown', beiTaste);
 	};
 }

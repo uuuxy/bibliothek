@@ -29,8 +29,8 @@
 
 <aside
 	aria-label={titel}
-	use:nimmFokus
-	use:escapeSchliesst={onschliessen}
+	{@attach nimmFokus}
+	{@attach escapeSchliesst(() => onschliessen())}
 	class="fixed inset-0 z-40 overflow-y-auto bg-surface lg:left-auto lg:w-90 lg:border-l lg:border-outline-variant"
 	data-seitenblatt
 >

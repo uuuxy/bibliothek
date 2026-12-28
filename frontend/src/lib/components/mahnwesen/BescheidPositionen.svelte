@@ -40,7 +40,7 @@
 </script>
 
 <!-- Ein Behälter für beide Gruppen: Umschalt+Klick und Strg/Cmd+A gelten über alle Positionen. -->
-<div class="space-y-5" use:mehrfachauswahl>
+<div class="space-y-5" {@attach mehrfachauswahl}>
 	{#each gruppen as g (g.art)}
 		{#if g.items.length > 0}
 			<section class="space-y-2">

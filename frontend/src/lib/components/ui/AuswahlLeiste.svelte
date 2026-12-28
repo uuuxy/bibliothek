@@ -16,7 +16,7 @@
      Die Aktionen kommen als children; das X hebt die Markierung auf. Sie richten sich nach der
      Breite der Spalte (@container), M3 Toolbars: „Floating toolbars shouldn’t exceed the edge of the
      window or pane“. Die Meldungen der Anwendung stehen über der Leiste, wenn sie unten ankommt
-     (use:meldungenWeichenAus). -->
+     (actions/meldungenWeichenAus.js). -->
 <script>
 	import Icon from './Icon.svelte';
 	import Button from './Button.svelte';
@@ -38,7 +38,7 @@
 >
 	<div
 		class="pointer-events-auto flex h-16 max-w-full items-center gap-2 rounded-full bg-surface-container pr-3 pl-6 text-on-surface shadow-level2"
-		use:meldungenWeichenAus
+		{@attach meldungenWeichenAus()}
 	>
 		<span class="text-sm whitespace-nowrap" aria-live="polite">{satz}</span>
 		<div class="ml-4 flex items-center gap-2">
