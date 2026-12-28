@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 25.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 28.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -35,7 +35,7 @@ mit Zeilennummer; `docs/dateiverweise_test.go` hält jeden Pfad gegen das Reposi
 
 ## 1. Einführung und Ziele
 
-Stand: 14.12.2026
+Stand: 28.12.2026
 
 ---
 
@@ -106,15 +106,15 @@ verliert (Q2 vor Q4).
 
 ---
 
-### 1.4 Umfang in Zahlen (gemessen 25.12.2026)
+### 1.4 Umfang in Zahlen (gemessen 28.12.2026)
 
 | Gegenstand                         | Umfang                                                      |
 | ---------------------------------- | ----------------------------------------------------------- |
-| Go-Produktivcode                   | 102.195 Zeilen                                              |
-| Go-Tests                           | 191.250 Zeilen in 1.315 Testdateien                         |
-| Svelte/JavaScript (`frontend/src`) | 155.209 Zeilen in 1.297 Dateien, davon 386 `.svelte`        |
+| Go-Produktivcode                   | 103.403 Zeilen                                              |
+| Go-Tests                           | 192.935 Zeilen in 1.324 Testdateien                         |
+| Svelte/JavaScript (`frontend/src`) | 156.853 Zeilen in 1.307 Dateien, davon 390 `.svelte`        |
 | e2e (Playwright, `frontend/e2e`)   | 238 Dateien, davon 229 Specs                                |
-| Registrierte HTTP-Routen           | 250                                                         |
+| Registrierte HTTP-Routen           | 254                                                         |
 | Datenbank-Migrationen              | 222 Dateien, die höchste Nummer ist 219                     |
 | Tabellen / Sichten in `schema.sql` | 49 Tabellen, 2 Sichten (`schueler`, `view_buecher_bestand`) |
 
@@ -124,7 +124,7 @@ Die Befehle zum Nachmessen stehen im [Anhang von Kapitel 5](#anhang-die-zahlen-s
 
 ## 2. Randbedingungen
 
-Stand: 21.10.2026
+Stand: 28.12.2026
 
 Was nicht zur Diskussion stand. Hier steht der Grund für die Omnibox, für IMAP und LDAP als
 Anmeldequelle und für die Nachsicht mit alten Barcodes.
@@ -367,7 +367,7 @@ Die tragenden Entscheidungen in Kurzform; die ausführliche Fassung steht in
 
 ## 5. Bausteinsicht
 
-Stand: 17.12.2026 · Befehle zum Messen im [Anhang](#anhang-die-zahlen-selbst-nachmessen)
+Stand: 28.12.2026 · Befehle zum Messen im [Anhang](#anhang-die-zahlen-selbst-nachmessen)
 
 ---
 
@@ -880,7 +880,7 @@ Routen gegen Aufrufer: `./scripts/api_inventar.sh` → [api_inventar.md](api_inv
 
 ## 6. Laufzeitsicht
 
-Stand: 12.12.2026
+Stand: 28.12.2026
 
 Zehn Abläufe, in denen die Architektur arbeitet; der Normalfall „Liste laden“ erklärt nichts.
 
@@ -1326,7 +1326,7 @@ Der Rückweg steht in [resilience_and_recovery.md](resilience_and_recovery.md).
 
 ## 8. Querschnittliche Konzepte
 
-Stand: 17.12.2026
+Stand: 28.12.2026
 
 Was hier steht, gilt quer über alle Bausteine; wer es anfasst, ändert das System an vielen
 Stellen zugleich.
@@ -1368,7 +1368,7 @@ Stellen zugleich.
 | Rate-Limit         | 100 Anfragen je Sekunde und Anmeldung, ohne gültige Anmeldung je IP, je IP zusammen höchstens das Zehnfache (`anfrageBremse`): Hinter dem Router einer Schule kommen alle Geräte mit einer IP an; ohne Bilder, Barcodes, Passbilder und Programmdateien (`/api/images/cover`, `/uploads/`, `/api/barcode`, `GET /api/schueler/<Ausweisnummer>/photo`, `/assets/`); die Abweisung trägt `Retry-After: 1`, und die Oberfläche wiederholt sie still (`anfrageBremse.js`); der Aufbau der Live-Leitung (`/events`) zählt mit; je Konto höchstens 20 SSE-Ströme, zusammen 1000 (429); der teure Zweig des Cover-Proxys hat eine eigene Bremse |
 | CSRF               | Double-Submit-Cookie; `GET /api/csrf-token` vor der ersten Änderung                             |
 | Anmeldung          | IMAP über TLS oder LDAP; kein gespeichertes Passwort (A2, A30)                                  |
-| Brute-Force        | Schlüssel `lower(email)\|ip`, 5 Fehlversuche je 15 Minuten, je Adresse allein 50; nur nach IP sperrte eine Schul-NAT die ganze Schule aus (`internal/api/anmelde_bremse.go`); das Schülerkonto zählt für sich und je Benutzername (A31) |
+| Brute-Force        | Schlüssel `lower(email)\|ip`, 5 Fehlversuche je 15 Minuten, je Adresse allein 50; nur nach IP sperrte eine Schul-NAT die ganze Schule aus (`internal/api/anmelde_bremse.go`); das Schülerkonto zählt für sich, je Benutzername und je Eintrag des Verzeichnisdienstes (A31) |
 | Sitzung            | JWT nur HMAC, 12 h, erneuert ab der Hälfte; 10 h nach der Passworteingabe 423; Cookie `HttpOnly`, `SameSite=Strict`, `Secure`; Sperrliste |
 | Fail-closed        | Ist Sperrliste oder Kontostatus nicht lesbar: 503, nicht durchlassen und nicht 401              |
 | Rechte             | `verlangeRecht` je Route: Recht, Kontostatus, UUID                                              |
@@ -1957,7 +1957,7 @@ Der Hook vor dem Push sagt, was er übersprungen hat (Skip-Bilanz). Die Landkart
 
 ## 9. Architekturentscheidungen
 
-Stand: 09.12.2026
+Stand: 28.12.2026
 
 Alle Einträge gelten; eine aufgehobene Entscheidung fällt weg, ihre Nummer wird nicht neu
 vergeben. Je Eintrag: Entscheidung, Grund, Folge, Fundstelle; die Geschichte steht in den
@@ -2241,17 +2241,22 @@ Tokens ist aus `JWT_SECRET` abgeleitet, aber ein anderer als der der Sitzungen: 
 andere.
 
 - Das Token steht im Speicher der Seite und im Kopf `Authorization`, nicht in einem Cookie. Neuladen
-  meldet ab, und an einem Rechner, an dem auch das Personal arbeitet, berühren sich beide nicht. Es gilt
-  höchstens eine Stunde; jede Anfrage prüft dazu, ob das Schülerkonto noch eingeschaltet und der Schüler
-  noch aktiv ist (`tuer.Basis.PruefeSchueler`).
+  meldet ab, das Verlassen der Seite auch (`pagehide`): Mit „Zurück“ holt der Browser eine verlassene
+  Seite sonst samt Token und Namen aus dem Speicher. Es gilt höchstens eine Stunde; jede Anfrage prüft
+  dazu, ob das Schülerkonto noch eingeschaltet und der Schüler noch aktiv ist
+  (`tuer.Basis.PruefeSchueler`).
+- Die öffentlichen Seiten stellen die Sitzung des Personals nicht wieder her (`App.svelte`). Im selben
+  Browser nähme deren Sperre nach Inaktivität sonst auch im Katalog jeden Klick weg, und wer dort sucht,
+  hielte sie auf (Gate `frontend/e2e/opac-suche.spec.js`).
 - Eine Kennung des Verzeichnisdienstes führt die Leserdatei nicht; anders als in A30 geht die Eingabe
-  deshalb gleich an den Server. Dafür zählt die Bremse je Benutzername allein, ohne Adresse: Nach fünf
-  Fehlversuchen in 15 Minuten fragt sie den Verzeichnisdienst nicht mehr, damit der Katalog niemanden
+  deshalb gleich an den Server. Dafür zählt die Bremse ohne Adresse, je Benutzername und je gefundenem
+  Eintrag, denn mancher Verzeichnisdienst findet ihn unter mehreren Schreibweisen: Nach fünf
+  Fehlversuchen in 15 Minuten prüft das Programm dort kein Passwort mehr, damit der Katalog niemanden
   am Schulportal aussperrt. Der Preis: Wer den Benutzernamen kennt, hält jemanden 15 Minuten vom
   Schülerkonto fern.
 - Name und Klasse kommen aus `givenName`, `sn` und `streetAddress`, wie das Schulportal sie schreibt; ein
-  Attribut für die Klasse kennt ein Active Directory nicht. Darf das Dienstkonto sie nicht lesen, liest
-  sie die angemeldete Person selbst. Wer gemeint ist, entscheidet `service.FindeSchuelerkonto`
+  Attribut für die Klasse kennt ein Active Directory nicht. Was das Dienstkonto davon nicht lesen darf,
+  liest die angemeldete Person selbst dazu. Wer gemeint ist, entscheidet `service.FindeSchuelerkonto`
   ([FACHKONZEPT.md](FACHKONZEPT.md) §16.4).
 - Ins Log kommen weder Benutzername noch Name, denn der Benutzername eines Schülers ist sein Name.
 
@@ -2629,7 +2634,7 @@ tauschen · Verweise für Autoren · Statistik nach Zweigen.
 
 ## 12. Glossar
 
-Stand: 09.12.2026
+Stand: 28.12.2026
 
 Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 

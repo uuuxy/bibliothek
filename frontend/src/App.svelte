@@ -33,7 +33,9 @@
 
 	// Boot-Restore: bestehende Session aus dem Cookie wiederherstellen,
 	// bevor Login-Screen oder App gerendert werden (sonst: F5 = UI-Logout).
-	authStore.restoreSession();
+	// Nicht auf den öffentlichen Seiten: Eine gesperrte Anmeldung nähme dort jeden Klick weg, und
+	// wer dort sucht, hielte die Sperre des Personals auf.
+	if (!oeffentlich) authStore.restoreSession();
 
 	// Was auf diesem Rechner noch wartet, zeigt das Band jedem Konto und schon der Anmeldeseite.
 	if (!oeffentlich) offlineSync.beobachte();

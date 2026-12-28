@@ -284,15 +284,22 @@ Internet aus ist der Katalog nicht erreichbar (A29).
 
 - **Eigenes Token, keine Sitzung:** Es öffnet keine Tür des Personals, und eine Sitzung des Personals
   öffnet kein Schülerkonto; die Schlüssel sind verschieden (`schuelerTokenSchluessel`, Gate
-  `internal/auth/schuelerzugang_test.go`). Es liegt nur im Speicher der Seite: nach dem Neuladen, dem
-  Abmelden und fünf Minuten ohne Eingabe ist es weg, nach einer Stunde ungültig.
+  `internal/auth/schuelerzugang_test.go`). Es liegt nur im Speicher der Seite: Nach dem Abmelden, dem
+  Neuladen oder Verlassen der Seite und nach fünf Minuten ohne Eingabe ist es weg, nach einer Stunde
+  ungültig.
+- **Rechner für alle:** Der Nächste findet nichts vom Vorigen. „Zurück“ zeigt kein Konto, nach fünf
+  Minuten geht auch eine offene Anmeldung zu, und das Buch, für das sie aufging, ist vergessen (Gate
+  `frontend/src/lib/components/katalog/OpacSchuelerkonto.test.js`).
 - **Nur Eigenes:** Wer der Schüler ist, sagt das Token, keine Angabe der Anfrage; eine fremde Vormerkung
   findet die Tür nicht (404). Die Antwort trägt Name, Klasse, Titel und Fristen, sonst nichts (Gate
   `internal/api/portal/schuelerkonto_pg_test.go`).
 - **Im Zweifel keine Liste:** Passen Name und Klasse nicht zu genau einem Schüler, bleibt das Konto zu.
-- **Bremse je Benutzername, ohne Adresse:** Das Passwort gilt für alles an der Schule. Fünf Fehlversuche
-  in 15 Minuten, egal von welchem Rechner, danach fragt das Programm den Verzeichnisdienst nicht mehr;
-  ein Verzeichnisdienst, der nach mehr Fehlversuchen sperrt, sperrt so niemanden wegen des Katalogs.
+  Nicht zu erkennen ist ein Namensvetter in derselben Klasse oder im selben Zug des Nachbarjahrgangs,
+  wenn das Kind selbst in der Leserdatei fehlt: Ein Geburtsdatum liefert der Verzeichnisdienst nicht.
+- **Bremse je Benutzername und je Eintrag, ohne Adresse:** Das Passwort gilt für alles an der Schule.
+  Fünf Fehlversuche in 15 Minuten, egal von welchem Rechner und in welcher Schreibweise des
+  Benutzernamens, danach prüft das Programm am Verzeichnisdienst kein Passwort mehr; einer, der nach
+  mehr Fehlversuchen sperrt, sperrt so niemanden wegen des Katalogs.
   Dazu je Adresse höchstens 50 (`internal/api/anmelde_bremse.go`), gezählt getrennt vom Personal: Eine
   Klasse, die sich vertippt, hält die Theke nicht auf. Die Absage kommt frühestens nach drei Sekunden und
   lautet immer gleich, ob es den Benutzernamen gibt oder nicht.

@@ -1,6 +1,6 @@
 # Wegweiser — wo steht was
 
-Stand: 02.12.2026
+Stand: 28.12.2026
 
 Eine Seite für den Einstieg in den Code: der Weg einer Anfrage, vom Menüpunkt zum Ordner und
 für häufige Änderungen die Stelle. Warum etwas so gebaut ist, steht in

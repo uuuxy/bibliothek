@@ -39,15 +39,16 @@ const (
 type Verzeichnis struct {
 	// Treffer liefert zu Suchordner und Filter, wie sie ankamen, die DNs der Einträge.
 	Treffer func(basis, filter string) []string
-	// FehlendeBasen sind Suchordner, die es nicht gibt: Der Server antwortet mit Code 32.
+	// FehlendeBasen sind Suchordner und Einträge, die es für den Fragenden nicht gibt: Der Server
+	// antwortet mit Code 32.
 	FehlendeBasen map[string]bool
 	// Passwoerter ordnet einem DN sein Passwort zu.
 	Passwoerter map[string]string
 	// Felder ordnet einem DN seine Attribute zu; geliefert wird, wonach die Suche fragt.
 	Felder map[string]map[string]string
-	// NurSelbstLesbar: Die Attribute eines Eintrags sieht nur, wer als dieser Eintrag
-	// angemeldet ist, nicht das Dienstkonto.
-	NurSelbstLesbar bool
+	// NurSelbstLesbar nennt Attribute, die nur sieht, wer als dieser Eintrag angemeldet ist,
+	// NurVomDienst die, die nur das Dienstkonto sieht.
+	NurSelbstLesbar, NurVomDienst []string
 	// MitStartTLS: Der Server spricht zuerst ohne TLS (ldap://) und nimmt StartTLS an;
 	// OhneStartTLS: ohne TLS, und StartTLS lehnt er ab. Schweigt: Er beantwortet kein Bind.
 	MitStartTLS, OhneStartTLS, Schweigt bool
@@ -217,34 +218,41 @@ func (v *Verzeichnis) beantworteSuche(c net.Conn, id int64, op *ber.Packet, ange
 	if err != nil {
 		return false
 	}
-	var dns []string
-	if reichweite, ok := op.Children[1].Value.(int64); ok && reichweite == ldap.ScopeBaseObject {
-		dns = []string{basis}
-	} else {
+	reichweite, ok := op.Children[1].Value.(int64)
+	imBaum := !ok || reichweite != ldap.ScopeBaseObject
+	if imBaum {
 		v.merkeSuche(basis, filter)
-		if v.FehlendeBasen[basis] {
-			schreibe(c, ergebnis(id, ldap.ApplicationSearchResultDone, ldap.LDAPResultNoSuchObject))
-			return true
-		}
+	}
+	if v.FehlendeBasen[basis] {
+		schreibe(c, ergebnis(id, ldap.ApplicationSearchResultDone, ldap.LDAPResultNoSuchObject))
+		return true
+	}
+	dns := []string{basis}
+	if imBaum {
 		dns = v.Treffer(basis, filter)
+	}
+	code := ldap.LDAPResultSuccess
+	if grenze, ok := op.Children[3].Value.(int64); ok && grenze > 0 && int64(len(dns)) > grenze {
+		dns, code = dns[:grenze], ldap.LDAPResultSizeLimitExceeded
 	}
 	for _, dn := range dns {
 		schreibe(c, eintrag(id, dn, v.lesbareFelder(dn, angemeldet, op.Children[7])))
 	}
-	schreibe(c, ergebnis(id, ldap.ApplicationSearchResultDone, ldap.LDAPResultSuccess))
+	schreibe(c, ergebnis(id, ldap.ApplicationSearchResultDone, code))
 	return true
 }
 
 // lesbareFelder liefert die Attribute eines Eintrags, nach denen die Suche fragt und die der
 // Angemeldete sehen darf.
 func (v *Verzeichnis) lesbareFelder(dn, angemeldet string, gefragt *ber.Packet) map[string]string {
-	if v.NurSelbstLesbar && angemeldet != dn {
-		return nil
+	verschlossen := v.NurSelbstLesbar
+	if angemeldet == dn {
+		verschlossen = v.NurVomDienst
 	}
 	lesbar := map[string]string{}
 	for _, name := range gefragt.Children {
 		for feld, wert := range v.Felder[dn] {
-			if strings.EqualFold(feld, name.Data.String()) {
+			if strings.EqualFold(feld, name.Data.String()) && !slices.Contains(verschlossen, feld) {
 				lesbar[feld] = wert
 			}
 		}

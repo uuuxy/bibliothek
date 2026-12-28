@@ -3,6 +3,7 @@ package portal_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -150,14 +151,33 @@ func TestSchuelerkonto_AnmeldenSehenVormerkenLoeschen(t *testing.T) {
 	jetzt := time.Now()
 	f.legeVerliehenAn(t, "Später fällig", f.mia, jetzt.AddDate(0, 0, 20))
 	eigenes := f.legeVerliehenAn(t, "Bald fällig", f.mia, jetzt.AddDate(0, 0, 2))
+	// Zuletzt ausgeliehen, aber weder zuerst noch zuletzt fällig.
+	f.legeVerliehenAn(t, "Dazwischen fällig", f.mia, jetzt.AddDate(0, 0, 9))
+	zurueck := f.legeVerliehenAn(t, "Schon zurück", f.mia, jetzt.AddDate(0, 0, 1))
+	if _, err := f.pool.Exec(t.Context(), `UPDATE ausleihen SET rueckgabe_am = now()
+		WHERE exemplar_id IN (SELECT id FROM buecher_exemplare WHERE titel_id = $1)`, zurueck); err != nil {
+		t.Fatalf("zurückgeben: %v", err)
+	}
 	fremdes := f.legeVerliehenAn(t, "Bei Tom", tom, jetzt.AddDate(0, 0, 5))
+	konten := func() (konten, sitzungen int) {
+		t.Helper()
+		if err := f.pool.QueryRow(t.Context(), `SELECT (SELECT count(*) FROM benutzer),
+			(SELECT count(*) FROM sitzungen)`).Scan(&konten, &sitzungen); err != nil {
+			t.Fatalf("Konten zählen: %v", err)
+		}
+		return konten, sitzungen
+	}
+	kontenVorher, sitzungenVorher := konten()
 	token := f.meldeAn(t)
+	if n, s := konten(); n != kontenVorher || s != sitzungenVorher {
+		t.Errorf("nach der Anmeldung %d Konten und %d Sitzungen, erwartet weiter %d und %d", n, s, kontenVorher, sitzungenVorher)
+	}
 
 	name, klasse, ausleihen, vormerkungen := kontoZeilen(t, f.rufe(http.MethodGet, schuelerkontoPfad, "", token))
 	if name != "Mia Muster" || klasse != "07A" {
 		t.Errorf("angemeldet ist %q, Klasse %q, erwartet Mia Muster, 07A", name, klasse)
 	}
-	if diff := cmp.Diff([]string{"Bald fällig", "Später fällig"}, ausleihen); diff != "" {
+	if diff := cmp.Diff([]string{"Bald fällig", "Dazwischen fällig", "Später fällig"}, ausleihen); diff != "" {
 		t.Errorf("Ausleihen (-erwartet +ist):\n%s", diff)
 	}
 	if len(vormerkungen) != 0 {
@@ -206,6 +226,83 @@ func TestSchuelerkonto_AnmeldenSehenVormerkenLoeschen(t *testing.T) {
 	}
 }
 
+// Die Seite bietet „Vormerken“ genau dort an, wo die Tür es annimmt: wenn kein Exemplar frei ist und
+// auf eins zu warten ist. Sind alle gesperrt, wartete das Kind vergeblich.
+func TestSchuelerkonto_VormerkbarIstWasDieTuerAnnimmt(t *testing.T) {
+	f := legeSchuelerkontoFallAn(t)
+	tom := testdaten.LegeSchuelerAn(t, f.pool, "SK-TOM", "Tom", "07A")
+	token := f.meldeAn(t)
+	const frei, verliehen, gesperrt, bestellt = "frei", "verliehen", "gesperrt", "bestellt"
+	const abholfach, ausgesondert = "im Abholfach", "ausgesondert"
+	const vergeblich = "Dieses Buch ist zurzeit nicht ausleihbar"
+	for i, fall := range []struct {
+		exemplare  []string
+		vormerkbar bool
+		meldung    string
+	}{
+		{[]string{frei}, false, "Das Buch ist wieder da. Du kannst es in der Bibliothek ausleihen."},
+		{[]string{frei, verliehen}, false, "Das Buch ist wieder da. Du kannst es in der Bibliothek ausleihen."},
+		{[]string{verliehen}, true, ""},
+		{[]string{abholfach}, true, ""},
+		{[]string{gesperrt}, false, vergeblich},
+		{[]string{gesperrt, verliehen}, true, ""},
+		{[]string{gesperrt, bestellt}, true, ""},
+		{[]string{gesperrt, ausgesondert}, false, vergeblich},
+		// Verliehen gesperrt: Bei der Rückgabe geht es nicht ins Abholfach.
+		{[]string{verliehen + " und " + gesperrt}, false, vergeblich},
+	} {
+		t.Run(strings.Join(fall.exemplare, " + "), func(t *testing.T) {
+			name := fmt.Sprintf("Wartebuch%d", i)
+			titel := testdaten.LegeTitelAn(t, f.pool, name)
+			for j, stand := range fall.exemplare {
+				barcode := fmt.Sprintf("SK-W%d-%d", i, j)
+				if stand == bestellt {
+					testdaten.LegeExemplarImZulaufAn(t, f.pool, titel, barcode)
+					continue
+				}
+				id := testdaten.LegeExemplarAn(t, f.pool, titel, barcode, !strings.Contains(stand, gesperrt), "")
+				if strings.Contains(stand, verliehen) {
+					testdaten.LegeAusleiheVorZweiTagenAn(t, f.pool, id, tom)
+				}
+				if stand == ausgesondert {
+					if _, err := f.pool.Exec(t.Context(), `
+						UPDATE buecher_exemplare SET ist_ausgesondert = true, aussonderung_grund = 'VERLUST'
+						WHERE id = $1`, id); err != nil {
+						t.Fatalf("aussondern: %v", err)
+					}
+				}
+				if stand == abholfach {
+					if _, err := f.pool.Exec(t.Context(), `
+						INSERT INTO vormerkungen (titel_id, schueler_id, status, bereitgestellt_exemplar_id, bereitgestellt_bis)
+						VALUES ($1, $2, 'abholbereit', $3, now() + interval '2 days')`, titel, tom, id); err != nil {
+						t.Fatalf("ins Abholfach legen: %v", err)
+					}
+				}
+			}
+			var treffer []struct {
+				Vormerkbar bool `json:"vormerkbar"`
+			}
+			rec := f.rufe(http.MethodGet, "/api/public/opac/suche?q="+name, "", "")
+			if err := json.Unmarshal(rec.Body.Bytes(), &treffer); err != nil || len(treffer) != 1 {
+				t.Fatalf("Suche = %d %s (%v), erwartet einen Treffer", rec.Code, rec.Body.String(), err)
+			}
+			if treffer[0].Vormerkbar != fall.vormerkbar {
+				t.Errorf("vormerkbar = %v, erwartet %v", treffer[0].Vormerkbar, fall.vormerkbar)
+			}
+			rec = f.rufe(http.MethodPost, schuelerVormerkenPfad, `{"titel_id":"`+titel+`"}`, token)
+			if fall.vormerkbar {
+				if rec.Code != http.StatusCreated {
+					t.Errorf("Vormerken = %d %s, erwartet 201", rec.Code, rec.Body.String())
+				}
+				return
+			}
+			if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusConflict || got != fall.meldung {
+				t.Errorf("Vormerken = %d %q, erwartet 409 %q", rec.Code, got, fall.meldung)
+			}
+		})
+	}
+}
+
 // Ein Schüler merkt höchstens so viele Bücher vor, wie er ausleihen darf.
 func TestSchuelerkonto_HoechstensSovieleVormerkungenWieAusleihen(t *testing.T) {
 	f := legeSchuelerkontoFallAn(t)
@@ -240,6 +337,48 @@ func TestSchuelerkonto_OhneTrefferInDerLeserdatei(t *testing.T) {
 	const want = "Dein Passwort stimmt, aber wir finden dich nicht eindeutig in der Leserdatei. Bitte komm in die Bibliothek."
 	if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusForbidden || got != want {
 		t.Errorf("Anmeldung = %d %q, erwartet 403 %q", rec.Code, got, want)
+	}
+}
+
+// Was im Abholfach liegt, steht oben, auch wenn das Kind auf anderes länger wartet: Die Abholfrist
+// läuft.
+func TestSchuelerkonto_BereitliegendesStehtOben(t *testing.T) {
+	f := legeSchuelerkontoFallAn(t)
+	tom := testdaten.LegeSchuelerAn(t, f.pool, "SK-TOM", "Tom", "07A")
+	frist := time.Now().AddDate(0, 0, 5)
+	wartet := f.legeVerliehenAn(t, "Wartet lange", tom, frist)
+	bereit := testdaten.LegeTitelAn(t, f.pool, "Liegt bereit")
+	exemplar := testdaten.LegeExemplarAn(t, f.pool, bereit, "SK-BEREIT", true, "")
+	if _, err := f.pool.Exec(t.Context(), `
+		INSERT INTO vormerkungen (titel_id, schueler_id, status, erstellt_am, bereitgestellt_exemplar_id, bereitgestellt_bis)
+		VALUES ($1, $3, 'wartend', now() - interval '9 days', NULL, NULL),
+		       ($2, $3, 'abholbereit', now() - interval '1 day', $4, now() + interval '2 days')`,
+		wartet, bereit, f.mia, exemplar); err != nil {
+		t.Fatalf("Vormerkungen anlegen: %v", err)
+	}
+	_, _, _, got := kontoZeilen(t, f.rufe(http.MethodGet, schuelerkontoPfad, "", f.meldeAn(t)))
+	if diff := cmp.Diff([]string{"Liegt bereit abholbereit", "Wartet lange wartend"}, got); diff != "" {
+		t.Errorf("Vormerkungen (-erwartet +ist):\n%s", diff)
+	}
+}
+
+// Von der Vormerkung eines anderen erfährt ein Schüler nicht, dass es sie gibt, und sie bleibt.
+func TestSchuelerkonto_FremdeVormerkungBleibt(t *testing.T) {
+	f := legeSchuelerkontoFallAn(t)
+	tom := testdaten.LegeSchuelerAn(t, f.pool, "SK-TOM", "Tom", "07A")
+	titel := f.legeVerliehenAn(t, "Bei Mia", f.mia, time.Now().AddDate(0, 0, 5))
+	var fremde string
+	if err := f.pool.QueryRow(t.Context(), `INSERT INTO vormerkungen (titel_id, schueler_id) VALUES ($1, $2) RETURNING id`,
+		titel, tom).Scan(&fremde); err != nil {
+		t.Fatalf("Vormerkung von Tom anlegen: %v", err)
+	}
+	rec := f.rufe(http.MethodDelete, schuelerVormerkenPfad+"/"+fremde, "", f.meldeAn(t))
+	if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusNotFound || got != "Diese Vormerkung gibt es nicht mehr" {
+		t.Errorf("fremde Vormerkung löschen = %d %q, erwartet 404", rec.Code, got)
+	}
+	var n int
+	if err := f.pool.QueryRow(t.Context(), `SELECT count(*) FROM vormerkungen WHERE id = $1`, fremde).Scan(&n); err != nil || n != 1 {
+		t.Errorf("%d Vormerkungen von Tom (%v), erwartet weiter eine", n, err)
 	}
 }
 

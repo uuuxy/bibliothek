@@ -11,8 +11,16 @@ import { snackbars } from '../../stores/snackbars.svelte.js';
 
 const KONTO = '/api/public/schuelerkonto';
 const TREFFER = [
-	{ id: 'frei', titel: 'Momo', autor: '', verfuegbar: 1, gesamt: 2 },
-	{ id: 'weg', titel: 'Tschick', autor: 'Wolfgang Herrndorf', verfuegbar: 0, gesamt: 1 }
+	{ id: 'frei', titel: 'Momo', autor: '', verfuegbar: 1, gesamt: 2, vormerkbar: false },
+	{
+		id: 'weg',
+		titel: 'Tschick',
+		autor: 'Wolfgang Herrndorf',
+		verfuegbar: 0,
+		gesamt: 1,
+		vormerkbar: true
+	},
+	{ id: 'gesperrt', titel: 'Atlas', autor: '', verfuegbar: 0, gesamt: 1, vormerkbar: false }
 ];
 
 /** @param {any} daten @param {number} [status] */
@@ -123,6 +131,28 @@ async function oeffneAusleihen(seite) {
 }
 
 /** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
+const offenerReiter = (seite) => seite.getByRole('tab', { selected: true }).textContent?.trim();
+
+/**
+ * Merkt „Tschick“ vor und meldet sich ab, bevor der Server antwortet.
+ * @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite @param {Response} spaet
+ */
+async function meldeVorDerAntwortAb(seite, spaet) {
+	await suche(seite);
+	await oeffneAusleihen(seite);
+	await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+	/** @type {(r: Response) => void} */
+	let antworte = () => {};
+	server.vormerken = () => /** @type {any} */ (new Promise((fertig) => (antworte = fertig)));
+	await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
+	await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
+	await fireEvent.click(seite.getByRole('button', { name: 'Abmelden' }));
+	antworte(spaet);
+	await new Promise((fertig) => setTimeout(fertig));
+	server.vormerken = () => null;
+}
+
+/** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
 const zeilen = (seite) =>
 	seite.getAllByRole('listitem').map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
 
@@ -205,6 +235,22 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		expect(seite.getByRole('heading', { name: 'Tschick' })).toBeTruthy();
 	});
 
+	it('meldet beim Verlassen der Seite ab: Der Zurück-Knopf zeigt nicht das Kind davor', async () => {
+		server.vormerkungen = [
+			{ id: 'v1', titel_id: 'weg', titel: 'Tschick', status: 'wartend', erstellt_am: '2026-12-01' }
+		];
+		const seite = await oeffneKatalog();
+		await oeffneAusleihen(seite);
+		await fireEvent.click(seite.getByRole('button', { name: 'Vormerkung löschen' }));
+		await waitFor(() => expect(bestaetigungStore.anfrage).toBeTruthy());
+		await fireEvent(window, new Event('pagehide'));
+
+		expect(seite.queryByText('Krabat')).toBeNull();
+		expect(offenerReiter(seite)).toBe('Bücher suchen');
+		expect(bestaetigungStore.anfrage).toBeNull();
+		expect(anfragen('DELETE')).toHaveLength(0);
+	});
+
 	it('meldet nach fünf Minuten ohne Bedienung ab, auch von der Suche aus', async () => {
 		const seite = await oeffneKatalog();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -216,9 +262,37 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		expect(seite.queryByText('Krabat')).toBeNull();
 		expect(seite.getByLabelText('Benutzername')).toBeTruthy();
 	});
+
+	it('schließt nach fünf Minuten auch die offene Anmeldung, mit Eingabe und gewähltem Buch', async () => {
+		const seite = await oeffneKatalog();
+		await suche(seite);
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
+		await fireEvent.input(seite.getByLabelText('Passwort'), { target: { value: 'geheim' } });
+		await vi.advanceTimersByTimeAsync(ABMELDEN_NACH_MS);
+
+		expect(offenerReiter(seite)).toBe('Bücher suchen');
+		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
+		expect(seite.getByLabelText('Passwort')).toHaveProperty('value', '');
+		await meldeAn(seite);
+		await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
+		expect(anfragen('POST')).toHaveLength(0);
+	});
 });
 
 describe('Katalog mit Schülerkonto: Vormerken', () => {
+	it('nennt ein Buch, dessen Exemplare alle gesperrt sind, nicht „Ausgeliehen“', async () => {
+		const seite = await oeffneKatalog();
+		await suche(seite);
+		const stand = (/** @type {string} */ titel) =>
+			seite.getByRole('heading', { name: titel }).parentElement?.parentElement?.textContent;
+
+		expect(stand('Momo')).toContain('Verfügbar');
+		expect(stand('Tschick')).toContain('Ausgeliehen');
+		expect(stand('Atlas')).toContain('Nicht ausleihbar');
+		expect(seite.queryByRole('button', { name: 'Atlas vormerken' })).toBeNull();
+	});
+
 	it('bietet es nur an, wo kein Exemplar frei ist', async () => {
 		const seite = await oeffneKatalog();
 		await suche(seite);
@@ -232,9 +306,12 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		await suche(seite);
 		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
 		expect(anfragen('POST')).toHaveLength(0);
+		expect(
+			seite.getByText('Mit deinen Zugangsdaten vom Schulportal, um „Tschick“ vorzumerken')
+		).toBeTruthy();
 		await meldeAn(seite);
 
-		await waitFor(() => expect(meldung()).toBe('Erfolgreich vorgemerkt'));
+		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
 		await waitFor(() => expect(zeilen(seite)[0]).toBe('T Tschick Wartet seit: 01.12.2026'));
 		expect(anfragen('POST')).toHaveLength(1);
 		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
@@ -277,7 +354,45 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 
 		server.tokenGilt = true;
 		await meldeAn(seite);
-		await waitFor(() => expect(meldung()).toBe('Erfolgreich vorgemerkt'));
+		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
+	});
+
+	it('merkt nichts für das nächste Kind vor, wenn das erste sich vor der Antwort abmeldet', async () => {
+		const seite = await oeffneKatalog();
+		await meldeVorDerAntwortAb(
+			seite,
+			antwort({ error: 'Nicht angemeldet. Bitte neu anmelden.' }, 401)
+		);
+		await meldeAn(seite);
+		await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
+		expect(anfragen('POST')).toHaveLength(1);
+	});
+
+	it('sagt nach dem Abmelden noch, für wen vorgemerkt ist, und zeigt dem Nächsten keinen Fehler', async () => {
+		const seite = await oeffneKatalog();
+		await meldeVorDerAntwortAb(seite, antwort({}, 201));
+		expect(meldung()).toBe('Vorgemerkt für Mia Muster');
+		expect(seite.queryByRole('alert')).toBeNull();
+	});
+
+	it('nennt am Treffer, bis wann das Buch bereitliegt', async () => {
+		server.vormerkungen = [
+			{
+				id: 'v1',
+				titel_id: 'weg',
+				titel: 'Tschick',
+				status: 'abholbereit',
+				erstellt_am: '2026-12-01',
+				bereitgestellt_bis: '2026-12-22'
+			}
+		];
+		const seite = await oeffneKatalog();
+		await suche(seite);
+		await oeffneAusleihen(seite);
+		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+
+		expect(seite.getByText('Abholbereit bis: 22.12.2026')).toBeTruthy();
+		expect(seite.queryByRole('button', { name: 'Tschick vormerken' })).toBeNull();
 	});
 
 	it('zeigt, was bereitliegt, und löscht nach der Rückfrage', async () => {

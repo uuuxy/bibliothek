@@ -1,6 +1,7 @@
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { melde } from '../../../inventur/lib/store.svelte.js';
 import { fehlertext } from '../../utils/fehlertext.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { loescheVormerkung } from '../../utils/vormerkungLoeschen.js';
 
 /** Ohne Bedienung ist danach abgemeldet: Der Katalog steht auch an Rechnern, die viele benutzen. */
@@ -26,18 +27,28 @@ export function erzeugeEigenesKonto() {
 	let laeuft = $state(false);
 	let fehler = $state('');
 	let merktVor = $state('');
+	/** Ob „Deine Ausleihen“ offen ist, angemeldet oder nicht. */
+	let offen = $state(false);
 	/** Das Buch, für das sich jemand erst anmeldet. @type {Buch | null} */
-	let vorhaben = null;
+	let vorhaben = $state.raw(null);
 
 	function abmelden() {
 		token = '';
 		konto = null;
 		fehler = '';
 		vorhaben = null;
+		// Eine offene Rückfrage („Vormerkung löschen?“) stünde sonst vor dem Nächsten.
+		bestaetigungStore.antworten(false);
 	}
 
-	/** @param {string} pfad @param {string} [method] @param {object} [daten] */
-	async function rufe(pfad, method = 'GET', daten) {
+	/** Auch die offene Anmeldung geht zu: Was dort steht, gilt dem Nächsten am Rechner nicht. */
+	function beende() {
+		abmelden();
+		offen = false;
+	}
+
+	/** @param {string} pfad @param {{ method?: string, daten?: object }} [anfrage] */
+	async function rufe(pfad, { method = 'GET', daten } = {}) {
 		const gesendet = token;
 		const res = await apiFetch(PFAD + pfad, {
 			method,
@@ -84,22 +95,37 @@ export function erzeugeEigenesKonto() {
 		if (konto && vorhaben) await merkeVor(vorhaben);
 	}
 
+	/** @param {Buch} buch */
+	function verlangeAnmeldung(buch) {
+		vorhaben = buch;
+		offen = true;
+	}
+
 	/** Merkt das Buch vor; wer nicht angemeldet ist, meldet sich erst an. @param {Buch} buch */
 	async function merkeVor(buch) {
-		vorhaben = konto ? null : buch;
-		if (!konto || merktVor) return;
+		if (!konto) return verlangeAnmeldung(buch);
+		vorhaben = null;
+		if (merktVor) return;
 		merktVor = buch.id;
+		const { name } = konto;
 		try {
-			const res = await rufe('/vormerkungen', 'POST', { titel_id: buch.id });
+			const res = await rufe('/vormerkungen', {
+				method: 'POST',
+				daten: { titel_id: buch.id }
+			});
 			if (res.status === 401) {
-				vorhaben = buch;
+				// Abgelaufen, nicht abgemeldet: Nach der neuen Anmeldung geht es mit dem Buch weiter.
+				if (fehler) verlangeAnmeldung(buch);
 				return;
 			}
 			if (!res.ok) throw new Error(await leseApiFehler(res));
-			melde('Erfolgreich vorgemerkt', 'success');
-			await lade().catch(() =>
-				melde('Vorgemerkt, die Liste konnte nicht neu geladen werden', 'warning')
-			);
+			// Mit Namen: Am Rechner für alle steht vielleicht noch das Kind davor angemeldet.
+			melde(`Vorgemerkt für ${name}`, 'success');
+			if (konto) {
+				await lade().catch(() =>
+					melde('Vorgemerkt, die Liste konnte nicht neu geladen werden', 'warning')
+				);
+			}
 		} catch (e) {
 			melde(fehlertext(e), 'error');
 		} finally {
@@ -110,7 +136,9 @@ export function erzeugeEigenesKonto() {
 	/** @param {EigeneVormerkung} v */
 	async function loesche(v) {
 		const gesendet = token;
-		const geloescht = await loescheVormerkung(v, () => rufe(`/vormerkungen/${v.id}`, 'DELETE'));
+		const geloescht = await loescheVormerkung(v, () =>
+			rufe(`/vormerkungen/${v.id}`, { method: 'DELETE' })
+		);
 		if (!geloescht || !konto || token !== gesendet) return;
 		konto = { ...konto, vormerkungen: konto.vormerkungen.filter((x) => x.id !== v.id) };
 	}
@@ -130,13 +158,22 @@ export function erzeugeEigenesKonto() {
 		get merktVor() {
 			return merktVor;
 		},
+		/** Das Buch, das nach der Anmeldung vorgemerkt wird. */
+		get vorhaben() {
+			return vorhaben;
+		},
+		get offen() {
+			return offen;
+		},
+		/** Wer die Anmeldung wieder verlässt, will das Buch nicht mehr vormerken. @param {boolean} ja */
+		zeige(ja) {
+			offen = ja;
+			vorhaben = null;
+		},
 		anmelden,
 		abmelden,
+		beende,
 		merkeVor,
-		loesche,
-		/** Wer die Anmeldung wieder verlässt, will das Buch nicht mehr vormerken. */
-		vergissVorhaben() {
-			vorhaben = null;
-		}
+		loesche
 	});
 }

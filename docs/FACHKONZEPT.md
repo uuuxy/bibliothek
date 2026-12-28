@@ -1512,7 +1512,8 @@ Adressen stehen unter _Einstellungen → Erreichbarkeit & Alarme_ zum Kopieren.
 Für Schülerinnen, Schüler, Eltern und Kollegium: Suche nach Titel, Autor, ISBN oder Schlagwort
 (die eine Titelsuche des Programms, `repository.sqlTitelTrifft`; ein Verweis findet sein Schlagwort, §13;
 `internal/api/portal/opac.go`), Trefferkarte mit Cover und
-„N von M verfügbar". Gezählt werden nur ausleihbare, nicht ausgesonderte Exemplare ohne offene
+„N von M verfügbar"; am Cover steht „Verfügbar“, „Ausgeliehen“ oder, wenn alle Exemplare gesperrt
+sind, „Nicht ausleihbar“. Gezählt werden nur ausleihbare, nicht ausgesonderte Exemplare ohne offene
 Ausleihe, die nicht für eine Vormerkung im Abholfach liegen, solange die Abholfrist läuft; so
 zählen Katalog, Suche, Klassensätze und Lernmittel (`repository.SQLBestandVerfuegbar`,
 `sqlFilterVerfuegbar`), mit derselben Bedingung, mit der die Theke das Exemplar einem anderen
@@ -1590,32 +1591,45 @@ eigene Seite: Neben „Bücher suchen“ steht der Reiter „Deine Ausleihen“
 (`frontend/src/lib/components/katalog/`, `internal/api/portal/schuelerkonto.go`).
 
 - **Einschalten:** _Einstellungen → Ausleihe & Fristen → Schülerkonto im Katalog_
-  (`schuelerkonto_aktiv`), ab Werk aus. Ohne Verzeichnisdienst (`LDAP_URL`) lässt es sich nicht
-  einschalten. Ist es aus, zeigt der Katalog keine Reiter, und die Türen antworten 404.
+  (`schuelerkonto_aktiv`), ab Werk aus. Ohne Verzeichnisdienst (`LDAP_URL`) ist der Schalter
+  verschlossen und das Schülerkonto aus. Dann zeigt der Katalog keine Reiter, und die Türen antworten
+  404.
 - **Suchen braucht keine Anmeldung.** Sie kommt erst mit „Deine Ausleihen“ oder „Vormerken“; das
-  gewählte Buch ist danach vorgemerkt, ohne zweiten Klick.
+  gewählte Buch ist danach vorgemerkt, ohne zweiten Klick. Die Anmeldung nennt es („… um „Tschick“
+  vorzumerken“).
 - **Anmeldung** mit Benutzername und Passwort des Schulportals am Verzeichnisdienst der Schule. Das
   Programm legt dafür kein Konto an und speichert weder Passwort noch Zeitpunkt.
 - **Zuordnung über Name und Klasse:** Eine gemeinsame Kennung haben Verzeichnisdienst und Leserdatei
-  nicht, ein Geburtsdatum liefert er nicht. Unter den aktiven Schülern mit dem Nachnamen gilt der,
-  dessen Vornamen Wort für Wort gleich beginnen und dessen Klasse dieselbe ist oder derselbe Zug im
-  Nachbarjahrgang: Nach den Sommerferien nennt der Verzeichnisdienst schon die neue Klasse, die
-  Leserdatei bis zum LUSD-Import die alte. Passen zwei, gilt der mit genau denselben Vornamen. Sonst
-  gibt es keine Liste, sondern die Bitte, in die Bibliothek zu kommen: Geraten sähe ein Kind die
-  Bücher eines anderen (`service.FindeSchuelerkonto`).
+  nicht, ein Geburtsdatum liefert er nicht. Unter den aktiven Schülern mit dem Nachnamen muss genau
+  einer passen (`service.FindeSchuelerkonto`). Die Vornamen sind gleich, oder eine Seite lässt weitere
+  weg („Mia“ und „Mia Sophie“); Bindestrich und Leerzeichen zählen gleich, „Anna“ und „Anna-Lena“ sind
+  zwei Namen. Die Klasse ist dieselbe oder derselbe Zug im Nachbarjahrgang: Nach den Sommerferien nennt
+  der Verzeichnisdienst schon die neue Klasse, die Leserdatei bis zum LUSD-Import die alte. Passt
+  keiner oder passen zwei, gibt es keine Liste, sondern die Bitte, in die Bibliothek zu kommen: Geraten
+  sähe ein Kind die Bücher eines anderen.
+- **Grenzen der Zuordnung:** Wer in einen anderen Zug oder in die Oberstufe wechselt, kommt erst nach
+  dem LUSD-Import wieder hinein. Fehlt ein Kind in der Leserdatei und steht dort ein anderes mit
+  demselben Namen in derselben Klasse oder im selben Zug des Nachbarjahrgangs, öffnet sich dessen
+  Konto; ohne Geburtsdatum lässt sich das nicht erkennen.
 - **Sichtbar** sind Name, Klasse, die laufenden Ausleihen mit Frist und die eigenen Vormerkungen. Keine
   Forderung, keine Sperre, keine Bemerkung, keine Nummer eines Exemplars, nichts Zurückgegebenes.
-- **Vormerken:** „Vormerken“ steht unter einem Titel, von dem kein Exemplar frei ist. Es gelten die
-  Regeln der Theke (§4.1), dazu zwei: Der Titel steht im Katalog (kein Lernmittel, §16.1), und mehr
-  Vormerkungen, als ein Schüler Bücher ausleihen darf (Einstellung „Max. Ausleihen“), hat niemand;
-  die an der Theke angelegten zählen mit (`VormerkungsAbfragen.LegeEigeneAn`). Was danach geschieht,
-  ist dasselbe wie bei jeder Vormerkung: Fenster an der Theke, Abholfach, Abholfrist.
+- **Vormerken:** „Vormerken“ steht unter einem Titel, von dem kein Exemplar frei ist, auf den sich aber
+  warten lässt: Eins ist verliehen, liegt im Abholfach oder ist bestellt
+  (`repository.sqlExemplarErwartbar`). Sind alle gesperrt, wartete das Kind vergeblich. Es gelten die
+  Regeln der Theke (§4.1), dazu drei: Der Titel steht im Katalog (kein Lernmittel, §16.1), auf ein
+  Exemplar lässt sich warten, und mehr Vormerkungen, als ein Schüler Bücher ausleihen darf (Einstellung
+  „Max. Ausleihen“), hat niemand; die an der Theke angelegten zählen mit
+  (`VormerkungsAbfragen.LegeEigeneAn`). Was danach geschieht, ist dasselbe wie bei jeder Vormerkung:
+  Fenster an der Theke, Abholfach, Abholfrist.
 - **Löschen** kann ein Schüler nur eigene Vormerkungen. Lag das Buch schon im Abholfach, bekommt es
-  der Nächste.
+  der Nächste; wartet niemand, ist es wieder frei. Die Theke bekommt darüber keine Meldung, wie beim
+  Ablauf der Abholfrist.
 - **Keine Nachricht an das Kind:** „Abholbereit bis …“ steht unter „Deine Ausleihen“ und am Treffer der
   Suche.
-- **Abmelden:** mit dem Knopf, beim Neuladen der Seite und nach fünf Minuten ohne Eingabe, denn der
-  Katalog steht auch an Rechnern, die viele benutzen.
+- **Rechner für alle:** Abgemeldet ist, wer auf „Abmelden“ klickt, die Seite verlässt oder neu lädt oder
+  fünf Minuten nichts eingibt. Nach „Zurück“ steht deshalb kein Konto da. Nach den fünf Minuten geht
+  auch die offene Anmeldung zu, mit allem, was darin steht, und das gewählte Buch ist vergessen. Die
+  Meldung nach dem Vormerken nennt den Namen („Vorgemerkt für Mia Muster“).
 
 ---
 

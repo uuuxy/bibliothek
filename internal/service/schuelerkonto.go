@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"log/slog"
-	"slices"
 	"strings"
 
 	"bibliothek/internal/db"
@@ -28,44 +27,35 @@ func FindeSchuelerkonto(ctx context.Context, pool db.Pool, vorname, nachname, kl
 	return schueler, gefunden, nil
 }
 
-// waehleSchueler wählt unter den Schülern mit dem Nachnamen den, zu dem Vornamen und Klasse passen.
-// Als Klasse gilt auch derselbe Zug im Nachbarjahrgang: Nach den Sommerferien steht im
-// Verzeichnisdienst schon die neue Klasse, in der Leserdatei bis zum LUSD-Import die alte. Passen
-// zwei, gilt der mit genau denselben Vornamen.
+// waehleSchueler wählt unter den Schülern mit dem Nachnamen den einen, zu dem Vornamen und Klasse
+// passen; passen zwei, wählt es keinen. Als Klasse gilt auch derselbe Zug im Nachbarjahrgang: Nach
+// den Sommerferien steht im Verzeichnisdienst schon die neue Klasse, in der Leserdatei bis zum
+// LUSD-Import die alte.
 func waehleSchueler(vorname, klasse string, kandidaten []repository.AktiverSchueler) (repository.AktiverSchueler, bool) {
-	gesucht := vornamenWoerter(vorname)
-	if klasse == "" || len(gesucht) == 0 {
+	if klasse == "" {
 		return repository.AktiverSchueler{}, false
 	}
-	var passend, genau []repository.AktiverSchueler
+	var passend []repository.AktiverSchueler
 	for _, k := range kandidaten {
-		vornamen := vornamenWoerter(k.Vorname)
-		if !lusd.IstKlassenNachbar(klasse, k.Klasse) || !beginntGleich(gesucht, vornamen) {
-			continue
-		}
-		passend = append(passend, k)
-		if slices.Equal(gesucht, vornamen) {
-			genau = append(genau, k)
+		if lusd.IstKlassenNachbar(klasse, k.Klasse) && passenVornamen(vorname, k.Vorname) {
+			passend = append(passend, k)
 		}
 	}
-	switch {
-	case len(passend) == 1:
-		return passend[0], true
-	case len(genau) == 1:
-		return genau[0], true
+	if len(passend) != 1 {
+		return repository.AktiverSchueler{}, false
 	}
-	return repository.AktiverSchueler{}, false
+	return passend[0], true
 }
 
-// vornamenWoerter zerlegt Vornamen in der Normalform des Imports in Wörter: „Anna-Lena" und „Anna
-// Lena" sind gleich, „Anna" und „Annalena" nicht.
-func vornamenWoerter(vorname string) []string {
-	return strings.FieldsFunc(repository.NamensteilNorm(vorname), func(z rune) bool { return z == ' ' || z == '-' })
-}
-
-// beginntGleich sagt, ob die kürzere der beiden Listen der Anfang der längeren ist: Oft nennt nur
-// eine Seite den zweiten Vornamen.
-func beginntGleich(a, b []string) bool {
-	n := min(len(a), len(b))
-	return n > 0 && slices.Equal(a[:n], b[:n])
+// passenVornamen sagt, ob zwei Angaben dieselben Vornamen meinen, in der Normalform des Imports:
+// gleich bis auf Bindestrich oder Leerzeichen, oder eine Seite lässt weitere Vornamen weg („Mia" und
+// „Mia Sophie"). „Anna" und „Anna-Lena" sind zwei Namen, wie beim Import.
+func passenVornamen(a, b string) bool {
+	kurz, lang := repository.NamensteilNorm(a), repository.NamensteilNorm(b)
+	if len(kurz) > len(lang) {
+		kurz, lang = lang, kurz
+	}
+	ohneStrich := func(s string) string { return strings.ReplaceAll(s, "-", " ") }
+	rest, beginntGleich := strings.CutPrefix(ohneStrich(lang), ohneStrich(kurz))
+	return kurz != "" && beginntGleich && (rest == "" || lang[len(kurz)] == ' ')
 }

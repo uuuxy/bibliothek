@@ -46,10 +46,15 @@ func LadeAktivenSchueler(ctx context.Context, q Datenbank, id string) (AktiverSc
 // darf. Die Tür antwortet mit 409.
 var ErrZuVieleVormerkungen = errors.New("schüler hat die höchstzahl an vormerkungen")
 
+// ErrTitelNichtAusleihbar meldet einen Titel, von dem kein Exemplar in den Verleih zurückkommt, weil
+// alle gesperrt sind. Die Tür antwortet mit 409.
+var ErrTitelNichtAusleihbar = errors.New("kein exemplar des titels wird verliehen")
+
 // LegeEigeneAn legt die Vormerkung an, die ein Schüler im Schülerkonto selbst setzt. Zu den Regeln
-// der Theke (LegeAn) kommen zwei: Der Titel steht im öffentlichen Katalog, sonst ist er
-// ErrTitelNichtGefunden, und der Schüler hat weniger als hoechstens Vormerkungen
-// (ErrZuVieleVormerkungen).
+// der Theke (LegeAn) kommen drei: Der Titel steht im öffentlichen Katalog, sonst ist er
+// ErrTitelNichtGefunden. Auf ein Exemplar lässt sich warten (ErrTitelNichtAusleihbar); an der Theke
+// sieht das Personal, dass alle gesperrt sind. Und der Schüler hat weniger als hoechstens
+// Vormerkungen (ErrZuVieleVormerkungen).
 func (a *VormerkungsAbfragen) LegeEigeneAn(ctx context.Context, titelID, schuelerID string, hoechstens int) (string, error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
@@ -60,16 +65,20 @@ func (a *VormerkungsAbfragen) LegeEigeneAn(ctx context.Context, titelID, schuele
 	if err := SperreLeserzeilen(ctx, tx, []string{schuelerID}); err != nil {
 		return "", err
 	}
-	var sichtbar bool
+	var sichtbar, erwartbar bool
 	var vorhanden int
 	if err := tx.QueryRow(ctx, `
 		SELECT EXISTS (SELECT 1 FROM buecher_titel bt WHERE bt.id = $1 AND `+OeffentlichSichtbar("bt")+`),
+		       EXISTS (SELECT 1 FROM buecher_exemplare e WHERE e.titel_id = $1 AND `+sqlExemplarErwartbar+`),
 		       (SELECT COUNT(*) FROM vormerkungen WHERE schueler_id = $2)`,
-		titelID, schuelerID).Scan(&sichtbar, &vorhanden); err != nil {
+		titelID, schuelerID).Scan(&sichtbar, &erwartbar, &vorhanden); err != nil {
 		return "", err
 	}
 	if !sichtbar {
 		return "", ErrTitelNichtGefunden
+	}
+	if !erwartbar {
+		return "", ErrTitelNichtAusleihbar
 	}
 	if vorhanden >= hoechstens {
 		return "", ErrZuVieleVormerkungen

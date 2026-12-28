@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"cmp"
 	"context"
 	"crypto/hmac"
 	"crypto/sha256"
@@ -50,24 +51,42 @@ func IstLDAPEingerichtet() bool {
 //
 // Gebremst wird je Benutzername allein, nicht wie beim Personal je Adresse dazu: Das Passwort
 // gilt für alles an der Schule, und ein Verzeichnisdienst, der nach Fehlversuchen sperrt, sperrte
-// ein Kind sonst über den offenen Katalog überall aus.
+// ein Kind sonst über den offenen Katalog überall aus. Gezählt wird dazu am gefundenen Eintrag, denn
+// mancher Verzeichnisdienst findet ihn unter mehreren Schreibweisen, und jede hätte ihre eigenen
+// Versuche.
 func (a *Anmeldung) PruefeSchuelerZugang(ctx context.Context, kennung, passwort string) (VerzeichnisPerson, error) {
 	kennung = strings.TrimSpace(kennung)
-	schluessel := strings.ToLower(kennung)
-	if !a.schuelerBremse.belege(schluessel) {
-		return VerzeichnisPerson{}, apierrors.New(http.StatusTooManyRequests, MeldungZuVieleFehlversuche, nil)
+	var belegt []string
+	belege := func(schluessel string) error {
+		if !a.schuelerBremse.belege(schluessel) {
+			return apierrors.New(http.StatusTooManyRequests, MeldungZuVieleFehlversuche, nil)
+		}
+		belegt = append(belegt, schluessel)
+		return nil
 	}
-	defer a.schuelerBremse.gibFrei(schluessel)
+	defer func() {
+		for _, schluessel := range belegt {
+			a.schuelerBremse.gibFrei(schluessel)
+		}
+	}()
+	if err := belege("name " + strings.ToLower(kennung)); err != nil {
+		return VerzeichnisPerson{}, err
+	}
 
 	ctx, cancel := context.WithTimeout(ctx, AnmeldeFrist)
 	defer cancel()
 
 	beginn := time.Now()
-	person, err := pruefeLDAPPerson(ctx, kennung, passwort)
+	person, err := pruefeLDAPPerson(ctx, kennung, passwort, func(dn string) error { return belege("eintrag " + dn) })
 	if errors.Is(err, errAnmeldungAbgelehnt) {
-		a.schuelerBremse.merkeFehlversuch(schluessel)
+		for _, schluessel := range belegt {
+			a.schuelerBremse.merkeFehlversuch(schluessel)
+		}
 		a.warteBisZurAbsage(ctx, beginn)
 		return VerzeichnisPerson{}, apierrors.Unauthorized(meldungBenutzernameFalsch, nil)
+	}
+	if gebremst := (*apierrors.Fehler)(nil); errors.As(err, &gebremst) {
+		return VerzeichnisPerson{}, gebremst
 	}
 	if err != nil {
 		return VerzeichnisPerson{}, apierrors.New(http.StatusServiceUnavailable, meldungAnmeldeserverNichtErreichbar, err)
@@ -76,10 +95,13 @@ func (a *Anmeldung) PruefeSchuelerZugang(ctx context.Context, kennung, passwort 
 }
 
 // pruefeLDAPPerson prüft das Passwort wie pruefeLDAPAnmeldung und liest dazu Name und Klasse.
-func pruefeLDAPPerson(ctx context.Context, kennung, passwort string) (VerzeichnisPerson, error) {
+// vorPasswort steht an ldapZugang.
+func pruefeLDAPPerson(ctx context.Context, kennung, passwort string, vorPasswort func(dn string) error) (VerzeichnisPerson, error) {
 	var person VerzeichnisPerson
 	attribute := []string{attributVorname, attributNachname, attributKlasse}
-	err := alsLDAPEintrag(ctx, ldapZugang{konto: schuelerImLog, kennung: kennung, passwort: passwort, attribute: attribute},
+	err := alsLDAPEintrag(ctx, ldapZugang{
+		konto: schuelerImLog, kennung: kennung, passwort: passwort, attribute: attribute, vorPasswort: vorPasswort,
+	},
 		func(verbindung *ldap.Conn, eintrag *ldap.Entry) error {
 			person = lesePerson(eintrag)
 			if len(person.fehlendeAttribute()) == 0 {
@@ -91,7 +113,7 @@ func pruefeLDAPPerson(ctx context.Context, kennung, passwort string) (Verzeichni
 			if err != nil {
 				return err
 			}
-			person = lesePerson(eigener)
+			person = person.ergaenzt(lesePerson(eigener))
 			person.meldeFehlendeAttribute()
 			return nil
 		})
@@ -106,6 +128,10 @@ func pruefeLDAPPerson(ctx context.Context, kennung, passwort string) (Verzeichni
 func leseEigenenEintrag(verbindung *ldap.Conn, dn string, attribute []string) (*ldap.Entry, error) {
 	ergebnis, err := verbindung.Search(ldap.NewSearchRequest(dn, ldap.ScopeBaseObject, ldap.NeverDerefAliases,
 		1, int(ldapBefehlsfrist/time.Second), false, "(objectClass=*)", attribute, nil))
+	if ldap.IsErrorAnyOf(err, ldap.LDAPResultInsufficientAccessRights, ldap.LDAPResultNoSuchObject) {
+		// Der Verzeichnisdienst antwortet und verweigert nur das Lesen; was fehlt, meldet der Rufer.
+		return &ldap.Entry{DN: dn}, nil
+	}
 	if err != nil {
 		slog.Warn("LDAP: Den eigenen Eintrag zu lesen ist gescheitert", "konto", schuelerImLog, "fehler", err)
 		return nil, errAnmeldeserverNichtErreichbar
@@ -121,6 +147,16 @@ func lesePerson(eintrag *ldap.Entry) VerzeichnisPerson {
 		Vorname:  strings.TrimSpace(eintrag.GetEqualFoldAttributeValue(attributVorname)),
 		Nachname: strings.TrimSpace(eintrag.GetEqualFoldAttributeValue(attributNachname)),
 		Klasse:   strings.TrimSpace(eintrag.GetEqualFoldAttributeValue(attributKlasse)),
+	}
+}
+
+// ergaenzt übernimmt von der anderen Lesung, was dieser fehlt: Welche Angaben das Dienstkonto und
+// welche nur der Schüler selbst lesen darf, legt der Verzeichnisdienst je Attribut fest.
+func (p VerzeichnisPerson) ergaenzt(andere VerzeichnisPerson) VerzeichnisPerson {
+	return VerzeichnisPerson{
+		Vorname:  cmp.Or(p.Vorname, andere.Vorname),
+		Nachname: cmp.Or(p.Nachname, andere.Nachname),
+		Klasse:   cmp.Or(p.Klasse, andere.Klasse),
 	}
 }
 

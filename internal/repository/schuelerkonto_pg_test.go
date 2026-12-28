@@ -12,21 +12,26 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Was ein Schüler im Schülerkonto vormerkt, unterliegt den Regeln der Theke und zweien dazu:
-// höchstens so viele, wie der Rufer nennt, und nur Titel des öffentlichen Katalogs.
+// Was ein Schüler im Schülerkonto vormerkt, unterliegt den Regeln der Theke und dreien dazu:
+// höchstens so viele, wie der Rufer nennt, nur Titel des öffentlichen Katalogs und keiner, dessen
+// Exemplare alle gesperrt sind.
 func TestLegeEigeneAn_GrenzeUndKatalog(t *testing.T) {
 	pool := pgTestPool(t)
 	resetInventurDaten(t, pool)
 	ctx := context.Background()
 	repo := NewVormerkungsAbfragen(pool)
 	mia := legeSchuelerAn(t, pool, "SK-1", "Mia", "7a")
-	exemplare := legeSignaturMitExemplarenAn(t, pool, "Eigene", 5)
+	tom := legeSchuelerAn(t, pool, "SK-1B", "Tom", "7b")
+	exemplare := legeSignaturMitExemplarenAn(t, pool, "Eigene", 6)
 	var titel []string
 	for _, ex := range exemplare {
 		titel = append(titel, titelIDVonExemplar(t, pool, ex))
 	}
-	frei, lernmittel := titel[3], titel[4]
-	sperreExemplare(t, pool, exemplare[0], exemplare[1], exemplare[2], exemplare[4])
+	frei, lernmittel, gesperrt := titel[3], titel[4], titel[5]
+	for _, ex := range []string{exemplare[0], exemplare[1], exemplare[2], exemplare[4]} {
+		testdaten.LegeAusleiheVorZweiTagenAn(t, pool, ex, tom)
+	}
+	sperreExemplare(t, pool, exemplare[5])
 	if _, err := pool.Exec(ctx, `UPDATE buecher_titel SET ist_lernmittel = true WHERE id = $1`, lernmittel); err != nil {
 		t.Fatalf("Titel zum Lernmittel machen: %v", err)
 	}
@@ -42,6 +47,7 @@ func TestLegeEigeneAn_GrenzeUndKatalog(t *testing.T) {
 	merke(lernmittel, ErrTitelNichtGefunden)
 	merke("00000000-0000-4000-8000-000000000001", ErrTitelNichtGefunden)
 	merke(frei, ErrVormerkungExemplarFrei)
+	merke(gesperrt, ErrTitelNichtAusleihbar)
 	erste := merke(titel[0], nil)
 	merke(titel[0], ErrVormerkungBereitsVorhanden)
 	merke(titel[1], nil)
@@ -58,8 +64,11 @@ func TestLegeEigeneAn_ZweiZugleichBleibenUnterDerGrenze(t *testing.T) {
 	resetInventurDaten(t, pool)
 	ctx := context.Background()
 	mia := legeSchuelerAn(t, pool, "SK-2", "Mia", "7a")
+	tom := legeSchuelerAn(t, pool, "SK-2B", "Tom", "7b")
 	exemplare := legeSignaturMitExemplarenAn(t, pool, "Zwei", 2)
-	sperreExemplare(t, pool, exemplare...)
+	for _, ex := range exemplare {
+		testdaten.LegeAusleiheVorZweiTagenAn(t, pool, ex, tom)
+	}
 
 	erste := beginne(t, pool)
 	defer db.Verwerfe(ctx, erste)

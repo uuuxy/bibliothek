@@ -62,9 +62,18 @@ func TestPruefeSchuelerZugang_LiefertNameUndKlasse(t *testing.T) {
 			t.Errorf("PruefeSchuelerZugang(…) = %+v, %v, erwartet %+v", got, err, want)
 		}
 	})
+	t.Run("jeder darf nur einen Teil lesen", func(t *testing.T) {
+		v := verzeichnisMitSchueler()
+		v.NurSelbstLesbar, v.NurVomDienst = []string{"streetAddress"}, []string{"givenname", "sn"}
+		ldaptest.Starte(t, v)
+		got, err := schuelerAnmeldung(t).PruefeSchuelerZugang(context.Background(), "mia.muster", testSchuelerPasswort)
+		if err != nil || got != want {
+			t.Errorf("PruefeSchuelerZugang(…) = %+v, %v, erwartet %+v", got, err, want)
+		}
+	})
 	t.Run("nur das Kind selbst darf sie lesen", func(t *testing.T) {
 		v := verzeichnisMitSchueler()
-		v.NurSelbstLesbar = true
+		v.NurSelbstLesbar = []string{"givenname", "sn", "streetAddress"}
 		ldaptest.Starte(t, v)
 		got, err := schuelerAnmeldung(t).PruefeSchuelerZugang(context.Background(), "mia.muster", testSchuelerPasswort)
 		if err != nil || got != want {
@@ -72,16 +81,24 @@ func TestPruefeSchuelerZugang_LiefertNameUndKlasse(t *testing.T) {
 		}
 	})
 	// Eine Lehrkraft hat dort keine Klasse; angemeldet ist sie trotzdem, wen sie meint, entscheidet
-	// die Zuordnung.
-	t.Run("ohne Klasse", func(t *testing.T) {
-		v := verzeichnisMitSchueler()
-		delete(v.Felder[testSchuelerDN], "streetAddress")
-		ldaptest.Starte(t, v)
-		got, err := schuelerAnmeldung(t).PruefeSchuelerZugang(context.Background(), "mia.muster", testSchuelerPasswort)
-		if err != nil || got.Klasse != "" || got.Nachname != "Muster" {
-			t.Errorf("PruefeSchuelerZugang(…) = %+v, %v, erwartet den Namen ohne Klasse", got, err)
-		}
-	})
+	// die Zuordnung. Dasselbe gilt, wenn der Verzeichnisdienst das Lesen verweigert: Erreichbar ist
+	// er.
+	for name, nimmKlasse := range map[string]func(*ldaptest.Verzeichnis){
+		"ohne Klasse": func(v *ldaptest.Verzeichnis) { delete(v.Felder[testSchuelerDN], "streetAddress") },
+		"Klasse zu lesen verweigert": func(v *ldaptest.Verzeichnis) {
+			v.NurSelbstLesbar, v.FehlendeBasen = []string{"streetAddress"}, map[string]bool{testSchuelerDN: true}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			v := verzeichnisMitSchueler()
+			nimmKlasse(v)
+			ldaptest.Starte(t, v)
+			got, err := schuelerAnmeldung(t).PruefeSchuelerZugang(context.Background(), "mia.muster", testSchuelerPasswort)
+			if err != nil || got.Klasse != "" || got.Nachname != "Muster" {
+				t.Errorf("PruefeSchuelerZugang(…) = %+v, %v, erwartet den Namen ohne Klasse", got, err)
+			}
+		})
+	}
 }
 
 func TestPruefeSchuelerZugang_Absage(t *testing.T) {
@@ -148,6 +165,42 @@ func TestPruefeSchuelerZugang_BremseJeBenutzername(t *testing.T) {
 	}
 }
 
+// Findet der Verzeichnisdienst einen Eintrag unter mehreren Benutzernamen, teilen sie sich die fünf
+// Versuche. Ein richtiges Passwort zählt nicht als Fehlversuch.
+func TestPruefeSchuelerZugang_BremseJeEintrag(t *testing.T) {
+	v := verzeichnisMitSchueler()
+	v.Treffer = func(_, filter string) []string {
+		if strings.HasPrefix(filter, "(sAMAccountName=mia.muster") {
+			return []string{testSchuelerDN}
+		}
+		return nil
+	}
+	ldaptest.Starte(t, v)
+	a := schuelerAnmeldung(t)
+	versuche := func(kennung, passwort string, status int) {
+		t.Helper()
+		_, err := a.PruefeSchuelerZugang(context.Background(), kennung, passwort)
+		if status == http.StatusOK {
+			if err != nil {
+				t.Fatalf("PruefeSchuelerZugang(%q) = %v, erwartet eine Anmeldung", kennung, err)
+			}
+			return
+		}
+		pruefeStatus(t, err, status)
+	}
+	versuche("mia.muster", testSchuelerPasswort, http.StatusOK)
+	for _, kennung := range []string{"mia.muster", "mia.muster", "mia.muster@schule.test", "mia.muster@schule.test", "mia.muster@SCHULE"} {
+		versuche(kennung, "falsch", http.StatusUnauthorized)
+	}
+	vorher, _, _ := v.Gesehen()
+	versuche("mia.muster@andere.test", testSchuelerPasswort, http.StatusTooManyRequests)
+	nachher, _, _ := v.Gesehen()
+	// Dazu kam nur die Anmeldung des Dienstkontos, das den Eintrag sucht.
+	if got := nachher[len(vorher):]; !slices.Equal(got, []string{ldaptest.DienstDN}) {
+		t.Errorf("Binds beim sechsten Versuch = %q, erwartet nur das Dienstkonto", got)
+	}
+}
+
 func TestSchuelerToken(t *testing.T) {
 	a := schuelerAnmeldung(t)
 	token, err := a.ErzeugeSchuelerToken("leser-1")
@@ -156,6 +209,14 @@ func TestSchuelerToken(t *testing.T) {
 	}
 	if got, ok := a.PruefeSchuelerToken(token); !ok || got != "leser-1" {
 		t.Errorf("PruefeSchuelerToken(…) = %q, %v, erwartet leser-1", got, ok)
+	}
+
+	var angaben jwt.RegisteredClaims
+	if _, _, err := jwt.NewParser().ParseUnverified(token, &angaben); err != nil {
+		t.Fatalf("Token lesen: %v", err)
+	}
+	if got := angaben.ExpiresAt.Sub(angaben.IssuedAt.Time); got != time.Hour {
+		t.Errorf("das Token gilt %v, erwartet eine Stunde", got)
 	}
 
 	// Kein Token des einen Zugangs öffnet den anderen.

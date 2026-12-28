@@ -14,6 +14,7 @@ const OHNE_SCHILD = {
 	resize: 'führt Maße nach, ändert keinen Inhalt',
 	beforeunload: 'warnt vor dem Schließen des Fensters — auch hinter der Sperre gewollt',
 	popstate: 'der Router stellt hinter der Sperre die Adresse zurück (Router.svelte)',
+	pagehide: 'meldet ab, wenn der öffentliche Katalog verlassen wird; diese Seite hat keine Sperre',
 	offline: 'Netzlage',
 	online: 'Netzlage',
 	focus: 'leerlaufSperre fragt den Server, ob nebenan aufgeschlossen wurde',

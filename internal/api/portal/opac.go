@@ -31,6 +31,9 @@ type OPACTitel struct {
 	CoverURL   string `json:"cover_url,omitempty"`
 	Verfuegbar int    `json:"verfuegbar"` // Exemplare, die gerade ausleihbar sind
 	Gesamt     int    `json:"gesamt"`     // alle Exemplare
+	// Vormerkbar: Keins ist frei, aber auf eins lässt sich warten. Sind alle gesperrt, wartete ein
+	// Schüler vergeblich.
+	Vormerkbar bool `json:"vormerkbar"`
 }
 
 // opacTitelAus bildet einen Katalogtreffer auf die Antwort des öffentlichen Katalogs ab.
@@ -38,6 +41,7 @@ func opacTitelAus(t repository.KatalogTreffer) OPACTitel {
 	return OPACTitel{
 		ID: t.ID, Titel: t.Titel, Autor: t.Autor, ISBN: t.ISBN, CoverURL: t.CoverURL,
 		Verfuegbar: t.Verfuegbar, Gesamt: t.Gesamt,
+		Vormerkbar: t.Verfuegbar == 0 && t.Erwartbar > 0,
 	}
 }
 

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { seedSQL, uiLogin, uniqueSuffix } from './helpers.js';
+import { apiPost, seedSQL, uiLogin, uniqueSuffix } from './helpers.js';
 
 // Öffentlicher Medienkatalog (/katalog): die einzige komplett anonyme Route.
 // Muss OHNE Login erreichbar sein und darf keine Ausleiher-Daten leaken (DSGVO).
@@ -78,4 +78,27 @@ test('OPAC: LMF-Schulbücher bleiben aus dem öffentlichen Katalog heraus', asyn
 	expect(JSON.stringify(await intern.json()), 'LMF-Titel muss intern auffindbar bleiben').toContain(
 		`LMF-Biologie ${s}`
 	);
+});
+
+// Die Anmeldung des Personals im selben Browser geht den Katalog nichts an: Ihre Sperre nach
+// Inaktivität nähme sonst auch hier jeden Klick weg, und niemand sähe, warum.
+test('OPAC: „Deine Ausleihen“ geht auch auf, wenn das Personal im selben Browser gesperrt ist', async ({
+	page
+}) => {
+	await uiLogin(page);
+	const gesperrt = await apiPost(page, '/api/auth/sperren', {});
+	expect(gesperrt.ok(), `Sperren: ${gesperrt.status()}`).toBeTruthy();
+
+	// Einen Verzeichnisdienst hat der Stack nicht; dass die Schule das Schülerkonto anbietet, sagt
+	// deshalb die Antwort hier.
+	await page.route('**/api/public/schule', async (route) => {
+		const antwort = await route.fetch();
+		await route.fulfill({
+			response: antwort,
+			json: { ...(await antwort.json()), schuelerkonto: true }
+		});
+	});
+	await page.goto('/katalog');
+	await page.getByRole('tab', { name: 'Deine Ausleihen' }).click();
+	await expect(page.getByLabel('Benutzername')).toBeVisible();
 });

@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-12-20. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
+Stand: 2026-12-28. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
 Blatt mit den Schritten, den Meldungen und dem Recht, das sie verlangt. Sie öffnet beim Kapitel der
 Seite, von der man kommt, und zeigt jedem die Blätter zu dem, was er darf. Gebucht wird dort nichts,
 auch ein Scan nicht; zurück führt ein Klick auf den vorigen Menüpunkt, das Konto an der Theke ist dann
@@ -22,7 +22,8 @@ verweisen die §-Angaben hin.
   Unter „Deine Ausleihen“ sehen Schüler nach der Anmeldung mit den Zugangsdaten vom Schulportal ihre
   Bücher mit dem Tag der Rückgabe und merken vor, was ganz verliehen ist, höchstens so viele Bücher,
   wie _Max. Ausleihen_ erlaubt. An der Theke ist es eine Vormerkung wie jede andere. Eine Nachricht
-  bekommt das Kind nicht; „Abholbereit bis“ steht dort. (§16.4)
+  bekommt das Kind nicht; „Abholbereit bis“ steht dort. Löscht es die Vormerkung, erfährt die Theke das
+  nicht. Lässt der Server den Katalog nur im Schulnetz zu, geht auch das Schülerkonto nur dort. (§16.4)
 - **Monitor** (`https://<schule>/monitor`): Buch des Monats hat die meisten Ausleihen in 30 Tagen.
   Schulbücher kommen nicht vor, Klassensätze an Lehrkräfte zählen nicht. Die Folie _Heute_ nennt
   Stunden und Klassen des Tages; der Hinweis aus dem Plan ist dort für alle lesbar. Der Monitor
@@ -517,7 +518,11 @@ aufzuheben oder zu übergehen. Ein Durchgang mit einem Screenreader hat nicht st
   kommt sie nur als Link, weil sein Code öffentlich ist.
 - **Ein Kind kommt nicht in sein Schülerkonto** („wir finden dich nicht eindeutig in der Leserdatei“):
   Name und Klasse müssen in der Leserdatei stehen wie im Schulportal; ein zweiter Vorname darf auf
-  einer Seite fehlen. Steht dort „Benutzername oder Passwort stimmt nicht“, gelten die Zugangsdaten vom
-  Schulportal, die Bibliothek kann sie nicht ändern.
+  einer Seite fehlen. Nach den Sommerferien trifft es Kinder, die in einen anderen Zug oder in die
+  Oberstufe gewechselt sind, bis zum LUSD-Import. Zwei Kinder mit demselben Namen in derselben Klasse oder
+  im selben Zug des Nachbarjahrgangs kommen beide nicht hinein. Steht dort „Benutzername oder Passwort
+  stimmt nicht“, gelten die Zugangsdaten vom Schulportal, die Bibliothek kann sie nicht ändern; ein
+  Passwort, das noch nie geändert oder an einem Schulrechner benutzt wurde, kennt mancher
+  Verzeichnisdienst für andere Programme noch nicht.
 - **Netz weg:** Die Theke bleibt bedienbar und sperrt sich nicht. Namen suchen geht nicht, weil auf dem
   Theken-Rechner keine Personendaten stehen.

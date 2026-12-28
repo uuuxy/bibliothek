@@ -1,6 +1,6 @@
 # Datenschutz-Nachweis
 
-Stand: 21.12.2026 (Entwurf)
+Stand: 28.12.2026 (Entwurf)
 
 Eine Übersicht zum Weitergeben an Schulleitung, schulischen Datenschutzbeauftragten und
 Schulträger: was das Programm mit Personendaten tut, woran sich jede Zusage prüfen lässt, was
@@ -64,6 +64,9 @@ Schaltet die Schule das Schülerkonto ein (ab Werk aus), sehen Schüler im Katal
 Klasse, laufende Ausleihen mit Frist, eigene Vormerkungen. Sie melden sich mit den Zugangsdaten vom
 Schulportal am Verzeichnisdienst der Schule an; das Programm prüft dort Benutzername und Passwort, liest
 Name und Klasse und speichert nichts davon. Passt beides nicht zu genau einem Schüler, bleibt das Konto zu.
+Eine Lücke bleibt: Fehlt ein Kind in der Leserdatei und steht dort ein anderes mit demselben Namen in
+derselben Klasse oder im selben Zug des Nachbarjahrgangs, sähe es dessen Ausleihen. Ein Geburtsdatum,
+das beide unterschiede, liefert der Verzeichnisdienst nicht.
 
 Das Kollegium sieht nur sein Portal: Klassensätze, Wünsche, Meldungen, die eigenen Ausleihen, keine
 Schülerdaten. Der Server prüft jedes Recht selbst, nicht nur das Menü. Was eine Rolle darf, kann der

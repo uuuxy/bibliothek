@@ -13,6 +13,8 @@ import (
 type KatalogTreffer struct {
 	ID, Titel, Autor, ISBN, CoverURL string
 	Verfuegbar, Gesamt, ImZulauf     int
+	// Erwartbar zählt die Exemplare, auf die sich warten lässt (sqlExemplarErwartbar).
+	Erwartbar int
 }
 
 // KatalogSuche ist eine Anfrage an FindeImKatalog.
@@ -71,6 +73,7 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 		       `+sqlFilterVerfuegbar+` AS verfuegbar,
 		       COUNT(e.id) FILTER (WHERE %s) AS gesamt,
 		       %s AS im_zulauf,
+		       COUNT(e.id) FILTER (WHERE `+sqlExemplarErwartbar+`) AS erwartbar,
 		       count(*) OVER () AS treffer
 		FROM buecher_titel bt
 		LEFT JOIN buecher_exemplare e ON e.titel_id = bt.id
@@ -90,7 +93,7 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 	for rows.Next() {
 		var t KatalogTreffer
 		if err := rows.Scan(&t.ID, &t.Titel, &t.Autor, &t.ISBN, &t.CoverURL,
-			&t.Verfuegbar, &t.Gesamt, &t.ImZulauf, &gesamt); err != nil {
+			&t.Verfuegbar, &t.Gesamt, &t.ImZulauf, &t.Erwartbar, &gesamt); err != nil {
 			return nil, 0, fmt.Errorf("katalogtreffer lesen: %w", err)
 		}
 		treffer = append(treffer, t)

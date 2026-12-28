@@ -132,6 +132,9 @@ func (k ldapKonfig) tlsKonfig(host string) (*tls.Config, error) {
 type ldapZugang struct {
 	konto, kennung, passwort string
 	attribute                []string
+	// vorPasswort läuft, wenn der Eintrag feststeht und das Passwort noch nicht geprüft ist; sein
+	// Fehler beendet die Anmeldung. nil heißt: nichts zu tun.
+	vorPasswort func(dn string) error
 }
 
 // pruefeLDAPAnmeldung prüft das Passwort des Eintrags, den die LDAP-Kennung des Kontos im
@@ -193,6 +196,11 @@ func alsLDAPEintrag(ctx context.Context, zugang ldapZugang, fn func(verbindung *
 	}
 	if eintrag == nil {
 		return errKennungOhneEintrag
+	}
+	if zugang.vorPasswort != nil {
+		if err := zugang.vorPasswort(eintrag.DN); err != nil {
+			return err
+		}
 	}
 	if err := verbindung.Bind(eintrag.DN, zugang.passwort); err != nil {
 		if ldap.IsErrorWithCode(err, ldap.LDAPResultInvalidCredentials) {

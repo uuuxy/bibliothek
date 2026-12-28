@@ -184,6 +184,8 @@ func meldungVormerkenAbgelehnt(err error) string {
 		return "Dieses Buch hast du schon vorgemerkt"
 	case errors.Is(err, repository.ErrVormerkungExemplarFrei):
 		return "Das Buch ist wieder da. Du kannst es in der Bibliothek ausleihen."
+	case errors.Is(err, repository.ErrTitelNichtAusleihbar):
+		return "Dieses Buch ist zurzeit nicht ausleihbar"
 	case errors.Is(err, repository.ErrZuVieleVormerkungen):
 		return "Mehr Bücher kannst du nicht vormerken. Lösche zuerst eine andere Vormerkung."
 	}

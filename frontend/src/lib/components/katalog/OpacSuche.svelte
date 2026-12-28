@@ -19,21 +19,10 @@
 
 	onMount(() => void schule.lade());
 
-	let reiter = $state('suche');
 	const eigenes = erzeugeEigenesKonto();
 	$effect(() => {
-		if (eigenes.konto) return nachLeerlauf(ABMELDEN_NACH_MS, eigenes.abmelden);
+		if (eigenes.konto || eigenes.offen) return nachLeerlauf(ABMELDEN_NACH_MS, eigenes.beende);
 	});
-	/** @param {any} buch */
-	async function merkeVor(buch) {
-		await eigenes.merkeVor(buch);
-		if (!eigenes.konto) reiter = 'ausleihen';
-	}
-	/** @param {string} id */
-	function waehleReiter(id) {
-		reiter = id;
-		eigenes.vergissVorhaben();
-	}
 
 	let suche = $state('');
 	/** @type {any[]} */
@@ -94,6 +83,9 @@
 	}
 </script>
 
+<!-- Der Zurück-Knopf holt die verlassene Seite so wieder, wie sie war, samt dem angemeldeten Kind. -->
+<svelte:window onpagehide={eigenes.beende} />
+
 <main class="min-h-screen bg-surface flex flex-col relative overflow-x-hidden">
 	<LogoRelief />
 
@@ -122,13 +114,13 @@
 					{ id: 'suche', label: 'Bücher suchen', steuert: 'panel-suche' },
 					{ id: 'ausleihen', label: 'Deine Ausleihen', steuert: 'panel-ausleihen' }
 				]}
-				aktiv={reiter}
-				onwahl={waehleReiter}
+				aktiv={eigenes.offen ? 'ausleihen' : 'suche'}
+				onwahl={(id) => eigenes.zeige(id === 'ausleihen')}
 			/>
 		</div>
 	{/if}
 
-	{#if reiter === 'ausleihen'}
+	{#if eigenes.offen}
 		<div
 			id="panel-ausleihen"
 			role="tabpanel"
@@ -172,7 +164,7 @@
 						{ergebnisse}
 						{gesamt}
 						{eigenes}
-						onvormerken={schule.schuelerkonto ? merkeVor : undefined}
+						onvormerken={schule.schuelerkonto ? eigenes.merkeVor : undefined}
 					/>
 				{:else if searched && !laedt}
 					<SuchZustand

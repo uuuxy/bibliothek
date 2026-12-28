@@ -24,6 +24,9 @@
 
 	/** @param {string} id */
 	const fokussiere = (id) => document.getElementById(id)?.focus();
+	// Wie bei Google („Anmeldung – Weiter zu Gmail“) sagt die Zeile, was die Anmeldung auslöst: Am
+	// Rechner für alle hat das Buch vielleicht jemand anders gewählt.
+	const wozu = $derived(eigenes.vorhaben ? `, um „${eigenes.vorhaben.titel}“ vorzumerken` : '');
 	// Wer „Vormerken“ getippt hat, steht auf einem Knopf, den es nicht mehr gibt.
 	onMount(() => fokussiere('konto-benutzername'));
 
@@ -45,9 +48,9 @@
 	{@attach scanSchutz(() => (gescannt = true))}
 	class="mx-auto flex w-full max-w-md flex-col items-center space-y-6 rounded-3xl bg-surface-container-lowest p-8 shadow-level1"
 >
-	<div class="space-y-1.5 text-center">
+	<div class="w-full space-y-1.5 text-center wrap-break-word">
 		<h2 class="text-title-medium text-on-surface">Anmelden</h2>
-		<p class="text-sm text-on-surface-variant">Mit deinen Zugangsdaten vom Schulportal</p>
+		<p class="text-sm text-on-surface-variant">Mit deinen Zugangsdaten vom Schulportal{wozu}</p>
 	</div>
 	<div class="w-full space-y-4">
 		<Feld

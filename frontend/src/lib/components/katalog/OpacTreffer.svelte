@@ -18,6 +18,10 @@
 	/** @type {{ ergebnisse: any[], gesamt: number, eigenes: ReturnType<typeof import('./eigenesKonto.svelte.js').erzeugeEigenesKonto>, onvormerken?: (buch: any) => void }} */
 	let { ergebnisse, gesamt, eigenes, onvormerken = undefined } = $props();
 
+	/** Sind alle Exemplare gesperrt, wartet man auf das Buch vergeblich. @param {any} book */
+	const standText = (book) =>
+		book.verfuegbar > 0 ? 'Verfügbar' : book.vormerkbar ? 'Ausgeliehen' : 'Nicht ausleihbar';
+
 	/** @param {string} titelId */
 	const vormerkungZu = (titelId) => eigenes.konto?.vormerkungen.find((v) => v.titel_id === titelId);
 </script>
@@ -48,10 +52,7 @@
 				/>
 				<!-- Nichts im Regal ist grau, nicht rot, wie im Katalog und im Portal (BestandChip). -->
 				<div class="absolute top-2 right-2">
-					<StatusChip
-						text={book.verfuegbar > 0 ? 'Verfügbar' : 'Ausgeliehen'}
-						punkt={book.verfuegbar > 0 ? 'erfolg' : 'aus'}
-					/>
+					<StatusChip text={standText(book)} punkt={book.verfuegbar > 0 ? 'erfolg' : 'aus'} />
 				</div>
 			</div>
 			<div class="flex flex-col gap-1 text-sm text-on-surface-variant">
@@ -73,7 +74,7 @@
 							<StatusChip ton="warten" text="Vorgemerkt" />
 						{/if}
 					</div>
-				{:else if onvormerken && book.verfuegbar === 0}
+				{:else if onvormerken && book.vormerkbar}
 					<Button
 						variant="tonal"
 						size="sm"

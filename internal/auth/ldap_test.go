@@ -57,6 +57,11 @@ func TestPruefeLDAPAnmeldung_Abgelehnt(t *testing.T) {
 		{name: "Kennung ohne Eintrag", kennung: "unbekannt", passwort: testKontoPasswort, treffer: einEintrag},
 		{name: "Kennung trifft zwei Einträge", kennung: "mmueller", passwort: testKontoPasswort,
 			treffer: func(_, _ string) []string { return []string{testKontoDN, "cn=Zweiter,dc=schule,dc=test"} }},
+		// Mehr als zwei holt die Suche nicht ab: Der Server bricht mit Code 4 ab.
+		{name: "Kennung trifft drei Einträge", kennung: "mmueller", passwort: testKontoPasswort,
+			treffer: func(_, _ string) []string {
+				return []string{testKontoDN, "cn=Zweiter,dc=schule,dc=test", "cn=Dritter,dc=schule,dc=test"}
+			}},
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {

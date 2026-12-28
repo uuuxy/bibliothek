@@ -51,6 +51,11 @@ const (
 	// nicht verliehen: Die übrigen können gesperrt sein oder im Abholfach liegen.
 	sqlFilterVerliehen = `COUNT(e.id) FILTER (WHERE e.ist_ausgesondert = false AND a.id IS NOT NULL)`
 
+	// sqlExemplarErwartbar gilt für ein Exemplar, auf das sich warten lässt: ausleihbar, auch wenn es
+	// gerade verliehen ist oder im Abholfach liegt, oder bestellt. Ein gesperrtes kommt nicht von
+	// selbst zurück. Das Exemplar ist als `e` gebunden.
+	sqlExemplarErwartbar = `e.ist_ausgesondert = false AND (e.ist_ausleihbar = true OR e.bestellstatus IS NOT NULL)`
+
 	// SQLBestandImZulauf zählt die bestellten, noch nicht eingetroffenen Exemplare.
 	// Dieselbe Grenze wie SQLBestandGesamt, nur die andere Seite von bestellstatus: Beide
 	// zusammen sind alle nicht ausgesonderten Exemplare (sqlTitelHatExemplar).
