@@ -190,7 +190,7 @@ Anmeldequelle und für die Nachsicht mit alten Barcodes.
 | `golangci-lint` (`.golangci.yml`)                           | Läuft in der CI zuerst und im Hook vor dem Push                                         |
 | `scripts/deadcode_gate.sh` mit Baseline                     | Findet Code, den niemand aufruft                                                        |
 | `govulncheck`, `scripts/govulncheck-gate.sh`, `security/vuln-ausnahmen.json` | Schwachstellen-Gate mit benannten, begründeten Ausnahmen                  |
-| `gosec`, CodeQL, Trivy, `npm audit`                         | Unabhängige Blickwinkel; begründete Nicht-Befunde in `.jules/sentinel.md`               |
+| `gosec`, CodeQL, Trivy, `npm audit`                         | Unabhängige Blickwinkel; begründete Ausnahmen von `gosec` in `scripts/gosec-gate.sh`    |
 | Playwright gegen den gebauten Container                     | e2e misst, was ausgeliefert wird                                                        |
 | `internal/pgtest`, `*_pg_test.go`                           | Constraints lassen sich nicht mocken; ohne `TEST_DATABASE_URL` meldet der Hook die übersprungenen Tests |
 | `internal/smtptest`, `internal/pdftest`, `internal/ldaptest` | Mail, PDF und die Anmeldung am Verzeichnisdienst werden am Ergebnis geprüft             |
@@ -1951,7 +1951,6 @@ Der Hook vor dem Push sagt, was er übersprungen hat (Skip-Bilanz). Die Landkart
 - Schwachstellen: `govulncheck` mit benannten, begründeten Ausnahmen (`security/vuln-ausnahmen.json`).
 - Dependabot gruppiert Updates; bei Go hebt es nur `go.mod`, die `Dockerfile`-Zeile erzwingt
   `docs/umgebung_paritaet_test.go`.
-- Lehren aus Sicherheitsbefunden stehen in `.jules/sentinel.md`.
 
 ---
 
