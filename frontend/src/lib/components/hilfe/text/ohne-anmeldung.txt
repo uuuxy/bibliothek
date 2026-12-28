@@ -5,10 +5,11 @@
 > Schüler und Eltern suchen nach Titel, Autor, Schlagwort oder ISBN und sehen, ob das Buch da ist.
 * Keine Schulbücher, keine Namen, keine Ausleihdaten.
 ## Schülerkonto | Katalog › Deine Ausleihen | -
-~ Schüler, Übersicht, eigene Bücher, eigene Ausleihen ansehen, selbst vormerken, Vormerkung, reservieren, Reservierung, Schulportal, Anmeldung, Passwort
+~ Schüler, Übersicht, eigene Bücher, eigene Ausleihen ansehen, selbst vormerken, Vormerkung, reservieren, Reservierung, Schulportal, Anmeldung, Passwort, zu Hause, zuhause
 > Auch Schüler haben eine Übersicht: Im Katalog sehen sie, was sie ausgeliehen haben und bis wann, und merken Bücher vor.
-- Vormerken: Steht unter einem Buch, wenn alle Exemplare verliehen sind.
+- Vormerken: Steht unter einem Buch, wenn alle Exemplare verliehen sind. Ein Kind kann höchstens so viele Bücher vormerken, wie es ausleihen darf.
 - Deine Ausleihen: Anmelden mit Benutzername und Passwort vom Schulportal. Darunter stehen die vorgemerkten und die ausgeliehenen Bücher. Der Papierkorb löscht eine Vormerkung.
+* Das Schülerkonto geht auch von zu Hause.
 * „Deine Ausleihen“ fehlt: Die Schule schaltet es ein unter Einstellungen › Ausleihe & Fristen.
 * Kommt ein vorgemerktes Buch zurück, meldet es die Theke wie jede Vormerkung. Das Kind sieht „Abholbereit bis“.
 * Nach fünf Minuten ohne Eingabe meldet sich das Konto ab.

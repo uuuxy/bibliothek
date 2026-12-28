@@ -306,7 +306,9 @@ describe('Suche in der Hilfe', () => {
 		['Passwort vergessen', 'Anmelden'],
 		['Schüler Reservierung', 'Schülerkonto'],
 		['Schüler eigene Bücher', 'Schülerkonto'],
-		['eigene Ausleihen', 'Schülerkonto']
+		['eigene Ausleihen', 'Schülerkonto'],
+		['Schüler von zu Hause', 'Schülerkonto'],
+		['zuhause', 'Schülerkonto']
 	])('„%s“ findet zuerst „%s“', (frage, erwartet) => {
 		expect(finde(frage)[0]).toBe(erwartet);
 	});
