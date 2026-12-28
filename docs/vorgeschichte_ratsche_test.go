@@ -44,7 +44,7 @@ var bestandVorgeschichte = map[string]struct {
 	"docs/SCRIPTS.md":                 {5, "Entscheidung, Ergebnisse der Generalprobe, Messungen, Grenze einer Reparatur"},
 	"docs/LUSD.md":                    {5, "Entscheidungen, Prüfung der Feldliste, der Lauf in Schulgröße"},
 	"docs/PII_MATRIX.de.md":           {5, "Erhebung, Zählung der Schreibrouten, Grenze gespeicherter Protokolle"},
-	"docs/datenschutz/nachweis.md":    {5, "Entscheidung, Grenzen gespeicherter Protokolle, Rechtsquelle, Zählung"},
+	"docs/datenschutz/nachweis.md":    {4, "Grenzen gespeicherter Protokolle, Rechtsquelle, Zählung"},
 	"docs/resilience_and_recovery.md": {5, "Grenzen alter Sicherungen, Entscheidung, Probe des Totalverlusts"},
 	"docs/DEPLOYMENT.md":              {2, "zwei Entscheidungen"},
 	"docs/HANDBUCH.md":                {1, "ein Beispiel der Oberfläche"},

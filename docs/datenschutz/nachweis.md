@@ -33,8 +33,9 @@ Schülerdaten; für den Betrieb ist ein Server der Schule vorgesehen.
 - **Wer erfasst ist:** Schülerinnen und Schüler (aus dem LUSD-Export und von Hand),
   Lehrkräfte, die ausleihen oder das Portal nutzen, und das Personal mit Zugang.
 - **Wo die Daten liegen:** in einer Datenbank auf dem Server der Schule, die Sicherungen
-  verschlüsselt auf demselben Server; kein Cloud-Dienst. Vom Internet aus soll nur die
-  Bestätigungsseite für Lieferanten erreichbar sein, sie zeigt keine Personendaten (Abschnitt 9).
+  verschlüsselt auf demselben Server; kein Cloud-Dienst. Das ganze Programm ist aus dem Internet
+  erreichbar, über eine verschlüsselte Verbindung: die Anmeldung, der Katalog, der Monitor und die
+  Bestätigungsseite für Lieferanten. Ohne Anmeldung zeigt es keine Personendaten (Abschnitt 3, Stufe 0).
   Ein zweiter Ort für die Sicherungen ist vorbereitet, aber nicht eingerichtet (Abschnitt 9). Bei
   einem Netzausfall hält der Theken-Rechner die Ausweis- und Buchnummern der Scans, keine Namen,
   bis zum Nachbuchen.
@@ -122,7 +123,8 @@ Kurzfassung; vollständig im Anhang des [Verzeichnisses](vvt_entwurf.md) und im
 - **Geheimnisse:** Mit den Beispielschlüsseln aus der Vorlage verweigert der Server im Betrieb
   den Start, außer jemand schaltet diese Prüfung ausdrücklich ab.
 - **Protokoll:** Verwaltungsvorgänge stehen mit Zeitpunkt und bearbeitender Person im Protokoll,
-  administrative Eingriffe zusätzlich mit der Netzadresse des Arbeitsplatzes. Ausleihe und
+  administrative Eingriffe zusätzlich mit der Netzadresse des Arbeitsplatzes, bei Zugriff von außen
+  der des Internetanschlusses. Ausleihe und
   Rückgabe schreiben ihren Eintrag im selben Schritt wie die Buchung: ohne Eintrag keine
   Buchung.
 - **Sicherung:** jede Nacht verschlüsselt; jeden Sonntag spielt das Programm die jüngste
@@ -222,10 +224,9 @@ Stand und Reihenfolge führt [OFFEN.md](../OFFEN.md); die Nummer steht dabei.
 - Ein gelöschter Leser fällt nach 180 Tagen im Papierkorb endgültig, erledigte
   Klassensatz-Reservierungen nach der Frist für erledigte Wünsche und Meldungen; eine
   Reservierung, die vor Migration 089 erledigt wurde, hat keinen Zeitpunkt und bleibt stehen.
-- Vom Internet aus soll nur die Bestätigungsseite für Lieferanten erreichbar sein, alles andere
-  nur aus dem Schulnetz (entschieden am 28.09.2026). Die Sperre am Eingang steht in der
-  Caddy-Konfiguration und greift, sobald am Schulserver die Netze der Schule eingetragen sind
-  ([DEPLOYMENT.md](../DEPLOYMENT.md), Abschnitt 3).
+- Das ganze Programm ist aus dem Internet erreichbar, auch die Anmeldung des Personals. Die
+  Caddy-Konfiguration kann den Zugang auf die Netze der Schule beschränken
+  ([DEPLOYMENT.md](../DEPLOYMENT.md), Abschnitt 3); eingeschaltet ist das nicht.
 - Ein gelöschtes Zugangskonto nennt die Auskunft; Löschungen vor dem 29.09.2026 tragen den
   Bezug zum Leser nicht und bleiben für sie unsichtbar. Die Selbstanmeldung und der Nachtrag
   einer Schul-E-Mail stehen unter dem früheren Konto; Einträge vor dem 08.10.2026 tragen die
