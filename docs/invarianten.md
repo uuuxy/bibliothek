@@ -329,15 +329,15 @@ Zusicherung des Codes von der Datenbank gehalten wird. Frage 12 fragt umgekehrt 
 was die Datenbank ohnehin tut — und wovon der Code nichts weiß.
 
 Mechanischer Teil: `internal/repository/schema_gegenrichtung_pg_test.go` friert die drei Inventare
-ein (Stand 16.09.2026, an der Datenbank gemessen: 38 Fremdschlüssel mit Löschwirkung,
-44 CHECK-Bedingungen, 22 Trigger). Jede
+ein (Stand 28.12.2026, an der Datenbank gemessen: 46 Fremdschlüssel mit Löschwirkung,
+85 CHECK-Bedingungen, 35 Trigger). Jede
 Schema-Änderung wird damit rot und verlangt die Antwort: **Wer behandelt die Folge?** Die
 schon befragten Einträge tragen ihre Antwort als Kommentar; der Rest ist Arbeitsliste.
 
 `internal/repository/schema_gegenrichtung_sperren_pg_test.go` friert drei weitere Inventare ein
-(Stand 08.10.2026, an der Datenbank gemessen: 12 Fremdschlüssel, an denen ein Löschen
-scheitert, 6, die eine Änderung des Schlüssels weitertragen, 35 Eindeutigkeitsregeln, davon
-14 mit Bedingung). Hier lautet die Frage: **Wer läuft dagegen, und was bekommt er — einen
+(Stand 28.12.2026, an der Datenbank gemessen: 12 Fremdschlüssel, an denen ein Löschen
+scheitert, 6, die eine Änderung des Schlüssels weitertragen, 37 Eindeutigkeitsregeln, davon
+15 mit Bedingung). Hier lautet die Frage: **Wer läuft dagegen, und was bekommt er — einen
 Satz oder einen Abbruch?**
 
 Die Zahlen stehen hier zur Einordnung, nicht als Zusicherung — sie veralten mit jeder
