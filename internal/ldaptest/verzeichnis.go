@@ -139,7 +139,7 @@ func Starte(t *testing.T, v *Verzeichnis) {
 // bediene beantwortet die Anfragen einer Verbindung, bis der Client geht.
 func (v *Verzeichnis) bediene(c net.Conn, tlsKonfig *tls.Config, istTLS bool) {
 	l := &leitung{v: v, conn: c, tlsKonfig: tlsKonfig, istTLS: istTLS}
-	defer func() { l.conn.Close() }() //nolint:errcheck // Testserver: der Client ist dann schon fort
+	defer func() { _ = l.conn.Close() }() //nolint:errcheck // Testserver: der Client ist dann schon fort
 	for {
 		paket, err := ber.ReadPacket(l.conn)
 		if err != nil || len(paket.Children) < 2 {
@@ -255,7 +255,7 @@ func (v *Verzeichnis) lesbareFelder(dn, angemeldet string, gefragt *ber.Packet) 
 // schreibe schickt eine Antwort; ist der Client fort, endet die Verbindung beim nächsten Lesen
 // ohnehin.
 func schreibe(c net.Conn, p *ber.Packet) {
-	c.Write(p.Bytes()) //nolint:errcheck // Testserver, siehe oben
+	_, _ = c.Write(p.Bytes()) //nolint:errcheck // Testserver, siehe oben
 }
 
 func huelle(id int64) *ber.Packet {
