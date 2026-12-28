@@ -79,11 +79,11 @@
 						variant="tonal"
 						size="sm"
 						class="mt-2 self-start"
-						disabled={eigenes.merktVor === book.id}
+						disabled={eigenes.merktVor.has(book.id)}
 						onclick={() => onvormerken(book)}
 						aria-label="{book.titel} vormerken"
 					>
-						{#if eigenes.merktVor === book.id}
+						{#if eigenes.merktVor.has(book.id)}
 							<Ladekreis size="sm" farbe="aktuell" />
 						{/if}
 						Vormerken

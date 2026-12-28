@@ -1,3 +1,4 @@
+import { SvelteSet } from 'svelte/reactivity';
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { melde } from '../../../inventur/lib/store.svelte.js';
 import { fehlertext } from '../../utils/fehlertext.js';
@@ -27,13 +28,16 @@ export function erzeugeEigenesKonto() {
 	let konto = $state.raw(null);
 	let laeuft = $state(false);
 	let fehler = $state('');
-	let merktVor = $state('');
+	/** Die Bücher, die gerade vorgemerkt werden: je Buch, denn der Klick auf das nächste gilt schon. */
+	const merktVor = new SvelteSet();
 	/** Ob „Deine Ausleihen“ offen ist, angemeldet oder nicht. */
 	let offen = $state(false);
 	/** Das Buch, für das sich jemand erst anmeldet. @type {Buch | null} */
 	let vorhaben = $state.raw(null);
 	/** Zählt, wie oft jemand den Rechner verlassen hat: Eine Antwort von davor verwirft sich. */
 	let besuch = 0;
+	/** Zählt die Abrufe des Kontos: Es gilt der jüngste, auch wenn der davor später antwortet. */
+	let abruf = 0;
 
 	function abmelden() {
 		token = '';
@@ -50,6 +54,7 @@ export function erzeugeEigenesKonto() {
 		abmelden();
 		offen = false;
 		laeuft = false;
+		merktVor.clear();
 		// „Vorgemerkt für …“ nennt den Namen.
 		for (const { id } of snackbars.toasts) snackbars.removeToast(id);
 	}
@@ -72,10 +77,11 @@ export function erzeugeEigenesKonto() {
 	/** Holt Ausleihen und Vormerkungen; eine Antwort nach dem Abmelden gilt nicht mehr. */
 	async function lade() {
 		const gesendet = token;
+		const meiner = ++abruf;
 		const res = await rufe('');
 		if (!res.ok) throw new Error(await leseApiFehler(res));
 		const neu = await res.json();
-		if (token === gesendet) konto = neu;
+		if (token === gesendet && meiner === abruf) konto = neu;
 	}
 
 	/** @param {string} benutzername @param {string} passwort */
@@ -102,7 +108,7 @@ export function erzeugeEigenesKonto() {
 			token = '';
 			fehler = fehlertext(e);
 		} finally {
-			laeuft = false;
+			if (meiner === besuch) laeuft = false;
 		}
 		if (konto && vorhaben) await merkeVor(vorhaben);
 	}
@@ -117,33 +123,33 @@ export function erzeugeEigenesKonto() {
 	async function merkeVor(buch) {
 		if (!konto) return verlangeAnmeldung(buch);
 		vorhaben = null;
-		if (merktVor) return;
-		merktVor = buch.id;
+		if (merktVor.has(buch.id)) return;
+		merktVor.add(buch.id);
 		const meiner = besuch;
+		const gegangen = () => meiner !== besuch;
 		const { name } = konto;
 		try {
-			const res = await rufe('/vormerkungen', {
-				method: 'POST',
-				daten: { titel_id: buch.id }
-			});
+			const res = await rufe('/vormerkungen', { method: 'POST', daten: { titel_id: buch.id } });
+			const grund = res.ok ? '' : await leseApiFehler(res);
+			if (gegangen()) return;
 			if (res.status === 401) {
 				// Abgelaufen, nicht abgemeldet: Nach der neuen Anmeldung geht es mit dem Buch weiter.
 				if (fehler) verlangeAnmeldung(buch);
 				return;
 			}
-			if (!res.ok) throw new Error(await leseApiFehler(res));
-			// Mit Namen: Am Rechner für alle steht vielleicht noch das Kind davor angemeldet. Ist es schon
-			// gegangen, läse ihn der Nächste.
-			if (meiner === besuch) melde(`Vorgemerkt für ${name}`, 'success');
+			if (!res.ok) throw new Error(grund);
+			// Mit Namen: Am Rechner für alle steht vielleicht noch das Kind davor angemeldet.
+			melde(`Vorgemerkt für ${name}`, 'success');
 			if (konto) {
-				await lade().catch(() =>
-					melde('Vorgemerkt, die Liste konnte nicht neu geladen werden', 'warning')
-				);
+				await lade().catch(() => {
+					if (gegangen()) return;
+					melde('Vorgemerkt, die Liste konnte nicht neu geladen werden', 'warning');
+				});
 			}
 		} catch (e) {
-			melde(fehlertext(e), 'error');
+			if (!gegangen()) melde(fehlertext(e), 'error');
 		} finally {
-			merktVor = '';
+			if (!gegangen()) merktVor.delete(buch.id);
 		}
 	}
 
@@ -168,7 +174,7 @@ export function erzeugeEigenesKonto() {
 		get fehler() {
 			return fehler;
 		},
-		/** Die Kennung des Buchs, das gerade vorgemerkt wird. */
+		/** Die Kennungen der Bücher, die gerade vorgemerkt werden. */
 		get merktVor() {
 			return merktVor;
 		},

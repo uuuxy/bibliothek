@@ -27,7 +27,7 @@ const TREFFER = [
 const antwort = (daten, status = 200) =>
 	new Response(JSON.stringify(daten), { status, headers: { 'X-Treffer-Gesamt': '2' } });
 
-/** @type {{ konto: boolean, vormerkungen: any[], ausleihen: any[], tokenGilt: boolean, anmelden: () => Response | null, vormerken: () => Response | null }} */
+/** @type {{ konto: boolean, treffer: any[], vormerkungen: any[], ausleihen: any[], tokenGilt: boolean, anmelden: () => Response | null, laden: () => Response | null, vormerken: () => Response | null }} */
 let server;
 /** @type {ReturnType<typeof vi.fn>} */
 let abruf;
@@ -36,6 +36,7 @@ beforeEach(() => {
 	document.cookie = 'csrf_token=probe';
 	server = {
 		konto: true,
+		treffer: TREFFER,
 		vormerkungen: [],
 		ausleihen: [
 			{ ausleihe_id: 'a1', titel: 'Krabat', ist_geraet: false, rueckgabe_frist: '2020-02-03' },
@@ -43,6 +44,7 @@ beforeEach(() => {
 		],
 		tokenGilt: true,
 		anmelden: () => null,
+		laden: () => null,
 		vormerken: () => null
 	};
 	abruf = vi.fn(async (/** @type {string} */ url, /** @type {any} */ optionen = {}) => {
@@ -54,7 +56,7 @@ beforeEach(() => {
 				ort: '',
 				schuelerkonto: server.konto
 			});
-		if (url.startsWith('/api/public/opac/suche')) return antwort(TREFFER);
+		if (url.startsWith('/api/public/opac/suche')) return antwort(server.treffer);
 		if (url === `${KONTO}/anmelden`) {
 			const spaet = server.anmelden();
 			if (spaet) return spaet;
@@ -65,18 +67,12 @@ beforeEach(() => {
 		}
 		if (optionen.headers?.Authorization !== 'Bearer tok-mia' || !server.tokenGilt)
 			return antwort({ error: 'Nicht angemeldet. Bitte neu anmelden.' }, 401);
-		if (url === KONTO)
-			return antwort({
-				name: 'Mia Muster',
-				klasse: '07A',
-				ausleihen: server.ausleihen,
-				vormerkungen: server.vormerkungen
-			});
+		if (url === KONTO) return server.laden() ?? antwort(meinKonto());
 		if (optionen.method === 'POST') {
 			const abgelehnt = server.vormerken();
 			if (abgelehnt) return abgelehnt;
 			const { titel_id } = JSON.parse(optionen.body);
-			const titel = TREFFER.find((t) => t.id === titel_id)?.titel;
+			const titel = server.treffer.find((t) => t.id === titel_id)?.titel;
 			server.vormerkungen = [
 				...server.vormerkungen,
 				{ id: `v-${titel_id}`, titel_id, titel, status: 'wartend', erstellt_am: '2026-12-01' }
@@ -96,6 +92,13 @@ afterEach(() => {
 	schule.schuelerkonto = false;
 	snackbars.toasts = [];
 	bestaetigungStore.antworten(false);
+});
+
+const meinKonto = () => ({
+	name: 'Mia Muster',
+	klasse: '07A',
+	ausleihen: server.ausleihen,
+	vormerkungen: server.vormerkungen
 });
 
 const meldung = () => snackbars.toasts[0]?.message;
@@ -136,7 +139,7 @@ async function oeffneAusleihen(seite) {
 /** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
 const offenerReiter = (seite) => seite.getByRole('tab', { selected: true }).textContent?.trim();
 
-/** Lässt den Server an dieser Tür erst antworten, wenn der Rückgabewert gerufen wird. @param {'anmelden' | 'vormerken'} tuer */
+/** Lässt den Server an dieser Tür erst antworten, wenn der Rückgabewert gerufen wird. @param {'anmelden' | 'laden' | 'vormerken'} tuer */
 function haltAuf(tuer) {
 	/** @type {(r: Response) => void} */
 	let antworte = () => {};
@@ -285,6 +288,45 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
 	});
 
+	it('lässt die Anmeldung des Nächsten laufen, wenn die Antwort an den Vorigen kommt', async () => {
+		const seite = await oeffneKatalog();
+		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
+		const antworteDemVorigen = haltAuf('anmelden');
+		await meldeAn(seite);
+		await fireEvent(window, new Event('pagehide'));
+		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
+		const antworte = haltAuf('anmelden');
+		await meldeAn(seite);
+		await antworteDemVorigen(antwort({ token: 'tok-mia' }));
+
+		expect(seite.queryByText('Krabat')).toBeNull();
+		expect(seite.queryByRole('button', { name: 'Anmelden' })).toBeNull();
+		await antworte(antwort({ token: 'tok-mia' }));
+		await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
+	});
+
+	it('nimmt das Vormerken des Nächsten an, bevor der Server dem Vorigen geantwortet hat', async () => {
+		const seite = await oeffneKatalog();
+		await suche(seite);
+		await oeffneAusleihen(seite);
+		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+		const antworteDemVorigen = haltAuf('vormerken');
+		const knopf = () => seite.getByRole('button', { name: 'Tschick vormerken' });
+		await fireEvent.click(knopf());
+		await fireEvent(window, new Event('pagehide'));
+
+		await oeffneAusleihen(seite);
+		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+		const antworte = haltAuf('vormerken');
+		await fireEvent.click(knopf());
+		expect(anfragen('POST')).toHaveLength(2);
+		await antworteDemVorigen(/** @type {any} */ (Promise.reject(new TypeError('kein Netz'))));
+		expect(meldung()).toBeUndefined();
+		expect(knopf()).toHaveProperty('disabled', true);
+		await antworte(antwort({}, 201));
+		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
+	});
+
 	it('nimmt beim Verlassen der Seite die Meldung mit dem Namen weg, auch eine verspätete', async () => {
 		const seite = await oeffneKatalog();
 		await oeffneAusleihen(seite);
@@ -302,6 +344,19 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
 		await fireEvent(window, new Event('pagehide'));
 		await antworte(antwort({}, 201));
+		expect(meldung()).toBeUndefined();
+	});
+
+	it('sagt dem Nächsten nichts, wenn die neue Liste des Vorigen erst nach dem Verlassen scheitert', async () => {
+		const seite = await oeffneKatalog();
+		await suche(seite);
+		await oeffneAusleihen(seite);
+		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+		const antworte = haltAuf('laden');
+		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
+		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
+		await fireEvent(window, new Event('pagehide'));
+		await antworte(antwort({ error: 'Nicht erreichbar' }, 503));
 		expect(meldung()).toBeUndefined();
 	});
 
@@ -393,6 +448,33 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 
 		await waitFor(() => expect(meldung()).toBe(grund));
 		expect(seite.getByRole('button', { name: 'Tschick vormerken' })).toBeTruthy();
+	});
+
+	it('nimmt den Klick auf das nächste Buch an, bevor das erste vorgemerkt ist', async () => {
+		server.treffer = TREFFER.map((t) => ({ ...t, vormerkbar: true }));
+		const seite = await oeffneKatalog();
+		await suche(seite);
+		await oeffneAusleihen(seite);
+		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+		const knopf = (/** @type {string} */ titel) =>
+			seite.queryByRole('button', { name: `${titel} vormerken` });
+		const klicke = (/** @type {string} */ titel) =>
+			fireEvent.click(/** @type {HTMLElement} */ (knopf(titel)));
+
+		// Das erste Buch ist gespeichert, die neue Liste noch unterwegs.
+		const antworte = haltAuf('laden');
+		await klicke('Tschick');
+		await waitFor(() => expect(server.vormerkungen).toHaveLength(1));
+		const standNachDemErsten = antwort(meinKonto());
+		server.laden = () => null;
+		await klicke('Atlas');
+		await waitFor(() => expect(knopf('Atlas')).toBeNull());
+		expect(anfragen('POST')).toHaveLength(2);
+
+		await antworte(standNachDemErsten);
+		expect(knopf('Tschick')).toBeNull();
+		expect(knopf('Atlas')).toBeNull();
+		expect(knopf('Momo')).toHaveProperty('disabled', false);
 	});
 
 	it('verlangt nach abgelaufener Anmeldung eine neue und merkt dann vor', async () => {
