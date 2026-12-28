@@ -80,7 +80,7 @@
 		<h3 class="text-title-medium text-on-surface">E-Mail-Adressen der Klassenleitungen</h3>
 		<p class="mt-1 max-w-2xl text-sm text-on-surface-variant">
 			Der LUSD-Import trägt sie ein, auch anstelle eines Eintrags von Hand; die Versetzung rückt
-			jede Zuordnung eine Stufe hoch, außer vor Klasse 7 und vor der Oberstufe
+			jede Zuordnung eine Stufe hoch, außer vor Klasse 7, vor der Oberstufe und vor der 12
 		</p>
 	</div>
 

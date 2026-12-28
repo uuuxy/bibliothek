@@ -24,7 +24,7 @@
 = Ab x Medien sperren: Ab wie vielen überfälligen Büchern.
 ## Klassenleitungen | Einstellungen › Klassenleitungen | assign_class_teachers
 ~ Klassenlehrer, E-Mail, Empfänger
-> „E-Mail-Adressen der Klassenleitungen“: wer die Mahnliste einer Klasse bekommt. Zum neuen Schuljahr rücken die Einträge von selbst mit auf. Für die neuen 5. und 7. Klassen und am Anfang der Oberstufe fehlen sie danach: Dort bekommt niemand die Mahnliste, bis die LUSD-Datei jemanden nennt oder du jemanden einträgst.
+> „E-Mail-Adressen der Klassenleitungen“: wer die Mahnliste einer Klasse bekommt. Zum neuen Schuljahr rücken die Einträge von selbst mit auf. Für die neuen 5. und 7. Klassen, die Einführungsphase und die 12 fehlen sie danach: Dort bekommt niemand die Mahnliste, bis die LUSD-Datei jemanden nennt oder du jemanden einträgst.
 @ karte eklassenleitung
 = Klasse: Welche Klasse.
 = E-Mail: Wer die Mahnliste bekommt.

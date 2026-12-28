@@ -17,7 +17,7 @@
 ! Ausleihlimit von … Büchern überschritten: Der Leser hat schon so viele Bücher, wie erlaubt sind. Erst muss eines zurück. Schulbücher zählen nicht mit. [bild balken-limit]
 * Es klingt mit zwei Tönen abwärts.
 * Das Rückgabedatum rechnet das Programm: Bücher der Bücherei 21 Tage, CD und DVD 7 Tage, Geräte 14 Tage (einstellbar). Fällt der Tag auf ein Wochenende, einen Feiertag oder in die Ferien, gilt der nächste Schultag.
-* Ein Schulbuch gilt bis zum Donnerstag vor den Sommerferien, in der Oberstufe bis zum 31. Juli, ein Mehrjahresband entsprechend länger. Hat die Klasse einen Termin im veröffentlichten LMF-Plan, gilt der.
+* Ein Schulbuch gilt bis zum Donnerstag vor den Sommerferien, in der Oberstufe bis zum 31. Juli. Hat die Klasse einen Termin im veröffentlichten LMF-Plan, gilt der. Ein Mehrjahresband ist erst in seinem letzten Jahr fällig.
 * Hat der Büchertausch begonnen, gilt ein Schulbuch, das du ausgibst, schon für das nächste Schuljahr.
 * Abschlussklassen geben alles außer Schulbüchern spätestens am letzten Schultag vor den Sommerferien zurück.
 * Als Helfer siehst du vom Leser nur Bild, Name, Klasse und Konto-Status. Die Liste seiner Bücher siehst du nicht.
