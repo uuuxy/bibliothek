@@ -104,6 +104,7 @@ describe('Seite „Hilfe“', () => {
 			'Klassensätze',
 			'Schülerkonto',
 			'Ohne Anmeldung',
+			'Was das Programm von selbst macht',
 			'Was mache ich, wenn …',
 			'Wörter erklärt'
 		]);

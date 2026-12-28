@@ -151,6 +151,7 @@ const REIHENFOLGE = [
 	'portal',
 	'schuelerkonto',
 	'ohne-anmeldung',
+	'von-selbst',
 	'wenn',
 	'woerter'
 ];

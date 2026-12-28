@@ -22,7 +22,7 @@
 * Ist unter Einstellungen › Bestellwesen „Vor dem Senden fragen“ aus, kommt kein Fenster: „Bestellung auslösen“ sendet sofort.
 ## Bestellbedarf | Bestellungen › Bestellungen › Bestellbedarf | view_orders
 ~ fehlende Bücher, nächstes Schuljahr, Bedarf
-> Schulbücher, die für das nächste Schuljahr nicht reichen: Bestand und Bedarf je Zeile.
+> Schulbücher, die für das nächste Schuljahr nicht reichen: Bestand und Bedarf je Zeile. Ein neues Lehrwerk steht hier erst nach seiner ersten Ausgabe. Eine Reserve ist nicht eingerechnet.
 @ karte bedarf
 - … hinzufügen: Legt die fehlende Menge in den Warenkorb. {create_orders}
 - Neue Auflage bestellen …: Im Menü der Zeile. ISBN der neuen Auflage eingeben, „Suchen“, „Zuordnen und bestellen“. {create_orders}

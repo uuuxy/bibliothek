@@ -128,7 +128,7 @@
 = Ab Feld: Nur beim Etikettenbogen. Auf welchem Feld der Druck beginnt.
 ## Ehemalige | Leserdatei › Ehemalige | view_students
 ~ Abgegangene, Archiv, frühere Schüler, frühere Lehrkräfte
-> Wer die Schule verlassen hat. Schüler stehen hier bis zum Ende der Karenzzeit, danach verschwindet der Name von selbst. Kollegen bleiben, bis sie jemand löscht.
+> Wer die Schule verlassen hat. Nach der Karenzzeit von 90 Tagen (einstellbar) verschwindet der Name eines Schülers von selbst. Sie zählt ab dem Abgang oder ab der letzten Rückgabe oder Zahlung, wenn die später war. Ist noch ein Buch oder eine Forderung offen, bleibt der Name. Kollegen bleiben, bis sie jemand löscht.
 @ karte ehemalige
 - Ehemalige suchen: Name oder Ausweisnummer.
 - Zeile: Ein Klick öffnet die Akte.
@@ -137,7 +137,7 @@
 * „Löschen“ legt sie in den Papierkorb. Wer noch Bücher oder Geräte hat, geht nur mit dem Häkchen „Auch diese … löschen“ mit; Bücher und Geräte sind dann als Verlust ausgebucht, ohne Forderung. Das Häkchen braucht „Leser endgültig löschen“. {delete_students}
 * Was jemand noch hat, steht hier unter „Offene Ausleihen“. Im Mahnwesen steht ein ehemaliger Schüler erst, wenn eine Frist abgelaufen ist, ein Kollege nie.
 * Die Abschlussklassen vor der Entlassung stehen unter „Abgänger“.
-* Wer als Schüler im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Vormerkungen enden.
+* Wer als Schüler im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Vormerkungen enden. Steht jemand später wieder in der Datei, holt der Import die Person zurück und hebt diese Sperre auf. Eine von Hand gesetzte Sperre bleibt.
 * Kollegen markierst du in der Akte (Blatt „Akte: Als ehemalig markieren“). Gesperrt wird dabei nichts. {edit_students}
 ## Vielleicht doppelt | Leserdatei › Vielleicht doppelt | view_students+merge_students
 ~ doppelt, zweimal, Dublette, gleiche Person, zusammenführen

@@ -1,0 +1,60 @@
+# Was das Programm von selbst macht | von-selbst | schedule
+> Was ohne einen Klick geschieht und wo du es einstellst
+## Theke: was von selbst geschieht | Ausleihe | perform_actions
+~ automatisch, Automatik, von allein
+@ kopf Das macht das Programm
+- Rückgabedatum: Bücher der Bücherei 21 Tage, CD und DVD 7 Tage, Geräte 14 Tage. Fällt der Tag auf ein Wochenende, einen Feiertag oder in die Ferien, gilt der nächste Schultag. Einstellbar unter Einstellungen › Ausleihe & Fristen.
+- Rückgabedatum bei Schulbüchern: Der Donnerstag vor den Sommerferien, in der Oberstufe der 31. Juli, bei einem Mehrjahresband entsprechend später. Hat die Klasse einen Termin im veröffentlichten LMF-Plan, gilt der.
+- Sperre bei überfälligen Büchern: Ist ein Buch mehr als 14 Tage überfällig, hält das rote Fenster die nächste Ausleihe an. Schulbücher gehen trotzdem hinaus. Ist das Buch zurück, ist die Sperre weg. Einstellbar unter Einstellungen › Mahnwesen.
+- Vorgemerktes Buch: Kommt es zurück, sagt die Theke, für wen es ist. Es liegt drei Tage im Abholfach bereit, danach bekommt es der Nächste auf der Warteliste.
+- Verlorenes Buch: Scannst du es, ist es wieder im Bestand, und eine unbezahlte Forderung ist storniert.
+- Ersatzbetrag: Das Programm rechnet ihn aus dem Preis und bei Schulbüchern auch aus dem Alter. Du kannst ihn ändern. {report_damage}
+- Warnzeile bei Schulbüchern: Hat das Kind das Buch schon, hat es sonst niemand in der Klasse oder ist es eine andere Auflage, blitzt die Theke orange. Ausgeliehen ist es trotzdem.
+- Offene Akte: Schließt sich nach 5 Minuten ohne Eingabe. Einstellbar unter Einstellungen › Datenschutz & Sitzung.
+- Sperrbildschirm: Kommt nach 15 Minuten ohne Eingabe (einstellbar) und spätestens 10 Stunden nach der letzten Passworteingabe. Was nicht gespeichert ist, bleibt erhalten.
+- Ohne Netz: Du scannst weiter. Ist die Verbindung zurück, bucht das Programm alles nach.
+- Andere Plätze: Was dort gebucht wird, steht ohne Neuladen in der offenen Akte.
+- Neue Fassung: Ist eine eingespielt, steht oben ein Hinweis. Neu geladen wird erst, wenn du klickst.
+* Von selbst mahnt das Programm niemanden. Mahnbriefe und Mahnlisten gehen erst hinaus, wenn du sie druckst oder verschickst.
+## Leser und neues Schuljahr: was von selbst geschieht | Leserdatei | view_students
+~ automatisch, Automatik, von allein, LUSD, Löschfrist
+@ kopf Das macht das Programm
+- Wer in der LUSD-Datei fehlt: Kommt beim Import zu den Ehemaligen. Die Ausleihe ist gesperrt, Vormerkungen enden. Von Hand angelegte Schüler bleiben.
+- Wer wieder in der LUSD-Datei steht: Kommt zurück, und diese Sperre fällt weg. Eine von Hand gesetzte bleibt.
+- Neue Klassen: Legt der Import an. Eine Klasse ohne Schüler fällt aus der Klassenauswahl.
+- Klassenleitungen: Rücken zum neuen Schuljahr mit auf. Für die neuen 5. und 7. Klassen und am Anfang der Oberstufe fehlen sie danach: Dort bekommt niemand die Mahnliste, bis die LUSD-Datei jemanden nennt oder ihr jemanden eintragt (Einstellungen › Klassenleitungen). {assign_class_teachers|send_dunning}
+- Namen ehemaliger Schüler: Verschwinden nach 90 Tagen (einstellbar), gezählt ab dem Abgang oder ab der letzten Rückgabe oder Zahlung. Ist noch ein Buch oder eine Forderung offen, bleiben sie.
+- Namen an zurückgegebenen Büchern: Verschwinden bei Büchern der Bücherei nach einem Tag, bei Schulbüchern nach zwei Jahren. Einstellbar unter Einstellungen › Datenschutz & Sitzung.
+- Wer an der Theke gebucht hat: Steht 14 Tage nach der Rückgabe nicht mehr an der Ausleihe.
+- Papierkorb: Gelöschte Leser sind nach 180 Tagen endgültig weg. {delete_students}
+- Ausweisnummer und Abgangsjahr: Lässt du die Nummer leer, vergibt das Programm eine. Das Jahr ergibt sich aus der Klasse. {create_students|edit_students}
+- Vielleicht doppelt: Findet das Programm zwei Einträge, die dieselbe Person sein könnten, erscheint in der Leserdatei der Reiter „Vielleicht doppelt“. Zusammenführen musst du sie selbst. {merge_students}
+- Erste Anmeldung: Wer noch keinen Zugang hat, steht danach unter Benutzer & Rechte als „Zugang beantragt“. Freischalten musst du selbst. {manage_users}
+## Bücher: was von selbst geschieht | Medienkatalog | view_books
+~ automatisch, Automatik, von allein, DNB, Cover
+@ kopf Das macht das Programm
+- Angaben zum Buch: Holt das Programm zur ISBN. Leere Felder für Autor, Verlag und Jahr füllt es später aus der Deutschen Nationalbibliothek nach.
+- Buchbilder: Fehlende sucht das Programm alle sechs Stunden.
+- Klassensätze: Hat mehr als die Hälfte einer Klasse dasselbe Schulbuch, mindestens fünf Kinder, steht es unter Klassensätze bei ihr. Nach der Rückgabe verschwindet es wieder.
+- Neue Exemplare: Bekommen ihre Nummer vom Programm und stehen im Druck-Center unter „Fehlende Etiketten“. Bücher vom Hauptlieferanten nicht, er beklebt sie selbst. {edit_copies}
+- Inventur: Beim Abschluss bucht das Programm als Verlust, was nicht gescannt ist. Was seit dem Beginn verliehen oder zurückgegeben wurde, zählt nicht dazu. {inventory_scan}
+- Monitor im Flur: Zeigt das Buch des Monats, neu eingetroffene und beliebte Bücher, Schulbücher nie. An einem Tag des LMF-Plans zeigt er auch den Plan.
+## Bestellungen und LMF-Plan: was von selbst geschieht | Bestellungen, Schuljahreswechsel | view_orders|edit_lmf_plan
+~ automatisch, Automatik, von allein, Büchertausch
+@ kopf Das macht das Programm
+- Bestellbedarf: Das Programm rechnet aus den Ausleihen, welche Schulbücher fürs nächste Schuljahr fehlen. Ein neues Lehrwerk steht erst nach seiner ersten Ausgabe da. Eine Reserve ist nicht eingerechnet. {view_orders}
+- Topf und Lieferant: Beim Bestellen schlägt das Programm den Topf nach der Art des Buchs vor und wählt den Hauptlieferanten. Du kannst beides ändern. {create_orders}
+- Bestätigung vom Händler: Bestätigt er über den Link in der Mail, steht die Bestellung auf „Bestätigt“. {view_orders}
+- Gesuchtes Buch: Scannt es jemand an der Theke, verschwindet die Meldung dazu. {handle_reports}
+- LMF-Plan: Das Programm schlägt die Reihenfolge der Klassen vor und verteilt sie auf Tage und Stunden. Wochenenden, Feiertage und freigehaltene Tage lässt es aus. {edit_lmf_plan}
+- LMF-Plan nach dem LUSD-Import: Neue Klassen kommen dazu, leere fallen heraus, solange der erste Termin frühestens morgen ist. {edit_lmf_plan}
+- Rückgabedatum beim Büchertausch: Mit dem Veröffentlichen gilt der Termin der Klasse als Rückgabedatum ihrer Schulbücher. {edit_lmf_plan}
+## Betrieb und Datenschutz: was von selbst geschieht | Einstellungen | manage_settings|view_system_status
+~ automatisch, Automatik, von allein, Backup, Alarm, Löschfrist
+@ kopf Das macht das Programm
+- Selbstprüfung: Das Programm prüft sich jeden Tag. Nur wenn etwas nicht stimmt, schickt es eine Mail, dieselbe höchstens einmal am Tag. Sie geht an die Alarm-Empfänger, ohne Eintrag an alle Admins. Einstellbar unter Einstellungen › Erreichbarkeit & Alarme.
+- Sicherung: Läuft jede Nacht, wenn „Jede Nacht selbst sichern“ an ist (Einstellungen › Sicherung). Jeden Sonntag prüft das Programm, ob sie sich wieder einspielen lässt. Die letzten 14 bleiben, dazu 12 wöchentliche.
+- Erledigte Reservierungen und Meldungen: Löscht das Programm nach 365 Tagen. Einstellbar unter Einstellungen › Datenschutz & Sitzung.
+- Protokolle: Einträge löscht das Programm nach 24 Monaten. Einstellbar unter Einstellungen › Datenschutz & Sitzung.
+- Adressen aus dem Webmail: Trägt das Programm am Ersten jedes Monats ein, wenn der Zugang gespeichert ist. Eine vorhandene Adresse ändert es nie.
+- Sommerferien: Stehen sie nur noch bis zum nächsten Jahr da, warnt die Betriebsbereitschaft.

@@ -9,7 +9,8 @@
 = Signatur auswählen: Eine Signatur zählt ihre Bücher. Ein Anfang wie „LMF“ alle, die so beginnen.
 = Fach, Klasse: Für eine Teil-Inventur.
 ## Bücher erfassen | Inventur | inventory_scan
-~ scannen, zählen
+~ scannen, zählen, Theke geöffnet, Ausleihe währenddessen
+> Die Theke kann dabei weiterarbeiten: Was seit dem Beginn verliehen oder zurückgegeben wurde, gilt beim Abschluss nicht als Verlust.
 @ klick inventurscan
 1. Scanne jedes Buch im Regal in das Feld „Barcode scannen“. Oben steht, wie viele schon erfasst sind.
 * Ein verliehenes Buch im Regal bucht der Scan zurück, wenn du die Theke bedienen darfst. Sonst steht nur ein Hinweis da.

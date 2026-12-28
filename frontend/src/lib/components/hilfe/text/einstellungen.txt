@@ -24,7 +24,7 @@
 = Ab x Medien sperren: Ab wie vielen überfälligen Büchern.
 ## Klassenleitungen | Einstellungen › Klassenleitungen | assign_class_teachers
 ~ Klassenlehrer, E-Mail, Empfänger
-> „E-Mail-Adressen der Klassenleitungen“: wer die Mahnliste einer Klasse bekommt.
+> „E-Mail-Adressen der Klassenleitungen“: wer die Mahnliste einer Klasse bekommt. Zum neuen Schuljahr rücken die Einträge von selbst mit auf. Für die neuen 5. und 7. Klassen und am Anfang der Oberstufe fehlen sie danach: Dort bekommt niemand die Mahnliste, bis die LUSD-Datei jemanden nennt oder du jemanden einträgst.
 @ karte eklassenleitung
 = Klasse: Welche Klasse.
 = E-Mail: Wer die Mahnliste bekommt.
@@ -75,9 +75,10 @@
 = Karenzzeit für Ehemalige: Tage bis zum Anonymisieren, Vorgabe 90.
 ## Erreichbarkeit & Alarme | Einstellungen › Erreichbarkeit & Alarme | manage_settings
 ~ Adresse, Alarm, Mail, Katalog, Monitor
+> Das Programm prüft sich jeden Tag selbst. Nur wenn etwas nicht stimmt, schickt es eine Mail, dieselbe höchstens einmal am Tag.
 @ karte eerreichbar
 = Öffentliche Adresse: Unter der die Bibliothek von außen erreichbar ist. Leer heißt, es gibt keine Bestätigungs-Links.
-= Alarm-Empfänger: Wer Fehler gemeldet bekommt.
+= Alarm-Empfänger: Wer diese Mail bekommt. Ohne Eintrag geht sie an alle Admins.
 = Auch Warnungen mailen: Nicht nur Fehler.
 - Öffentliche Seiten: Die Adressen von Katalog und Monitor. „Adresse kopieren“ legt sie in die Zwischenablage. Ohne Anmeldung zeigen sie keine Personendaten.
 ## Mail | Einstellungen › Mail | manage_settings|edit_mail_templates

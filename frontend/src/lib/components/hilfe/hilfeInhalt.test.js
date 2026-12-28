@@ -54,6 +54,7 @@ describe('Inhalt der Hilfe', () => {
 			['kollegium_portal', 6],
 			['schuelerkonto', 3],
 			['ohne', 3],
+			['von-selbst', 5],
 			['wenn', 5],
 			['woerter', 1]
 		]);
@@ -79,6 +80,7 @@ describe('Inhalt der Hilfe', () => {
 			['suchen', 'Suchen und finden'],
 			['schuelerkonto', 'Schülerkonto'],
 			['ohne', 'Ohne Anmeldung'],
+			['von-selbst', 'Was das Programm von selbst macht'],
 			['wenn', 'Was mache ich, wenn …'],
 			['woerter', 'Wörter erklärt']
 		]);
@@ -275,6 +277,14 @@ describe('Wer findet was in der Hilfe', () => {
 				for (const permissions of wahlen) {
 					const sieht = tueren.some((p) => darfSehen(p, { rolle: 'helfer', permissions }));
 					expect(sieht, `${k.titel} › ${b.titel} mit ${permissions}`).toBe(true);
+					// Tragen alle Einträge ein eigenes Recht, stünde sonst nur die Überschrift da.
+					const zeilen = b.eintraege.filter(
+						(e) => !e.recht || darf(e.recht, { rolle: 'helfer', permissions })
+					);
+					expect(
+						zeilen.length + b.schritte.length + b.hinweise.length + b.satz.length,
+						`${k.titel} › ${b.titel} ist mit ${permissions} leer`
+					).toBeGreaterThan(0);
 					geprueft++;
 				}
 			}
@@ -311,7 +321,9 @@ describe('Suche in der Hilfe', () => {
 		['Schüler eigene Bücher', 'Eigene Bücher ansehen'],
 		['eigene Ausleihen', 'Eigene Bücher ansehen'],
 		['Schüler von zu Hause', 'Eigene Bücher ansehen'],
-		['zuhause', 'Eigene Bücher ansehen']
+		['zuhause', 'Eigene Bücher ansehen'],
+		['Automatik', 'Theke: was von selbst geschieht'],
+		['neue Klassenleitung', 'Leser und neues Schuljahr: was von selbst geschieht']
 	])('„%s“ findet zuerst „%s“', (frage, erwartet) => {
 		expect(finde(frage)[0]).toBe(erwartet);
 	});
