@@ -112,7 +112,7 @@ verliert (Q2 vor Q4).
 | ---------------------------------- | ----------------------------------------------------------- |
 | Go-Produktivcode                   | 103.403 Zeilen                                              |
 | Go-Tests                           | 192.935 Zeilen in 1.324 Testdateien                         |
-| Svelte/JavaScript (`frontend/src`) | 156.853 Zeilen in 1.307 Dateien, davon 390 `.svelte`        |
+| Svelte/JavaScript (`frontend/src`) | 156.923 Zeilen in 1.307 Dateien, davon 390 `.svelte`        |
 | e2e (Playwright, `frontend/e2e`)   | 238 Dateien, davon 229 Specs                                |
 | Registrierte HTTP-Routen           | 254                                                         |
 | Datenbank-Migrationen              | 222 Dateien, die höchste Nummer ist 219                     |
@@ -2242,8 +2242,9 @@ andere.
 
 - Das Token steht im Speicher der Seite und im Kopf `Authorization`, nicht in einem Cookie. Neuladen
   meldet ab, das Verlassen der Seite auch (`pagehide`): Mit „Zurück“ holt der Browser eine verlassene
-  Seite sonst samt Token und Namen aus dem Speicher. Es gilt höchstens eine Stunde; jede Anfrage prüft
-  dazu, ob das Schülerkonto noch eingeschaltet und der Schüler noch aktiv ist
+  Seite sonst samt Token und Namen aus dem Speicher, und eine Antwort, die noch unterwegs war, meldete
+  dort nachträglich an (`besuch` in `eigenesKonto.svelte.js` verwirft sie). Es gilt höchstens eine
+  Stunde; jede Anfrage prüft dazu, ob das Schülerkonto noch eingeschaltet und der Schüler noch aktiv ist
   (`tuer.Basis.PruefeSchueler`).
 - Die öffentlichen Seiten stellen die Sitzung des Personals nicht wieder her (`App.svelte`). Im selben
   Browser nähme deren Sperre nach Inaktivität sonst auch im Katalog jeden Klick weg, und wer dort sucht,

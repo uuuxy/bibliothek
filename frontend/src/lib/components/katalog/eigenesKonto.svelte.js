@@ -2,6 +2,7 @@ import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { melde } from '../../../inventur/lib/store.svelte.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 import { loescheVormerkung } from '../../utils/vormerkungLoeschen.js';
 
 /** Ohne Bedienung ist danach abgemeldet: Der Katalog steht auch an Rechnern, die viele benutzen. */
@@ -31,6 +32,8 @@ export function erzeugeEigenesKonto() {
 	let offen = $state(false);
 	/** Das Buch, für das sich jemand erst anmeldet. @type {Buch | null} */
 	let vorhaben = $state.raw(null);
+	/** Zählt, wie oft jemand den Rechner verlassen hat: Eine Antwort von davor verwirft sich. */
+	let besuch = 0;
 
 	function abmelden() {
 		token = '';
@@ -43,8 +46,12 @@ export function erzeugeEigenesKonto() {
 
 	/** Auch die offene Anmeldung geht zu: Was dort steht, gilt dem Nächsten am Rechner nicht. */
 	function beende() {
+		besuch++;
 		abmelden();
 		offen = false;
+		laeuft = false;
+		// „Vorgemerkt für …“ nennt den Namen.
+		for (const { id } of snackbars.toasts) snackbars.removeToast(id);
 	}
 
 	/** @param {string} pfad @param {{ method?: string, daten?: object }} [anfrage] */
@@ -73,6 +80,7 @@ export function erzeugeEigenesKonto() {
 
 	/** @param {string} benutzername @param {string} passwort */
 	async function anmelden(benutzername, passwort) {
+		const meiner = besuch;
 		laeuft = true;
 		fehler = '';
 		try {
@@ -84,9 +92,13 @@ export function erzeugeEigenesKonto() {
 				timeoutMs: 20000
 			});
 			if (!res.ok) throw new Error(await leseApiFehler(res));
-			token = (await res.json()).token;
+			const daten = await res.json();
+			if (meiner !== besuch) return;
+			token = daten.token;
 			await lade();
+			if (meiner !== besuch) return;
 		} catch (e) {
+			if (meiner !== besuch) return;
 			token = '';
 			fehler = fehlertext(e);
 		} finally {
@@ -107,6 +119,7 @@ export function erzeugeEigenesKonto() {
 		vorhaben = null;
 		if (merktVor) return;
 		merktVor = buch.id;
+		const meiner = besuch;
 		const { name } = konto;
 		try {
 			const res = await rufe('/vormerkungen', {
@@ -119,8 +132,9 @@ export function erzeugeEigenesKonto() {
 				return;
 			}
 			if (!res.ok) throw new Error(await leseApiFehler(res));
-			// Mit Namen: Am Rechner für alle steht vielleicht noch das Kind davor angemeldet.
-			melde(`Vorgemerkt für ${name}`, 'success');
+			// Mit Namen: Am Rechner für alle steht vielleicht noch das Kind davor angemeldet. Ist es schon
+			// gegangen, läse ihn der Nächste.
+			if (meiner === besuch) melde(`Vorgemerkt für ${name}`, 'success');
 			if (konto) {
 				await lade().catch(() =>
 					melde('Vorgemerkt, die Liste konnte nicht neu geladen werden', 'warning')
@@ -169,6 +183,7 @@ export function erzeugeEigenesKonto() {
 		zeige(ja) {
 			offen = ja;
 			vorhaben = null;
+			fehler = '';
 		},
 		anmelden,
 		abmelden,

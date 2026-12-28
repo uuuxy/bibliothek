@@ -287,9 +287,11 @@ Internet aus ist der Katalog nicht erreichbar (A29).
   `internal/auth/schuelerzugang_test.go`). Es liegt nur im Speicher der Seite: Nach dem Abmelden, dem
   Neuladen oder Verlassen der Seite und nach fünf Minuten ohne Eingabe ist es weg, nach einer Stunde
   ungültig.
-- **Rechner für alle:** Der Nächste findet nichts vom Vorigen. „Zurück“ zeigt kein Konto, nach fünf
-  Minuten geht auch eine offene Anmeldung zu, und das Buch, für das sie aufging, ist vergessen (Gate
-  `frontend/src/lib/components/katalog/OpacSchuelerkonto.test.js`).
+- **Rechner für alle:** Der Nächste findet nichts vom Vorigen. „Zurück“ zeigt kein Konto und keine
+  Meldung mit Namen, auch wenn jemand ging, bevor die Anmeldung beantwortet war. Nach fünf Minuten geht
+  auch eine offene Anmeldung zu, und das Buch, für das sie aufging, ist vergessen (Gate
+  `frontend/src/lib/components/katalog/OpacSchuelerkonto.test.js`). Ein Passwort zu speichern bietet der
+  Browser an, nicht die Seite; an solchen Rechnern gehört das in seinen Einstellungen ausgeschaltet.
 - **Nur Eigenes:** Wer der Schüler ist, sagt das Token, keine Angabe der Anfrage; eine fremde Vormerkung
   findet die Tür nicht (404). Die Antwort trägt Name, Klasse, Titel und Fristen, sonst nichts (Gate
   `internal/api/portal/schuelerkonto_pg_test.go`).
