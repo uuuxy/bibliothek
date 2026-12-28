@@ -23,6 +23,7 @@
 @ karte portalausleihen
 - seit: Der Tag der Ausleihe. Lehrkräfte leihen ohne Frist.
 - Stück: Gleiche Bücher vom selben Tag stehen in einer Zeile.
+* Schüler sehen ihre Übersicht im Katalog, auch unter „Deine Ausleihen“, wenn die Schule es eingeschaltet hat.
 ! Keine Ausleihen: Auf dich ist gerade nichts ausgeliehen. Fehlt etwas, sag der Bibliothek Bescheid.
 ## Klassensätze ansehen | Mein Portal › Klassensätze | create_reservations
 ~ welche Bücher hat meine Klasse, Buchliste

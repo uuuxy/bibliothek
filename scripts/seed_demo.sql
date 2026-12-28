@@ -10,6 +10,11 @@
 --     erreichen, selbst wenn er versehentlich ausgelöst wird.
 --   * Läuft in EINER Transaktion mit ON_ERROR_STOP: bei jedem Fehler kompletter Rollback.
 --
+-- ÜBERSICHT DER SCHÜLER:
+--   Die Schüler sehen ihre Ausleihen auch selbst, im Katalog unter „Deine Ausleihen“. Zum
+--   Vorführen braucht es dazu einen Verzeichnisdienst mit einem Eintrag, der heißt wie einer
+--   der Schüler hier (docs/SCRIPTS.md, „Die Übersicht der Schüler vorführen“).
+--
 -- Aufruf lokal:  docker exec -i bibliothek-db-local psql -U postgres -d bibliothek -v ON_ERROR_STOP=1 < scripts/seed_demo.sql
 -- Entfernen:     scripts/entferne_demo_daten.sql (mit Vorschau). Der DELETE-Block unten
 --                macht nur diesen Seed wiederholbar; auf einem benutzten System bricht er

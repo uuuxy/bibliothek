@@ -5,15 +5,15 @@
 > Schüler und Eltern suchen nach Titel, Autor, Schlagwort oder ISBN und sehen, ob das Buch da ist.
 * Keine Schulbücher, keine Namen, keine Ausleihdaten.
 ## Schülerkonto | Katalog › Deine Ausleihen | -
-~ Schüler, Ausleihen ansehen, vormerken, Schulportal, Anmeldung, Passwort
-> Schüler sehen im Katalog, was sie ausgeliehen haben und bis wann, und merken Bücher vor.
-- Vormerken: Steht unter einem Buch, das gerade ganz verliehen ist.
+~ Schüler, Übersicht, Ausleihen ansehen, vormerken, reservieren, Schulportal, Anmeldung, Passwort
+> Auch Schüler haben eine Übersicht: Im Katalog sehen sie, was sie ausgeliehen haben und bis wann, und merken Bücher vor.
+- Vormerken: Steht unter einem Buch, wenn alle Exemplare verliehen sind.
 - Deine Ausleihen: Anmelden mit Benutzername und Passwort vom Schulportal. Darunter stehen die vorgemerkten und die ausgeliehenen Bücher. Der Papierkorb löscht eine Vormerkung.
 * „Deine Ausleihen“ fehlt: Die Schule schaltet es ein unter Einstellungen › Ausleihe & Fristen.
 * Kommt ein vorgemerktes Buch zurück, meldet es die Theke wie jede Vormerkung. Das Kind sieht „Abholbereit bis“.
 * Nach fünf Minuten ohne Eingabe meldet sich das Konto ab.
 ! Wir finden dich nicht eindeutig in der Leserdatei: Name oder Klasse stehen im Schulportal anders als in der Leserdatei. Vergleich beides.
-! Benutzername oder Passwort stimmt nicht: Es gelten die Zugangsdaten vom Schulportal. Die Bibliothek kann sie nicht ändern.
+! Benutzername oder Passwort stimmt nicht: Es gelten die Zugangsdaten vom Schulportal. Die Bibliothek kann sie nicht ändern. Stimmen sie, hilft es oft, sich einmal an einem Schulrechner anzumelden.
 ## Monitor im Flur | Adresse unter Einstellungen › Erreichbarkeit & Alarme | -
 ~ Bildschirm, Anzeige, Buch des Monats
 > Zeigt von selbst: Buch des Monats, Neu eingetroffen, Beliebt diese Woche. An einem Tag des LMF-Plans dazu: Heute.

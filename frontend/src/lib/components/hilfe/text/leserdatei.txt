@@ -73,6 +73,7 @@
 ## Akte: Ausleihen & Vormerkungen | Akte › Ausleihen & Vormerkungen | view_students
 ~ geliehene Bücher, was hat der Schüler
 > Alle geliehenen Bücher mit Nummer und Rückgabe, darunter die Vormerkungen.
+* Schüler haben dieselbe Übersicht im Katalog, unter „Deine Ausleihen“, wenn die Schule es eingeschaltet hat.
 @ karte akteausleihen
 - Ausleihe verlängern: Um die übliche Leihfrist. {extend_loans}
 - Rückgabedatum ändern: Der Stift neben dem Datum. {extend_loans}
