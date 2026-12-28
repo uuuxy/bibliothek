@@ -103,6 +103,8 @@ for (const fenster of [
 
 			await gehZu(page, '/einstellungen');
 			const kategorien = page.getByRole('navigation', { name: 'Einstellungs-Kategorien' });
+			// allInnerTexts wartet nicht; ohne diese Zeile zählt es vor dem ersten Eintrag null.
+			await expect(kategorien.getByRole('button').first()).toBeVisible();
 			const titel = (await kategorien.getByRole('button').allInnerTexts()).map((t) =>
 				t.split('\n')[0].trim()
 			);
