@@ -60,8 +60,8 @@ Nur, was kein Test leisten kann.
   zum Angleichen braucht die Spalte ISBN mehr Breite. (5.283)
 - [x] Frühere Inventur löschen: Unter Dauerlast kam einmal ein Serverfehler; die Ursache nachstellen.
   (5.284)
-- [ ] Hilfe: Rund 20 Bilder zeigen noch erfundene Buchdeckel mit abgeschnittener Schrift; neu
-  aufnehmen. (5.299)
+- [x] Hilfe: Die Bilder neu aufnehmen, auf denen die Schrift eines Buchdeckels abgeschnitten ist.
+  (5.299)
 
 ### Vielleicht einbauen
 
@@ -120,19 +120,6 @@ Bestellung und Einkaufspreis der Exemplare zu niedrig, und die Mail nennt den Na
 
 Nächster Schritt: die Liste unter Einstellungen → Lieferanten einmal durchsehen und bei einem
 Lieferanten ohne Nachlass 0 eintragen.
-
-### 5.299 Hilfe-Bilder mit abgeschnittener Schrift auf dem Buchdeckel
-
-`scripts/hilfe/cover.py` hält ein Wort ganz und verkleinert die Schrift, bis die breiteste Zeile
-passt. Neu aufgenommen ist damit das Kapitel „Schülerkonto“. Die übrigen Bilder stammen aus der
-Zeit davor: „Sternenfahr“ mit einem einzelnen „t“ darunter, „Der Wald im“ und „Mathematik“ am
-rechten Rand abgeschnitten. Groß zu sehen ist das in rund 20 Bildern, zuerst in „Erste Schritte ›
-Der Bildschirm“ (`k-bildschirm`); dazu `k-ausleiher`, `k-buchakte`, `k-exemplarliste`, `k-klassen`,
-`k-klassenaendern`, `k-portalklassen`, `t2-katalog` und die Strecken `buecherliste`, `klassensatz`,
-`klassensatzaendern`, `sperre`, `suchetheke`, `titelloeschen`, `titelzusammen`.
-
-Nächster Schritt: `scripts/hilfe/alles.sh` und die Aufnahmen der Theke fahren, den Bogen je Bild
-ansehen und nur diese Namen übernehmen ([SCRIPTS.md](SCRIPTS.md), Bilder der Hilfe).
 
 ### 7.2 Nach der Übernahme aus der bisherigen Bibliothekssoftware
 

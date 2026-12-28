@@ -625,9 +625,13 @@ python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/componen
   Programm; was fehlt, nennt die Ausgabe. Einen Sortierkopf nennt das Blatt „Nach … sortieren“; die
   Karte findet ihn auch, wenn die Liste schon nach ihm ordnet. `alles.sh` fährt alle Aufnahmen an
   frischer Instanz. Eine Aufnahme allein zeigt nicht immer dieselben Daten: Papierkorb,
-  Schadensersatz, Zugangsbuch und die Ausleihen der Akte zeigen, was frühere Aufnahmen anlegen.
+  Schadensersatz, Zugangsbuch, die Ausleihen der Akte, `bildschirm`, `renner`, `abschliessen` und
+  `titelloeschen` zeigen, was frühere Aufnahmen anlegen.
   Dann `alles.sh` fahren und nur die geänderten Karten übernehmen, mit ihren Namen als drittem
-  Argument von `uebernimm.py` (`papierkorb,zugangsbuch`). Eine neue Aufnahme überschreibt die Karte in `felder.json` ganz. Was dort von Hand stand (welche
+  Argument von `uebernimm.py` (`papierkorb,zugangsbuch`). `abhaken` und `bestellen` sind dagegen
+  einzeln an frischer Instanz aufgenommen, in der vollen Reihe steht dort eine Meldung mehr. Was gleich geblieben ist, kommt mit
+  derselben Fassung von Pillow Byte für Byte gleich heraus; `git status` nennt danach genau die
+  geänderten Bilder. Eine neue Aufnahme überschreibt die Karte in `felder.json` ganz. Was dort von Hand stand (welche
   Stelle markiert ist, auf welcher Seite die Zahl steht), gehört deshalb ins Aufnahmeskript: `ueber`
   und `ecken` von `karte()`. An bloßem Text (Reiter, Überschrift) steht die Zahl mit
   `ecken: 'daneben'` rechts neben dem Wort, auf der Ecke verdeckte sie den letzten Buchstaben; eine
@@ -640,8 +644,9 @@ python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/componen
   vorher `frisch.sh` ohne „alles“. `theke/t.mjs` misst die Bilder zu „Titel bearbeiten“,
   `theke/uebernimm.py` übernimmt die Theke.
 - `cover.py`: erfundene Buchbilder. Ohne sie holte die Instanz Cover aus dem Netz, und solche Bilder
-  gehören nicht ins Repository. `welt.sql`, `welt2.sql` und `aufnahme/welt3.mjs`: erfundene Leser,
-  Bücher und Einstellungen.
+  gehören nicht ins Repository. Ändert sich ein Buchbild, werden alle Bilder neu aufgenommen, die es
+  zeigen, auch mit kleinem Deckel in einer Liste oder an der Theke. `welt.sql`, `welt2.sql` und
+  `aufnahme/welt3.mjs`: erfundene Leser, Bücher und Einstellungen.
 - Vor dem Lauf darf kein anderer Browser-Test laufen. Die Maus steht oben rechts, links klappte das
   Menü auf. Deutsche Monatsnamen zeigt nur der volle Chromium (`AUFNAHME_KANAL=chromium`).
   `uebernimm.py` verkleinert breite Bilder auf 1792 px, das Blatt ist 896 px breit. Vor dem Übernehmen
