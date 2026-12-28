@@ -7,7 +7,7 @@ go 1.27.5
 ignore ./frontend/node_modules
 
 require (
-	github.com/boombuler/barcode v1.1.1
+	github.com/boombuler/barcode v1.2.0
 	github.com/chai2010/webp v1.4.0
 	github.com/emersion/go-imap v1.2.1
 	github.com/go-asn1-ber/asn1-ber v1.5.8
@@ -24,7 +24,7 @@ require (
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/uudashr/gocognit v1.3.0
 	github.com/xuri/excelize/v2 v2.11.1
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 	golang.org/x/image v0.49.0
 	golang.org/x/text v0.45.0
 	golang.org/x/tools v0.54.0
