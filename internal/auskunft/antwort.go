@@ -69,14 +69,16 @@ type Foto struct {
 
 // Ausleihe ist ein Eintrag der vollständigen Ausleihhistorie.
 type Ausleihe struct {
-	Gegenstand     string     `json:"gegenstand"`
-	Barcode        string     `json:"barcode"`
-	AusgeliehenAm  time.Time  `json:"ausgeliehen_am"`
-	RueckgabeFrist time.Time  `json:"rueckgabe_frist"`
-	RueckgabeAm    *time.Time `json:"rueckgabe_am"`
-	IstHandapparat bool       `json:"ist_handapparat"`
-	GesuchtSeit    *time.Time `json:"gesucht_seit"`
-	GesuchtGrund   *string    `json:"gesucht_grund"`
+	Gegenstand       string     `json:"gegenstand"`
+	Barcode          string     `json:"barcode"`
+	AusgeliehenAm    time.Time  `json:"ausgeliehen_am"`
+	RueckgabeFrist   time.Time  `json:"rueckgabe_frist"`
+	RueckgabeAm      *time.Time `json:"rueckgabe_am"`
+	IstHandapparat   bool       `json:"ist_handapparat"`
+	Mahnstufe        int        `json:"mahnstufe"`
+	LetztesMahndatum *time.Time `json:"letztes_mahndatum"`
+	GesuchtSeit      *time.Time `json:"gesucht_seit"`
+	GesuchtGrund     *string    `json:"gesucht_grund"`
 }
 
 // Schadensfall ist ein gemeldeter Schadens- oder Verlustfall des Lesers.

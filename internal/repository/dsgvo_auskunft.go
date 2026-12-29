@@ -119,14 +119,16 @@ func LadeDSGVOFotoStand(ctx context.Context, q Datenbank, id string) (*time.Time
 
 // DSGVOAusleiheZeile ist eine Zeile von LadeDSGVOAusleihen.
 type DSGVOAusleiheZeile struct {
-	Gegenstand     string
-	Barcode        string
-	AusgeliehenAm  time.Time
-	RueckgabeFrist time.Time
-	RueckgabeAm    *time.Time
-	IstHandapparat bool
-	GesuchtSeit    *time.Time
-	GesuchtGrund   *string
+	Gegenstand       string
+	Barcode          string
+	AusgeliehenAm    time.Time
+	RueckgabeFrist   time.Time
+	RueckgabeAm      *time.Time
+	IstHandapparat   bool
+	Mahnstufe        int
+	LetztesMahndatum *time.Time
+	GesuchtSeit      *time.Time
+	GesuchtGrund     *string
 }
 
 // LadeDSGVOAusleihen liest die Ausleihen des Lesers, die jüngste zuerst. Die Notiz einer Suche
@@ -136,6 +138,7 @@ func LadeDSGVOAusleihen(ctx context.Context, q Datenbank, id string) ([]DSGVOAus
 		SELECT COALESCE(t.titel, g.modellname, 'Unbekannt') AS gegenstand,
 		       COALESCE(e.barcode_id, g.barcode_id, '') AS barcode,
 		       a.ausgeliehen_am, a.rueckgabe_frist, a.rueckgabe_am, a.ist_handapparat,
+		       a.mahnstufe, a.letztes_mahndatum,
 		       a.gesucht_seit, a.gesucht_grund
 		FROM ausleihen a
 		LEFT JOIN buecher_exemplare e ON e.id = a.exemplar_id
@@ -145,7 +148,7 @@ func LadeDSGVOAusleihen(ctx context.Context, q Datenbank, id string) ([]DSGVOAus
 		ORDER BY a.ausgeliehen_am DESC, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, a.id`, func(r pgx.Rows) (DSGVOAusleiheZeile, error) {
 		var a DSGVOAusleiheZeile
 		return a, r.Scan(&a.Gegenstand, &a.Barcode, &a.AusgeliehenAm, &a.RueckgabeFrist, &a.RueckgabeAm, &a.IstHandapparat,
-			&a.GesuchtSeit, &a.GesuchtGrund)
+			&a.Mahnstufe, &a.LetztesMahndatum, &a.GesuchtSeit, &a.GesuchtGrund)
 	}, id)
 }
 

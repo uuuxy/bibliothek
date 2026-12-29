@@ -16,8 +16,8 @@ func ausleihUeberschrift(n int) string {
 	return "3. Ausleihhistorie: " + betrag.Ganzzahl(n) + " Einträge"
 }
 
-// dsgvoAusleihAbschnitt nennt jede Ausleihe des Lesers, eine gesuchte mit dem Tag und der Notiz
-// der Suche.
+// dsgvoAusleihAbschnitt nennt jede Ausleihe des Lesers, dazu, was es bei ihr gab: Mahnungen und eine
+// Suche mit Tag und Notiz.
 func dsgvoAusleihAbschnitt(b *pdf.AuskunftBlatt, ausleihen []Ausleihe) {
 	b.ZeichneAbschnitt(ausleihUeberschrift(len(ausleihen)))
 	if len(ausleihen) == 0 {
@@ -32,6 +32,9 @@ func dsgvoAusleihAbschnitt(b *pdf.AuskunftBlatt, ausleihen []Ausleihe) {
 		zeilen := []string{fmt.Sprintf("Barcode: %s · ausgeliehen: %s · Frist: %s · zurückgegeben: %s",
 			dsgvoWertOderStrich(a.Barcode), dsgvoDatum(a.AusgeliehenAm),
 			dsgvoDatum(a.RueckgabeFrist), rueck)}
+		if a.LetztesMahndatum != nil {
+			zeilen = append(zeilen, fmt.Sprintf("Mahnstufe: %s · letzte Mahnung: %s", betrag.Ganzzahl(a.Mahnstufe), dsgvoDatum(*a.LetztesMahndatum)))
+		}
 		if a.GesuchtSeit != nil {
 			notiz := ""
 			if a.GesuchtGrund != nil {
