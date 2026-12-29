@@ -1772,7 +1772,7 @@ am Server, und der ist dann nicht erreichbar). Die Warteschlange teilen sich all
 Browsers: Jedes zeigt, was wartet, auch nach dem Neuladen auf der Anmeldeseite, fragt vor dem
 Schließen nach und schickt es vor seinem nächsten Scan hinaus. Geleert wird die Theke weiter. War die Sperre
 fällig, wenn die Verbindung zurückkommt, überträgt der Rechner erst die Warteschlange und sperrt
-dann.
+dann. Wer inzwischen ohne Netz weitergescannt hat, wird nicht gesperrt.
 
 **Nachbuchen.** Kommt die Verbindung zurück, schickt der Rechner die Warteschlange in Portionen an
 `POST /api/action/nachbuchen`, spätestens mit dem nächsten Scan und vor ihm: Überholte die Rückgabe

@@ -59,6 +59,7 @@ describe('leerlaufSperre', () => {
 		omniboxStore.eingabe = 'Mü';
 		authStore.currentUser = { email: 'theke@schule.example', rolle: 'mitarbeiter' };
 		netz.ohneNetz = false;
+		netz.wartendeAnzahl = 0;
 	});
 
 	afterEach(() => {
@@ -217,24 +218,25 @@ describe('leerlaufSperre', () => {
 			expect(lock.gesperrt).toBe(true);
 		});
 
-		// Die nachgeholte Sperre steht fuer „es war laenger als die Frist niemand da".
-		// War danach wieder jemand da, gilt das nicht mehr — sonst sperrte der Bildschirm
-		// mitten in der Arbeit, sobald das Netz zurueckkam, und nahm den ohne Netz
-		// gemerkten Ausweis mit (Rasterdurchgang 16.09.2026).
-		it('sperrt nicht nach, wenn nach der faelligen Sperre wieder jemand da war', () => {
+		// Wer ohne Netz scannt, arbeitet: Die nachgeholte Sperre nähme ihm den gemerkten Ausweis.
+		// Eine Bewegung der Maus sagt das nicht, etwa gleich nach dem Aufwachen des Rechners.
+		it.each([
+			['sperrt nicht nach, wenn inzwischen jemand ohne Netz gescannt hat', 1, false],
+			['sperrt nach, wenn sich inzwischen nur etwas bewegt hat', 0, true]
+		])('%s', (_, wartend, gesperrt) => {
 			netz.ohneNetz = true;
 			lock.start();
 			vi.advanceTimersByTime(4 * 60_000);
 			expect(lock.gesperrt).toBe(false);
 
-			// Jemand arbeitet weiter — ein Handscanner ist eine Tastatur.
 			window.dispatchEvent(new KeyboardEvent('keydown', { key: '1' }));
+			netz.wartendeAnzahl = wartend;
 			vi.advanceTimersByTime(1_000);
 			window.dispatchEvent(new KeyboardEvent('keydown', { key: '2' }));
 
 			netz.ohneNetz = false;
 			netzIstZurueck();
-			expect(lock.gesperrt, 'es war nicht laenger als die Frist niemand da').toBe(false);
+			expect(lock.gesperrt).toBe(gesperrt);
 		});
 
 		it('sperrt beim Netzwechsel NICHT, wenn gar keine Sperre faellig war', () => {

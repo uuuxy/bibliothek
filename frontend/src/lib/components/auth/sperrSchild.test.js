@@ -6,6 +6,8 @@ import { ABGESCHIRMT, stelleSperrSchildAuf } from './sperrSchild.js';
 // Dialog schließt sich, ein Menü klappt zu. Am Sperrbildschirm darf davon nichts ankommen.
 describe('sperrSchild', () => {
 	let gesperrt = false;
+	// Der Rechner hat länger geschlafen als die Frist: Gesperrt wird erst mit der nächsten Eingabe.
+	let verschlafen = false;
 	/** @type {() => void} */
 	let abbauen;
 	/** @type {HTMLElement} */
@@ -25,7 +27,13 @@ describe('sperrSchild', () => {
 
 	beforeEach(() => {
 		gesperrt = false;
-		abbauen = stelleSperrSchildAuf(() => gesperrt);
+		verschlafen = false;
+		abbauen = stelleSperrSchildAuf({
+			get gesperrt() {
+				return gesperrt;
+			},
+			sperreNachSchlaf: () => (gesperrt = verschlafen)
+		});
 		sperre = document.createElement('div');
 		sperre.setAttribute('data-sperrbildschirm', '');
 		passwort = document.createElement('input');
@@ -87,6 +95,46 @@ describe('sperrSchild', () => {
 		expect(anwendung.fensterFang).not.toHaveBeenCalled();
 		expect(anwendung.fenster).not.toHaveBeenCalled();
 		expect(anwendung.dokument).not.toHaveBeenCalled();
+	});
+
+	describe('nach dem Schlaf des Rechners', () => {
+		beforeEach(() => {
+			verschlafen = true;
+		});
+		/** @param {EventTarget} ziel @param {number} zeit  Millisekunden, wie der Browser sie an die Taste schreibt */
+		function druecke(ziel, zeit) {
+			const e = new KeyboardEvent('keydown', { key: '1', bubbles: true, cancelable: true });
+			Object.defineProperty(e, 'timeStamp', { value: zeit });
+			ziel.dispatchEvent(e);
+			return e;
+		}
+
+		it.each(['keydown', 'pointerdown'])(
+			'sperrt %s und kommt in der Anwendung nicht mehr an',
+			(/** @type {string} */ name) => {
+				const amKnopf = vi.fn();
+				band.addEventListener(name, amKnopf);
+				loese(band, name);
+				expect(gesperrt).toBe(true);
+				expect(amKnopf, 'Enter speicherte sonst die offene Maske').not.toHaveBeenCalled();
+				expect(anwendung.fensterFang).not.toHaveBeenCalled();
+				expect(anwendung.fenster).not.toHaveBeenCalled();
+			}
+		);
+
+		// Der Sperrbildschirm nimmt den Fokus noch während der ersten Taste: Der Rest des Scans träfe das
+		// Passwortfeld und ginge mit seinem Enter als Passwort zum Server.
+		it('verschluckt einen Scan, der sperrt, bis zur letzten Taste', () => {
+			const tasten = [druecke(band, 1000)];
+			for (let i = 1; i <= 6; i++) tasten.push(druecke(passwort, 1000 + i * 40));
+			expect(tasten.every((e) => e.defaultPrevented)).toBe(true);
+			expect(amFeld).not.toHaveBeenCalled();
+
+			expect(druecke(passwort, 1000 + 6 * 40 + 90).defaultPrevented, 'von Hand getippt').toBe(
+				false
+			);
+			expect(amFeld).toHaveBeenCalledTimes(1);
+		});
 	});
 
 	it('nach dem Aufschließen hört die Anwendung wieder', () => {

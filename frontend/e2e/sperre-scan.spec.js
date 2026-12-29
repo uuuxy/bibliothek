@@ -58,6 +58,32 @@ test('Sperrbildschirm: ein Scan geht nicht als Passwort zum Server und drückt k
 	await expect(page.getByRole('button', { name: 'Abmelden', exact: true })).toBeVisible();
 });
 
+// Schläft der Rechner, steht die Uhr der Sperre still, und erst die nächste Eingabe löst sie aus. Ist das
+// ein Scan, darf er weder buchen noch halb im Passwortfeld landen: Von sechs Zeichen fehlte dort das
+// erste, und fünf gelten nicht mehr als Scan, sondern gingen als Passwort zum Server.
+test('Nach dem Schlaf des Rechners sperrt der erste Scan und tut sonst nichts', async ({
+	page
+}) => {
+	const versuche = zaehlePost(page, '/api/auth/entsperren');
+	const gebucht = zaehlePost(page, '/api/action');
+	await page.clock.install();
+	await uiLogin(page);
+	await expect(page.getByPlaceholder(/scannen/i).first()).toBeVisible();
+	await page.clock.setSystemTime(Date.now() + 20 * 60_000);
+
+	await scanneWieScanner(page, 'A-1234');
+	await expect(page.getByTestId('sperrbildschirm')).toBeVisible();
+	await expect(page.locator('#sperre-passwort')).toBeFocused();
+	await expect(page.locator('#sperre-passwort')).toHaveValue('');
+	await expect(page.getByTestId('sperrbildschirm').getByRole('alert')).toHaveCount(0);
+
+	// Danach nimmt das Feld das Passwort, von Hand getippt.
+	await page.keyboard.type(ADMIN_PASSWORD, { delay: 90 });
+	await page.keyboard.press('Enter');
+	await expect(page.getByTestId('sperrbildschirm')).toHaveCount(0);
+	expect([versuche, gebucht]).toEqual([['/api/auth/entsperren'], []]);
+});
+
 test('Anmeldung: ein Scan wird nicht abgeschickt, und die Felder stehen wie davor', async ({
 	page
 }) => {

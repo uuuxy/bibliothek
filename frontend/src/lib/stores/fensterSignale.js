@@ -41,8 +41,9 @@ export function leseAktivitaet() {
  * @param {number} [hier]  letzte Bedienung in diesem Fenster; sie zählt auch ohne Speicher
  */
 export function fristVorbei(minuten, hier = 0) {
-	const zuletzt = Math.max(hier, leseAktivitaet());
-	return minuten > 0 && Date.now() - zuletzt >= minuten * 60_000;
+	/** @param {number} zuletzt */
+	const vorbei = (zuletzt) => Date.now() - zuletzt >= minuten * 60_000;
+	return minuten > 0 && vorbei(hier) && vorbei(leseAktivitaet());
 }
 
 /**

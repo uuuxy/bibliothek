@@ -16,6 +16,7 @@
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
+	import { leerlaufSperre } from '../../stores/leerlaufSperre.svelte.js';
 	import Button from '../ui/Button.svelte';
 	import NachbuchMeldungen from './NachbuchMeldungen.svelte';
 	import { fehlertext } from '../../utils/fehlertext.js';
@@ -27,6 +28,9 @@
 	let { verbindungVerloren = false } = $props();
 
 	let ohneNetz = $derived(offlineSync.ohneNetz || verbindungVerloren);
+	// Hinter der Sperre erreicht kein Klick das Band (sperrSchild.js), und nach einem Start in die Sperre
+	// sind die Rechte des Kontos noch nicht bekannt.
+	let gesperrt = $derived(leerlaufSperre.gesperrt);
 	// Die Liste der Meldungen darf `view_students` sehen; die Zahl gehört jeder Theken-Rolle.
 	// Ein Helfer sieht also, dass etwas offen ist, und holt jemanden; das ist besser als eine
 	// Meldung, die niemandem auffällt.
@@ -37,7 +41,7 @@
 	// Ein Konto ohne das Recht schickt die Warteschlange nicht ab, also lehnt auch kein Server ab.
 	let falscheAnmeldung = $derived(
 		[401, 403].includes(offlineSync.abgelehnt?.status ?? 0) ||
-			(offlineSync.wartendeAnzahl > 0 && authStore.isLoggedIn && !darfEinspielen)
+			(offlineSync.wartendeAnzahl > 0 && authStore.isLoggedIn && !gesperrt && !darfEinspielen)
 	);
 	let sichtbar = $derived(
 		offlineSync.wartendeAnzahl > 0 ||
@@ -133,8 +137,8 @@
 						`${offlineSync.wartendeAnzahl} ${offlineSync.wartendeAnzahl === 1 ? 'Vorgang' : 'Vorgänge'} nur auf diesem Rechner, noch nicht im System`,
 						offlineSync.gleichtAb
 							? 'Wird übertragen …'
-							: ohneNetz &&
-									'Sobald die Verbindung zurück ist, geschieht das von selbst. Vorher bitte sichern.'
+							: ohneNetz && 'Sobald die Verbindung zurück ist, geschieht das von selbst',
+						!offlineSync.gleichtAb && ohneNetz && !gesperrt && 'Vorher bitte sichern'
 					)}
 				{:else if nachbuchMeldungen.offen > 0}
 					{verbindeSaetze(
@@ -146,7 +150,7 @@
 				{/if}
 			</p>
 
-			{#if nachbuchMeldungen.offen > 0 && darfMeldungenSehen}
+			{#if nachbuchMeldungen.offen > 0 && darfMeldungenSehen && !gesperrt}
 				<Button
 					variant="secondary"
 					size="sm"
@@ -158,14 +162,14 @@
 				</Button>
 			{/if}
 
-			{#if offlineSync.wartendeAnzahl > 0}
+			{#if offlineSync.wartendeAnzahl > 0 && !gesperrt}
 				<Button variant="secondary" size="sm" onclick={sichere} class="shrink-0">
 					<Icon name="download" />
 					Sicherung speichern
 				</Button>
 			{/if}
 
-			{#if darfEinspielen}
+			{#if darfEinspielen && !gesperrt}
 				<!-- Verstecktes File Input für Import -->
 				<input
 					type="file"

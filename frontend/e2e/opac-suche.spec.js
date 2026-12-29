@@ -120,6 +120,11 @@ for (const seite of ['/katalog', '/monitor']) {
 		await expect(page.getByTestId('sperrbildschirm'), 'die Seite zeigt davon nichts').toHaveCount(
 			0
 		);
+		const vermerk = () => page.evaluate(() => localStorage.getItem('bibliothek.aktivitaet'));
+		const vorher = await vermerk();
+		await page.mouse.move(300, 300);
+		await page.keyboard.type('Harry');
+		expect(await vermerk(), 'wer hier sucht, arbeitet nicht in der Anwendung').toBe(vorher);
 
 		await page.goBack();
 		await expect(page.getByTestId('sperrbildschirm')).toBeVisible();

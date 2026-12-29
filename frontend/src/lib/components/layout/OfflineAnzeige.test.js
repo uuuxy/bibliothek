@@ -39,6 +39,7 @@ const meldungen = {
 // `buchen` steht für perform_actions, `wert` für jedes andere Recht.
 const recht = { wert: true, buchen: true };
 const anmeldung = { currentUser: { rolle: 'admin' }, isLoggedIn: true };
+const sperre = { gesperrt: false };
 
 vi.mock('../../stores/offlineSync.svelte.js', () => ({ offlineSync: sync }));
 vi.mock('../../stores/nachbuchMeldungen.svelte.js', () => ({ nachbuchMeldungen: meldungen }));
@@ -47,6 +48,7 @@ vi.mock('../../menue.js', () => ({
 		r === 'perform_actions' ? recht.buchen : recht.wert
 }));
 vi.mock('../../stores/authStore.svelte.js', () => ({ authStore: anmeldung }));
+vi.mock('../../stores/leerlaufSperre.svelte.js', () => ({ leerlaufSperre: sperre }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 
 const { default: OfflineAnzeige } = await import('./OfflineAnzeige.svelte');
@@ -64,6 +66,7 @@ describe('Offline-Band', () => {
 		recht.wert = true;
 		recht.buchen = true;
 		anmeldung.isLoggedIn = true;
+		sperre.gesperrt = false;
 		vi.clearAllMocks();
 	});
 
@@ -154,6 +157,24 @@ describe('Offline-Band', () => {
 		anmeldung.isLoggedIn = false;
 		render(OfflineAnzeige, {});
 		expect(text()).toContain('2 Vorgänge nur auf diesem Rechner, noch nicht im System');
+	});
+
+	// Beginnt das Programm gesperrt, sind die Rechte des Kontos noch nicht bekannt, und kein Klick
+	// erreicht das Band (sperrSchild.js).
+	it('hinter der Sperre sagt es nur, was wartet: kein falscher Rat, kein toter Knopf', () => {
+		sperre.gesperrt = true;
+		sync.ohneNetz = true;
+		sync.wartendeAnzahl = 2;
+		meldungen.offen = 1;
+		for (const buchen of [false, true]) {
+			recht.buchen = buchen;
+			const { container, unmount } = render(OfflineAnzeige, {});
+			const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+			expect(text).toContain('2 Vorgänge nur auf diesem Rechner, noch nicht im System');
+			expect(text).not.toContain('sichern');
+			expect(container.querySelectorAll('button')).toHaveLength(0);
+			unmount();
+		}
 	});
 
 	it('nennt eine andere Ablehnung, ohne den Menschen mit einer Zahl allein zu lassen', () => {

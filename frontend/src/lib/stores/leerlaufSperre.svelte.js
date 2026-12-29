@@ -1,4 +1,3 @@
-// stores/leerlaufSperre.svelte.js
 // Inaktivitäts-Wächter der Sitzung.
 //
 // Zwei Stufen, beide in den Einstellungen justierbar (0 = aus):
@@ -9,9 +8,8 @@
 //      keine Anfrage mehr, auch nicht nach dem Neuladen oder in einem neuen Tab. Die
 //      Anmeldung selbst läuft weiter (der 30-Minuten-Refresh hält Kiosk-Tabs über Nacht).
 //
-// Als Aktivität zählt nur echte Bedienung (Zeiger, Tastatur, Scanner = Tastatur,
-// Berührung, Rad). SSE-Pings und Poller zählen nicht — sonst wäre ein offener Tab nie
-// inaktiv.
+// Als Aktivität zählt nur echte Bedienung (AKTIVITAETS_EREIGNISSE). SSE-Pings und Poller
+// zählen nicht — sonst wäre ein offener Tab nie inaktiv.
 //
 // Die Anmeldung gehört dem ganzen Browser. Für die Sperre zählt deshalb die Bedienung in
 // jedem seiner Fenster, und gesperrt wie aufgeschlossen wird in allen zugleich. Ob gesperrt
@@ -114,8 +112,7 @@ export class LeerlaufSperre {
 		window.addEventListener('pageshow', this.#fokusHandler);
 		this.#letzteAktivitaet = Date.now();
 		this.#abmeldungen = [
-			// Geänderte Fristen erreichen offene Tabs sofort: Das Speichern der Kategorie
-			// „Datenschutz & Sitzung" sendet `sitzungsfristen` über die SSE-Leitung — sonst
+			// Wer „Datenschutz & Sitzung" speichert, sendet `sitzungsfristen` über die SSE-Leitung. Sonst
 			// liefe der zweite Arbeitsplatz bis zum nächsten F5 mit den alten Werten.
 			abonniere('sitzungsfristen', () => this.ladeFristen()),
 			netzLage.beiRueckkehr(() => this.#netzZurueck()),
@@ -152,6 +149,12 @@ export class LeerlaufSperre {
 		return fristVorbei(this.sperreMinuten, this.#letzteAktivitaet);
 	}
 
+	/** Vor jeder Eingabe (sperrSchild.js): Schlief der Rechner so lange, stand die Uhr der Sperre still. */
+	sperreNachSchlaf() {
+		if (this.#laeuft && this.#fristVorbei()) this.sperren();
+		return this.gesperrt;
+	}
+
 	/** Wächter abschalten (Logout). Hebt auch eine Sperre auf — ohne Sitzung gibt es nichts zu verdecken. */
 	stop() {
 		if (!this.#laeuft) return;
@@ -177,15 +180,15 @@ export class LeerlaufSperre {
 	aktivitaet() {
 		if (!this.#laeuft || this.gesperrt) return;
 		const jetzt = Date.now();
-		if (jetzt - this.#letzteAktivitaet < DROSSEL_MS) return;
-		// Schlief der Rechner so lange, stand die Uhr der Sperre still (wie in utils/leerlauf.js).
-		if (!this.#sperreFaellig && this.#fristVorbei()) return this.sperren();
+		// Betrag: Zurückgestellt zählte die Uhr des Rechners sonst lange keine Bedienung.
+		if (Math.abs(jetzt - this.#letzteAktivitaet) < DROSSEL_MS) return;
 		this.#letzteAktivitaet = jetzt;
-		// Eine ohne Netz fällig gewordene Sperre ist damit erledigt: Jetzt ist jemand da.
-		// Sonst sperrte der Bildschirm mitten in der Arbeit, sobald das Netz zurückkommt.
+		this.#planeTimer();
+		// Eine ohne Netz fällige Sperre erledigt erst, wer ohne Netz scannt; ihn träfe sie mitten in der Arbeit.
+		// Eine Mausbewegung genügt nicht: Nach dem Aufwachen fehlt das Netz noch einige Sekunden.
+		if (this.#sperreFaellig && offlineSync.wartendeAnzahl === 0) return;
 		this.#sperreFaellig = false;
 		meldeAktivitaet(jetzt);
-		this.#planeTimer();
 	}
 
 	/**
@@ -224,10 +227,9 @@ export class LeerlaufSperre {
 
 	/** Der Server hat eine Anfrage mit „gesperrt" beantwortet: anderes Fenster oder Höchstdauer. */
 	vomServerGesperrt() {
-		if (!this.#laeuft) return;
-		const neu = !this.#amServerGesperrt;
+		if (!this.#laeuft || this.#amServerGesperrt) return;
 		this.#verdecke(true);
-		if (neu) meldeSperre(true);
+		meldeSperre(true);
 	}
 
 	/**
@@ -235,7 +237,6 @@ export class LeerlaufSperre {
 	 * @param {boolean} amServer  Der Server führt die Anmeldung als gesperrt.
 	 */
 	#verdecke(amServer) {
-		if (!this.#laeuft) return;
 		this.thekeLeeren();
 		this.#loescheTimer();
 		authStore.haltLiveAn();
@@ -266,21 +267,18 @@ export class LeerlaufSperre {
 	 * Fenster, geht sie noch einmal an den Server — die erste Anfrage kann ihn verfehlt haben.
 	 */
 	#netzZurueck() {
-		if (!this.#laeuft) return;
 		if (this.gesperrt) {
 			if (!this.#amServerGesperrt) void this.#sperreAmServer();
-			return;
+		} else if (this.#sperreFaellig) {
+			this.#sperreFaellig = false;
+			this.sperren();
 		}
-		if (!this.#sperreFaellig) return;
-		this.#sperreFaellig = false;
-		this.sperren();
 	}
 
 	/**
 	 * Schließt mit dem Passwort der angemeldeten Person auf. Der Server prüft es beim Server des
 	 * Kontos und, wenn der nicht erreichbar ist, gegen den Prüfwert der Anmeldung.
 	 * @param {string} passwort
-	 * @returns {Promise<boolean>}
 	 */
 	async entsperren(passwort) {
 		if (!passwort) {
@@ -317,6 +315,8 @@ export class LeerlaufSperre {
 
 	/** @param {any} konto  Antwort des Servers wie bei der Anmeldung */
 	#schliesseAuf(konto) {
+		// Inzwischen abgemeldet: Die späte Antwort meldete die Person sonst wieder an.
+		if (!this.gesperrt) return;
 		this.#amServerGesperrt = false;
 		this.gesperrt = false;
 		this.entsperrFehler = null;
@@ -374,4 +374,4 @@ export const leerlaufSperre = new LeerlaufSperre();
 registriereSitzungGesperrtHandler(() => leerlaufSperre.vomServerGesperrt());
 registriereStartPruefung((amServer) => leerlaufSperre.pruefeStart(amServer));
 // Vor jedem Bauteil: Der Schild muss an window der erste Zuhörer sein (sperrSchild.js).
-if (typeof window !== 'undefined') stelleSperrSchildAuf(() => leerlaufSperre.gesperrt);
+if (typeof window !== 'undefined') stelleSperrSchildAuf(leerlaufSperre);

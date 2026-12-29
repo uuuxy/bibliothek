@@ -4,6 +4,8 @@
 // Router an die Theke und schlösse die offene Maske, ein Klick das offene Menü. Der Schild
 // hält diese Ereignisse von der Anwendung fern, solange gesperrt ist.
 
+import { SCAN_HOECHSTABSTAND_MS } from '../../utils/scanErkennung.js';
+
 /**
  * Bedienung, auf die Bauteile an window oder document hören. Welche Ereignisse dort ohne
  * Schild bleiben dürfen, begründet frontend-hygiene-seitenweite-zuhoerer.test.js.
@@ -36,13 +38,30 @@ const SPERRBILDSCHIRM = '[data-sperrbildschirm]';
 /**
  * Stellt den Schild auf — einmal beim Laden und vor den Bauteilen: Zuhörer am selben Ziel
  * laufen in der Reihenfolge ihrer Anmeldung, und der Schild muss der erste sein.
- * @param {() => boolean} istGesperrt
+ * @param {{ readonly gesperrt: boolean, sperreNachSchlaf: () => boolean }} sperre  leerlaufSperre
  * @returns {() => void} baut ihn wieder ab
  */
-export function stelleSperrSchildAuf(istGesperrt) {
+export function stelleSperrSchildAuf(sperre) {
+	let verschluckt = -Infinity;
+	/**
+	 * Die Eingabe, die nach dem Schlaf erst sperrt, tut sonst nichts: Sie speichert keine offene Maske und
+	 * schreibt nichts in das Passwortfeld. Ist sie ein Scan, gilt das für jede seiner Tasten.
+	 * @param {Event} e
+	 */
+	function loestSperreAus(e) {
+		const taste = e.type === 'keydown';
+		const imScan = taste && e.timeStamp - verschluckt <= SCAN_HOECHSTABSTAND_MS;
+		if (!imScan && (sperre.gesperrt || !sperre.sperreNachSchlaf())) return false;
+		if (taste) {
+			verschluckt = e.timeStamp;
+			e.preventDefault();
+		}
+		e.stopImmediatePropagation();
+		return true;
+	}
 	/** @param {Event} e */
 	function ausserhalb(e) {
-		if (!istGesperrt()) return;
+		if (loestSperreAus(e) || !sperre.gesperrt) return;
 		const ziel = e.target;
 		if (ziel instanceof Element && ziel.closest(SPERRBILDSCHIRM)) return;
 		// Nicht am Sperrbildschirm: Das Ereignis erreicht niemanden. Was der Browser selbst
@@ -53,11 +72,11 @@ export function stelleSperrSchildAuf(istGesperrt) {
 	function nachDemSperrbildschirm(e) {
 		// Am Sperrbildschirm: Seine eigenen Zuhörer sind durch. Weiter oben, an document und
 		// window, hört nur noch die Anwendung dahinter.
-		if (istGesperrt()) e.stopPropagation();
+		if (sperre.gesperrt) e.stopPropagation();
 	}
 	const wurzel = document.documentElement;
 	for (const name of ABGESCHIRMT) {
-		window.addEventListener(name, ausserhalb, { capture: true, passive: true });
+		window.addEventListener(name, ausserhalb, { capture: true, passive: name !== 'keydown' });
 		wurzel.addEventListener(name, nachDemSperrbildschirm, { passive: true });
 	}
 	return () => {
