@@ -1902,6 +1902,9 @@ Der Hook vor dem Push sagt, was er übersprungen hat (Skip-Bilanz). Die Landkart
 - Ein Rennen gegen einen Zeitgeber bei angehaltener Uhr (`page.clock.pauseAt`, dann `runFor`;
   `frontend/e2e/abmelden-ungespeichertes.spec.js`); eine Antwort hält `page.route` bis zur Freigabe zurück.
 - Nach dem Speichern auf den gespeicherten Stand warten, nicht auf die Meldung (`expect.poll`).
+- Vor dem nächsten Scan an der Theke dagegen auf die Meldung warten, nicht nur auf die Datenbank: Gebucht ist
+  früher, als die Antwort da ist. Bis dahin fällt dieselbe Nummer als Doppelscan weg, und nach einer
+  Rückfrage oder „jetzt zweimal“ wird kein wartender Scan gebucht (`frontend/e2e/exemplar-hinweis.spec.js`).
 - Druckseiten in der Druckansicht messen (`page.emulateMedia({ media: 'print' })`).
 - Eine Einblendung (`starting:`, `@starting-style`) ab dem nächsten Bild messen: Firefox meldet beim
   ersten `getComputedStyle` eines eben eingefügten Elements den Endwert, zeichnet aber den Startwert.
