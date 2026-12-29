@@ -69,12 +69,17 @@
 <style>
 	/* Bezugsrahmen für die unsichtbare Beschriftung: Sie ist absolut gesetzt, hinge sonst an
 	   einem fernen Vorfahren und verlängerte die Seite, sobald die Tabelle unter dem
-	   Fensterrand liegt.
-	   Der Rand nimmt auf, was die 40 px eines Kästchens unter einer einzeiligen letzten Zeile
-	   hervorragen: Sonst rollte die Hülle, die nur in der Breite rollen soll, auch in der Höhe. */
+	   Fensterrand liegt. */
 	table {
 		position: relative;
-		margin-bottom: 0.25rem;
+	}
+	/* Der Rand nimmt auf, was die 40 px eines Kästchens unter einer einzeiligen letzten Zeile
+	   hervorragen: Sonst rollte die Hülle, die nur in der Breite rollen soll, auch in der Höhe.
+	   In der Schicht base weicht er dem Abstand des Behälters (space-y-*); ohne sie schlüge er ihn. */
+	@layer base {
+		table {
+			margin-bottom: 0.25rem;
+		}
 	}
 	table :global(th) {
 		height: 2.5rem;

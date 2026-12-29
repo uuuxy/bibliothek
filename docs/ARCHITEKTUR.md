@@ -627,7 +627,8 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   Wechsel den Dialog im Escape-Stapel über seine Rückfrage (`Dialog.test.js`). Zustand, den das Rollen
   schreibt, liest er mit `untrack` (`zurStelle` in `SignaturRegal.svelte`, `Signaturen.test.js`).
 - Ein Stil im `<style>` eines Bauteils schlägt jede Tailwind-Klasse des Aufrufers (Tailwind liegt
-  in `@layer utilities`); was der Aufrufer bestimmen soll, setzt das Bauteil nicht selbst.
+  in `@layer utilities`), auch `space-y-*` am Behälter; was der Aufrufer bestimmen soll, setzt das
+  Bauteil nicht selbst oder nur als Vorgabe in `@layer base` (der Rand in `ui/Tabelle`).
 - Suchen, Sortieren und Filtern einer gekappten Liste geschehen am Server (`ui/TabelleSortierKopf.svelte`).
 
 *Flächen und Form*

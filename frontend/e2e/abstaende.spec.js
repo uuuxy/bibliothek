@@ -6,8 +6,8 @@
 // vom Rand der Arbeitsfläche rechts der Navigation, je Klasse an einer Breite und an der Grenze
 // 599/600, an der Tailwinds sm jetzt beginnt (styles/theme-mass.css).
 // Sieht nicht: den Rand auf der rechten Seite (dort liegt der Rollbalken), Seiten außerhalb der
-// Anwendung (Anmeldung, Katalog) und Abstände innerhalb der Seiten; die Skala der Abstände hält
-// frontend-hygiene-abstaende.
+// Anwendung (Anmeldung, Katalog) und die übrigen Abstände innerhalb der Seiten; die Skala der Abstände
+// hält frontend-hygiene-abstaende.
 import { test, expect } from '@playwright/test';
 import { uiLogin, gehZu } from './helpers.js';
 
@@ -73,4 +73,17 @@ test('Der Inhalt eines Reiters beginnt an der Kante der Reiterleiste', async ({ 
 			.soft(Math.round(inhalt?.x ?? -1), `${pfad} › ${reiter}`)
 			.toBe(Math.round(leiste?.x ?? -2));
 	}
+});
+
+// ui/Tabelle trägt einen eigenen Rand von 4 px. Außerhalb der Tailwind-Schichten schlüge er den Abstand
+// des Behälters, und das Feld darunter klebte an der letzten Linie.
+test('Unter einer Tabelle steht der Abstand, den ihr Behälter setzt', async ({ page }) => {
+	await uiLogin(page);
+	await gehZu(page, '/einstellungen');
+	await page.getByRole('button', { name: /^LUSD & Versetzung/ }).click();
+	const luecke = await page.getByRole('table', { name: 'Sommerferien je Jahr' }).evaluate((t) => {
+		const unten = t.getBoundingClientRect().bottom;
+		return Math.round((t.nextElementSibling?.getBoundingClientRect().top ?? unten) - unten);
+	});
+	expect(luecke, 'space-y-4 am Abschnitt „Sommerferien“').toBe(16);
 });
