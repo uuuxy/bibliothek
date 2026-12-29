@@ -1,7 +1,7 @@
 // Die drei Wege der Sperre zum Server (internal/auth/sperre.go): sperren, aufschließen, den Zustand lesen.
 // Alle laufen unter /api/auth/: Ein 401 dort meldet den Arbeitsplatz nicht ab (apiFetch).
 
-import { apiFetch } from '../apiFetch.js';
+import { apiFetch, leseApiFehler } from '../apiFetch.js';
 
 /** Abstand der Anläufe, solange die Sperre den Server nicht erreicht; wie die Warteschlange. */
 const NEUER_ANLAUF_MS = 60_000;
@@ -69,7 +69,7 @@ export async function sperreBisZumServer(faellig) {
  * bei dessen Ausfall, bevor er selbst prüft.
  * @param {string} passwort
  * @param {(konto: any) => void} schliesseAuf  öffnet das Fenster, bevor die nächste Sperre an der Reihe ist
- * @returns {Promise<Response>}
+ * @returns {Promise<{ ok: boolean, status: number, grund: string }>}  grund: warum es zu bleibt
  */
 export function entsperreAmServer(passwort, schliesseAuf) {
 	return nacheinander(async () => {
@@ -79,11 +79,18 @@ export function entsperreAmServer(passwort, schliesseAuf) {
 			body: JSON.stringify({ password: passwort }),
 			timeoutMs: 30000
 		});
-		// Abgelehnt: Den Grund liest der Aufrufer aus der Antwort.
-		if (!res.ok) return res;
+		if (!res.ok) return { ok: false, status: res.status, grund: await leseGrund(res) };
 		schliesseAuf(await res.json());
-		return res;
+		return { ok: true, status: res.status, grund: '' };
 	});
+}
+
+/** Warum der Server nicht aufschließt, für den Sperrbildschirm. @param {Response} res */
+async function leseGrund(res) {
+	if (res.status === 401) return 'Passwort falsch';
+	if (res.status === 429) return 'Zu viele Versuche, bitte kurz warten';
+	if (res.status === 503) return 'Anmeldedienst nicht erreichbar';
+	return leseApiFehler(res, `Wiederanmeldung fehlgeschlagen: HTTP ${res.status}`);
 }
 
 /**

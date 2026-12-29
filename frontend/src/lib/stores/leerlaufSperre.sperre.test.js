@@ -389,6 +389,67 @@ describe('leerlaufSperre: Sperre am Server', () => {
 		});
 	});
 
+	// „Zurück“ holt eine verlassene Seite aus dem Speicher des Browsers, ohne sie neu zu laden. Kein
+	// Start fragt dann den Server, und die Uhren standen still, solange sie dort lag.
+	describe('die Seite verlassen und mit „Zurück“ wiederkommen', () => {
+		const verlasse = () => window.dispatchEvent(new Event('pagehide'));
+		async function kommeZurueck() {
+			window.dispatchEvent(new Event('pageshow'));
+			await vi.advanceTimersByTimeAsync(10);
+		}
+
+		it('verlässt sie verdeckt und geht wieder auf, wenn die Anmeldung noch offen ist', async () => {
+			lock.start();
+			verlasse();
+			expect(lock.gesperrt).toBe(true);
+			expect(lock.anwendungSteht, 'was getippt ist, bleibt dahinter stehen').toBe(true);
+			expect(aufrufe(), 'das Verlassen selbst sperrt nicht').not.toContain('/api/auth/sperren');
+
+			serverAntwortet({ '/api/auth/me': { status: 200, body: KONTO } });
+			await kommeZurueck();
+			expect(lock.gesperrt).toBe(false);
+		});
+
+		it('bleibt verdeckt, wenn der Server inzwischen gesperrt hat', async () => {
+			lock.start();
+			verlasse();
+			serverAntwortet({ '/api/auth/me': { status: 423, body: { grund: 'inaktivitaet' } } });
+			await kommeZurueck();
+			expect(lock.gesperrt).toBe(true);
+		});
+
+		it('meldet ab, wenn es die Anmeldung nicht mehr gibt', async () => {
+			lock.start();
+			verlasse();
+			serverAntwortet({ '/api/auth/me': { status: 401 } });
+			await kommeZurueck();
+			expect(abgelaufen).toHaveBeenCalled();
+		});
+
+		it('öffnet keine Sperre, die der Server noch nicht kennt', async () => {
+			serverAntwortet({ '/api/auth/sperren': { status: 503 } });
+			await fristLaeuftAb();
+			verlasse();
+			serverAntwortet({ '/api/auth/me': { status: 200, body: KONTO }, ...SPERRBAR });
+			await kommeZurueck();
+			expect(lock.gesperrt, 'die Frist war abgelaufen').toBe(true);
+			await vi.advanceTimersByTimeAsync(60_000);
+			expect(signal()).toBe('gesperrt');
+		});
+	});
+
+	// Auf den öffentlichen Seiten läuft die Frist ab hier weiter (offeneAnmeldung.js).
+	it('vermerkt schon den Start als Bedienung, den in eine Sperre nicht', () => {
+		lock.start();
+		expect(localStorage.getItem(AKTIVITAET)).toBe(String(Date.now()));
+
+		lock.stop();
+		localStorage.clear();
+		lock.verdeckeVorDemStart();
+		lock.start();
+		expect(localStorage.getItem(AKTIVITAET)).toBeNull();
+	});
+
 	describe('mehrere Fenster eines Browsers', () => {
 		it('Bedienung im anderen Fenster schiebt die Sperre hinaus, die eigene Theke leert sich trotzdem', async () => {
 			lock.start();

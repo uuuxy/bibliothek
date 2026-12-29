@@ -18,7 +18,7 @@
 // ist, sagt dabei allein der Server; die Fenster geben sich nur Bescheid (fensterSignale.js).
 
 import { tick, untrack } from 'svelte';
-import { apiFetch, registriereSitzungGesperrtHandler, leseApiFehler } from '../apiFetch.js';
+import { apiFetch, registriereSitzungGesperrtHandler } from '../apiFetch.js';
 import { abonniere } from '../liveEvents.js';
 import { authStore, registriereGesperrterStartHandler } from './authStore.svelte.js';
 import { beobachteAndereFenster, meldeAktivitaet, meldeSperre } from './fensterSignale.js';
@@ -62,12 +62,8 @@ export class LeerlaufSperre {
 	/** @type {HTMLElement | null} */
 	#fokusVorDerSperre = null;
 	#aktivitaetHandler = () => this.aktivitaet();
-	/** @type {(() => void) | null} */
-	#abmeldenFristen = null;
-	/** @type {(() => void) | null} */
-	#abmeldenNetz = null;
-	/** @type {(() => void) | null} */
-	#abmeldenFenster = null;
+	/** Beendet, was der Wächter sonst noch beobachtet. @type {(() => void)[]} */
+	#abmeldungen = [];
 	// Die Sperre war fällig, konnte aber nicht greifen, weil das Netz weg war. Sie wird
 	// nachgeholt, sobald die Verbindung zurück ist.
 	#sperreFaellig = false;
@@ -75,6 +71,12 @@ export class LeerlaufSperre {
 	// Ohne `storage`-Ereignis (privates Fenster) erfährt ein gesperrtes Fenster erst beim
 	// Hinsehen, dass nebenan aufgeschlossen wurde.
 	#fokusHandler = () => void this.#folgeDemServer();
+	// „Zurück“ holt die Anwendung aus dem Speicher des Browsers, wie sie verlassen wurde, auch wenn der
+	// Server sie inzwischen gesperrt hat. Sie geht deshalb verdeckt hinein und fragt ihn, bevor sie aufgeht.
+	// Eine Sperre, die dort noch nicht angekommen ist, bleibt fällig.
+	#verlassenHandler = () => {
+		if (!this.gesperrt) this.#verdecke(true);
+	};
 
 	/** Holt die Fristen vom Server; bei Fehler bleiben die Vorgaben. */
 	async ladeFristen() {
@@ -107,20 +109,26 @@ export class LeerlaufSperre {
 			window.addEventListener(ev, this.#aktivitaetHandler, { passive: true });
 		}
 		window.addEventListener('focus', this.#fokusHandler);
+		window.addEventListener('pagehide', this.#verlassenHandler);
+		window.addEventListener('pageshow', this.#fokusHandler);
 		this.#letzteAktivitaet = 0;
-		// Geänderte Fristen erreichen offene Tabs sofort: Das Speichern der Kategorie
-		// „Datenschutz & Sitzung" sendet `sitzungsfristen` über die SSE-Leitung — sonst
-		// liefe der zweite Arbeitsplatz bis zum nächsten F5 mit den alten Werten.
-		this.#abmeldenFristen = abonniere('sitzungsfristen', () => this.ladeFristen());
-		this.#abmeldenNetz = netzLage.beiRueckkehr(this.#onlineHandler);
-		this.#abmeldenFenster = beobachteAndereFenster({
-			beiSperre: () => this.#verdecke(true),
-			beiEntsperrt: () => void this.#folgeDemServer(),
-			beiAktivitaet: () => this.#fremdeAktivitaet()
-		});
+		this.#abmeldungen = [
+			// Geänderte Fristen erreichen offene Tabs sofort: Das Speichern der Kategorie
+			// „Datenschutz & Sitzung" sendet `sitzungsfristen` über die SSE-Leitung — sonst
+			// liefe der zweite Arbeitsplatz bis zum nächsten F5 mit den alten Werten.
+			abonniere('sitzungsfristen', () => this.ladeFristen()),
+			netzLage.beiRueckkehr(this.#onlineHandler),
+			beobachteAndereFenster({
+				beiSperre: () => this.#verdecke(true),
+				beiEntsperrt: () => void this.#folgeDemServer(),
+				beiAktivitaet: () => this.#fremdeAktivitaet()
+			})
+		];
 		this.#planeTimer();
 		// Der Start fand die Anmeldung gesperrt vor: Uhren und Live-Leitung ruhen.
 		if (this.gesperrt) this.#verdecke(true);
+		// Wer sich anmeldet und gleich in den Katalog wechselt, hat hier noch nichts bedient.
+		else meldeAktivitaet(Date.now());
 	}
 
 	/**
@@ -139,12 +147,10 @@ export class LeerlaufSperre {
 			window.removeEventListener(ev, this.#aktivitaetHandler);
 		}
 		window.removeEventListener('focus', this.#fokusHandler);
-		this.#abmeldenFristen?.();
-		this.#abmeldenFristen = null;
-		this.#abmeldenNetz?.();
-		this.#abmeldenNetz = null;
-		this.#abmeldenFenster?.();
-		this.#abmeldenFenster = null;
+		window.removeEventListener('pagehide', this.#verlassenHandler);
+		window.removeEventListener('pageshow', this.#fokusHandler);
+		for (const abmelden of this.#abmeldungen) abmelden();
+		this.#abmeldungen = [];
 		this.#loescheTimer();
 		this.#sperreFaellig = false;
 		this.#amServerGesperrt = false;
@@ -287,7 +293,7 @@ export class LeerlaufSperre {
 				authStore.sitzungAbgelaufen();
 				return false;
 			}
-			this.entsperrFehler = await fehlertext(res);
+			this.entsperrFehler = res.grund;
 			return false;
 		} catch (err) {
 			this.entsperrFehler = err instanceof Error ? err.message : 'Netzwerkfehler';
@@ -360,14 +366,6 @@ export class LeerlaufSperre {
 		this.#timerTheke = null;
 		this.#timerSperre = null;
 	}
-}
-
-/** @param {Response} res */
-async function fehlertext(res) {
-	if (res.status === 401) return 'Passwort falsch';
-	if (res.status === 429) return 'Zu viele Versuche, bitte kurz warten';
-	if (res.status === 503) return 'Anmeldedienst nicht erreichbar';
-	return leseApiFehler(res, `Wiederanmeldung fehlgeschlagen: HTTP ${res.status}`);
 }
 
 export const leerlaufSperre = new LeerlaufSperre();

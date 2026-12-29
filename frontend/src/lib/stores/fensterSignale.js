@@ -25,6 +25,15 @@ export function meldeAktivitaet(jetzt) {
 	sende(AKTIVITAET, String(jetzt));
 }
 
+/** Wann in diesem Browser zuletzt jemand die Anwendung bedient hat; 0, wenn nichts vermerkt ist. */
+export function leseAktivitaet() {
+	try {
+		return Number(localStorage.getItem(AKTIVITAET)) || 0;
+	} catch {
+		return 0;
+	}
+}
+
 /**
  * Sagt den anderen Fenstern, dass die Anmeldung am Server gesperrt oder aufgeschlossen wurde.
  * Der Zeitpunkt macht jedes Signal zu einem neuen Wert — nur dann feuert `storage`.

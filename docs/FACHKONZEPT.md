@@ -1709,8 +1709,8 @@ nicht kleiner als ein Viertel davon, und nur sein Inhalt wird zum Passbild. Das 
 ### 18.3 Theke leeren und Sperrbildschirm
 
 Nach `theke_leeren_minuten` ohne Eingabe (Vorgabe 5) schließt sich die offene Leserakte,
-nach `sperre_minuten` (Vorgabe 15) erscheint der Sperrbildschirm — die Anwendung ist dann nicht
-mehr im DOM; entsperrt wird mit dem Passwort, nicht mit Maus oder Tastatur. Beides ist
+nach `sperre_minuten` (Vorgabe 15) erscheint der Sperrbildschirm — die Anwendung steht dann
+ausgeblendet dahinter; entsperrt wird mit dem Passwort, nicht mit Maus oder Tastatur. Beides ist
 Datenschutz an einer Theke, an der Schüler mitlesen können (Kategorie Datenschutz & Sitzung).
 Das Abmelden leert die Theke ebenso, dazu die Mahnliste und die Bescheide; eine offene Rückfrage gilt
 als nicht beantwortet, die letzte Meldung geht, und der Medienkatalog beginnt vorn, ohne Kreuze,
@@ -1725,9 +1725,10 @@ Der Server sperrt die Anmeldung mit: Neuladen oder ein neuer Tab zeigen wieder d
 Sperrbildschirm, und hinter ihm liefert der Server keine Daten. Erreicht ihn die Sperre nicht
 (Neustart, kurzer Ausfall), fragt der Bildschirm jede Minute noch einmal, bis er sie bestätigt.
 Alle Fenster eines Browsers sperren und öffnen gemeinsam; wird in einem gearbeitet, sperrt
-keines. Ist der Mailserver der Schule nicht erreichbar, schließt das Passwort trotzdem auf — der
-Server prüft es dann gegen einen Wert, den er sich bei der Anmeldung gemerkt hat und beim
-Abmelden löscht.
+keines. Wer aus dem Programm in den Katalog oder zum Monitor wechselt, wird nach derselben Frist
+gesperrt, gerechnet ab der letzten Bedienung im Programm; „Zurück" zeigt dann den Sperrbildschirm.
+Ist der Mailserver der Schule nicht erreichbar, schließt das Passwort trotzdem auf — der Server
+prüft es dann gegen einen Wert, den er sich bei der Anmeldung gemerkt hat und beim Abmelden löscht.
 
 Denselben Sperrbildschirm zeigt der Server 10 Stunden nach der letzten Passworteingabe, auch
 mitten in der Arbeit; er nennt dann diesen Grund („Gesperrt nach 10 Stunden"). Eine offene Maske

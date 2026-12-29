@@ -10,6 +10,7 @@
 	import { appState } from './inventur/lib/store.svelte.js';
 	import { druckWarteschlange } from './lib/stores/druckWarteschlange.svelte.js';
 	import { leerlaufSperre } from './lib/stores/leerlaufSperre.svelte.js';
+	import { bewacheOffeneAnmeldung } from './lib/stores/offeneAnmeldung.js';
 	import { offlineSync } from './lib/stores/offlineSync.svelte.js';
 	// Reißt die Live-Leitung ab, folgt die Anwendung der Anmeldung am Server.
 	import './lib/stores/leitungsAbriss.js';
@@ -34,8 +35,9 @@
 	// Boot-Restore: bestehende Session aus dem Cookie wiederherstellen,
 	// bevor Login-Screen oder App gerendert werden (sonst: F5 = UI-Logout).
 	// Nicht auf den öffentlichen Seiten: Eine gesperrte Anmeldung nähme dort jeden Klick weg, und
-	// wer dort sucht, hielte die Sperre des Personals auf.
-	if (!oeffentlich) authStore.restoreSession();
+	// wer dort sucht, hielte die Sperre des Personals auf. Ihre Frist läuft dort im Stillen weiter.
+	if (oeffentlich) bewacheOffeneAnmeldung();
+	else authStore.restoreSession();
 
 	// Was auf diesem Rechner noch wartet, zeigt das Band jedem Konto und schon der Anmeldeseite.
 	if (!oeffentlich) offlineSync.beobachte();

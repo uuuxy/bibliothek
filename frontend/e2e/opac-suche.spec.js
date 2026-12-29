@@ -102,3 +102,26 @@ test('OPAC: „Deine Ausleihen“ geht auch auf, wenn das Personal im selben Bro
 	await page.getByRole('tab', { name: 'Deine Ausleihen' }).click();
 	await expect(page.getByLabel('Benutzername')).toBeVisible();
 });
+
+// Die Uhr der Anwendung endet mit ihrer Seite. Ohne die der öffentlichen Seite öffnete „Zurück“ sie
+// bis zu zehn Stunden lang ohne Passwort.
+for (const seite of ['/katalog', '/monitor']) {
+	test(`Die Sperre nach Inaktivität greift auch, wenn das Personal zu ${seite} gewechselt ist`, async ({
+		page
+	}) => {
+		await uiLogin(page);
+		await page.evaluate(() =>
+			localStorage.setItem('bibliothek.aktivitaet', String(Date.now() - 60 * 60_000))
+		);
+
+		const gesperrt = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/auth/sperren');
+		await page.goto(seite);
+		expect(await (await gesperrt).json()).toEqual({ gesperrt: true });
+		await expect(page.getByTestId('sperrbildschirm'), 'die Seite zeigt davon nichts').toHaveCount(
+			0
+		);
+
+		await page.goBack();
+		await expect(page.getByTestId('sperrbildschirm')).toBeVisible();
+	});
+}

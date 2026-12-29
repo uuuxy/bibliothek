@@ -2249,7 +2249,8 @@ andere.
   (`tuer.Basis.PruefeSchueler`).
 - Die öffentlichen Seiten stellen die Sitzung des Personals nicht wieder her (`App.svelte`). Im selben
   Browser nähme deren Sperre nach Inaktivität sonst auch im Katalog jeden Klick weg, und wer dort sucht,
-  hielte sie auf (Gate `frontend/e2e/opac-suche.spec.js`).
+  hielte sie auf. Die Frist läuft dort im Stillen weiter (`stores/offeneAnmeldung.js`, SECURITY.md); beides
+  hält `frontend/e2e/opac-suche.spec.js` fest.
 - Eine Kennung des Verzeichnisdienstes führt die Leserdatei nicht; anders als in A30 geht die Eingabe
   deshalb gleich an den Server. Dafür zählt die Bremse ohne Adresse, je Benutzername und je gefundenem
   Eintrag, denn mancher Verzeichnisdienst findet ihn unter mehreren Schreibweisen: Nach fünf

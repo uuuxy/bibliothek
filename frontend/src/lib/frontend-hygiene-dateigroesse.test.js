@@ -23,7 +23,7 @@ const BESTAND = {
 	'src/lib/stores/authStore.svelte.js': 348,
 	'src/lib/stores/bestellStore.svelte.js': 475,
 	'src/lib/stores/etiketten.svelte.js': 299,
-	'src/lib/stores/leerlaufSperre.svelte.js': 379,
+	'src/lib/stores/leerlaufSperre.svelte.js': 377,
 	'src/lib/stores/mahnwesen.svelte.js': 210,
 	'src/lib/stores/offlineSync.svelte.js': 226,
 	'src/lib/stores/omnibox.svelte.js': 365,
