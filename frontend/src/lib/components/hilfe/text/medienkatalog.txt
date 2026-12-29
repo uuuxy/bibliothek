@@ -40,7 +40,7 @@
 - Alle auswählen: In der Leiste unten. Setzt das Kästchen an jedem Exemplar. {edit_copies|delete_copies}
 - Signatur ändern: Die Leiste unten erscheint mit dem ersten Kästchen. Für die gewählten Exemplare, wenn sie unter einer anderen Signatur stehen als der Titel. „Signatur des Titels nehmen“ gibt ihnen wieder seine. {edit_copies}
 - Standort ändern: Für die gewählten Exemplare. „Standort entfernen“ löscht ihn. {edit_copies}
-- Eigentum ändern: Land, Schulträger oder Vorgabe, mit Grund. {edit_copies}
+- Eigentum ändern: Land, Schulträger, ohne Topf (Spende) oder Vorgabe, mit Grund. {edit_copies}
 - Löschen: Löscht die gewählten Exemplare. {delete_copies}
 = Status: Verfügbar, Gesperrt (defekt oder reserviert) oder Verloren.
 = Notiz: Was mit dem Buch ist, zum Beispiel „Einband lose“.
@@ -48,7 +48,7 @@
 = Wertverlust: In Prozent. Mindert jeden künftigen Ersatzbetrag, das Buch bleibt im Verkehr.
 = Signatur: Nur wenn das Buch eine eigene trägt, etwa im Klassensatz-Regal. Sonst gilt die des Titels.
 = Standort: Nur wenn das Buch nicht an seinem Platz nach der Signatur steht.
-= Eigentum: Wem das Buch gehört, Land oder Schulträger. „Vorgabe aus Bestellung oder Titel“ heißt, das Programm entscheidet. Danach richten sich Etikett, Zugangsbuch, Abgangsbuch und Schadensersatz.
+= Eigentum: Wem das Buch gehört, Land oder Schulträger. Bei einer Spende steht „ohne Topf“. „Vorgabe aus Bestellung oder Titel“ heißt, das Programm entscheidet. Danach richten sich Etikett, Zugangsbuch, Abgangsbuch und Schadensersatz.
 = Grund der Änderung: Steht im Protokoll.
 = Ersatzwert heute: Was ein Ersatz kosten würde, mit Rechenweg.
 ## Buchakte: Vormerkungen | Buchakte › Vormerkungen | view_books+manage_vormerkungen
@@ -178,7 +178,7 @@
 3. Trag den neuen Standort ein und klick auf „Standort ändern“.
 - Signatur ändern: Für die Bücher mit Haken. Sind es verschiedene Titel, wechselt nur das Regal: Die Buchstaben nach dem Schrägstrich behält jedes Buch. {edit_copies}
 - Standort ändern: Für die Bücher mit Haken. „Standort entfernen“ löscht ihn. {edit_copies}
-- Eigentum ändern: Land, Schulträger oder Vorgabe, mit Grund. {edit_copies}
+- Eigentum ändern: Land, Schulträger, ohne Topf (Spende) oder Vorgabe, mit Grund. {edit_copies}
 - Löschen: Fragt nach dem Grund. Die Bücher kommen damit ins Abgangsbuch. {delete_copies}
 * Soll ein Buch nicht mit, nimm seinen Haken weg.
 * Was keinen Haken mehr hat, verschwindet mit dem nächsten Scan. So fängst du einfach einen neuen Stapel an.

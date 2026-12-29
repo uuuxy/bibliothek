@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { repoFrontend } from '../../hygiene-quellen.js';
 import { ICON_NAMEN } from '../ui/iconNamen.js';
 import { rechteBeschreibungen } from '../benutzer/rechteKategorien.js';
 import { darfSehen, menueGruppen } from '../../menue.js';
@@ -16,9 +17,7 @@ const admin = { rolle: 'admin' };
 
 /** Die Rechte einer Rolle ab Werk, aus der Vorgabe des Servers. @param {string} rolle */
 function abWerk(rolle) {
-	let ordner = process.cwd();
-	while (!existsSync(resolve(ordner, 'internal/db/rechte_vorgabe.go'))) ordner = dirname(ordner);
-	const go = readFileSync(resolve(ordner, 'internal/db/rechte_vorgabe.go'), 'utf8');
+	const go = readFileSync(resolve(repoFrontend, '../internal/db/rechte_vorgabe.go'), 'utf8');
 	const rechte = [...go.matchAll(/\{"([A-Z]+)",\s*"(\w+)",\s*true\}/g)]
 		.filter(([, r]) => r === rolle)
 		.map(([, , recht]) => recht);
@@ -32,7 +31,6 @@ const titel = (benutzer) =>
 
 describe('Inhalt der Hilfe', () => {
 	it('liest jedes Kapitel mit allen Blättern', () => {
-		// Ein neues Blatt ändert auch die Summe im Browser-Test „Jedes Blatt öffnet sich“ (e2e/hilfe.spec.js).
 		expect(KAPITEL.map((k) => [k.id, k.blaetter.length])).toEqual([
 			['start', 8],
 			['suchen', 10],
@@ -58,6 +56,11 @@ describe('Inhalt der Hilfe', () => {
 			['wenn', 5],
 			['woerter', 1]
 		]);
+	});
+
+	it('der Browser-Test „Jedes Blatt öffnet sich“ zählt dieselben Blätter', () => {
+		const spec = readFileSync(resolve(repoFrontend, 'e2e/hilfe.spec.js'), 'utf8');
+		expect(/expect\(blaetter\)\.toBe\((\d+)\)/.exec(spec)?.[1]).toBe(String(blaetter.length));
 	});
 
 	it('jede Textdatei ist ein Kapitel', () => {

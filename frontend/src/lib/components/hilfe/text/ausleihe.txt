@@ -157,6 +157,7 @@
 3. Scanne weiter. Gebucht ist das Buch schon.
 ! Die CD fehlt: Trag es in der Buchakte ein, am Stift „Status ändern“ unter „Hinweis beim Scannen“, zum Beispiel „CD fehlt“. Dann weiß es der Nächste. Dafür brauchst du das Recht „Exemplare bearbeiten“.
 * In der Schnellrückgabe steht nur der Hinweis zum letzten Buch da. Mit dem nächsten Scan ist er weg.
+* Ohne Netz zeigt die Theke keinen Hinweis.
 * Für alle Exemplare trägst du den Hinweis unter „Titel bearbeiten“ ein.
 ## Die Warnzeilen bei Schulbüchern | Ausleihe | perform_actions
 ~ orange, zweimal, falsche Auflage, Klasse
