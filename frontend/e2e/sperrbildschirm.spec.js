@@ -114,6 +114,9 @@ test('Theke leert sich nach 5 Minuten, Sperrbildschirm nach 15, Passwort entsper
 	// ihre Antworten träfen in der Sekunde danach ein.
 	await fristenGelesen;
 	await page.waitForTimeout(1000);
+	expect(anfragen, 'ohne eine gezählte Anfrage misst der Rest nichts').toContainEqual(
+		expect.stringContaining('/api/einstellungen/sitzung')
+	);
 	expect(anfragen.length, `Anfragen nach dem Neuladen: ${anfragen.join(', ')}`).toBeLessThan(8);
 	expect(
 		anfragen.filter(

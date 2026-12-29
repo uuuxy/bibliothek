@@ -79,9 +79,10 @@ describe('Betriebsbereitschaft: Ignorieren', () => {
 			ignoriert_seit: null
 		}
 	];
+	/** @param {any} [antwort] auf „Ignorieren“; eine Funktion antwortet auf jeden Klick neu */
 	const server = (antwort = serverAntwort(200, { ignoriert_seit: SEIT })) =>
 		vi.mocked(apiFetch).mockImplementation(async (/** @type {any} */ pfad) => {
-			if (pfad.endsWith('/ignoriert')) return antwort;
+			if (pfad.endsWith('/ignoriert')) return typeof antwort === 'function' ? antwort() : antwort;
 			if (pfad.endsWith('/backup-status')) return serverAntwort(200, { status: 'ok' });
 			return serverAntwort(200, { gesamt: 'warnung', befunde: befunde() });
 		});
@@ -138,12 +139,12 @@ describe('Betriebsbereitschaft: Ignorieren', () => {
 		expect(screen.getByText('Zahlstelle eintragen')).toBeTruthy();
 	});
 
-	/** Der Server antwortet auf „Ignorieren“ erst, wenn der Rückgabewert gerufen wird. */
+	/** Der Server antwortet auf „Ignorieren“ erst, wenn der Rückgabewert gerufen wird, Klick für Klick. */
 	function haltAuf() {
-		/** @type {(r: any) => void} */
-		let antworte = () => {};
-		server(new Promise((fertig) => (antworte = fertig)));
-		return () => antworte(serverAntwort(200, { ignoriert_seit: SEIT }));
+		/** @type {((r: any) => void)[]} */
+		const offen = [];
+		server(() => new Promise((fertig) => offen.push(fertig)));
+		return () => offen.shift()?.(serverAntwort(200, { ignoriert_seit: SEIT }));
 	}
 	const geklickt = () =>
 		vi
@@ -162,7 +163,26 @@ describe('Betriebsbereitschaft: Ignorieren', () => {
 			screen.getByRole('button', { name: 'Mailversand: Nicht mehr ignorieren' })
 		);
 		expect(geklickt()).toEqual(['Bescheid', 'Mailversand']);
+
+		// Der erste ist gespeichert, der zweite noch nicht: Er nimmt weiter keinen Klick an.
 		antworte();
+		await screen.findByText('Kein Punkt offen, 2 ignoriert');
+		await fireEvent.click(
+			screen.getByRole('button', { name: 'Mailversand: Nicht mehr ignorieren' })
+		);
+		expect(geklickt()).toEqual(['Bescheid', 'Mailversand']);
+		expect(screen.getByRole('button', { name: 'Neu prüfen' })).toHaveProperty('disabled', true);
+		antworte();
+	});
+
+	it('nimmt während „Neu prüfen“ keinen Klick an: Die Antwort überschriebe ihn', async () => {
+		alsAdmin();
+		server();
+		const screen = render(Betriebsbereitschaft);
+		const knopf = await screen.findByRole('button', { name: 'Bescheid: Ignorieren' });
+		vi.mocked(apiFetch).mockReturnValue(new Promise(() => {}));
+		await fireEvent.click(screen.getByRole('button', { name: 'Neu prüfen' }));
+		expect(knopf).toHaveProperty('disabled', true);
 	});
 
 	it('prüft erst neu, wenn der Klick gespeichert ist: Der Abruf brächte sonst den Stand davor', async () => {

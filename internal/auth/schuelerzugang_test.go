@@ -125,6 +125,14 @@ func TestPruefeSchuelerZugang_Absage(t *testing.T) {
 		_, err := schuelerAnmeldung(t).PruefeSchuelerZugang(context.Background(), "mia.muster", testSchuelerPasswort)
 		pruefeStatus(t, err, http.StatusServiceUnavailable)
 	})
+	// Ohne diese Meldung läse das Kind, sein Name sei nicht zuzuordnen, und niemand suchte den Ausfall.
+	t.Run("Ausfall beim Lesen des eigenen Eintrags", func(t *testing.T) {
+		v := verzeichnisMitSchueler()
+		v.NurSelbstLesbar, v.GestoerteBasen = []string{"streetAddress"}, map[string]bool{testSchuelerDN: true}
+		ldaptest.Starte(t, v)
+		_, err := schuelerAnmeldung(t).PruefeSchuelerZugang(context.Background(), "mia.muster", testSchuelerPasswort)
+		pruefeStatus(t, err, http.StatusServiceUnavailable)
+	})
 }
 
 // Eine Absage kommt nicht vor der Mindestdauer, sonst verriete die Zeit, welchen Benutzernamen es

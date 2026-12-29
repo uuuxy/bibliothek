@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { erzeugeAuswahl } from './bestandstabelleAuswahl.svelte.js';
 
 /** Kennungen wie in der Datenbank: UUIDs, 36 Zeichen. @param {number} n */
@@ -21,26 +21,19 @@ describe('Markierung der Bestandstabelle', () => {
 		);
 	});
 
-	it('gleicht 20.000 markierte und sichtbare Titel ohne spürbare Wartezeit ab', () => {
-		/** @param {number} n */
-		const dauer = (n) => {
-			const alle = zeilen(n);
-			const auswahl = erzeugeAuswahl();
-			auswahl.alleUmschalten(alle);
-			const start = performance.now();
-			auswahl.angleichen(alle);
-			expect(auswahl.anzahl).toBe(n);
-			return performance.now() - start;
-		};
-		// Gemessen wird das Wachstum, nicht die Uhr: Viermal so viele Titel kosten mit der
-		// Nachschlagetabelle rund das Vierfache, mit includes das Sechzehnfache. Es gilt je das Kleinste
-		// aus mehreren Läufen; unter Last wird gemessen, bis beide einmal ungestört durchkamen.
-		let kurz = Infinity;
-		let lang = Infinity;
-		for (let lauf = 0; lauf < 5 || (lauf < 12 && lang / kurz >= 9); lauf++) {
-			kurz = Math.min(kurz, dauer(5000));
-			lang = Math.min(lang, dauer(20000));
-		}
-		expect(lang / kurz).toBeLessThan(9);
-	}, 60_000);
+	// Gezählt wird das Suchen, nicht die Zeit: Unter Last lag das Verhältnis zweier Messungen auch am
+	// richtigen Code über der Grenze.
+	it('sucht keine Kennung einzeln in der Liste der sichtbaren', () => {
+		const alle = zeilen(200);
+		const auswahl = erzeugeAuswahl();
+		auswahl.alleUmschalten(alle);
+		const suchen = /** @type {const} */ (['includes', 'indexOf', 'some', 'find', 'findIndex']).map(
+			(name) => vi.spyOn(Array.prototype, name)
+		);
+		auswahl.angleichen(alle);
+		const gesucht = suchen.map((s) => s.mock.calls.length);
+		vi.restoreAllMocks();
+		expect(auswahl.anzahl).toBe(200);
+		expect(Math.max(...gesucht)).toBeLessThan(10);
+	});
 });
