@@ -35,7 +35,7 @@
 ## Bücher: was von selbst geschieht | Medienkatalog | view_books
 ~ automatisch, Automatik, von allein, DNB, Cover
 @ kopf Das macht das Programm
-- Angaben zum Buch: Holt das Programm zur ISBN. Leere Felder für Autor, Verlag, Jahr, Reihe und Sprache füllt es später aus der Deutschen Nationalbibliothek nach.
+- Angaben zum Buch: Holt das Programm zur ISBN. Leere Felder für Autor, Verlag, Jahr und Sprache füllt es später aus der Deutschen Nationalbibliothek nach, dabei auch die Reihe.
 - Buchbilder: Fehlende sucht das Programm alle sechs Stunden.
 - Klassensätze: Hat mehr als die Hälfte einer Klasse dasselbe Schulbuch, mindestens fünf Kinder, steht es unter Klassensätze bei ihr. Nach der Rückgabe verschwindet es wieder.
 - Neue Exemplare: Bekommen ihre Nummer vom Programm und stehen im Druck-Center unter „Fehlende Etiketten“. Hat der Hauptlieferant die Barcodes bekommen, beklebt er sie selbst, und sie fehlen dort. {edit_copies}
