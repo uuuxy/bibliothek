@@ -1,6 +1,6 @@
 # Datenschutz-Nachweis
 
-Stand: 28.12.2026 (Entwurf)
+Stand: 29.12.2026 (Entwurf)
 
 Eine Übersicht zum Weitergeben an Schulleitung, schulischen Datenschutzbeauftragten und
 Schulträger: was das Programm mit Personendaten tut, woran sich jede Zusage prüfen lässt, was
@@ -61,8 +61,12 @@ Schülerdaten; für den Betrieb ist ein Server der Schule vorgesehen.
 | 2     | dazu Geburtsdatum, Abgangsjahr, Sperrgrund, LUSD-ID, Ausleihen (befristet, Abschnitt 4)  | Admin, Leitung, Mitarbeiter                                             |
 | 3     | dazu Anschrift, Eltern-E-Mail, Telefon, Bemerkung, Foto, Forderungen mit Namen; Altdaten aus der bisherigen Bibliothekssoftware nur in der Auskunft | Admin, Leitung, Mitarbeiter; die Auskunft (Abschnitt 7) Admin und Leitung |
 
+Ist von einem Titel kein Exemplar frei, nennt der Katalog den Tag der nächsten Rückgabe, nicht, wer das
+Buch hat.
+
 Schaltet die Schule das Schülerkonto ein (ab Werk aus), sehen Schüler im Katalog sich selbst: Name,
-Klasse, laufende Ausleihen mit Frist, eigene Vormerkungen. Sie melden sich mit den Zugangsdaten vom
+Klasse, laufende Ausleihen mit Frist und der Zahl ihrer Verlängerungen, eigene Vormerkungen. Eine Sperre
+nennt es nicht. Sie melden sich mit den Zugangsdaten vom
 Schulportal am Verzeichnisdienst der Schule an; das Programm prüft dort Benutzername und Passwort, liest
 Name und Klasse und speichert nichts davon. Passt beides nicht zu genau einem Schüler, bleibt das Konto zu.
 Eine Lücke bleibt: Fehlt ein Kind in der Leserdatei und steht dort ein anderes mit demselben Namen in

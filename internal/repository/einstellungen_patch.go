@@ -29,6 +29,8 @@ type EinstellungenPatch struct {
 	// Normalform (lmfplan.NormalisiereSommerferien) und lehnt Unlesbares ab.
 	Sommerferien               *string `json:"sommerferien,omitempty" recht:"manage_school_settings"`
 	MaxAusleihenSchueler       *int    `json:"max_ausleihen_schueler,omitempty" recht:"manage_school_settings"`
+	MaxVerlaengerungenSchueler *int    `json:"max_verlaengerungen_schueler,omitempty" recht:"manage_school_settings"`
+	FristVerlaengerungTage     *int    `json:"frist_verlaengerung_tage,omitempty" recht:"manage_school_settings"`
 	FristBuchTage              *int    `json:"frist_buch_tage,omitempty" recht:"manage_school_settings"`
 	FristMedienTage            *int    `json:"frist_medien_tage,omitempty" recht:"manage_school_settings"`
 	FristGeraeteTage           *int    `json:"frist_geraete_tage,omitempty" recht:"manage_school_settings"`

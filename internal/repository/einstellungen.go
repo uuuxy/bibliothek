@@ -21,6 +21,11 @@ type SystemEinstellungen struct {
 	// SchuelerkontoAktiv öffnet im Katalog das Schülerkonto: Ausleihen sehen und selbst vormerken,
 	// nach der Anmeldung am Verzeichnisdienst der Schule (tuer.Basis.IstSchuelerkontoOffen).
 	SchuelerkontoAktiv bool `json:"schuelerkonto_aktiv"`
+	// MaxVerlaengerungenSchueler und FristVerlaengerungTage gelten im Schülerkonto: wie oft ein
+	// Schüler eine Ausleihe selbst verlängert (0 überlässt es der Theke) und um wie viele Tage. Die
+	// Theke verlängert um die Leihfrist, ohne Obergrenze.
+	MaxVerlaengerungenSchueler int `json:"max_verlaengerungen_schueler"`
+	FristVerlaengerungTage     int `json:"frist_verlaengerung_tage"`
 	// LMFEingangsjahrgaenge nennt die Jahrgänge, die ihre Bücher erst nach den Sommerferien
 	// bekommen, weil ihre Klassen neu gebildet werden („5, 7"; EingangsjahrgaengeAus).
 	LMFEingangsjahrgaenge string `json:"lmf_eingangsjahrgaenge"`
@@ -164,6 +169,8 @@ func einstellungenVorgabe() *SystemEinstellungen {
 		LMFEingangsjahrgaenge:      lmfEingangsjahrgaengeVorgabe,
 		SommerferienProgramm:       lmfplan.ProgrammEintraege(),
 		MaxAusleihenSchueler:       5,
+		MaxVerlaengerungenSchueler: 2,
+		FristVerlaengerungTage:     21,
 		FristBuchTage:              FristBuchTageVorgabe,
 		FristMedienTage:            FristMedienTageVorgabe,
 		FristGeraeteTage:           FristGeraeteTageVorgabe,
@@ -228,6 +235,10 @@ func setzeEinstellung(e *SystemEinstellungen, schluessel string, wert *string) {
 		setzeStringRoh(wert, &e.Sommerferien)
 	case "max_ausleihen_schueler":
 		setzeInt(wert, &e.MaxAusleihenSchueler)
+	case "max_verlaengerungen_schueler":
+		setzeInt(wert, &e.MaxVerlaengerungenSchueler)
+	case "frist_verlaengerung_tage":
+		setzeInt(wert, &e.FristVerlaengerungTage)
 	case "frist_buch_tage":
 		setzeInt(wert, &e.FristBuchTage)
 	case "frist_medien_tage":

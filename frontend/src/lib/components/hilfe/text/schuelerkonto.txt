@@ -1,5 +1,5 @@
 # Schülerkonto | schuelerkonto | person
-> Schüler sehen im Katalog ihre eigenen Bücher und merken selbst vor
+> Schüler sehen im Katalog ihre eigenen Bücher, verlängern sie und merken selbst vor
 ## Eigene Bücher ansehen | Katalog › Deine Ausleihen | -
 ~ Schülerkonto, Schüler, Übersicht, eigene Ausleihen ansehen, Schulportal, Anmeldung, zu Hause, zuhause
 > Auch Schüler haben eine Übersicht: Im Katalog sehen sie, was sie ausgeliehen haben und bis wann.
@@ -10,8 +10,20 @@
 - Vorgemerkt: Bücher, auf die es wartet. Bei „Abholbereit bis“ liegt das Buch im Abholfach.
 - Vormerkung löschen: Der Papierkorb an der Zeile.
 - Ausgeliehen: Was es hat und bis wann. Die nächste Rückgabe steht oben.
+- Verlängern: Steht an jedem Buch, das länger bleiben darf. Sonst steht dort der Grund.
 * Das Schülerkonto geht auch von zu Hause.
 * Die Schule schaltet es ein unter Einstellungen › Ausleihe & Fristen.
+## Ein Buch selbst verlängern | Katalog › Deine Ausleihen | -
+~ Schülerkonto, Schüler, Kind, Verlängerung, Frist, länger behalten, wie oft, wie lange
+> Ein Kind verlängert im Katalog selbst, so oft und um so viele Tage, wie die Schule es einstellt.
+@ klick selbstverlaengern
+1. Das Kind öffnet „Deine Ausleihen“ und meldet sich mit Benutzername und Passwort vom Schulportal an.
+2. Es klickt am Buch auf „Verlängern“. Der Tag in der Zeile ändert sich.
+* Ab Werk sind es zweimal 21 Tage. Ändern lässt es sich unter Einstellungen › Ausleihe & Fristen. Bei 0 geht es nur an der Theke.
+* Wartet ein anderes Kind auf das Buch, geht es nicht. Auch nicht, wenn es schon überfällig ist.
+* Schulbücher und Geräte verlängert nur die Theke. Ist das Kind gesperrt, steht auch nur „nur an der Theke verlängerbar“ da, nicht der Grund.
+* Jede Verlängerung zählt, auch eine an der Theke.
+* Wer die Schule verlässt, verlängert höchstens bis zum letzten Schultag vor den Sommerferien.
 ## Bücher selbst vormerken | Katalog › Bücher suchen | -
 ~ Schülerkonto, Schüler, Vormerkung, reservieren, Reservierung
 > Ist ein Buch verliehen, merkt ein Kind es im Katalog selbst vor.

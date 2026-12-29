@@ -75,6 +75,7 @@ type Ausleihe struct {
 	RueckgabeFrist   time.Time  `json:"rueckgabe_frist"`
 	RueckgabeAm      *time.Time `json:"rueckgabe_am"`
 	IstHandapparat   bool       `json:"ist_handapparat"`
+	Verlaengerungen  int        `json:"verlaengerungen"`
 	Mahnstufe        int        `json:"mahnstufe"`
 	LetztesMahndatum *time.Time `json:"letztes_mahndatum"`
 	GesuchtSeit      *time.Time `json:"gesucht_seit"`

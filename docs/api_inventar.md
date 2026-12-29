@@ -1,6 +1,6 @@
 # API-Inventar (generiert)
 
-> Generiert von `scripts/api_inventar.sh` am 2026-12-28. Nicht von Hand editieren.
+> Generiert von `scripts/api_inventar.sh` am 2026-12-29. Nicht von Hand editieren.
 
 ## Go-Routen ohne Frontend-Aufrufer
 
@@ -8,6 +8,7 @@
 
 - `DELETE /api/public/schuelerkonto/vormerkungen/{id}`
 - `POST /api/public/schuelerkonto/anmelden`
+- `POST /api/public/schuelerkonto/ausleihen/{ausleihe_id}/verlaengern`
 - `POST /api/public/schuelerkonto/vormerkungen`
 
 ## Frontend-Aufrufe ohne Go-Route (Geister-Aufrufe = Bugs!)
@@ -18,7 +19,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (255)
+## Alle registrierten Routen (257)
 
 - `/`
 - `/favicon.ico`
@@ -133,6 +134,7 @@
 - `GET /api/print/rechnung/{schueler_id}`
 - `GET /api/public/bestellung/{token}`
 - `GET /api/public/bestellung/{token}/etiketten/{groesse}`
+- `GET /api/public/opac/neu`
 - `GET /api/public/opac/suche`
 - `GET /api/public/schuelerkonto`
 - `GET /api/public/schule`
@@ -225,6 +227,7 @@
 - `POST /api/print/zettel`
 - `POST /api/public/bestellung/{token}/bestaetigen`
 - `POST /api/public/schuelerkonto/anmelden`
+- `POST /api/public/schuelerkonto/ausleihen/{ausleihe_id}/verlaengern`
 - `POST /api/public/schuelerkonto/vormerkungen`
 - `POST /api/reservierungen/klassensatz`
 - `POST /api/schadensfaelle/{id}/bezahlt`

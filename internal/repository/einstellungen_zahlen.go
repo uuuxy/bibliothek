@@ -1,6 +1,6 @@
 package repository
 
-// Die fünfzehn Zahlen der Einstellungen und ihre Spanne.
+// Die Zahlen der Einstellungen und ihre Spanne.
 //
 // Eine Zahl außerhalb ihrer Spanne wird abgelehnt und nicht ersetzt: Nur dann sagen Anzeige,
 // Protokoll und Datenbank dasselbe. Ein stiller Ersatzwert speicherte 5, wo der Mensch 0
@@ -35,6 +35,10 @@ type zahlFeld struct {
 func zahlenFelder(p *EinstellungenPatch) []zahlFeld {
 	return []zahlFeld{
 		{"max_ausleihen_schueler", p.MaxAusleihenSchueler, 1, 100, "Max. Ausleihen", ""},
+		// 0 überlässt das Verlängern der Theke. Obergrenze 20: Zwanzigmal drei Wochen sind mehr als ein
+		// Schuljahr, darüber begrenzte die Zahl nichts mehr.
+		{"max_verlaengerungen_schueler", p.MaxVerlaengerungenSchueler, 0, 20, "Max. Verlängerungen", ""},
+		{"frist_verlaengerung_tage", p.FristVerlaengerungTage, 1, 365, "Verlängerung um", "Tagen"},
 		{"frist_buch_tage", p.FristBuchTage, 1, 365, "Leihfrist Bücher", "Tagen"},
 		{"frist_medien_tage", p.FristMedienTage, 1, 365, "Leihfrist Medien", "Tagen"},
 		{"frist_geraete_tage", p.FristGeraeteTage, 1, 365, "Leihfrist Geräte", "Tagen"},

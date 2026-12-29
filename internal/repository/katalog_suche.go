@@ -4,12 +4,13 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
 
-// KatalogTreffer ist ein Titel in der Trefferliste eines Katalogs für Leser: Titelangaben
-// und Zählwerte, keine Ausleih- und keine Personendaten.
+// KatalogTreffer ist ein Titel in der Trefferliste eines Katalogs für Leser: Titelangaben,
+// Zählwerte und der nächste Rückgabetag, keine Personendaten.
 type KatalogTreffer struct {
 	ID, Titel, Autor, ISBN, CoverURL string
 	Reihe                            string
@@ -18,6 +19,8 @@ type KatalogTreffer struct {
 	Verfuegbar, Gesamt, ImZulauf int
 	// Erwartbar zählt die Exemplare, auf die sich warten lässt (sqlExemplarErwartbar).
 	Erwartbar int
+	// ZurueckBis ist der nächste Rückgabetag eines verliehenen Exemplars (sqlFilterZurueckBis).
+	ZurueckBis *time.Time
 }
 
 // KatalogSuche ist eine Anfrage an FindeImKatalog.
@@ -28,7 +31,9 @@ type KatalogSuche struct {
 	Sichtbar     string
 	Suchtext     string
 	SchlagwortID string
-	Grenze       int
+	// TitelIDs beschränkt auf diese Titel und ordnet sie in ihrer Reihenfolge.
+	TitelIDs []string
+	Grenze   int
 }
 
 // SQLKollegiumSichtbar ist das Prädikat des Katalogs in „Mein Portal": jeder Titel mit einem
@@ -41,16 +46,16 @@ func SQLKollegiumSichtbar(titelAlias string) string {
 
 // FindeImKatalog liefert die Titel eines Katalogs in der Ordnung der Ausleihe
 // (sqlTitelanfangZuerst), höchstens s.Grenze, und die Zahl aller Treffer vor der Kappung. Ohne
-// Suchtext und ohne Schlagwort ist die Antwort leer.
+// Suchtext, ohne Schlagwort und ohne Titel ist die Antwort leer.
 //
 // Der öffentliche Katalog und der des Kollegiums suchen über diese eine Abfrage und
-// unterscheiden sich allein in s.Sichtbar. Von den Ausleihen liest sie nur, ob eine läuft;
-// kein Wert einer Ausleihe und kein Leser erreicht die Antwort.
+// unterscheiden sich allein in s.Sichtbar. Von den Ausleihen liest sie nur, ob eine läuft und bis
+// wann; kein Leser erreicht die Antwort.
 //
 // Der Suchtext geht durch die Titelsuche des Programms (sqlTitelTrifft).
 func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]KatalogTreffer, int, error) {
 	s.Suchtext = strings.TrimSpace(s.Suchtext)
-	if s.Suchtext == "" && s.SchlagwortID == "" {
+	if s.Suchtext == "" && s.SchlagwortID == "" && len(s.TitelIDs) == 0 {
 		return []KatalogTreffer{}, 0, nil
 	}
 	bedingungen := []string{s.Sichtbar}
@@ -67,6 +72,11 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 		args = append(args, s.SchlagwortID)
 		bedingungen = append(bedingungen, sqlTitelMitSchlagwort("bt", fmt.Sprintf("$%d", len(args))))
 	}
+	if len(s.TitelIDs) > 0 {
+		args = append(args, s.TitelIDs)
+		bedingungen = append(bedingungen, fmt.Sprintf("bt.id = ANY($%d::uuid[])", len(args)))
+		ordnung = fmt.Sprintf("array_position($%d::uuid[], bt.id)", len(args))
+	}
 
 	// Die Bausteine gehen über %s hinein: Ein '%' darin wäre als Formatstring ein Verb.
 	rows, err := q.Query(ctx, fmt.Sprintf(`
@@ -78,6 +88,7 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 		       COUNT(e.id) FILTER (WHERE %s) AS gesamt,
 		       %s AS im_zulauf,
 		       COUNT(e.id) FILTER (WHERE `+sqlExemplarErwartbar+`) AS erwartbar,
+		       `+sqlFilterZurueckBis+` AS zurueck_bis,
 		       count(*) OVER () AS treffer
 		FROM buecher_titel bt
 		LEFT JOIN buecher_exemplare e ON e.titel_id = bt.id
@@ -97,7 +108,7 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 	for rows.Next() {
 		var t KatalogTreffer
 		if err := rows.Scan(&t.ID, &t.Titel, &t.Autor, &t.ISBN, &t.CoverURL, &t.Reihe, &t.Sprache,
-			&t.Verfuegbar, &t.Gesamt, &t.ImZulauf, &t.Erwartbar, &gesamt); err != nil {
+			&t.Verfuegbar, &t.Gesamt, &t.ImZulauf, &t.Erwartbar, &t.ZurueckBis, &gesamt); err != nil {
 			return nil, 0, fmt.Errorf("katalogtreffer lesen: %w", err)
 		}
 		treffer = append(treffer, t)

@@ -15,9 +15,9 @@ import (
 )
 
 // Die Türen des Schülerkontos im Katalog (/katalog, „Deine Ausleihen“). Ein Schüler sieht dort,
-// was er ausgeliehen und vorgemerkt hat, und merkt selbst vor. Seine Antworten tragen nur, was er
-// über sich braucht: keine Nummer eines Exemplars, keine Notiz der Bibliothek, keine Sperre und
-// keine Forderung.
+// was er ausgeliehen und vorgemerkt hat, verlängert und merkt selbst vor. Seine Antworten tragen nur,
+// was er über sich braucht: keine Nummer eines Exemplars, keine Notiz der Bibliothek, keine Sperre
+// und keine Forderung.
 
 // meldungSchuelerUnbekannt antwortet einem Schüler, dessen Passwort stimmt, zu dem die Leserdatei
 // aber keinen eindeutigen Leser hat.
@@ -83,6 +83,19 @@ type schuelerAusleihe struct {
 	CoverURL       string    `json:"cover_url,omitempty"`
 	IstGeraet      bool      `json:"ist_geraet"`
 	RueckgabeFrist time.Time `json:"rueckgabe_frist"`
+	// Verlaengerbarkeit sagt, ob der Schüler sie selbst verlängern kann, und sonst den Grund. Sie
+	// fehlt, wenn die Einstellung das Verlängern der Theke überlässt.
+	Verlaengerbarkeit service.Verlaengerbarkeit `json:"verlaengerbarkeit,omitempty"`
+	Verlaengerungen   int                       `json:"verlaengerungen"`
+	NochVerlaengerbar int                       `json:"noch_verlaengerbar"`
+}
+
+func schuelerAusleiheAus(a service.EigeneAusleihe) schuelerAusleihe {
+	return schuelerAusleihe{
+		AusleiheID: a.AusleiheID, Titel: a.Titel, ISBN: a.ISBN, CoverURL: a.CoverURL,
+		IstGeraet: a.IstGeraet, RueckgabeFrist: a.RueckgabeFrist,
+		Verlaengerbarkeit: a.Verlaengerbarkeit, Verlaengerungen: a.Verlaengerungen, NochVerlaengerbar: a.NochVerlaengerbar,
+	}
 }
 
 // schuelerVorgemerktes ist ein Titel, auf den der Schüler wartet oder der für ihn bereitliegt.
@@ -101,7 +114,7 @@ type schuelerVorgemerktes struct {
 // seine Vormerkungen (GET /api/public/schuelerkonto).
 func (t *Tueren) Schuelerkonto() http.HandlerFunc {
 	return mitSchueler(func(w http.ResponseWriter, r *http.Request, schueler repository.AktiverSchueler) error {
-		ausleihen, err := repository.NewLeserAbfragen(t.DB.Pool).LadeLaufendeAusleihen(r.Context(), schueler.ID)
+		ausleihen, err := service.LadeEigeneAusleihen(r.Context(), t.DB.Pool, schueler.ID, t.Jetzt())
 		if err != nil {
 			return apierrors.Internal("Fehler beim Laden der Ausleihen", err)
 		}
@@ -115,14 +128,11 @@ func (t *Tueren) Schuelerkonto() http.HandlerFunc {
 			Ausleihen:    make([]schuelerAusleihe, 0, len(ausleihen)),
 			Vormerkungen: make([]schuelerVorgemerktes, 0, len(vormerkungen)),
 		}
-		slices.SortStableFunc(ausleihen, func(a, b repository.LaufendeAusleihe) int {
+		slices.SortStableFunc(ausleihen, func(a, b service.EigeneAusleihe) int {
 			return a.RueckgabeFrist.Compare(b.RueckgabeFrist)
 		})
 		for _, a := range ausleihen {
-			antwort.Ausleihen = append(antwort.Ausleihen, schuelerAusleihe{
-				AusleiheID: a.AusleiheID, Titel: a.Titel, ISBN: a.ISBN, CoverURL: a.CoverURL,
-				IstGeraet: a.IstGeraet, RueckgabeFrist: a.RueckgabeFrist,
-			})
+			antwort.Ausleihen = append(antwort.Ausleihen, schuelerAusleiheAus(a))
 		}
 		// Was bereitliegt, steht oben: Die Abholfrist läuft.
 		slices.SortStableFunc(vormerkungen, func(a, b repository.Vormerkung) int {
@@ -137,6 +147,61 @@ func (t *Tueren) Schuelerkonto() http.HandlerFunc {
 		tuer.AntworteJSON(w, http.StatusOK, antwort)
 		return nil
 	})
+}
+
+// eigeneVerlaengerungAnfrage nennt die Frist, die der Schüler beim Klick sah.
+type eigeneVerlaengerungAnfrage struct {
+	FristBisher time.Time `json:"frist_bisher" validate:"required"`
+}
+
+// EigeneAusleiheVerlaengern verlängert eine Ausleihe des angemeldeten Schülers und liefert sie, wie sie
+// danach in seiner Liste steht; eine fremde findet sie nicht
+// (POST /api/public/schuelerkonto/ausleihen/{ausleihe_id}/verlaengern).
+func (t *Tueren) EigeneAusleiheVerlaengern() http.HandlerFunc {
+	return mitSchueler(func(w http.ResponseWriter, r *http.Request, schueler repository.AktiverSchueler) error {
+		var anfrage eigeneVerlaengerungAnfrage
+		if !tuer.LeseAnfrage(w, r, &anfrage) {
+			return nil
+		}
+		ausleihe, err := service.VerlaengereEigeneAusleihe(
+			r.Context(), t.DB.Pool, schueler.ID, r.PathValue("ausleihe_id"), anfrage.FristBisher, t.Jetzt())
+		if errors.Is(err, service.ErrNichtGefunden) {
+			return apierrors.NotFound("Dieses Buch ist schon zurückgegeben", err)
+		}
+		if meldung := meldungVerlaengernAbgelehnt(err); meldung != "" {
+			return apierrors.Conflict(meldung, err)
+		}
+		if err != nil {
+			return apierrors.Internal("Fehler beim Verlängern", err)
+		}
+		t.MeldeAusleihAenderung(schueler.ID)
+		tuer.AntworteJSON(w, http.StatusOK, schuelerAusleiheAus(ausleihe))
+		return nil
+	})
+}
+
+// meldungVerlaengernAbgelehnt sagt dem Schüler, warum sich seine Ausleihe nicht verlängern lässt; leer
+// für jeden anderen Fehler.
+func meldungVerlaengernAbgelehnt(err error) string {
+	var geaendert *service.FristGeaendertFehler
+	if errors.As(err, &geaendert) {
+		return tuer.MeldungFristSteht(geaendert.Frist)
+	}
+	var abgelehnt *service.VerlaengernAbgelehntFehler
+	if !errors.As(err, &abgelehnt) {
+		return ""
+	}
+	switch abgelehnt.Grund {
+	case service.VerlaengernAndererWartet:
+		return "Ein anderes Kind wartet auf dieses Buch. Bitte gib es pünktlich zurück."
+	case service.VerlaengernHoechstzahl:
+		return "Öfter kannst du dieses Buch nicht verlängern"
+	case service.VerlaengernUeberfaellig:
+		return "Dieses Buch ist überfällig. Bitte bring es in die Bibliothek."
+	case service.VerlaengernSchuljahrEnde:
+		return "Vor den Sommerferien geht es nicht länger"
+	}
+	return "Dieses Buch lässt sich nur an der Theke verlängern"
 }
 
 // eigeneVormerkungAnfrage nennt den Titel, den der Schüler vormerkt.

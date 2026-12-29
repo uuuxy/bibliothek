@@ -56,6 +56,12 @@ const (
 	// selbst zurück. Das Exemplar ist als `e` gebunden.
 	sqlExemplarErwartbar = `e.ist_ausgesondert = false AND (e.ist_ausleihbar = true OR e.bestellstatus IS NOT NULL)`
 
+	// sqlFilterZurueckBis ist in denselben Abfragen der nächste Tag, an dem ein verliehenes Exemplar
+	// zurück sein soll; NULL, wenn keiner bevorsteht. Eine Dauerleihe hat keinen solchen Tag, ein
+	// gesuchtes oder gesperrtes Exemplar steht danach nicht im Regal.
+	sqlFilterZurueckBis = `MIN(a.rueckgabe_frist) FILTER (WHERE e.ist_ausleihbar = true AND e.ist_ausgesondert = false
+		AND NOT a.ist_handapparat AND ` + sqlAusleiheNichtGesucht + ` AND a.rueckgabe_frist > CURRENT_TIMESTAMP)`
+
 	// SQLBestandImZulauf zählt die bestellten, noch nicht eingetroffenen Exemplare.
 	// Dieselbe Grenze wie SQLBestandGesamt, nur die andere Seite von bestellstatus: Beide
 	// zusammen sind alle nicht ausgesonderten Exemplare (sqlTitelHatExemplar).

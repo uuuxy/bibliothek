@@ -60,7 +60,7 @@ test('Jedes Blatt öffnet sich, und jedes seiner Bilder ist geladen', async ({ p
 		}
 	}
 	// Ohne diese Zahlen wäre die Schleife über nichts grün.
-	expect(blaetter).toBe(156);
+	expect(blaetter).toBe(157);
 	expect(bilder).toBeGreaterThan(250);
 });
 

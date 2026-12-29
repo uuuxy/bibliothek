@@ -12,6 +12,7 @@ import (
 
 	"bibliothek/internal/ldaptest"
 	"bibliothek/internal/pgtest"
+	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/routertest"
 	"bibliothek/internal/testdaten"
 	"bibliothek/internal/tuertest"
@@ -25,6 +26,10 @@ const (
 	schuelerAnmeldenPfad  = schuelerkontoPfad + "/anmelden"
 	schuelerVormerkenPfad = schuelerkontoPfad + "/vormerkungen"
 )
+
+func schuelerVerlaengernPfad(ausleiheID string) string {
+	return schuelerkontoPfad + "/ausleihen/" + ausleiheID + "/verlaengern"
+}
 
 // schuelerkontoFall ist der ganze Router mit eingeschaltetem Schülerkonto und einem
 // Verzeichnisdienst, der Mia (7a, in der Leserdatei) und Ole (nicht in der Leserdatei) kennt.
@@ -117,6 +122,10 @@ func kontoZeilen(t *testing.T, rec *httptest.ResponseRecorder) (name, klasse str
 			Titel          string    `json:"titel"`
 			IstGeraet      bool      `json:"ist_geraet"`
 			RueckgabeFrist time.Time `json:"rueckgabe_frist"`
+
+			Verlaengerbarkeit string `json:"verlaengerbarkeit"`
+			Verlaengerungen   int    `json:"verlaengerungen"`
+			NochVerlaengerbar int    `json:"noch_verlaengerbar"`
 		} `json:"ausleihen"`
 		Vormerkungen []struct {
 			bild
@@ -223,6 +232,86 @@ func TestSchuelerkonto_AnmeldenSehenVormerkenLoeschen(t *testing.T) {
 	rec = f.rufe(http.MethodDelete, schuelerVormerkenPfad+"/"+neu.ID, "", token)
 	if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusNotFound || got != "Diese Vormerkung gibt es nicht mehr" {
 		t.Errorf("zweites Löschen = %d %q, erwartet 404", rec.Code, got)
+	}
+}
+
+// Mia verlängert ihr Buch: Die Antwort ist die Ausleihe, wie die Liste sie danach zeigt. Geht es nicht,
+// sagt die Antwort in einem Satz, warum. Ein Satz über Tom steht nirgends, nur dass jemand wartet.
+func TestSchuelerkonto_Verlaengern(t *testing.T) {
+	f := legeSchuelerkontoFallAn(t)
+	tom := testdaten.LegeSchuelerAn(t, f.pool, "SK-TOM", "Tom", "07A")
+	token := f.meldeAn(t)
+	inZehnTagen := schulzeit.TagesEnde(schulzeit.Jetzt().AddDate(0, 0, 10))
+	verlaengere := func(ausleiheID string, gezeigt time.Time) *httptest.ResponseRecorder {
+		t.Helper()
+		return f.rufe(http.MethodPost, schuelerVerlaengernPfad(ausleiheID), `{"frist_bisher":"`+gezeigt.Format(time.RFC3339)+`"}`, token)
+	}
+
+	ausleihe := testdaten.LegeAusleiheMitFristAn(t, f.pool, f.mia, "Verlängerbar", inZehnTagen)
+	rec := verlaengere(ausleihe, inZehnTagen)
+	type zeile struct {
+		AusleiheID        string    `json:"ausleihe_id"`
+		RueckgabeFrist    time.Time `json:"rueckgabe_frist"`
+		Verlaengerbarkeit string    `json:"verlaengerbarkeit"`
+		Verlaengerungen   int       `json:"verlaengerungen"`
+		NochVerlaengerbar int       `json:"noch_verlaengerbar"`
+	}
+	var got zeile
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("Verlängern = %d %s (%v), erwartet 200", rec.Code, rec.Body.String(), err)
+	}
+	neueFrist := testdaten.LadeFrist(t, f.pool, ausleihe)
+	if neueFrist.Before(inZehnTagen.AddDate(0, 0, 21).Add(-time.Hour)) || !got.RueckgabeFrist.Equal(neueFrist) {
+		t.Errorf("Frist in der Antwort %v, gespeichert %v, erwartet beide mindestens 21 Tage nach %v", got.RueckgabeFrist, neueFrist, inZehnTagen)
+	}
+	got.RueckgabeFrist = time.Time{}
+	if diff := cmp.Diff(zeile{AusleiheID: ausleihe, Verlaengerbarkeit: "moeglich", Verlaengerungen: 1, NochVerlaengerbar: 1}, got); diff != "" {
+		t.Errorf("Antwort (-erwartet +ist):\n%s", diff)
+	}
+
+	lege := func(titel, sql string, frist time.Time, args ...any) string {
+		t.Helper()
+		id := testdaten.LegeAusleiheMitFristAn(t, f.pool, f.mia, titel, frist)
+		if sql != "" {
+			if _, err := f.pool.Exec(t.Context(), sql, append([]any{id}, args...)...); err != nil {
+				t.Fatalf("%s: %v", titel, err)
+			}
+		}
+		return id
+	}
+	const vormerken = `INSERT INTO vormerkungen (titel_id, schueler_id) SELECT e.titel_id, $2
+		FROM ausleihen a JOIN buecher_exemplare e ON e.id = a.exemplar_id WHERE a.id = $1`
+	ueberfaellig := schulzeit.TagesEnde(schulzeit.Jetzt().AddDate(0, 0, -3))
+	for _, fall := range []struct {
+		name, ausleiheID string
+		gezeigt          time.Time
+		status           int
+		meldung          string
+	}{
+		{"mit der alten Frist", ausleihe, inZehnTagen, http.StatusConflict,
+			"Die Frist steht schon auf dem " + neueFrist.In(schulzeit.Zone()).Format("02.01.2006")},
+		{"Tom wartet", lege("Begehrt", vormerken, inZehnTagen, tom), inZehnTagen, http.StatusConflict,
+			"Ein anderes Kind wartet auf dieses Buch. Bitte gib es pünktlich zurück."},
+		{"zweimal verlängert", lege("Lang", `UPDATE ausleihen SET verlaengerungen = 2 WHERE id = $1`, inZehnTagen), inZehnTagen,
+			http.StatusConflict, "Öfter kannst du dieses Buch nicht verlängern"},
+		{"überfällig", lege("Spät", "", ueberfaellig), ueberfaellig, http.StatusConflict,
+			"Dieses Buch ist überfällig. Bitte bring es in die Bibliothek."},
+		{"gesucht", lege("Gesucht", `UPDATE ausleihen SET gesucht_seit = now() WHERE id = $1`, inZehnTagen), inZehnTagen,
+			http.StatusConflict, "Dieses Buch lässt sich nur an der Theke verlängern"},
+		{"bei Tom", testdaten.LegeAusleiheMitFristAn(t, f.pool, tom, "Bei Tom", inZehnTagen), inZehnTagen,
+			http.StatusNotFound, "Dieses Buch ist schon zurückgegeben"},
+	} {
+		vorher := testdaten.LadeFrist(t, f.pool, fall.ausleiheID)
+		rec := verlaengere(fall.ausleiheID, fall.gezeigt)
+		if got := tuertest.Fehlermeldung(t, rec); rec.Code != fall.status || got != fall.meldung {
+			t.Errorf("Verlängern, %s = %d %q, erwartet %d %q", fall.name, rec.Code, got, fall.status, fall.meldung)
+		}
+		if nachher := testdaten.LadeFrist(t, f.pool, fall.ausleiheID); !nachher.Equal(vorher) {
+			t.Errorf("Verlängern, %s: Frist %v, erwartet unverändert %v", fall.name, nachher, vorher)
+		}
+	}
+	if rec := f.rufe(http.MethodPost, schuelerVerlaengernPfad(ausleihe), `{}`, token); rec.Code != http.StatusBadRequest {
+		t.Errorf("Verlängern ohne die gezeigte Frist = %d %s, erwartet 400", rec.Code, rec.Body.String())
 	}
 }
 
@@ -391,6 +480,7 @@ func TestSchuelerkonto_NurMitEigenemToken(t *testing.T) {
 	tueren := []struct{ methode, pfad string }{
 		{http.MethodGet, schuelerkontoPfad},
 		{http.MethodPost, schuelerVormerkenPfad},
+		{http.MethodPost, schuelerVerlaengernPfad("11111111-1111-4111-8111-111111111111")},
 		{http.MethodDelete, schuelerVormerkenPfad + "/11111111-1111-4111-8111-111111111111"},
 	}
 	pruefeAbgewiesen := func(fall, token string) {

@@ -30,6 +30,9 @@ func TestEinstellungenSchreiben_ZahlAusserhalbDerSpanneWirdAbgelehnt(t *testing.
 		{"Ausleihen 5", `{"max_ausleihen_schueler": 5}`, http.StatusOK},
 		{"Ausleihen 0", `{"max_ausleihen_schueler": 0}`, http.StatusBadRequest},
 		{"Ausleihen 101", `{"max_ausleihen_schueler": 101}`, http.StatusBadRequest},
+		{"Verlängerungen 0 überlässt es der Theke", `{"max_verlaengerungen_schueler": 0}`, http.StatusOK},
+		{"Verlängerungen 21", `{"max_verlaengerungen_schueler": 21}`, http.StatusBadRequest},
+		{"Verlängerung um 0 Tage", `{"frist_verlaengerung_tage": 0}`, http.StatusBadRequest},
 		{"Überfällige 1", `{"max_overdue_items": 1}`, http.StatusOK},
 		{"Überfällige 999999", `{"max_overdue_items": 999999}`, http.StatusBadRequest},
 		{"Karenz 0 ist ein Wert", `{"abgaenger_karenz_tage": 0}`, http.StatusOK},
@@ -55,7 +58,7 @@ func TestEinstellungenSchreiben_ZahlAusserhalbDerSpanneWirdAbgelehnt(t *testing.
 
 // Die Meldung nennt das Feld beim Namen, unter dem es in der Oberfläche steht, und
 // sagt, dass nichts gespeichert wurde. Eine 400 ohne Feldnamen schickt den Menschen
-// in ein Formular mit fünfzehn Zahlen.
+// in ein Formular voller Zahlen.
 func TestEinstellungenSchreiben_MeldungNenntFeldUndSpanne(t *testing.T) {
 	repo := &einstellungsAttrappe{}
 	w := speichereAlsAdmin(t, &tuer.Basis{}, repo, `{"max_overdue_items": 999999, "frist_buch_tage": 0}`)

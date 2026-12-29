@@ -79,6 +79,7 @@ var listenGrenze = map[string]string{
 	"GET /api/public/schuelerkonto $.ausleihen":                           "keine Obergrenze in der Abfrage; die laufenden Ausleihen des einen angemeldeten Schülers (repository.LadeLaufendeAusleihen)",
 	"GET /api/public/schuelerkonto $.vormerkungen":                        "keine Obergrenze in der Abfrage; die Vormerkungen des einen angemeldeten Schülers, selbst legt er höchstens so viele an, wie er ausleihen darf (repository.LegeEigeneAn)",
 	"GET /api/public/opac/suche $":                                        "LIMIT 50 (opacGrenze, internal/api/portal/opac.go; repository.FindeImKatalog)",
+	"GET /api/public/opac/neu $":                                          "LIMIT 10 (monitorNeuAnzahl, internal/repository/oeffentlich.go)",
 	"GET /api/mail-templates $":                                           "keine Obergrenze in der Abfrage; je Art der Vorlage eine Zeile, typ ist eindeutig (UNIQUE in mail_vorlagen; repository.LadeMailVorlagen)",
 	"GET /api/admin/system/betriebsbereitschaft $.befunde":                "einundzwanzig feste Bereiche, je einer ein Befund (bereitschaft.Pruefe)",
 	"GET /api/admin/system/fehler-im-log $.meldungen":                     "höchstens hundert, je Meldung eine Zeile; bei mehr fällt die Meldung, deren letzte Zeile am längsten zurückliegt (hoechstzahlGruppen, internal/pkg/logger/fehlerstand.go)",

@@ -877,57 +877,71 @@
 		"bild": {
 			"name": "k-eausleihe",
 			"b": 708,
-			"h": 660
+			"h": 760
 		},
 		"stellen": {
 			"Leihfrist Bücher": {
 				"x": 0.56,
-				"y": 22.12,
+				"y": 19.21,
 				"b": 21.33,
-				"h": 5.45,
+				"h": 4.74,
 				"ecke": "rechts"
 			},
 			"Leihfrist Medien": {
 				"x": 26.41,
-				"y": 22.12,
+				"y": 19.21,
 				"b": 21.33,
-				"h": 5.45,
+				"h": 4.74,
 				"ecke": "rechts"
 			},
 			"Leihfrist Geräte": {
 				"x": 52.26,
-				"y": 22.12,
+				"y": 19.21,
 				"b": 21.33,
-				"h": 5.45,
+				"h": 4.74,
 				"ecke": "rechts"
 			},
 			"Max. Ausleihen": {
 				"x": 78.11,
-				"y": 22.12,
+				"y": 19.21,
 				"b": 21.33,
-				"h": 5.45,
+				"h": 4.74,
 				"ecke": "rechts"
 			},
 			"Eingangsjahrgänge": {
 				"x": 0.56,
-				"y": 37.42,
+				"y": 32.5,
 				"b": 21.33,
-				"h": 5.45,
+				"h": 4.74,
 				"ecke": "rechts"
 			},
 			"Ferien-Leseclub": {
 				"x": 92.09,
-				"y": 57.27,
+				"y": 49.74,
 				"b": 7.34,
-				"h": 4.85,
+				"h": 4.21,
 				"ecke": "unten"
 			},
 			"Schülerkonto im Katalog": {
 				"x": 92.09,
-				"y": 75.61,
+				"y": 65.66,
 				"b": 7.34,
-				"h": 4.85,
+				"h": 4.21,
 				"ecke": "unten"
+			},
+			"Max. Verlängerungen": {
+				"x": 0.56,
+				"y": 79.61,
+				"b": 21.33,
+				"h": 4.74,
+				"ecke": "rechts"
+			},
+			"Verlängerung um": {
+				"x": 26.41,
+				"y": 79.61,
+				"b": 21.33,
+				"h": 4.74,
+				"ecke": "rechts"
 			}
 		}
 	},
@@ -2925,6 +2939,36 @@
 				"y": 65.25,
 				"b": 11.85,
 				"h": 3.71,
+				"ecke": "daneben"
+			},
+			"Verlängern": {
+				"x": 84.31,
+				"y": 72.66,
+				"b": 12.54,
+				"h": 4.94,
+				"ecke": "rechts"
+			}
+		}
+	},
+	"opac": {
+		"bild": {
+			"name": "k-opac",
+			"b": 1000,
+			"h": 649
+		},
+		"stellen": {
+			"Neu eingetroffen": {
+				"x": 7.6,
+				"y": 29.66,
+				"b": 16.4,
+				"h": 4.31,
+				"ecke": "daneben"
+			},
+			"Zurück bis": {
+				"x": 73.3,
+				"y": 92.91,
+				"b": 17.9,
+				"h": 3.08,
 				"ecke": "daneben"
 			}
 		}

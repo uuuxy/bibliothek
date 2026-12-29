@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-12-28. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
+Stand: 2026-12-29. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
 Blatt mit den Schritten, den Meldungen und dem Recht, das sie verlangt. Sie öffnet beim Kapitel der
 Seite, von der man kommt, und zeigt jedem die Blätter zu dem, was er darf. Gebucht wird dort nichts,
 auch ein Scan nicht; zurück führt ein Klick auf den vorigen Menüpunkt, das Konto an der Theke ist dann
@@ -17,10 +17,13 @@ verweisen die §-Angaben hin.
 - Beide tragen den Namen der Schule aus _Einstellungen → Schule_.
 - **Katalog** (`https://<schule>/katalog`): höchstens 50 Treffer; gibt es mehr, steht die
   Gesamtzahl darüber. Vorn steht, wessen Titel mit den getippten Wörtern beginnt, wie an der
-  Ausleihe. Je Titel stehen Cover und „N von M verfügbar“.
+  Ausleihe. Je Titel stehen Cover und „N von M verfügbar“, dazu „Zurück bis“ mit dem Tag der nächsten
+  Rückgabe, wenn keins frei ist. Vor der Suche stehen dort die Bücher der Monitorfolie _Neu eingetroffen_.
 - **Schülerkonto** im Katalog, wenn es unter _Einstellungen → Ausleihe & Fristen_ eingeschaltet ist:
   Unter „Deine Ausleihen“ sehen Schüler nach der Anmeldung mit den Zugangsdaten vom Schulportal ihre
-  Bücher mit dem Tag der Rückgabe. Was ganz verliehen ist, merken sie in der Suche vor, höchstens so
+  Bücher mit dem Tag der Rückgabe und verlängern sie selbst, so oft und um so viele Tage, wie es dort
+  unter dem Schalter steht. Jede Verlängerung zählt, auch eine an der Theke; nicht verlängern lässt sich,
+  worauf ein anderes Kind wartet, was überfällig ist, ein Schulbuch und ein Gerät. Was ganz verliehen ist, merken sie in der Suche vor, höchstens so
   viele Bücher, wie _Max. Ausleihen_ erlaubt. An der Theke ist es eine Vormerkung wie jede andere. Eine
   Nachricht bekommt das Kind nicht; „Abholbereit bis“ steht unter „Deine Ausleihen“. Löscht es die
   Vormerkung, erfährt die Theke das nicht. Lässt der Server den Katalog nur im Schulnetz zu, geht auch
@@ -517,6 +520,8 @@ aufzuheben oder zu übergehen. Ein Durchgang mit einem Screenreader hat nicht st
   nicht am Rechner; das Programm liest den Bindestrich auch vorher, andere Programme am Rechner erst
   danach. Ausdrucken für den eigenen Betrieb erlaubt die Anleitung in ihrem Impressum; ins Programm
   kommt sie nur als Link, weil sein Code öffentlich ist.
+- **Ein Kind liest „nur an der Theke verlängerbar“:** Es ist ein Gerät, das Buch ist als gesucht gemeldet
+  oder das Kind gesperrt; das Schülerkonto nennt den Grund nicht. Er steht in der Leserakte. (§16.4)
 - **Ein Kind kommt nicht in sein Schülerkonto** („wir finden dich nicht eindeutig in der Leserdatei“):
   Name und Klasse müssen in der Leserdatei stehen wie im Schulportal; ein zweiter Vorname darf auf
   einer Seite fehlen. Nach den Sommerferien trifft es Kinder, die in einen anderen Zug oder in die

@@ -39,6 +39,11 @@ type LaufendeAusleihe struct {
 	// GesuchtSeit steht, wenn das Buch als gesucht gemeldet ist (ausleihe_gesucht.go); die Akte
 	// zeigt dann „Gesucht“ an der Zeile.
 	GesuchtSeit *time.Time `json:"gesucht_seit,omitempty"`
+	// Verlaengerungen und AndererWartet entscheiden mit, ob ein Schüler selbst verlängern kann
+	// (service.LadeEigeneAusleihen): wie oft die Ausleihe schon verlängert wurde, und ob ein anderer
+	// Schüler auf den Titel wartet, der ihn abholen darf. Die Akte zeigt beides nicht.
+	Verlaengerungen int  `json:"-"`
+	AndererWartet   bool `json:"-"`
 }
 
 // HatFoto sagt, ob zu dem Leser ein verschlüsseltes Foto gespeichert ist.
@@ -66,9 +71,14 @@ func (a *LeserAbfragen) ZaehleOffeneSchaeden(ctx context.Context, leserID string
 	return ZaehleOffeneSchaeden(ctx, a.db, leserID)
 }
 
+// LadeLaufendeAusleihen liest die offenen Ausleihen des Lesers, wie die Funktion gleichen Namens.
+func (a *LeserAbfragen) LadeLaufendeAusleihen(ctx context.Context, leserID string) ([]LaufendeAusleihe, error) {
+	return LadeLaufendeAusleihen(ctx, a.db, leserID)
+}
+
 // LadeLaufendeAusleihen liest die offenen Ausleihen des Lesers mit Exemplar und Titel oder mit
 // dem Gerät, die jüngste zuerst, am selben Tag nach Titel.
-func (a *LeserAbfragen) LadeLaufendeAusleihen(ctx context.Context, leserID string) ([]LaufendeAusleihe, error) {
+func LadeLaufendeAusleihen(ctx context.Context, q Datenbank, leserID string) ([]LaufendeAusleihe, error) {
 	query := `
 		SELECT
 			COALESCE(e.id, g.id),
@@ -83,7 +93,11 @@ func (a *LeserAbfragen) LadeLaufendeAusleihen(ctx context.Context, leserID strin
 			a.rueckgabe_frist,
 			a.ist_handapparat,
 			a.geraet_id IS NOT NULL,
-			a.gesucht_seit
+			a.gesucht_seit,
+			a.verlaengerungen,
+			EXISTS (SELECT 1 FROM vormerkungen v JOIN schueler s ON s.id = v.schueler_id
+				WHERE v.titel_id = e.titel_id AND v.status = 'wartend' AND v.schueler_id <> a.schueler_id
+				  AND ` + sqlWartenderDarfAbholen + `)
 		FROM ausleihen a
 		LEFT JOIN buecher_exemplare e ON a.exemplar_id = e.id
 		LEFT JOIN buecher_titel t ON e.titel_id = t.id
@@ -91,7 +105,7 @@ func (a *LeserAbfragen) LadeLaufendeAusleihen(ctx context.Context, leserID strin
 		WHERE a.schueler_id = $1 AND a.rueckgabe_am IS NULL
 		ORDER BY a.ausgeliehen_am DESC, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, COALESCE(e.barcode_id, g.barcode_id)
 	`
-	rows, err := a.db.Query(ctx, query, leserID)
+	rows, err := q.Query(ctx, query, leserID)
 	if err != nil {
 		return nil, err
 	}
@@ -114,6 +128,8 @@ func (a *LeserAbfragen) LadeLaufendeAusleihen(ctx context.Context, leserID strin
 			&b.IstDauerleihe,
 			&b.IstGeraet,
 			&b.GesuchtSeit,
+			&b.Verlaengerungen,
+			&b.AndererWartet,
 		); err != nil {
 			return nil, err
 		}

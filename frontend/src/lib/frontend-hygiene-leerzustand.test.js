@@ -70,6 +70,10 @@ const AUSNAHMEN = {
 		1,
 		'Treffer in den Texten, die im Programm stecken; es gibt keinen Abruf'
 	],
+	'src/lib/components/katalog/OpacNeu.svelte': [
+		1,
+		'die Bitte zu suchen, kein „nichts da“: Sie gilt auch, wenn die neuen Bücher nicht geladen sind'
+	],
 	'src/lib/components/katalog/OpacAusleihen.svelte': [
 		1,
 		'steht nur, wenn das Schülerkonto geladen ist; sonst steht dort die Anmeldung mit dem Grund'

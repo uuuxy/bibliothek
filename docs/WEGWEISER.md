@@ -1,6 +1,6 @@
 # Wegweiser — wo steht was
 
-Stand: 28.12.2026
+Stand: 29.12.2026
 
 Eine Seite für den Einstieg in den Code: der Weg einer Anfrage, vom Menüpunkt zum Ordner und
 für häufige Änderungen die Stelle. Warum etwas so gebaut ist, steht in
@@ -51,7 +51,7 @@ die Beschreibung ihres Themas, die übrigen Dateien des Ordners je eine Sache.
 | Benutzer & Rechte                       | `components/benutzer/Berechtigungen.svelte`                                                                                                             | `internal/api/benutzer/benutzer.go`         |
 | Einstellungen, System-Logs              | `components/einstellungen/Einstellungen.svelte`, `components/system/SystemLogs.svelte`                                                                  | `internal/api/system/system.go`             |
 | Mein Portal, öffentlicher Katalog       | `components/portal/KollegiumPortal.svelte`, `components/katalog/OpacSuche.svelte`                                                                       | `internal/api/portal/portal.go`             |
-| Schülerkonto im Katalog                 | `components/katalog/OpacAusleihen.svelte`, Anmeldung und Token in `components/katalog/eigenesKonto.svelte.js`                                            | `internal/api/portal/schuelerkonto.go`      |
+| Schülerkonto im Katalog                 | `components/katalog/OpacAusleihen.svelte`, Anmeldung und Token in `components/katalog/eigenesKonto.svelte.js`                                            | `internal/api/portal/schuelerkonto.go`, Verlängern in `internal/service/verlaengerung.go` |
 | Hilfe                                   | `components/hilfe/Hilfe.svelte`, Texte in `components/hilfe/text/`                                                                                      | keine, der Inhalt steckt in der Oberfläche  |
 
 Die Abfragen aller Themen stehen in `internal/repository/`, je Sache eine Datei; die des Medienkatalogs

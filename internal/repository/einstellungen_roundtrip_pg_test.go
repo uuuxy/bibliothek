@@ -115,6 +115,8 @@ func TestEinstellungenRoundtrip_KategorieSpeichernLaesstDenRestInRuhe(t *testing
 		FerienLeseclubZieldatum:    ptr("2027-01-06"),
 		LMFEingangsjahrgaenge:      ptr("5, 6"),
 		MaxAusleihenSchueler:       ptr(9),
+		MaxVerlaengerungenSchueler: ptr(4),
+		FristVerlaengerungTage:     ptr(11),
 		FristBuchTage:              ptr(28),
 		FristMedienTage:            ptr(10),
 		UeberfaelligKarenzTage:     ptr(20),
@@ -153,6 +155,8 @@ func TestEinstellungenRoundtrip_KategorieSpeichernLaesstDenRestInRuhe(t *testing
 		soll int
 	}{
 		{"max_ausleihen_schueler", nachher.MaxAusleihenSchueler, 9},
+		{"max_verlaengerungen_schueler", nachher.MaxVerlaengerungenSchueler, 4},
+		{"frist_verlaengerung_tage", nachher.FristVerlaengerungTage, 11},
 		{"frist_buch_tage", nachher.FristBuchTage, 28},
 		{"frist_medien_tage", nachher.FristMedienTage, 10},
 		{"max_overdue_days", nachher.UeberfaelligKarenzTage, 20},

@@ -234,10 +234,11 @@ Bewusst öffentlich sind:
 
 | Endpunkt                                                                                      | Warum unbedenklich                                                                                                                                                                                                                      |
 | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/public/opac/suche`                                                                  | Katalogsuche: Titel/Autor/Verfügbarkeit, keine personenbezogenen Daten. LMF-Schulbücher sind ausgefiltert.                                                                                                                              |
+| `GET /api/public/opac/suche`                                                                  | Katalogsuche: Titel/Autor/Verfügbarkeit, dazu der Tag der nächsten Rückgabe, wenn keins frei ist; keine personenbezogenen Daten. LMF-Schulbücher sind ausgefiltert.                                                                     |
+| `GET /api/public/opac/neu`                                                                    | Die Bücher, mit denen der Katalog öffnet: dieselben wie auf dem Monitor, mit denselben Angaben wie in der Suche.                                                                                                                        |
 | `GET /api/monitor/slides`                                                                     | Bibliotheks-Monitor: Buchdaten, an einem Tag des LMF-Plans dessen Zeilen (Klassennamen, Vermerk).                                                                                                                                                                                                     |
 | `GET /api/images/cover`, `/uploads/`                                                          | Cover-Bilder (SSRF-Host-Allowlist). Schülerfotos liegen **nicht** hier, sondern AES-verschlüsselt in der Datenbank. Grenzen siehe unten.                                                                                                |
-| `POST /api/public/schuelerkonto/anmelden`                                                     | Anmeldung am Schülerkonto, selbst-authentifizierend. Die drei Türen dahinter (`/api/public/schuelerkonto`, `…/vormerkungen`) verlangen das Token des Schülerkontos, siehe unten.                                                        |
+| `POST /api/public/schuelerkonto/anmelden`                                                     | Anmeldung am Schülerkonto, selbst-authentifizierend. Die vier Türen dahinter (`/api/public/schuelerkonto`, `…/ausleihen/{ausleihe_id}/verlaengern`, `…/vormerkungen`) verlangen das Token des Schülerkontos, siehe unten.               |
 | `GET /api/csrf-token`, `/api/auth/*`, `POST /login`                                           | Bootstrap bzw. selbst-authentifizierend.                                                                                                                                                                                                |
 | `GET /api/public/bestellung/{token}` + `/etiketten/{groesse}?format=…` + `POST …/bestaetigen` | Bestätigungs-Link an den Lieferanten — siehe unten. `format` wählt das Bogenraster der kleinen Etiketten und wird gegen die Allowlist in `internal/pdf/etikett_formate.go` geprüft: Unbekanntes ergibt **400**, nicht stillschweigend die Vorgabe. |
 | `GET /health`                                                                                 | Betriebszustand: antwortet nur `healthy` oder `unhealthy` (Datenbank erreichbar oder nicht), keine Daten.                                                                                                                               |
@@ -280,8 +281,8 @@ Zuschnitt begrenzt den Schaden:
 
 ### Schülerkonto im Katalog
 
-Schüler sehen dort nach der Anmeldung am Verzeichnisdienst ihre laufenden Ausleihen und merken vor
-([FACHKONZEPT.md](FACHKONZEPT.md) §16.4, [ARCHITEKTUR.md](ARCHITEKTUR.md) A31). Ab Werk ist es aus. Ob der
+Schüler sehen dort nach der Anmeldung am Verzeichnisdienst ihre laufenden Ausleihen, verlängern sie und
+merken vor ([FACHKONZEPT.md](FACHKONZEPT.md) §16.4, [ARCHITEKTUR.md](ARCHITEKTUR.md) A31). Ab Werk ist es aus. Ob der
 Katalog auch aus dem Internet erreichbar ist, legt der Server fest (A29); was hier steht, gilt in beiden
 Fällen.
 
@@ -295,9 +296,10 @@ Fällen.
   auch eine offene Anmeldung zu, und das Buch, für das sie aufging, ist vergessen (Gate
   `frontend/src/lib/components/katalog/OpacSchuelerkonto.test.js`). Ein Passwort zu speichern bietet der
   Browser an, nicht die Seite; an solchen Rechnern gehört das in seinen Einstellungen ausgeschaltet.
-- **Nur Eigenes:** Wer der Schüler ist, sagt das Token, keine Angabe der Anfrage; eine fremde Vormerkung
-  findet die Tür nicht (404). Die Antwort trägt Name, Klasse, Titel und Fristen, sonst nichts (Gate
-  `internal/api/portal/schuelerkonto_pg_test.go`).
+- **Nur Eigenes:** Wer der Schüler ist, sagt das Token, keine Angabe der Anfrage; eine fremde Ausleihe
+  oder Vormerkung findet die Tür nicht (404). Die Antwort trägt Name, Klasse, Titel, Fristen und ob sich
+  verlängern lässt, sonst nichts (Gate `internal/api/portal/schuelerkonto_pg_test.go`). Hält eine Sperre
+  das Verlängern auf, steht da dasselbe wie an einem Gerät: „nur an der Theke verlängerbar“.
 - **Im Zweifel keine Liste:** Passen Name und Klasse nicht zu genau einem Schüler, bleibt das Konto zu.
   Nicht zu erkennen ist ein Namensvetter in derselben Klasse oder im selben Zug des Nachbarjahrgangs,
   wenn das Kind selbst in der Leserdatei fehlt oder dort eine andere Klasse oder andere Vornamen hat:

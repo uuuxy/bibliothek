@@ -41,13 +41,14 @@ import (
 // Routen, die kein Fachrecht tragen (können) — mit Begründung, wie es sich für eine
 // Ausnahmeliste gehört.
 var schreibwegeOhneFachrecht = map[string]string{
-	"POST /api/public/bestellung/{token}/bestaetigen":    "Bestätigungs-Link des Lieferanten: der 256-Bit-Token IST der Ausweis",
-	"POST /api/public/schuelerkonto/anmelden":            "Anmeldung am Schülerkonto — es existiert noch kein Token",
-	"POST /api/public/schuelerkonto/vormerkungen":        "Schülerkonto: das Token des Schülers, geprüft in schuelerkonto_pg_test.go",
-	"DELETE /api/public/schuelerkonto/vormerkungen/{id}": "Schülerkonto: das Token des Schülers, geprüft in schuelerkonto_pg_test.go",
-	"POST /api/auth/refresh":                             "Auth-Endpunkt, validiert das Token selbst",
-	"POST /api/auth/logout":                              "Auth-Endpunkt",
-	"POST /login":                                        "Login — es existiert noch keine Sitzung",
+	"POST /api/public/bestellung/{token}/bestaetigen":                    "Bestätigungs-Link des Lieferanten: der 256-Bit-Token IST der Ausweis",
+	"POST /api/public/schuelerkonto/anmelden":                            "Anmeldung am Schülerkonto — es existiert noch kein Token",
+	"POST /api/public/schuelerkonto/vormerkungen":                        "Schülerkonto: das Token des Schülers, geprüft in schuelerkonto_pg_test.go",
+	"POST /api/public/schuelerkonto/ausleihen/{ausleihe_id}/verlaengern": "Schülerkonto: das Token des Schülers, geprüft in schuelerkonto_pg_test.go",
+	"DELETE /api/public/schuelerkonto/vormerkungen/{id}":                 "Schülerkonto: das Token des Schülers, geprüft in schuelerkonto_pg_test.go",
+	"POST /api/auth/refresh":                                             "Auth-Endpunkt, validiert das Token selbst",
+	"POST /api/auth/logout":                                              "Auth-Endpunkt",
+	"POST /login":                                                        "Login — es existiert noch keine Sitzung",
 }
 
 // fuellwert ersetzt die Platzhalter einer Route. UUIDs sind Pflicht: Die Prüfung der UUID sitzt

@@ -95,7 +95,7 @@ func (d *AusleihDienst) bestimmeFristAm(ctx context.Context, exemplar *repositor
 		return frist, nil
 	}
 	// Ein Abgänger ist nach den Sommerferien nicht mehr an der Schule: Der Leseclub gilt für ihn
-	// nicht (AbgaengerFrist).
+	// nicht (abgaengerFrist).
 	if !repository.IstAbschlussklasse(klasse) {
 		if frist, ok := leseclubFrist(exemplar, einst, heute); ok {
 			return frist, nil
@@ -114,20 +114,20 @@ func (d *AusleihDienst) bestimmeFristAm(ctx context.Context, exemplar *repositor
 	return fristOhneSchulbuch(frist, exemplar, klasse, einst.Sommerferien, heute), nil
 }
 
-// fristOhneSchulbuch wendet AbgaengerFrist auf alles an, was kein Lernmittel ist: Schulbücher
+// fristOhneSchulbuch wendet abgaengerFrist auf alles an, was kein Lernmittel ist: Schulbücher
 // haben ihre eigene Regel.
 func fristOhneSchulbuch(frist time.Time, exemplar *repository.Exemplar, klasse, sommerferien string, heute time.Time) time.Time {
 	if exemplar.IstLernmittel {
 		return frist
 	}
-	return AbgaengerFrist(frist, klasse, lmfplan.FerientabelleAus(sommerferien), heute)
+	return abgaengerFrist(frist, klasse, lmfplan.FerientabelleAus(sommerferien), heute)
 }
 
-// AbgaengerFrist begrenzt die Frist eines Abgängers auf den letzten Schultag vor den Sommerferien,
+// abgaengerFrist begrenzt die Frist eines Abgängers auf den letzten Schultag vor den Sommerferien,
 // mit denen er die Schule verlässt; wer danach noch ausleiht, bekommt das Ende des Tages. Für
 // Schulbücher gilt sie nicht, die haben ihre eigene Regel. Ohne bekannte Sommerferien bleibt die
 // Frist, wie sie ist.
-func AbgaengerFrist(frist time.Time, klasse string, kalender lmfplan.Ferientabelle, heute time.Time) time.Time {
+func abgaengerFrist(frist time.Time, klasse string, kalender lmfplan.Ferientabelle, heute time.Time) time.Time {
 	if !repository.IstAbschlussklasse(klasse) {
 		return frist
 	}

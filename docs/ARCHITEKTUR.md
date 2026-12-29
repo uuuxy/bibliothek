@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 28.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 29.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -35,7 +35,7 @@ mit Zeilennummer; `docs/dateiverweise_test.go` hält jeden Pfad gegen das Reposi
 
 ## 1. Einführung und Ziele
 
-Stand: 28.12.2026
+Stand: 29.12.2026
 
 ---
 
@@ -56,7 +56,7 @@ der Grund meist als Randbedingung in Kapitel 2 oder in [Kapitel 9](#9-architektu
 | F3  | Bis zu acht Stationen gleichzeitig, ohne Doppelbuchung und ohne Phantom-Erfolg                       | `migrations/033_unique_active_loan.sql`, `internal/sse/`                       |
 | F4  | Mahnstufe steigt nur beim PDF-Druck; Listen gehen an die Klassenleitung                              | `internal/api/mahnwesen/mahnbriefe.go`                                         |
 | F5  | Schülerdaten unter DSGVO: Fristen, Karenz, Anonymisierung, verschlüsselte Fotos, Auskunft, Protokoll | `internal/jobs/cron_dsgvo*.go`, `internal/crypto`, [SECURITY.md](SECURITY.md) |
-| F6  | Öffentliche Seiten (`/katalog`, `/monitor`) mit Titeldaten, nie Personendaten; im Katalog das Schülerkonto hinter einer eigenen Anmeldung (A31) | `internal/api/portal/opac.go`, `internal/api/portal/monitor.go`, `internal/api/portal/schuelerkonto.go` |
+| F6  | Öffentliche Seiten (`/katalog`, `/monitor`) mit Titeldaten und dem Tag der Rückgabe, nie Personendaten; im Katalog das Schülerkonto hinter einer eigenen Anmeldung (A31) | `internal/api/portal/opac.go`, `internal/api/portal/monitor.go`, `internal/api/portal/schuelerkonto.go` |
 | F7  | „Mein Portal“ mit Selbstanmeldung, Klassensatz-Reservierung, Meldungen und den eigenen Ausleihen     | `internal/auth/selbstanmeldung.go`, `frontend/src/lib/components/portal/KollegiumPortal.svelte` |
 | F8  | Übernahme des Altbestands aus der bisherigen Bibliothekssoftware, verlustfrei und nachweisbar                                       | `internal/altsoftware`, `internal/altsoftwareexcel`, `internal/uebernahme`, `cmd/altsoftware-altbestand`, `cmd/altsoftware-paket` |
 | F9  | Bestellwesen bis zum Wareneingang, mit Bestätigungslink für Händler                                  | `internal/api/bestellung/bestellbestaetigung*.go`                              |
@@ -97,7 +97,7 @@ verliert (Q2 vor Q4).
 | Mitarbeiter                        | Tagesgeschäft an der Theke ohne Systemwissen                      | Omnibox; Fehler sagen auf Deutsch die nächste Handlung                                     |
 | Helfer (Eltern, Hilfskräfte)       | Ausleihe, Rückgabe, Auskunft zum Bestand                          | Drei Rechte (`perform_actions`, `view_books`, `view_stock_books`); die Akte hängt an `view_students` |
 | Kollegium                          | Selbst anmelden, Klassensätze reservieren, LMF-Termine, Meldungen, eigene Ausleihen | Selbstanmeldung mit Freischaltung durch die Bibliothek; Portal am Recht `create_reservations` |
-| Schüler und Eltern                 | Sehen, ob ein Buch da ist, ohne Konto; Schüler dazu ihre Ausleihen | Öffentlicher Katalog und Monitor nur mit Titeldaten; Schülerkonto im Katalog, ab Werk aus (A31) |
+| Schüler und Eltern                 | Sehen, ob ein Buch da ist oder wann es zurück sein soll, ohne Konto; Schüler dazu ihre Ausleihen, die sie selbst verlängern | Öffentlicher Katalog und Monitor ohne Personendaten; Schülerkonto im Katalog, ab Werk aus (A31) |
 | Sekretariat                        | Schülerdaten ohne Doppelerfassung; Versetzung und Abgang          | LUSD-Import mit Zuordnung, Umbenennung und Karenz ([LUSD.md](LUSD.md))                     |
 | Datenschutzbeauftragte(r)          | Fristen, Rechtsgrundlagen, Verzeichnis, Auskunft                  | PII-Matrix mit Gate, Löschroutinen, Entwürfe unter `docs/datenschutz/`                     |
 | Schulträger                        | Zugangs- und Abgangsbuch, Bestandsnachweis, getrennte Töpfe       | Bestandsbücher mit Druckblatt, Mittelherkunft an der Bestellung ([mittel_konzept.md](mittel_konzept.md)) |
@@ -106,16 +106,16 @@ verliert (Q2 vor Q4).
 
 ---
 
-### 1.4 Umfang in Zahlen (gemessen 28.12.2026)
+### 1.4 Umfang in Zahlen (gemessen 29.12.2026)
 
 | Gegenstand                         | Umfang                                                      |
 | ---------------------------------- | ----------------------------------------------------------- |
-| Go-Produktivcode                   | 103.403 Zeilen                                              |
-| Go-Tests                           | 192.935 Zeilen in 1.324 Testdateien                         |
-| Svelte/JavaScript (`frontend/src`) | 156.926 Zeilen in 1.307 Dateien, davon 390 `.svelte`        |
-| e2e (Playwright, `frontend/e2e`)   | 238 Dateien, davon 229 Specs                                |
-| Registrierte HTTP-Routen           | 254                                                         |
-| Datenbank-Migrationen              | 224 Dateien, die höchste Nummer ist 221                     |
+| Go-Produktivcode                   | 104.422 Zeilen                                              |
+| Go-Tests                           | 195.227 Zeilen in 1.339 Testdateien                         |
+| Svelte/JavaScript (`frontend/src`) | 160.423 Zeilen in 1.325 Dateien, davon 393 `.svelte`        |
+| e2e (Playwright, `frontend/e2e`)   | 240 Dateien, davon 231 Specs                                |
+| Registrierte HTTP-Routen           | 257                                                         |
+| Datenbank-Migrationen              | 225 Dateien, die höchste Nummer ist 222                     |
 | Tabellen / Sichten in `schema.sql` | 49 Tabellen, 2 Sichten (`schueler`, `view_buecher_bestand`) |
 
 Die Befehle zum Nachmessen stehen im [Anhang von Kapitel 5](#anhang-die-zahlen-selbst-nachmessen).
@@ -881,7 +881,7 @@ Routen gegen Aufrufer: `./scripts/api_inventar.sh` → [api_inventar.md](api_inv
 
 ## 6. Laufzeitsicht
 
-Stand: 28.12.2026
+Stand: 29.12.2026
 
 Zehn Abläufe, in denen die Architektur arbeitet; der Normalfall „Liste laden“ erklärt nichts.
 
@@ -1010,7 +1010,7 @@ gebucht ist; die Gleichzeitigkeit des Lasttests zählt so nicht in jeder Runde g
 | Leserzeile und Konto ändern oder löschen | erst die Leser-Zeile, dann das Konto; andersherum verklemmten sich Akte und Benutzerverwaltung an derselben Person | `AendereLeser`, `SetzeEhemalig`, `KontoAbfragen.Aendere`, `LoescheKonto` (`sperreLeserzeileDesKontos`) |
 | Verlust oder Schaden melden            | die Ausleihe-Zeile, sonst legten zwei Klicks zwei Schadensfälle an; danach die Leser-Zeile (`FOR KEY SHARE`, Papierkorb), gegen die Folge (R2) | `internal/repository/schaden_melden.go` (`ladeSchadensAusleihe`)   |
 | Rückgabe (Trigger)                     | die Leser-Zeile nach der Ausleihe, gegen die Folge (R2)                  | `trg_leser_stempel_rueckgabe` (`schema.sql`)                        |
-| Verlängerung und Frist von Hand        | erst die Leser-Zeile (die Sperre am Leser darunter neu gelesen), dann die Ausleihe-Zeile | `pruefeAusleihSperre`, `verlaengereAusleihe` (`internal/api/theke/ausleihe.go`), `setzeAusleihFrist` (`internal/api/theke/ausleih_frist_setzen.go`) |
+| Verlängerung und Frist von Hand        | erst die Leser-Zeile (die Sperre am Leser darunter neu gelesen), dann die Ausleihe-Zeile | `pruefeAusleihSperre`, `verlaengereAusleihe` (`internal/api/theke/ausleihe.go`), `setzeAusleihFrist` (`internal/api/theke/ausleih_frist_setzen.go`); im Schülerkonto `VerlaengereEigeneAusleihe` (`internal/service/verlaengerung.go`) |
 | Endgültig löschen                      | die Leser-Zeile schon bei der Prüfung                                    | `LoescheLeserEndgueltig`, `loescheWennLoeschreif` (beide Nachtläufe) |
 | Auflagen zusammenfassen und lösen      | erst die Advisory-Sperre der Auflagen, dann die Titel nach `id`          | `sperreAuflagen`                                                    |
 | LMF-Plan speichern                     | erst die Advisory-Sperre der Pläne, dann die Zeile des neuesten Plans der Art; die Zeile allein hielte ein zweites Speichern nicht auf, solange es keinen Plan gibt oder das erste den Plan eines neuen Schuljahrs anlegt | `SperreNeuestenPlan`                                           |
@@ -1327,7 +1327,7 @@ Der Rückweg steht in [resilience_and_recovery.md](resilience_and_recovery.md).
 
 ## 8. Querschnittliche Konzepte
 
-Stand: 28.12.2026
+Stand: 29.12.2026
 
 Was hier steht, gilt quer über alle Bausteine; wer es anfasst, ändert das System an vielen
 Stellen zugleich.
@@ -1447,7 +1447,7 @@ Name und Anschrift bleiben, damit die Forderung zustellbar bleibt.
 - Einträge der Verwaltung nennen Bearbeiter, Zeit, Gegenstand und geänderte Felder, keine
   Mailadresse (`internal/api/tuer/verwaltung_protokoll.go`); ein Speichern ohne Änderung schreibt nichts.
 - Keine IP in der Logzeile einer Anfrage.
-- Öffentliche Seiten liefern nur Titeldaten; der Abholfach-Hinweis nennt Titel und Frist ohne IDs;
+- Öffentliche Seiten liefern nur Titeldaten und den Tag der nächsten Rückgabe; der Abholfach-Hinweis nennt Titel und Frist ohne IDs;
   Statistiken kommen ohne Klarnamen; Mahnlisten gehen an die Klassenleitung.
 - Kein öffentliches Fotoverzeichnis: `/uploads/` liefert nur Dateien direkt im Verzeichnis, keinen
   Unterordner (A20).
@@ -1965,7 +1965,7 @@ Der Hook vor dem Push sagt, was er übersprungen hat (Skip-Bilanz). Die Landkart
 
 ## 9. Architekturentscheidungen
 
-Stand: 28.12.2026
+Stand: 29.12.2026
 
 Alle Einträge gelten; eine aufgehobene Entscheidung fällt weg, ihre Nummer wird nicht neu
 vergeben. Je Eintrag: Entscheidung, Grund, Folge, Fundstelle; die Geschichte steht in den
@@ -2243,7 +2243,7 @@ Fundstelle: `internal/auth/ldap.go`, `internal/auth/anmelden.go`, `internal/api/
 
 ### A31 — Schülerkonto im Katalog: eigenes Token, keine Zeile in `benutzer`
 
-Schüler melden sich am Verzeichnisdienst an und bekommen ein Token, das nur die vier Türen unter
+Schüler melden sich am Verzeichnisdienst an und bekommen ein Token, das nur die Türen unter
 `/api/public/schuelerkonto` öffnet. Eine Zeile in `benutzer` gäbe jedem Schüler eine Sitzung, und mehrere
 Türen des Personals verlangen nur irgendeine Anmeldung, darunter die Live-Leitung. Der Schlüssel des
 Tokens ist aus `JWT_SECRET` abgeleitet, aber ein anderer als der der Sitzungen: Keines gilt als das
@@ -2329,7 +2329,7 @@ Der Nachweis nennt das Gate, das rot wird, wenn die Zusage nicht mehr gilt.
 | S4  | Lernmittel nach dem Rückgabetermin der Klasse ausgeliehen     | Frist ist der Stichtag des folgenden Schuljahres               | `internal/service/frist_test.go`, `lmf_termine_frist_pg_test.go`     |
 | S5  | Das jüngste Backup soll zurück                                | Wöchentliche Probe; ein Fehlschlag wird Befund                 | `restore_probe_pg_test.go`, `backup_drill_pg_test.go`, `docs/rueckweg_anleitungen_test.go` |
 | S24 | Verbindung bricht mitten in einer Liste ab                    | Fehler, keine gekürzte Liste                                   | `rows.Err()` und `golangci-lint`; kein eigenes Gate                  |
-| S6  | Aufruf von `/katalog`, `/monitor`, `/uploads/` ohne Anmeldung | Nur Titeldaten und Cover                                       | `pii_matrix_test.go`, `pii_antwort_pg_test.go`                       |
+| S6  | Aufruf von `/katalog`, `/monitor`, `/uploads/` ohne Anmeldung | Nur Titeldaten, Rückgabetag und Cover                          | `pii_matrix_test.go`, `pii_antwort_pg_test.go`                       |
 | S7  | Rolle ohne Recht ruft eine Schreibroute direkt                | 403                                                            | `rechte_schreibwege_pg_test.go`, `geschuetzte_routen_test.go`        |
 | S8  | Ehemalige Schüler ohne offene Vorgänge                        | Sperre, Karenz, Anonymisierung, Löschung, in dieser Folge      | `cron_dsgvo_karenz_pg_test.go`, `cron_dsgvo_abgaenger_pg_test.go`, `nachtlauf_ratsche_test.go` |
 | S9  | Start mit Beispiel-Geheimnis                                  | Start verweigert                                               | `internal/bereitschaft/geheimnisse.go`, `scripts/pruefe_secrets.sh`  |

@@ -4,15 +4,15 @@
 	 * Wie lange ausgeliehen wird und wie viel gleichzeitig — dazu der Ferien-Leseclub,
 	 * der genau diese Fristen für die Ferien pauschal ersetzt. Er steht deshalb hier
 	 * und nicht in einer eigenen Kategorie: Er ist eine Ausnahme von den Fristen
-	 * darüber, keine Sache für sich. Das Schülerkonto zeigt den Schülern diese Fristen, und
-	 * die Obergrenze gilt auch für ihre Vormerkungen.
+	 * darüber, keine Sache für sich. Das Schülerkonto zeigt den Schülern diese Fristen und lässt sie
+	 * selbst verlängern, und die Obergrenze gilt auch für ihre Vormerkungen.
 	 */
 	import Feld from '../../ui/Feld.svelte';
 	import Datumsfeld from '../../ui/Datumsfeld.svelte';
 	import KategorieRahmen from '../KategorieRahmen.svelte';
+	import SchuelerkontoEinstellungen from './SchuelerkontoEinstellungen.svelte';
 	import Switch from '../../ui/Switch.svelte';
-	import { apiFetch } from '../../../apiFetch.js';
-	import { onMount, untrack } from 'svelte';
+	import { untrack } from 'svelte';
 
 	/** @type {{ daten: Record<string, any>, onSaved?: () => void | Promise<void> }} */
 	let { daten, onSaved } = $props();
@@ -34,7 +34,9 @@
 		lmf_eingangsjahrgaenge: start.lmf_eingangsjahrgaenge ?? '5, 7',
 		ferien_leseclub_aktiv: start.ferien_leseclub_aktiv ?? false,
 		ferien_leseclub_zieldatum: start.ferien_leseclub_zieldatum ?? '',
-		schuelerkonto_aktiv: start.schuelerkonto_aktiv ?? false
+		schuelerkonto_aktiv: start.schuelerkonto_aktiv ?? false,
+		max_verlaengerungen_schueler: start.max_verlaengerungen_schueler ?? 2,
+		frist_verlaengerung_tage: start.frist_verlaengerung_tage ?? 21
 	};
 	let fristBuch = $state(geladen.frist_buch_tage);
 	let fristMedien = $state(geladen.frist_medien_tage);
@@ -44,13 +46,8 @@
 	let leseclubAktiv = $state(geladen.ferien_leseclub_aktiv);
 	let leseclubZieldatum = $state(geladen.ferien_leseclub_zieldatum);
 	let schuelerkonto = $state(geladen.schuelerkonto_aktiv);
-
-	// Die Schüler melden sich am Verzeichnisdienst an: Ohne ihn lässt sich der Schalter nur ausschalten.
-	let mitVerzeichnisdienst = $state(true);
-	onMount(async () => {
-		const res = await apiFetch('/api/auth/domain').catch(() => null);
-		if (res?.ok) mitVerzeichnisdienst = (await res.json()).ldap === true;
-	});
+	let maxVerlaengerungen = $state(geladen.max_verlaengerungen_schueler);
+	let fristVerlaengerung = $state(geladen.frist_verlaengerung_tage);
 
 	const eingabe = () => ({
 		geladen,
@@ -69,7 +66,24 @@
 				label: 'Max. Ausleihen',
 				wert: maxAusleihen,
 				min: 1
-			}
+			},
+			// Nur solange die Felder zu sehen sind: Ein geleertes, ausgeblendetes hielte das Speichern auf.
+			...(schuelerkonto
+				? [
+						{
+							schluessel: 'max_verlaengerungen_schueler',
+							label: 'Max. Verlängerungen',
+							wert: maxVerlaengerungen,
+							min: 0
+						},
+						{
+							schluessel: 'frist_verlaengerung_tage',
+							label: 'Verlängerung um',
+							wert: fristVerlaengerung,
+							min: 1
+						}
+					]
+				: [])
 		]
 	});
 </script>
@@ -103,6 +117,13 @@
 			merkt vor, was gerade verliehen ist, höchstens so viele Bücher, wie „Max. Ausleihen“ erlaubt.
 			Kommt eins zurück, liegt es wie jede Vormerkung im Abholfach. Die Leserakte findet das
 			Programm über Name und Klasse; passt keine eindeutig, bittet es in die Bibliothek.
+		</p>
+		<p>
+			Ihre Bücher verlängern Schüler dort selbst, so oft und um so viele Tage, wie hier eingetragen,
+			gerechnet ab der bisherigen Frist. Das geht nicht, wenn ein anderes Kind das Buch vorgemerkt
+			hat oder es schon überfällig ist, und nie bei Schulbüchern, Geräten und gesperrten Schülern.
+			Jede Verlängerung zählt, auch eine an der Theke. Die Theke selbst verlängert ohne Obergrenze
+			und um die Leihfrist.
 		</p>
 	{/snippet}
 
@@ -160,21 +181,11 @@
 		{/if}
 	</div>
 
-	<div class="flex items-start justify-between gap-4 border-t border-outline-variant pt-6">
-		<div class="flex flex-col gap-1">
-			<span class="text-sm font-medium text-on-surface">Schülerkonto im Katalog</span>
-			<span class="text-sm text-on-surface-variant">
-				{mitVerzeichnisdienst
-					? 'Schüler melden sich mit ihren Zugangsdaten vom Schulportal an, sehen ihre Ausleihen und merken verliehene Bücher vor'
-					: 'Dafür braucht der Server den Verzeichnisdienst der Schule (LDAP)'}
-			</span>
-		</div>
-		<Switch
-			bind:checked={schuelerkonto}
-			etikett="Schülerkonto im Katalog umschalten"
-			disabled={!mitVerzeichnisdienst && !schuelerkonto}
-		/>
-	</div>
+	<SchuelerkontoEinstellungen
+		bind:aktiv={schuelerkonto}
+		bind:hoechstens={maxVerlaengerungen}
+		bind:tage={fristVerlaengerung}
+	/>
 </KategorieRahmen>
 
 {#snippet tage()}Tage{/snippet}

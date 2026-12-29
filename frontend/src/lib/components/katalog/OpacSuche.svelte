@@ -10,6 +10,7 @@
 	import NeueFassung from '../layout/NeueFassung.svelte';
 	import Reiter from '../ui/Reiter.svelte';
 	import OpacAusleihen from './OpacAusleihen.svelte';
+	import OpacNeu from './OpacNeu.svelte';
 	import OpacTreffer from './OpacTreffer.svelte';
 	import { ABMELDEN_NACH_MS, erzeugeEigenesKonto } from './eigenesKonto.svelte.js';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
@@ -23,12 +24,16 @@
 	$effect(() => {
 		if (eigenes.konto || eigenes.offen) return nachLeerlauf(ABMELDEN_NACH_MS, eigenes.beende);
 	});
+	const onvormerken = $derived(schule.schuelerkonto ? eigenes.merkeVor : undefined);
 
 	let suche = $state('');
 	/** @type {any[]} */
 	let ergebnisse = $state.raw([]);
 	let laedt = $state(false);
+	/** Ob der Server auf eine Suche geantwortet hat; bis dahin bleiben die neuen Bücher stehen. */
 	let searched = $state(false);
+	/** @type {any[] | null} */
+	let neue = $state.raw(null);
 	// Der Grund, wenn die Suche scheiterte: „Keine Titel gefunden" wäre eine falsche Auskunft.
 	let ladefehler = $state('');
 	/** Alle Treffer der Suche — der Katalog zeigt höchstens 50 (Kopf X-Treffer-Gesamt, internal/api/portal/opac.go). */
@@ -51,7 +56,6 @@
 			return;
 		}
 		laedt = true;
-		searched = true;
 		try {
 			// Ohne Anmeldung und Live-Leitung erfährt der Katalog ein Update nur aus dieser Antwort;
 			// apiFetch merkt sich den Stand des Servers.
@@ -61,6 +65,7 @@
 			if (meine !== lauf) return;
 			ergebnisse = liste;
 			gesamt = Number(res.headers.get('X-Treffer-Gesamt')) || liste.length;
+			searched = true;
 		} catch (e) {
 			if (meine !== lauf) return;
 			ergebnisse = [];
@@ -78,7 +83,7 @@
 			return;
 		}
 		// „Keine Titel gefunden“ gilt der Suche davor, nach der neuen Eingabe ist noch nicht gefragt.
-		if (ergebnisse.length === 0) laedt = searched;
+		if (ergebnisse.length === 0) laedt ||= searched;
 		debounce = setTimeout(starteSuche, 400);
 	}
 </script>
@@ -101,7 +106,7 @@
 			</div>
 		</div>
 		{#if schule.name && !schule.schuelerkonto}
-			<StatusChip icon="verified_user" text="DSGVO-konform · Keine Ausleihdaten sichtbar" />
+			<StatusChip icon="verified_user" text="DSGVO-konform · Keine Namen sichtbar" />
 		{/if}
 	</header>
 
@@ -160,12 +165,7 @@
 				{#if ladefehler}
 					<LadeFehler titel="Katalog nicht geladen" text={ladefehler} onerneut={starteSuche} />
 				{:else if ergebnisse.length > 0}
-					<OpacTreffer
-						{ergebnisse}
-						{gesamt}
-						{eigenes}
-						onvormerken={schule.schuelerkonto ? eigenes.merkeVor : undefined}
-					/>
+					<OpacTreffer {ergebnisse} {gesamt} {eigenes} {onvormerken} />
 				{:else if searched && !laedt}
 					<SuchZustand
 						symbol="search"
@@ -173,11 +173,7 @@
 						hinweis="Versuche es mit einem anderen Titel oder Autor"
 					/>
 				{:else if !searched}
-					<SuchZustand
-						symbol="menu_book"
-						titel="Suche nach einem Buch"
-						hinweis="Titel, Autor oder ISBN eingeben"
-					/>
+					<OpacNeu bind:neue {eigenes} {onvormerken} />
 				{/if}
 			</div>
 		</div>

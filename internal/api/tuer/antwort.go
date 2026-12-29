@@ -1,10 +1,13 @@
 package tuer
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
+	"time"
 
 	"bibliothek/internal/pkg/httpresp"
+	"bibliothek/internal/pkg/schulzeit"
 )
 
 // AntworteJSON schreibt die Antwort mit dem Status als JSON.
@@ -62,3 +65,9 @@ const (
 	MeldungAnfangKeinDatum          = "Der Anfang des Zeitraums muss ein Datum der Form JJJJ-MM-TT sein"
 	MeldungEndeKeinDatum            = "Das Ende des Zeitraums muss ein Datum der Form JJJJ-MM-TT sein"
 )
+
+// MeldungFristSteht antwortet auf ein Verlängern, wenn am Server schon eine andere Frist steht als die,
+// die beim Klick zu sehen war.
+func MeldungFristSteht(frist time.Time) string {
+	return fmt.Sprintf("Die Frist steht schon auf dem %s", frist.In(schulzeit.Zone()).Format(DatumsformatDE))
+}

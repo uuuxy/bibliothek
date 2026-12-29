@@ -56,6 +56,7 @@ beforeEach(() => {
 				ort: '',
 				schuelerkonto: server.konto
 			});
+		if (url === '/api/public/opac/neu') return antwort([]);
 		if (url.startsWith('/api/public/opac/suche')) return antwort(server.treffer);
 		if (url === `${KONTO}/anmelden`) {
 			const spaet = server.anmelden();
@@ -188,14 +189,14 @@ describe('Katalog ohne Schülerkonto', () => {
 
 		expect(seite.queryByRole('tab')).toBeNull();
 		expect(seite.queryByRole('button', { name: /vormerken/i })).toBeNull();
-		expect(seite.getByText('DSGVO-konform · Keine Ausleihdaten sichtbar')).toBeTruthy();
+		expect(seite.getByText('DSGVO-konform · Keine Namen sichtbar')).toBeTruthy();
 	});
 });
 
 describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 	it('zeigt nach der Anmeldung die Bücher mit dem Tag der Rückgabe', async () => {
 		const seite = await oeffneKatalog();
-		expect(seite.queryByText(/Keine Ausleihdaten sichtbar/)).toBeNull();
+		expect(seite.queryByText(/Keine Namen sichtbar/)).toBeNull();
 		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
 		expect(document.activeElement).toBe(seite.getByLabelText('Benutzername'));
 		await meldeAn(seite);

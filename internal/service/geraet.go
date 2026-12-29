@@ -156,7 +156,7 @@ func geraeteRueckgabeFrist(ab time.Time, kalender lmfplan.Ferientabelle, tage in
 // geraeteFrist ist die Frist eines Geräts: bei der Dauerleihe die Jahresfrist wie beim Buch
 // (ladeVorgang), sonst die Leihfrist der Geräte oder im Ferien-Leseclub wie beim Buch dessen
 // Datum. Für einen Abgänger gilt der Leseclub nicht, und die Frist endet spätestens am letzten
-// Schultag vor den Sommerferien (AbgaengerFrist). einst ist nil, wenn die Sperrprüfung keine
+// Schultag vor den Sommerferien (abgaengerFrist). einst ist nil, wenn die Sperrprüfung keine
 // Einstellungen gelesen hat.
 func geraeteFrist(leser *repository.Leser, dauerleihe bool, einst *ausleihEinstellungen, heute time.Time) time.Time {
 	if dauerleihe {
@@ -174,7 +174,7 @@ func geraeteFrist(leser *repository.Leser, dauerleihe bool, einst *ausleihEinste
 			frist = datum
 		}
 	}
-	return AbgaengerFrist(frist, leser.Klasse, kalender, heute)
+	return abgaengerFrist(frist, leser.Klasse, kalender, heute)
 }
 
 // leiheGeraetAus leiht das freie Gerät dem geöffneten Leser aus.

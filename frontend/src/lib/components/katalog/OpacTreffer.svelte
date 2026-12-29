@@ -1,22 +1,24 @@
 <script>
 	/**
-	 * @component OpacTreffer — die Treffer der Suche im öffentlichen Katalog als Kacheln.
+	 * @component OpacTreffer — Bücher im öffentlichen Katalog als Kacheln: die Treffer der Suche oder,
+	 * unter einer Überschrift, die neu eingetroffenen.
 	 *
 	 * @prop {any[]} ergebnisse
 	 * @prop {number} gesamt - alle Treffer; der Katalog zeigt höchstens 50
 	 * @prop {ReturnType<typeof import('./eigenesKonto.svelte.js').erzeugeEigenesKonto>} eigenes
 	 * @prop {(buch: any) => void} [onvormerken] - gibt es das Schülerkonto, lässt sich vormerken, was
 	 *   gerade verliehen ist
+	 * @prop {string} [ueberschrift] - statt der Zahl der Treffer
 	 */
 	import BuchCover from '../ui/BuchCover.svelte';
 	import Button from '../ui/Button.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
-	import { anzahlText } from '../../utils/format.js';
+	import { anzahlText, formatDatum } from '../../utils/format.js';
 	import { vormerkungStand } from '../../utils/vormerkungStand.js';
 
-	/** @type {{ ergebnisse: any[], gesamt: number, eigenes: ReturnType<typeof import('./eigenesKonto.svelte.js').erzeugeEigenesKonto>, onvormerken?: (buch: any) => void }} */
-	let { ergebnisse, gesamt, eigenes, onvormerken = undefined } = $props();
+	/** @type {{ ergebnisse: any[], gesamt: number, eigenes: ReturnType<typeof import('./eigenesKonto.svelte.js').erzeugeEigenesKonto>, onvormerken?: (buch: any) => void, ueberschrift?: string }} */
+	let { ergebnisse, gesamt, eigenes, onvormerken = undefined, ueberschrift = '' } = $props();
 
 	/** Sind alle Exemplare gesperrt, wartet man auf das Buch vergeblich. @param {any} book */
 	const standText = (book) =>
@@ -28,13 +30,17 @@
 
 <!-- Ist die Antwort gekappt, nennt die Zeile beide Zahlen: Sonst stünde die Kappung
      des Servers da wie die Zahl der Bücher. Derselbe Satz wie in „Mein Portal". -->
-<p class="text-sm text-on-surface-variant mb-4">
-	{#if gesamt > ergebnisse.length}
-		{ergebnisse.length} von {anzahlText(gesamt, 'Treffer', 'Treffern')}. Ein Suchwort grenzt ein.
-	{:else}
-		{ergebnisse.length} Treffer
-	{/if}
-</p>
+{#if ueberschrift}
+	<h2 class="mb-4 text-lg text-on-surface">{ueberschrift}</h2>
+{:else}
+	<p class="text-sm text-on-surface-variant mb-4">
+		{#if gesamt > ergebnisse.length}
+			{ergebnisse.length} von {anzahlText(gesamt, 'Treffer', 'Treffern')}. Ein Suchwort grenzt ein.
+		{:else}
+			{ergebnisse.length} Treffer
+		{/if}
+	</p>
+{/if}
 <!-- Dieselbe Kachel wie im internen Katalog: Das Cover ist die Kachel, 2:3 wie ein
      Buch, keine Karte, kein Rahmen; so wird es nicht beschnitten. -->
 <div class="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-3 gap-y-4">
@@ -73,6 +79,10 @@
 					<p class="line-clamp-1">Sprache: {book.sprache}</p>
 				{/if}
 				<p>{book.verfuegbar} von {book.gesamt} verfügbar</p>
+				<!-- Nur der Tag: Wer das Buch hat, steht nicht da. -->
+				{#if book.zurueck_bis}
+					<p>Zurück bis {formatDatum(book.zurueck_bis)}</p>
+				{/if}
 				{#if vorgemerkt}
 					<div class="mt-2">
 						{#if vorgemerkt.status === 'abholbereit'}

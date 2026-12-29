@@ -32,14 +32,15 @@ func LadeFristRegelDerAusleihe(ctx context.Context, db Datenbank, ausleiheID str
 	return klasse, lernmittel, geraet, err
 }
 
-// VerlaengereAusleihe setzt die neue Frist einer offenen Ausleihe und beginnt die Mahnfolge
-// neu: Sonst überspränge dasselbe Buch beim nächsten Überziehen die erste Mahnstufe. Liefert
-// den Leser (leer, wenn sie von ihm getrennt ist) und die gespeicherte Frist; pgx.ErrNoRows, wenn die
-// Ausleihe nicht mehr offen ist.
+// VerlaengereAusleihe setzt die neue Frist einer offenen Ausleihe, zählt die Verlängerung und
+// beginnt die Mahnfolge neu: Sonst überspränge dasselbe Buch beim nächsten Überziehen die erste
+// Mahnstufe. Liefert den Leser (leer, wenn sie von ihm getrennt ist) und die gespeicherte Frist;
+// pgx.ErrNoRows, wenn die Ausleihe nicht mehr offen ist.
 func VerlaengereAusleihe(ctx context.Context, db Datenbank, ausleiheID string, neueFrist time.Time) (leserID string, frist time.Time, err error) {
 	q := `
 			UPDATE ausleihen
 			SET rueckgabe_frist = $2,
+			    verlaengerungen = verlaengerungen + 1,
 			    mahnstufe = 0,
 			    letztes_mahndatum = NULL
 			WHERE id = $1 AND rueckgabe_am IS NULL

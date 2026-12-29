@@ -86,7 +86,7 @@ describe('Ausleihliste: Verlängern', () => {
 	it('zeigt nach 409 die jetzige Frist in der Zeile und nennt sie', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(
 			serverAntwort(409, {
-				error: 'Die Frist steht schon auf dem 18.11.2026.',
+				error: 'Die Frist steht schon auf dem 18.11.2026',
 				rueckgabe_frist: '2026-11-18T11:00:00Z'
 			})
 		);
@@ -95,7 +95,7 @@ describe('Ausleihliste: Verlängern', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Ausleihe verlängern' }));
 
 		await waitFor(() =>
-			expect(melde).toHaveBeenCalledWith('Die Frist steht schon auf dem 18.11.2026.', 'info')
+			expect(melde).toHaveBeenCalledWith('Die Frist steht schon auf dem 18.11.2026', 'info')
 		);
 		expect(screen.container.textContent).toContain('18.11.2026');
 	});

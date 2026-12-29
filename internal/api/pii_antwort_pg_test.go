@@ -418,6 +418,7 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 
 		// routen_oeffentlich.go und routen_theke.go
 		"GET /api/public/opac/suche":                             {URL: "/api/public/opac/suche?q=Antwortgate"},
+		"GET /api/public/opac/neu":                               {URL: "/api/public/opac/neu"},
 		"GET /api/monitor/slides":                                {URL: "/api/monitor/slides"},
 		"GET /api/public/schule":                                 {URL: "/api/public/schule"},
 		"GET /api/public/schuelerkonto":                          {URL: "/api/public/schuelerkonto", Positiv: []string{"Pruefkanari", "Antwortgate Testband", "Antwortgate Zweitband"}},

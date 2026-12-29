@@ -4,11 +4,13 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/pkg/httpresp"
+	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 )
 
@@ -21,8 +23,8 @@ const (
 	opacGrenze      = 50
 )
 
-// OPACTitel ist ein Treffer im öffentlichen Katalog: nur Angaben zum Titel, keine zu Ausleihen
-// oder Lesern (DSGVO).
+// OPACTitel ist ein Treffer im öffentlichen Katalog: Angaben zum Titel und der Tag, an dem er
+// zurückkommt, keine zu Lesern (DSGVO).
 type OPACTitel struct {
 	ID         string `json:"id"`
 	Titel      string `json:"titel"`
@@ -36,16 +38,32 @@ type OPACTitel struct {
 	// Vormerkbar: Keins ist frei, aber auf eins lässt sich warten. Sind alle gesperrt, wartete ein
 	// Schüler vergeblich.
 	Vormerkbar bool `json:"vormerkbar"`
+	// ZurueckBis ist der Tag (JJJJ-MM-TT), bis zu dem das nächste Exemplar zurück sein soll. Er fehlt,
+	// solange eins frei ist, und wenn der Tag vorbei ist.
+	ZurueckBis string `json:"zurueck_bis,omitempty"`
 }
 
 // opacTitelAus bildet einen Katalogtreffer auf die Antwort des öffentlichen Katalogs ab.
 func opacTitelAus(t repository.KatalogTreffer) OPACTitel {
-	return OPACTitel{
+	titel := OPACTitel{
 		ID: t.ID, Titel: t.Titel, Autor: t.Autor, ISBN: t.ISBN, CoverURL: t.CoverURL,
 		Reihe: t.Reihe, Sprache: t.Sprache,
 		Verfuegbar: t.Verfuegbar, Gesamt: t.Gesamt,
 		Vormerkbar: t.Verfuegbar == 0 && t.Erwartbar > 0,
 	}
+	if t.Verfuegbar == 0 && t.ZurueckBis != nil {
+		titel.ZurueckBis = t.ZurueckBis.In(schulzeit.Zone()).Format(time.DateOnly)
+	}
+	return titel
+}
+
+// opacListeAus bildet die Katalogtreffer auf die Antwort des öffentlichen Katalogs ab.
+func opacListeAus(treffer []repository.KatalogTreffer) []OPACTitel {
+	liste := make([]OPACTitel, 0, len(treffer))
+	for _, eintrag := range treffer {
+		liste = append(liste, opacTitelAus(eintrag))
+	}
+	return liste
 }
 
 // schreibeLeereTrefferliste antwortet auf eine Suche ohne Suchtext und ohne Filter.
@@ -58,7 +76,7 @@ func schreibeLeereTrefferliste(w http.ResponseWriter) {
 const opacSuchtextMax = 200
 
 // OPACSuche sucht im öffentlichen Katalog: GET /api/public/opac/suche?q=…, ohne Anmeldung und
-// deshalb ohne Angaben zu Ausleihen oder Lesern (DSGVO).
+// deshalb ohne Angaben zu Lesern (DSGVO).
 //
 // Was ohne Anmeldung sichtbar ist (kein Lernmittel, mindestens ein Exemplar im Haus), steht
 // genau einmal in repository.OeffentlichSichtbar — dieselbe Regel wie im Flur-Monitor. Das
@@ -82,11 +100,20 @@ func (t *Tueren) OPACSuche() http.HandlerFunc {
 			return
 		}
 
-		liste := make([]OPACTitel, 0, len(treffer))
-		for _, eintrag := range treffer {
-			liste = append(liste, opacTitelAus(eintrag))
-		}
 		w.Header().Set(opacTrefferKopf, strconv.Itoa(gesamt))
-		tuer.AntworteJSON(w, http.StatusOK, liste)
+		tuer.AntworteJSON(w, http.StatusOK, opacListeAus(treffer))
 	}
+}
+
+// OPACNeu liefert die Bücher, mit denen der Katalog öffnet, solange niemand sucht: die neu
+// eingetroffenen des Flur-Monitors (GET /api/public/opac/neu), ohne Anmeldung wie die Suche.
+func (t *Tueren) OPACNeu() http.HandlerFunc {
+	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
+		neue, err := repository.NewMonitorAbfragen(t.DB.Pool).LadeNeueImKatalog(r.Context())
+		if err != nil {
+			return apierrors.Internal("Fehler beim Laden der neuen Bücher", err)
+		}
+		tuer.AntworteJSON(w, http.StatusOK, opacListeAus(neue))
+		return nil
+	})
 }

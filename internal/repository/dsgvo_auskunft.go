@@ -125,6 +125,7 @@ type DSGVOAusleiheZeile struct {
 	RueckgabeFrist   time.Time
 	RueckgabeAm      *time.Time
 	IstHandapparat   bool
+	Verlaengerungen  int
 	Mahnstufe        int
 	LetztesMahndatum *time.Time
 	GesuchtSeit      *time.Time
@@ -138,7 +139,7 @@ func LadeDSGVOAusleihen(ctx context.Context, q Datenbank, id string) ([]DSGVOAus
 		SELECT COALESCE(t.titel, g.modellname, 'Unbekannt') AS gegenstand,
 		       COALESCE(e.barcode_id, g.barcode_id, '') AS barcode,
 		       a.ausgeliehen_am, a.rueckgabe_frist, a.rueckgabe_am, a.ist_handapparat,
-		       a.mahnstufe, a.letztes_mahndatum,
+		       a.verlaengerungen, a.mahnstufe, a.letztes_mahndatum,
 		       a.gesucht_seit, a.gesucht_grund
 		FROM ausleihen a
 		LEFT JOIN buecher_exemplare e ON e.id = a.exemplar_id
@@ -148,7 +149,7 @@ func LadeDSGVOAusleihen(ctx context.Context, q Datenbank, id string) ([]DSGVOAus
 		ORDER BY a.ausgeliehen_am DESC, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, a.id`, func(r pgx.Rows) (DSGVOAusleiheZeile, error) {
 		var a DSGVOAusleiheZeile
 		return a, r.Scan(&a.Gegenstand, &a.Barcode, &a.AusgeliehenAm, &a.RueckgabeFrist, &a.RueckgabeAm, &a.IstHandapparat,
-			&a.Mahnstufe, &a.LetztesMahndatum, &a.GesuchtSeit, &a.GesuchtGrund)
+			&a.Verlaengerungen, &a.Mahnstufe, &a.LetztesMahndatum, &a.GesuchtSeit, &a.GesuchtGrund)
 	}, id)
 }
 

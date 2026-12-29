@@ -2316,7 +2316,7 @@
 			},
 			"s1": {
 				"x": 8.8,
-				"y": 86.84,
+				"y": 90,
 				"b": 9.56,
 				"h": 4.21,
 				"rund": 999,
@@ -2410,5 +2410,58 @@
 			[-1, 5, "", "", ""]
 		],
 		"ende": "Alle vier Bücher haben den neuen Standort."
+	},
+	"selbstverlaengern": {
+		"b": 1000,
+		"h": 760,
+		"bilder": [
+			"s-selbstverlaengern-1",
+			"s-selbstverlaengern-2",
+			"s-selbstverlaengern-3",
+			"s-selbstverlaengern-4",
+			"s-selbstverlaengern-5"
+		],
+		"stellen": {
+			"s0": {
+				"x": 19.43,
+				"y": 13.75,
+				"b": 10.24,
+				"h": 4.21,
+				"rund": 4,
+				"blick": 24.55
+			},
+			"s1": {
+				"x": 27.6,
+				"y": 21.25,
+				"b": 44.8,
+				"h": 45,
+				"rund": 28,
+				"blick": 43.6
+			},
+			"s2": {
+				"x": 45.09,
+				"y": 56.78,
+				"b": 9.82,
+				"h": 5.26,
+				"rund": 999,
+				"blick": 50
+			},
+			"s3": {
+				"x": 74.87,
+				"y": 29.14,
+				"b": 9.53,
+				"h": 4.21,
+				"rund": 999,
+				"blick": 79.64
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Deine Ausleihen", "unten"],
+			[0, 1, "s1", "Benutzername und Passwort", "unten"],
+			[0, 2, "s2", "Anmelden", "unten"],
+			[1, 3, "s3", "Verlängern", "unten"],
+			[-1, 4, "", "", ""]
+		],
+		"ende": "Das Buch bleibt drei Wochen länger. In der Zeile steht der neue Tag."
 	}
 }

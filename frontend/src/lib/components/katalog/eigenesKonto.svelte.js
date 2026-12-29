@@ -1,25 +1,25 @@
 import { SvelteSet } from 'svelte/reactivity';
-import { apiFetch, leseApiFehler } from '../../apiFetch.js';
+import { leseApiFehler } from '../../apiFetch.js';
 import { melde } from '../../../inventur/lib/store.svelte.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { verlaengereAusleihe } from '../../utils/ausleiheVerlaengern.js';
 import { loescheVormerkung } from '../../utils/vormerkungLoeschen.js';
+import { frageSchuelerkonto, holeToken } from './schuelerkontoAnfragen.js';
 
 /** Ohne Bedienung ist danach abgemeldet: Der Katalog steht auch an Rechnern, die viele benutzen. */
 export const ABMELDEN_NACH_MS = 5 * 60 * 1000;
 
-const PFAD = '/api/public/schuelerkonto';
-
 /**
- * Das Schülerkonto im Katalog: anmelden, die eigenen Ausleihen und Vormerkungen sehen, vormerken,
- * eine Vormerkung löschen. Das Token steht nur im Speicher dieser Seite; wer sie neu lädt oder
- * schließt, ist abgemeldet.
+ * Das Schülerkonto im Katalog: anmelden, die eigenen Ausleihen und Vormerkungen sehen, verlängern,
+ * vormerken, eine Vormerkung löschen. Das Token steht nur im Speicher dieser Seite; wer sie neu lädt
+ * oder schließt, ist abgemeldet.
  *
  * @typedef {{ id: string, titel_id: string, titel: string, isbn?: string, cover_url?: string,
  *   erstellt_am: string, status: string, bereitgestellt_bis?: string }} EigeneVormerkung
- * @typedef {{ name: string, klasse: string, vormerkungen: EigeneVormerkung[],
- *   ausleihen: import('../portal/AusleihListe.svelte').Ausleihe[] }} Schuelerkonto
+ * @typedef {import('../portal/AusleihListe.svelte').Ausleihe} Ausleihe
+ * @typedef {{ name: string, klasse: string, vormerkungen: EigeneVormerkung[], ausleihen: Ausleihe[] }} Schuelerkonto
  * @typedef {{ id: string, titel: string, isbn?: string, cover_url?: string }} Buch
  */
 export function erzeugeEigenesKonto() {
@@ -60,13 +60,9 @@ export function erzeugeEigenesKonto() {
 	}
 
 	/** @param {string} pfad @param {{ method?: string, daten?: object }} [anfrage] */
-	async function rufe(pfad, { method = 'GET', daten } = {}) {
+	async function rufe(pfad, anfrage) {
 		const gesendet = token;
-		const res = await apiFetch(PFAD + pfad, {
-			method,
-			headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${gesendet}` },
-			body: daten && JSON.stringify(daten)
-		});
+		const res = await frageSchuelerkonto(gesendet, pfad, anfrage);
 		if (res.status === 401 && token === gesendet) {
 			abmelden();
 			fehler = 'Du bist abgemeldet. Melde dich bitte neu an.';
@@ -90,17 +86,9 @@ export function erzeugeEigenesKonto() {
 		laeuft = true;
 		fehler = '';
 		try {
-			const res = await apiFetch(`${PFAD}/anmelden`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ benutzername, passwort }),
-				// Wie die Anmeldung der Anwendung: Der Verzeichnisdienst darf 15 Sekunden brauchen.
-				timeoutMs: 20000
-			});
-			if (!res.ok) throw new Error(await leseApiFehler(res));
-			const daten = await res.json();
+			const neues = await holeToken(benutzername, passwort);
 			if (meiner !== besuch) return;
-			token = daten.token;
+			token = neues;
 			await lade();
 			if (meiner !== besuch) return;
 		} catch (e) {
@@ -153,6 +141,18 @@ export function erzeugeEigenesKonto() {
 		}
 	}
 
+	/** Verlängert eine Ausleihe; ihre Zeile bleibt am Platz. @param {Ausleihe} a */
+	async function verlaengere({ ausleihe_id: id, rueckgabe_frist = '' }) {
+		const gesendet = token;
+		const neu = await verlaengereAusleihe(id, rueckgabe_frist, (daten) =>
+			rufe(`/ausleihen/${id}/verlaengern`, { method: 'POST', daten })
+		);
+		if (!neu || !konto || token !== gesendet) return;
+		// Abgelehnt: Seit dem Laden hat sich etwas geändert, etwa wartet jetzt jemand auf das Buch.
+		if (!neu.ausleihe_id) return lade().catch(() => {});
+		konto = { ...konto, ausleihen: konto.ausleihen.map((a) => (a.ausleihe_id === id ? neu : a)) };
+	}
+
 	/** @param {EigeneVormerkung} v */
 	async function loesche(v) {
 		const gesendet = token;
@@ -194,6 +194,7 @@ export function erzeugeEigenesKonto() {
 		abmelden,
 		beende,
 		merkeVor,
+		verlaengere,
 		loesche
 	});
 }

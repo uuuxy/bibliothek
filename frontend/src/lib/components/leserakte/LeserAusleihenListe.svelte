@@ -1,9 +1,6 @@
 <script>
-	import { apiFetch, leseApiFehler, leseApiFehlerMitDaten } from '../../apiFetch.js';
 	import Tabelle from '../ui/Tabelle.svelte';
 	import TabelleSortierKopf, { naechsteSortierung, ordne } from '../ui/TabelleSortierKopf.svelte';
-	import { SvelteSet } from 'svelte/reactivity';
-	import { melde } from '../../../inventur/lib/store.svelte.js';
 	import Icon from '../ui/Icon.svelte';
 	import AusleiheRueckgabe from './AusleiheRueckgabe.svelte';
 	import ZeilenBild from '../ui/ZeilenBild.svelte';
@@ -11,7 +8,7 @@
 	import StatusChip from '../ui/StatusChip.svelte';
 	import GesuchtChip from '../buchakte/GesuchtChip.svelte';
 	import { istUeberfaellig } from '../../utils/ueberfaellig.js';
-	import { formatDatum } from '../../utils/format.js';
+	import { verlaengereAusleihe, verlaengertAusleihe } from '../../utils/ausleiheVerlaengern.js';
 	import { ORDNUNG } from '../../utils/listenDruck.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { schuelerRechte } from '../leser/schuelerRechte.js';
@@ -33,47 +30,13 @@
 	/** @param {string} spalte */
 	const onsortiere = (spalte) => (sortierung = naechsteSortierung(sortierung, spalte));
 
-	const extendingIds = new SvelteSet();
 	const darfFristAendern = $derived(schuelerRechte(authStore.currentUser).frist);
 
 	/** @param {any} book */
 	async function verlaengere(book) {
-		const id = book.ausleihe_id || book.id;
-		if (!id || extendingIds.has(id)) return;
-		extendingIds.add(id);
-
-		try {
-			// Die gezeigte Frist geht mit: Hat ein früherer Auftrag schon gewirkt, etwa einer, dessen
-			// Antwort verloren ging, verlängert der Server nicht noch einmal und nennt die jetzige.
-			const response = await apiFetch(`/api/ausleihen/${id}/verlaengern`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ frist_bisher: book.rueckgabe_frist })
-			});
-			if (response.status === 409) {
-				const { meldung, daten } = await leseApiFehlerMitDaten(
-					response,
-					'Verlängerung nicht möglich'
-				);
-				if (daten?.rueckgabe_frist) book.rueckgabe_frist = daten.rueckgabe_frist;
-				melde(meldung, 'info');
-			} else if (response.ok) {
-				const daten = await response.json();
-				book.rueckgabe_frist = daten.neues_rueckgabe_datum;
-				// Die Meldung nennt das neue Datum: Wer auf den Knopf sieht, sähe sonst nichts
-				// passieren.
-				const neu = formatDatum(daten.neues_rueckgabe_datum);
-				melde(`Verlängert bis ${neu}`, 'success');
-			} else {
-				// Die Begründung des Servers („Ausleihe gesperrt (Grund)") sagt, was zu tun ist.
-				melde(await leseApiFehler(response, 'Verlängerung nicht möglich'), 'error');
-			}
-		} catch (e) {
-			console.error(e);
-			melde('Netzwerkfehler bei der Verlängerung', 'error');
-		} finally {
-			extendingIds.delete(id);
-		}
+		const daten = await verlaengereAusleihe(book.ausleihe_id || book.id, book.rueckgabe_frist);
+		const frist = daten?.neues_rueckgabe_datum ?? daten?.rueckgabe_frist;
+		if (frist) book.rueckgabe_frist = frist;
 	}
 </script>
 
@@ -150,11 +113,11 @@
 									type="button"
 									class="icon-btn text-primary disabled:cursor-default disabled:text-on-surface/38"
 									onclick={() => verlaengere(book)}
-									disabled={extendingIds.has(ausleiheId)}
+									disabled={verlaengertAusleihe.has(ausleiheId)}
 									data-tip="Um die Standard-Leihfrist verlängern"
 									aria-label="Ausleihe verlängern"
 								>
-									{#if extendingIds.has(ausleiheId)}
+									{#if verlaengertAusleihe.has(ausleiheId)}
 										<Ladekreis size="sm" farbe="aktuell" />
 									{:else}
 										<Icon name="calendar_add_on" />

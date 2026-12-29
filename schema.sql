@@ -1269,6 +1269,9 @@ CREATE TABLE ausleihen (
     gesucht_seit TIMESTAMP WITH TIME ZONE,
     gesucht_grund TEXT,
 
+    -- Wie oft die Ausleihe verlängert wurde, an der Theke und im Schülerkonto (Migration 222).
+    verlaengerungen INTEGER NOT NULL DEFAULT 0,
+
     -- Constraint: Exactly one item must be borrowed (book or device)
     CONSTRAINT check_loan_item CHECK (
         (exemplar_id IS NOT NULL AND geraet_id IS NULL) OR
@@ -2152,7 +2155,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('218_haendlermail_ohne_bogen_im_text.sql'),
 ('219_name_und_geburtsdatum_nur_unter_schuelern.sql'),
 ('220_hinweis_am_exemplar.sql'),
-('221_reihe_und_sprache_am_titel.sql')
+('221_reihe_und_sprache_am_titel.sql'),
+('222_verlaengerungen_an_der_ausleihe.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

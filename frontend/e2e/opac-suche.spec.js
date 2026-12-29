@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { apiPost, seedSQL, uiLogin, uniqueSuffix } from './helpers.js';
+import { apiPost, seedCoverDatei, seedSQL, uiLogin, uniqueSuffix } from './helpers.js';
 
 // Öffentlicher Medienkatalog (/katalog): die einzige komplett anonyme Route.
 // Muss OHNE Login erreichbar sein und darf keine Ausleiher-Daten leaken (DSGVO).
@@ -26,18 +26,74 @@ test('OPAC: öffentliche Suche ohne Login zeigt Verfügbarkeit, leakt keine Pers
 
 	// Suche (debounced) findet den geseedeten Titel mit dem Chip zur Verfügbarkeit
 	await page.getByPlaceholder('Titel, Autor oder ISBN eingeben …').fill(`E2E Opactitel ${s}`);
+	await expect(page.getByText('1 Treffer', { exact: true })).toBeVisible();
 	await expect(page.getByText(`E2E Opactitel ${s}`).first()).toBeVisible();
 	await expect(page.getByText('Verfügbar', { exact: true }).first()).toBeVisible();
 
 	// DSGVO-Check auf API-Ebene: die öffentliche Antwort enthält keine
 	// Ausleiher-/Personenfelder.
 	const suchbegriff = encodeURIComponent(`E2E Opactitel ${s}`);
-	const res = await page.request.get(`/api/public/opac/suche?q=${suchbegriff}`);
-	expect(res.status()).toBe(200);
-	const body = JSON.stringify(await res.json()).toLowerCase();
-	for (const feld of ['vorname', 'nachname', 'schueler', 'klasse', 'barcode_id', 'eltern_email']) {
-		expect(body, `öffentliche OPAC-Antwort enthält "${feld}"`).not.toContain(feld);
+	for (const weg of [`suche?q=${suchbegriff}`, 'neu']) {
+		const res = await page.request.get(`/api/public/opac/${weg}`);
+		expect(res.status()).toBe(200);
+		const body = JSON.stringify(await res.json()).toLowerCase();
+		for (const feld of [
+			'vorname',
+			'nachname',
+			'schueler',
+			'klasse',
+			'barcode_id',
+			'eltern_email'
+		]) {
+			expect(body, `/api/public/opac/${weg} enthält "${feld}"`).not.toContain(feld);
+		}
 	}
+});
+
+// Vor dem ersten Buchstaben stehen die neuen Bücher da, danach die Treffer. Am verliehenen Buch steht,
+// wann es zurück sein soll, nicht bei wem es ist.
+test('OPAC: öffnet mit den neuen Büchern und nennt am verliehenen Buch den Rückgabetag', async ({
+	page
+}) => {
+	const s = uniqueSuffix();
+	const titel = `Opac Verliehen ${s}`;
+	// Mit Cover: Ohne eins steht ein Buch nicht unter „Neu eingetroffen“.
+	const cover = seedCoverDatei(`opac-${s}`);
+	seedSQL(`
+        WITH t AS (
+            INSERT INTO buecher_titel (titel, autor, cover_url)
+            VALUES ('${titel}', 'Leihautor ${s}', '${cover}')
+            RETURNING id
+        ), e AS (
+            INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
+            SELECT id, 'OPACL-${s}', true FROM t RETURNING id
+        ), l AS (
+            INSERT INTO leser (barcode_id, vorname, nachname, klasse, abgaenger_jahr, art)
+            VALUES ('OPACS-${s}', 'Opacvorname', 'Opacnachname ${s}', '07A', 2099, 'schueler')
+            RETURNING id
+        )
+        INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist)
+        SELECT e.id, l.id, '2099-03-04 22:59:59+00' FROM e, l;
+    `);
+
+	const antwort = page.waitForResponse('**/api/public/opac/neu');
+	await page.goto('/katalog');
+	const neue = (await (await antwort).json()).map((/** @type {any} */ t) => t.titel);
+	expect(neue).toContain(titel);
+	const ueberschrift = page.getByRole('heading', { name: 'Neu eingetroffen' });
+	await expect(ueberschrift).toBeVisible();
+	await expect(page.getByRole('heading', { level: 3 })).toHaveText(neue);
+
+	const feld = page.getByPlaceholder('Titel, Autor oder ISBN eingeben …');
+	await feld.fill(titel);
+	await expect(page.getByText('1 Treffer', { exact: true })).toBeVisible();
+	await expect(ueberschrift).toHaveCount(0);
+	await expect(page.getByText('Ausgeliehen', { exact: true })).toBeVisible();
+	await expect(page.getByText('Zurück bis 04.03.2099')).toBeVisible();
+	await expect(page.getByText(`Opacnachname ${s}`)).toHaveCount(0);
+
+	await feld.fill('');
+	await expect(ueberschrift).toBeVisible();
 });
 
 // Reihe und Fremdsprache stehen in keinem Titel und finden das Buch trotzdem; die Kachel nennt beide.
@@ -57,11 +113,12 @@ test('OPAC: findet über Reihe und Sprache und nennt sie am Buch', async ({ page
 	const feld = page.getByPlaceholder('Titel, Autor oder ISBN eingeben …');
 	for (const suche of [`opacreihe ${s}`, `türkisch ${s}`]) {
 		await feld.fill(suche);
+		await expect(page.getByText('1 Treffer', { exact: true }), suche).toBeVisible();
 		await expect(page.getByRole('heading', { name: `Opac Zuckerfest ${s}` }), suche).toBeVisible();
 		await expect(page.getByText(`Reihe: Opacreihe ${s}`)).toBeVisible();
 		await expect(page.getByText('Sprache: Türkisch', { exact: true })).toBeVisible();
 		await feld.fill('');
-		await expect(page.getByText(`Reihe: Opacreihe ${s}`)).toHaveCount(0);
+		await expect(page.getByText('1 Treffer', { exact: true })).toHaveCount(0);
 	}
 });
 

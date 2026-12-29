@@ -69,6 +69,7 @@
 ! Die Ausleihe ist gesperrt und lässt sich nicht verlängern: Der Leser ist gesperrt. Das Datum bleibt, wie es ist.
 * Gerechnet wird ab dem alten Datum. Ist das Buch überfällig, ab heute.
 * Du kannst mehrmals verlängern, auch Schulbücher und Geräte.
+* Mit dem Schülerkonto verlängern Schüler auch selbst. Was du hier verlängerst, zählt bei ihnen mit.
 * Lehrkräfte leihen ohne Frist. An ihren Büchern gibt es das Zeichen nicht.
 ## Rückgabedatum ändern | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | extend_loans+view_students
 ~ Frist ändern, Datum, Fälligkeit

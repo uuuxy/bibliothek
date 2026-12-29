@@ -83,13 +83,13 @@ Das System unterscheidet zwischen verschiedenen Medien und Leihertypen:
 - **Abgänger** (Abschlussklassen, `repository.IstAbschlussklasse`): Was kein Lernmittel ist, Buch,
   Medium oder Gerät, ist spätestens am letzten Schultag vor den Sommerferien fällig, mit denen sie
   gehen; wer danach noch ausleiht, bekommt das Ende des Tages. Der Ferien-Leseclub gilt für sie
-  nicht, und eine Verlängerung geht nicht über diesen Tag hinaus (`service.AbgaengerFrist`).
+  nicht, und eine Verlängerung geht nicht über diesen Tag hinaus (`service.abgaengerFrist`).
   Schulbücher behalten ihre Regel.
   Der Rückgabe-Termin der Klasse im LMF-Plan bestimmt diese Frist nicht: Ein zweiter Weg zur selben
   Frist (Plan nachschlagen, Ersatz ohne Termin, Nachziehen beim Veröffentlichen) wöge mehr als ein
   paar Tage früher; zum Büchertausch zeigt die Abgängerliste, wer noch etwas hat.
 - **Lehrer (Handapparat):** Erhalten pauschal eine Frist von einem Jahr — `AddDate(1, 0, 0)`, also ein **Kalenderjahr**, nicht 365 Tage (im Schaltjahr sind es 366). Wie jede andere Frist läuft sie durch die eine Definition des Tagesendes, `schulzeit.TagesEnde`; eine zweite, rohe Berechnung gibt es bewusst nicht.
-- **Verlängerungen:** Ausleihen können verlängert werden, es sei denn, eine Sperre am Leser hält sie an — nach der Regel der Theke (§2.2), beim Schulbuch also nur die Sperre von Hand. Forderung, Überfällig-Automatik und Ausleihlimit halten eine Verlängerung nicht an. Die neue Frist ist die Leihfrist für Bücher (`frist_buch_tage`), bei einem Gerät die Leihfrist der Geräte (`frist_geraete_tage`) wie bei seiner Ausleihe, gezählt ab dem späteren von alter Frist und heute, und rückt wie jede Tagesfrist auf den nächsten Schultag. Die Leserakte schickt die Frist mit, die sie zeigt (`frist_bisher`); steht am Server schon eine andere, verlängert die Tür nicht noch einmal, antwortet mit 409 und nennt die jetzige. So verlängert ein zweiter Klick nach einer verlorenen Antwort nicht doppelt, ebenso ein zweiter Platz mit derselben alten Frist; ohne Angabe verlängert die Tür wie bisher. War die Frist schon vorbei, beginnen Mahnfolge und Überfällig-Sperre neu; die Verlängerung steht dann wie die Frist von Hand im Verwaltungsprotokoll („Überfällige Ausleihe verlängert“, mit bisheriger und neuer Frist).
+- **Verlängerungen:** Ausleihen können verlängert werden, es sei denn, eine Sperre am Leser hält sie an — nach der Regel der Theke (§2.2), beim Schulbuch also nur die Sperre von Hand. Forderung, Überfällig-Automatik und Ausleihlimit halten eine Verlängerung nicht an. Die neue Frist ist die Leihfrist für Bücher (`frist_buch_tage`), bei einem Gerät die Leihfrist der Geräte (`frist_geraete_tage`) wie bei seiner Ausleihe, gezählt ab dem späteren von alter Frist und heute, und rückt wie jede Tagesfrist auf den nächsten Schultag (`service.VerlaengerteFrist`). Wie oft, begrenzt an der Theke nichts; jede Verlängerung zählt aber an der Ausleihe mit (`ausleihen.verlaengerungen`), eine Frist von Hand und die Klassenverlängerung nicht. Im Schülerkonto verlängern Schüler selbst, mit eigener Obergrenze und eigener Zahl der Tage (§16.4). Die Leserakte schickt die Frist mit, die sie zeigt (`frist_bisher`); steht am Server schon eine andere, verlängert die Tür nicht noch einmal, antwortet mit 409 und nennt die jetzige. So verlängert ein zweiter Klick nach einer verlorenen Antwort nicht doppelt, ebenso ein zweiter Platz mit derselben alten Frist; ohne Angabe verlängert die Tür wie bisher. War die Frist schon vorbei, beginnen Mahnfolge und Überfällig-Sperre neu; die Verlängerung steht dann wie die Frist von Hand im Verwaltungsprotokoll („Überfällige Ausleihe verlängert“, mit bisheriger und neuer Frist).
 
 ### 2.2. Blockaden und Limits
 
@@ -1569,9 +1569,9 @@ Mailadressen stehen in der Mail nur mit ihrer Domain. Jede einzelne Zeile zeigt 
 ## 16. Öffentliche Seiten (ohne Anmeldung)
 
 Drei Adressen sind bewusst **vor** dem Login-Zweig eingehängt (`App.svelte`): Sie rendern, ohne
-dass jemand angemeldet ist, und sie liefern ausschließlich Titeldaten — nie Ausleiher, nie
-Namen, nie Klassen (Nachweis: `docs/PII_MATRIX.de.md`, Zeilen zu `/api/public/opac/suche`,
-`/api/monitor/slides`, `/api/public/bestellung/*`). Eigene Angaben zeigt nur das Schülerkonto im
+dass jemand angemeldet ist, und sie liefern Titeldaten, am verliehenen Buch dazu den Tag der Rückgabe — nie
+Ausleiher, nie Namen, nie Klassen (Nachweis: `docs/PII_MATRIX.de.md`, Zeilen zu `/api/public/opac/suche`,
+`/api/public/opac/neu`, `/api/monitor/slides`, `/api/public/bestellung/*`). Eigene Angaben zeigt nur das Schülerkonto im
 Katalog, nach einer Anmeldung (§16.4). Keine der drei Seiten hat einen Menüpunkt; ihre
 Adressen stehen unter _Einstellungen → Erreichbarkeit & Alarme_ zum Kopieren.
 
@@ -1597,6 +1597,18 @@ nächsten Suche über dem Suchfeld der Hinweis „Neu laden", wie in der Verwalt
 „Mein Portal“ sucht mit derselben Abfrage über eine eigene Tür hinter der Anmeldung, die
 auch Lernmittel und bestellte Titel zeigt (§4.2).
 
+- **Neu eingetroffen:** Solange niemand sucht, stehen dort die Bücher der gleichnamigen Folie des
+  Monitors (§16.2, `GET /api/public/opac/neu`), in denselben Kacheln wie die Treffer. Mit der ersten
+  Antwort der Suche treten die Treffer an ihre Stelle, mit dem leeren Feld kommen sie zurück. Die Seite
+  holt sie wie der Monitor alle fünf Minuten neu; gibt es keine oder antwortet der Server nicht, bittet
+  sie um ein Suchwort.
+- **Rückgabetag:** Ist kein Exemplar frei, nennt die Kachel den Tag, bis zu dem das nächste zurück sein
+  soll („Zurück bis …“, `repository.sqlFilterZurueckBis`): die früheste Frist der verliehenen
+  Exemplare, die noch nicht vorbei ist. Dauerleihen, gesuchte und gesperrte Exemplare zählen nicht. Ist
+  jede Frist vorbei, steht nur „Ausgeliehen“ da: Wann ein überfälliges Buch kommt, weiß niemand. Bei
+  wem es ist, sagt der Katalog nie; der Hinweis oben heißt deshalb „DSGVO-konform · Keine Namen
+  sichtbar“. Mit eingeschaltetem Schülerkonto entfällt er (§16.4).
+
 ### 16.2 Bibliotheks-Monitor — `/monitor`
 
 Für einen Bildschirm im Flur oder in der Bibliothek: eine Endlos-Slideshow aus drei Folien, an
@@ -1610,7 +1622,7 @@ wäre auf einem Bestand, der zum größten Teil aus Schulbüchern besteht, das M
 | Folie                   | Regel                                                                                                                                                               |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Buch des Monats**     | der Titel **mit Cover**, der in den letzten **30 Tagen** am häufigsten ausgeliehen wurde; gibt es keinen, der zuletzt eingetroffene Titel mit Cover |
-| **Neu eingetroffen**    | die zehn Titel mit Cover, deren erstes Exemplar zuletzt ins Haus kam (`zugang_am`); am selben Tag der zuletzt angelegte zuerst |
+| **Neu eingetroffen**    | die zehn Titel mit Cover, deren erstes Exemplar zuletzt ins Haus kam (`zugang_am`); am selben Tag der zuletzt angelegte zuerst. Mit ihnen öffnet auch der Katalog (§16.1) |
 | **Beliebt diese Woche** | die fünf Titel mit den meisten Ausleihen der letzten **7 Tage** — auch ohne Cover (Platzhalter-Kachel)                                                  |
 | **Heute Bücherausgabe** / **Heute Büchertausch** | nur an einem Tag mit Zeilen im veröffentlichten LMF-Plan (§2.3): je Zeile Stunde, Klassen und Vermerk; welcher Plan gilt, entscheidet dieselbe Regel wie im Portal (`LMFAbfragen.LadeNaechstenPlan`). Die Folie steht vorn im Kreis; an jedem anderen Tag gibt es weder Folie noch Punkt |
 
@@ -1654,8 +1666,8 @@ Etiketten und bestätigt; der Token steht im Pfad und wird deshalb nie protokoll
 
 ### 16.4 Schülerkonto — „Deine Ausleihen“ im Katalog
 
-Schüler sehen im Katalog ihre Ausleihen mit dem Tag der Rückgabe und merken selbst vor. Es ist keine
-eigene Seite: Neben „Bücher suchen“ steht der Reiter „Deine Ausleihen“
+Schüler sehen im Katalog ihre Ausleihen mit dem Tag der Rückgabe, verlängern sie und merken selbst vor.
+Es ist keine eigene Seite: Neben „Bücher suchen“ steht der Reiter „Deine Ausleihen“
 (`frontend/src/lib/components/katalog/`, `internal/api/portal/schuelerkonto.go`).
 
 - **Einschalten:** _Einstellungen → Ausleihe & Fristen → Schülerkonto im Katalog_
@@ -1681,8 +1693,25 @@ eigene Seite: Neben „Bücher suchen“ steht der Reiter „Deine Ausleihen“
   Namensvetters, öffnet sich dessen Konto; ohne Geburtsdatum lässt sich das nicht erkennen. Als
   derselbe Name zählt dabei, was der Import gleichsetzt („Müller“ und „Mueller“, aber auch „Michael“
   und „Michal“).
-- **Sichtbar** sind Name, Klasse, die laufenden Ausleihen mit Frist und die eigenen Vormerkungen. Keine
-  Forderung, keine Sperre, keine Bemerkung, keine Nummer eines Exemplars, nichts Zurückgegebenes.
+- **Sichtbar** sind Name, Klasse, die laufenden Ausleihen mit Frist und der Zahl ihrer Verlängerungen und
+  die eigenen Vormerkungen. Keine Forderung, keine Sperre, keine Bemerkung, keine Nummer eines Exemplars,
+  nichts Zurückgegebenes.
+- **Verlängern:** „Verlängern“ steht an der Zeile, wenn es geht, dazu „noch 2-mal verlängerbar“; sonst
+  steht dort der Grund. Wie oft und um wie viele Tage, stellt die Schule ein (_Einstellungen → Ausleihe &
+  Fristen_: `max_verlaengerungen_schueler`, Vorgabe 2, höchstens 20; `frist_verlaengerung_tage`, Vorgabe
+  21). Bei 0 verlängert nur die Theke, und die Zeile sagt nichts dazu. Der Server urteilt beim Klick noch
+  einmal, unter der Sperre der Leserzeile (`service.VerlaengereEigeneAusleihe`), und rechnet wie die
+  Theke ab der bisherigen Frist (§2.1). Es geht nicht:
+  - beim Schulbuch und beim Gerät,
+  - wenn ein anderer Schüler den Titel vorgemerkt hat, der ihn auch abholen dürfte („ein anderes Kind
+    wartet darauf“),
+  - wenn die Frist vorbei ist: Das Verlängern begänne das Mahnen neu, das entscheidet die Theke,
+  - wenn es oft genug war („schon 2-mal verlängert“); jede Verlängerung zählt, auch eine an der Theke,
+    und eine übernommene Ausleihe beginnt bei 0,
+  - bei einer Sperre am Leser und bei einem gesuchten Buch. Beides heißt wie beim Gerät nur „nur an der
+    Theke verlängerbar“: Der Katalog nennt keine Sperre,
+  - für Abgänger über den letzten Schultag vor den Sommerferien hinaus („länger geht es vor den Ferien
+    nicht“).
 - **Vormerken:** „Vormerken“ steht unter einem Titel, von dem kein Exemplar frei ist, auf den sich aber
   warten lässt: Eins ist verliehen, liegt im Abholfach oder ist bestellt
   (`repository.sqlExemplarErwartbar`). Sind alle gesperrt, wartete das Kind vergeblich. Es gelten die
@@ -1723,7 +1752,7 @@ der Auftrag 403, und nichts wird gespeichert.
 | #   | Kategorie                   | Inhalt                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Recht                                                           |
 | --- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | 1   | **Schule**                  | Name, Anschrift und zwei Eigentumsvermerke fürs Etikett: Lernmittel (leer = Vorgabe) und Schülerbücherei, für Bücher aus Mitteln des Schulträgers (leer = kein Vermerk)                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `manage_school_settings`                                        |
-| 2   | **Ausleihe & Fristen**      | Tage je Buch / je Medium / je Gerät (Vorgabe 21, 7 und 14), Ausleihlimit je Schüler (Vorgabe 5), Eingangsjahrgänge (`lmf_eingangsjahrgaenge`, Vorgabe „5, 7"), Ferien-Leseclub, Schülerkonto im Katalog (`schuelerkonto_aktiv`, Vorgabe aus, §16.4)                                                                                                                                                                                                                                                                                                                                                                                                                              | `manage_school_settings`                                        |
+| 2   | **Ausleihe & Fristen**      | Tage je Buch / je Medium / je Gerät (Vorgabe 21, 7 und 14), Ausleihlimit je Schüler (Vorgabe 5), Eingangsjahrgänge (`lmf_eingangsjahrgaenge`, Vorgabe „5, 7"), Ferien-Leseclub, Schülerkonto im Katalog (`schuelerkonto_aktiv`, Vorgabe aus, §16.4), dazu, wie oft und um wie viele Tage Schüler dort selbst verlängern (`max_verlaengerungen_schueler`, Vorgabe 2; `frist_verlaengerung_tage`, Vorgabe 21)                                                                                                                                                                                                                                                                      | `manage_school_settings`                                        |
 | 3   | **Mahnwesen**               | automatische Ausleihsperre: ab wie vielen überfälligen Medien und nach wie vielen Toleranztagen (`max_overdue_items`, `max_overdue_days`), ohne Geräte und Dauerleihen                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `manage_school_settings`                                        |
 | 4   | **Klassenleitungen**        | Klasse → E-Mail der Klassenleitung (`klassen_lehrer_mapping`); Empfänger für Sammel-Mahnlauf und Abgänger-Kontoauszüge; kommt aus der LUSD-Datei oder von Hand und rückt zum Schuljahreswechsel mit auf, mit der Versetzung wie mit dem LUSD-Import ([LUSD.md](LUSD.md) §6); zieht mit, wenn das Zugangskonto dieser Adresse eine andere bekommt, und fällt mit ihm, danach meldet die Selbstprüfung die Klasse ohne Klassenleitung; die Adresse eines Ehemaligen gilt nicht (§8.2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `assign_class_teachers`                                         |
 | 5   | **Bestellwesen**            | Bedarfswarnung an/aus (Schulbücher, deren Bestand nicht für die Kinder im nächsten Schuljahr reicht, §7), Preise erfassen, Rückfrage vor dem Senden einer Bestellung (`bestellrueckfrage_aktiv`, Vorgabe an), Gültigkeit des Bestätigungs-Links für den Händler in Tagen (`bestelllink_gueltigkeit_tage`, Vorgabe 21)                                                                                                                                                                                                                                                                                                           | `manage_school_settings`                                        |

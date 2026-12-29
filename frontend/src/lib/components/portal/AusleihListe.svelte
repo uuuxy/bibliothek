@@ -1,28 +1,48 @@
 <script>
 	/**
 	 * @component AusleihListe
-	 * Was auf eine Person ausgeliehen ist, nur zum Lesen: „Deine Ausleihen“ im Portal des Kollegiums
-	 * und im Schülerkonto des Katalogs. Gleiche Titel vom selben Tag stehen in einer Zeile, ein
-	 * Klassensatz wären sonst 28 gleiche.
+	 * Was auf eine Person ausgeliehen ist: „Deine Ausleihen“ im Portal des Kollegiums und im
+	 * Schülerkonto des Katalogs. Gleiche Titel vom selben Tag stehen in einer Zeile, ein Klassensatz
+	 * wären sonst 28 gleiche; was sich verlängern lässt, steht für sich.
 	 *
 	 * @typedef {{ ausleihe_id: string, titel: string, isbn?: string, cover_url?: string,
-	 *   ist_geraet: boolean, ausgeliehen_am?: string, rueckgabe_frist?: string }} Ausleihe
+	 *   ist_geraet: boolean, ausgeliehen_am?: string, rueckgabe_frist?: string,
+	 *   verlaengerbarkeit?: string, verlaengerungen?: number, noch_verlaengerbar?: number }} Ausleihe
 	 * @prop {Ausleihe[]} ausleihen
 	 * @prop {boolean} [mitFrist] - nennt den Tag der Rückgabe statt des Tags der Ausleihe; ohne, weil
 	 *   Ausleihen an das Kollegium keine Frist haben
+	 * @prop {(a: Ausleihe) => void} [onverlaengern] - im Schülerkonto: Der Knopf steht, wo der Server das
+	 *   Verlängern erlaubt, sonst der Grund
 	 */
 	import { formatDatum } from '../../utils/format.js';
 	import { istUeberfaellig } from '../../utils/ueberfaellig.js';
+	import { verlaengertAusleihe } from '../../utils/ausleiheVerlaengern.js';
 	import BuchZeile from '../ui/BuchZeile.svelte';
+	import Button from '../ui/Button.svelte';
+	import Ladekreis from '../ui/Ladekreis.svelte';
 
-	/** @type {{ ausleihen: Ausleihe[], mitFrist?: boolean }} */
-	let { ausleihen, mitFrist = false } = $props();
+	/** @type {{ ausleihen: Ausleihe[], mitFrist?: boolean, onverlaengern?: (a: Ausleihe) => void }} */
+	let { ausleihen, mitFrist = false, onverlaengern = undefined } = $props();
+
+	/** Zu service.Verlaengerbarkeit; überfällig nennt schon der Chip. Geschützte Zeichen halten die
+	 * Zahl am Handy bei ihrem Wort. @type {Record<string, (a: Ausleihe) => string>} */
+	const VERLAENGERN = {
+		moeglich: (a) => `noch\u00a0${a.noch_verlaengerbar}\u2011mal\u00a0verlängerbar`,
+		anderer_wartet: () => 'ein anderes Kind wartet darauf',
+		hoechstzahl: (a) => `schon\u00a0${a.verlaengerungen}\u2011mal\u00a0verlängert`,
+		schulbuch: () => 'Schulbuch',
+		nur_theke: () => 'nur an der Theke verlängerbar',
+		schuljahr_ende: () => 'länger geht es vor den Ferien nicht'
+	};
+	/** @param {Ausleihe} a */
+	const laesstSichVerlaengern = (a) => !!onverlaengern && a.verlaengerbarkeit === 'moeglich';
 
 	/** @param {Ausleihe} a */
-	const angabeZu = (a) =>
-		mitFrist
-			? `Zurück bis ${formatDatum(a.rueckgabe_frist)}`
-			: `seit ${formatDatum(a.ausgeliehen_am)}`;
+	const angabeZu = (a) => {
+		if (!mitFrist) return `seit ${formatDatum(a.ausgeliehen_am)}`;
+		const verlaengern = VERLAENGERN[a.verlaengerbarkeit ?? '']?.(a);
+		return `Zurück bis ${formatDatum(a.rueckgabe_frist)}${verlaengern ? ` · ${verlaengern}` : ''}`;
+	};
 
 	const zeilen = $derived.by(() => {
 		/** @type {{ ausleihe: Ausleihe, angabe: string, anzahl: number }[]} */
@@ -31,6 +51,7 @@
 			const angabe = angabeZu(ausleihe);
 			const gleiche = liste.find(
 				(z) =>
+					!laesstSichVerlaengern(ausleihe) &&
 					z.angabe === angabe &&
 					z.ausleihe.titel === ausleihe.titel &&
 					z.ausleihe.isbn === ausleihe.isbn &&
@@ -49,6 +70,20 @@
 
 <ul class="w-full max-w-3xl divide-y divide-outline-variant">
 	{#each zeilen as { ausleihe, angabe, anzahl } (ausleihe.ausleihe_id)}
+		{#snippet verlaengern()}
+			<Button
+				variant="tonal"
+				size="sm"
+				disabled={verlaengertAusleihe.has(ausleihe.ausleihe_id)}
+				onclick={() => onverlaengern?.(ausleihe)}
+				aria-label="{ausleihe.titel} verlängern"
+			>
+				{#if verlaengertAusleihe.has(ausleihe.ausleihe_id)}
+					<Ladekreis size="sm" farbe="aktuell" />
+				{/if}
+				Verlängern
+			</Button>
+		{/snippet}
 		<BuchZeile
 			titel={ausleihe.titel}
 			coverUrl={ausleihe.cover_url}
@@ -56,6 +91,7 @@
 			symbol={ausleihe.ist_geraet ? 'devices' : ''}
 			neben={anzahl > 1 ? `${anzahl} Stück · ${angabe}` : angabe}
 			chip={istZuSpaet(ausleihe) ? { text: 'Überfällig', ton: 'fehler' } : undefined}
+			aktion={laesstSichVerlaengern(ausleihe) ? verlaengern : undefined}
 		/>
 	{/each}
 </ul>

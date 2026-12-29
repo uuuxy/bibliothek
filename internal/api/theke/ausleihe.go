@@ -85,12 +85,8 @@ func (t *Tueren) verlaengereAusleihe(w http.ResponseWriter, r *http.Request, ein
 		return
 	}
 
-	// Gerechnet wird ab dem späteren von altem Fristende und heute: Wer vor Fristablauf
-	// verlängert, verliert die verbleibenden Tage nicht, und eine lange überfällige Ausleihe
-	// bekommt keine Frist in der Vergangenheit. Die neue Frist ist eine Tagesfrist wie die der
-	// Ausleihe (lmfplan.Ferientabelle.Tagesfrist), und die Mahnfolge beginnt neu — sonst
-	// überspränge dasselbe Buch beim nächsten Überziehen die erste Mahnstufe. Die Zeile bleibt
-	// gesperrt, bis die neue Frist steht, damit zwei Verlängerungen zugleich nacheinander rechnen.
+	// Die Zeile bleibt gesperrt, bis die neue Frist steht, damit zwei Verlängerungen zugleich
+	// nacheinander rechnen.
 	alteFrist, err := repository.SperreOffeneAusleiheMitFrist(ctx, tx, ausleiheID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungAusleiheNichtGefunden, nil)
@@ -144,32 +140,18 @@ func (t *Tueren) protokolliereUeberfaelligVerlaengert(ctx context.Context, ausle
 	})
 }
 
-// ladeVerlaengerteFrist rechnet die neue Frist: die Tage ab dem späteren von altem Fristende und
-// jetzt, beim Gerät die der Geräte wie bei seiner Ausleihe. Ein Abgänger verlängert außer beim
-// Schulbuch nicht über den letzten Schultag vor den Sommerferien hinaus (service.AbgaengerFrist);
-// kürzer als bisher wird die Frist dadurch nicht.
+// ladeVerlaengerteFrist rechnet die neue Frist (service.VerlaengerteFrist), beim Gerät mit den Tagen
+// der Geräte wie bei seiner Ausleihe.
 func ladeVerlaengerteFrist(ctx context.Context, tx pgx.Tx, ausleiheID string, alteFrist, jetzt time.Time, tage verlaengerungsTage, kalender lmfplan.Ferientabelle) (time.Time, error) {
 	klasse, lernmittel, geraet, err := repository.LadeFristRegelDerAusleihe(ctx, tx, ausleiheID)
 	if err != nil {
 		return time.Time{}, err
 	}
-	basis := jetzt
-	if alteFrist.After(basis) {
-		basis = alteFrist
-	}
 	n := tage.buch
 	if geraet {
 		n = tage.geraet
 	}
-	neueFrist := kalender.Tagesfrist(basis, n)
-	if lernmittel {
-		return neueFrist, nil
-	}
-	neueFrist = service.AbgaengerFrist(neueFrist, klasse, kalender, jetzt)
-	if neueFrist.Before(alteFrist) {
-		return alteFrist, nil
-	}
-	return neueFrist, nil
+	return service.VerlaengerteFrist(alteFrist, jetzt, n, klasse, lernmittel, kalender), nil
 }
 
 // leseGezeigteFrist liest die Frist, die die Oberfläche beim Klick zeigte; nil ohne Angabe.
@@ -203,7 +185,7 @@ func gleicherTag(a, b time.Time) bool {
 // ging. Die Antwort nennt die jetzige Frist, damit die Oberfläche sie zeigt.
 func antworteFristGeaendert(w http.ResponseWriter, frist time.Time) {
 	tuer.AntworteJSON(w, http.StatusConflict, map[string]any{
-		"error":           fmt.Sprintf("Die Frist steht schon auf dem %s.", frist.In(schulzeit.Zone()).Format(tuer.DatumsformatDE)),
+		"error":           tuer.MeldungFristSteht(frist),
 		"rueckgabe_frist": frist,
 	})
 }

@@ -1,7 +1,8 @@
 <script>
 	/**
 	 * @component OpacAusleihen — „Deine Ausleihen“ im öffentlichen Katalog: nach der Anmeldung, was
-	 * der Schüler vorgemerkt und was er ausgeliehen hat, die nächste Rückgabe oben.
+	 * der Schüler vorgemerkt und was er ausgeliehen hat, die nächste Rückgabe oben, mit „Verlängern“,
+	 * wo es geht.
 	 */
 	import Button from '../ui/Button.svelte';
 	import BuchZeile from '../ui/BuchZeile.svelte';
@@ -78,7 +79,7 @@
 			<h3 class="text-title-medium text-on-surface">Ausgeliehen</h3>
 		{/if}
 		{#if konto.ausleihen.length > 0}
-			<AusleihListe ausleihen={konto.ausleihen} mitFrist />
+			<AusleihListe ausleihen={konto.ausleihen} mitFrist onverlaengern={eigenes.verlaengere} />
 		{:else}
 			<SuchZustand
 				symbol="menu_book"

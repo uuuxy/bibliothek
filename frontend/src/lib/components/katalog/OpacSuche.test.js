@@ -24,15 +24,18 @@ function antwort(anzahl, gesamt) {
 	};
 }
 
-/** Beim Öffnen holt der Katalog den Namen der Schule; jede andere Anfrage ist eine Suche.
- *  @param {(...angaben: any[]) => Promise<any>} abruf @param {string} [name] */
-function stelleSuche(abruf, name = 'Testschule') {
+/** Beim Öffnen holt der Katalog den Namen der Schule und die neuen Bücher; jede andere Anfrage ist
+ *  eine Suche.
+ *  @param {(...angaben: any[]) => Promise<any>} abruf @param {string} [name]
+ *  @param {() => Promise<any>} [neu] */
+function stelleSuche(abruf, name = 'Testschule', neu = async () => antwort(0, 0)) {
 	const schule = { name, strasse: 'Schulweg 1', plz: '12345', ort: 'Musterstadt' };
-	vi.stubGlobal('fetch', async (/** @type {string} */ url, /** @type {any} */ optionen) =>
-		url === '/api/public/schule'
+	vi.stubGlobal('fetch', async (/** @type {string} */ url, /** @type {any} */ optionen) => {
+		if (url === '/api/public/opac/neu') return neu();
+		return url === '/api/public/schule'
 			? { ok: true, json: async () => schule, headers: new Headers() }
-			: abruf(url, optionen)
-	);
+			: abruf(url, optionen);
+	});
 }
 
 /** @param {any} screen @param {string} text */

@@ -53,4 +53,50 @@ describe('AusleiheKategorie: Schülerkonto im Katalog', () => {
 		await fireEvent.click(schalter());
 		await waitFor(() => expect(schalter().disabled).toBe(true));
 	});
+
+	const feld = (/** @type {string} */ name) =>
+		/** @type {HTMLInputElement} */ (screen.getByLabelText(name));
+	const speichere = () =>
+		fireEvent.click(screen.getByRole('button', { name: 'Ausleihe & Fristen speichern' }));
+	const zahlen = () =>
+		Object.fromEntries(
+			/** @type {any[]} */ (vi.mocked(speichereKategorie).mock.calls[0])[0].zahlen.map(
+				(/** @type {any} */ z) => [z.schluessel, z.wert]
+			)
+		);
+
+	it('zeigt nur eingeschaltet, wie oft und um wie viele Tage Schüler verlängern', async () => {
+		mitVerzeichnisdienst(true);
+		render(AusleiheKategorie, { daten: {} });
+		expect(screen.queryByLabelText('Max. Verlängerungen')).toBeNull();
+		expect(screen.queryByLabelText('Verlängerung um')).toBeNull();
+		await fireEvent.click(schalter());
+		expect([feld('Max. Verlängerungen').value, feld('Verlängerung um').value]).toEqual(['2', '21']);
+		expect(screen.getByText('0 = nur an der Theke')).toBeTruthy();
+
+		await fireEvent.input(feld('Max. Verlängerungen'), { target: { value: '0' } });
+		await fireEvent.input(feld('Verlängerung um'), { target: { value: '14' } });
+		await speichere();
+		expect(zahlen()).toMatchObject({
+			max_verlaengerungen_schueler: 0,
+			frist_verlaengerung_tage: 14
+		});
+	});
+
+	it('hält das Speichern nicht mit einem Feld auf, das niemand sieht', async () => {
+		mitVerzeichnisdienst(true);
+		render(AusleiheKategorie, {
+			daten: {
+				schuelerkonto_aktiv: true,
+				max_verlaengerungen_schueler: 4,
+				frist_verlaengerung_tage: 7
+			}
+		});
+		expect([feld('Max. Verlängerungen').value, feld('Verlängerung um').value]).toEqual(['4', '7']);
+		await fireEvent.input(feld('Verlängerung um'), { target: { value: '' } });
+		await fireEvent.click(schalter());
+		await speichere();
+		expect(Object.keys(zahlen())).not.toContain('frist_verlaengerung_tage');
+		expect(Object.keys(zahlen())).toContain('max_ausleihen_schueler');
+	});
 });

@@ -210,6 +210,25 @@ func (a *MonitorAbfragen) ladeNeuEingetroffene(ctx context.Context, anzahl int) 
 		LIMIT $1::int`, anzahl)
 }
 
+// LadeNeueImKatalog liefert die Titel der Folie „Neu eingetroffen“ mit den Angaben, die der
+// öffentliche Katalog zu einem Treffer zeigt, in der Reihenfolge der Folie. Damit öffnet der Katalog.
+func (a *MonitorAbfragen) LadeNeueImKatalog(ctx context.Context) ([]KatalogTreffer, error) {
+	neu, err := a.ladeNeuEingetroffene(ctx, monitorNeuAnzahl)
+	if err != nil {
+		return nil, fmt.Errorf("neu eingetroffene titel: %w", err)
+	}
+	ids := make([]string, 0, len(neu))
+	for _, t := range neu {
+		ids = append(ids, t.ID)
+	}
+	treffer, _, err := FindeImKatalog(ctx, a.pool, KatalogSuche{
+		Sichtbar: OeffentlichSichtbar("bt"),
+		TitelIDs: ids,
+		Grenze:   monitorNeuAnzahl,
+	})
+	return treffer, err
+}
+
 // ladeTitelListe führt die Abfrage einer Folie aus und liest die monitorSpalten.
 func (a *MonitorAbfragen) ladeTitelListe(ctx context.Context, query string, args ...any) ([]MonitorTitel, error) {
 	rows, err := a.pool.Query(ctx, query, args...)

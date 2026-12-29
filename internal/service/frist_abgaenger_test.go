@@ -42,8 +42,33 @@ func TestAbgaengerFrist(t *testing.T) {
 		{"ohne Klasse", "", vorDenFerien, fristEnde2031(time.August, 18), fristEnde2031(time.August, 18)},
 	}
 	for _, f := range faelle {
-		if got := AbgaengerFrist(f.frist, f.klasse, kalender, f.heute); !got.Equal(f.erwartet) {
-			t.Errorf("%s: AbgaengerFrist(%v, %q) = %v, erwartet %v", f.name, f.frist, f.klasse, got, f.erwartet)
+		if got := abgaengerFrist(f.frist, f.klasse, kalender, f.heute); !got.Equal(f.erwartet) {
+			t.Errorf("%s: abgaengerFrist(%v, %q) = %v, erwartet %v", f.name, f.frist, f.klasse, got, f.erwartet)
+		}
+	}
+}
+
+// Verlängert wird ab dem späteren von alter Frist und jetzt. Der Abgänger endet am letzten Schultag vor
+// den Sommerferien, außer beim Schulbuch; eine Frist, die schon dahinter liegt, wird nicht kürzer.
+func TestVerlaengerteFrist(t *testing.T) {
+	kalender := lmfplan.FerientabelleAus(sommerferien2031)
+	jetzt := time.Date(2031, time.June, 23, 10, 0, 0, 0, schulzeit.Zone())
+	for _, f := range []struct {
+		name, klasse string
+		lernmittel   bool
+		alt          time.Time
+		tage         int
+		erwartet     time.Time
+	}{
+		{"vor dem Ablauf", "5a", false, fristEnde2031(time.June, 25), 7, fristEnde2031(time.July, 2)},
+		{"nach dem Ablauf", "5a", false, fristEnde2031(time.June, 2), 7, fristEnde2031(time.June, 30)},
+		{"in die Ferien", "5a", false, fristEnde2031(time.June, 25), 21, fristEnde2031(time.August, 18)},
+		{"Abgänger in die Ferien", "10R1", false, fristEnde2031(time.June, 25), 21, fristEnde2031(time.July, 4)},
+		{"Schulbuch eines Abgängers", "10R1", true, fristEnde2031(time.June, 25), 21, fristEnde2031(time.August, 18)},
+		{"Abgänger mit einer Frist hinter den Ferien", "10R1", false, fristEnde2031(time.September, 1), 21, fristEnde2031(time.September, 1)},
+	} {
+		if got := VerlaengerteFrist(f.alt, jetzt, f.tage, f.klasse, f.lernmittel, kalender); !got.Equal(f.erwartet) {
+			t.Errorf("%s: %v, erwartet %v", f.name, got, f.erwartet)
 		}
 	}
 }

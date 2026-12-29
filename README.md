@@ -34,11 +34,13 @@ Menüpunkt zum Ordner und nennt die Stelle für häufige Änderungen.
 - **Geräteausleihe** (Laptops/Tablets) mit Zubehör-Checklisten.
 - **Datenschutz** — Löschroutinen für Abgänger, verschlüsselte Schülerfotos, Audit-Trail.
 - **Öffentliche Seiten ohne Anmeldung** — Katalog (`/katalog`) für Schüler und Eltern mit
-  Cover und Verfügbarkeit, Bibliotheks-Monitor (`/monitor`) als Endlos-Slideshow für den
+  Cover, Verfügbarkeit, den neu eingetroffenen Büchern und dem Tag, an dem ein verliehenes
+  zurück sein soll, Bibliotheks-Monitor (`/monitor`) als Endlos-Slideshow für den
   Bildschirm im Flur (Buch des Monats, Neuzugänge, Beliebt diese Woche). Beide liefern nur
   Titeldaten, nie Ausleiher.
 - **Schülerkonto im Katalog** (ab Werk aus) — Schüler melden sich mit den Zugangsdaten vom
-  Schulportal an, sehen ihre Ausleihen mit Frist und merken verliehene Bücher vor.
+  Schulportal an, sehen ihre Ausleihen mit Frist, verlängern sie selbst und merken verliehene
+  Bücher vor.
 - **Kollegium** — eigenes Portal, Selbstanmeldung mit dem Schul-Postfach, Klassensatz-
   Reservierungen, Meldungen an die Bibliothek und die eigenen Ausleihen. Das ist der Grundzustand
   jeder Lehrkraft und keine vergebene Rolle; Rollen (Leitung, Mitarbeiter, Helfer, Admin)

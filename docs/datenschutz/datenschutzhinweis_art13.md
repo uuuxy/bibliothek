@@ -1,6 +1,6 @@
 # Datenschutzhinweis Schulbibliothek / Lernmittel — Entwurf (Art. 13 DSGVO)
 
-**Status:** Entwurf aus dem Projekt für die Schule (Stand: 28.12.2026). Zwei Fassungen, weil zwei
+**Status:** Entwurf aus dem Projekt für die Schule (Stand: 29.12.2026). Zwei Fassungen, weil zwei
 Rechtsgrundlagen: **A** gehört in die Information bei der Schulaufnahme (§ 5 Abs. 2 SchDSV),
 **B** wird bei der Anmeldung zur Schülerbücherei ausgegeben (HBDI-Muster) — mit
 Einwilligungsfeld. Eckige Klammern füllt die Schule. Fachlich prüft der schulische
@@ -28,8 +28,8 @@ Schulverwaltungsprogramm (LUSD), eine interne Ausweisnummer; Anschrift und E-Mai
 der Erziehungsberechtigten (für Briefe — das System verschickt keine E-Mails an Eltern);
 eine Telefonnummer, sofern Sie eingewilligt haben; Bemerkungen der Bücherei
 zum Konto Ihres Kindes (etwa „Laptop ausgeliehen“);
-die Ausleihvorgänge (Buch, Ausleih-, Fristen- und Rückgabedatum, Mahnungen); bei Verlust
-oder Beschädigung der Schadensfall mit Betrag.
+die Ausleihvorgänge (Buch, Ausleih-, Fristen- und Rückgabedatum, Verlängerungen, Mahnungen);
+bei Verlust oder Beschädigung der Schadensfall mit Betrag.
 [Falls Schülerausweis mit Foto: „Das Lichtbild auf dem Schülerausweis wird verschlüsselt
 gespeichert; Rechtsgrundlage: Einwilligung (gesondertes Formular)."]
 
@@ -52,7 +52,7 @@ Dritte außerhalb der Schule findet nicht statt; im Fall eines Schadensersatzes 
 die Schulaufsicht auf Grundlage der schulischen Unterlagen. Die Daten werden auf einem
 Server der Schule verarbeitet und nicht in Länder außerhalb der EU übermittelt.
 [Falls das Schülerkonto eingeschaltet ist: „Ihr Kind kann im Katalog der Bibliothek seine
-ausgeliehenen Bücher ansehen und Bücher vormerken. Dafür meldet es sich mit den Zugangsdaten vom
+ausgeliehenen Bücher ansehen und verlängern und Bücher vormerken. Dafür meldet es sich mit den Zugangsdaten vom
 Schulportal an; das Passwort wird nicht gespeichert.“]
 
 **Wie lange wir Daten speichern.** Ein Ausleihvorgang bleibt Ihrem Kind **zwei Jahre nach

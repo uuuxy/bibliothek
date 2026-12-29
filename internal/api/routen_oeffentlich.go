@@ -7,6 +7,7 @@ import (
 func (s *Server) registriereOeffentlicheRouten(mux *http.ServeMux) {
 	// ── Ohne Anmeldung ──
 	mux.HandleFunc("GET /api/public/opac/suche", s.portal().OPACSuche())
+	mux.HandleFunc("GET /api/public/opac/neu", s.portal().OPACNeu())
 	mux.HandleFunc("GET /api/monitor/slides", s.portal().MonitorFolien())
 	// Name und Anschrift der Schule: Katalog und Monitor tragen den Namen, die gedruckte Quittung
 	// der Leserakte beides. Dazu, ob der Katalog das Schülerkonto anbietet.
@@ -25,6 +26,7 @@ func (s *Server) registriereOeffentlicheRouten(mux *http.ServeMux) {
 	// ihr Passwort vergessen haben, hinter derselben Adresse das Personal aus.
 	mux.Handle("POST /api/public/schuelerkonto/anmelden", s.schuelerBremse.schuetze(s.portal().SchuelerAnmelden()))
 	mux.Handle("GET /api/public/schuelerkonto", s.verlangeSchueler(s.portal().Schuelerkonto()))
+	mux.Handle("POST /api/public/schuelerkonto/ausleihen/{ausleihe_id}/verlaengern", s.verlangeSchueler(s.portal().EigeneAusleiheVerlaengern()))
 	mux.Handle("POST /api/public/schuelerkonto/vormerkungen", s.verlangeSchueler(s.portal().EigeneVormerkungAnlegen()))
 	mux.Handle("DELETE /api/public/schuelerkonto/vormerkungen/{id}", s.verlangeSchueler(s.portal().EigeneVormerkungLoeschen()))
 }
