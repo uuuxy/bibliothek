@@ -651,6 +651,18 @@ describe('leerlaufSperre: Sperre am Server', () => {
 			expect(aufrufe()).toContain('/api/auth/sperren');
 		});
 
+		it('wer dann ohne Netz scannt, gilt als bei der Arbeit, auch nach dem Neuladen', () => {
+			lock.start();
+			netz.ohneNetz = true;
+			schlafe(4);
+			taste();
+			netz.wartendeAnzahl = 1;
+			netz.ohneNetz = false;
+			netzIstZurueck();
+			expect(lock.gesperrt).toBe(false);
+			expect(localStorage.getItem(AKTIVITAET)).toBe(String(Date.now()));
+		});
+
 		it('ein ohne Netz gescannter Ausweis bleibt auch dann nur bis zur Frist der Theke stehen', async () => {
 			lock.start();
 			netz.ohneNetz = true;

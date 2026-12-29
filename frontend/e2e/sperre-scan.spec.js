@@ -1,5 +1,15 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, scanneWieScanner, ADMIN_EMAIL, ADMIN_PASSWORD } from './helpers.js';
+import {
+	legeBuecherAn,
+	legeSchuelerAn,
+	neuerTeil,
+	oeffneTheke,
+	raeumeAuf,
+	schalteNetzAb,
+	verliehenAn,
+	warteschlange
+} from './ohne-netz.js';
 
 // Ein Handscanner tippt in das Feld, das den Fokus hat, und am Sperrbildschirm ist das
 // das Passwortfeld. Der Scan ging als Passwort zum Server und zählte als Fehlversuch; nach
@@ -82,6 +92,51 @@ test('Nach dem Schlaf des Rechners sperrt der erste Scan und tut sonst nichts', 
 	await page.keyboard.press('Enter');
 	await expect(page.getByTestId('sperrbildschirm')).toHaveCount(0);
 	expect([versuche, gebucht]).toEqual([['/api/auth/entsperren'], []]);
+});
+
+// Nach dem Aufwachen fehlt das Netz oft noch. Wer dann an der Theke scannt, arbeitet, und die fällige Sperre
+// träfe ihn mittendrin. Was schon vor dem Schlaf wartete, und eine Mausbewegung heben sie nicht auf.
+test('Ohne Netz aufgewacht: Ein Scan hebt die fällige Sperre auf, eine Mausbewegung nicht', async ({
+	page,
+	context
+}) => {
+	const s = neuerTeil();
+	const [erstes, zweites] = [`B-1${s}`, `B-2${s}`];
+	const sperre = page.getByTestId('sperrbildschirm');
+	const wartend = async () => (await warteschlange(page)).length;
+	/** @param {string[]} nummern */
+	const tippe = async (...nummern) => {
+		for (const nummer of nummern) {
+			await page.keyboard.type(nummer);
+			await page.keyboard.press('Enter');
+			await expect(page.locator('#omnibox-input')).toHaveValue('');
+		}
+	};
+	try {
+		await page.clock.install();
+		await oeffneTheke(page);
+		const leser = await legeSchuelerAn(page, 'Nora', s);
+		legeBuecherAn(s, [erstes, zweites]);
+
+		await schalteNetzAb(context, page);
+		await page.clock.setSystemTime(Date.now() + 20 * 60_000);
+		await tippe(leser.nummer, erstes);
+		await expect.poll(wartend).toBe(1);
+		await context.setOffline(false);
+		await expect.poll(() => verliehenAn(erstes)).toBe(leser.id);
+		await expect(sperre).toHaveCount(0);
+
+		await schalteNetzAb(context, page);
+		await tippe(leser.nummer, zweites);
+		await expect.poll(wartend).toBe(1);
+		await page.clock.setSystemTime(Date.now() + 60 * 60_000);
+		await page.mouse.move(300, 300);
+		await context.setOffline(false);
+		await expect(sperre).toBeVisible();
+		await expect.poll(() => verliehenAn(zweites)).toBe(leser.id);
+	} finally {
+		raeumeAuf(s);
+	}
 });
 
 test('Anmeldung: ein Scan wird nicht abgeschickt, und die Felder stehen wie davor', async ({

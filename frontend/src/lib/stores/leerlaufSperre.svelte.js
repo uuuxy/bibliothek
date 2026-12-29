@@ -67,8 +67,8 @@ export class LeerlaufSperre {
 	#aktivitaetHandler = () => this.aktivitaet();
 	/** Beendet, was der Wächter sonst noch beobachtet. @type {(() => void)[]} */
 	#abmeldungen = [];
-	// Fällig geworden ohne Netz; nachgeholt wird die Sperre, sobald die Verbindung zurück ist.
-	#sperreFaellig = false;
+	// Ohne Netz fällig geworden, als so viele Vorgänge warteten; null heißt, es steht keine Sperre aus.
+	#faelligBei = /** @type {number | null} */ (null);
 	// Ohne `storage`-Ereignis (privates Fenster) erfährt ein gesperrtes Fenster erst beim
 	// Hinsehen, dass nebenan aufgeschlossen wurde.
 	#fokusHandler = () => void this.#folgeDemServer();
@@ -168,7 +168,7 @@ export class LeerlaufSperre {
 		for (const abmelden of this.#abmeldungen) abmelden();
 		this.#abmeldungen = [];
 		this.#loescheTimer();
-		this.#sperreFaellig = false;
+		this.#faelligBei = null;
 		this.#amServerGesperrt = false;
 		this.gesperrt = false;
 		this.anwendungSteht = false;
@@ -184,11 +184,9 @@ export class LeerlaufSperre {
 		if (Math.abs(jetzt - this.#letzteAktivitaet) < DROSSEL_MS) return;
 		this.#letzteAktivitaet = jetzt;
 		this.#planeTimer();
-		// Eine ohne Netz fällige Sperre erledigt erst, wer ohne Netz scannt; ihn träfe sie mitten in der Arbeit.
-		// Eine Mausbewegung genügt nicht: Nach dem Aufwachen fehlt das Netz noch einige Sekunden.
-		if (this.#sperreFaellig && offlineSync.wartendeAnzahl === 0) return;
-		this.#sperreFaellig = false;
-		meldeAktivitaet(jetzt);
+		// Steht eine Sperre aus, hebt eine Mausbewegung sie nicht auf: Nach dem Aufwachen fehlt das Netz noch
+		// einige Sekunden. Entschieden wird in #netzZurueck.
+		if (this.#faelligBei === null) meldeAktivitaet(jetzt);
 	}
 
 	/**
@@ -197,7 +195,7 @@ export class LeerlaufSperre {
 	 */
 	#fremdeAktivitaet() {
 		if (!this.#laeuft || this.gesperrt) return;
-		this.#sperreFaellig = false;
+		this.#faelligBei = null;
 		this.#planeSperre();
 	}
 
@@ -218,7 +216,7 @@ export class LeerlaufSperre {
 		if (offlineSync.ohneNetz) {
 			this.thekeLeeren();
 			this.#loescheTimer();
-			this.#sperreFaellig = true;
+			this.#faelligBei = offlineSync.wartendeAnzahl;
 			return;
 		}
 		this.#verdecke(false);
@@ -263,15 +261,17 @@ export class LeerlaufSperre {
 	}
 
 	/**
-	 * Das Netz ist zurück. War die Sperre fällig, greift sie jetzt. Steht sie nur in diesem
-	 * Fenster, geht sie noch einmal an den Server — die erste Anfrage kann ihn verfehlt haben.
+	 * Das Netz ist zurück. War die Sperre fällig, greift sie jetzt; nur wer seither ohne Netz gescannt
+	 * hat, arbeitet weiter. Steht sie nur in diesem Fenster, geht sie noch einmal an den Server.
 	 */
 	#netzZurueck() {
 		if (this.gesperrt) {
 			if (!this.#amServerGesperrt) void this.#sperreAmServer();
-		} else if (this.#sperreFaellig) {
-			this.#sperreFaellig = false;
-			this.sperren();
+		} else if (this.#faelligBei !== null) {
+			const gescannt = offlineSync.wartendeAnzahl > this.#faelligBei;
+			this.#faelligBei = null;
+			if (gescannt) meldeAktivitaet(this.#letzteAktivitaet);
+			else this.sperren();
 		}
 	}
 
@@ -315,7 +315,7 @@ export class LeerlaufSperre {
 
 	/** @param {any} konto  Antwort des Servers wie bei der Anmeldung */
 	#schliesseAuf(konto) {
-		// Inzwischen abgemeldet: Die späte Antwort meldete die Person sonst wieder an.
+		// Inzwischen abgemeldet: Die späte Antwort zeigte sonst kurz das Programm, bis der Server ablehnt.
 		if (!this.gesperrt) return;
 		this.#amServerGesperrt = false;
 		this.gesperrt = false;

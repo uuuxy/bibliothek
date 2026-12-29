@@ -219,24 +219,26 @@ describe('leerlaufSperre', () => {
 		});
 
 		// Wer ohne Netz scannt, arbeitet: Die nachgeholte Sperre nähme ihm den gemerkten Ausweis.
-		// Eine Bewegung der Maus sagt das nicht, etwa gleich nach dem Aufwachen des Rechners.
+		// Eine Bewegung der Maus sagt das nicht, etwa gleich nach dem Aufwachen des Rechners. Wie im
+		// Programm steht der Vorgang erst nach der letzten Taste des Scans in der Warteschlange.
 		it.each([
-			['sperrt nicht nach, wenn inzwischen jemand ohne Netz gescannt hat', 1, false],
-			['sperrt nach, wenn sich inzwischen nur etwas bewegt hat', 0, true]
-		])('%s', (_, wartend, gesperrt) => {
+			['sperrt nicht nach, wenn inzwischen jemand ohne Netz gescannt hat', 0, 1],
+			['sperrt nicht nach, wenn zu Wartendem ein Scan dazugekommen ist', 2, 3],
+			['sperrt nach, wenn sich inzwischen nur etwas bewegt hat', 0, 0],
+			['sperrt nach, wenn nur wartet, was vor der Frist gescannt wurde', 2, 2]
+		])('%s', (_, vorher, nachher) => {
 			netz.ohneNetz = true;
+			netz.wartendeAnzahl = vorher;
 			lock.start();
 			vi.advanceTimersByTime(4 * 60_000);
 			expect(lock.gesperrt).toBe(false);
 
-			window.dispatchEvent(new KeyboardEvent('keydown', { key: '1' }));
-			netz.wartendeAnzahl = wartend;
-			vi.advanceTimersByTime(1_000);
-			window.dispatchEvent(new KeyboardEvent('keydown', { key: '2' }));
+			window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+			netz.wartendeAnzahl = nachher;
 
 			netz.ohneNetz = false;
 			netzIstZurueck();
-			expect(lock.gesperrt).toBe(gesperrt);
+			expect(lock.gesperrt).toBe(nachher === vorher);
 		});
 
 		it('sperrt beim Netzwechsel NICHT, wenn gar keine Sperre faellig war', () => {
