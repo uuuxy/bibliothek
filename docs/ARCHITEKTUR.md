@@ -1822,6 +1822,9 @@ Kollegium darf, steht fest in `internal/db/rechte_vorgabe.go`; die Rechte der Le
   Server antwortet bis zum Passwort mit 423. War das Programm so lange zu, beginnt es mit dem
   Sperrbildschirm. Als Bedienung zählen Zeiger, Tastatur, Berührung und Rad, nicht SSE. Beide
   Fristen sind Einstellungen (0 = aus).
+- Ein Zuhörer in der Fangphase an `window` bekommt auch die Tasten, die dem Sperrbildschirm gelten: Der
+  Schild (`sperrSchild.js`) hält der Anwendung nur fern, was außerhalb geschieht. Wer dort Scans anhält
+  (`erzeugeScanSchutz`), ruht, solange gesperrt ist.
 - Fehlermeldungen sind deutsch und sagen die nächste Handlung.
 
 ---
