@@ -14,7 +14,7 @@
 // einmal ein Scanner-Problem vorbeigelaufen. Hier wird blind getippt — wie ein Scanner es
 // tut — und danach nachgesehen, wo die Zeichen gelandet sind.
 import { test, expect } from '@playwright/test';
-import { uiLogin, gehZu, querySQL, seedSQL } from './helpers.js';
+import { uiLogin, gehZu, querySQL, seedSQL, bewegungVorbei } from './helpers.js';
 
 /** Räumt nach dem Test weg, was er angelegt hat; über die Kennung, nicht über die Adresse. */
 let aufraeumen = () => {};
@@ -102,6 +102,13 @@ const MESSEN = (/** @type {string} */ id) => {
 };
 
 /**
+ * Zwei gleiche Messungen genügen nicht: Zeichnet der Browser unter Last dazwischen kein Bild, steht die
+ * Überblendung still, und beide zeigen noch das Feld ohne Fokus.
+ */
+const blendeVorbei = (/** @type {import('@playwright/test').Page} */ page, id) =>
+	bewegungVorbei(page.locator(`#${id}`).locator('..'));
+
+/**
  * Misst eine Pille im FOKUSSIERTEN Zustand.
  *
  * Zwei Anläufe, zwei Lehren:
@@ -117,11 +124,11 @@ const MESSEN = (/** @type {string} */ id) => {
  *    ruhenden, mal auf den fokussierten Zustand und war damit von der Tagesform abhängig.
  *
  * Deshalb wird der Zustand gemessen, den JEDE Pille zuverlässig einnehmen kann: Feld
- * fokussieren, warten bis zwei Messungen gleich sind. Höhe, Radius, Rahmen, Schriftgröße
- * und Textfarbe hängen ohnehin nicht am Fokus — genau die Werte, an denen Portal, OPAC
- * und Katalog auseinanderliefen. Die ruhende Füllfarbe deckt die Ratsche in
- * src/lib/frontend-hygiene-suchfelder.test.js ab: Wer sie ändern wollte, müsste das
- * Bauteil anfassen.
+ * fokussieren, warten bis nichts mehr überblendet und zwei Messungen gleich sind. Höhe,
+ * Radius, Rahmen, Schriftgröße und Textfarbe hängen ohnehin nicht am Fokus — genau die
+ * Werte, an denen Portal, OPAC und Katalog auseinanderliefen. Die ruhende Füllfarbe deckt
+ * die Ratsche in src/lib/frontend-hygiene-suchfelder.test.js ab: Wer sie ändern wollte,
+ * müsste das Bauteil anfassen.
  */
 async function fokussiertMessen(/** @type {import('@playwright/test').Page} */ page, id) {
 	const traegtFokus = () =>
@@ -135,6 +142,7 @@ async function fokussiertMessen(/** @type {import('@playwright/test').Page} */ p
 			await page.focus(`#${id}`);
 			vorher = null;
 		}
+		await blendeVorbei(page, id);
 		const jetzt = await page.evaluate(MESSEN, id);
 		if (await traegtFokus()) {
 			if (vorher && JSON.stringify(vorher) === JSON.stringify(jetzt)) return jetzt;
@@ -338,6 +346,7 @@ test('Im Ruhezustand sind die Pillen gefüllt und randlos — nicht dauerhaft im
 		let vorher = null;
 		let werte = null;
 		for (let i = 0; i < 20; i++) {
+			await blendeVorbei(page, id);
 			werte = await page.evaluate(MESSEN, id);
 			if (vorher && JSON.stringify(vorher) === JSON.stringify(werte)) break;
 			vorher = werte;
@@ -377,6 +386,7 @@ test('Mein Portal nimmt den Fokus beim Laden — und trägt deshalb bewusst das 
 	let vorher = null;
 	let werte = null;
 	for (let i = 0; i < 20; i++) {
+		await blendeVorbei(page, 'portal-suchfeld');
 		werte = await page.evaluate(MESSEN, 'portal-suchfeld');
 		if (vorher && JSON.stringify(vorher) === JSON.stringify(werte)) break;
 		vorher = werte;
