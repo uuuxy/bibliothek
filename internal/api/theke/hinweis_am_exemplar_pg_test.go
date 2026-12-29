@@ -5,6 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"bibliothek/internal/pgtest"
+	"bibliothek/internal/repository"
+
 	"github.com/google/uuid"
 )
 
@@ -39,9 +42,11 @@ func TestHinweisAmExemplar_StehtInJederAntwort(t *testing.T) {
 // die Rückkehr lassen ihn am Exemplar stehen.
 func TestHinweisAmExemplar_UeberstehtDieAbschreibung(t *testing.T) {
 	w := baueNachbuchWelt(t)
-	if _, err := w.pool.Exec(context.Background(), `
-		UPDATE buecher_exemplare SET hinweis = '1 CD hinten im Buch', zustand_notiz = 'verloren',
-			ist_ausgesondert = true, aussonderung_grund = 'VERLUST', ist_ausleihbar = false WHERE id = $1`, w.exemplarID); err != nil {
+	ctx := context.Background()
+	if _, err := w.pool.Exec(ctx, `UPDATE buecher_exemplare SET hinweis = '1 CD hinten im Buch' WHERE id = $1`, w.exemplarID); err != nil {
+		t.Fatalf("Hinweis setzen: %v", err)
+	}
+	if _, err := repository.NewKatalogAbfragen(w.pool).SondereExemplarAus(ctx, w.exemplarID, "VERLUST", w.bearbeiter); err != nil {
 		t.Fatalf("Exemplar abschreiben: %v", err)
 	}
 	code, r, rumpf := w.scanne(t, w.code, uuid.NewString(), "")
@@ -50,5 +55,9 @@ func TestHinweisAmExemplar_UeberstehtDieAbschreibung(t *testing.T) {
 	}
 	if r.Exemplar.Hinweis != "1 CD hinten im Buch" {
 		t.Errorf("Hinweis nach der Rückkehr %q, erwartet „1 CD hinten im Buch“", r.Exemplar.Hinweis)
+	}
+	if n := pgtest.ZaehleZeilen(t, w.pool, `SELECT count(*) FROM buecher_exemplare
+		WHERE NOT ist_ausgesondert AND hinweis = '1 CD hinten im Buch'`); n != 1 {
+		t.Errorf("%d zurückgekehrte Exemplare tragen den Hinweis, erwartet 1", n)
 	}
 }

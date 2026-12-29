@@ -129,6 +129,7 @@ func TestSprachenNormalform(t *testing.T) {
 		"Deutsch-Englisch":         "Deutsch, Englisch",
 		"Lateinisch - Deutsch":     "Lateinisch, Deutsch",
 		" Deutsch ;  Türkisch ":    "Deutsch, Türkisch",
+		"Deutsch + Türkisch":       "Deutsch, Türkisch",
 		"Deutsch, deutsch":         "Deutsch",
 		"Serbo-Kroatisch":          "Serbo-Kroatisch",
 		"Mittelhochdeutsch":        "Mittelhochdeutsch",

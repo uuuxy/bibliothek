@@ -9,6 +9,14 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	apiFetch: vi.fn()
 }));
 vi.mock('../../utils/audio.js', () => ({ spieleErfolgston: vi.fn(), spieleFehlerton: vi.fn() }));
+// Die Kamera sieht das Etikett von „Das Pferd am Deich“.
+vi.mock('$lib/components/scanner/barcodeErkennung.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	erzeugeBarcodeErkenner: async () => ({
+		name: 'test',
+		detector: { detect: async () => [{ rawValue: 'B-40004' }] }
+	})
+}));
 
 import { apiClient, apiFetch } from '../../apiFetch.js';
 import { serverAntwort } from '../../serverAntwort.js';
@@ -47,7 +55,7 @@ const BESTAND = {
 	'B-40014': buch('14', 'Die Insel der Vögel', 'Muster, Mara', { titel_id: 't13' }),
 	'B-40099': buch('99', 'Altes Buch', 'Alt, Alma', { ausgesondert: true })
 };
-/** Wartet, bis der Test die Antwort gibt. @type {Record<string, Promise<any>>} */
+/** Zu einer Nummer oder Kennung: wartet, bis der Test die Antwort gibt. @type {Record<string, Promise<any>>} */
 let spaeter = {};
 /** Die Exemplare, deren Löschen der Server ablehnt. @type {string[]} */
 let verliehen = [];
@@ -93,6 +101,7 @@ beforeEach(() => {
 			return serverAntwort(200, { treffer: BESTAND[code] ?? null });
 		}
 		const id = adresse.split('/').at(-1) ?? '';
+		await spaeter[id];
 		if (optionen?.method === 'DELETE' && verliehen.includes(id))
 			return serverAntwort(409, { error: 'Das Exemplar ist ausgeliehen.' });
 		return serverAntwort(200, []);
@@ -149,6 +158,20 @@ describe('Bücherstapel: scannen', () => {
 		kaestchen('B-40004').focus();
 		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'B' }));
 		expect(document.activeElement).toBe(feld());
+	});
+
+	it('nimmt auch auf, was die Kamera liest', async () => {
+		vi.stubGlobal('navigator', {
+			...navigator,
+			mediaDevices: { getUserMedia: async () => ({ getTracks: () => [] }) }
+		});
+		vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+		vi.spyOn(HTMLMediaElement.prototype, 'readyState', 'get').mockReturnValue(2);
+		render(Buecherstapel);
+		await fireEvent.click(screen.getByRole('button', { name: /Kamera-Barcode-Scanner/ }));
+		await waitFor(() => expect(nummern()).toEqual(['B-40004']), { timeout: 4000 });
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
 	});
 
 	it('führt ein zweimal gescanntes Buch einmal und holt es nach oben', async () => {
@@ -328,6 +351,22 @@ describe('Bücherstapel: umstellen und löschen', () => {
 		]);
 	});
 
+	it('sperrt „Löschen“, solange es läuft', async () => {
+		let gib = () => {};
+		spaeter.e7 = new Promise((ja) => (gib = () => ja(undefined)));
+		verliehen = ['e7'];
+		render(Buecherstapel);
+		await scanne('B-40007');
+		await waitFor(() => expect(nummern()).toHaveLength(1));
+		const knopf = () =>
+			/** @type {HTMLButtonElement} */ (screen.getByRole('button', { name: 'Löschen' }));
+		await fireEvent.click(knopf());
+		bestaetigungStore.antworten(true, { grund: 'AUSSORTIERT', zusatz: false });
+		await waitFor(() => expect(knopf().disabled).toBe(true));
+		gib();
+		await waitFor(() => expect(knopf().disabled).toBe(false));
+	});
+
 	// Der Scanner piept auch, wenn ein Fenster offen ist. Drückte sein Enter dort „Abbrechen“ oder
 	// verschwände der Scan still, fehlte das Buch im Stapel, ohne dass es jemand merkt.
 	it.each([['Löschen'], ['Standort ändern']])(
@@ -409,15 +448,22 @@ describe('Bücherstapel: wie lange er liegt', () => {
 		expect(nummern()).toEqual(['B-40007', 'B-40004']);
 	});
 
-	it('nimmt nach dem Leeren keinen Scan davor mehr an, auch keinen wartenden', async () => {
-		let gib = () => {};
-		spaeter['B-40004'] = new Promise((ja) => (gib = () => ja(undefined)));
-		render(Buecherstapel);
-		await scanne('B-40004', 'B-40007');
-		buecherstapel.leere();
-		gib();
-		await new Promise((r) => setTimeout(r, 10));
-		expect(nummern()).toEqual([]);
-		expect(spieleErfolgston).not.toHaveBeenCalled();
-	});
+	it.each([['kommt'], ['scheitert']])(
+		'nimmt nach dem Leeren keinen Scan davor mehr an, auch keinen wartenden: Die Antwort %s',
+		async (ausgang) => {
+			let gib = () => {};
+			spaeter['B-40004'] = new Promise((ja, nein) => {
+				gib = () => (ausgang === 'kommt' ? ja(undefined) : nein(new Error('Netz weg')));
+			});
+			render(Buecherstapel);
+			await scanne('B-40004', 'B-40007');
+			buecherstapel.leere();
+			gib();
+			await new Promise((r) => setTimeout(r, 10));
+			expect(nummern()).toEqual([]);
+			expect(meldungen()).toEqual([]);
+			expect(spieleErfolgston).not.toHaveBeenCalled();
+			expect(spieleFehlerton).not.toHaveBeenCalled();
+		}
+	);
 });

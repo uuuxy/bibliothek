@@ -28,6 +28,7 @@ func TestMigration220_HinweisKommtAusDerHerkunft(t *testing.T) {
 	})
 
 	lang := strings.Repeat("ä", 300)
+	breit := strings.Repeat("a", 254) + " b"
 	const grund = "In der bisherigen Bibliothekssoftware: nicht auffindbar"
 	const zusatz = " | Automatisch ausgesondert"
 	// herkunft, notiz und hinweis vor der Migration, danach notiz und hinweis; „-“ steht für NULL.
@@ -46,6 +47,9 @@ func TestMigration220_HinweisKommtAusDerHerkunft(t *testing.T) {
 		{"ohne Hinweis", "-", "Automatisch generiert", "-", "Automatisch generiert", "-"},
 		{"länger als die Spalte", lang, lang, "-", lang, lang[:len("ä")*255]},
 		{"trägt schon einen", "1 CD", "1 CD", "2 CDs", "1 CD", "2 CDs"},
+		{"Leerraum am Rand", " 1 CD ", "1 CD", "-", "-", "1 CD"},
+		{"nur Leerraum", "  ", "Wasserschaden", "-", "Wasserschaden", "-"},
+		{"Leerzeichen an der Schnittstelle", breit, "-", "-", "-", breit[:254]},
 	}
 	var titelID string
 	if err := tx.QueryRow(ctx, `INSERT INTO buecher_titel (titel) VALUES ('Migration 220') RETURNING id`).Scan(&titelID); err != nil {
