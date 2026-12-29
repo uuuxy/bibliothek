@@ -309,6 +309,15 @@ var checkBedingungenBestand = []string{
 	// eines nicht leeren Werts zu; jeder Schreiber trimmt selbst. NULL heißt „steht nach der
 	// Signatur" und ist der Normalfall.
 	"chk_exemplar_standort",
+	// Migration 220: Ein Hinweis beim Scannen ist nicht leer und höchstens 255 Zeichen lang, wie der
+	// Standort. Titelmaske und Buchakte schreiben ihn über dieselbe Stelle (exemplarFreitext): Sie kürzt
+	// den Rand, macht aus einem leeren NULL und weist einen längeren mit 400 ab
+	// (internal/api/katalog/exemplar_hinweis_pg_test.go). Die Übernahme aus der bisherigen
+	// Bibliothekssoftware schreibt für leer NULL und kürzt auf 255 Zeichen mit Vermerk im Protokoll; die
+	// Migration selbst kürzt ebenso und lässt den ganzen Wortlaut in der Notiz
+	// (hinweis_am_exemplar_migration_pg_test.go). Gegenfrage: Die Regel verbietet keinen Namen im
+	// Text; ihn liest, wer die Theke bedient oder Bücher sehen darf (PII_MATRIX.de.md).
+	"chk_exemplar_hinweis",
 	// Migration 204: Eine eigene Signatur ist nicht leer und höchstens 255 Zeichen lang, wie die des
 	// Titels. Die Übernahme aus der bisherigen Bibliothekssoftware (sqlExemplarEinfuegen) schreibt für „wie der Titel" NULL und
 	// kürzt auf 255 Zeichen mit Vermerk im Protokoll (internal/altsoftware, TestEigeneSignaturKommtMit).

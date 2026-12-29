@@ -128,7 +128,7 @@ func TestTitelListe(t *testing.T) {
 					WithArgs([]string{"b1"}).
 					WillReturnRows(pgxmock.NewRows([]string{"titel_id", "woerter"}).
 						AddRow("b1", []string{"Fantasy", "Tierfantasy"}))
-				// Die Standorte der Exemplare im Bestand (repository.ladeStandorteDerTitel).
+				// Die Standorte der Exemplare im Bestand (repository.zaehleFreitext).
 				m.ExpectQuery("(?s)SELECT e.titel_id::text, e.standort.*FROM buecher_exemplare e").
 					WithArgs([]string{"b1"}).
 					WillReturnRows(pgxmock.NewRows([]string{"titel_id", "standort", "anzahl"}).

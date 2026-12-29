@@ -11,6 +11,7 @@ import { abholfachStore } from './abholfach.svelte.js';
 import { escapeIstBelegt } from '../components/ui/escapeSchliesst.js';
 import { erzeugeOmniboxRueckmeldung } from './omniboxRueckmeldung.svelte.js';
 import { erzeugeOmniboxSuche } from './omniboxSuche.svelte.js';
+import { erzeugeOmniboxHinweise } from './omniboxHinweise.svelte.js';
 import { erzeugeOmniboxAntwort } from './omniboxAntwort.svelte.js';
 import { erzeugeOmniboxOhneNetz } from './omniboxOhneNetz.svelte.js';
 import { erzeugeOmniboxBuchung } from './omniboxBuchung.svelte.js';
@@ -39,10 +40,7 @@ export function erzeugeOmniboxStore() {
 	const rueckmeldung = erzeugeOmniboxRueckmeldung();
 	const { leuchteBildschirm, wackle, leuchteRand, zeigeFehlerBanner } = rueckmeldung;
 
-	let nichtAusgeliehen = $state(/** @type {any} */ (null)); // utils/nichtAusgeliehen.js
-	// Die Hinweise zu ausgegebenen Büchern (utils/ausgabeHinweise.js) stehen über dem Konto, bis
-	// ein anderer Leser kommt: Beim Bücherstapel nähme sonst der nächste Scan sie nach einer Sekunde.
-	let ausgabeHinweise = $state(/** @type {any[]} */ ([]));
+	const hinweise = erzeugeOmniboxHinweise({ leseLeser: () => aktiverLeser });
 	let vormerkungHinweis = $state(/** @type {{titel?: string, user?: string} | null} */ (null));
 	// Was für den geladenen Leser im Abholfach liegt. Jeder Scan, der einen Leser lädt, überschreibt
 	// es (?? []), sonst bliebe der Hinweis des vorigen stehen; die Ausleihe eines Titels nimmt ihn weg.
@@ -88,7 +86,7 @@ export function erzeugeOmniboxStore() {
 		ladeLeser: (leser, fach) => {
 			schnellrueckgabe = false;
 			if (leser?.id !== aktiverLeser?.id) {
-				ausgabeHinweise = [];
+				hinweise.leereZuBuechern();
 				// Wird nur der gemerkte Ausweis aufgelöst, bleibt es dasselbe Konto.
 				if (!ohneNetz.offlineAusweis) rueckmeldung.streicheVorDemScan(!!aktiverLeser?.id);
 			}
@@ -97,9 +95,7 @@ export function erzeugeOmniboxStore() {
 		},
 		nimmAusDemAbholfach,
 		leseSchnellrueckgabe: () => schnellrueckgabe,
-		setzeNichtAusgeliehen: (hinweis) => (nichtAusgeliehen = hinweis),
-		leseAusgabeHinweise: () => ausgabeHinweise,
-		setzeAusgabeHinweise: (liste) => (ausgabeHinweise = liste),
+		hinweise,
 		setzeVormerkungHinweis: (hinweis) => (vormerkungHinweis = hinweis),
 		setzePrueflisteAnfrage: (anfrage) => (prueflisteAnfrage = anfrage),
 		leuchteBildschirm,
@@ -110,7 +106,10 @@ export function erzeugeOmniboxStore() {
 	const ohneNetz = erzeugeOmniboxOhneNetz({
 		leseLeser: () => aktiverLeser,
 		beendeSchnellrueckgabe: () => (schnellrueckgabe = false),
-		entferneLeser: () => (aktiverLeser = null),
+		entferneLeser: () => {
+			aktiverLeser = null;
+			hinweise.leereZuBuechern();
+		},
 		streicheVorDemScan: rueckmeldung.streicheVorDemScan,
 		leuchteBildschirm,
 		zeigeFehlerBanner,
@@ -122,8 +121,7 @@ export function erzeugeOmniboxStore() {
 		leseLeser: () => aktiverLeser,
 		leseMerker: () => ohneNetz.offlineAusweis,
 		vergissMerker,
-		// Die Zeile „nicht auf … gebucht“ steht bis zum nächsten Scan.
-		leereHinweiszeilen: () => (nichtAusgeliehen = null),
+		leereHinweiszeilen: hinweise.vorDemScan,
 		schnappschuss,
 		verarbeiteVersandfehler,
 		verarbeiteAktionsFehler,
@@ -189,19 +187,19 @@ export function erzeugeOmniboxStore() {
 		throw new Error(meldung);
 	}
 
-	// Die Schnellrückgabe ein- oder ausschalten. Beim Einschalten weicht, wer geladen oder
-	// ohne Netz gemerkt ist: Sonst ginge das nächste freie Buch an ihn.
+	// Schaltet die Schnellrückgabe und leert die Hinweise des Kontos oder Stapels davor. Beim Einschalten
+	// weicht, wer geladen oder ohne Netz gemerkt ist: Sonst ginge das nächste freie Buch an ihn.
 	/** @param {boolean} an */
 	function schalteSchnellrueckgabe(an) {
 		rueckmeldung.vergissNichtGebucht();
 		verwirfWartende();
 		schnellrueckgabe = an;
+		hinweise.leereZuBuechern();
 		if (!an) return;
 		aktiverLeser = null;
 		abholbereit = [];
 		ohneNetz.offlineAusweis = '';
-		nichtAusgeliehen = null;
-		ausgabeHinweise = [];
+		hinweise.nichtAusgeliehen = null;
 	}
 
 	// Escape beendet die Schnellrückgabe. Schließt es gerade einen Hinweis (Vormerkung),
@@ -283,7 +281,7 @@ export function erzeugeOmniboxStore() {
 		set aktiverLeser(v) {
 			verwirfWartende();
 			if (v) schnellrueckgabe = false;
-			if (v?.id !== aktiverLeser?.id) ausgabeHinweise = [];
+			if (v?.id !== aktiverLeser?.id) hinweise.leereZuBuechern();
 			aktiverLeser = v;
 		},
 		get schnellrueckgabe() {
@@ -302,13 +300,13 @@ export function erzeugeOmniboxStore() {
 			enter.vomScanner = v;
 		},
 		get nichtAusgeliehen() {
-			return nichtAusgeliehen;
+			return hinweise.nichtAusgeliehen;
 		},
 		set nichtAusgeliehen(v) {
-			nichtAusgeliehen = v;
+			hinweise.nichtAusgeliehen = v;
 		},
 		get ausgabeHinweise() {
-			return ausgabeHinweise;
+			return hinweise.zuBuechern;
 		},
 		get vormerkungHinweis() {
 			return vormerkungHinweis;

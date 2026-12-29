@@ -1,8 +1,8 @@
 <script>
 	/**
 	 * @component OmniboxThekeHinweise
-	 * Die Hinweis-Banner über dem aktiven Schülerkonto an der Theke, gerendert nur mit
-	 * aktivem Schüler.
+	 * Die Hinweis-Banner unter dem Scanfeld der Theke, über dem Konto des geladenen Lesers. Ohne
+	 * Leser, in der Schnellrückgabe, steht dort nur der Hinweis am zuletzt gescannten Buch.
 	 *
 	 * 1. Nicht ausgeliehen (utils/nichtAusgeliehen.js): Das gescannte Buch war auf jemand anderen
 	 *    verbucht oder abgeschrieben. Ausgeliehen wird erst mit dem nächsten Scan.
@@ -20,6 +20,7 @@
 	 * 4. Reserviertes Exemplar (dieselbe Liste): Das Kind nahm ein anderes als das bereitgelegte.
 	 *    Die Meldung unten sagt es auch, aber dort ist es nach Sekunden weg, und zu tun ist es
 	 *    weiter; M3: „Snackbars communicate messages that […] don’t require user action“.
+	 * 5. Hinweis am Exemplar (dieselbe Liste): „1 CD hinten im Buch“, bei Ausleihe und Rückgabe.
 	 */
 	import { onMount } from 'svelte';
 	import Icon from '../ui/Icon.svelte';
@@ -29,6 +30,11 @@
 	import { hatRecht } from '../../menue.js';
 	import { formatDatum } from '../../utils/format.js';
 	import { ladeAkteBeiAenderung } from '../leserakte/leserakteLive.js';
+
+	/** @type {Record<string, import('../ui/iconNamen.js').IconName>} */
+	const SYMBOL = { auflagen: 'library_books', hinweis: 'info' };
+
+	const leser = $derived(omniboxStore.aktiverLeser);
 
 	// Löscht ein anderer Platz eine Vormerkung des Lesers, meldet der Server das über die
 	// Live-Leitung; der Hinweis nennt dann nur noch, was laut Warteliste bereitliegt. Hinzu kommt
@@ -59,7 +65,7 @@
 	}
 </script>
 
-{#if omniboxStore.nichtAusgeliehen}
+{#if leser && omniboxStore.nichtAusgeliehen}
 	<!-- Eine Betonung, nicht vier: Der entscheidende Teil ist, auf wen NICHT
 	     gebucht wurde. Wenn jedes zweite Wort fett ist, betont keines mehr. -->
 	<div
@@ -68,7 +74,7 @@
 		<Icon name="warning" />
 		<span>
 			{omniboxStore.nichtAusgeliehen.anlass} und
-			<strong class="font-medium">nicht auf {omniboxStore.aktiverLeser.vorname} gebucht</strong>.
+			<strong class="font-medium">nicht auf {leser.vorname} gebucht</strong>.
 			{omniboxStore.nichtAusgeliehen.danach}.
 		</span>
 	</div>
@@ -79,22 +85,18 @@
 		class="bg-warning-container text-on-warning-container no-print mb-2 flex w-full max-w-xl items-center space-x-2 rounded-lg p-3 text-xs"
 		role="status"
 	>
-		{#if hinweis.art === 'auflagen'}
-			<Icon name="library_books" />
-		{:else}
-			<Icon name="warning" />
-		{/if}
+		<Icon name={SYMBOL[hinweis.art] ?? 'warning'} />
 		<span>{hinweis.text}</span>
 	</div>
 {/each}
 
-{#if omniboxStore.abholbereit.length > 0}
+{#if leser && omniboxStore.abholbereit.length > 0}
 	<div
 		class="bg-primary-container text-on-primary-container no-print mb-2 flex w-full max-w-xl items-center space-x-2 rounded-lg p-3 text-xs"
 	>
 		<Icon name="inventory_2" />
 		<span>
-			Für {omniboxStore.aktiverLeser.vorname} liegt im Abholfach bereit, bitte direkt mitgeben:
+			Für {leser.vorname} liegt im Abholfach bereit, bitte direkt mitgeben:
 			{#each omniboxStore.abholbereit as v, i (i)}
 				{i > 0 ? ' · ' : ''}<strong class="font-medium">„{v.titel}“</strong>{v.bereitgestellt_bis
 					? ` bis ${formatDatum(v.bereitgestellt_bis)}`

@@ -149,6 +149,15 @@
 ! Du siehst nur „Abbrechen“: Bei einem gesperrten Leser fehlt dir das Recht „Ausleihsperre setzen und aufheben“, sonst das Recht „Hinweise an der Theke übergehen“. Frag die Bibliotheksleitung. [bild fenster-helfer]
 * Zurückgeben geht immer. Ein Schulbuch geht trotz offener Forderung hinaus, nur eine Sperre von Hand hält es an.
 * Überfällige Bücher sperren von selbst. Ab wie vielen Büchern und nach wie vielen Tagen, steht unter Einstellungen › Mahnwesen. Sind sie zurück, ist die Sperre weg.
+## Hinweis am Buch | Ausleihe | perform_actions
+~ CD, DVD, Beilage, Lösungsheft, Zubehör, orange Zeile
+> Manche Bücher tragen einen Hinweis, zum Beispiel „1 CD hinten im Buch“. Die Theke zeigt ihn beim Ausleihen und bei der Rückgabe in einer orangen Zeile unter dem Scanfeld.
+1. Scanne das Buch. Kommt eine orange Zeile mit dem Titel, lies sie.
+2. Sieh nach, ob alles dabei ist.
+3. Scanne weiter. Gebucht ist das Buch schon.
+! Die CD fehlt: Trag es in der Buchakte ein, am Stift „Status ändern“ unter „Hinweis beim Scannen“, zum Beispiel „CD fehlt“. Dann weiß es der Nächste. Dafür brauchst du das Recht „Exemplare bearbeiten“.
+* In der Schnellrückgabe steht nur der Hinweis zum letzten Buch da. Mit dem nächsten Scan ist er weg.
+* Für alle Exemplare trägst du den Hinweis unter „Titel bearbeiten“ ein.
 ## Die Warnzeilen bei Schulbüchern | Ausleihe | perform_actions
 ~ orange, zweimal, falsche Auflage, Klasse
 > Passt ein Schulbuch nicht zum Kind, blitzt die Theke orange, und über der Akte steht eine Zeile. Ausgeliehen ist das Buch trotzdem.

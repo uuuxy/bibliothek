@@ -230,8 +230,8 @@ func TestRueckkehr_TraegtFundImFehlbestandEin(t *testing.T) {
 			return tx.Commit(ctx)
 		}},
 		{"Buchakte", func(exemplarID string) error {
-			_, err := NewKatalogAbfragen(pool).AendereExemplarStatus(ctx, exemplarID, nil,
-				ExemplarStatusStand{IstAusleihbar: true}, "", nil, bearbeiterID)
+			_, err := NewKatalogAbfragen(pool).AendereExemplarStatus(ctx, exemplarID,
+				ExemplarStatusAenderung{Neu: ExemplarStatusStand{IstAusleihbar: true}, BearbeiterID: bearbeiterID})
 			return err
 		}},
 	}

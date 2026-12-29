@@ -15,9 +15,9 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Ein neues Exemplar erbt den Standort, den alle Exemplare seines Titels im Bestand tragen
-// (repository.sqlGeerbterStandort). Ein Exemplar kommt auf drei Wegen zu
-// einem vorhandenen Titel; jede Ausgangslage läuft deshalb über jeden Weg.
+// Ein neues Exemplar erbt den Standort und den Hinweis, die alle Exemplare seines Titels im Bestand
+// tragen (repository.sqlGeerbteTexte), jeden für sich. Ein Exemplar kommt auf drei Wegen zu einem
+// vorhandenen Titel; jede Ausgangslage läuft deshalb über jeden Weg.
 
 // erbTitel ist ein Titel der Probe: Die Wege finden ihn über Kennung, Namen oder ISBN.
 type erbTitel struct{ id, name, isbn string }
@@ -63,8 +63,8 @@ func erbWege() []erbWeg {
 	}
 }
 
-// erbLage ist der Titel vor dem neuen Exemplar: die Standorte seiner Exemplare im Bestand
-// („" = keiner), mitRand dazu ein ausgesondertes im „Keller" und ein bestelltes ohne Standort.
+// erbLage ist der Titel vor dem neuen Exemplar: die Werte seiner Exemplare im Bestand
+// („" = keiner), mitRand dazu ein ausgesondertes im „Keller" und ein bestelltes ohne Wert.
 type erbLage struct {
 	name      string
 	imBestand []string
@@ -72,16 +72,20 @@ type erbLage struct {
 	erbe      string
 }
 
-func TestExemplarStandort_NeuesExemplarErbt(t *testing.T) {
+// erbSpalten sind die beiden Texte am Exemplar. Trägt der eine einen Wert, bleibt der andere leer: So
+// fällt auf, wer sie vertauscht.
+var erbSpalten = []struct{ spalte, andere string }{{"standort", "hinweis"}, {"hinweis", "standort"}}
+
+func TestExemplarFreitext_NeuesExemplarErbt(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
 	ctx := context.Background()
 
-	// Ein Nachbar mit eigenem Standort: Die Regel liest nur die Exemplare des eigenen Titels.
+	// Ein Nachbar mit eigenen Werten: Die Regel liest nur die Exemplare des eigenen Titels.
 	nachbar := testdaten.LegeTitelMitSignaturAn(t, pool, "Nachbar im Keller", "Ju Nac")
 	for i := range 2 {
 		id := testdaten.LegeExemplarAn(t, pool, nachbar, fmt.Sprintf("ERB-NACHBAR-%d", i), true, "")
-		if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET standort = 'Keller' WHERE id = $1`, id); err != nil {
+		if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET standort = 'Keller', hinweis = 'Keller' WHERE id = $1`, id); err != nil {
 			t.Fatalf("Nachbar: %v", err)
 		}
 	}
@@ -96,48 +100,56 @@ func TestExemplarStandort_NeuesExemplarErbt(t *testing.T) {
 	nr := 0
 	for _, weg := range erbWege() {
 		for _, lage := range lagen {
-			nr++
-			titel := erbTitel{name: fmt.Sprintf("Erbprobe %d", nr), isbn: fmt.Sprintf("978999400%04d", nr)}
-			t.Run(weg.name+"/"+lage.name, func(t *testing.T) {
-				if err := pool.QueryRow(ctx, `INSERT INTO buecher_titel (titel, autor, isbn) VALUES ($1, 'Probe', $2)
-					RETURNING id::text`, titel.name, titel.isbn).Scan(&titel.id); err != nil {
-					t.Fatalf("Titel anlegen: %v", err)
-				}
-				stelleErbLageHer(t, pool, titel, lage)
-
-				weg.legeZweiAn(t, pool, titel)
-
-				rows, err := pool.Query(ctx, `SELECT coalesce(standort, '(NULL)') FROM buecher_exemplare
-					WHERE titel_id = $1 AND barcode_id NOT LIKE 'ERB-ALT-%'`, titel.id)
-				if err != nil {
-					t.Fatalf("neue Exemplare lesen: %v", err)
-				}
-				defer rows.Close()
-				neue := 0
-				for rows.Next() {
-					var standort string
-					if err := rows.Scan(&standort); err != nil {
-						t.Fatalf("neue Exemplare lesen: %v", err)
+			for _, s := range erbSpalten {
+				nr++
+				titel := erbTitel{name: fmt.Sprintf("Erbprobe %d", nr), isbn: fmt.Sprintf("978999400%04d", nr)}
+				t.Run(weg.name+"/"+s.spalte+"/"+lage.name, func(t *testing.T) {
+					if err := pool.QueryRow(ctx, `INSERT INTO buecher_titel (titel, autor, isbn) VALUES ($1, 'Probe', $2)
+						RETURNING id::text`, titel.name, titel.isbn).Scan(&titel.id); err != nil {
+						t.Fatalf("Titel anlegen: %v", err)
 					}
-					neue++
-					if standort != lage.erbe {
-						t.Errorf("neues Exemplar steht in %q, erwartet %q", standort, lage.erbe)
-					}
-				}
-				if err := rows.Err(); err != nil {
-					t.Fatalf("neue Exemplare lesen: %v", err)
-				}
-				if neue != 2 {
-					t.Fatalf("%d neue Exemplare, erwartet 2 — der Test misst nicht, was er soll", neue)
-				}
-			})
+					stelleErbLageHer(t, pool, titel, s.spalte, lage)
+
+					weg.legeZweiAn(t, pool, titel)
+
+					pruefeGeerbt(t, pool, titel, s.spalte, s.andere, lage.erbe)
+				})
+			}
 		}
+	}
+}
+
+// pruefeGeerbt vergleicht die zwei neuen Exemplare des Titels: in spalte das Erbe, in andere nichts.
+func pruefeGeerbt(t *testing.T, pool *pgxpool.Pool, titel erbTitel, spalte, andere, erbe string) {
+	t.Helper()
+	rows, err := pool.Query(context.Background(), `SELECT coalesce(`+spalte+`, '(NULL)'), coalesce(`+andere+`, '(NULL)')
+		FROM buecher_exemplare WHERE titel_id = $1 AND barcode_id NOT LIKE 'ERB-ALT-%'`, titel.id)
+	if err != nil {
+		t.Fatalf("neue Exemplare lesen: %v", err)
+	}
+	defer rows.Close()
+	neue := 0
+	for rows.Next() {
+		var wert, daneben string
+		if err := rows.Scan(&wert, &daneben); err != nil {
+			t.Fatalf("neue Exemplare lesen: %v", err)
+		}
+		neue++
+		if wert != erbe || daneben != "(NULL)" {
+			t.Errorf("neues Exemplar trägt %s %q und %s %q, erwartet %q und (NULL)", spalte, wert, andere, daneben, erbe)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatalf("neue Exemplare lesen: %v", err)
+	}
+	if neue != 2 {
+		t.Fatalf("%d neue Exemplare, erwartet 2 — der Test misst nicht, was er soll", neue)
 	}
 }
 
 // stelleErbLageHer legt die Exemplare an, die der Titel vor dem neuen trägt. Ihre Nummern
 // beginnen mit ERB-ALT, daran trennt der Test sie von den neuen.
-func stelleErbLageHer(t *testing.T, pool *pgxpool.Pool, titel erbTitel, lage erbLage) {
+func stelleErbLageHer(t *testing.T, pool *pgxpool.Pool, titel erbTitel, spalte string, lage erbLage) {
 	t.Helper()
 	ctx := context.Background()
 	setze := func(id, zusatz string, werte ...any) {
@@ -146,17 +158,17 @@ func stelleErbLageHer(t *testing.T, pool *pgxpool.Pool, titel erbTitel, lage erb
 			t.Fatalf("Ausgangslage: %v", err)
 		}
 	}
-	for i, standort := range lage.imBestand {
+	for i, wert := range lage.imBestand {
 		id := testdaten.LegeExemplarAn(t, pool, titel.id, fmt.Sprintf("ERB-ALT-%s-%d", titel.isbn, i), true, "")
-		if standort != "" {
-			setze(id, `standort = $2`, standort)
+		if wert != "" {
+			setze(id, spalte+` = $2`, wert)
 		}
 	}
 	if !lage.mitRand {
 		return
 	}
 	weg := testdaten.LegeExemplarAn(t, pool, titel.id, "ERB-ALT-"+titel.isbn+"-WEG", true, "")
-	setze(weg, `standort = 'Keller', ist_ausgesondert = true, ist_ausleihbar = false, aussonderung_grund = 'AUSSORTIERT'`)
+	setze(weg, spalte+` = 'Keller', ist_ausgesondert = true, ist_ausleihbar = false, aussonderung_grund = 'AUSSORTIERT'`)
 	bestellt := testdaten.LegeExemplarAn(t, pool, titel.id, "ERB-ALT-"+titel.isbn+"-BESTELLT", false, "")
 	setze(bestellt, `bestellstatus = 'bestellt'`)
 }

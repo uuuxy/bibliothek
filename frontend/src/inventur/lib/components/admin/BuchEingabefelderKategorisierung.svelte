@@ -14,7 +14,8 @@
 	import VorschlagFeld from '../../../../lib/components/ui/VorschlagFeld.svelte';
 	import SignaturFeld from './SignaturFeld.svelte';
 	import BuchAuflagen from './BuchAuflagen.svelte';
-	import { ladeStandorte, standortAufteilung } from '../../../../lib/utils/standorte.js';
+	import { ladeStandorte } from '../../../../lib/utils/standorte.js';
+	import { wertAufteilung } from '../../../../lib/utils/exemplarwerte.js';
 	import { anzahlText } from '../../../../lib/utils/format.js';
 	import { BUCH_ARTEN } from '../../../../lib/utils/buchArt.js';
 	import { onMount } from 'svelte';
@@ -91,7 +92,16 @@
 				etikett="Standort"
 				bind:value={formular.standort}
 				vorschlaege={standortVorschlaege}
-				hint={standortAufteilung(formular.standorte, formular.stockGesehen)}
+				hint={wertAufteilung(formular.standorte, formular.stockGesehen, 'standort')}
+			/>
+			<!-- Auch dieser Text steht an den Exemplaren; an einem einzelnen ändert ihn die Buchakte. -->
+			<Feld
+				id="buch-hinweis"
+				etikett="Hinweis beim Scannen"
+				bind:value={formular.hinweis}
+				hint={wertAufteilung(formular.hinweise, formular.stockGesehen, 'hinweis') ||
+					'Gilt für alle Exemplare und erscheint an der Theke, sobald eines gescannt wird'}
+				class="col-span-2"
 			/>
 		</div>
 

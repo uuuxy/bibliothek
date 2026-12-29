@@ -3,7 +3,9 @@ import {
 	klassenHinweisText,
 	doppeltHinweisText,
 	ausgabeHinweiseAus,
-	ohneExemplar
+	hinweisAmBuch,
+	ohneExemplar,
+	stelltAusleiheInFrage
 } from './ausgabeHinweise.js';
 
 // Die Sätze und die Liste der Hinweise zu einem ausgegebenen Schulbuch (OmniboxThekeHinweise).
@@ -21,7 +23,7 @@ describe('Hinweise zu einem ausgegebenen Schulbuch', () => {
 
 	it('liest die Hinweise einer Antwort in der Reihenfolge der Theke', () => {
 		const daten = {
-			book: { id: 'ex-7', titel: 'Mathe 7' },
+			book: { id: 'ex-7', titel: 'Mathe 7', hinweis: '1 CD hinten im Buch' },
 			auflagen_hinweis: {
 				klasse: '08G1',
 				auflage: '4. Aufl.',
@@ -35,6 +37,7 @@ describe('Hinweise zu einem ausgegebenen Schulbuch', () => {
 			['ex-7', 'doppelt'],
 			['ex-7', 'klasse'],
 			['ex-7', 'auflagen'],
+			['ex-7', 'hinweis'],
 			['B-9', 'reserviert']
 		]);
 		expect(ausgabeHinweiseAus({ book: { id: 'ex-7', titel: 'Mathe 7' } }, 'Ida')).toEqual([]);
@@ -58,5 +61,30 @@ describe('Hinweise zu einem ausgegebenen Schulbuch', () => {
 		expect(ohneExemplar(liste, { id: 'ex-7' })).toEqual([liste[1]]);
 		expect(ohneExemplar(liste, undefined)).toEqual(liste);
 		expect(ohneExemplar(liste, { id: '' })).toEqual(liste);
+	});
+});
+
+// Der Hinweis steht am Exemplar („1 CD hinten im Buch“). Die Theke zeigt ihn bei der Ausleihe und bei der
+// Rückgabe; an der Buchung ändert er nichts.
+describe('Hinweis am Buch', () => {
+	const ENGLISCH = { id: 'ex-e', titel: 'Englisch 8', hinweis: '1 CD hinten im Buch' };
+	const ZEILE = { exemplar: 'ex-e', art: 'hinweis', text: '„Englisch 8“: 1 CD hinten im Buch' };
+	const KLASSE = { exemplar: 'ex-7', art: /** @type {const} */ ('klasse'), text: 'a' };
+
+	it('nennt Titel und Hinweis', () => {
+		expect(ausgabeHinweiseAus({ book: ENGLISCH }, 'Ida')).toEqual([ZEILE]);
+		expect(hinweisAmBuch({ book: ENGLISCH })).toEqual([ZEILE]);
+	});
+
+	it('fehlt an einem Buch ohne Hinweis und an einem Gerät', () => {
+		expect(hinweisAmBuch({ book: { id: 'ex-8', titel: 'Mathe 8' } })).toEqual([]);
+		expect(hinweisAmBuch({ geraet: { id: 'g-1' } })).toEqual([]);
+	});
+
+	it('stellt die Ausleihe nicht in Frage, ein fremdes Buch schon', () => {
+		const hinweise = ausgabeHinweiseAus({ book: ENGLISCH, regalfreigabe_barcode: 'B-9' }, 'Ida');
+		expect(hinweise).toHaveLength(2);
+		expect(stelltAusleiheInFrage(hinweise)).toBe(false);
+		expect(stelltAusleiheInFrage([...hinweise, KLASSE])).toBe(true);
 	});
 });

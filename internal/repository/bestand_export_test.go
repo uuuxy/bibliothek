@@ -21,8 +21,8 @@ func TestLadeTitelFuerCSVExport(t *testing.T) {
 		ctx := context.Background()
 
 		zeilen := pgxmock.NewRows(exportSpalten).
-			AddRow("Buch 1", "Autor 1", "Verlag 1", "1234567890", 2021, "Kategorie 1", "BC1", "Gut", "Ma 8", "Algebra | Geometrie", "land", "Regal 3B", "LMF-9783060158423-001").
-			AddRow("Buch 2", "", "", "", 0, "", "", "", "", "", "", "", "")
+			AddRow("Buch 1", "Autor 1", "Verlag 1", "1234567890", 2021, "Kategorie 1", "BC1", "Gut", "Ma 8", "Algebra | Geometrie", "land", "Regal 3B", "LMF-9783060158423-001", "1 CD").
+			AddRow("Buch 2", "", "", "", 0, "", "", "", "", "", "", "", "", "")
 
 		mock.ExpectQuery("SELECT.+FROM buecher_titel.+LEFT JOIN buecher_exemplare").
 			WithArgs(ExportSchlagwortTrenner).
@@ -50,10 +50,10 @@ func TestLadeTitelFuerCSVExport(t *testing.T) {
 		if len(ergebnisZeilen) != 2 {
 			t.Fatalf("len(ergebnisZeilen) = %d, erwartet %d", len(ergebnisZeilen), 2)
 		}
-		if diff := cmp.Diff([]string{"Buch 1", "Autor 1", "Verlag 1", "'1234567890", "2021", "Kategorie 1", "BC1", "Gut", "Ma 8", "Algebra | Geometrie", "Land", "Regal 3B", "LMF-9783060158423-001"}, ergebnisZeilen[0]); diff != "" {
+		if diff := cmp.Diff([]string{"Buch 1", "Autor 1", "Verlag 1", "'1234567890", "2021", "Kategorie 1", "BC1", "Gut", "Ma 8", "Algebra | Geometrie", "Land", "Regal 3B", "LMF-9783060158423-001", "1 CD"}, ergebnisZeilen[0]); diff != "" {
 			t.Errorf("ergebnisZeilen[0] weicht ab (-erwartet +ist):\n%s", diff)
 		}
-		if diff := cmp.Diff([]string{"Buch 2", "", "", "", "", "", "", "", "", "", "", "", ""}, ergebnisZeilen[1]); diff != "" {
+		if diff := cmp.Diff([]string{"Buch 2", "", "", "", "", "", "", "", "", "", "", "", "", ""}, ergebnisZeilen[1]); diff != "" {
 			t.Errorf("ergebnisZeilen[1] weicht ab (-erwartet +ist):\n%s", diff)
 		}
 
@@ -143,7 +143,7 @@ func TestLadeTitelFuerCSVExport(t *testing.T) {
 		ctx := context.Background()
 
 		zeilen := pgxmock.NewRows(exportSpalten).
-			AddRow("Buch 1", "Autor 1", "Verlag 1", "1234567890", 2021, "Kategorie 1", "BC1", "Gut", "", "", "schultraeger", "", "")
+			AddRow("Buch 1", "Autor 1", "Verlag 1", "1234567890", 2021, "Kategorie 1", "BC1", "Gut", "", "", "schultraeger", "", "", "")
 
 		mock.ExpectQuery("SELECT.+FROM buecher_titel.+LEFT JOIN buecher_exemplare").
 			WithArgs(ExportSchlagwortTrenner).
@@ -169,4 +169,4 @@ func TestLadeTitelFuerCSVExport(t *testing.T) {
 }
 
 // exportSpalten sind die Spalten der Export-Abfrage in ihrer Reihenfolge.
-var exportSpalten = []string{"titel", "autor", "verlag", "isbn", "jahr", "subject", "barcode", "zustand", "signatur", "schlagworte", "topf", "standort", "lmf_barcode"}
+var exportSpalten = []string{"titel", "autor", "verlag", "isbn", "jahr", "subject", "barcode", "zustand", "signatur", "schlagworte", "topf", "standort", "lmf_barcode", "hinweis"}

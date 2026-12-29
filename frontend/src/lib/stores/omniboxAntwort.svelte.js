@@ -5,21 +5,18 @@
 
 import { spieleErfolgston, spieleFehlerton } from '../utils/audio.js';
 import { verbindeSaetze, meldungAusTeilen } from '../utils/format.js';
-import { ausgabeHinweiseAus, ohneExemplar } from '../utils/ausgabeHinweise.js';
+import {
+	ausgabeHinweiseAus,
+	hinweisAmBuch,
+	stelltAusleiheInFrage
+} from '../utils/ausgabeHinweise.js';
 import { regalfreigabeSatz } from '../utils/abholfach.js';
 import {
 	nichtAusgeliehenZeile,
 	vorbesitzerName,
 	wartetJemandAnderes
 } from '../utils/nichtAusgeliehen.js';
-import { istKollegium } from '../components/leser/leserArt.js';
-
-// Name und Klasse eines Lesers; das Kollegium hat keine Klasse.
-/** @param {{vorname: string, nachname: string, klasse?: string}} leser */
-function leserMitKlasse(leser) {
-	const name = `${leser.vorname} ${leser.nachname}`;
-	return leser.klasse ? `${name} aus der ${leser.klasse}` : name;
-}
+import { istKollegium, leserMitKlasse } from '../components/leser/leserArt.js';
 
 /**
  * @param {{
@@ -27,9 +24,7 @@ function leserMitKlasse(leser) {
  *   ladeLeser: (leser: any, abholbereit?: {titel: string, bereitgestellt_bis?: string}[]) => void,
  *   nimmAusDemAbholfach: (titel: string) => void,
  *   leseSchnellrueckgabe: () => boolean,
- *   setzeNichtAusgeliehen: (zeile: import('../utils/nichtAusgeliehen.js').NichtAusgeliehen) => void,
- *   leseAusgabeHinweise: () => import('../utils/ausgabeHinweise.js').AusgabeHinweis[],
- *   setzeAusgabeHinweise: (liste: import('../utils/ausgabeHinweise.js').AusgabeHinweis[]) => void,
+ *   hinweise: ReturnType<typeof import('./omniboxHinweise.svelte.js').erzeugeOmniboxHinweise>,
  *   setzeVormerkungHinweis: (hinweis: {titel?: string, user?: string}) => void,
  *   setzePrueflisteAnfrage: (anfrage: {query: string, geraet: any, overrideBlock: boolean}) => void,
  *   leuchteBildschirm: (type: string) => void,
@@ -42,9 +37,7 @@ export function erzeugeOmniboxAntwort({
 	ladeLeser,
 	nimmAusDemAbholfach,
 	leseSchnellrueckgabe,
-	setzeNichtAusgeliehen,
-	leseAusgabeHinweise,
-	setzeAusgabeHinweise,
+	hinweise,
 	setzeVormerkungHinweis,
 	setzePrueflisteAnfrage,
 	leuchteBildschirm,
@@ -59,17 +52,14 @@ export function erzeugeOmniboxAntwort({
 		spieleFehlerton();
 		leuchteRand('orange');
 		const leser = leseLeser();
-		setzeNichtAusgeliehen(nichtAusgeliehenZeile(daten, leser));
+		hinweise.nichtAusgeliehen = nichtAusgeliehenZeile(daten, leser);
 		if (leser && !wartetJemandAnderes(daten, leser))
 			saetze.push(`Erneut scannen, um es an ${leser.vorname} auszuleihen`);
 		melde(verbindeSaetze(...saetze), 'warning');
 	}
 
-	// Verarbeitet eine Rückgabe-Antwort (fremd/normal, Vormerkung, Session-Fortführung). Kommt ein
-	// eben ausgegebenes Buch zurück, weil die Theke es nach einem Hinweis zurücknimmt, fällt sein
-	// Hinweis weg.
+	// Verarbeitet eine Rückgabe-Antwort (fremd/normal, Vormerkung, Session-Fortführung).
 	function verarbeiteRueckgabe(daten, reloadProfileCb) {
-		setzeAusgabeHinweise(ohneExemplar(leseAusgabeHinweise(), daten.book));
 		const titel = daten.book?.titel ?? daten.geraet?.modellname;
 		if (daten.fremdrueckgabe) {
 			const war = `„${titel}“ war auf ${vorbesitzerName(daten)} verbucht`;
@@ -91,6 +81,8 @@ export function erzeugeOmniboxAntwort({
 		if (daten.student && !leseLeser() && !leseSchnellrueckgabe()) {
 			ladeLeser(daten.student, daten.abholbereit);
 		}
+		// Erst nach dem Laden des Lesers: Es leert die Zeilen des vorigen.
+		hinweise.nachDerBuchung(daten.book, hinweisAmBuch(daten));
 	}
 
 	// Das Fenster „Achtung! Vorgemerkt!“: nach einer Rückgabe und nach dem Scan, der ein Buch zurückholt.
@@ -130,21 +122,20 @@ export function erzeugeOmniboxAntwort({
 		}
 	}
 
-	// Liefert, ob die Ausleihe einen Hinweis zum Schulbuch trägt.
+	// Liefert, ob ein Hinweis die Ausleihe in Frage stellt.
 	/** @returns {boolean} */
 	function verarbeiteAusleihe(daten, reloadProfileCb) {
 		// Gebucht ist die Ausleihe in jedem Fall, deshalb ihr Ton. Hat das Kind das Buch schon, hat
 		// es sonst niemand in der Klasse oder ist es eine andere Auflage, blitzt es wie bei der
-		// Fremdrückgabe, und eine Zeile über dem Konto sagt, was. Muss nur ein reserviertes Exemplar
-		// zurück ins Regal, ist die Ausleihe richtig: Es blitzt grün, und die Reihe läuft weiter.
+		// Fremdrückgabe, und eine Zeile über dem Konto sagt, was. Sonst blitzt es grün.
 		const vorname = (daten.student ?? leseLeser())?.vorname;
 		const neu = ausgabeHinweiseAus(daten, vorname);
-		setzeAusgabeHinweise([...ohneExemplar(leseAusgabeHinweise(), daten.book), ...neu]);
+		hinweise.nachDerBuchung(daten.book, neu);
 		nimmAusDemAbholfach(daten.book?.titel);
-		const mitHinweis = neu.some((h) => h.art !== 'reserviert');
-		leuchteBildschirm(mitHinweis ? 'warning' : 'success');
+		const inFrage = stelltAusleiheInFrage(neu);
+		leuchteBildschirm(inFrage ? 'warning' : 'success');
 		spieleErfolgston('ausleihe');
-		leuchteRand(mitHinweis ? 'orange' : 'green');
+		leuchteRand(inFrage ? 'orange' : 'green');
 		const freigabe = regalfreigabeSatz(daten);
 		// Das Exemplar war abgeschrieben und ist beim Scan zurückgeholt worden (die
 		// Ausleihe folgte im selben Zug): Was dabei mit der Forderung geschah, gehört
@@ -158,7 +149,7 @@ export function erzeugeOmniboxAntwort({
 			])
 		);
 		if (reloadProfileCb) reloadProfileCb();
-		return mitHinweis;
+		return inFrage;
 	}
 
 	// Verarbeitet die erfolgreiche Server-Antwort je nach data.type. overrideBlock ist das
@@ -175,8 +166,7 @@ export function erzeugeOmniboxAntwort({
 			return true;
 		}
 		if (daten.type === 'ausleihe') {
-			const mitHinweis = verarbeiteAusleihe(daten, reloadProfileCb);
-			return !mitHinweis;
+			return !verarbeiteAusleihe(daten, reloadProfileCb);
 		}
 		if (daten.type === 'rueckgabe') {
 			verarbeiteRueckgabe(daten, reloadProfileCb);
@@ -185,6 +175,7 @@ export function erzeugeOmniboxAntwort({
 		if (daten.type === 'info') {
 			const akteOffen = Boolean(leseLeser());
 			verarbeiteRueckkehr(daten, akteOffen);
+			hinweise.nachDerBuchung(daten.book, hinweisAmBuch(daten));
 			zeigeVormerkung(daten);
 			if (reloadProfileCb) reloadProfileCb();
 			return !akteOffen;

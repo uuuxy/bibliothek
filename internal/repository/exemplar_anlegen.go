@@ -22,9 +22,8 @@ func (a *KatalogAbfragen) ErzeugeBarcodes(ctx context.Context, anzahl int) ([]st
 }
 
 // LegeExemplareAn legt die Exemplare in der Transaktion des Rufers an, alle in einem Zug
-// (CopyFrom). Den Standort
-// erben sie von den Exemplaren ihres Titels im Bestand (sqlGeerbterStandort), gelesen vor dem
-// Einfügen: Die neuen Zeilen zählen dabei nicht mit.
+// (CopyFrom). Standort und Hinweis erben sie von den Exemplaren ihres Titels im Bestand
+// (sqlGeerbteTexte), gelesen vor dem Einfügen: Die neuen Zeilen zählen dabei nicht mit.
 func (a *KatalogAbfragen) LegeExemplareAn(ctx context.Context, tx pgx.Tx, exemplare []ExemplarNeu) error {
 	if len(exemplare) == 0 {
 		return nil
@@ -34,7 +33,7 @@ func (a *KatalogAbfragen) LegeExemplareAn(ctx context.Context, tx pgx.Tx, exempl
 	for _, c := range exemplare {
 		titelIDs = append(titelIDs, c.TitelID)
 	}
-	standorte, err := ladeGeerbteStandorte(ctx, tx, titelIDs)
+	geerbt, err := ladeGeerbteTexte(ctx, tx, titelIDs)
 	if err != nil {
 		return err
 	}
@@ -44,14 +43,14 @@ func (a *KatalogAbfragen) LegeExemplareAn(ctx context.Context, tx pgx.Tx, exempl
 		zeilen = append(zeilen, []any{
 			c.TitelID, c.BarcodeID, c.ZustandNotiz, c.IstAusleihbar, c.EtikettGedruckt, c.Einkaufspreis,
 			leerAlsNull(c.BestellungID), leerAlsNull(c.Bestellstatus),
-			leerAlsNull(standorte[c.TitelID]),
+			leerAlsNull(geerbt[c.TitelID].standort), leerAlsNull(geerbt[c.TitelID].hinweis),
 		})
 	}
 
 	_, err = tx.CopyFrom(
 		ctx,
 		pgx.Identifier{"buecher_exemplare"},
-		[]string{"titel_id", "barcode_id", "zustand_notiz", "ist_ausleihbar", "etikett_gedruckt", "einkaufspreis", "bestellung_id", "bestellstatus", "standort"},
+		[]string{"titel_id", "barcode_id", "zustand_notiz", "ist_ausleihbar", "etikett_gedruckt", "einkaufspreis", "bestellung_id", "bestellstatus", "standort", "hinweis"},
 		pgx.CopyFromRows(zeilen),
 	)
 	return err

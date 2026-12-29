@@ -35,7 +35,20 @@ type ExemplarStatusStand struct {
 	IstAusgesondert bool
 }
 
-// AendereExemplarStatus ändert den Verleihstatus und den Zustand eines Exemplars.
+// ExemplarStatusAenderung ist, was der Dialog „Status ändern" der Buchakte speichert.
+type ExemplarStatusAenderung struct {
+	// Bisher ist der Status, den der Dialog beim Öffnen gezeigt hat; nil prüft nicht.
+	Bisher       *ExemplarStatusStand
+	Neu          ExemplarStatusStand
+	ZustandNotiz string
+	// AbwertungProzent und Hinweis sind Zeiger: nil lässt den Beschädigungsgrad und den Hinweis beim
+	// Scannen, wie sie sind; 0 setzt den Grad zurück, ein leerer Hinweis nimmt ihn weg.
+	AbwertungProzent *int
+	Hinweis          *string
+	BearbeiterID     string
+}
+
+// AendereExemplarStatus ändert den Verleihstatus, den Zustand und den Hinweis eines Exemplars.
 //
 // aussonderung_grund wird mitgeführt (chk_aussonderung_grund): Ausgesondert verlangt genau
 // einen Grund, im Umlauf verlangt NULL. Der einzige Rufer ist der Status-Editor, und dort
@@ -55,24 +68,23 @@ type ExemplarStatusStand struct {
 // und der Ersatzbetrag stiege wieder auf den vollen Zeitwert.
 //
 // Wird ein Exemplar dabei ausgesondert, steht es mit der Person im Protokoll
-// (protokolliereAussonderung), in derselben Transaktion wie der Wechsel; ohne bearbeiterID
+// (protokolliereAussonderung), in derselben Transaktion wie der Wechsel; ohne BearbeiterID
 // lehnt es mit ErrAussonderungOhneBearbeiter ab. Wer ein schon
 // ausgesondertes Exemplar noch einmal speichert, etwa mit geänderter Notiz, schreibt keinen
 // zweiten Eintrag.
 //
-// neu ist der Status, den der Dialog setzt. bisher ist der, den er beim Öffnen gezeigt hat;
-// weicht er vom heutigen ab, lehnt es mit ErrExemplarInzwischenGeaendert ab. Sonst schriebe ein
-// Dialog, der seit einer Schadensmeldung an einem anderen Platz offen stand, den alten Status
-// zurück, und das ausgesonderte Buch stünde wieder im Bestand, während die Forderung bleibt. nil
-// prüft nicht.
+// Weicht der heutige Status von Bisher ab, lehnt es mit ErrExemplarInzwischenGeaendert ab. Sonst
+// schriebe ein Dialog, der seit einer Schadensmeldung an einem anderen Platz offen stand, den alten
+// Status zurück, und das ausgesonderte Buch stünde wieder im Bestand, während die Forderung bleibt.
 //
 // Kommt ein ausgesondertes Exemplar so in den Bestand zurück, endet seine Forderung wie an der
 // Theke (verbucheRueckkehr); der Befund nennt, was storniert ist. Wird ein Exemplar ausleihbar,
 // das es nicht war, bekommt es der nächste Wartende; der Befund nennt ihn in AbholfachFuer. Geht es
 // aus dem Umlauf, während es für einen Wartenden im Abholfach liegt, sagt es AbholfachGeraeumt.
-func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, bisher *ExemplarStatusStand, neu ExemplarStatusStand, zustandNotiz string, zustandAbwertungProzent *int, bearbeiterID string) (RueckkehrBefund, error) {
+func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, aenderung ExemplarStatusAenderung) (RueckkehrBefund, error) {
 	var befund RueckkehrBefund
-	if neu.IstAusgesondert && bearbeiterID == "" {
+	neu := aenderung.Neu
+	if neu.IstAusgesondert && aenderung.BearbeiterID == "" {
 		return befund, ErrAussonderungOhneBearbeiter
 	}
 	tx, err := a.db.Begin(ctx)
@@ -83,7 +95,7 @@ func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, 
 
 	// Der Stand vor dem Wechsel, unter Sperre: Zwei Plätze, die dasselbe Exemplar zugleich
 	// aussondern, schrieben sonst beide einen Eintrag.
-	vorher, titelID, err := sperreExemplarStatus(ctx, tx, id, bisher)
+	vorher, titelID, err := sperreExemplarStatus(ctx, tx, id, aenderung.Bisher)
 	if err != nil {
 		return befund, err
 	}
@@ -102,8 +114,8 @@ func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, 
 		        WHEN $2 THEN COALESCE(aussonderung_grund, 'VERLUST')
 		        ELSE NULL
 		    END,
-		    -- Die Notiz eines schon verfügbaren Exemplars nennt keinen Grund einer Sperre, sondern einen
-		    -- Hinweis („1 CD“); der Dialog zeigt sie dort nicht, also löscht er sie auch nicht.
+		    -- Die Notiz eines schon verfügbaren Exemplars nennt keinen Grund einer Sperre; der Dialog
+		    -- zeigt sie dort nicht, also löscht er sie auch nicht.
 		    zustand_notiz = CASE WHEN $1 AND ist_ausleihbar AND NOT ist_ausgesondert THEN zustand_notiz ELSE $3 END,
 		    aktualisiert_am = CURRENT_TIMESTAMP,
 		    zustand_abwertung_prozent = COALESCE($5::smallint, zustand_abwertung_prozent),
@@ -114,7 +126,7 @@ func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, 
 		  AND NOT ($2::boolean AND EXISTS (
 		      SELECT 1 FROM ausleihen a WHERE a.exemplar_id = $4 AND a.rueckgabe_am IS NULL))
 	`
-	tag, err := tx.Exec(ctx, query, neu.IstAusleihbar, neu.IstAusgesondert, zustandNotiz, id, zustandAbwertungProzent)
+	tag, err := tx.Exec(ctx, query, neu.IstAusleihbar, neu.IstAusgesondert, aenderung.ZustandNotiz, id, aenderung.AbwertungProzent)
 	if err != nil {
 		return befund, err
 	}
@@ -124,7 +136,10 @@ func (a *KatalogAbfragen) AendereExemplarStatus(ctx context.Context, id string, 
 		}
 		return befund, ErrExemplarNichtGefunden
 	}
-	if befund, err = folgenDesStatuswechsels(ctx, tx, id, titelID, vorher, neu, bearbeiterID); err != nil {
+	if err := hinweisText.setzeWennGenannt(ctx, tx, id, aenderung.Hinweis, aenderung.BearbeiterID); err != nil {
+		return befund, err
+	}
+	if befund, err = folgenDesStatuswechsels(ctx, tx, id, titelID, vorher, neu, aenderung.BearbeiterID); err != nil {
 		return RueckkehrBefund{}, err
 	}
 	if err := tx.Commit(ctx); err != nil {

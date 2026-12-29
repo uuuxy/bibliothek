@@ -312,6 +312,11 @@ func TestTitelAbfragen_LadeTitelNachIDs(t *testing.T) {
 		mock.ExpectQuery(`SELECT t.id::text,.+letzte_ausleihe`).
 			WithArgs(ids).
 			WillReturnRows(pgxmock.NewRows([]string{"titel_id", "letzte_ausleihe", "aeltester_zugang"}))
+		// Das Feld „Hinweis beim Scannen" ebenso; die Titelliste liest die Hinweise nicht.
+		mock.ExpectQuery(`SELECT e.titel_id::text, e.hinweis.+FROM buecher_exemplare e`).
+			WithArgs(ids).
+			WillReturnRows(pgxmock.NewRows([]string{"titel_id", "hinweis", "anzahl"}).
+				AddRow("book-1", "1 CD", 2))
 
 		eintraege, err := abfragen.LadeTitelNachIDs(ctx, ids)
 		if err != nil {
@@ -326,6 +331,9 @@ func TestTitelAbfragen_LadeTitelNachIDs(t *testing.T) {
 			}
 			if s := eintraege[0].Standorte; len(s) != 1 || s[0] != (StandortZahl{Standort: "Lehrerschrank", Anzahl: 3}) {
 				t.Errorf("eintraege[0].Standorte = %+v, erwartet Lehrerschrank: 3", s)
+			}
+			if h := eintraege[0].Hinweise; len(h) != 1 || h[0] != (HinweisZahl{Hinweis: "1 CD", Anzahl: 2}) {
+				t.Errorf("eintraege[0].Hinweise = %+v, erwartet 1 CD: 2", h)
 			}
 		}
 		if err := mock.ExpectationsWereMet(); err != nil {

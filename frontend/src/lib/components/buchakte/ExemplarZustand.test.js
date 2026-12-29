@@ -19,3 +19,10 @@ describe('Exemplarkarte: eigene Signatur', () => {
 		expect(text({ standort: 'Lehrerschrank' })).not.toContain('Signatur');
 	});
 });
+
+describe('Exemplarkarte: Hinweis beim Scannen', () => {
+	it('steht unter dem Standort und getrennt vom Zustand', () => {
+		const ex = { standort: 'Lehrerschrank', hinweis: '1 CD', zustand_abwertung_prozent: 20 };
+		expect(text(ex)).toBe('Standort: Lehrerschrank Hinweis: 1 CD Zustand: 20 % Wertverlust');
+	});
+});

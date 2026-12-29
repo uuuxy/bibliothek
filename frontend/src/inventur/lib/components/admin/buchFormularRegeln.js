@@ -98,7 +98,7 @@ export function bestandHinweis(id, bestand) {
  * leeresBuchFormular: die eine Vorlage für ein neues Buch. Anfangszustand und „Titel anlegen"
  * lesen sie beide, ein neues Feld steht damit an einer Stelle. Einen Jahrgang trägt sie
  * nicht: Ohne Eintrag ist er unbekannt.
- * @returns {{ id: null, isbn: string, title: string, author: string, subject: string, istLernmittel: boolean|null, track: string, mehrjahresband: boolean, stock: number, standort: string, coverUrl: string, lastCounted: string, medientyp: string, auflage: string, schlagworte: string[], listenpreis: number|null }}
+ * @returns {{ id: null, isbn: string, title: string, author: string, subject: string, istLernmittel: boolean|null, track: string, mehrjahresband: boolean, stock: number, standort: string, hinweis: string, coverUrl: string, lastCounted: string, medientyp: string, auflage: string, schlagworte: string[], listenpreis: number|null }}
  */
 export function leeresBuchFormular() {
 	return {
@@ -117,6 +117,7 @@ export function leeresBuchFormular() {
 		stock: 1,
 		// Leer: Die neuen Exemplare stehen an ihrem Platz nach der Signatur.
 		standort: '',
+		hinweis: '',
 		coverUrl: '',
 		lastCounted: '',
 		medientyp: 'Buch',

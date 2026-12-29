@@ -24,9 +24,10 @@
 	}
 </script>
 
+<!-- Hinweise zu nicht ausgeliehenem Buch, Abholfach, Schulbuch und Exemplar; der letzte steht in der
+     Schnellrückgabe auch ohne Leser da. -->
+<OmniboxThekeHinweise />
 {#if leser}
-	<!-- Hinweise zu nicht ausgeliehenem Buch, Abholfach und Schulbuch (200-Zeilen-Regel: eigene Datei). -->
-	<OmniboxThekeHinweise />
 	{#if darfAkte}
 		<Leserakte
 			bind:this={profil}

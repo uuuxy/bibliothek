@@ -132,14 +132,19 @@ describe('Status-Editor: der Status beim Öffnen', () => {
 		expect(koerper).toMatchObject({ ist_ausleihbar: true, ist_ausgesondert: false });
 	});
 
-	// Die Notiz eines verfügbaren Exemplars ist ein Hinweis („1 CD"), den der Dialog nicht zeigt. Wer
-	// nur den Wertverlust einträgt, löscht sie nicht; der Server hält dieselbe Regel.
+	// Die Notiz eines verfügbaren Exemplars zeigt der Dialog nicht. Wer nur den Wertverlust einträgt,
+	// löscht sie nicht; der Server hält dieselbe Regel.
 	it('lässt die Notiz stehen, wenn ein verfügbares Exemplar verfügbar bleibt', async () => {
-		const ex = { id: 'ex-6', ist_ausleihbar: true, ist_ausgesondert: false, zustand_notiz: '1 CD' };
+		const ex = {
+			id: 'ex-6',
+			ist_ausleihbar: true,
+			ist_ausgesondert: false,
+			zustand_notiz: 'Rücken lose'
+		};
 		const { koerper } = await oeffneUndSpeichere(ex);
 
-		expect(koerper).toMatchObject({ ist_ausleihbar: true, zustand_notiz: '1 CD' });
-		expect(ex.zustand_notiz).toBe('1 CD');
+		expect(koerper).toMatchObject({ ist_ausleihbar: true, zustand_notiz: 'Rücken lose' });
+		expect(ex.zustand_notiz).toBe('Rücken lose');
 	});
 
 	it('leert die Notiz, wenn ein gesperrtes Exemplar freigegeben wird', async () => {
@@ -180,7 +185,62 @@ describe('Status-Editor: der Status beim Öffnen', () => {
 	});
 });
 
-// Enter speichert in beiden Feldern. Ein Scan ins offene Feld hinge an der Notiz; im Wertverlust
+// Den Hinweis zeigt die Theke, sobald das Exemplar gescannt wird. Er ist kein Zustand: „Verfügbar“ und
+// „Verloren“ lassen ihn stehen.
+describe('Status-Editor: Hinweis beim Scannen', () => {
+	const mitCD = () => ({
+		id: 'ex-8',
+		ist_ausleihbar: true,
+		ist_ausgesondert: false,
+		zustand_notiz: '',
+		hinweis: '1 CD'
+	});
+
+	/** @param {any} ex @param {string} text */
+	async function trageEin(ex, text) {
+		const screen = render(ExemplarStatusBearbeiten, { props: { ex, onDone: () => {} } });
+		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText('Hinweis beim Scannen'));
+		expect(feld.value).toBe(ex.hinweis ?? '');
+		await fireEvent.input(feld, { target: { value: text } });
+		await fireEvent.keyDown(feld, { key: 'Enter' });
+		await vi.waitFor(() => expect(apiClient.put).toHaveBeenCalledTimes(1));
+		return vi.mocked(apiClient.put).mock.calls[0][1];
+	}
+
+	it('schickt den neuen Hinweis und zeigt ihn an der Karte', async () => {
+		const ex = mitCD();
+		expect(await trageEin(ex, ' CD fehlt ')).toMatchObject({ hinweis: 'CD fehlt' });
+		await vi.waitFor(() => expect(ex.hinweis).toBe('CD fehlt'));
+	});
+
+	it('schickt einen geleerten als leeren Text', async () => {
+		const ex = mitCD();
+		expect(await trageEin(ex, '')).toMatchObject({ hinweis: '' });
+		await vi.waitFor(() => expect(ex.hinweis).toBe(''));
+	});
+
+	// Die Titelmaske kann ihn inzwischen für alle Exemplare gesetzt haben.
+	it('schickt einen unberührten nicht mit', async () => {
+		const ex = mitCD();
+		const screen = render(ExemplarStatusBearbeiten, { props: { ex, onDone: () => {} } });
+		ex.hinweis = '2 CDs';
+		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+		expect(vi.mocked(apiClient.put).mock.calls[0][1]).not.toHaveProperty('hinweis');
+		expect(ex.hinweis).toBe('2 CDs');
+	});
+
+	// `hinweis` der Antwort ist der Satz des Servers zum Bescheid, nicht der Hinweis am Buch.
+	it('verwechselt ihn nicht mit dem Satz der Antwort', async () => {
+		vi.mocked(apiClient.put).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => ({ hinweis: 'Bitte anrufen' }) })
+		);
+		const ex = mitCD();
+		await trageEin(ex, 'CD fehlt');
+		await vi.waitFor(() => expect(ex.hinweis).toBe('CD fehlt'));
+	});
+});
+
+// Enter speichert in jedem Feld. Ein Scan ins offene Feld hinge an der Notiz; im Wertverlust
 // machte er das Feld ungültig, und gespeichert würde 0.
 describe('Status-Editor: Scan', () => {
 	const gesperrt = () => ({
@@ -188,11 +248,13 @@ describe('Status-Editor: Scan', () => {
 		ist_ausleihbar: false,
 		ist_ausgesondert: false,
 		zustand_notiz: 'Rücken lose',
+		hinweis: '1 CD',
 		zustand_abwertung_prozent: 20
 	});
 
 	it.each([
 		['Notiz zum Status', 'Rücken lose'],
+		['Hinweis beim Scannen', '1 CD'],
 		['Wertverlust', '20']
 	])('ein Scan in „%s“ ändert das Feld nicht und speichert nichts', (etikett, wert) => {
 		const screen = render(ExemplarStatusBearbeiten, {

@@ -831,6 +831,10 @@ CREATE TABLE buecher_exemplare (
     -- Titels; es folgt ihr, wenn sie sich ändert. Gelesen wird über repository.sqlExemplarSignatur.
     signatur TEXT
         CONSTRAINT chk_exemplar_signatur CHECK (signatur IS NULL OR (btrim(signatur) <> '' AND char_length(signatur) <= 255)),
+    -- Hinweis beim Scannen (Migration 220): was die Theke bei Ausleihe und Rückgabe dieses Exemplars
+    -- zeigt („1 CD hinten im Buch“). NULL = kein Hinweis.
+    hinweis TEXT
+        CONSTRAINT chk_exemplar_hinweis CHECK (hinweis IS NULL OR (btrim(hinweis) <> '' AND char_length(hinweis) <= 255)),
     -- Altes LMF-Etikett (Migration 166): Über diese Nummer finden Theke, Nachbuchen,
     -- Medienkatalog, Inventur und Theken-Auskunft das Exemplar wie über barcode_id. NULL = kein
     -- altes LMF-Etikett.
@@ -2116,7 +2120,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('216_kollegen_als_ehemalige.sql'),
 ('217_haendlermail_nennt_die_schule.sql'),
 ('218_haendlermail_ohne_bogen_im_text.sql'),
-('219_name_und_geburtsdatum_nur_unter_schuelern.sql')
+('219_name_und_geburtsdatum_nur_unter_schuelern.sql'),
+('220_hinweis_am_exemplar.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

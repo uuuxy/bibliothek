@@ -19,13 +19,14 @@
 
      Zuoberst die eigene Signatur und der Standort (5.53), wenn das Exemplar nicht nach der
      Signatur des Titels steht. Geändert werden beide wie das Eigentum über die Markierung
-     („Signatur ändern“, „Standort ändern"). -->
+     („Signatur ändern“, „Standort ändern"). Darunter der Hinweis, den die Theke beim Scannen
+     zeigt; geändert wird er im Status-Dialog oder für alle Exemplare in der Titelmaske. -->
 <script>
 	import { formatEuro } from '../../utils/format.js';
 	import { ersatzwertBekannt } from './exemplarErsatzwert.js';
 	import ExemplarEigentum from './ExemplarEigentum.svelte';
 
-	/** @type {{ ex: { signatur?: string, standort?: string, zustand_notiz?: string, zustand_abwertung_prozent?: number, ersatzwert?: number, ersatzwert_herleitung?: string, ersatzwert_bekannt?: boolean, eigentum?: string, eigentum_herkunft?: string, altsoftware_eigentumsvermerk?: string } }} */
+	/** @type {{ ex: { signatur?: string, standort?: string, hinweis?: string, zustand_notiz?: string, zustand_abwertung_prozent?: number, ersatzwert?: number, ersatzwert_herleitung?: string, ersatzwert_bekannt?: boolean, eigentum?: string, eigentum_herkunft?: string, altsoftware_eigentumsvermerk?: string } }} */
 	let { ex } = $props();
 
 	const notiz = $derived(ex.zustand_notiz || '');
@@ -44,6 +45,12 @@
 	<p class="text-xs text-on-surface-variant">
 		<span class="text-body-small-emphasized">Standort:</span>
 		<span class="text-on-surface text-body-small-emphasized">{ex.standort}</span>
+	</p>
+{/if}
+{#if ex.hinweis}
+	<p class="text-xs text-on-surface-variant">
+		<span class="text-body-small-emphasized">Hinweis:</span>
+		{ex.hinweis}
 	</p>
 {/if}
 {#if notiz || prozent > 0}

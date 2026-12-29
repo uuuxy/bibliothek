@@ -46,7 +46,7 @@ func TestAbholbereit_FaelltZurueckWennDasExemplarVerschwindet(t *testing.T) {
 			return err
 		}},
 		{"DecommissionCopy", ex[3], func(ex string) error {
-			_, err := books.AendereExemplarStatus(ctx, ex, nil, ExemplarStatusStand{IstAusgesondert: true}, "", nil, bearbeiter)
+			_, err := books.AendereExemplarStatus(ctx, ex, ExemplarStatusAenderung{Neu: ExemplarStatusStand{IstAusgesondert: true}, BearbeiterID: bearbeiter})
 			return err
 		}},
 	}

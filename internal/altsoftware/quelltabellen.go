@@ -15,7 +15,7 @@ type Quelltabelle struct {
 	Leser string
 	// Ohne sind Spalten, die nicht in die Altdaten kommen, weil sie eine Person nennen oder nennen
 	// können: Wer was ausgeliehen hat, steht an der Ausleihe und wird dort nach den Löschfristen getilgt,
-	// und ein Hinweis steht in der Notiz des Exemplars, wo er sich leeren lässt.
+	// und ein Hinweis steht am Exemplar im Feld „Hinweis beim Scannen“, wo er sich leeren lässt.
 	Ohne []string
 	// Freitext sind Spalten, die an der Person bleiben: Gibt es sie nicht mehr, nennte der Text sie weiter.
 	Freitext []string

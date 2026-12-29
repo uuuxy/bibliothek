@@ -4,9 +4,7 @@ vi.mock('../apiFetch.js', () => ({ apiFetch: vi.fn() }));
 
 import { apiFetch } from '../apiFetch.js';
 import {
-	gemeinsamerStandort,
 	ladeStandorte,
-	standortAufteilung,
 	standorteAusExemplaren,
 	standorteZusammen,
 	standortZeile
@@ -137,47 +135,5 @@ describe('ladeStandorte', () => {
 		expect(await ladeStandorte()).toEqual([]);
 		vi.mocked(apiFetch).mockImplementation(() => Promise.reject(new Error('offline')));
 		expect(await ladeStandorte()).toEqual([]);
-	});
-});
-
-// Das Feld „Standort" der Titelmaske zeigt den Ort, den alle Exemplare im Bestand tragen,
-// dieselbe Bedingung wie das Erbe eines neuen Exemplars. Stehen sie verschieden, bleibt es leer,
-// und der Text darunter nennt die Aufteilung.
-describe('gemeinsamerStandort und standortAufteilung', () => {
-	/** @param {number} anzahl */
-	const schrank = (anzahl) => ({ standort: 'Lehrerschrank', anzahl });
-
-	it('alle am selben Ort: das Feld nennt ihn, kein Text darunter', () => {
-		expect(gemeinsamerStandort([schrank(4)], 4)).toBe('Lehrerschrank');
-		expect(standortAufteilung([schrank(4)], 4)).toBe('');
-	});
-
-	it('eines ohne Standort: Feld leer, der Text zählt es mit', () => {
-		expect(gemeinsamerStandort([schrank(3)], 4)).toBe('');
-		expect(standortAufteilung([schrank(3)], '4')).toBe(
-			'Verschieden: Lehrerschrank: 3\u00a0Exemplare · ohne Standort: 1\u00a0Exemplar. Ein Eintrag gilt für alle Exemplare.'
-		);
-	});
-
-	it('zwei Orte: der häufigste zuerst, ohne Zeile für „ohne Standort“', () => {
-		const zwei = [schrank(1), { standort: 'DAZ', anzahl: 2 }];
-		expect(gemeinsamerStandort(zwei, 3)).toBe('');
-		expect(standortAufteilung(zwei, 3)).toBe(
-			'Verschieden: DAZ: 2\u00a0Exemplare · Lehrerschrank: 1\u00a0Exemplar. Ein Eintrag gilt für alle Exemplare.'
-		);
-	});
-
-	it('kein Standort oder kein Bestand: Feld leer, kein Text', () => {
-		/** @type {[import('./standorte.js').StandortZahl[] | undefined, number | undefined][]} */
-		const faelle = [
-			[[], 4],
-			[undefined, 4],
-			[[], 0],
-			[undefined, undefined]
-		];
-		for (const [standorte, bestand] of faelle) {
-			expect(gemeinsamerStandort(standorte, bestand)).toBe('');
-			expect(standortAufteilung(standorte, bestand)).toBe('');
-		}
 	});
 });

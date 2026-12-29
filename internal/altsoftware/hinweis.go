@@ -7,11 +7,10 @@ import (
 
 // Die Hinweise am Exemplar. Die bisherige Bibliothekssoftware führt drei Texte: Rückgabehinweis und Ausleihtext, die es an der
 // Theke zeigt („1 CD“, „Lösungsheft im Buch“), und die Bemerkung; dazu einen Rückgabehinweis am Titel,
-// der für jedes seiner Exemplare gilt. Sie kommen in die Notiz des Exemplars
-// (buecher_exemplare.zustand_notiz). Die Notiz leert das Programm, wenn ein gesperrtes oder verlorenes
-// Exemplar zurückkehrt; der Wortlaut steht deshalb auch bei den Angaben zur Herkunft.
+// der für jedes seiner Exemplare gilt. Zusammen sind sie der Hinweis beim Scannen
+// (buecher_exemplare.hinweis); der Wortlaut steht auch bei den Angaben zur Herkunft.
 
-// hinweiseAus liest die Hinweise eines Exemplars in der Reihenfolge, in der sie in der Notiz stehen.
+// hinweiseAus liest die Hinweise eines Exemplars in der Reihenfolge, in der sie im Text stehen.
 func hinweiseAus(z map[string]string) []string {
 	var hinweise []string
 	for _, spalte := range []string{"Rückgabehinweis", "AusleihText", "Bemerkung"} {
@@ -23,7 +22,7 @@ func hinweiseAus(z map[string]string) []string {
 }
 
 // verteileTitelhinweise hängt den Hinweis eines Titels an jedes seiner Exemplare, hinter dessen
-// eigene: Am Titel führt das Programm keine Notiz.
+// eigene: Am Titel führt das Programm keinen Hinweis.
 func verteileTitelhinweise(titel []Titel, exemplare []Exemplar) {
 	hinweise := make(map[string]string)
 	for _, t := range titel {
@@ -66,14 +65,6 @@ func stehtInAnderem(texte []string, i int) bool {
 		}
 	}
 	return false
-}
-
-// notizAus verbindet den Grund des Zustands mit dem Hinweis.
-func notizAus(zustand, hinweis string) string {
-	if zustand == "" || hinweis == "" {
-		return zustand + hinweis
-	}
-	return zustand + "; " + hinweis
 }
 
 // HinweisBilanz zählt die Hinweise, die am Exemplar ankämen.

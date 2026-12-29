@@ -145,7 +145,7 @@ func TestExemplarStandort_AnzeigenUndAendern(t *testing.T) {
 	pruefeStandortKarte(t, exemplarKarten(t, srv, pool, schulbuch), "ST-OHNE", "")
 
 	// 5. Die Länge zählt in Zeichen wie in der Datenbank: 255 Umlaute passen, 256 nicht.
-	if rec := standortSetzen(t, srv, pool, []string{ohne}, strings.Repeat("ä", repository.ExemplarStandortMaxZeichen)); rec.Code != http.StatusOK {
+	if rec := standortSetzen(t, srv, pool, []string{ohne}, strings.Repeat("ä", repository.ExemplarFreitextMaxZeichen)); rec.Code != http.StatusOK {
 		t.Errorf("255 Zeichen: Status %d: %s — erwartet 200", rec.Code, rec.Body.String())
 	}
 	if rec := standortSetzen(t, srv, pool, []string{ohne}, ""); rec.Code != http.StatusOK {
@@ -161,8 +161,8 @@ func TestExemplarStandort_AnzeigenUndAendern(t *testing.T) {
 		status   int
 		meldung  string
 	}{
-		{"zu lang", []string{schrank}, strings.Repeat("ä", repository.ExemplarStandortMaxZeichen+1), http.StatusBadRequest,
-			fmt.Sprintf("Standort nicht geändert: höchstens %d Zeichen", repository.ExemplarStandortMaxZeichen)},
+		{"zu lang", []string{schrank}, strings.Repeat("ä", repository.ExemplarFreitextMaxZeichen+1), http.StatusBadRequest,
+			fmt.Sprintf("Standort nicht geändert: höchstens %d Zeichen", repository.ExemplarFreitextMaxZeichen)},
 		{"keine Kennung", []string{"ST-SCHRANK"}, "Keller", http.StatusBadRequest, "Ungültige Kennung im Feld „exemplar_ids[0]“"},
 		{"leere Auswahl", nil, "Keller", http.StatusBadRequest, "Bitte das Feld „exemplar_ids“ ausfüllen"},
 		{"eine gibt es nicht", []string{schrank, unbekannt}, "Keller", http.StatusNotFound,

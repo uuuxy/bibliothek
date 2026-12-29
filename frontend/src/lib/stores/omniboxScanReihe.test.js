@@ -348,17 +348,22 @@ describe('Die Reihe hält an, und was wartet, wird genannt', () => {
 		expect(theke.rueckmeldung.fehler).toBe(genannt(['B-2']));
 	});
 
-	it('nicht nach dem Hinweis auf ein reserviertes Exemplar: Die Ausleihe ist richtig', async () => {
+	// Beide stehen über dem Konto und bleiben beim nächsten Scan: Die Ausleihe ist richtig.
+	it.each([
+		['auf ein reserviertes Exemplar', { regalfreigabe_barcode: 'B-9' }, 'reserviert'],
+		['am Buch', { book: { ...BUCH, id: 'ex-1', hinweis: '1 CD' } }, 'hinweis']
+	])('nicht nach dem Hinweis %s', async (_, daten, art) => {
 		const theke = neueTheke();
 		theke.aktiverLeser = MIA;
 		const buch = haltendeBuchung();
+		vi.mocked(apiClient.post).mockResolvedValue(AUSLEIHE);
 
 		const laeuft = scanne(theke, 'B-1');
 		scanne(theke, 'B-2');
-		buch.beantworte(antwort({ type: 'ausleihe', book: BUCH, regalfreigabe_barcode: 'B-9' }));
+		buch.beantworte(antwort({ type: 'ausleihe', book: BUCH, ...daten }));
 		await laeuft;
 
-		expect(theke.ausgabeHinweise.map((/** @type {any} */ h) => h.art)).toEqual(['reserviert']);
+		expect(theke.ausgabeHinweise.map((/** @type {any} */ h) => h.art)).toEqual([art]);
 		expect(gebuchteNummern()).toEqual(['B-1', 'B-2']);
 	});
 

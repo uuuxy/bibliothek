@@ -8,8 +8,8 @@ import (
 	"bibliothek/internal/repository"
 )
 
-// Hinweis und Spende kommen an der Buchakte an: der Hinweis in der Notiz, hinter dem Grund einer
-// Sperre, die Spende als Eigentum „laut der bisherigen Bibliothekssoftware“. Ein Vermerk geht der Erwerbungsart vor.
+// Hinweis und Spende kommen am Exemplar an: der Hinweis im eigenen Feld, der Grund einer Sperre in der
+// Notiz, die Spende als Eigentum „laut der bisherigen Bibliothekssoftware“. Ein Vermerk geht der Erwerbungsart vor.
 func TestHinweisUndSpendeKommenMit(t *testing.T) {
 	pool := pgTestPool(t)
 	leereAlles(t, pool)
@@ -20,19 +20,19 @@ func TestHinweisUndSpendeKommenMit(t *testing.T) {
 	ab.Vermerke = Vermerkzuordnung{"Erika-Muster-Schule": ""}
 	ab.spenden = map[string]bool{"901": true}
 	faelle := []struct {
-		exemplar                  Exemplar
-		notiz, eigentum, herkunft string
+		exemplar                           Exemplar
+		notiz, hinweis, eigentum, herkunft string
 	}{
-		{Exemplar{Exemplarnummer: "101"}, "", mitteltopf.Schultraeger, "vorgabe"},
-		{Exemplar{Exemplarnummer: "102", Hinweise: []string{"1 CD hinten im Buch", "1 CD"}}, "1 CD hinten im Buch", mitteltopf.Schultraeger, "vorgabe"},
-		{Exemplar{Exemplarnummer: "103", Status: "8", Hinweise: []string{"1 CD"}}, "In der bisherigen Bibliothekssoftware: nicht auffindbar; 1 CD", mitteltopf.Schultraeger, "vorgabe"},
-		{Exemplar{Exemplarnummer: "104", Hinweise: []string{"liegt im Lehrerzimmer"}}, "liegt im Lehrerzimmer", mitteltopf.Schultraeger, "vorgabe"},
-		{Exemplar{Exemplarnummer: "105", Erwerbungsart: "901"}, "", mitteltopf.Spende, "altsoftware"},
-		{Exemplar{Exemplarnummer: "106", Erwerbungsart: "902"}, "", mitteltopf.Schultraeger, "vorgabe"},
-		{Exemplar{Exemplarnummer: "107", Erwerbungsart: "901", Eigentumsvermerk: "Land Hessen"}, "", mitteltopf.Land, "altsoftware"},
-		{Exemplar{Exemplarnummer: "108", Erwerbungsart: "901", Eigentumsvermerk: "Erika-Muster-Schule"}, "", mitteltopf.Schultraeger, "vorgabe"},
-		{Exemplar{Exemplarnummer: "109", Erwerbungsart: "901", Eigentumsvermerk: "Erika Muster"}, "", mitteltopf.Schultraeger, "vorgabe"},
-		{Exemplar{Exemplarnummer: "110", Eigentumsvermerk: "Förderverein"}, "", mitteltopf.Spende, "altsoftware"},
+		{Exemplar{Exemplarnummer: "101"}, "", "", mitteltopf.Schultraeger, "vorgabe"},
+		{Exemplar{Exemplarnummer: "102", Hinweise: []string{"1 CD hinten im Buch", "1 CD"}}, "", "1 CD hinten im Buch", mitteltopf.Schultraeger, "vorgabe"},
+		{Exemplar{Exemplarnummer: "103", Status: "8", Hinweise: []string{"1 CD"}}, "In der bisherigen Bibliothekssoftware: nicht auffindbar", "1 CD", mitteltopf.Schultraeger, "vorgabe"},
+		{Exemplar{Exemplarnummer: "104", Hinweise: []string{"liegt im Lehrerzimmer"}}, "", "liegt im Lehrerzimmer", mitteltopf.Schultraeger, "vorgabe"},
+		{Exemplar{Exemplarnummer: "105", Erwerbungsart: "901"}, "", "", mitteltopf.Spende, "altsoftware"},
+		{Exemplar{Exemplarnummer: "106", Erwerbungsart: "902"}, "", "", mitteltopf.Schultraeger, "vorgabe"},
+		{Exemplar{Exemplarnummer: "107", Erwerbungsart: "901", Eigentumsvermerk: "Land Hessen"}, "", "", mitteltopf.Land, "altsoftware"},
+		{Exemplar{Exemplarnummer: "108", Erwerbungsart: "901", Eigentumsvermerk: "Erika-Muster-Schule"}, "", "", mitteltopf.Schultraeger, "vorgabe"},
+		{Exemplar{Exemplarnummer: "109", Erwerbungsart: "901", Eigentumsvermerk: "Erika Muster"}, "", "", mitteltopf.Schultraeger, "vorgabe"},
+		{Exemplar{Exemplarnummer: "110", Eigentumsvermerk: "Förderverein"}, "", "", mitteltopf.Spende, "altsoftware"},
 	}
 	ab.Exemplare = nil
 	for _, f := range faelle {
@@ -65,13 +65,13 @@ func TestHinweisUndSpendeKommenMit(t *testing.T) {
 	}
 	for _, f := range faelle {
 		e := jeBarcode[etikett(t, f.exemplar.Exemplarnummer)]
-		if e.ZustandNotiz != f.notiz || e.Eigentum != f.eigentum || e.EigentumHerkunft != f.herkunft {
-			t.Errorf("Exemplar %s = Notiz %q, Eigentum %q (%s), erwartet %q, %q (%s)", f.exemplar.Exemplarnummer,
-				e.ZustandNotiz, e.Eigentum, e.EigentumHerkunft, f.notiz, f.eigentum, f.herkunft)
+		if e.ZustandNotiz != f.notiz || e.Hinweis != f.hinweis || e.Eigentum != f.eigentum || e.EigentumHerkunft != f.herkunft {
+			t.Errorf("Exemplar %s = Notiz %q, Hinweis %q, Eigentum %q (%s), erwartet %q, %q, %q (%s)", f.exemplar.Exemplarnummer,
+				e.ZustandNotiz, e.Hinweis, e.Eigentum, e.EigentumHerkunft, f.notiz, f.hinweis, f.eigentum, f.herkunft)
 		}
 	}
-	// Der Wortlaut bleibt bei der Herkunft, auch wenn das Programm die Notiz später leert; der Grund der
-	// Sperre gehört nicht dazu.
+	// Der Wortlaut bleibt bei der Herkunft, auch wenn ihn später jemand ändert; der Grund der Sperre
+	// gehört nicht dazu.
 	for nummer, want := range map[string]string{"102": "1 CD hinten im Buch", "103": "1 CD", "104": "liegt im Lehrerzimmer", "101": ""} {
 		var got string
 		if err := pool.QueryRow(ctx, `SELECT coalesce(erweiterte_eigenschaften->>'altsoftware_hinweis', '')

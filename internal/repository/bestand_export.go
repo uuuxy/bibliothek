@@ -17,8 +17,8 @@ const ExportSchlagwortTrenner = " | "
 // Signatur und Schlagworte stehen am Titel und wiederholen sich je Exemplar; die Schlagworte
 // teilen sich eine Zelle (exportSchlagwortTrenner), alphabetisch wie in der Buchmaske. Das
 // Eigentum ist das des Exemplars nach ExemplarTopfSQL, dieselbe Regel wie am
-// Etikett. Der Standort steht am Exemplar. Eine Zeile ohne Exemplar hat weder Eigentum noch
-// Standort. Die LMF-Nummer ist das alte Etikett eines Lernmittels (lmf_barcode): Bis es
+// Etikett. Standort und Hinweis beim Scannen stehen am Exemplar. Eine Zeile ohne Exemplar hat weder sie
+// noch Eigentum. Die LMF-Nummer ist das alte Etikett eines Lernmittels (lmf_barcode): Bis es
 // überklebt ist, trägt das Buch nur sie, und nur über sie fände ein anderes Programm es.
 func (a *TitelAbfragen) LadeTitelFuerCSVExport(ctx context.Context, kopf func() error, schreibe func(zeile []string) error) error {
 	abfrage := `
@@ -35,7 +35,8 @@ func (a *TitelAbfragen) LadeTitelFuerCSVExport(ctx context.Context, kopf func() 
 			coalesce(sw.woerter, ''),
 			CASE WHEN e.id IS NULL THEN '' ELSE ` + ExemplarTopfSQL + ` END,
 			coalesce(e.standort, ''),
-			coalesce(e.lmf_barcode, '')
+			coalesce(e.lmf_barcode, ''),
+			coalesce(e.hinweis, '')
 		FROM buecher_titel t
 		LEFT JOIN buecher_exemplare e ON t.id = e.titel_id AND e.ist_ausgesondert = false
 		` + ExemplarTopfJoin + `
@@ -59,10 +60,10 @@ func (a *TitelAbfragen) LadeTitelFuerCSVExport(ctx context.Context, kopf func() 
 	}
 
 	for pgZeilen.Next() {
-		var titel, autor, verlag, isbn, fach, barcode, zustand, signatur, schlagworte, topf, standort, lmfNummer string
+		var titel, autor, verlag, isbn, fach, barcode, zustand, signatur, schlagworte, topf, standort, lmfNummer, hinweis string
 		var jahr int
 
-		if err := pgZeilen.Scan(&titel, &autor, &verlag, &isbn, &jahr, &fach, &barcode, &zustand, &signatur, &schlagworte, &topf, &standort, &lmfNummer); err != nil {
+		if err := pgZeilen.Scan(&titel, &autor, &verlag, &isbn, &jahr, &fach, &barcode, &zustand, &signatur, &schlagworte, &topf, &standort, &lmfNummer, &hinweis); err != nil {
 			return err
 		}
 
@@ -76,7 +77,7 @@ func (a *TitelAbfragen) LadeTitelFuerCSVExport(ctx context.Context, kopf func() 
 			isbn = "'" + isbn
 		}
 
-		zeile := []string{titel, autor, verlag, isbn, jahrStr, fach, barcode, zustand, signatur, schlagworte, mitteltopf.Traeger(topf), standort, lmfNummer}
+		zeile := []string{titel, autor, verlag, isbn, jahrStr, fach, barcode, zustand, signatur, schlagworte, mitteltopf.Traeger(topf), standort, lmfNummer, hinweis}
 		if err := schreibe(zeile); err != nil {
 			return err
 		}

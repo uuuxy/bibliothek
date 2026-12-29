@@ -59,6 +59,7 @@ const (
 	meldungStandortNichtGeaendert      = "Standort nicht geändert"
 	meldungSignaturNichtGeaendert      = "Signatur nicht geändert"
 	meldungStandortNichtGespeichert    = "Standort nicht gespeichert"
+	meldungHinweisNichtGespeichert     = "Hinweis nicht gespeichert"
 	meldungSchlagworteNichtGespeichert = "Schlagworte nicht gespeichert"
 	meldungSchlagwortNichtGeaendert    = "Schlagwort nicht geändert"
 	meldungSchlagwortRegel             = "Nicht möglich"

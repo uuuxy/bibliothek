@@ -1,7 +1,7 @@
 import { apiFetch, leseApiFehlerMitDaten } from '../../lib/apiFetch.js';
 import { holeBuchDetail } from './admin_api.js';
-import { alsRumpf, geaenderteFelder, merkeStand, uebernimmGespeichert } from './buch_felder.js';
-import { gemeinsamerStandort } from '../../lib/utils/standorte.js';
+import { alsRumpf, geaenderteFelder, merkeStand } from './buch_felder.js';
+import { belegeExemplartexte, uebernimmExemplartexte } from './buch_exemplartexte.js';
 
 /** @typedef {{ id: string, title: string, ohneExemplar: boolean }} VorhandenerTitel */
 
@@ -90,18 +90,11 @@ export function verringernRueckfrage(formular) {
  */
 export async function ladeBestandNach(formular) {
 	const unberuehrt = formular.stock === formular.stockGesehen;
-	const standortUnberuehrt = formular.standort === formular.geladen?.standort;
 	try {
-		const { stock, standorte } = await holeBuchDetail(formular.id);
-		formular.stockGesehen = stock;
-		if (unberuehrt) formular.stock = stock;
-		// Der Hinweis unter dem Standort zählt die Exemplare je Ort. Mit dem alten Stand zählte er
-		// das gelöschte mit und meldete „Verschieden“, wo alle am selben Ort stehen.
-		if (Array.isArray(standorte)) {
-			uebernimmGespeichert(formular, 'standorte', standorte);
-			if (standortUnberuehrt)
-				uebernimmGespeichert(formular, 'standort', gemeinsamerStandort(standorte, stock));
-		}
+		const titel = await holeBuchDetail(formular.id);
+		formular.stockGesehen = titel.stock;
+		if (unberuehrt) formular.stock = titel.stock;
+		uebernimmExemplartexte(formular, titel);
 	} catch {
 		// Die Zahlen bleiben, wie sie sind.
 	}
@@ -174,8 +167,7 @@ export async function titelFuerMaske(buch) {
 	formular.jahrgangBis = formular.jahrgangBis || null;
 	formular.erscheinungsjahr = formular.erscheinungsjahr || null;
 	if (formular.id) {
-		// Der Standort steht an den Exemplaren; das Feld zeigt ihn, wenn alle denselben tragen.
-		formular.standort = gemeinsamerStandort(formular.standorte, formular.stock);
+		belegeExemplartexte(formular);
 		merkeStand(formular);
 	}
 	return formular;

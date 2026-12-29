@@ -107,14 +107,17 @@ func zaehleBestand(ctx context.Context, q Datenbank, titelID string) (int, error
 }
 
 // legeBestandAn legt beim Anlegen eines Titels die Exemplare seines Bestands an, in der
-// Transaktion des Anlegens, und gibt ihnen den Standort der Maske.
+// Transaktion des Anlegens, und gibt ihnen Standort und Hinweis der Maske.
 func (a *TitelAbfragen) legeBestandAn(ctx context.Context, q Datenbank, titelID string, eintrag KatalogTitel) error {
 	if eintrag.Bestand > 0 {
 		if err := a.gleicheBestandAb(ctx, q, titelID, eintrag.Bestand, ""); err != nil {
 			return fmt.Errorf("exemplare konnten nicht angelegt werden: %w", err)
 		}
 	}
-	return setzeStandortBeimAnlegen(ctx, q, titelID, zeigerText(eintrag.Standort))
+	if err := standortText.setzeBeimAnlegen(ctx, q, titelID, zeigerText(eintrag.Standort)); err != nil {
+		return err
+	}
+	return hinweisText.setzeBeimAnlegen(ctx, q, titelID, zeigerText(eintrag.Hinweis))
 }
 
 // gleicheBestandAb gleicht die Zeilen in buecher_exemplare an den erwarteten Bestand an.
@@ -133,8 +136,8 @@ func (a *TitelAbfragen) gleicheBestandAb(ctx context.Context, q Datenbank, titel
 // gleicheExemplareAn legt fehlende Exemplare an oder sondert überzählige aus, bis der Bestand
 // erwarteterBestand erreicht. Ausgesondert wird nur aus dem Bestand und nur, was nicht verliehen
 // ist: Bestellte und verliehene Exemplare lassen sich über die Zahl nicht aussondern. Das zuletzt
-// Angelegte geht zuerst, ein Exemplar im Abholfach zuletzt. Ein neues Exemplar erbt den Standort der
-// vorhandenen (sqlGeerbterStandort). Jedes ausgesonderte Exemplar steht mit bearbeiterID im
+// Angelegte geht zuerst, ein Exemplar im Abholfach zuletzt. Ein neues Exemplar erbt Standort und Hinweis
+// der vorhandenen (sqlGeerbteTexte). Jedes ausgesonderte Exemplar steht mit bearbeiterID im
 // Protokoll (protokolliereAussonderung); ohne sie sondert der Abgleich nichts aus.
 func (a *TitelAbfragen) gleicheExemplareAn(ctx context.Context, q Datenbank, titelID string, aktuellerBestand, erwarteterBestand int, bearbeiterID string) error {
 	if erwarteterBestand > aktuellerBestand {
@@ -145,8 +148,8 @@ func (a *TitelAbfragen) gleicheExemplareAn(ctx context.Context, q Datenbank, tit
 			return fmt.Errorf("fehler beim generieren von exemplaren im batch: %w", err)
 		}
 		_, err = q.Exec(ctx, `
-				INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar, zustand_notiz, standort)
-				SELECT $1, unnest($2::text[]), true, 'Automatisch generiert', `+sqlGeerbterStandort("$1::uuid")+`
+				INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar, zustand_notiz, standort, hinweis)
+				SELECT $1, unnest($2::text[]), true, 'Automatisch generiert', `+sqlGeerbteTexte("$1::uuid")+`
 			`, titelID, barcodes)
 		if err != nil {
 			return fmt.Errorf("fehler beim generieren von exemplaren im batch: %w", err)

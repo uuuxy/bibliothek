@@ -8,6 +8,7 @@
 	import { formatEuro, verbindeSaetze } from '../../utils/format.js';
 	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import { ersatzwertBekannt } from './exemplarErsatzwert.js';
+	import { gespeichertSatz, statusRumpf, uebernimmStatus } from './exemplarStatusFormular.js';
 
 	const STATUS = [
 		{ value: 'Verfügbar', label: 'Verfügbar' },
@@ -16,7 +17,8 @@
 	];
 
 	/**
-	 * Status-Editor eines Exemplars (Verfügbar / Gesperrt / Verloren).
+	 * Status-Editor eines Exemplars (Verfügbar / Gesperrt / Verloren), dazu sein Hinweis und sein
+	 * Wertverlust.
 	 * Initialisiert sich aus ex; speichert in-place und schließt via onDone. `onGespeichert` kommt
 	 * auch nach „Abbrechen“, mit dem Wartenden, dem der Server das Exemplar zugeteilt hat.
 	 * @type {{ ex: any, onDone: () => void, onGespeichert?: (abholfachFuer?: string) => void }}
@@ -30,37 +32,26 @@
 	// Der Status kommt aus den zwei Merkmalen des Exemplars, nicht aus dem Wortlaut der Notiz:
 	// „CD verloren" an einem gesperrten Buch hieße sonst „Verloren", und das Speichern sonderte
 	// es aus.
+	// Hinweis und Beschädigungsgrad (Migration 127, was das Buch durch seinen Zustand an Wert verloren
+	// hat) überleben „Verfügbar", anders als die Notiz: Ein Band mit Wasserrand darf ausleihbar sein und
+	// trägt seinen Abschlag weiter in jeden künftigen Ersatzbetrag.
 	// svelte-ignore state_referenced_locally
-	let neuerStatus = $state(
-		ex.ist_ausleihbar ? 'Verfügbar' : ex.ist_ausgesondert ? 'Verloren' : 'Gesperrt'
-	);
-	// svelte-ignore state_referenced_locally
-	let neueNotiz = $state(ex.zustand_notiz || '');
-	// Der Beschädigungsgrad (Migration 127): Was das Buch durch seinen Zustand an Wert
-	// verloren hat. Er steht in DIESEM Dialog, weil er zum Zustand gehört — und er
-	// überlebt „Verfügbar", anders als die Notiz: Ein Band mit Wasserrand darf
-	// ausleihbar sein und trägt seinen Abschlag weiter in jeden künftigen Ersatzbetrag.
-	// svelte-ignore state_referenced_locally
-	let abwertung = $state(ex.zustand_abwertung_prozent ?? 0);
+	const eingabe = $state({
+		status: ex.ist_ausleihbar ? 'Verfügbar' : ex.ist_ausgesondert ? 'Verloren' : 'Gesperrt',
+		notiz: ex.zustand_notiz || '',
+		hinweis: ex.hinweis ?? '',
+		abwertung: ex.zustand_abwertung_prozent ?? 0
+	});
 	// Der Status beim Öffnen reist mit: Hat ein anderer Platz das Exemplar inzwischen ausgesondert
 	// oder freigegeben, lehnt der Server ab, statt dessen Status mit dem alten zu überschreiben.
 	// svelte-ignore state_referenced_locally
-	const bisher = {
+	const vorher = {
 		ist_ausleihbar: ex.ist_ausleihbar === true,
-		ist_ausgesondert: ex.ist_ausgesondert === true
+		ist_ausgesondert: ex.ist_ausgesondert === true,
+		hinweis: ex.hinweis ?? ''
 	};
 	let fehler = $state('');
 	let speichert = $state(false);
-
-	// Kommt ein verlorenes Buch zurück, endet seine Forderung wie an der Theke; der Satz nennt sie.
-	/** @param {{ stornierte_forderungen?: number, stornierter_betrag?: number }} antwort */
-	function gespeichertSatz(antwort) {
-		const n = Number(antwort.stornierte_forderungen) || 0;
-		const betrag = formatEuro(antwort.stornierter_betrag);
-		if (n === 0) return 'Status erfolgreich gespeichert';
-		if (n === 1) return `Status gespeichert, die Forderung über ${betrag} ist storniert`;
-		return `Status gespeichert, ${n} Forderungen über zusammen ${betrag} sind storniert`;
-	}
 
 	const anfrage = erzeugeDialogAnfrage(() => true);
 	async function speichereStatus() {
@@ -71,51 +62,11 @@
 		const lauf = anfrage.beginne();
 		const zeigeFehler = (/** @type {string} */ text) => (fehler = text);
 		try {
-			const isAusleihbar = neuerStatus === 'Verfügbar';
-			const isAusgesondert = neuerStatus === 'Verloren' ? true : false;
-			// „Verfügbar" leert die Notiz, den Grund der Sperre. War das Exemplar schon verfügbar, ist
-			// sie ein Hinweis („1 CD"), den der Dialog nicht zeigt, und sie bleibt wie am Server.
-			const hinweis = bisher.ist_ausleihbar ? ex.zustand_notiz || '' : '';
-			const notiz = isAusleihbar ? hinweis : neueNotiz.trim();
-			/** @type {Record<string, any>} */
-			const koerper = {
-				ist_ausleihbar: isAusleihbar,
-				ist_ausgesondert: isAusgesondert,
-				zustand_notiz: notiz,
-				bisher
-			};
-			// Der Grad reist nur mit, wenn wir wissen, was drinstand, oder wenn hier
-			// etwas eingetragen ist. Hätte eine alte Antwort das Feld nicht geliefert,
-			// wäre die 0 aus dem Startwert sonst eine stille Löschung eines erfassten
-			// Schadens — der Server lässt ein FEHLENDES Feld ausdrücklich unangetastet.
-			const grad = Number(abwertung);
-			const bekannt = typeof ex.zustand_abwertung_prozent === 'number';
-			if (Number.isFinite(grad) && (bekannt || grad !== 0)) {
-				koerper.zustand_abwertung_prozent = grad;
-			}
-			const res = await apiClient.put(`/api/buecher/exemplare/${ex.id}/status`, koerper);
+			const rumpf = statusRumpf(ex, eingabe, vorher);
+			const res = await apiClient.put(`/api/buecher/exemplare/${ex.id}/status`, rumpf);
 			if (res.ok) {
-				ex.ist_ausleihbar = isAusleihbar;
-				ex.ist_ausgesondert = isAusgesondert;
-				ex.zustand_notiz = notiz;
-				if ('zustand_abwertung_prozent' in koerper) {
-					ex.zustand_abwertung_prozent = grad;
-				}
-				// Der neue Ersatzwert kommt aus der Antwort, nicht aus einer Rechnung
-				// hier: Sonst stünde an der Karte eine zweite Zahl für dasselbe Buch —
-				// und ohne ihn zeigte sie nach dem Speichern den alten Wert.
 				const antwort = await res.json().catch(() => ({}));
-				// Ob das Exemplar jetzt zum Bestand zählt, sagt ebenfalls der Server: Freigeben
-				// und Aussondern holen ein bestelltes Exemplar aus dem Zulauf.
-				if (typeof antwort.im_bestand === 'boolean') ex.im_bestand = antwort.im_bestand;
-				if (typeof antwort.ersatzwert === 'number') {
-					ex.ersatzwert = antwort.ersatzwert;
-					ex.ersatzwert_herleitung = antwort.ersatzwert_herleitung ?? '';
-					// Die Auskunft „liegt ein Preis zugrunde?" muss MITgehen. Bliebe der alte
-					// Wert stehen, zeigte die Karte nach dem Speichern eine Zeile, die zur neuen
-					// Zahl nicht mehr passt — oder ließe sie weg, obwohl es jetzt eine gibt.
-					ex.ersatzwert_bekannt = antwort.ersatzwert_bekannt === true;
-				}
+				uebernimmStatus(ex, rumpf, antwort);
 				if (lauf.nochOffen()) onDone();
 				onGespeichert?.(antwort.abholfach_fuer);
 				// Liegt der Bescheid schon bei der Aufsicht, bleibt die Forderung offen; der Server
@@ -133,26 +84,32 @@
 			speichert = false;
 		}
 	}
+
+	/** @param {KeyboardEvent} e */
+	function beiTaste(e) {
+		if (e.key === 'Enter') speichereStatus();
+		if (e.key === 'Escape') onDone();
+	}
 </script>
 
-<!-- Enter speichert in beiden Feldern, das eines Scans nicht: Er hinge an der Notiz oder machte aus
-     dem Wertverlust eine andere Zahl. -->
+<!-- Enter speichert in jedem Feld, das eines Scans nicht: Er hinge an Notiz oder Hinweis oder machte
+     aus dem Wertverlust eine andere Zahl. -->
 <div {@attach scanSchutz()} class="mt-2 rounded-xl border border-outline-variant p-3">
 	<div class="flex items-center gap-2 mb-2">
-		<Select bind:value={neuerStatus} options={STATUS} aria-label="Status des Exemplars" />
+		<Select bind:value={eingabe.status} options={STATUS} aria-label="Status des Exemplars" />
 	</div>
-	{#if neuerStatus !== 'Verfügbar'}
+	{#if eingabe.status !== 'Verfügbar'}
 		<Feld
-			bind:value={neueNotiz}
+			bind:value={eingabe.notiz}
 			placeholder="Notiz"
 			aria-label="Notiz zum Status"
 			feld="mb-2"
-			onkeydown={(e) => {
-				if (e.key === 'Enter') speichereStatus();
-				if (e.key === 'Escape') onDone();
-			}}
+			onkeydown={beiTaste}
 		/>
 	{/if}
+	<div class="mb-2">
+		<Feld bind:value={eingabe.hinweis} etikett="Hinweis beim Scannen" onkeydown={beiTaste} />
+	</div>
 	<!-- Immer sichtbar, auch bei „Verfügbar": Der Abschlag ist eine Eigenschaft des
 	     Buchs, kein Status. 0 heißt „kein Schaden erfasst".
 
@@ -162,7 +119,7 @@
 	     des Hauses (Feld.svelte) und benennt das Feld auch für den Screenreader. -->
 	<div class="mb-2 max-w-40">
 		<Feld
-			bind:value={abwertung}
+			bind:value={eingabe.abwertung}
 			etikett="Wertverlust"
 			nachlaufend={prozent}
 			type="number"
@@ -170,10 +127,7 @@
 			max="100"
 			step="5"
 			feld="w-24"
-			onkeydown={(e) => {
-				if (e.key === 'Enter') speichereStatus();
-				if (e.key === 'Escape') onDone();
-			}}
+			onkeydown={beiTaste}
 		/>
 	</div>
 	{#if ersatzwertBekannt(ex)}

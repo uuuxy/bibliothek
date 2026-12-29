@@ -33,7 +33,7 @@ func (t *Tueren) CSVExport() http.HandlerFunc {
 			// Das BOM für UTF-8, damit Excel die Datei richtig öffnet.
 			_, _ = w.Write([]byte{0xEF, 0xBB, 0xBF}) //nolint:errcheck
 			kopfGesendet = true
-			return csvSchreiber.Write([]string{"Titel", "Autor", "Verlag", "ISBN", "Jahr", "Kategorie", "Barcode", "Zustand", "Signatur", "Schlagworte", "Eigentum", "Standort", "LMF-Nummer"})
+			return csvSchreiber.Write([]string{"Titel", "Autor", "Verlag", "ISBN", "Jahr", "Kategorie", "Barcode", "Zustand", "Signatur", "Schlagworte", "Eigentum", "Standort", "LMF-Nummer", "Hinweis"})
 		}
 
 		// Schutz vor Formel-Injection: Titel/Autor/Notizen stammen aus Importen und

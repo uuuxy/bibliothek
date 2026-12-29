@@ -21,7 +21,7 @@ func TestAendereExemplarStatus_HoltVerlorenesBuchZurueck(t *testing.T) {
 			ctx := context.Background()
 			exemplarID, schadensfallID, bearbeiterID := rueckholenAufbau(t, pool)
 
-			befund, err := NewKatalogAbfragen(pool).AendereExemplarStatus(ctx, exemplarID, nil, neu, "", nil, bearbeiterID)
+			befund, err := NewKatalogAbfragen(pool).AendereExemplarStatus(ctx, exemplarID, ExemplarStatusAenderung{Neu: neu, BearbeiterID: bearbeiterID})
 			if err != nil {
 				t.Fatalf("Status ändern: %v", err)
 			}

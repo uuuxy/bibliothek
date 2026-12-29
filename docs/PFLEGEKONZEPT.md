@@ -545,7 +545,7 @@ Dokuments.
    dafür gibt: die Sicherung selbst, eine vollständige PostgreSQL-Datenbank, und die
    Bestandsliste als CSV (Einstellungen → Datenverwaltung). Sie trägt je Exemplar Titel,
    Autor, Verlag, ISBN, Jahr, Kategorie, Barcode, Zustand, Signatur, Schlagworte, Eigentum,
-   Standort und LMF-Nummer — den Teil des Bestands, der sich nicht neu erfassen lässt. Mehrere
+   Standort, LMF-Nummer und Hinweis — den Teil des Bestands, der sich nicht neu erfassen lässt. Mehrere
    Schlagworte stehen in einer Zelle, getrennt durch „ | "; das Eigentum ist „Land" oder
    „Schulträger", wie auf dem Etikett; der Standort ist der des Exemplars, ohne Eintrag bleibt
    die Zelle leer. Die LMF-Nummer ist die des alten Etiketts eines Lernmittels: Bis es

@@ -10,7 +10,7 @@ import (
 	"bibliothek/internal/service"
 )
 
-// TitelExemplare liefert die Exemplare eines Titels mit Zustand, Eigentum, Standort und dem
+// TitelExemplare liefert die Exemplare eines Titels mit Zustand, Eigentum, Standort, Hinweis und dem
 // heutigen Ersatzwert.
 func (t *Tueren) TitelExemplare(bescheidAbfragen *repository.BescheidAbfragen) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -74,6 +74,8 @@ func (t *Tueren) gibTitelExemplare(w http.ResponseWriter, r *http.Request, besch
 		// Standort: wo das Exemplar steht, wenn nicht an seinem Platz nach der Signatur. Leer
 		// heißt: nach der Signatur.
 		Standort string `json:"standort"`
+		// Hinweis: was die Theke bei Ausleihe und Rückgabe dieses Exemplars zeigt, leer ohne.
+		Hinweis string `json:"hinweis"`
 		// Signatur: die eigene des Exemplars; fehlt sie, trägt es die seines Titels.
 		Signatur string `json:"signatur,omitempty"`
 	}
@@ -95,6 +97,7 @@ func (t *Tueren) gibTitelExemplare(w http.ResponseWriter, r *http.Request, besch
 			EigentumHerkunft:            z.EigentumHerkunft,
 			AltsoftwareEigentumsvermerk: z.AltsoftwareEigentumsvermerk,
 			Standort:                    z.Standort,
+			Hinweis:                     z.Hinweis,
 			Signatur:                    z.Signatur,
 		})
 	}

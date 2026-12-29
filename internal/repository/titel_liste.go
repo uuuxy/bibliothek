@@ -199,7 +199,9 @@ func (a *TitelAbfragen) LadeTitelListe(ctx context.Context, fach string, suchanf
 // die Standorte, die eigenen Signaturen und wann zuletzt eines ausgeliehen wurde. Beide nehmen denselben Weg, weil die Zeile
 // der Titelliste nach dem Speichern die Antwort des Einzelabrufs übernimmt.
 func (a *TitelAbfragen) ergaenzeExemplarangaben(ctx context.Context, eintraege []KatalogTitel, ids []string) error {
-	standorte, err := ladeStandorteDerTitel(ctx, a.pool, ids)
+	standorte, err := zaehleFreitext(ctx, a.pool, standortText, ids, func(wert string, anzahl int) StandortZahl {
+		return StandortZahl{Standort: wert, Anzahl: anzahl}
+	})
 	if err != nil {
 		return err
 	}
@@ -305,8 +307,8 @@ func (a *TitelAbfragen) LadeSchlagworte(ctx context.Context, id string) ([]strin
 
 // LadeTitelNachIDs liefert die Titel zu den Kennungen, mit dem vollen Datensatz samt Signatur
 // und Bestandszählung: Daran hängt GET /api/books/{id} (Titel-Akte, „Titel bearbeiten"). Ohne
-// Signatur und Zahlen der Exemplare erschienen sie in der Oberfläche leer. Die Standorte
-// braucht das Feld „Standort" der Maske, den Ausleihstand die Zeile der Titelliste nach dem Speichern.
+// Signatur und Zahlen der Exemplare erschienen sie in der Oberfläche leer. Standorte und Hinweise
+// brauchen die Felder der Maske, den Ausleihstand die Zeile der Titelliste nach dem Speichern.
 func (a *TitelAbfragen) LadeTitelNachIDs(ctx context.Context, ids []string) ([]KatalogTitel, error) {
 	if len(ids) == 0 {
 		return []KatalogTitel{}, nil
@@ -328,6 +330,15 @@ func (a *TitelAbfragen) LadeTitelNachIDs(ctx context.Context, ids []string) ([]K
 	}
 	if err := a.ergaenzeExemplarangaben(ctx, eintraege, ids); err != nil {
 		return nil, err
+	}
+	hinweise, err := zaehleFreitext(ctx, a.pool, hinweisText, ids, func(wert string, anzahl int) HinweisZahl {
+		return HinweisZahl{Hinweis: wert, Anzahl: anzahl}
+	})
+	if err != nil {
+		return nil, err
+	}
+	for i := range eintraege {
+		eintraege[i].Hinweise = hinweise[eintraege[i].ID]
 	}
 	return eintraege, nil
 }

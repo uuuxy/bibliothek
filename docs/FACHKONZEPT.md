@@ -1171,10 +1171,10 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   `frontend/e2e/exemplar-signatur.spec.js`.
 - **Standort am Exemplar:** Der Standort sagt, wo ein Exemplar steht, wenn nicht an seinem Platz nach
   der Signatur („Bibliothek, Regal 3B“); er gehört zum Exemplar. Ein neues Exemplar erbt ihn, wenn alle
-  Exemplare des Titels im Bestand denselben tragen (`repository.sqlGeerbterStandort`, eine Regel für
+  Exemplare des Titels im Bestand denselben tragen (`repository.sqlGeerbteTexte`, eine Regel für
   jeden Weg, der ein Exemplar anlegt). Die Übernahme aus der bisherigen Bibliothekssoftware bringt ihn je Exemplar mit. Geändert wird
   er ohne Pflicht-Grund, weil er auf keine Rechnung und kein Papier wirkt; alter und neuer Wert stehen
-  im Protokoll (`internal/repository/exemplar_standort.go`, ein Schreibweg für beide Stellen): in der
+  im Protokoll (`internal/repository/exemplar_freitext.go`, ein Schreibweg für beide Stellen): in der
   Buchakte für die markierten Exemplare, in der Titelmaske für alle. Ihr Feld „Standort“ neben der
   Signatur zeigt den Ort, wenn alle Exemplare im Bestand denselben tragen (dieselbe Bedingung wie das
   Erbe); sonst bleibt es leer und nennt darunter die Aufteilung. Ein geänderter Wert gilt beim Speichern
@@ -1189,6 +1189,18 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   des Ortes. Eine Regel (`standortZeile` in `utils/standorte.js`) für Titel-Verwaltung, Buchakte,
   Feld „Standort“ und Bücherliste. Bedienung: Hilfe, Blätter „Buchakte: Exemplare“ und „Titel
   bearbeiten: An der Schule“.
+- **Hinweis beim Scannen:** Was die Theke wissen muss, wenn sie das Buch in der Hand hat („1 CD hinten
+  im Buch“). Er steht am Exemplar (`buecher_exemplare.hinweis`, höchstens 255 Zeichen) und geht dieselben
+  Wege wie der Standort: Das Feld der Titelmaske gilt für alle Exemplare, neue erben ihn unter derselben
+  Bedingung, jede Änderung steht mit altem und neuem Wert im Protokoll. An einem einzelnen Exemplar
+  ändert ihn der Status-Dialog der Buchakte. Er ist kein Zustand: Sperren, Aussondern und die Rückkehr
+  lassen ihn stehen, anders als die Notiz. Die Theke zeigt ihn bei Ausleihe und Rückgabe (§18.6), die
+  Exemplarkarte und die Bestandsliste nennen ihn. Die Übernahme aus der bisherigen Bibliothekssoftware
+  bringt Rückgabehinweis, Ausleihtext und Bemerkung als Hinweis mit; an Daten, die eine ältere Fassung
+  übernommen hat, füllt ihn Migration 220 aus der Herkunft. Belegt:
+  `internal/api/katalog/titel_exemplartexte_pg_test.go`, `internal/api/katalog/exemplar_hinweis_pg_test.go`,
+  `internal/api/theke/hinweis_am_exemplar_pg_test.go`, `internal/repository/exemplar_freitext_erben_pg_test.go`,
+  `internal/db/hinweis_am_exemplar_migration_pg_test.go`.
 - **Bücherliste:** In „Suche & Filter“ angekreuzte Bücher kommen als Liste aufs Papier, nach Signatur
   geordnet, mit ihrem Namen als Zwischenüberschrift. Die Zeilen kommen aus der geladenen Katalogliste
   (`utils/buecherlisteDruck.js`), dieselben Zahlen wie auf den Kacheln; das Blatt setzt der Server wie
@@ -1822,7 +1834,12 @@ werden — was niemand tut. Die Freischaltung bleibt auch mit der Anmeldung übe
 Personen ohne Konto, denn LDAP fragt nur für ein vorhandenes Konto; Lehrkräfte aus der Übernahme
 haben ein freigeschaltetes Konto mit ihrem Kürzel (`internal/altsoftware/schreiber_personen.go`).
 
-### 18.6 Hinweise beim Ausgeben von Schulbüchern
+### 18.6 Hinweise beim Scannen von Büchern
+
+Trägt das Exemplar einen Hinweis (§13, „Hinweis beim Scannen“), zeigt ihn die Theke bei der Ausleihe, bei
+jeder Rückgabe und wenn ein abgeschriebenes Buch zurückkehrt. An der Buchung ändert er nichts: Es blitzt
+grün, und wartende Scans gehen weiter. In der Schnellrückgabe steht kein Konto da; dort nennt die Zeile
+unter dem Scanfeld nur das letzte Buch und geht mit dem nächsten Scan.
 
 Nach der Buchung eines Schulbuchs an einen Schüler fragt der Dienst drei Dinge
 (`AusleihDienst.verarbeiteAusleihe`); keines hält die Ausleihe auf, und ein Fehler dabei landet
@@ -1843,8 +1860,8 @@ im Log:
 - **Andere Auflage** (`auflagen_hinweis`, §13).
 
 Die Theke zeigt je Hinweis eine Zeile über dem Konto, mit dem Titel (`utils/ausgabeHinweise.js`,
-`OmniboxThekeHinweise.svelte`), blitzt orange und hält die Reihe wartender Scans an wie bei der
-Fremdrückgabe. Die Zeilen stehen, bis ein anderer Leser geladen oder das Konto geschlossen wird:
+`OmniboxThekeHinweise.svelte`). Bei diesen dreien blitzt sie orange und hält die Reihe wartender Scans
+an wie bei der Fremdrückgabe. Die Zeilen stehen, bis ein anderer Leser geladen oder das Konto geschlossen wird:
 Beim Bücherstapel kommt der nächste Scan nach einer Sekunde, eine Zeile bis zum nächsten Scan
 läse niemand. Wer das Buch zurücknimmt (erneut scannen), nimmt seine Zeilen mit. Eine Snackbar
 ginge nicht: „Only one snackbar may be displayed at a time" (M3, Snackbar, Guidelines), und sie

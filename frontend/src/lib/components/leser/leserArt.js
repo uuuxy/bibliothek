@@ -55,6 +55,15 @@ export function istKollegium(leser) {
 }
 
 /**
+ * Name und Klasse eines Lesers für einen Satz; das Kollegium hat keine Klasse.
+ * @param {{ vorname: string, nachname: string, klasse?: string }} leser
+ */
+export function leserMitKlasse(leser) {
+	const name = `${leser.vorname} ${leser.nachname}`;
+	return leser.klasse ? `${name} aus der ${leser.klasse}` : name;
+}
+
+/**
  * Gehört zu dieser Art ein Zugang zu „Mein Portal" — und damit die Schul-E-Mail, aus der er
  * entsteht? Lehrkraft, LiV, Sekretariat und U-plus ja; Praktikum und Fachbereich nicht: Ein
  * Fachbereich ist ein Sammelkonto der Kollegen des Fachs, ein Praktikant leiht aus, braucht

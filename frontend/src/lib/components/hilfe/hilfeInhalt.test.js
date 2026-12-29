@@ -36,7 +36,7 @@ describe('Inhalt der Hilfe', () => {
 		expect(KAPITEL.map((k) => [k.id, k.blaetter.length])).toEqual([
 			['start', 8],
 			['suchen', 10],
-			['kiosk', 18],
+			['kiosk', 19],
 			['media_catalog', 15],
 			['druck-center', 4],
 			['schulklassen', 3],

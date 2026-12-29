@@ -7,8 +7,8 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-// Die drei Spalten kommen in dieser Reihenfolge, ohne Leerraum am Rand und in Folge; die Notiz der
-// Buchakte ist eine Zeile.
+// Die drei Spalten kommen in dieser Reihenfolge, ohne Leerraum am Rand und in Folge; der Hinweis an der
+// Theke ist eine Zeile.
 func TestLeseExemplareLiestHinweiseUndErwerbungsart(t *testing.T) {
 	const csv = `Buchungsnummer,Titel,Bemerkung,Rückgabehinweis,AusleihText,Erwerbungsart
 1,2," neu
@@ -64,19 +64,6 @@ func TestHinweisVon(t *testing.T) {
 	for _, f := range faelle {
 		if text := hinweisVon(Exemplar{Hinweise: f.hinweise}); text != f.text {
 			t.Errorf("%s: hinweisVon(%q) = %q, erwartet %q", f.name, f.hinweise, text, f.text)
-		}
-	}
-}
-
-func TestNotizAus(t *testing.T) {
-	for _, f := range []struct{ zustand, hinweis, want string }{
-		{"", "", ""},
-		{"", "1 CD", "1 CD"},
-		{"In der bisherigen Bibliothekssoftware: nicht auffindbar", "", "In der bisherigen Bibliothekssoftware: nicht auffindbar"},
-		{"In der bisherigen Bibliothekssoftware: nicht auffindbar", "1 CD", "In der bisherigen Bibliothekssoftware: nicht auffindbar; 1 CD"},
-	} {
-		if got := notizAus(f.zustand, f.hinweis); got != f.want {
-			t.Errorf("notizAus(%q, %q) = %q, erwartet %q", f.zustand, f.hinweis, got, f.want)
 		}
 	}
 }

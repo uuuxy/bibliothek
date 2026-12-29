@@ -83,7 +83,7 @@ func (t *Tueren) aendereTitel(antwort http.ResponseWriter, anfrage *http.Request
 
 	bestand := bestandsangabe(anfrage, eingabe)
 	if fehler := t.titelAbfragen().AendereTitel(anfrage.Context(), id, buch, felder,
-		bestand, standortangabe(anfrage, eingabe)); fehler != nil {
+		bestand, exemplarangabe(anfrage, eingabe)); fehler != nil {
 		antworteAufAenderungsfehler(antwort, id, fehler)
 		return
 	}
@@ -129,8 +129,8 @@ func leseAenderung(antwort http.ResponseWriter, anfrage *http.Request) (titelAnf
 
 // antworteAufAenderungsfehler ordnet ein, warum ein Titel sich nicht ändern ließ: doppelte
 // ISBN, veralteter Bestand, unbekannter Titel, geleerter Autor, ISBN-Format, halbe Spanne,
-// Mehrjahresband ohne Spanne, kleinerer Bestand ohne Sitzung, Standort ohne Exemplar oder zu
-// lang, zu viele Schlagworte; alles andere 500.
+// Mehrjahresband ohne Spanne, kleinerer Bestand ohne Sitzung, Standort oder Hinweis ohne Exemplar
+// oder zu lang, zu viele Schlagworte; alles andere 500.
 func antworteAufAenderungsfehler(antwort http.ResponseWriter, id string, fehler error) {
 	if errors.Is(fehler, repository.ErrISBNDoppelt) {
 		schreibeDubletteISBN(antwort, fehler)
@@ -173,6 +173,10 @@ func antworteAufAenderungsfehler(antwort http.ResponseWriter, id string, fehler 
 		apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungStandortNichtGespeichert, fehler), nil)
 		return
 	}
+	if errors.Is(fehler, repository.ErrHinweisUngueltig) {
+		apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungHinweisNichtGespeichert, fehler), nil)
+		return
+	}
 	if errors.Is(fehler, repository.ErrSchlagwortUngueltig) {
 		apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungSchlagworteNichtGespeichert, fehler), nil)
 		return
@@ -198,13 +202,13 @@ func bestandsangabe(anfrage *http.Request, eingabe titelAnfrage) *repository.Bes
 	return angabe
 }
 
-// standortangabe liest aus der Eingabe, was sie zum Standort aller Exemplare sagt. Ohne das Feld
-// „standort" sagt sie nichts (nil). Wer speichert, steht mit jeder Änderung im Protokoll.
-func standortangabe(anfrage *http.Request, eingabe titelAnfrage) *repository.Standortangabe {
-	if eingabe.Standort == nil {
+// exemplarangabe liest aus der Eingabe, was sie zu Standort und Hinweis aller Exemplare sagt. Ohne die
+// beiden Felder sagt sie nichts (nil). Wer speichert, steht mit jeder Änderung im Protokoll.
+func exemplarangabe(anfrage *http.Request, eingabe titelAnfrage) *repository.Exemplarangabe {
+	if eingabe.Standort == nil && eingabe.Hinweis == nil {
 		return nil
 	}
-	angabe := &repository.Standortangabe{Standort: *eingabe.Standort}
+	angabe := &repository.Exemplarangabe{Standort: eingabe.Standort, Hinweis: eingabe.Hinweis}
 	if claims, ok := auth.ClaimsAusKontext(anfrage.Context()); ok {
 		angabe.BearbeiterID = claims.KontoID
 	}

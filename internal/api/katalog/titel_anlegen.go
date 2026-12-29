@@ -74,6 +74,10 @@ func (t *Tueren) speichereNeuenTitel(ctx context.Context, antwort http.ResponseW
 			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungStandortNichtGespeichert, fehler), nil)
 			return false
 		}
+		if errors.Is(fehler, repository.ErrHinweisUngueltig) {
+			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungHinweisNichtGespeichert, fehler), nil)
+			return false
+		}
 		if errors.Is(fehler, repository.ErrSchlagwortUngueltig) {
 			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, repository.MitGrund(meldungSchlagworteNichtGespeichert, fehler), nil)
 			return false
@@ -200,6 +204,7 @@ func (t *Tueren) TitelAnlegen() http.HandlerFunc {
 			ErweiterteEigenschaften: eingabe.ErweiterteEigenschaften,
 			Schlagworte:             schlagworte,
 			Standort:                eingabe.Standort,
+			Hinweis:                 eingabe.Hinweis,
 		}
 		buch.Titel = strings.TrimSpace(eingabe.Titel)
 		buch.Autor = strings.TrimSpace(eingabe.Autor)
@@ -264,9 +269,10 @@ type titelAnfrage struct {
 	// lässt die vorhandenen stehen, `[]` entfernt alle. Ein Aufrufer, der das Feld nicht
 	// kennt (Scanner-Neuanlage, ältere Clients), löscht so nichts.
 	Schlagworte *[]string `json:"schlagworte"`
-	// Standort: das Feld „Standort" der Maske, für alle Exemplare des Titels. Zeiger wie
-	// Schlagworte: nil lässt sie, wie sie sind, "" nimmt ihn allen.
+	// Standort und Hinweis: die Felder „Standort" und „Hinweis beim Scannen" der Maske, für alle
+	// Exemplare des Titels. Zeiger wie Schlagworte: nil lässt sie, wie sie sind, "" nimmt den Wert allen.
 	Standort *string `json:"standort"`
+	Hinweis  *string `json:"hinweis"`
 	// AnderesMedium gilt nur beim Anlegen ohne ISBN: Die Maske hat nach dem gleichnamigen
 	// Titel gefragt, und die Antwort war ein anderes Heft, ein anderer Band.
 	AnderesMedium bool `json:"anderesMedium"`

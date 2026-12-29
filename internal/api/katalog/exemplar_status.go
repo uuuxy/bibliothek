@@ -24,6 +24,9 @@ type exemplarStatusAnfrage struct {
 	// Die Grenzen hält auch die Spalte (chk_zustand_abwertung_bereich); ohne die Prüfung hier
 	// käme eine 140 als 500 zurück statt als Auskunft, was erlaubt ist.
 	ZustandAbwertungProzent *int `json:"zustand_abwertung_prozent" validate:"omitempty,min=0,max=100"`
+	// Hinweis zeigt die Theke, sobald das Exemplar gescannt wird. Ein Zeiger aus demselben Grund: Ein
+	// fehlendes Feld lässt ihn stehen, ein leeres nimmt ihn weg.
+	Hinweis *string `json:"hinweis"`
 	// Bisher ist der Status beim Öffnen des Dialogs (repository.KatalogAbfragen.AendereExemplarStatus).
 	// Ein Fenster aus der Zeit vor dem Feld schickt ihn nicht; dann prüft die Tür nicht.
 	Bisher *exemplarStatusBisher `json:"bisher"`
@@ -35,8 +38,8 @@ type exemplarStatusBisher struct {
 	IstAusgesondert bool `json:"ist_ausgesondert"`
 }
 
-// ExemplarStatusAendern ändert Ausleihbarkeit, Aussonderung, Zustandsnotiz und
-// Beschädigungsgrad eines Exemplars. Die Antwort nennt den neuen Ersatzwert und ob das Exemplar
+// ExemplarStatusAendern ändert Ausleihbarkeit, Aussonderung, Zustandsnotiz, Beschädigungsgrad
+// und Hinweis eines Exemplars. Die Antwort nennt den neuen Ersatzwert und ob das Exemplar
 // zum Bestand zählt.
 func (t *Tueren) ExemplarStatusAendern(katalogAbfragen *repository.KatalogAbfragen, bescheidAbfragen *repository.BescheidAbfragen) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -83,9 +86,14 @@ func (t *Tueren) aendereExemplarStatus(w http.ResponseWriter, r *http.Request, k
 	if req.Bisher != nil {
 		bisher = &repository.ExemplarStatusStand{IstAusleihbar: req.Bisher.IstAusleihbar, IstAusgesondert: req.Bisher.IstAusgesondert}
 	}
-	neu := repository.ExemplarStatusStand{IstAusleihbar: req.IstAusleihbar, IstAusgesondert: req.IstAusgesondert}
-	befund, err := katalogAbfragen.AendereExemplarStatus(ctx, id, bisher, neu,
-		req.ZustandNotiz, req.ZustandAbwertungProzent, claims.KontoID)
+	befund, err := katalogAbfragen.AendereExemplarStatus(ctx, id, repository.ExemplarStatusAenderung{
+		Bisher:           bisher,
+		Neu:              repository.ExemplarStatusStand{IstAusleihbar: req.IstAusleihbar, IstAusgesondert: req.IstAusgesondert},
+		ZustandNotiz:     req.ZustandNotiz,
+		AbwertungProzent: req.ZustandAbwertungProzent,
+		Hinweis:          req.Hinweis,
+		BearbeiterID:     claims.KontoID,
+	})
 	if err != nil {
 		antworteStatusFehler(w, err)
 		return
@@ -139,6 +147,10 @@ func antworteStatusFehler(w http.ResponseWriter, err error) {
 	}
 	if errors.Is(err, repository.ErrExemplarNichtGefunden) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusNotFound, meldungExemplarNichtGefunden, err)
+		return
+	}
+	if errors.Is(err, repository.ErrHinweisUngueltig) {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, repository.MitGrund(meldungHinweisNichtGespeichert, err), nil)
 		return
 	}
 	apierrors.AntworteFehler(w, http.StatusInternalServerError, err)

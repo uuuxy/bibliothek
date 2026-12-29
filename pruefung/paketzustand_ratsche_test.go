@@ -277,6 +277,8 @@ var paketwerteOhneZustand = map[string]string{
 	"internal/pkg/lmfplan/uebrige_ferien.go: uebrigeFerienHessen":                "Ferientabelle aus Literalen, beim Start gebaut",
 	"internal/pkg/schulzeit/schulzeit.go: zone":                                  "die Zeitzone der Schule, beim ersten Gebrauch geladen",
 	"internal/pkg/schulzeit/schulzeit.go: zoneOnce":                              "die Zeitzone der Schule, beim ersten Gebrauch geladen",
+	"internal/repository/exemplar_freitext.go: hinweisText":                      "Spalte, Satz und Fehler des Hinweises, nur gelesen",
+	"internal/repository/exemplar_freitext.go: standortText":                     "Spalte, Satz und Fehler des Standorts, nur gelesen",
 	"internal/repository/protokoll_auskunft.go: protokollAngabeJeSchluessel":     "Tabelle, beim Start gebaut",
 	"internal/repository/protokoll_auskunft.go: protokollOhneAngabeJeSchluessel": "Tabelle, beim Start gebaut",
 	"internal/repository/spur_tilgung.go: spurTilgungen": "Tabelle der Tilgungen; drei SQL-Texte bauen " +

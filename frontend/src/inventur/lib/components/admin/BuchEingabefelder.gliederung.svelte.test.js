@@ -65,6 +65,7 @@ describe('BuchEingabefelder: Reihenfolge und Gruppen', () => {
 			...TITELANGABEN,
 			'buch-signatur',
 			'buch-standort',
+			'buch-hinweis',
 			'buch-fach',
 			'buch-schulzweig',
 			'buch-jahrgang-von',
@@ -80,6 +81,7 @@ describe('BuchEingabefelder: Reihenfolge und Gruppen', () => {
 			...TITELANGABEN,
 			'buch-signatur',
 			'buch-standort',
+			'buch-hinweis',
 			'buch-fach',
 			'buch-jahrgang-von',
 			'buch-jahrgang-bis'
@@ -133,6 +135,32 @@ describe('BuchEingabefelder: Reihenfolge und Gruppen', () => {
 		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText('Standort'));
 		expect(feld.value).toBe('Lehrerschrank');
 		expect(screen.queryByText(/^Verschieden/)).toBeNull();
+	});
+
+	it('der Hinweis beim Scannen sagt, wofür er gilt, oder nennt die Aufteilung', async () => {
+		/** @type {any} */
+		const formular = $state({
+			...leeresBuchFormular(),
+			id: 't-1',
+			stockGesehen: 3,
+			hinweis: '1 CD',
+			hinweise: [{ hinweis: '1 CD', anzahl: 3 }]
+		});
+		const screen = maske(formular);
+		await tick();
+		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText('Hinweis beim Scannen'));
+		expect(feld.value).toBe('1 CD');
+		const erklaerung =
+			'Gilt für alle Exemplare und erscheint an der Theke, sobald eines gescannt wird';
+		expect(screen.getByText(erklaerung)).toBeTruthy();
+		formular.stockGesehen = 5;
+		await tick();
+		expect(screen.queryByText(erklaerung)).toBeNull();
+		expect(
+			screen.getByText(
+				'Verschieden: 1 CD: 3 Exemplare · ohne Hinweis: 2 Exemplare. Ein Eintrag gilt für alle Exemplare.'
+			)
+		).toBeTruthy();
 	});
 
 	// Ohne Eingabe bleibt der Jahrgang unbekannt: Die Maske trägt keine Vorgabe ein. Bis

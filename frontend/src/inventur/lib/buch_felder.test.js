@@ -26,7 +26,8 @@ const titel = () => ({
 	schlagworte: ['Biologie', 'Zelle'],
 	erweiterteEigenschaften: { altsoftware_id: 4711 },
 	stock: 30,
-	standorte: [{ standort: 'Regal 11', anzahl: 30 }]
+	standorte: [{ standort: 'Regal 11', anzahl: 30 }],
+	hinweise: [{ hinweis: '1 CD', anzahl: 30 }]
 });
 
 /** Öffnet die Maske wie die Seite: Einzelabruf, dann der Stand vom Öffnen. */
@@ -172,24 +173,32 @@ describe('buch_speichern: der Rumpf eines vorhandenen Titels', () => {
 		});
 	});
 
-	// Das Feld „Standort" öffnet mit dem Ort, den alle Exemplare tragen. Geschickt wird es nur
-	// geändert; geleert als "", denn null läse der Server als „nicht genannt" und ließe alles stehen.
-	it('der Standort öffnet mit dem gemeinsamen Ort und geht nur geändert hinaus', async () => {
+	// „Standort" und „Hinweis beim Scannen" öffnen mit dem Wert, den alle Exemplare tragen. Geschickt
+	// werden sie nur geändert; geleert als "", denn null läse der Server als „nicht genannt" und ließe
+	// alles stehen.
+	it.each([
+		['standort', 'Regal 11', 'Magazin'],
+		['hinweis', '1 CD', 'CD fehlt']
+	])('%s öffnet mit dem gemeinsamen Wert und geht nur geändert hinaus', async (feld, da, neu) => {
 		const formular = await oeffne();
-		expect(formular.standort).toBe('Regal 11');
+		expect(formular[feld]).toBe(da);
 		expect(await gesendet(formular)).toEqual({});
-		formular.standort = 'Magazin';
-		expect(await gesendet(formular)).toEqual({ standort: 'Magazin' });
-		formular.standort = '';
-		expect(await gesendet(formular)).toEqual({ standort: '' });
+		formular[feld] = neu;
+		expect(await gesendet(formular)).toEqual({ [feld]: neu });
+		formular[feld] = '';
+		expect(await gesendet(formular)).toEqual({ [feld]: '' });
 	});
 
-	it('Exemplare an verschiedenen Orten: das Feld öffnet leer, leer bleibt es ungesendet', async () => {
+	it('verschiedene Exemplare: die Felder öffnen leer, leer bleiben sie ungesendet', async () => {
 		vi.mocked(apiFetch).mockResolvedValueOnce(
-			antwort(200, { ...titel(), standorte: [{ standort: 'Regal 11', anzahl: 29 }] })
+			antwort(200, {
+				...titel(),
+				standorte: [{ standort: 'Regal 11', anzahl: 29 }],
+				hinweise: undefined
+			})
 		);
 		const formular = await titelFuerMaske({ id: 'abc' });
-		expect(formular.standort).toBe('');
+		expect(formular).toMatchObject({ standort: '', hinweis: '' });
 		expect(await gesendet(formular)).toEqual({});
 	});
 });

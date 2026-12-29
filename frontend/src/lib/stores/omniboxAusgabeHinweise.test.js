@@ -4,7 +4,8 @@ import { render } from '@testing-library/svelte';
 // Hinweise zu ausgegebenen Schulbüchern an der Theke: Die Antwort einer Ausleihe trägt
 // `doppelt_hinweis`, `klassen_hinweis` oder `auflagen_hinweis`. Der Store hält je Hinweis eine
 // Zeile, bis ein anderer Leser kommt oder das Konto schließt; kommt das Buch zurück, fällt seine
-// Zeile weg. Die Theke blitzt wie bei der Fremdrückgabe. Gebucht ist die Ausleihe trotzdem.
+// Zeile weg. Die Theke blitzt wie bei der Fremdrückgabe. Gebucht ist die Ausleihe trotzdem. Dieselben
+// Zeilen tragen den Hinweis, der am Exemplar steht, bei Ausleihe und Rückgabe.
 
 vi.mock('./snackbars.svelte.js', () => ({ snackbars: { addToast: vi.fn() } }));
 vi.mock('../apiFetch.js', () => ({
@@ -20,6 +21,7 @@ vi.mock('../utils/audio.js', () => ({
 import { apiClient } from '../apiFetch.js';
 import { erzeugeOmniboxStore } from './omnibox.svelte.js';
 import OmniboxThekeHinweise from '../components/omnibox/OmniboxThekeHinweise.svelte';
+import OmniboxAktiverLeser from '../components/omnibox/OmniboxAktiverLeser.svelte';
 import { omniboxStore } from './omnibox.svelte.js';
 
 const AUFLAGEN = {
@@ -165,6 +167,81 @@ describe('Theke: Hinweise zu ausgegebenen Schulbüchern', () => {
 			SATZ_AUFLAGEN
 		]);
 		omniboxStore.aktiverLeser = null;
+		omniboxStore.stoppeZeitgeber();
+	});
+});
+
+describe('Theke: Hinweis am Buch', () => {
+	const ENGLISCH = { id: 'ex-e', titel: 'Englisch 8', hinweis: '1 CD hinten im Buch' };
+	const SATZ = '„Englisch 8“: 1 CD hinten im Buch';
+
+	beforeEach(() => vi.clearAllMocks());
+
+	it('steht bei der Ausleihe da und blitzt grün', async () => {
+		const store = neuerStore();
+		await scanne(store, { type: 'ausleihe', book: ENGLISCH });
+		expect(texte(store)).toEqual([SATZ]);
+		expect(store.rueckmeldung.bildschirmLeuchten).toBe('success');
+		expect(store.rueckmeldung.randLeuchten).toBe('green');
+	});
+
+	it('steht bei der Rückgabe da, auch wenn sie den Leser erst lädt', async () => {
+		const store = neuerStore();
+		store.aktiverLeser = null;
+		await scanne(store, { type: 'rueckgabe', book: ENGLISCH, student: IDA });
+		expect(store.aktiverLeser?.id).toBe('ida');
+		expect(texte(store)).toEqual([SATZ]);
+	});
+
+	it('steht auch, wenn das Buch auf jemand anderen verbucht oder abgeschrieben war', async () => {
+		const store = neuerStore();
+		const vorbesitzer = { vorname: 'Ben', nachname: 'Test' };
+		await scanne(store, { type: 'rueckgabe', book: ENGLISCH, fremdrueckgabe: true, vorbesitzer });
+		expect(texte(store)).toEqual([SATZ]);
+		await scanne(store, { type: 'info', book: ENGLISCH, message: 'Wieder im Bestand' });
+		expect(texte(store)).toEqual([SATZ]);
+	});
+
+	it('nennt in der Schnellrückgabe nur das letzte Buch und geht mit ihr', async () => {
+		const store = neuerStore();
+		store.schalteSchnellrueckgabe(true);
+		await scanne(store, { type: 'rueckgabe', book: ENGLISCH, student: IDA });
+		const atlas = { id: 'ex-a', titel: 'Atlas', hinweis: 'Poster fehlt' };
+		await scanne(store, { type: 'rueckgabe', book: atlas, student: IDA });
+		expect(texte(store)).toEqual(['„Atlas“: Poster fehlt']);
+		await scanne(store, { type: 'rueckgabe', book: MATHE7, student: IDA });
+		expect(texte(store)).toEqual([]);
+		await scanne(store, { type: 'rueckgabe', book: ENGLISCH, student: IDA });
+		store.schalteSchnellrueckgabe(false);
+		expect(texte(store)).toEqual([]);
+	});
+
+	// Der Hinweis gehört zum Buch in der Hand: Scheitert der nächste Scan, geht er trotzdem.
+	it('geht in der Schnellrückgabe mit dem nächsten Scan, auch wenn der scheitert', async () => {
+		const store = neuerStore();
+		store.schalteSchnellrueckgabe(true);
+		await scanne(store, { type: 'rueckgabe', book: ENGLISCH, student: IDA });
+		vi.mocked(apiClient.post).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: false,
+				status: 404,
+				headers: new Headers(),
+				text: async () => JSON.stringify({ error: 'Diese Nummer kennt das Programm nicht' })
+			})
+		);
+		store.eingabe = 'B-999-9';
+		await store.fuehreAktionAus(null, null);
+		expect(texte(store)).toEqual([]);
+	});
+
+	it('steht in der Schnellrückgabe ohne Leser unter dem Scanfeld', async () => {
+		omniboxStore.schalteSchnellrueckgabe(true);
+		await scanne(omniboxStore, { type: 'rueckgabe', book: ENGLISCH, student: IDA });
+		const screen = render(OmniboxAktiverLeser);
+		const zeile = screen.getByRole('status');
+		expect(zeile.textContent?.trim()).toBe(SATZ);
+		expect(zeile.querySelector('[data-icon]')?.getAttribute('data-icon')).toBe('info');
+		omniboxStore.schalteSchnellrueckgabe(false);
 		omniboxStore.stoppeZeitgeber();
 	});
 });

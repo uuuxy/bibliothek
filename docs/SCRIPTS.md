@@ -91,10 +91,10 @@ ohne Zuordnung). Im Programm stehen sie nicht, weil sie sagen, welche Schule es 
 ohne Vermerk wird zur Spende, wenn seine Erwerbungsart eine ist: `altsoftware-paket -spende 901` (mehrfach)
 nennt die Nummern aus der Tabelle `sonderwerte` der bisherigen Bibliothekssoftware. Der Bericht zählt diese Spenden für sich.
 **Hinweise:** Rückgabehinweis, Ausleihtext und Bemerkung eines Exemplars und der Rückgabehinweis seines
-Titels kommen in seine Notiz („1 CD hinten im Buch“); die Buchakte zeigt sie unter „Zustand“, die Theke
-nicht. Sie sind Freitext und können Personen nennen, und die Notiz liest jeder mit `view_books`; der
-Trockenlauf listet sie. Ein gesperrtes oder verlorenes Exemplar verliert die Notiz, wenn es zurückkehrt;
-ein verfügbares behält sie, auch wenn jemand seinen Wertverlust einträgt.
+Titels werden sein Hinweis beim Scannen („1 CD hinten im Buch“, `buecher_exemplare.hinweis`); die Theke
+zeigt ihn bei Ausleihe und Rückgabe, die Buchakte an der Exemplarkarte. Sie sind Freitext und können
+Personen nennen, und den Hinweis liest jeder mit `view_books` oder an der Theke; der Trockenlauf listet
+sie. Über 255 Zeichen kürzt die Übernahme und vermerkt es im Protokoll.
 **Weitere Angaben am Titel:** Reihe, Sprache, Umfang, Annotation, Beigaben, Erscheinungsort, Fußnote und
 die übrigen Spalten, für die das Programm kein Feld hat, stehen nach der Übernahme unverändert bei der
 Herkunft des Titels (`buecher_titel.erweiterte_eigenschaften`, Schlüssel `altsoftware_…`,

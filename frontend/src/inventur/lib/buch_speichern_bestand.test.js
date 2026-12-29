@@ -184,6 +184,40 @@ describe('buch_speichern: ladeBestandNach', () => {
 		expect(formular.geladen).toMatchObject({ standorte, standort: 'Regal 11' });
 	});
 
+	it('die Hinweise ebenso; ein eben getippter bleibt', async () => {
+		const hinweise = [{ hinweis: '1 CD', anzahl: 1 }];
+		vi.mocked(apiFetch).mockResolvedValue(antwort(200, { id: 'abc', stock: 1, hinweise }));
+		const formular = (/** @type {string} */ hinweis) => ({
+			id: 'abc',
+			stock: 2,
+			stockGesehen: 2,
+			hinweis,
+			hinweise,
+			geladen: { hinweis: '', hinweise }
+		});
+		const unberuehrt = formular('');
+		await ladeBestandNach(unberuehrt);
+		expect(unberuehrt).toMatchObject({ hinweis: '1 CD', geladen: { hinweis: '1 CD' } });
+		const getippt = formular('CD fehlt');
+		await ladeBestandNach(getippt);
+		expect(getippt).toMatchObject({ hinweis: 'CD fehlt', geladen: { hinweis: '' } });
+	});
+
+	it('das letzte Exemplar mit Standort ist weg: die Liste leert sich', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(antwort(200, { id: 'abc', stock: 1 }));
+		const standorte = [{ standort: 'Regal 11', anzahl: 1 }];
+		const formular = {
+			id: 'abc',
+			stock: 2,
+			stockGesehen: 2,
+			standort: '',
+			standorte,
+			geladen: { standort: '', standorte }
+		};
+		await ladeBestandNach(formular);
+		expect(formular).toMatchObject({ standort: '', standorte: [] });
+	});
+
 	it('Nachladen scheitert: die Zahlen bleiben', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(antwort(500, {}));
 		const formular = { id: 'abc', stock: 3, stockGesehen: 3 };

@@ -28,7 +28,7 @@ export const rechteMedienkatalog = {
 		{
 			key: 'edit_copies',
 			label: 'Exemplare bearbeiten',
-			desc: 'Barcode, Status, Schadensnotiz, Standort und Eigentum eines Exemplars ändern; im Druck-Center die fehlenden Etiketten sehen und gedruckte abhaken'
+			desc: 'Barcode, Status, Hinweis, Schadensnotiz, Standort und Eigentum eines Exemplars ändern; im Druck-Center die fehlenden Etiketten sehen und gedruckte abhaken'
 		},
 		{
 			key: 'delete_copies',

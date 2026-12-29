@@ -68,7 +68,7 @@ func TestZugangsdatum_ErstBeimEintreffen(t *testing.T) {
 	// 3. Tür „Freigeben" im Status-Editor — dieselbe Wirkung, anderer Schreiber.
 	freigegeben := testdaten.LegeExemplarImZulaufAn(t, pool, titelID, "ZDT-FREIGABE")
 	bookRepo := repository.NewKatalogAbfragen(pool)
-	if _, err := bookRepo.AendereExemplarStatus(ctx, freigegeben, nil, repository.ExemplarStatusStand{IstAusleihbar: true}, "", nil, ""); err != nil {
+	if _, err := bookRepo.AendereExemplarStatus(ctx, freigegeben, repository.ExemplarStatusAenderung{Neu: repository.ExemplarStatusStand{IstAusleihbar: true}}); err != nil {
 		t.Fatalf("Freigeben: %v", err)
 	}
 	if tag := zugangsdatum(t, pool, freigegeben); tag == nil || !gleicherTag(*tag, heute) {
@@ -77,7 +77,7 @@ func TestZugangsdatum_ErstBeimEintreffen(t *testing.T) {
 
 	// 4. Ein bestelltes Exemplar, das nie ankommt und ausgebucht wird, ist kein Zugang.
 	nieGekommen := testdaten.LegeExemplarImZulaufAn(t, pool, titelID, "ZDT-NIE")
-	if _, err := bookRepo.AendereExemplarStatus(ctx, nieGekommen, nil, repository.ExemplarStatusStand{IstAusgesondert: true}, "", nil, testdaten.LegeBearbeiterAn(t, pool)); err != nil {
+	if _, err := bookRepo.AendereExemplarStatus(ctx, nieGekommen, repository.ExemplarStatusAenderung{Neu: repository.ExemplarStatusStand{IstAusgesondert: true}, BearbeiterID: testdaten.LegeBearbeiterAn(t, pool)}); err != nil {
 		t.Fatalf("Aussondern aus dem Zulauf: %v", err)
 	}
 	if tag := zugangsdatum(t, pool, nieGekommen); tag != nil {

@@ -1,5 +1,5 @@
 import { apiFetch } from '../apiFetch.js';
-import { anzahlText } from './format.js';
+import { wertZeile } from './exemplarwerte.js';
 
 /**
  * @typedef {{ standort: string, anzahl: number }} StandortZahl
@@ -40,7 +40,7 @@ export function standorteZusammen(standorte) {
 
 /**
  * Zählt die Standorte der Exemplare eines Titels für den Kopf der Buchakte. Gezählt wird wie
- * in der Titel-Verwaltung (repository.ladeStandorteDerTitel): nur Exemplare im Bestand, die der
+ * in der Titel-Verwaltung (repository.zaehleFreitext): nur Exemplare im Bestand, die der
  * Server mit `im_bestand` kennzeichnet.
  *
  * @param {{ standort?: string, im_bestand?: boolean }[]} exemplare
@@ -54,62 +54,12 @@ export function standorteAusExemplaren(exemplare) {
 	);
 }
 
-/** Das Leerzeichen hinter der Zahl ist geschützt: In einer schmalen Spalte bleibt sie bei ihrem Wort. Das
- *  davor nicht, sonst drängte die Spalte „Standort“ der Titel-Verwaltung die übrigen zusammen.
- *  @param {StandortZahl} s */
-const zahlAmOrt = (s) =>
-	`${s.standort}: ${anzahlText(s.anzahl, 'Exemplar', 'Exemplare').replace(' ', '\u00a0')}`;
-
 /**
- * Wo die Exemplare eines Titels stehen, in einer Zeile. Stehen alle am selben Ort, nennt sie nur ihn:
- * „Regal 3B: 30“ läse sich, als gehörte die 30 zum Ort. Sonst zählt sie je Ort, der häufigste zuerst:
- * „Bibliothek, Regal 3B: 2 Exemplare · Lehrerschrank: 1 Exemplar“. Getrennt wird mit dem Punkt, weil
- * ein Standort selbst Kommas trägt.
- * Sortiert wird hier, damit Kopf der Akte und Titel-Verwaltung dieselbe Reihenfolge zeigen.
+ * Wo die Exemplare eines Titels stehen, in einer Zeile (wertZeile), für den Kopf der Buchakte, die
+ * Titel-Verwaltung und den Druck.
  *
  * @param {StandortZahl[] | null | undefined} standorte
  * @param {number | string | null | undefined} bestand die Exemplare im Bestand
  * @returns {string} leer, wenn kein Exemplar einen Standort trägt
  */
-export function standortZeile(standorte, bestand) {
-	const alleHier = gemeinsamerStandort(standorte, bestand);
-	if (alleHier) return alleHier;
-	return [...(standorte ?? [])]
-		.sort(
-			(a, b) => b.anzahl - a.anzahl || a.standort.localeCompare(b.standort, 'de', { numeric: true })
-		)
-		.map(zahlAmOrt)
-		.join(' · ');
-}
-
-/**
- * Der Standort, den alle Exemplare im Bestand tragen: der Wert, mit dem das Feld „Standort" der
- * Titelmaske öffnet. Dieselbe Bedingung, unter der ein neues Exemplar ihn erbt
- * (repository.sqlGeerbterStandort); trägt eines keinen oder einen anderen, bleibt das Feld leer.
- *
- * @param {StandortZahl[] | null | undefined} standorte
- * @param {number | string | null | undefined} bestand die Exemplare im Bestand
- * @returns {string}
- */
-export function gemeinsamerStandort(standorte, bestand) {
-	const liste = standorte ?? [];
-	const zahl = Number(bestand);
-	return liste.length === 1 && zahl > 0 && liste[0].anzahl === zahl ? liste[0].standort : '';
-}
-
-/**
- * Der Text unter dem Feld „Standort", wenn die Exemplare an verschiedenen Orten stehen: die
- * Aufteilung und was ein Eintrag bewirkt. Sonst leer, dann nennt das Feld selbst den Ort.
- *
- * @param {StandortZahl[] | null | undefined} standorte
- * @param {number | string | null | undefined} bestand die Exemplare im Bestand
- * @returns {string}
- */
-export function standortAufteilung(standorte, bestand) {
-	const liste = standorte ?? [];
-	if (liste.length === 0 || gemeinsamerStandort(liste, bestand)) return '';
-	const ohne = Number(bestand) - liste.reduce((summe, s) => summe + s.anzahl, 0);
-	const teile = [standortZeile(liste, bestand)];
-	if (ohne > 0) teile.push(zahlAmOrt({ standort: 'ohne Standort', anzahl: ohne }));
-	return `Verschieden: ${teile.join(' · ')}. Ein Eintrag gilt für alle Exemplare.`;
-}
+export const standortZeile = (standorte, bestand) => wertZeile(standorte, bestand, 'standort');

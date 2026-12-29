@@ -310,6 +310,23 @@ describe('Omnibox offline', () => {
 			expect(await ladeWarteschlange(), 'der Ausweis selbst ist keine Buchung').toHaveLength(0);
 		});
 
+		// Ohne Konto steht unter dem Scanfeld sonst weiter, was zu den Büchern der vorigen Person gehört.
+		it('nimmt mit der Person die Hinweise zu ihren Büchern weg', async () => {
+			omniboxStore.aktiverLeser = { id: 'schueler-7', vorname: 'Anna' };
+			const book = { id: 'ex-e', titel: 'Englisch 8', hinweis: '1 CD' };
+			vi.mocked(apiClient.post).mockResolvedValueOnce(
+				/** @type {any} */ ({ ok: true, json: async () => ({ type: 'ausleihe', book }) })
+			);
+			omniboxStore.eingabe = 'B-10234';
+			await omniboxStore.fuehreAktionAus(new Event('submit'));
+			expect(omniboxStore.ausgabeHinweise).toHaveLength(1);
+
+			omniboxStore.eingabe = 'S-10001';
+			await omniboxStore.fuehreAktionAus(new Event('submit'));
+			expect(omniboxStore.aktiverLeser).toBeNull();
+			expect(omniboxStore.ausgabeHinweise).toEqual([]);
+		});
+
 		// Ein unklarer Scan kann der Ausweis eines anderen Kindes sein: Danach geht kein Buch mehr
 		// an die Person, die vorher geladen war.
 		it('laesst nach einem unklaren Scan auch die geladene Person fallen', async () => {

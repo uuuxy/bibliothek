@@ -29,13 +29,13 @@
 - Liste drucken: Druckt, wer das Buch hat.
 * „Überfällig“ steht an Büchern, deren Frist vorbei ist. „ohne Frist“ heißt Dauerleihe.
 ## Buchakte: Exemplare | Buchakte › Exemplare | view_books
-~ einzelnes Buch, Barcode, Etikett, Zustand, Signatur, Standort, Eigentum
+~ einzelnes Buch, Barcode, Etikett, Zustand, Signatur, Standort, Eigentum, Hinweis, CD
 > Jede Zeile ist ein einzelnes Buch im Regal, mit Nummer, Stand, Eigentum und Ersatzwert.
 @ karte exemplarliste
 - Etikett im Druck-Center drucken: Legt das Etikett dieses Exemplars zum Drucken bereit. {edit_copies}
 - Barcode scannen: Steht an einem Exemplar, das noch keine richtige Nummer hat. {edit_copies}
 - Barcode zuweisen oder ändern: Scanne oder tipp die Nummer. „Interne ID generieren“ vergibt eine neue. {edit_copies}
-- Status ändern: Verfügbar, Gesperrt oder Verloren, mit Notiz und Wertverlust. {edit_copies}
+- Status ändern: Verfügbar, Gesperrt oder Verloren, mit Notiz, Hinweis und Wertverlust. {edit_copies}
 - Exemplar löschen: Löscht dieses eine Buch, mit Grund. {delete_copies}
 - Alle auswählen: In der Leiste unten. Setzt das Kästchen an jedem Exemplar. {edit_copies|delete_copies}
 - Signatur ändern: Die Leiste unten erscheint mit dem ersten Kästchen. Für die gewählten Exemplare, wenn sie unter einer anderen Signatur stehen als der Titel. „Signatur des Titels nehmen“ gibt ihnen wieder seine. {edit_copies}
@@ -44,6 +44,7 @@
 - Löschen: Löscht die gewählten Exemplare. {delete_copies}
 = Status: Verfügbar, Gesperrt (defekt oder reserviert) oder Verloren.
 = Notiz: Was mit dem Buch ist, zum Beispiel „Einband lose“.
+= Hinweis beim Scannen: Erscheint an der Theke, sobald dieses Buch gescannt wird, zum Beispiel „CD fehlt“.
 = Wertverlust: In Prozent. Mindert jeden künftigen Ersatzbetrag, das Buch bleibt im Verkehr.
 = Signatur: Nur wenn das Buch eine eigene trägt, etwa im Klassensatz-Regal. Sonst gilt die des Titels.
 = Standort: Nur wenn das Buch nicht an seinem Platz nach der Signatur steht.
@@ -106,12 +107,13 @@
 - ISBN scannen: Öffnet die Kamera.
 - Vorschläge aus der DNB holen: Zeigt Schlagworte der Deutschen Nationalbibliothek zum Anklicken. Neue stehen unter „Neue Schlagworte aus der DNB“.
 ## Titel bearbeiten: An der Schule | Medienkatalog › Titel-Verwaltung › Titel anklicken | view_books+edit_books
-~ Lernmittel, Schulbuch, Bibliothek, Signatur, Standort, Fach, Jahrgang, Mehrjahresband, Auflage
+~ Lernmittel, Schulbuch, Bibliothek, Signatur, Standort, Hinweis, CD, Beilage, Fach, Jahrgang, Mehrjahresband, Auflage
 @ klick titelweg
 @ karte schule
 = Bibliothek oder Lernmittel: „Lernmittel“ ist ein Schulbuch, das die Schule fürs Schuljahr leiht.
 = Signatur: Steht auf dem Rückenetikett. Vorschläge erscheinen beim Tippen. Gibt es sie noch nicht, legt die letzte Zeile sie an.
 = Standort: Nur wenn die Bücher nicht an ihrem Platz nach der Signatur stehen. Gilt beim Speichern für alle Exemplare, auch für neue. Stehen sie an verschiedenen Orten, bleibt das Feld leer und nennt darunter die Aufteilung. Einzelne änderst du in der Buchakte.
+= Hinweis beim Scannen: Erscheint an der Theke, sobald eines der Bücher gescannt wird, zum Beispiel „1 CD hinten im Buch“. Gilt beim Speichern für alle Exemplare, auch für neue. Einzelne änderst du in der Buchakte.
 = Fach: Zum Auswählen. Angelegt wird es unter Systematik & Schlagworte › Fächer.
 = Schulzweig: Nur wenn das Buch wirklich einem Zweig gehört. Leer gilt für alle.
 = Jahrgang von: „Im Unterricht von Jahrgang“ bei Lernmitteln, „Geeignet für Jahrgang von“ bei Büchern der Bibliothek.

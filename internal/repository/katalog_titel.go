@@ -69,9 +69,12 @@ type KatalogTitel struct {
 	WerkID   string `json:"werkId,omitempty"`
 	WerkRang int    `json:"werkRang,omitempty"`
 	// Standorte: je Standort die Zahl der Exemplare im Bestand, die ihn tragen
-	// (ladeStandorteDerTitel). In der Katalogliste für die Spalte „Standort" der
+	// (zaehleFreitext). In der Katalogliste für die Spalte „Standort" der
 	// Titel-Verwaltung, im Einzelabruf für das Feld „Standort" der Titelmaske.
 	Standorte []StandortZahl `json:"standorte,omitempty"`
+	// Hinweise: je Hinweis beim Scannen die Zahl der Exemplare im Bestand, die ihn tragen, für das Feld
+	// der Titelmaske. Nur im Einzelabruf.
+	Hinweise []HinweisZahl `json:"hinweise,omitempty"`
 	// Signaturen: die eigenen Signaturen von Exemplaren im Bestand, je mit ihren Zahlen
 	// (ladeSignaturenDerTitel). Leer, wenn alle unter der des Titels stehen. Nur Ausgabe.
 	Signaturen []SignaturBestand `json:"signaturen,omitempty"`
@@ -81,8 +84,8 @@ type KatalogTitel struct {
 	// (ladeAusleihstandDerTitel). Nur Ausgabe.
 	LetzteAusleihe  *string `json:"letzteAusleihe,omitempty"`
 	AeltesterZugang *string `json:"aeltesterZugang,omitempty"`
-	// Standort gilt nur beim Anlegen über die Maske: Die Exemplare des Bestands bekommen ihn
-	// mit (legeBestandAn). Beim Ändern trägt ihn die Standortangabe, mit der Person fürs
-	// Protokoll.
+	// Standort und Hinweis gelten nur beim Anlegen über die Maske: Die Exemplare des Bestands bekommen
+	// sie mit (legeBestandAn). Beim Ändern trägt sie die Exemplarangabe, mit der Person fürs Protokoll.
 	Standort *string `json:"-"`
+	Hinweis  *string `json:"-"`
 }
