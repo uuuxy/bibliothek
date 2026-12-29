@@ -91,6 +91,14 @@ describe('tasteInsScanfeld', () => {
 		expect(document.activeElement).toBe(feld);
 	});
 
+	it('holt ihn in das Feld, das die Seite nennt', () => {
+		const stapel = /** @type {HTMLInputElement} */ (document.getElementById('grund'));
+		document.elementFromPoint = () => stapel;
+		knopf.focus();
+		tasteInsScanfeld(taste('B'), bereit, 'grund');
+		expect(document.activeElement).toBe(stapel);
+	});
+
 	it('lässt ein anderes Feld tippen', () => {
 		const grund = /** @type {HTMLInputElement} */ (document.getElementById('grund'));
 		grund.focus();

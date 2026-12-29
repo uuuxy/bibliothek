@@ -17,7 +17,8 @@
 	} from '../../utils/signaturen.js';
 
 	/**
-	 * autor und titel bilden das Kürzel des Buchs; vorhandene gibt die geladene Liste nach außen.
+	 * autor und titel bilden das Kürzel des Buchs, ohne beide gilt das Feld für verschiedene Bücher;
+	 * vorhandene gibt die geladene Liste nach außen.
 	 * Alles Weitere (etikett, hint, placeholder, required …) geht an das Feld.
 	 * @type {{
 	 *   value?: string | null,
@@ -73,7 +74,7 @@
 	<SignaturDialog
 		auftrag={anzulegen === null
 			? null
-			: { art: 'anlegen', kuerzel: anzulegen, buch: { autor, titel } }}
+			: { art: 'anlegen', kuerzel: anzulegen, buch: autor || titel ? { autor, titel } : undefined }}
 		onclose={() => (anzulegen = null)}
 		onfertig={(signatur, offen) => {
 			// Nach „Abbrechen“ bleibt das Feld, wie es ist; die neue Signatur steht dann zur Wahl.

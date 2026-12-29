@@ -17,10 +17,14 @@ type exemplarSignaturAnfrage struct {
 	// Signatur: die Aufschrift des Buchrückens, bis 255 Zeichen. Leer gibt den Exemplaren die ihres
 	// Titels zurück. Zeiger, weil ein fehlendes Feld kein Auftrag dazu ist.
 	Signatur *string `json:"signatur" validate:"required"`
+	// Kuerzel: je Kennung, was nach der Signatur auf dem Buchrücken steht. Der Bücherstapel nennt es, wenn
+	// Exemplare verschiedener Titel das Regal wechseln; ohne gilt für alle dieselbe Aufschrift.
+	Kuerzel map[string]string `json:"kuerzel"`
 }
 
-// ExemplarSignaturSetzen gibt markierten Exemplaren eine eigene Signatur oder die ihres Titels zurück.
-// Die Buchakte ruft die Tür im Reiter „Exemplare" über „Signatur ändern".
+// ExemplarSignaturSetzen gibt markierten Exemplaren eine eigene Signatur oder die ihres Titels zurück und
+// antwortet damit, wo sie jetzt stehen. „Signatur ändern" ruft die Tür, in der Buchakte im Reiter
+// „Exemplare" und im Bücherstapel.
 //
 // Recht edit_copies wie Standort und Eigentum desselben Exemplars. Jede Änderung steht mit altem und
 // neuem Wert im Protokoll (repository.SetzeExemplarSignatur).
@@ -35,8 +39,8 @@ func (t *Tueren) ExemplarSignaturSetzen() http.HandlerFunc {
 			return apierrors.Unauthorized(auth.MeldungNichtAngemeldet, errors.New("keine Sitzung"))
 		}
 
-		geaendert, err := repository.SetzeExemplarSignatur(r.Context(), t.DB.Pool, repository.SignaturAenderung{
-			ExemplarIDs: req.ExemplarIDs, Signatur: *req.Signatur, BearbeiterID: claims.KontoID,
+		stellen, err := repository.SetzeExemplarSignatur(r.Context(), t.DB.Pool, repository.SignaturAenderung{
+			ExemplarIDs: req.ExemplarIDs, Signatur: *req.Signatur, Kuerzel: req.Kuerzel, BearbeiterID: claims.KontoID,
 		})
 		switch {
 		case errors.Is(err, repository.ErrSignaturUngueltig):
@@ -47,7 +51,7 @@ func (t *Tueren) ExemplarSignaturSetzen() http.HandlerFunc {
 		case err != nil:
 			return apierrors.Internal("Die Signatur konnte nicht gespeichert werden", err)
 		}
-		tuer.AntworteJSON(w, http.StatusOK, map[string]int{"geaendert": geaendert})
+		tuer.AntworteJSON(w, http.StatusOK, stellen)
 		return nil
 	})
 }

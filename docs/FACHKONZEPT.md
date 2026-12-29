@@ -1152,8 +1152,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   unter jeder Signatur, die eines seiner Exemplare trägt, mit den Exemplaren dort; ein ausgesondertes
   zählt dort nicht mehr), Suche, Inventur nach
   Signatur, Zugangs- und Abgangsbuch, Bestandsexport und Bücherliste. Geändert wird sie in der Buchakte
-  für die markierten Exemplare (_Signatur ändern_, `PUT /api/exemplare/signatur`, Recht `edit_copies` wie
-  Standort und Eigentum). Das Feld schlägt vor wie das Feld „Signatur“ der Titelmaske; das Kästchen
+  und im Bücherstapel für die markierten Exemplare (_Signatur ändern_, `PUT /api/exemplare/signatur`, Recht
+  `edit_copies` wie Standort und Eigentum). Das Feld schlägt vor wie das Feld „Signatur“ der Titelmaske; das Kästchen
   _Signatur des Titels nehmen_ nimmt die eigene weg, eine Eingabe gleich der des Titels ebenso. Alter und
   neuer Wert stehen im Protokoll. Stehen die Exemplare im Bestand unter mehreren Signaturen, nennt der
   Kopf der Akte jede mit ihrer Zahl („Pa / Fri: 25 Exemplare · KS 11 / Fri: 5 Exemplare“), unter einer
@@ -1175,7 +1175,7 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   jeden Weg, der ein Exemplar anlegt). Die Übernahme aus der bisherigen Bibliothekssoftware bringt ihn je Exemplar mit. Geändert wird
   er ohne Pflicht-Grund, weil er auf keine Rechnung und kein Papier wirkt; alter und neuer Wert stehen
   im Protokoll (`internal/repository/exemplar_freitext.go`, ein Schreibweg für beide Stellen): in der
-  Buchakte für die markierten Exemplare, in der Titelmaske für alle. Ihr Feld „Standort“ neben der
+  Buchakte und im Bücherstapel für die markierten Exemplare, in der Titelmaske für alle. Ihr Feld „Standort“ neben der
   Signatur zeigt den Ort, wenn alle Exemplare im Bestand denselben tragen (dieselbe Bedingung wie das
   Erbe); sonst bleibt es leer und nennt darunter die Aufteilung. Ein geänderter Wert gilt beim Speichern
   für alle Exemplare, die nicht ausgesondert sind, auch für bestellte und für die, die dasselbe
@@ -1201,6 +1201,25 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   `internal/api/katalog/titel_exemplartexte_pg_test.go`, `internal/api/katalog/exemplar_hinweis_pg_test.go`,
   `internal/api/theke/hinweis_am_exemplar_pg_test.go`, `internal/repository/exemplar_freitext_erben_pg_test.go`,
   `internal/db/hinweis_am_exemplar_migration_pg_test.go`.
+- **Bücherstapel:** Bücher verschiedener Titel nacheinander scannen und zusammen umstellen oder löschen,
+  etwa beim Aussortieren oder wenn ein Regal umzieht. Den Reiter im Medienkatalog hat nur, wer Exemplare
+  bearbeiten oder löschen darf (`edit_copies`, `delete_copies`). Die Leiste mit _Signatur ändern_, _Standort
+  ändern_, _Eigentum ändern_ und _Löschen_ ist die der Buchakte, mit denselben Türen, Rechten, Gründen und
+  Protokolleinträgen.
+  - Jedes gescannte Buch steht mit Haken oben in der Liste, ein zweites Mal gescannt weiter nur einmal.
+    Was keinen Haken mehr hat, weil es erledigt oder abgewählt ist, geht mit dem nächsten Scan: So beginnt
+    ein neuer Stapel, ohne dass jemand den alten leeren muss. Was der Server nicht löscht, etwa ein
+    verliehenes Buch, behält den Haken, und die Meldung nennt den Grund.
+  - Gehören die Bücher zu verschiedenen Titeln, wechselt _Signatur ändern_ nur das Regal: Was nach dem
+    Schrägstrich auf dem Etikett steht, behält jedes Buch; steht da nichts, gilt das Kürzel aus Autor und
+    Titel (`kuerzelDesBuchs`, `kuerzel` in `PUT /api/exemplare/signatur`).
+  - Kein Buch fehlt still: Scans während einer Anfrage warten (`utils/scanReihe.svelte.js`, dieselbe Reihe
+    wie in der Inventur), und eine unbekannte Nummer, ein ausgesondertes Buch oder ein Scan in ein offenes
+    Fenster melden sich mit Ton.
+  - Der Stapel bleibt liegen, wenn zwischendurch jemand an der Theke steht, und geht mit dem Abmelden
+    (`stores/buecherstapel.svelte.js`).
+  - Bedienung: Hilfe, Blatt „Bücherstapel“. Belegt: `Buecherstapel.test.js`,
+    `internal/api/katalog/buecherstapel_pg_test.go`, `frontend/e2e/buecherstapel.spec.js`.
 - **Bücherliste:** In „Suche & Filter“ angekreuzte Bücher kommen als Liste aufs Papier, nach Signatur
   geordnet, mit ihrem Namen als Zwischenüberschrift. Die Zeilen kommen aus der geladenen Katalogliste
   (`utils/buecherlisteDruck.js`), dieselben Zahlen wie auf den Kacheln; das Blatt setzt der Server wie

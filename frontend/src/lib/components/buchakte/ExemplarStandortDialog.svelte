@@ -16,7 +16,8 @@
 	import { anzahlText } from '../../utils/format.js';
 
 	/**
-	 * @type {{ open: boolean, exemplarIds: string[], onclose: () => void, onGeaendert: () => Promise<void> | void }}
+	 * onGeaendert bekommt die Exemplare mit ihren neuen Werten.
+	 * @type {{ open: boolean, exemplarIds: string[], onclose: () => void, onGeaendert: (stellen?: any[]) => Promise<void> | void }}
 	 */
 	let { open, exemplarIds, onclose, onGeaendert } = $props();
 
@@ -64,14 +65,14 @@
 				lauf.scheitert(text, 'Nicht geändert', speichern);
 				return;
 			}
-			const n = (await res.json())?.geaendert ?? 0;
+			const { geaendert: n = 0, exemplare: stellen } = (await res.json()) ?? {};
 			snackbars.addToast(
 				n === 0
 					? 'Der Standort war schon so eingetragen'
 					: `Standort ${weg ? 'entfernt' : 'geändert'}: ${exemplare(n)}`,
 				'success'
 			);
-			await onGeaendert();
+			await onGeaendert(stellen);
 			if (lauf.nochOffen()) onclose();
 		} catch {
 			lauf.scheitert('Netzwerkfehler beim Ändern des Standorts', 'Nicht geändert', speichern);

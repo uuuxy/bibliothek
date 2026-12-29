@@ -83,4 +83,20 @@ describe('Übergabe eines erkannten Codes', () => {
 		screen.getByRole('button', { name: KNOPF }).click();
 		await waitFor(() => expect(gescannt).toEqual([GESCANNT]), { timeout: 4000 });
 	});
+
+	it('Suchpille: ebenso, mit onscan geht der Code an den Aufrufer', async () => {
+		/** @type {string[]} */
+		const gescannt = [];
+		const oninput = vi.fn();
+		render(Suchpille, {
+			...PROPS,
+			id: 'p3',
+			kamera: true,
+			oninput,
+			onscan: (/** @type {string} */ code) => gescannt.push(code)
+		});
+		screen.getByRole('button', { name: KNOPF }).click();
+		await waitFor(() => expect(gescannt).toEqual([GESCANNT]), { timeout: 4000 });
+		expect(oninput).not.toHaveBeenCalled();
+	});
 });

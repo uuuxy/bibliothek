@@ -4,7 +4,10 @@
      Das Feld ist das Feld „Signatur“ der Titelmaske (signaturen/SignaturWahl): dieselben
      Vorschläge, und gewählt kommt das Kürzel des Buchs dazu. Es ist nicht vorbelegt, weil die
      markierten Exemplare verschiedene Signaturen tragen können. Das Kästchen gibt ihnen die des
-     Titels zurück; danach folgen sie ihr, auch wenn die Titelmaske sie ändert. -->
+     Titels zurück; danach folgen sie ihr, auch wenn die Titelmaske sie ändert.
+
+     Gehören die Exemplare zu verschiedenen Titeln (Bücherstapel), wechselt nur das Regal: Vom Feld gilt
+     die Regaladresse, und jedes Buch behält sein Kürzel. -->
 <script>
 	import EingabeDialog from '../ui/EingabeDialog.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
@@ -13,12 +16,14 @@
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
+	import { regaladresseVon } from '../../utils/signaturen.js';
 
 	/**
-	 * titel: der Titel der Akte (signatur, author, title).
-	 * @type {{ open: boolean, exemplarIds: string[], titel: any, onclose: () => void, onGeaendert: () => Promise<void> | void }}
+	 * titel: der Titel der Exemplare (signatur, author, title); kuerzel: statt seiner das Kürzel je
+	 * Exemplar, wenn sie zu verschiedenen gehören. onGeaendert bekommt die Exemplare mit den neuen Werten.
+	 * @type {{ open: boolean, exemplarIds: string[], titel: any, kuerzel?: Record<string, string>, onclose: () => void, onGeaendert: (stellen?: any[]) => Promise<void> | void }}
 	 */
-	let { open, exemplarIds, titel, onclose, onGeaendert } = $props();
+	let { open, exemplarIds, titel, kuerzel, onclose, onGeaendert } = $props();
 
 	let signatur = $state('');
 	let wieTitel = $state(false);
@@ -32,10 +37,14 @@
 	});
 
 	const anzahl = $derived(exemplarIds.length);
-	const neu = $derived((signatur ?? '').trim());
+	const neu = $derived(kuerzel ? regaladresseVon(signatur) : (signatur ?? '').trim());
 	const desTitels = $derived((titel?.signatur ?? '').trim());
 	const gueltig = $derived(wieTitel || neu !== '');
 	const fehlt = $derived(verlangt && !gueltig);
+	const hinweis = $derived.by(() => {
+		if (fehlt) return 'Bitte eine Signatur eintragen oder die des Titels nehmen';
+		return kuerzel ? 'Die Buchstaben nach dem Schrägstrich behält jedes Buch' : '';
+	});
 
 	/** @param {number} n */
 	const exemplare = (n) => anzahlText(n, 'Exemplar', 'Exemplare');
@@ -48,19 +57,20 @@
 		try {
 			const res = await apiClient.put('/api/exemplare/signatur', {
 				exemplar_ids: exemplarIds,
-				signatur: wieTitel ? '' : neu
+				signatur: wieTitel ? '' : neu,
+				kuerzel
 			});
 			if (!res.ok) {
 				const text = await leseApiFehler(res, 'Fehler beim Ändern der Signatur');
 				lauf.scheitert(text, 'Nicht geändert', speichern);
 				return;
 			}
-			const n = (await res.json())?.geaendert ?? 0;
+			const { geaendert: n = 0, exemplare: stellen } = (await res.json()) ?? {};
 			snackbars.addToast(
 				n === 0 ? 'Die Signatur war schon so eingetragen' : `Signatur geändert: ${exemplare(n)}`,
 				'success'
 			);
-			await onGeaendert();
+			await onGeaendert(stellen);
 			if (lauf.nochOffen()) onclose();
 		} catch {
 			lauf.scheitert('Netzwerkfehler beim Ändern der Signatur', 'Nicht geändert', speichern);
@@ -88,7 +98,7 @@
 		titel={titel?.title ?? ''}
 		disabled={wieTitel}
 		ungueltig={fehlt}
-		hint={fehlt ? 'Bitte eine Signatur eintragen oder die des Titels nehmen' : ''}
+		hint={hinweis}
 	/>
 	<Kaestchen
 		bind:checked={wieTitel}

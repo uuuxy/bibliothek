@@ -3,6 +3,7 @@ import { useFehlbestand } from './useFehlbestand.svelte.js';
 import { useFruehereInventuren } from './useFruehereInventuren.svelte.js';
 import { useInventurlauf } from './useInventurlauf.svelte.js';
 import { spieleErfolgston, spieleFehlerton } from '../../utils/audio.js';
+import { erzeugeScanReihe } from '../../utils/scanReihe.svelte.js';
 import { useInventurAbschluss } from './useInventurAbschluss.svelte.js';
 
 /** Hook für die Inventur. Der Fortschritt hängt an einer session_id (inventur_sessions); mehrere
@@ -10,7 +11,6 @@ import { useInventurAbschluss } from './useInventurAbschluss.svelte.js';
 export function useInventur() {
 	let letzterScan = $state(/** @type {any} */ (null));
 	let barcodeEingabe = $state('');
-	let scanLaeuft = $state(false);
 
 	// onActivate: Start/Fortsetzen einer Session gehört zu useInventurlauf, aber
 	// letzterScan bleibt hier — es ist Zustand des Scan-Bildschirms, nicht der Session.
@@ -18,16 +18,11 @@ export function useInventur() {
 	const fb = useFehlbestand();
 	const frueher = useFruehereInventuren(lauf.nichtGeladen, fb.schliesseBerichtVon);
 
-	// Scans, die eintreffen, solange einer am Server ist. Ein Handscanner wartet nicht auf die
-	// Antwort; ein verworfener Scan fiele beim Abschluss als Verlust auf.
-	/** @type {string[]} */
-	const wartend = [];
-	// Löst sich auf, sobald kein Scan mehr unterwegs oder eingereiht ist.
-	let scansGebucht = Promise.resolve();
+	const reihe = erzeugeScanReihe(bucheScan);
 	const abschluss = useInventurAbschluss({
 		lauf,
 		fb,
-		warteAufScans: () => scansGebucht,
+		warteAufScans: () => reihe.gebucht,
 		zurueckZumStart
 	});
 
@@ -53,28 +48,12 @@ export function useInventur() {
 		}
 	}
 
-	/**
-	 * Reiht den Scan ein und bucht die Reihe ab, einen nach dem anderen.
-	 * @param {string} barcodeVal @param {Function} [focusInput]
-	 */
+	/** @param {string} barcodeVal @param {Function} [focusInput] */
 	async function verarbeiteScan(barcodeVal, focusInput) {
 		const barcode = barcodeVal.trim();
 		if (!barcode) return;
 		barcodeEingabe = '';
-		wartend.push(barcode);
-		if (scanLaeuft) return scansGebucht;
-		scanLaeuft = true;
-		scansGebucht = (async () => {
-			try {
-				while (wartend.length > 0) {
-					await bucheScan(/** @type {string} */ (wartend.shift()));
-				}
-			} finally {
-				scanLaeuft = false;
-				if (focusInput) focusInput();
-			}
-		})();
-		return scansGebucht;
+		return reihe.reiheEin(barcode, focusInput);
 	}
 
 	// Zurück zum Startschirm; ein Fehlbestand bleibt stehen. Beide Listen kommen neu vom Server, die
@@ -91,7 +70,7 @@ export function useInventur() {
 	 * Eingereihte Scans werden vorher gebucht, sonst gingen sie an keinen Lauf mehr.
 	 */
 	async function zurueckZurUebersicht() {
-		await scansGebucht;
+		await reihe.gebucht;
 		await zurueckZumStart();
 	}
 
@@ -171,7 +150,7 @@ export function useInventur() {
 			barcodeEingabe = v;
 		},
 		get scanLaeuft() {
-			return scanLaeuft;
+			return reihe.laeuft;
 		},
 		get schliesstAb() {
 			return abschluss.schliesstAb;

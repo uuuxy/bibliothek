@@ -39,17 +39,17 @@ type StandortZahl struct {
 }
 
 // SetzeExemplarStandort setzt den Standort der genannten Exemplare und liefert, wie viele sich
-// geändert haben. Alle oder keins: Fehlt eine Kennung, ändert sich nichts
+// geändert haben und wo alle jetzt stehen. Alle oder keins: Fehlt eine Kennung, ändert sich nichts
 // (ErrExemplarNichtGefunden). Ein Exemplar, das schon so steht, wird nicht noch einmal
 // geschrieben und nicht protokolliert.
-func SetzeExemplarStandort(ctx context.Context, q Datenbank, a StandortAenderung) (int, error) {
+func SetzeExemplarStandort(ctx context.Context, q Datenbank, a StandortAenderung) (ExemplarStellen, error) {
 	if err := pruefeStandortAenderung(a); err != nil {
-		return 0, err
+		return ExemplarStellen{}, err
 	}
 
 	tx, err := q.Begin(ctx)
 	if err != nil {
-		return 0, fmt.Errorf("standort: transaktion öffnen: %w", err)
+		return ExemplarStellen{}, fmt.Errorf("standort: transaktion öffnen: %w", err)
 	}
 	defer db.Verwerfe(ctx, tx)
 
@@ -58,19 +58,16 @@ func SetzeExemplarStandort(ctx context.Context, q Datenbank, a StandortAenderung
 	var gewaehlt int
 	if err := tx.QueryRow(ctx, `SELECT count(DISTINCT k)::int FROM unnest($1::uuid[]) k`, a.ExemplarIDs).
 		Scan(&gewaehlt); err != nil {
-		return 0, fmt.Errorf("standort: kennungen zählen: %w", err)
+		return ExemplarStellen{}, fmt.Errorf("standort: kennungen zählen: %w", err)
 	}
 	gefunden, geaendert, err := standortText.setze(ctx, tx, a.ExemplarIDs, a.Standort, a.BearbeiterID)
 	if err != nil {
-		return 0, err
+		return ExemplarStellen{}, err
 	}
 	if gefunden != gewaehlt {
-		return 0, ErrExemplarNichtGefunden
+		return ExemplarStellen{}, ErrExemplarNichtGefunden
 	}
-	if err := tx.Commit(ctx); err != nil {
-		return 0, fmt.Errorf("standort: commit: %w", err)
-	}
-	return geaendert, nil
+	return schliesseStellenAb(ctx, tx, a.ExemplarIDs, geaendert)
 }
 
 // pruefeStandortAenderung prüft die Auswahl, bevor die Datenbank gefragt wird; den Wert und die

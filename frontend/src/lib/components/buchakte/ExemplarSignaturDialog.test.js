@@ -120,6 +120,34 @@ describe('ExemplarSignaturDialog', () => {
 		expect(feld(getByLabelText).value).toBe('KS 11 / Fri');
 	});
 
+	// Der Bücherstapel: Exemplare verschiedener Titel wechseln zusammen das Regal. Gewählt und getippt
+	// gilt nur die Regaladresse, das Kürzel bringt jedes Buch mit.
+	it('stellt Exemplare verschiedener Titel um, jedes behält sein Kürzel', async () => {
+		const stellen = [{ id: 'e1', signatur: 'KS 11 / Bei', standort: '' }];
+		vi.mocked(apiPut).mockResolvedValue(antwort({ geaendert: 2, exemplare: stellen }));
+		const onGeaendert = vi.fn();
+		const kuerzel = { e1: 'Bei', e2: 'Mus' };
+		const { getByRole, getByLabelText, getByText, findByRole } = dialog({
+			titel: null,
+			kuerzel,
+			onGeaendert
+		});
+		expect(getByText('Die Buchstaben nach dem Schrägstrich behält jedes Buch')).toBeTruthy();
+		expect(getByLabelText('Signatur des Titels nehmen')).toBeTruthy();
+		await fireEvent.click(await findByRole('button', { name: 'Vorschläge zeigen' }));
+		await fireEvent.click(getByRole('option', { name: /KS 11 · Klassensätze/ }));
+		expect(feld(getByLabelText).value).toBe('KS 11');
+		await fireEvent.input(feld(getByLabelText), { target: { value: ' KS 11 / Fri ' } });
+		await fireEvent.click(aendern(getByRole));
+
+		expect(apiPut).toHaveBeenCalledWith('/api/exemplare/signatur', {
+			exemplar_ids: ['e1', 'e2'],
+			signatur: 'KS 11',
+			kuerzel
+		});
+		await waitFor(() => expect(onGeaendert).toHaveBeenCalledWith(stellen));
+	});
+
 	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should
 	// appear in a basic dialog when the confirming action fails.“
 	it('bleibt nach einem Fehler des Servers offen und nennt ihn im Dialog „Nicht geändert“', async () => {

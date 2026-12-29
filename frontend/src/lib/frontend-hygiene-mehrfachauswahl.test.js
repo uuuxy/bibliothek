@@ -84,6 +84,7 @@ const alleOhneSperre = (quelle) =>
 
 /** Kästchen für alle, die nur über Zeilen stehen: Ein Zweig davor fängt die leere Liste ab. */
 const NUR_UEBER_ZEILEN = {
+	'src/lib/components/katalog/Buecherstapel.svelte': 'nur bei stapel.buecher.length > 0',
 	'src/lib/components/etiketten/EtikettenListe.svelte':
 		'EtikettenNachdruck, nach offen.length === 0',
 	'src/lib/components/etiketten/EtikettBarcodeSchritt.svelte':

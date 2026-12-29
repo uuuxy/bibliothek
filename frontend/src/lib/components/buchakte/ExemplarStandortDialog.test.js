@@ -87,6 +87,8 @@ describe('ExemplarStandortDialog', () => {
 	});
 
 	it('schickt Kennungen und getrimmten Standort und lädt danach neu', async () => {
+		const stellen = [{ id: 'e1', signatur: 'Tie / Bei', standort: 'Bibliothek, Regal 3B' }];
+		vi.mocked(apiPut).mockResolvedValue(antwort({ geaendert: 2, exemplare: stellen }));
 		const onGeaendert = vi.fn();
 		const onclose = vi.fn();
 		const { getByRole, getByLabelText } = dialog({ onclose, onGeaendert });
@@ -98,7 +100,8 @@ describe('ExemplarStandortDialog', () => {
 			standort: 'Bibliothek, Regal 3B'
 		});
 		await waitFor(() => expect(onclose).toHaveBeenCalledTimes(1));
-		expect(onGeaendert).toHaveBeenCalledTimes(1);
+		// Der Bücherstapel zeigt damit die neuen Werte, ohne die Bücher noch einmal zu holen.
+		expect(onGeaendert.mock.calls).toEqual([[stellen]]);
 		expect(snackbars.addToast).toHaveBeenCalledWith('Standort geändert: 2 Exemplare', 'success');
 	});
 

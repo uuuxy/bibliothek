@@ -3,6 +3,7 @@ import {
 	ladeCoverZurSignatur,
 	neueRegaladresse,
 	regaladresseVon,
+	kuerzelDesBuchs,
 	signaturMitKuerzel,
 	signaturZu
 } from './signaturen.js';
@@ -166,5 +167,21 @@ describe('ladeCoverZurSignatur', () => {
 		await expect(ladeCoverZurSignatur('Pg')).resolves.toEqual([]);
 
 		expect(apiFetch).toHaveBeenCalledTimes(2);
+	});
+});
+
+// Wechseln Bücher verschiedener Titel zusammen das Regal, bleibt an jedem, was nach dem Schrägstrich
+// auf seinem Etikett steht, auch wenn es jemand von Hand gewählt hat.
+describe('kuerzelDesBuchs', () => {
+	it.each([
+		['Tie / Bei', 'Beispiel, Jan', 'Bei'],
+		['Tie / XYZ', 'Beispiel, Jan', 'XYZ'],
+		['Kri / Bie / 2', 'Bieber, Hans', 'Bie / 2'],
+		['Tie', 'Beispiel, Jan', 'Bei'],
+		['', 'Beispiel, Jan', 'Bei'],
+		['', '', 'Wal'],
+		['Tie', 'Jan Beispiel', '']
+	])('„%s“ von „%s“ behält „%s“', (signatur, autor, erwartet) => {
+		expect(kuerzelDesBuchs({ signatur, autor, titel: 'Der Wald im Winter' })).toBe(erwartet);
 	});
 });

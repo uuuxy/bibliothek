@@ -9,14 +9,23 @@ import (
 )
 
 // ExemplarTreffer ist das Exemplar zu einem gescannten oder getippten Wert, ohne Wirkung. Die
-// Suche im Medienkatalog zeigt damit den Titel; gebucht wird nur an der Theke.
+// Suche im Medienkatalog zeigt damit den Titel, der Bücherstapel eine Zeile seiner Tabelle; gebucht
+// wird nur an der Theke.
 type ExemplarTreffer struct {
 	ID      string `json:"id"`
 	TitelID string `json:"titel_id"`
 	Barcode string `json:"barcode"`
 	// Ausgesondert: Der Katalog führt einen Titel nur mit einem Exemplar im Bestand. Ohne die
 	// Angabe hieße ein ausgesondertes Exemplar dort „keins gefunden".
-	Ausgesondert bool `json:"ausgesondert,omitempty"`
+	Ausgesondert bool   `json:"ausgesondert,omitempty"`
+	Titel        string `json:"titel"`
+	Autor        string `json:"autor"`
+	ISBN         string `json:"isbn"`
+	CoverURL     string `json:"cover_url"`
+	// Signatur ist die des Exemplars, TitelSignatur die, zu der es ohne eigene zurückkehrt.
+	Signatur      string `json:"signatur"`
+	TitelSignatur string `json:"titel_signatur"`
+	Standort      string `json:"standort"`
 }
 
 // ErkenneExemplar löst einen Wert zu einem Exemplar auf (findeExemplarZumScan); nil, wenn
@@ -32,6 +41,8 @@ func ErkenneExemplar(ctx context.Context, katalogAbfragen exemplarErkennung, tex
 	return &ExemplarTreffer{
 		ID: exemplar.ID, TitelID: exemplar.TitelID, Barcode: exemplar.BarcodeID,
 		Ausgesondert: exemplar.IstAusgesondert,
+		Titel:        exemplar.Titel, Autor: exemplar.Autor, ISBN: exemplar.ISBN, CoverURL: exemplar.CoverURL,
+		Signatur: exemplar.Signatur, TitelSignatur: exemplar.TitelSignatur, Standort: exemplar.Standort,
 	}, nil
 }
 

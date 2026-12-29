@@ -1,6 +1,10 @@
 <script>
 	import { melde } from '../../../inventur/lib/store.svelte.js';
-	import { frageGrundFuerExemplare, loescheExemplarMitGrund } from './exemplareLoeschen.js';
+	import {
+		frageGrundFuerExemplare,
+		loescheExemplareMitGrund,
+		loescheExemplarMitGrund
+	} from './exemplareLoeschen.js';
 	import { erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
@@ -13,7 +17,6 @@
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
 	import ExemplarAuswahlLeiste from './ExemplarAuswahlLeiste.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
-	import { anzahlText } from '../../utils/format.js';
 
 	/** @type {{ exemplare: any[], titel: any, ladeAlles: (id: string) => void }} */
 	let { exemplare = $bindable([]), titel: angabe, ladeAlles } = $props();
@@ -94,33 +97,13 @@
 		const grund = await frageGrundFuerExemplare(barcodes);
 		if (!grund) return;
 		for (const id of ids) loescht.add(id);
-
-		const ergebnisse = await Promise.allSettled(
-			ids.map(async (id) => {
-				await loescheExemplarMitGrund(id, grund);
-				return id;
-			})
-		);
+		const geloescht = await loescheExemplareMitGrund(ids, grund);
 		for (const id of ids) loescht.delete(id);
 
 		// Was nicht gelöscht ist, bleibt markiert; die Meldung nennt den Grund des Servers.
-		const gruende = [];
-		for (const ergebnis of ergebnisse) {
-			if (ergebnis.status === 'rejected') gruende.push(fehlertext(ergebnis.reason));
-			else {
-				exemplare = exemplare.filter((e) => e.id !== ergebnis.value);
-				gewaehlteExemplare.delete(ergebnis.value);
-			}
-		}
-		const geloescht = ergebnisse.length - gruende.length;
-		if (geloescht > 0) {
-			melde(`${anzahlText(geloescht, 'Exemplar', 'Exemplare')} erfolgreich gelöscht`, 'success');
-			if (titel && titel.id) ladeAlles(titel.id);
-		}
-		if (gruende.length > 0) {
-			const anzahl = `${gruende.length} von ${anzahlText(ergebnisse.length, 'Exemplar', 'Exemplaren')}`;
-			melde(`${anzahl} nicht gelöscht: ${gruende[0]}`, 'error');
-		}
+		exemplare = exemplare.filter((e) => !geloescht.includes(e.id));
+		for (const id of geloescht) gewaehlteExemplare.delete(id);
+		if (geloescht.length > 0 && titel?.id) ladeAlles(titel.id);
 	}
 </script>
 

@@ -31,12 +31,12 @@ func signaturDerTheke(t *testing.T, pool *pgxpool.Pool, barcode string) string {
 // geänderten.
 func setzeSignatur(t *testing.T, pool *pgxpool.Pool, signatur string, ids ...string) int {
 	t.Helper()
-	n, err := repository.SetzeExemplarSignatur(context.Background(), pool, repository.SignaturAenderung{
+	stellen, err := repository.SetzeExemplarSignatur(context.Background(), pool, repository.SignaturAenderung{
 		ExemplarIDs: ids, Signatur: signatur, BearbeiterID: testdaten.LegeBearbeiterAn(t, pool)})
 	if err != nil {
 		t.Fatalf("SetzeExemplarSignatur %q: %v", signatur, err)
 	}
-	return n
+	return stellen.Geaendert
 }
 
 func TestExemplarSignatur_GiltUeberall(t *testing.T) {

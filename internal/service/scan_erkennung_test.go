@@ -19,6 +19,9 @@ func TestErkenneExemplar(t *testing.T) {
 	exemplar := &repository.Exemplar{ID: "ex-1", TitelID: "titel-1", BarcodeID: "B-12345"}
 	altesEtikett := &repository.Exemplar{ID: "ex-2", TitelID: "titel-2", BarcodeID: "76887"}
 	ausgesondert := &repository.Exemplar{ID: "ex-3", TitelID: "titel-3", BarcodeID: "B-99", IstAusgesondert: true}
+	mitAngaben := &repository.Exemplar{ID: "ex-4", TitelID: "titel-4", BarcodeID: "B-7", Titel: "Der Wald im Winter",
+		Autor: "Beispiel, Anna", ISBN: "9783060158423", CoverURL: "/cover/wald.jpg", Signatur: "KS 11 / Bei",
+		TitelSignatur: "Nat / Bei", Standort: "Magazin"}
 
 	// nurUnter liefert das Exemplar genau für diesen Barcode.
 	nurUnter := func(barcode string, ex *repository.Exemplar) func(context.Context, string) (*repository.Exemplar, error) {
@@ -54,6 +57,12 @@ func TestErkenneExemplar(t *testing.T) {
 		{
 			name: "ausgesondertes Exemplar", wert: "B-99", exemplare: nurUnter("B-99", ausgesondert),
 			soll: &ExemplarTreffer{ID: "ex-3", TitelID: "titel-3", Barcode: "B-99", Ausgesondert: true},
+		},
+		{
+			name: "mit den Angaben für die Zeile im Bücherstapel", wert: "B-7", exemplare: nurUnter("B-7", mitAngaben),
+			soll: &ExemplarTreffer{ID: "ex-4", TitelID: "titel-4", Barcode: "B-7", Titel: "Der Wald im Winter",
+				Autor: "Beispiel, Anna", ISBN: "9783060158423", CoverURL: "/cover/wald.jpg", Signatur: "KS 11 / Bei",
+				TitelSignatur: "Nat / Bei", Standort: "Magazin"},
 		},
 		{name: "kein Exemplar", wert: "unbekannt", exemplare: nurUnter("B-12345", exemplar)},
 		{

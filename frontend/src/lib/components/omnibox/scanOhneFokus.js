@@ -1,7 +1,8 @@
 // An der Theke tippt ein Handscanner blind in das Element, das den Fokus hat. Steht der Fokus
 // nach einem Klick auf einem Reiter, einem Knopf oder nirgends, bekommt das Scanfeld das Zeichen
 // — eine Regel für die ganze Seite statt eines Rückrufs je Knopf. Steht er in einer Rückfrage,
-// drückt das Enter des Scans dort keinen Knopf.
+// drückt das Enter des Scans dort keinen Knopf. Der Bücherstapel im Medienkatalog nimmt dieselbe Regel
+// für sein Feld: Dort steht der Fokus nach einem Klick auf einem Kästchen.
 
 import { erzeugeScanErkennung, erzeugeScanSchutz } from '../../utils/scanErkennung.js';
 
@@ -60,10 +61,11 @@ function liegtFrei(feld) {
  * der Browser das Zeichen einsetzt.
  * @param {KeyboardEvent} e
  * @param {() => boolean} bereit false, solange ein Fenster offen ist oder die Kamera scannt
+ * @param {string} [scanfeld] die Kennung des Felds, ohne Angabe das der Theke
  */
-export function tasteInsScanfeld(e, bereit) {
+export function tasteInsScanfeld(e, bereit, scanfeld = 'omnibox-input') {
 	if (!istTippzeichen(e) || nimmtTastenAn(document.activeElement)) return;
-	const feld = document.getElementById('omnibox-input');
+	const feld = document.getElementById(scanfeld);
 	if (!feld || !bereit() || document.querySelector(AUSWAHL_OFFEN) || !liegtFrei(feld)) return;
 	feld.focus();
 }

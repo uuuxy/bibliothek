@@ -85,11 +85,25 @@ export function neueRegaladresse(eingabe, vorhandene) {
  * @returns {string}
  */
 export function signaturMitKuerzel(regaladresse, autor, titel) {
-	const nachname = /^([^,]+),/.exec(autor?.trim() ?? '')?.[1] ?? '';
-	const kuerzel = autor?.trim()
-		? (nachname.match(/\p{L}/gu) ?? []).slice(0, 3).join('')
-		: kuerzelAusTitel(titel ?? '');
+	const kuerzel = kuerzelAus(autor, titel);
 	return kuerzel ? regaladresse + SIGNATUR_TRENNER + kuerzel : regaladresse;
+}
+
+/**
+ * Das Kürzel eines Buchs, das zusammen mit anderen unter eine neue Signatur kommt: Was jetzt nach der
+ * Regaladresse auf seinem Rücken steht, bleibt; steht da nichts, gilt das aus Autor und Titel.
+ * @param {{ signatur: string, autor: string, titel: string }} buch
+ */
+export function kuerzelDesBuchs({ signatur, autor, titel }) {
+	const an = signatur.indexOf(SIGNATUR_TRENNER);
+	return an < 0 ? kuerzelAus(autor, titel) : signatur.slice(an + SIGNATUR_TRENNER.length).trim();
+}
+
+/** @param {string | null | undefined} autor @param {string | null | undefined} titel */
+function kuerzelAus(autor, titel) {
+	if (!autor?.trim()) return kuerzelAusTitel(titel ?? '');
+	const nachname = /^([^,]+),/.exec(autor.trim())?.[1] ?? '';
+	return (nachname.match(/\p{L}/gu) ?? []).slice(0, 3).join('');
 }
 
 /** Artikel, die die bisherige Bibliothekssoftware am Anfang eines Titels übergeht (gelesen an seinem HaupttitelSort). */

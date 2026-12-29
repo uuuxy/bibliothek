@@ -35,7 +35,7 @@
 * Es klingt mit zwei Tönen aufwärts.
 * Für einen ganzen Stapel gibt es „Viele Bücher zurücknehmen“.
 ## Viele Bücher zurücknehmen | Ausleihe › Schnellrückgabe | perform_actions
-~ Stapel, Rückgabetisch, Schnellrückgabe, Bücherstapel
+~ Stapel, Rückgabetisch, Schnellrückgabe
 @ klick stapel
 1. Klick rechts neben dem Scanfeld auf „Schnellrückgabe“.
 2. Scanne ein Buch nach dem anderen. Unten steht jedes Mal: „… zurückgegeben, war bei …“

@@ -23,6 +23,7 @@ import { abholfachStore } from './abholfach.svelte.js';
 import { bescheideStore } from './bescheide.svelte.js';
 import { bestaetigungStore } from './bestaetigung.svelte.js';
 import { bestellStore } from './bestellStore.svelte.js';
+import { buecherstapel } from './buecherstapel.svelte.js';
 import { etikettenStore } from './etiketten.svelte.js';
 import { mahnwesenStore } from './mahnwesen.svelte.js';
 import { nachbuchMeldungen } from './nachbuchMeldungen.svelte.js';
@@ -79,9 +80,10 @@ export function thekeLeeren() {
 /**
  * Beim Abmelden auch, was der Inaktivitäts-Wächter stehen lässt, weil hinter ihm dieselbe Person
  * weiterarbeitet. Diese Speicher überleben das Abmelden wie die der Theke: Mahnliste und Bescheide
- * nennen Namen, im Medienkatalog stünde der Nächste im Reiter, vor den Kreuzen und im Suchwort des
- * Vorigen, unter „Systematik & Schlagworte“ bei dessen Signatur, unter „Berichte“ auf dessen Reiter,
- * bei den Abgängern vor dessen Suchwort, unter „Bestellungen“ vor dessen geöffneter Bestellung.
+ * nennen Namen, im Medienkatalog stünde der Nächste im Reiter, vor den Kreuzen, dem Bücherstapel und
+ * dem Suchwort des Vorigen, unter „Systematik & Schlagworte“ bei dessen Signatur, unter „Berichte“ auf
+ * dessen Reiter, bei den Abgängern vor dessen Suchwort, unter „Bestellungen“ vor dessen geöffneter
+ * Bestellung.
  */
 export function leereBeimAbmelden() {
 	thekeLeeren();
@@ -105,6 +107,7 @@ export function leereBeimAbmelden() {
 	// Die Warteschlange ohne Netz bleibt für die nächste Anmeldung liegen; ihre laufende Runde endet.
 	offlineSync.beendeRunde();
 	beginneKatalogVorn();
+	buecherstapel.leere();
 	vergissGesuchtes();
 	beginneSystematikVorn();
 	beginneBerichteVorn();

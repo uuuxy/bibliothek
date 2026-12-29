@@ -21,6 +21,7 @@ import { offlineSync } from './offlineSync.svelte.js';
 import { istGewaehlt, schalteAuswahlUm } from '../../inventur/lib/buecherAuswahl.svelte.js';
 import { erstelleTitelListe } from '../../inventur/lib/titelListe.svelte.js';
 import { bestellStore } from './bestellStore.svelte.js';
+import { buecherstapel } from './buecherstapel.svelte.js';
 import { druckWarteschlange } from './druckWarteschlange.svelte.js';
 import { etikettenStore } from './etiketten.svelte.js';
 
@@ -58,13 +59,14 @@ describe('Theken-Übergabe', () => {
 		const kind = { schueler_id: 's1', name: 'Mia Muster', klasse: '05A', medien: [] };
 		vi.stubGlobal(
 			'fetch',
-			vi.fn(async (url) =>
-				Response.json(
+			vi.fn(async (url) => {
+				if (String(url).includes('erkennen')) return Response.json({ treffer: { id: 'e1' } });
+				return Response.json(
 					String(url).includes('mahnwesen')
 						? { klassen: [{ klasse: '05A', schueler: [kind] }] }
 						: [{ id: 'b1', schueler_id: 's1', schueler_name: 'Mia Muster', status: 'offen' }]
-				)
-			)
+				);
+			})
 		);
 		const namen = () => [
 			...mahnwesenStore.gefilterteSchueler,
@@ -92,6 +94,7 @@ describe('Theken-Übergabe', () => {
 		Object.assign(appState, gesucht);
 		appState.rennerFilter.suche = 'Momo';
 		schalteAuswahlUm(buch, 'Wetter');
+		await buecherstapel.scanne('B-1');
 		const offen = { searchQuery: 'Wetter', bestandsAnsicht: 'ohne', activeBookId: 'b1' };
 		const maskeAus = { reiter: 'catalog', ausAkte: true, akte: 'b1' };
 		Object.assign(appState, offen, { selectedBook: buch, bookToEdit: buch, maskeAus });
@@ -101,6 +104,7 @@ describe('Theken-Übergabe', () => {
 		expect(appState).toMatchObject({ ...gesucht, rennerFilter: { suche: 'Momo' } });
 		expect(namen()).toHaveLength(3);
 		expect([appState.katalogReiter, istGewaehlt(buch)]).toEqual(['admin', true]);
+		expect(buecherstapel.buecher).toHaveLength(1);
 		expect(titel.buecher).toHaveLength(1);
 		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual(['faecher', 'Kri']);
 		expect([appState.berichteReiter, appState.statistikAuswahl.medientyp]).toEqual([
@@ -118,6 +122,7 @@ describe('Theken-Übergabe', () => {
 			''
 		]);
 		expect(istGewaehlt(buch)).toBe(false);
+		expect([buecherstapel.buecher, buecherstapel.auswahl.anzahl]).toEqual([[], 0]);
 		expect(appState.rennerFilter.suche).toBe('');
 		expect(appState).toMatchObject({
 			searchQuery: '',

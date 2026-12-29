@@ -11,9 +11,9 @@ vi.mock('./titelLoeschen.js', () => ({
 	loescheTitelMitRueckfrage: vi.fn(),
 	meldungZumErgebnis: () => 'Ergebnis der Löschung'
 }));
-vi.mock('./exemplareLoeschen.js', () => ({
-	frageGrundFuerExemplare: vi.fn(async () => 'BESCHAEDIGUNG'),
-	loescheExemplarMitGrund: vi.fn()
+vi.mock('./exemplareLoeschen.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	frageGrundFuerExemplare: vi.fn(async () => 'BESCHAEDIGUNG')
 }));
 
 import { apiFetch, apiClient } from '../../apiFetch.js';
@@ -23,7 +23,6 @@ import { authStore } from '../../stores/authStore.svelte.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { loescheTitelMitRueckfrage } from './titelLoeschen.js';
-import { loescheExemplarMitGrund } from './exemplareLoeschen.js';
 import Buchakte from './Buchakte.svelte';
 
 // Die Akte bleibt beim Wechsel des Titels stehen. Was aus der Akte des vorigen noch unterwegs ist,
@@ -65,7 +64,6 @@ beforeEach(() => {
 		return serverAntwort(200, []);
 	});
 	vi.mocked(loescheTitelMitRueckfrage).mockImplementation(spaeter);
-	vi.mocked(loescheExemplarMitGrund).mockImplementation(spaeter);
 });
 afterEach(() => {
 	for (const toast of [...snackbars.toasts]) snackbars.removeToast(toast.id);
@@ -135,13 +133,14 @@ describe('Buchakte: die Antwort kommt, wenn schon etwas anderes offen ist', () =
 
 	it('Exemplare löschen: der nächste Titel behält, was darin markiert ist', async () => {
 		const akte = await akteVonA();
+		eigene['/api/buecher/exemplare/eA'] = spaeter;
 		await fireEvent.click(screen.getByRole('tab', { name: 'Exemplare' }));
 		await fireEvent.click(screen.getByLabelText('Exemplar B-A auswählen'));
 		await klicke('Löschen');
 		await akte.zuB();
 		await fireEvent.click(screen.getByLabelText('Exemplar B-B auswählen'));
 
-		gib();
+		gib(serverAntwort(200, {}));
 		await waitFor(() => expect(meldungen()).toEqual(['1 Exemplar erfolgreich gelöscht']));
 		await warte();
 

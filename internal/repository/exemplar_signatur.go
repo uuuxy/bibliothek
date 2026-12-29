@@ -29,23 +29,35 @@ const exemplarSignaturMaxZeichen = 255
 
 // SignaturAenderung ist eine Signatur für mehrere Exemplare. Leer gibt ihnen die ihres Titels zurück.
 type SignaturAenderung struct {
-	ExemplarIDs  []string
-	Signatur     string
+	ExemplarIDs []string
+	Signatur    string
+	// Kuerzel nennt je Kennung, was nach der Signatur auf dem Buchrücken steht: Exemplare verschiedener
+	// Titel wechseln so zusammen das Regal, und jedes behält sein Kürzel. nil: Signatur gilt, wie sie ist.
+	Kuerzel      map[string]string
 	BearbeiterID string
 }
 
+// fuer ist die Aufschrift, die das Exemplar bekommt: „Nat / Bei“ aus der Signatur und seinem Kürzel.
+func (a SignaturAenderung) fuer(exemplarID string) string {
+	kuerzel := strings.TrimSpace(a.Kuerzel[exemplarID])
+	if a.Signatur == "" || kuerzel == "" {
+		return a.Signatur
+	}
+	return a.Signatur + SignaturTrenner + kuerzel
+}
+
 // SetzeExemplarSignatur setzt die Signatur der genannten Exemplare und liefert, wie viele sich
-// geändert haben. Alle oder keins: Fehlt eine Kennung, ändert sich nichts (ErrExemplarNichtGefunden).
-// Gleicht die Signatur der des Titels, trägt das Exemplar keine eigene. Ein Exemplar, das schon so
-// steht, wird nicht noch einmal geschrieben und nicht protokolliert.
-func SetzeExemplarSignatur(ctx context.Context, q Datenbank, a SignaturAenderung) (int, error) {
+// geändert haben und wo alle jetzt stehen. Alle oder keins: Fehlt eine Kennung, ändert sich nichts
+// (ErrExemplarNichtGefunden). Gleicht die Signatur der des Titels, trägt das Exemplar keine eigene. Ein
+// Exemplar, das schon so steht, wird nicht noch einmal geschrieben und nicht protokolliert.
+func SetzeExemplarSignatur(ctx context.Context, q Datenbank, a SignaturAenderung) (ExemplarStellen, error) {
 	a.Signatur = strings.TrimSpace(a.Signatur)
 	if err := pruefeSignaturAenderung(a); err != nil {
-		return 0, err
+		return ExemplarStellen{}, err
 	}
 	tx, err := q.Begin(ctx)
 	if err != nil {
-		return 0, fmt.Errorf("signatur: transaktion öffnen: %w", err)
+		return ExemplarStellen{}, fmt.Errorf("signatur: transaktion öffnen: %w", err)
 	}
 	defer db.Verwerfe(ctx, tx)
 
@@ -53,18 +65,18 @@ func SetzeExemplarSignatur(ctx context.Context, q Datenbank, a SignaturAenderung
 	var gewaehlt int
 	if err := tx.QueryRow(ctx, `SELECT count(DISTINCT k)::int FROM unnest($1::uuid[]) k`, a.ExemplarIDs).
 		Scan(&gewaehlt); err != nil {
-		return 0, fmt.Errorf("signatur: kennungen zählen: %w", err)
+		return ExemplarStellen{}, fmt.Errorf("signatur: kennungen zählen: %w", err)
 	}
 	alle, err := sperreSignaturStand(ctx, tx, a.ExemplarIDs)
 	if err != nil {
-		return 0, err
+		return ExemplarStellen{}, err
 	}
 	if len(alle) != gewaehlt {
-		return 0, ErrExemplarNichtGefunden
+		return ExemplarStellen{}, ErrExemplarNichtGefunden
 	}
 	geaendert := 0
 	for _, s := range alle {
-		neu := a.Signatur
+		neu := a.fuer(s.id)
 		if neu == s.titel {
 			neu = ""
 		}
@@ -72,14 +84,11 @@ func SetzeExemplarSignatur(ctx context.Context, q Datenbank, a SignaturAenderung
 			continue
 		}
 		if err := schreibeExemplarSignatur(ctx, tx, s, neu, a.BearbeiterID); err != nil {
-			return 0, err
+			return ExemplarStellen{}, err
 		}
 		geaendert++
 	}
-	if err := tx.Commit(ctx); err != nil {
-		return 0, fmt.Errorf("signatur: commit: %w", err)
-	}
-	return geaendert, nil
+	return schliesseStellenAb(ctx, tx, a.ExemplarIDs, geaendert)
 }
 
 // signaturStand ist die eigene Signatur eines Exemplars vor der Änderung, leer ohne, und die seines
@@ -139,8 +148,11 @@ func pruefeSignaturAenderung(a SignaturAenderung) error {
 		return regelVerletzt(ErrSignaturUngueltig, "höchstens %s Exemplare auf einmal", betrag.Ganzzahl(exemplarEigentumListeMax))
 	case a.BearbeiterID == "":
 		return regelVerletzt(ErrSignaturUngueltig, "ohne Bearbeiter")
-	case utf8.RuneCountInString(a.Signatur) > exemplarSignaturMaxZeichen:
-		return regelVerletzt(ErrSignaturUngueltig, "höchstens %d Zeichen", exemplarSignaturMaxZeichen)
+	}
+	for _, id := range a.ExemplarIDs {
+		if utf8.RuneCountInString(a.fuer(id)) > exemplarSignaturMaxZeichen {
+			return regelVerletzt(ErrSignaturUngueltig, "höchstens %d Zeichen", exemplarSignaturMaxZeichen)
+		}
 	}
 	return nil
 }

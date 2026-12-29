@@ -32,4 +32,19 @@ describe('Medienkatalog: die Reiter', () => {
 		]);
 		expect(reiter.map((r) => r.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
 	});
+
+	// Im Bücherstapel werden Exemplare umgestellt oder gelöscht; wer keins von beidem darf, sieht ihn nicht.
+	it.each([['edit_copies'], ['delete_copies']])('mit %s kommt der Bücherstapel dazu', (recht) => {
+		authStore.currentUser = /** @type {any} */ ({
+			rolle: 'mitarbeiter',
+			permissions: ['view_books', recht]
+		});
+		render(Medienkatalog);
+		expect(screen.getAllByRole('tab').map((r) => r.textContent?.trim())).toEqual([
+			'Suche & Filter',
+			'Titel-Verwaltung',
+			'Geräte',
+			'Bücherstapel'
+		]);
+	});
 });

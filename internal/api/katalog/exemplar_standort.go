@@ -19,8 +19,8 @@ type exemplarStandortAnfrage struct {
 	Standort *string `json:"standort" validate:"required"`
 }
 
-// ExemplarStandortSetzen setzt den Standort markierter Exemplare. Die Buchakte ruft die Tür im
-// Reiter „Exemplare" über „Standort ändern".
+// ExemplarStandortSetzen setzt den Standort markierter Exemplare und antwortet damit, wo sie jetzt
+// stehen. „Standort ändern" ruft die Tür, in der Buchakte im Reiter „Exemplare" und im Bücherstapel.
 //
 // Recht edit_copies wie Barcode, Status und Eigentum desselben Exemplars. Jede Änderung steht
 // mit altem und neuem Wert im Protokoll (repository.SetzeExemplarStandort).
@@ -35,7 +35,7 @@ func (t *Tueren) ExemplarStandortSetzen() http.HandlerFunc {
 			return apierrors.Unauthorized(auth.MeldungNichtAngemeldet, errors.New("keine Sitzung"))
 		}
 
-		geaendert, err := repository.SetzeExemplarStandort(r.Context(), t.DB.Pool, repository.StandortAenderung{
+		stellen, err := repository.SetzeExemplarStandort(r.Context(), t.DB.Pool, repository.StandortAenderung{
 			ExemplarIDs: req.ExemplarIDs, Standort: *req.Standort, BearbeiterID: claims.KontoID,
 		})
 		switch {
@@ -47,7 +47,7 @@ func (t *Tueren) ExemplarStandortSetzen() http.HandlerFunc {
 		case err != nil:
 			return apierrors.Internal("Der Standort konnte nicht gespeichert werden", err)
 		}
-		tuer.AntworteJSON(w, http.StatusOK, map[string]int{"geaendert": geaendert})
+		tuer.AntworteJSON(w, http.StatusOK, stellen)
 		return nil
 	})
 }

@@ -1,11 +1,14 @@
 /**
- * Exemplare löschen, in der Buchakte und in der Buchmaske: Der Dialog fragt nach dem Grund,
- * vorgewählt „Alter Bestand"; das Exemplar wird ausgesondert und steht mit diesem Grund im
+ * Exemplare löschen, in der Buchakte, in der Buchmaske und im Bücherstapel: Der Dialog fragt nach
+ * dem Grund, vorgewählt „Alter Bestand"; das Exemplar wird ausgesondert und steht mit diesem Grund im
  * Abgangsbuch (DELETE /api/buecher/exemplare/{id}). Ein verliehenes lehnt der Server ab und nennt
  * den Weg über die Leserakte.
  */
+import { melde } from '../../../inventur/lib/store.svelte.js';
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { loeschenMitGrund } from '../../stores/bestaetigung.svelte.js';
+import { fehlertext } from '../../utils/fehlertext.js';
+import { anzahlText } from '../../utils/format.js';
 
 /**
  * Fragt nach dem Grund für die genannten Exemplare.
@@ -37,4 +40,27 @@ export async function loescheExemplarMitGrund(id, grund) {
 		body: JSON.stringify({ grund })
 	});
 	if (!res.ok) throw new Error(await leseApiFehler(res, 'Fehler beim Löschen des Exemplars'));
+}
+
+/**
+ * Löscht mehrere Exemplare mit demselben Grund und meldet, wie viele gelöscht sind und warum der
+ * Server die übrigen ablehnt.
+ * @param {string[]} ids
+ * @param {string} grund
+ * @returns {Promise<string[]>} die gelöschten
+ */
+export async function loescheExemplareMitGrund(ids, grund) {
+	const ergebnisse = await Promise.allSettled(ids.map((id) => loescheExemplarMitGrund(id, grund)));
+	const geloescht = ids.filter((_, i) => ergebnisse[i].status === 'fulfilled');
+	const abgelehnt = ergebnisse.find((e) => e.status === 'rejected');
+	if (geloescht.length > 0)
+		melde(
+			`${anzahlText(geloescht.length, 'Exemplar', 'Exemplare')} erfolgreich gelöscht`,
+			'success'
+		);
+	if (abgelehnt) {
+		const anzahl = `${ids.length - geloescht.length} von ${anzahlText(ids.length, 'Exemplar', 'Exemplaren')}`;
+		melde(`${anzahl} nicht gelöscht: ${fehlertext(abgelehnt.reason)}`, 'error');
+	}
+	return geloescht;
 }

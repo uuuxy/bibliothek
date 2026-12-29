@@ -11,15 +11,26 @@ function siehtAusWieNummer(code) {
 }
 
 /**
+ * Das Exemplar zu einer Nummer, erkannt wie an der Theke, auch über das Etikett von der bisherigen
+ * Bibliothekssoftware; null, wenn keines sie trägt. Die Felder stehen in service.ExemplarTreffer.
+ * @param {string} code
+ * @returns {Promise<any>}
+ */
+export async function erkenneExemplar(code) {
+	const res = await apiFetch(`/api/buecher/exemplare/erkennen?code=${encodeURIComponent(code)}`);
+	if (!res.ok) throw new Error(await leseApiFehler(res));
+	return (await res.json()).treffer;
+}
+
+/**
  * @typedef {{ code: string, stand: 'laeuft' | 'fertig' | 'fehler', titelId?: string,
  *   barcode?: string, ausgesondert?: boolean }} Antwort
  */
 
 /**
  * Die Frage der Katalogsuche nach einem Exemplar. Eine Exemplarnummer, gescannt oder getippt,
- * steht in keiner Angabe eines Titels; der Server erkennt sie wie die Theke, auch über das
- * Etikett von der bisherigen Bibliothekssoftware (GET /api/buecher/exemplare/erkennen). Gefragt wird erst, wenn die Eingabe
- * eine Viertelsekunde steht, und es gilt nur die Antwort auf die jüngste Frage.
+ * steht in keiner Angabe eines Titels; der Server erkennt sie (erkenneExemplar). Gefragt wird erst,
+ * wenn die Eingabe eine Viertelsekunde steht, und es gilt nur die Antwort auf die jüngste Frage.
  *
  * `stand` ist 'laeuft', solange zur aktuellen Eingabe keine Antwort da ist: Die Suche sagt dann
  * noch nicht „nichts gefunden". 'fehler' heißt, die Nummer ließ sich nicht prüfen.
@@ -48,12 +59,7 @@ export function erzeugeExemplarFrage() {
 		antwort = { code, stand: 'laeuft' };
 		zeitgeber = setTimeout(async () => {
 			try {
-				const res = await apiFetch(
-					`/api/buecher/exemplare/erkennen?code=${encodeURIComponent(code)}`
-				);
-				if (meinLauf !== lauf) return;
-				if (!res.ok) throw new Error(await leseApiFehler(res));
-				const { treffer } = await res.json();
+				const treffer = await erkenneExemplar(code);
 				if (meinLauf !== lauf) return;
 				antwort = treffer
 					? {

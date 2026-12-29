@@ -48,6 +48,9 @@ type Exemplar struct {
 	ZustandNotiz string `json:"zustand_notiz"`
 	// Hinweis zeigt die Theke bei Ausleihe und Rückgabe („1 CD hinten im Buch"), leer ohne.
 	Hinweis string `json:"hinweis,omitempty"`
+	// Standort: wo das Exemplar steht, wenn nicht an seinem Platz nach der Signatur; leer ohne. Die
+	// Theke braucht ihn nicht, der Bücherstapel liest ihn über service.ExemplarTreffer.
+	Standort string `json:"-"`
 	// ErworbenAm ist das Kaufdatum oder Zugangsdatum des Exemplars.
 	ErworbenAm time.Time `json:"erworben_am"`
 	// IstAusleihbar gibt an, ob das Buch verliehen werden darf.
@@ -73,8 +76,10 @@ type Exemplar struct {
 	CoverURL string `json:"cover_url,omitempty"`
 	// Medientyp ist die Medienart (z. B. "Buch").
 	Medientyp string `json:"medientyp,omitempty"`
-	// Signatur speichert die Bibliothekssignatur.
+	// Signatur ist die des Exemplars: seine eigene, sonst die seines Titels.
 	Signatur string `json:"signatur,omitempty"`
+	// TitelSignatur ist die des Titels, für den Bücherstapel wie Standort.
+	TitelSignatur string `json:"-"`
 	// Mehrjahresband und JahrgangBis kommen vom Titel: Bleibt das Buch über
 	// mehrere Schuljahre beim Kind, rechnet die Fristregel bis zum Stichtag des Schuljahres,
 	// in dem das Kind JahrgangBis beendet (internal/service/frist.go).
@@ -91,8 +96,8 @@ type Exemplar struct {
 func leseExemplar(row scanner) (*Exemplar, error) {
 	var bc Exemplar
 	err := row.Scan(
-		&bc.ID, &bc.TitelID, &bc.BarcodeID, &bc.ZustandNotiz, &bc.Hinweis, &bc.ErworbenAm, &bc.IstAusleihbar, &bc.IstAusgesondert, &bc.ErstelltAm, &bc.AktualisiertAm,
-		&bc.Titel, &bc.Autor, &bc.Verlag, &bc.ISBN, &bc.CoverURL, &bc.Medientyp, &bc.Signatur, &bc.Mehrjahresband, &bc.JahrgangBis, &bc.IstLernmittel, &bc.ErweiterteEigenschaften,
+		&bc.ID, &bc.TitelID, &bc.BarcodeID, &bc.ZustandNotiz, &bc.Hinweis, &bc.Standort, &bc.ErworbenAm, &bc.IstAusleihbar, &bc.IstAusgesondert, &bc.ErstelltAm, &bc.AktualisiertAm,
+		&bc.Titel, &bc.Autor, &bc.Verlag, &bc.ISBN, &bc.CoverURL, &bc.Medientyp, &bc.Signatur, &bc.TitelSignatur, &bc.Mehrjahresband, &bc.JahrgangBis, &bc.IstLernmittel, &bc.ErweiterteEigenschaften,
 	)
 	if err != nil {
 		return nil, err
@@ -108,8 +113,8 @@ func leseExemplar(row scanner) (*Exemplar, error) {
 func (a *KatalogAbfragen) FindeExemplar(ctx context.Context, barcode string) (*Exemplar, error) {
 	query := `
 		SELECT 
-			e.id, e.titel_id, coalesce(e.barcode_id, ''), coalesce(e.zustand_notiz, ''), coalesce(e.hinweis, ''), e.erworben_am, coalesce(e.ist_ausleihbar, false), coalesce(e.ist_ausgesondert, false), e.erstellt_am, e.aktualisiert_am,
-			coalesce(t.titel, ''), coalesce(t.autor, ''), coalesce(t.verlag, ''), coalesce(t.isbn, ''), coalesce(t.cover_url, ''), coalesce(t.medientyp, ''), coalesce(` + sqlExemplarSignatur("e", "t") + `, ''), t.mehrjahresband, coalesce(t.jahrgang_bis, 0), t.ist_lernmittel, coalesce(t.erweiterte_eigenschaften, '{}'::jsonb)
+			e.id, e.titel_id, coalesce(e.barcode_id, ''), coalesce(e.zustand_notiz, ''), coalesce(e.hinweis, ''), coalesce(e.standort, ''), e.erworben_am, coalesce(e.ist_ausleihbar, false), coalesce(e.ist_ausgesondert, false), e.erstellt_am, e.aktualisiert_am,
+			coalesce(t.titel, ''), coalesce(t.autor, ''), coalesce(t.verlag, ''), coalesce(t.isbn, ''), coalesce(t.cover_url, ''), coalesce(t.medientyp, ''), coalesce(` + sqlExemplarSignatur("e", "t") + `, ''), coalesce(btrim(t.signatur), ''), t.mehrjahresband, coalesce(t.jahrgang_bis, 0), t.ist_lernmittel, coalesce(t.erweiterte_eigenschaften, '{}'::jsonb)
 		FROM buecher_exemplare e
 		JOIN buecher_titel t ON e.titel_id = t.id
 		WHERE e.barcode_id = $1 OR e.lmf_barcode = $1

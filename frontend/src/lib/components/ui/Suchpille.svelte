@@ -31,7 +31,8 @@
 	 *   onfocus?: (e: FocusEvent) => void,
 	 *   onblur?: (e: FocusEvent) => void,
 	 *   nachlaufend?: import('svelte').Snippet,
-	 *   kamera?: boolean
+	 *   kamera?: boolean,
+	 *   onscan?: (code: string) => void
 	 * }}
 	 * element: bind:this-Ersatz für Aufrufer, die den Fokus selbst setzen (Inventur-Scan
 	 * nach jedem Treffer). disabled: während ein Scan verarbeitet wird.
@@ -54,7 +55,8 @@
 		onfocus,
 		onblur,
 		nachlaufend,
-		kamera = false
+		kamera = false,
+		onscan
 	} = $props();
 
 	/** @type {HTMLInputElement | undefined} */
@@ -63,7 +65,8 @@
 
 	// Kamera-Scanner (Schalter `kamera`, Standard aus): Der erkannte Code landet als Suchtext
 	// im Feld, dann geht ein input-Ereignis an das Feld — die Suche läuft also so los, als
-	// hätte jemand den Code eingetippt. Kein zweiter Suchweg.
+	// hätte jemand den Code eingetippt. Kein zweiter Suchweg. Mit `onscan` entscheidet der Aufrufer,
+	// was ein Scan auslöst, wie in ui/Suchfeld: Der Bücherstapel nimmt das Buch auf.
 	//
 	// `await tick()` ist nötig: An demselben input-Ereignis hängt Svelte die Rückschreibung von
 	// bind:value. Ohne das Warten steht im DOM-Feld noch der alte Wert, Svelte liest ihn
@@ -71,6 +74,10 @@
 	let kameraOffen = $state(false);
 	async function nachScan() {
 		kameraOffen = false;
+		if (onscan) {
+			onscan(wert);
+			return;
+		}
 		await tick();
 		feld?.dispatchEvent(new Event('input', { bubbles: true }));
 	}

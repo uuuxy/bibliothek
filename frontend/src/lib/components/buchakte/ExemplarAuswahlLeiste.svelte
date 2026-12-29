@@ -1,7 +1,7 @@
-<!-- @component ExemplarAuswahlLeiste — die Leiste der Buchakte, sobald Exemplare markiert sind,
-     mit den Dialogen, die sie öffnet: Signatur, Standort und Eigentum ändern, dazu Löschen. Die
-     Leiste ist ui/AuswahlLeiste; die Dialoge stehen neben ihr, nicht in ihr, damit ihr Schleier
-     über der ganzen Seite liegt. -->
+<!-- @component ExemplarAuswahlLeiste — die Leiste der Buchakte und des Bücherstapels, sobald
+     Exemplare markiert sind, mit den Dialogen, die sie öffnet: Signatur, Standort und Eigentum ändern,
+     dazu Löschen. Die Leiste ist ui/AuswahlLeiste; die Dialoge stehen neben ihr, nicht in ihr, damit ihr
+     Schleier über der ganzen Seite liegt. -->
 <script>
 	import ExemplarEigentumDialog from './ExemplarEigentumDialog.svelte';
 	import ExemplarStandortDialog from './ExemplarStandortDialog.svelte';
@@ -13,29 +13,32 @@
 
 	/**
 	 * markiert: die Kennungen der markierten Exemplare; alleMarkiert blendet „Alle auswählen“ aus;
-	 * loeschtAlle: Das Löschen aller markierten läuft.
+	 * titel und kuerzel gehen an den Dialog der Signatur; loeschtAlle: Das Löschen aller markierten
+	 * läuft. onGeaendert bekommt nach Signatur und Standort die neuen Werte der Exemplare. offen: welcher
+	 * Dialog gerade offen ist.
 	 * @type {{
-	 *   markiert: string[], alleMarkiert: boolean, titel: any,
+	 *   markiert: string[], alleMarkiert: boolean, titel: any, kuerzel?: Record<string, string>,
 	 *   darfBearbeiten: boolean, darfLoeschen: boolean, loeschtAlle: boolean,
 	 *   onalle: () => void, onleeren: () => void, onloeschen: () => void,
-	 *   onGeaendert: () => Promise<void> | void
+	 *   onGeaendert: (stellen?: any[]) => Promise<void> | void,
+	 *   offen?: 'signatur' | 'standort' | 'eigentum' | null
 	 * }}
 	 */
 	let {
 		markiert,
 		alleMarkiert,
 		titel,
+		kuerzel,
 		darfBearbeiten,
 		darfLoeschen,
 		loeschtAlle,
 		onalle,
 		onleeren,
 		onloeschen,
-		onGeaendert
+		onGeaendert,
+		offen = $bindable(null)
 	} = $props();
 
-	/** Der offene Dialog. @type {'signatur' | 'standort' | 'eigentum' | null} */
-	let offen = $state(null);
 	const schliesse = () => (offen = null);
 </script>
 
@@ -75,6 +78,7 @@
 	open={offen === 'signatur'}
 	exemplarIds={markiert}
 	{titel}
+	{kuerzel}
 	onclose={schliesse}
 	{onGeaendert}
 />
