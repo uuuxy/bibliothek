@@ -187,23 +187,20 @@ func (a *TitelAbfragen) LadeTitelListe(ctx context.Context, fach string, suchanf
 	for i := range eintraege {
 		ids[i] = eintraege[i].ID
 	}
-	suchwoerter, err := ladeSuchwoerterDerTitel(ctx, a.pool, ids)
-	if err != nil {
-		return nil, err
-	}
-	for i := range eintraege {
-		eintraege[i].Suchwoerter = suchwoerter[eintraege[i].ID]
-	}
-	if err := a.ergaenzeExemplarangaben(ctx, eintraege, ids); err != nil {
+	if err := a.ergaenzeListenangaben(ctx, eintraege, ids); err != nil {
 		return nil, err
 	}
 	return eintraege, nil
 }
 
-// ergaenzeExemplarangaben ergänzt, was die Liste und der Einzelabruf aus den Exemplaren der Titel zeigen:
-// die Standorte, die eigenen Signaturen und wann zuletzt eines ausgeliehen wurde. Beide nehmen denselben Weg, weil die Zeile
-// der Titelliste nach dem Speichern die Antwort des Einzelabrufs übernimmt.
-func (a *TitelAbfragen) ergaenzeExemplarangaben(ctx context.Context, eintraege []KatalogTitel, ids []string) error {
+// ergaenzeListenangaben ergänzt, was eine Zeile der Titelliste neben dem Datensatz braucht: die Suchwörter,
+// die Standorte und eigenen Signaturen der Exemplare und wann zuletzt eines ausgeliehen wurde. Liste und
+// Einzelabruf nehmen denselben Weg, weil die Zeile nach dem Speichern die Antwort des Einzelabrufs übernimmt.
+func (a *TitelAbfragen) ergaenzeListenangaben(ctx context.Context, eintraege []KatalogTitel, ids []string) error {
+	suchwoerter, err := ladeSuchwoerterDerTitel(ctx, a.pool, ids)
+	if err != nil {
+		return err
+	}
 	standorte, err := zaehleFreitext(ctx, a.pool, standortText, ids, func(wert string, anzahl int) StandortZahl {
 		return StandortZahl{Standort: wert, Anzahl: anzahl}
 	})
@@ -220,6 +217,7 @@ func (a *TitelAbfragen) ergaenzeExemplarangaben(ctx context.Context, eintraege [
 	}
 	for i := range eintraege {
 		id := eintraege[i].ID
+		eintraege[i].Suchwoerter = suchwoerter[id]
 		eintraege[i].Standorte = standorte[id]
 		eintraege[i].Signaturen = signaturen[id]
 		eintraege[i].LetzteAusleihe = ausleihstaende[id].letzteAusleihe
@@ -313,7 +311,7 @@ func (a *TitelAbfragen) LadeSchlagworte(ctx context.Context, id string) ([]strin
 // LadeTitelNachIDs liefert die Titel zu den Kennungen, mit dem vollen Datensatz samt Signatur
 // und Bestandszählung: Daran hängt GET /api/books/{id} (Titel-Akte, „Titel bearbeiten"). Ohne
 // Signatur und Zahlen der Exemplare erschienen sie in der Oberfläche leer. Standorte und Hinweise
-// brauchen die Felder der Maske, den Ausleihstand die Zeile der Titelliste nach dem Speichern.
+// brauchen die Felder der Maske, Suchwörter und Ausleihstand die Zeile der Titelliste nach dem Speichern.
 func (a *TitelAbfragen) LadeTitelNachIDs(ctx context.Context, ids []string) ([]KatalogTitel, error) {
 	if len(ids) == 0 {
 		return []KatalogTitel{}, nil
@@ -333,7 +331,7 @@ func (a *TitelAbfragen) LadeTitelNachIDs(ctx context.Context, ids []string) ([]K
 	if err != nil {
 		return nil, err
 	}
-	if err := a.ergaenzeExemplarangaben(ctx, eintraege, ids); err != nil {
+	if err := a.ergaenzeListenangaben(ctx, eintraege, ids); err != nil {
 		return nil, err
 	}
 	hinweise, err := zaehleFreitext(ctx, a.pool, hinweisText, ids, func(wert string, anzahl int) HinweisZahl {

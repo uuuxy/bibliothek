@@ -23,7 +23,8 @@ func reiheUndSprache(t *testing.T, pool *pgxpool.Pool, titelID string) (string, 
 }
 
 // Die Titelmaske bekommt beide Felder, wie die Datenbank sie ordnet. Die Liste bleibt schlank: Sie trägt
-// sie nur in den Suchwörtern, dort ohne Deutsch.
+// sie nur in den Suchwörtern, dort ohne Deutsch. Der Einzelabruf nennt dieselben Suchwörter, denn nach dem
+// Speichern wird seine Antwort die Zeile der Liste, und ohne sie fände die Suche den Titel nicht.
 func TestReiheUndSprache_AnlegenUndLesen(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -42,11 +43,15 @@ func TestReiheUndSprache_AnlegenUndLesen(t *testing.T) {
 	if got := einzeln[0]; got.Reihe != "EinFach Deutsch" || got.Sprache != "Deutsch, Türkisch" {
 		t.Errorf("einzeln: Reihe %q, Sprache %q", got.Reihe, got.Sprache)
 	}
+	suchwoerter := []string{"EinFach Deutsch", "Türkisch"}
+	if got := einzeln[0].Suchwoerter; !slices.Equal(got, suchwoerter) {
+		t.Errorf("einzeln: Suchwörter %q, erwartet %q", got, suchwoerter)
+	}
 	liste, err := abfragen.LadeTitelListe(ctx, "", "", false)
 	if err != nil || len(liste) != 1 {
 		t.Fatalf("LadeTitelListe: %d Titel, %v", len(liste), err)
 	}
-	if got := liste[0]; got.Reihe != "" || got.Sprache != "" || !slices.Equal(got.Suchwoerter, []string{"EinFach Deutsch", "Türkisch"}) {
+	if got := liste[0]; got.Reihe != "" || got.Sprache != "" || !slices.Equal(got.Suchwoerter, suchwoerter) {
 		t.Errorf("Liste: Reihe %q, Sprache %q, Suchwörter %q", got.Reihe, got.Sprache, got.Suchwoerter)
 	}
 }

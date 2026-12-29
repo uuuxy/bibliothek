@@ -70,6 +70,12 @@ test.describe.serial('Round-Trip-Sonde migrierter Felder', () => {
 			`SELECT last_counted::text || '|' || (SELECT count(*) FROM buecher_exemplare e WHERE e.titel_id = t.id) || '|' || reihe || '|' || sprache FROM buecher_titel t WHERE titel = 'RT Neu ${s}'`
 		);
 		expect(row).toBe(`2026-08-25|3|RT Reihe ${s}|Deutsch, Türkisch`);
+		// Ohne Neuladen: Die Zeile der Liste ist die Antwort auf das Speichern.
+		await page.getByRole('searchbox', { name: 'Titel durchsuchen' }).fill(`RT Reihe ${s}`);
+		await expect(
+			page.getByRole('table', { name: 'Titel im Bestand' }).getByText(`RT Neu ${s}`),
+			'die Suche findet den neuen Titel sofort über seine Reihe'
+		).toBeVisible();
 	});
 
 	// Die Wahl „Lernmittel" und das Kästchen „Mehrjahresband" stehen in der Gruppe „An der

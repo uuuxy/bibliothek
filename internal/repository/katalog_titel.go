@@ -63,8 +63,7 @@ type KatalogTitel struct {
 	Schlagworte []string `json:"schlagworte"`
 	// Suchwoerter: die Wörter, über die die Katalogsuche im Browser den Titel findet —
 	// seine Schlagworte, die Verweise darauf, seine Reihe und seine Sprachen außer Deutsch
-	// (ladeSuchwoerterDerTitel). Nur in
-	// der Katalogliste. Ein Suchindex, keine Anzeige und kein Schreibweg: Ein Verweis ist
+	// (ladeSuchwoerterDerTitel). Ein Suchindex, keine Anzeige und kein Schreibweg: Ein Verweis ist
 	// kein Schlagwort des Titels, und das Speichern liest das Feld nicht.
 	Suchwoerter []string `json:"suchwoerter,omitempty"`
 	// WerkID und WerkRang: das Buch, zu dem die

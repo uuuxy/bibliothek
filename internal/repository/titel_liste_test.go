@@ -301,6 +301,10 @@ func TestTitelAbfragen_LadeTitelNachIDs(t *testing.T) {
 				2, 3, 1, 0, &zuletztGezaehlt, 1, "Buch", 5, 6,
 				"", "", 2020, map[string]any{}, "4. Aufl. 2023", nil, false, "Musterreihe", "Deutsch", "", 0,
 			))
+		mock.ExpectQuery(`SELECT tsw.titel_id.+FROM schlagworte sw`).
+			WithArgs(ids).
+			WillReturnRows(pgxmock.NewRows([]string{"titel_id", "woerter"}).
+				AddRow("book-1", []string{"Musterreihe"}))
 		// Das Feld „Standort" der Titelmaske öffnet mit den Standorten aus dem Einzelabruf.
 		mock.ExpectQuery(`SELECT e.titel_id::text, e.standort.+FROM buecher_exemplare e`).
 			WithArgs(ids).
@@ -328,6 +332,9 @@ func TestTitelAbfragen_LadeTitelNachIDs(t *testing.T) {
 		if len(eintraege) > 0 {
 			if eintraege[0].ID != "book-1" {
 				t.Errorf("eintraege[0].ID = %q, erwartet %q", eintraege[0].ID, "book-1")
+			}
+			if w := eintraege[0].Suchwoerter; len(w) != 1 || w[0] != "Musterreihe" {
+				t.Errorf("eintraege[0].Suchwoerter = %q, erwartet Musterreihe", w)
 			}
 			if s := eintraege[0].Standorte; len(s) != 1 || s[0] != (StandortZahl{Standort: "Lehrerschrank", Anzahl: 3}) {
 				t.Errorf("eintraege[0].Standorte = %+v, erwartet Lehrerschrank: 3", s)
