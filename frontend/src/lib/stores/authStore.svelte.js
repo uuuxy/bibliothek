@@ -49,14 +49,15 @@ function abmeldungZugestellt(status) {
 	return status === 200 || status === 503;
 }
 
-// Findet der Start die Anmeldung gesperrt, verdeckt leerlaufSperre das Fenster, bevor `isLoggedIn`
-// die Anwendung rendert. Eine Registrierung statt eines Imports: leerlaufSperre importiert diesen Store.
-/** @type {(() => void) | null} */
-let gesperrterStartHandler = null;
+// Ob der Start in die Sperre geht, entscheidet leerlaufSperre und verdeckt dann das Fenster, bevor
+// `isLoggedIn` die Anwendung rendert. Eine Registrierung statt eines Imports: leerlaufSperre
+// importiert diesen Store.
+/** @type {(amServerGesperrt: boolean) => Promise<boolean>} */
+let startPruefung = async (amServerGesperrt) => amServerGesperrt;
 
-/** @param {() => void} handler */
-export function registriereGesperrterStartHandler(handler) {
-	gesperrterStartHandler = handler;
+/** @param {(amServerGesperrt: boolean) => Promise<boolean>} pruefung  ob der Start in die Sperre geht */
+export function registriereStartPruefung(pruefung) {
+	startPruefung = pruefung;
 }
 
 class AuthStore {
@@ -146,14 +147,12 @@ class AuthStore {
 	}
 
 	/**
-	 * Boot-Restore einer gesperrten Anmeldung (Inaktivität oder Höchstdauer): Der Server nennt
-	 * nur E-Mail-Adresse und Grund. Es gibt weder Rechte noch Live-Leitung, bis das Passwort
-	 * eingegeben ist.
-	 * @param {{ email?: string }} zustand
+	 * Boot-Restore in die Sperre (Inaktivität oder Höchstdauer): Vom Konto bleibt nur die
+	 * E-Mail-Adresse. Es gibt weder Rechte noch Live-Leitung, bis das Passwort eingegeben ist.
+	 * @param {{ email?: string }} konto
 	 */
-	#applyGesperrt(zustand) {
-		gesperrterStartHandler?.();
-		this.currentUser = { email: zustand?.email ?? '', permissions: [] };
+	#applyGesperrt(konto) {
+		this.currentUser = { email: konto?.email ?? '', permissions: [] };
 		this.isLoggedIn = true;
 		this.lastHeartbeatTime = Date.now();
 		this.heartbeatOk = true;
@@ -225,12 +224,11 @@ class AuthStore {
 			}
 			for (let versuch = 1; ; versuch++) {
 				const res = await holeTrotzBremse('/api/auth/me');
-				if (res.ok) {
-					this.#applyLogin(await res.json());
-					return;
-				}
-				if (res.status === 423) {
-					this.#applyGesperrt(await res.json());
+				const gesperrt = res.status === 423;
+				if (res.ok || gesperrt) {
+					const konto = await res.json();
+					if (await startPruefung(gesperrt)) this.#applyGesperrt(konto);
+					else this.#applyLogin(konto);
 					return;
 				}
 				if (res.status < 500 || versuch >= RESTORE_VERSUCHE) return;

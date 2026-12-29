@@ -57,7 +57,8 @@
 2. Klick auf „Entsperren“.
 - Abmelden und als andere Person anmelden: Steht auf dem Sperrbildschirm.
 - Verwerfen und abmelden: Das fragt das Programm, wenn beim Abmelden etwas verloren ginge.
-! Gesperrt wegen Inaktivität: 15 Minuten lang hat niemand etwas bedient. Die Zeit lässt sich einstellen (Einstellungen › Datenschutz & Sitzung).
+* Das Fenster zu schließen meldet dich nicht ab: Wer das Programm in den nächsten 15 Minuten wieder öffnet, arbeitet unter deinem Namen weiter. Danach fragt es nach dem Passwort. Klick auf „Abmelden“, wenn du gehst.
+! Gesperrt wegen Inaktivität: 15 Minuten lang hat niemand etwas bedient, oder das Programm war so lange geschlossen. Die Zeit lässt sich einstellen (Einstellungen › Datenschutz & Sitzung).
 ! Gesperrt nach 10 Stunden: Seit der letzten Passworteingabe sind 10 Stunden vergangen.
 ! Scan erkannt, die Anwendung ist gesperrt: Tipp erst das Passwort ein, dann scanne noch einmal.
 ## Ohne Maus arbeiten | überall | -

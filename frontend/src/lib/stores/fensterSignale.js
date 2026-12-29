@@ -35,6 +35,17 @@ export function leseAktivitaet() {
 }
 
 /**
+ * Ob so viele Minuten lang niemand die Anwendung bedient hat; 0 Minuten heißt aus. Ist nichts
+ * vermerkt, gilt die Frist als vorbei.
+ * @param {number} minuten
+ * @param {number} [hier]  letzte Bedienung in diesem Fenster; sie zählt auch ohne Speicher
+ */
+export function fristVorbei(minuten, hier = 0) {
+	const zuletzt = Math.max(hier, leseAktivitaet());
+	return minuten > 0 && Date.now() - zuletzt >= minuten * 60_000;
+}
+
+/**
  * Sagt den anderen Fenstern, dass die Anmeldung am Server gesperrt oder aufgeschlossen wurde.
  * Der Zeitpunkt macht jedes Signal zu einem neuen Wert — nur dann feuert `storage`.
  * @param {boolean} gesperrt

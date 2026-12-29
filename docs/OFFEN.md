@@ -224,7 +224,8 @@ Beide Entwürfe stehen ([PFLEGEKONZEPT.md](PFLEGEKONZEPT.md),
 - **Die Frist bis zum Sperrbildschirm:** Gewünscht sind 8 Stunden ohne Bedienung (01.10.2026).
   Am Schulserver unter Einstellungen → Datenschutz & Sitzung 480 Minuten eintragen (Vorgabe 15);
   der Nachweis nennt dann die Zahl der Schule (Abschnitt 5, „Zugang"; Beschluss B4). Die Theke
-  leert sich weiter nach 5 Minuten.
+  leert sich weiter nach 5 Minuten. Dieselbe Zahl gilt beim Öffnen: Mit 480 fragt das Programm erst
+  nach dem Passwort, wenn acht Stunden niemand daran gearbeitet hat (FACHKONZEPT §18.3).
 - **Die Probe** der Vertretung: 7.4.
 
 ---

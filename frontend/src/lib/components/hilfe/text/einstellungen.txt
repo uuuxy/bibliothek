@@ -71,7 +71,7 @@
 = Erledigte Anliegen aufbewahren: In Tagen, Vorgabe 365.
 = Prüfprotokoll aufbewahren: In Monaten, Vorgabe 24.
 = Theke leeren nach: Minuten, bis sich die Akte schließt, Vorgabe 5.
-= Sperrbildschirm nach: Minuten, Vorgabe 15.
+= Sperrbildschirm nach: Minuten, Vorgabe 15. War das Programm so lange geschlossen, fragt es beim Öffnen nach dem Passwort.
 = Karenzzeit für Ehemalige: Tage bis zum Anonymisieren, Vorgabe 90.
 ## Erreichbarkeit & Alarme | Einstellungen › Erreichbarkeit & Alarme | manage_settings
 ~ Adresse, Alarm, Mail, Katalog, Monitor

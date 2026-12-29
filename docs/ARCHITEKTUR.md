@@ -1818,8 +1818,9 @@ Kollegium darf, steht fest in `internal/db/rechte_vorgabe.go`; die Rechte der Le
   (`frontend/e2e/barrierefreiheit-*.spec.js`); Umfang und Lücken in [FACHKONZEPT.md §19](FACHKONZEPT.md).
 - Tastatur ist der Normalfall, ein Handscanner ist eine Tastatur.
 - Sperre statt Abmeldung: nach 5 Minuten wird die Theke geleert, nach 15 der Sperrbildschirm; der
-  Server antwortet bis zum Passwort mit 423. Als Bedienung zählen Zeiger, Tastatur, Berührung und
-  Rad, nicht SSE. Beide Fristen sind Einstellungen (0 = aus).
+  Server antwortet bis zum Passwort mit 423. War das Programm so lange zu, beginnt es mit dem
+  Sperrbildschirm. Als Bedienung zählen Zeiger, Tastatur, Berührung und Rad, nicht SSE. Beide
+  Fristen sind Einstellungen (0 = aus).
 - Fehlermeldungen sind deutsch und sagen die nächste Handlung.
 
 ---

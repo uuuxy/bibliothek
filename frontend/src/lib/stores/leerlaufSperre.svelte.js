@@ -20,11 +20,17 @@
 import { tick, untrack } from 'svelte';
 import { apiFetch, registriereSitzungGesperrtHandler } from '../apiFetch.js';
 import { abonniere } from '../liveEvents.js';
-import { authStore, registriereGesperrterStartHandler } from './authStore.svelte.js';
-import { beobachteAndereFenster, meldeAktivitaet, meldeSperre } from './fensterSignale.js';
+import { authStore, registriereStartPruefung } from './authStore.svelte.js';
+import {
+	beobachteAndereFenster,
+	fristVorbei,
+	meldeAktivitaet,
+	meldeSperre
+} from './fensterSignale.js';
 import { netzLage } from './netzLage.svelte.js';
 import { offlineSync } from './offlineSync.svelte.js';
 import { stelleSperrSchildAuf } from '../components/auth/sperrSchild.js';
+import { gibFokusZurueck } from '../components/ui/fokusFalle.js';
 import { AKTIVITAETS_EREIGNISSE } from '../utils/leerlauf.js';
 import { entsperreAmServer, leseSperrzustand, sperreBisZumServer } from './sperreAmServer.js';
 import { thekeLeeren as thekeLeerenAusfuehren } from './thekeLeeren.js';
@@ -35,10 +41,9 @@ const DROSSEL_MS = 1000;
 export class LeerlaufSperre {
 	gesperrt = $state(false);
 	/**
-	 * Steht hinter dem Sperrbildschirm die aufgebaute Anwendung dieses Fensters? Dann bleibt
-	 * sie stehen (App.svelte), damit Ungespeichertes die Sperre überlebt. Nach einem Start in
-	 * die Sperre (neu geladen, neuer Tab) steht nichts dahinter: Aufgebaut wird erst mit dem
-	 * Passwort.
+	 * Steht hinter dem Sperrbildschirm die aufgebaute Anwendung dieses Fensters? Dann bleibt sie
+	 * stehen (App.svelte), damit Ungespeichertes die Sperre überlebt. Nach einem Start in die Sperre
+	 * steht nichts dahinter: Aufgebaut wird erst mit dem Passwort.
 	 */
 	anwendungSteht = $state(false);
 	/** Läuft gerade eine Wiederanmeldung (Passwort geht zum IMAP-Server)? */
@@ -48,10 +53,10 @@ export class LeerlaufSperre {
 	thekeLeerenMinuten = $state(5);
 	sperreMinuten = $state(15);
 
-	/** @type {ReturnType<typeof setTimeout> | null} */
-	#timerTheke = null;
-	/** @type {ReturnType<typeof setTimeout> | null} */
-	#timerSperre = null;
+	/** @type {ReturnType<typeof setTimeout> | undefined} */
+	#timerTheke;
+	/** @type {ReturnType<typeof setTimeout> | undefined} */
+	#timerSperre;
 	#letzteAktivitaet = 0;
 	#laeuft = false;
 	// Führt der Server die Anmeldung als gesperrt? Nur dann folgt dieses Fenster, wenn
@@ -59,15 +64,13 @@ export class LeerlaufSperre {
 	// verdeckt und geht allein mit dem Passwort auf.
 	#amServerGesperrt = false;
 	// Das Feld, in dem beim Sperren der Fokus stand: Dort geht es nach dem Aufschließen weiter.
-	/** @type {HTMLElement | null} */
+	/** @type {Element | null} */
 	#fokusVorDerSperre = null;
 	#aktivitaetHandler = () => this.aktivitaet();
 	/** Beendet, was der Wächter sonst noch beobachtet. @type {(() => void)[]} */
 	#abmeldungen = [];
-	// Die Sperre war fällig, konnte aber nicht greifen, weil das Netz weg war. Sie wird
-	// nachgeholt, sobald die Verbindung zurück ist.
+	// Fällig geworden ohne Netz; nachgeholt wird die Sperre, sobald die Verbindung zurück ist.
 	#sperreFaellig = false;
-	#onlineHandler = () => this.#netzZurueck();
 	// Ohne `storage`-Ereignis (privates Fenster) erfährt ein gesperrtes Fenster erst beim
 	// Hinsehen, dass nebenan aufgeschlossen wurde.
 	#fokusHandler = () => void this.#folgeDemServer();
@@ -93,10 +96,8 @@ export class LeerlaufSperre {
 	}
 
 	/**
-	 * Wächter scharf stellen (nach Login / Session-Restore). Idempotent.
-	 *
-	 * Der Aufrufer ist ein $effect (App.svelte). Was hier gelesen und geschrieben wird, darf
-	 * ihn nicht neu anstoßen: Er liefe sonst in sich selbst, sobald die Sperre schon steht.
+	 * Wächter scharf stellen (nach Login / Session-Restore). Idempotent. Der Aufrufer ist ein
+	 * $effect (App.svelte): Was hier gelesen und geschrieben wird, darf ihn nicht neu anstoßen.
 	 */
 	start() {
 		untrack(() => this.#stelleScharf());
@@ -111,13 +112,13 @@ export class LeerlaufSperre {
 		window.addEventListener('focus', this.#fokusHandler);
 		window.addEventListener('pagehide', this.#verlassenHandler);
 		window.addEventListener('pageshow', this.#fokusHandler);
-		this.#letzteAktivitaet = 0;
+		this.#letzteAktivitaet = Date.now();
 		this.#abmeldungen = [
 			// Geänderte Fristen erreichen offene Tabs sofort: Das Speichern der Kategorie
 			// „Datenschutz & Sitzung" sendet `sitzungsfristen` über die SSE-Leitung — sonst
 			// liefe der zweite Arbeitsplatz bis zum nächsten F5 mit den alten Werten.
 			abonniere('sitzungsfristen', () => this.ladeFristen()),
-			netzLage.beiRueckkehr(this.#onlineHandler),
+			netzLage.beiRueckkehr(() => this.#netzZurueck()),
 			beobachteAndereFenster({
 				beiSperre: () => this.#verdecke(true),
 				beiEntsperrt: () => void this.#folgeDemServer(),
@@ -125,18 +126,30 @@ export class LeerlaufSperre {
 			})
 		];
 		this.#planeTimer();
-		// Der Start fand die Anmeldung gesperrt vor: Uhren und Live-Leitung ruhen.
-		if (this.gesperrt) this.#verdecke(true);
-		// Wer sich anmeldet und gleich in den Katalog wechselt, hat hier noch nichts bedient.
-		else meldeAktivitaet(Date.now());
+		// Nach einem Start in die Sperre (pruefeStart) ruhen Uhren und Live-Leitung. Sonst zählt er als
+		// Bedienung: Wer sich anmeldet und gleich in den Katalog wechselt, hat hier noch nichts bedient.
+		if (this.#amServerGesperrt) this.#verdecke(true);
+		else if (this.gesperrt) this.sperren();
+		else meldeAktivitaet(this.#letzteAktivitaet);
 	}
 
 	/**
-	 * Der Server hat den Start mit „gesperrt" beantwortet (authStore.restoreSession): neu
-	 * geladen oder neuer Tab. Verdeckt wird, bevor die Anwendung zum ersten Mal gerendert wird.
+	 * Beim Öffnen (authStore.restoreSession): Führt der Server die Anmeldung als gesperrt oder hat seit
+	 * der Frist niemand gearbeitet, ist verdeckt, bevor die Anwendung zum ersten Mal gerendert wird.
+	 * Solange das Programm zu ist, läuft keine Uhr, die sperren könnte.
+	 * @param {boolean} amServer
+	 * @returns {Promise<boolean>} ob verdeckt ist
 	 */
-	verdeckeVorDemStart() {
-		this.gesperrt = true;
+	async pruefeStart(amServer) {
+		if (!amServer) await this.ladeFristen();
+		this.#amServerGesperrt = amServer;
+		this.gesperrt = amServer || this.#fristVorbei();
+		return this.gesperrt;
+	}
+
+	/** Seit der Frist hat weder hier noch in einem anderen Fenster jemand gearbeitet. */
+	#fristVorbei() {
+		return fristVorbei(this.sperreMinuten, this.#letzteAktivitaet);
 	}
 
 	/** Wächter abschalten (Logout). Hebt auch eine Sperre auf — ohne Sitzung gibt es nichts zu verdecken. */
@@ -165,6 +178,8 @@ export class LeerlaufSperre {
 		if (!this.#laeuft || this.gesperrt) return;
 		const jetzt = Date.now();
 		if (jetzt - this.#letzteAktivitaet < DROSSEL_MS) return;
+		// Schlief der Rechner so lange, stand die Uhr der Sperre still (wie in utils/leerlauf.js).
+		if (!this.#sperreFaellig && this.#fristVorbei()) return this.sperren();
 		this.#letzteAktivitaet = jetzt;
 		// Eine ohne Netz fällig gewordene Sperre ist damit erledigt: Jetzt ist jemand da.
 		// Sonst sperrte der Bildschirm mitten in der Arbeit, sobald das Netz zurückkommt.
@@ -228,9 +243,7 @@ export class LeerlaufSperre {
 		if (this.gesperrt) return;
 		this.entsperrFehler = null;
 		// Bis eben war die Anwendung aufgebaut; sie bleibt hinter dem Sperrbildschirm stehen.
-		const aktiv = document.activeElement;
-		this.#fokusVorDerSperre =
-			aktiv instanceof HTMLElement && aktiv !== document.body ? aktiv : null;
+		this.#fokusVorDerSperre = document.activeElement;
 		this.anwendungSteht = true;
 		this.gesperrt = true;
 	}
@@ -243,7 +256,6 @@ export class LeerlaufSperre {
 		if (offlineSync.wartendeAnzahl > 0) await offlineSync.starteAbgleich();
 		// Inzwischen aufgeschlossen: Eine verspätete Sperre träfe jemanden bei der Arbeit.
 		const faellig = () => this.#laeuft && this.gesperrt && !this.#amServerGesperrt;
-		if (!faellig()) return;
 		if ((await sperreBisZumServer(faellig)) !== 'gesperrt' || !faellig()) return;
 		this.#amServerGesperrt = true;
 		meldeSperre(true);
@@ -308,23 +320,15 @@ export class LeerlaufSperre {
 		this.#amServerGesperrt = false;
 		this.gesperrt = false;
 		this.entsperrFehler = null;
-		this.#gibFokusZurueck();
+		// Erst wenn die Anwendung wieder sichtbar ist, nimmt das Feld den Fokus an.
+		const feld = this.#fokusVorDerSperre;
+		void tick().then(() => gibFokusZurueck(feld, document.body));
 		authStore.uebernimmKonto(konto);
 		this.#letzteAktivitaet = Date.now();
 		meldeAktivitaet(this.#letzteAktivitaet);
 		meldeSperre(false);
 		this.#planeTimer();
 		void this.ladeFristen();
-	}
-
-	/** Erst wenn die Anwendung wieder sichtbar ist, nimmt das Feld den Fokus an. */
-	#gibFokusZurueck() {
-		const feld = this.#fokusVorDerSperre;
-		this.#fokusVorDerSperre = null;
-		if (!feld) return;
-		void tick().then(() => {
-			if (feld.isConnected) feld.focus({ preventScroll: true });
-		});
 	}
 
 	/**
@@ -336,35 +340,31 @@ export class LeerlaufSperre {
 		const stand = await leseSperrzustand();
 		if (!this.#laeuft || !this.gesperrt) return;
 		if (stand.zustand === 'beendet') authStore.sitzungAbgelaufen();
-		else if (stand.zustand === 'offen') this.#schliesseAuf(stand.konto);
+		if (stand.zustand !== 'offen') return;
+		if (!this.#fristVorbei()) return this.#schliesseAuf(stand.konto);
+		// Mit „Zurück“ erst nach der Frist wieder da: Aufgeschlossen hat niemand, die Uhr stand still.
+		this.#amServerGesperrt = false;
+		void this.#sperreAmServer();
 	}
 
 	#planeTimer() {
-		this.#planeTheke();
-		this.#planeSperre();
-	}
-
-	#planeTheke() {
-		if (this.#timerTheke) clearTimeout(this.#timerTheke);
-		this.#timerTheke = null;
+		clearTimeout(this.#timerTheke);
 		if (this.thekeLeerenMinuten > 0) {
 			this.#timerTheke = setTimeout(() => this.thekeLeeren(), this.thekeLeerenMinuten * 60_000);
 		}
+		this.#planeSperre();
 	}
 
 	#planeSperre() {
-		if (this.#timerSperre) clearTimeout(this.#timerSperre);
-		this.#timerSperre = null;
+		clearTimeout(this.#timerSperre);
 		if (this.sperreMinuten > 0) {
 			this.#timerSperre = setTimeout(() => this.sperren(), this.sperreMinuten * 60_000);
 		}
 	}
 
 	#loescheTimer() {
-		if (this.#timerTheke) clearTimeout(this.#timerTheke);
-		if (this.#timerSperre) clearTimeout(this.#timerSperre);
-		this.#timerTheke = null;
-		this.#timerSperre = null;
+		clearTimeout(this.#timerTheke);
+		clearTimeout(this.#timerSperre);
 	}
 }
 
@@ -372,6 +372,6 @@ export const leerlaufSperre = new LeerlaufSperre();
 
 // Einmal beim Modul-Laden, wie der 401-Haken des authStore.
 registriereSitzungGesperrtHandler(() => leerlaufSperre.vomServerGesperrt());
-registriereGesperrterStartHandler(() => leerlaufSperre.verdeckeVorDemStart());
+registriereStartPruefung((amServer) => leerlaufSperre.pruefeStart(amServer));
 // Vor jedem Bauteil: Der Schild muss an window der erste Zuhörer sein (sperrSchild.js).
 if (typeof window !== 'undefined') stelleSperrSchildAuf(() => leerlaufSperre.gesperrt);

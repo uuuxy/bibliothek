@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { authStore, registriereGesperrterStartHandler } from './authStore.svelte.js';
+import { authStore, registriereStartPruefung } from './authStore.svelte.js';
 
 const KONTO = { user_id: 'u1', email: 'theke@schule.example', rolle: 'admin', permissions: ['*'] };
 
@@ -25,14 +25,16 @@ function serverAntwortet(antworten) {
 }
 
 /**
- * Neuladen und neuer Tab während der Sperre nach Inaktivität: Der Server beantwortet den
- * Start mit 423, und die Anwendung darf nicht aufgehen — auch nicht für einen Augenblick.
+ * Der Start in die Sperre: Der Server beantwortet ihn mit 423 (neu geladen, neuer Tab), oder das
+ * Programm war länger zu als die Frist (leerlaufSperre.pruefeStart). Die Anwendung darf nicht
+ * aufgehen — auch nicht für einen Augenblick.
  */
-describe('authStore: Start während der Sperre nach Inaktivität', () => {
+describe('authStore: Start in die Sperre', () => {
 	/** @type {ReturnType<typeof vi.fn>} */
 	let eventSource;
-	/** @type {boolean[]} */
-	let angemeldetBeimVerdecken;
+	/** @type {{ amServer: boolean, angemeldet: boolean }[]} */
+	let pruefungen;
+	let fristVorbei = false;
 
 	beforeEach(() => {
 		eventSource = vi.fn(function () {
@@ -44,13 +46,17 @@ describe('authStore: Start während der Sperre nach Inaktivität', () => {
 		authStore.isLoggedIn = false;
 		authStore.currentUser = null;
 		authStore.sessionChecked = false;
-		angemeldetBeimVerdecken = [];
-		registriereGesperrterStartHandler(() => angemeldetBeimVerdecken.push(authStore.isLoggedIn));
+		pruefungen = [];
+		fristVorbei = false;
+		registriereStartPruefung(async (amServer) => {
+			pruefungen.push({ amServer, angemeldet: authStore.isLoggedIn });
+			return amServer || fristVorbei;
+		});
 	});
 	afterEach(() => {
 		authStore.stopSessionRefresh();
 		authStore.haltLiveAn();
-		registriereGesperrterStartHandler(() => {});
+		registriereStartPruefung(async (amServer) => amServer);
 		localStorage.clear();
 	});
 
@@ -73,20 +79,38 @@ describe('authStore: Start während der Sperre nach Inaktivität', () => {
 		).not.toHaveBeenCalled();
 	});
 
-	it('423: verdeckt wird, bevor die Anwendung als angemeldet gilt', async () => {
-		serverAntwortet({ '/api/auth/me': { status: 423, body: { email: KONTO.email } } });
+	it.each([
+		['423', { status: 423, body: { email: KONTO.email } }, true],
+		['200', { status: 200, body: KONTO }, false]
+	])('%s: verdeckt wird, bevor die Anwendung als angemeldet gilt', async (_, antwort, amServer) => {
+		serverAntwortet({ '/api/auth/me': antwort });
 		await authStore.restoreSession();
 		expect(
-			angemeldetBeimVerdecken,
-			'erst angemeldet, dann verdeckt: Die Anwendung würde einmal mit leeren Rechten gerendert'
-		).toEqual([false]);
+			pruefungen,
+			'erst angemeldet, dann verdeckt: Die Anwendung würde einmal gerendert'
+		).toEqual([{ amServer, angemeldet: false }]);
 	});
 
-	it('200: der Start fragt nur den Zustand der Anmeldung und verdeckt nichts', async () => {
+	it('200, aber die Frist ist vorbei: gesperrt wie nach 423, ohne Rechte und ohne Live-Leitung', async () => {
+		fristVorbei = true;
+		serverAntwortet({ '/api/auth/me': { status: 200, body: KONTO } });
+		await authStore.restoreSession();
+		expect(authStore.isLoggedIn, 'sonst stünde die Anmeldemaske da').toBe(true);
+		expect(authStore.currentUser).toEqual({ email: KONTO.email, permissions: [] });
+		expect(eventSource).not.toHaveBeenCalled();
+	});
+
+	it('200 innerhalb der Frist: der Start fragt nur den Zustand der Anmeldung und geht auf', async () => {
 		const pfade = serverAntwortet({ '/api/auth/me': { status: 200, body: KONTO } });
 		await authStore.restoreSession();
 		expect(pfade).toEqual(['/api/auth/me']);
 		expect(authStore.currentUser?.rolle).toBe('admin');
-		expect(angemeldetBeimVerdecken).toEqual([]);
+	});
+
+	it('ohne Anmeldung wird nichts geprüft', async () => {
+		serverAntwortet({ '/api/auth/me': { status: 401 } });
+		await authStore.restoreSession();
+		expect(authStore.isLoggedIn).toBe(false);
+		expect(pruefungen).toEqual([]);
 	});
 });

@@ -12,7 +12,7 @@
 - Ersatzbetrag: Das Programm rechnet ihn aus dem Preis und bei Schulbüchern auch aus dem Alter. Du kannst ihn ändern. {report_damage}
 - Warnzeile bei Schulbüchern: Hat das Kind das Buch schon, hat es sonst niemand in der Klasse oder ist es eine andere Auflage, blitzt die Theke orange. Ausgeliehen ist es trotzdem.
 - Offene Akte: Schließt sich nach 5 Minuten ohne Eingabe. Einstellbar unter Einstellungen › Datenschutz & Sitzung.
-- Sperrbildschirm: Kommt nach 15 Minuten ohne Eingabe (einstellbar) und spätestens 10 Stunden nach der letzten Passworteingabe. Was nicht gespeichert ist, bleibt erhalten.
+- Sperrbildschirm: Kommt nach 15 Minuten ohne Eingabe (einstellbar) und spätestens 10 Stunden nach der letzten Passworteingabe. Was nicht gespeichert ist, bleibt erhalten. War das Programm länger als die 15 Minuten geschlossen, fragt es beim Öffnen nach dem Passwort.
 - Ohne Netz: Du scannst weiter. Ist die Verbindung zurück, bucht das Programm nach. Was nicht ging, steht oben als Meldung.
 - Andere Plätze: Was dort gebucht wird, steht ohne Neuladen in der offenen Akte.
 - Neue Fassung: Ist eine eingespielt, steht oben ein Hinweis. Neu geladen wird erst, wenn du klickst.

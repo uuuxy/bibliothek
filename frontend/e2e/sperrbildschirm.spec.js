@@ -160,3 +160,52 @@ test('Theke leert sich nach 5 Minuten, Sperrbildschirm nach 15, Passwort entsper
 		});
 	}
 });
+
+// Wer das Fenster schließt, statt sich abzumelden, bleibt angemeldet. Solange das Programm zu ist,
+// läuft keine Uhr; gefragt wird beim nächsten Öffnen, gerechnet ab der letzten Bedienung.
+test('Nach dem Schließen fragt das Programm beim Öffnen nach dem Passwort, sobald die Frist um ist', async ({
+	page,
+	context
+}) => {
+	await page.clock.install();
+	await uiLogin(page);
+	await page.close();
+
+	const bald = await context.newPage();
+	await bald.clock.fastForward('14:00');
+	await bald.goto('/');
+	await expect(bald.getByRole('button', { name: 'Abmelden', exact: true })).toBeVisible();
+	await expect(bald.getByTestId('sperrbildschirm')).toHaveCount(0);
+	await bald.close();
+
+	const spaeter = await context.newPage();
+	await spaeter.clock.fastForward('15:00');
+	// Die Anwendung darf auch nicht für einen Augenblick dastehen, und geholt wird nichts als die Frist.
+	await spaeter.addInitScript(() => {
+		new MutationObserver(() => {
+			if (document.getElementById('hauptinhalt'))
+				document.documentElement.dataset.anwendungStand = 'ja';
+		}).observe(document, { childList: true, subtree: true });
+	});
+	/** @type {string[]} */
+	const daten = [];
+	spaeter.on('response', (r) => {
+		const pfad = new URL(r.url()).pathname;
+		if (!pfad.startsWith('/api/') && pfad !== '/events') return;
+		if (!/^\/api\/(auth\/|csrf-token|einstellungen\/sitzung)/.test(pfad)) daten.push(pfad);
+	});
+	await spaeter.goto('/');
+	await expect(spaeter.getByTestId('sperrbildschirm')).toBeVisible();
+	await expect
+		.poll(async () => (await spaeter.request.get('/api/schueler')).status(), { timeout: 5000 })
+		.toBe(423);
+	expect(await spaeter.evaluate(() => document.documentElement.dataset.anwendungStand)).toBe(
+		undefined
+	);
+	expect(daten, 'vor dem Passwort darf das Programm nichts holen').toEqual([]);
+
+	await spaeter.locator('#sperre-passwort').fill(ADMIN_PASSWORD);
+	await spaeter.getByRole('button', { name: 'Entsperren' }).click();
+	await expect(spaeter.getByTestId('sperrbildschirm')).toHaveCount(0);
+	await expect(spaeter.getByRole('button', { name: 'Abmelden', exact: true })).toBeVisible();
+});

@@ -63,8 +63,8 @@ describe('leerlaufSperre.start in einem $effect', () => {
 		return { stand, stopp };
 	}
 
-	it('Start in eine gesperrte Anmeldung: ein Lauf, verdeckt, keine Schleife', () => {
-		lock.verdeckeVorDemStart();
+	it('Start in eine gesperrte Anmeldung: ein Lauf, verdeckt, keine Schleife', async () => {
+		await lock.pruefeStart(true);
 		const { stand, stopp } = appEffekt();
 		try {
 			expect(

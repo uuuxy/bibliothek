@@ -3,11 +3,11 @@
 // Im selben Browser kann eine Anmeldung des Personals offen sein, etwa wenn jemand am Rechner für alle
 // kurz gearbeitet hat und in den Katalog zurückgekehrt ist. Die öffentliche Seite zeigt davon nichts,
 // und wer dort sucht, hält die Sperre nicht auf (App.svelte). Die Frist läuft hier trotzdem weiter, denn
-// das Fenster mit der Uhr der Anwendung (leerlaufSperre.svelte.js) gibt es nicht mehr: Sonst öffnete
-// „Zurück“ sie bis zu zehn Stunden lang ohne Passwort.
+// das Fenster mit der Uhr der Anwendung (leerlaufSperre.svelte.js) gibt es nicht mehr: Sonst führte der
+// Server die Anmeldung bis zu zehn Stunden lang als offen.
 
 import { apiFetch } from '../apiFetch.js';
-import { leseAktivitaet, meldeSperre } from './fensterSignale.js';
+import { fristVorbei, leseAktivitaet, meldeSperre } from './fensterSignale.js';
 import { sperreBisZumServer } from './sperreAmServer.js';
 
 const ABSTAND_MS = 60_000;
@@ -33,8 +33,7 @@ async function sperreWennFaellig() {
 		const { sperre_minuten: minuten } = await res.json();
 		if (!minuten) return true;
 		// Vor jedem Anlauf neu gelesen: In einem anderen Fenster kann eben jemand weitergearbeitet haben.
-		const faellig = () => Date.now() - leseAktivitaet() >= minuten * 60_000;
-		const ergebnis = await sperreBisZumServer(faellig);
+		const ergebnis = await sperreBisZumServer(() => fristVorbei(minuten));
 		if (ergebnis === 'gesperrt') meldeSperre(true);
 		return ergebnis !== 'unerreicht';
 	} catch {

@@ -111,7 +111,8 @@ Kurzfassung; vollständig im Anhang des [Verzeichnisses](vvt_entwurf.md) und im
   Kontos von derselben Netzadresse aus 15 Minuten gesperrt. Eine Anmeldung gilt höchstens 10
   Stunden nach der letzten Passworteingabe, danach fragt der Sperrbildschirm wieder danach. Die
   Theke leert sich nach 5 Minuten ohne Bedienung, nach 15 Minuten kommt der Sperrbildschirm
-  (beides einstellbar); er sperrt die Anmeldung am Server, Neuladen öffnet sie nicht. Ein deaktiviertes oder herabgestuftes Konto verliert seine Rechte bei der
+  (beides einstellbar); er sperrt die Anmeldung am Server, Neuladen öffnet sie nicht. War das
+  Programm so lange geschlossen, fragt es beim Öffnen nach dem Passwort. Ein deaktiviertes oder herabgestuftes Konto verliert seine Rechte bei der
   nächsten Anfrage, nicht erst mit dem Ablauf der Sitzung.
 - **Verschlüsselung:** Fotos und das Passwort des Mailversands liegen verschlüsselt in der
   Datenbank, die Sicherungen verschlüsselt auf der Platte; unverschlüsselt bleibt eine

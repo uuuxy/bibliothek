@@ -54,6 +54,9 @@ function serverAntwortet(antworten) {
 
 const aufrufe = () => vi.mocked(apiFetch).mock.calls.map(([url]) => String(url));
 const signal = () => (localStorage.getItem(SPERRE) ?? '').split(':')[0];
+/** Vermerkt, dass in diesem Browser zuletzt vor so vielen Minuten gearbeitet wurde. @param {number} minuten */
+const bedient = (minuten) =>
+	localStorage.setItem(AKTIVITAET, String(Date.now() - minuten * 60_000));
 
 /**
  * Ein Signal aus einem anderen Fenster desselben Browsers.
@@ -197,10 +200,13 @@ describe('leerlaufSperre: Sperre am Server', () => {
 		expect(aufrufe()).not.toContain('/api/auth/sperren');
 	});
 
-	it('der Start in eine gesperrte Anmeldung ist verdeckt, bevor der Wächter läuft', () => {
-		lock.verdeckeVorDemStart();
+	it('der Start in eine gesperrte Anmeldung ist verdeckt, bevor der Wächter läuft', async () => {
+		netz.wartendeAnzahl = 2;
+		const abgleich = vi.spyOn(netz, 'starteAbgleich');
+		expect(await lock.pruefeStart(true)).toBe(true);
 		expect(lock.gesperrt, 'sonst würde die Anwendung einmal gerendert').toBe(true);
 		lock.start();
+		expect(abgleich, 'hinter der Sperre nimmt der Server nichts an').not.toHaveBeenCalled();
 		expect(lock.gesperrt).toBe(true);
 		expect(trenne).toHaveBeenCalled();
 		// Die Uhren ruhen: Auch nach der Frist fragt das Fenster den Server nicht nach einer Sperre.
@@ -224,8 +230,8 @@ describe('leerlaufSperre: Sperre am Server', () => {
 			expect([lock.gesperrt, lock.anwendungSteht]).toEqual([true, true]);
 		});
 
-		it('nach einem Start in die Sperre steht nichts dahinter', () => {
-			lock.verdeckeVorDemStart();
+		it('nach einem Start in die Sperre steht nichts dahinter', async () => {
+			await lock.pruefeStart(true);
 			lock.start();
 			expect([lock.gesperrt, lock.anwendungSteht]).toEqual([true, false]);
 		});
@@ -239,8 +245,11 @@ describe('leerlaufSperre: Sperre am Server', () => {
 
 	it('ein neu geladenes, gesperrtes Fenster geht mit auf, wenn nebenan aufgeschlossen wird', async () => {
 		serverAntwortet({ '/api/auth/me': { status: 200, body: KONTO } });
-		lock.verdeckeVorDemStart();
+		await lock.pruefeStart(true);
 		lock.start();
+		await vi.advanceTimersByTimeAsync(10 * 60_000);
+		// Wer nebenan aufschließt, arbeitet dort; sein Fenster vermerkt es vor dem Signal.
+		bedient(0);
 		anderesFenster(SPERRE, `offen:${Date.now()}`);
 		await vi.advanceTimersByTimeAsync(10);
 		expect(lock.gesperrt).toBe(false);
@@ -426,6 +435,30 @@ describe('leerlaufSperre: Sperre am Server', () => {
 			expect(abgelaufen).toHaveBeenCalled();
 		});
 
+		it('kommt sie erst nach der Frist zurück, bleibt sie verdeckt, und der Server sperrt', async () => {
+			lock.start();
+			verlasse();
+			serverAntwortet({ '/api/auth/me': { status: 200, body: KONTO }, ...SPERRBAR });
+			await vi.advanceTimersByTimeAsync(4 * 60_000);
+			expect(aufrufe(), 'im Speicher des Browsers läuft keine Uhr').not.toContain(
+				'/api/auth/sperren'
+			);
+			await kommeZurueck();
+			expect(lock.gesperrt).toBe(true);
+			expect(aufrufe()).toContain('/api/auth/sperren');
+			expect(signal()).toBe('gesperrt');
+		});
+
+		it('geht nach der Frist auf, wenn solange in einem anderen Fenster gearbeitet wurde', async () => {
+			lock.start();
+			verlasse();
+			serverAntwortet({ '/api/auth/me': { status: 200, body: KONTO } });
+			await vi.advanceTimersByTimeAsync(4 * 60_000);
+			bedient(1);
+			await kommeZurueck();
+			expect(lock.gesperrt).toBe(false);
+		});
+
 		it('öffnet keine Sperre, die der Server noch nicht kennt', async () => {
 			serverAntwortet({ '/api/auth/sperren': { status: 503 } });
 			await fristLaeuftAb();
@@ -438,14 +471,121 @@ describe('leerlaufSperre: Sperre am Server', () => {
 		});
 	});
 
+	// Wer das Fenster schließt, ohne sich abzumelden, lässt die Anmeldung offen. Solange das Programm
+	// zu ist, sperrt niemand; gefragt wird beim nächsten Öffnen.
+	describe('beim Öffnen', () => {
+		const FRISTEN = '/api/einstellungen/sitzung';
+		/** @param {number} minuten  Frist laut Server */
+		async function oeffne(minuten) {
+			serverAntwortet({
+				[FRISTEN]: { status: 200, body: { sperre_minuten: minuten } },
+				...SPERRBAR
+			});
+			const gesperrt = await lock.pruefeStart(false);
+			lock.start();
+			await vi.advanceTimersByTimeAsync(10);
+			return gesperrt;
+		}
+
+		it('beginnt es gesperrt, wenn seit der Frist niemand gearbeitet hat, und der Server sperrt', async () => {
+			bedient(15);
+			expect(await oeffne(15)).toBe(true);
+			expect([lock.gesperrt, lock.anwendungSteht]).toEqual([true, false]);
+			expect(aufrufe()).toContain('/api/auth/sperren');
+			expect(signal()).toBe('gesperrt');
+		});
+
+		it.each([
+			['die Frist noch läuft', 14, 15],
+			['die Schule eine längere eingestellt hat', 60, 480],
+			['die Sperre ausgeschaltet ist', 600, 0]
+		])('geht es auf, wenn %s', async (_, zuletzt, frist) => {
+			bedient(zuletzt);
+			expect(await oeffne(frist)).toBe(false);
+			expect(lock.gesperrt).toBe(false);
+			expect(aufrufe()).not.toContain('/api/auth/sperren');
+		});
+
+		it('fragt es auch, wenn der Browser keine Bedienung vermerkt hat', async () => {
+			expect(await oeffne(15)).toBe(true);
+		});
+
+		it('ist verdeckt, bevor der Server davon weiß, und bleibt es, bis er die Sperre bestätigt', async () => {
+			bedient(20);
+			serverAntwortet({ [FRISTEN]: { status: 503 }, '/api/auth/sperren': { status: 503 } });
+			lock.sperreMinuten = 15;
+			expect(await lock.pruefeStart(false), 'ohne Antwort gilt die Vorgabe').toBe(true);
+			lock.start();
+			await vi.advanceTimersByTimeAsync(10);
+			expect([lock.gesperrt, signal()]).toEqual([true, '']);
+
+			serverAntwortet(SPERRBAR);
+			await vi.advanceTimersByTimeAsync(60_000);
+			expect([lock.gesperrt, signal()]).toEqual([true, 'gesperrt']);
+		});
+	});
+
+	// Schläft der Rechner, stehen die Uhren still, die Zeit geht weiter.
+	describe('nach dem Aufwachen des Rechners', () => {
+		/** @param {number} minuten */
+		const schlafe = (minuten) => vi.setSystemTime(Date.now() + minuten * 60_000);
+		const taste = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: '1' }));
+
+		it('sperrt die erste Bedienung, wenn die Frist im Schlaf vergangen ist', async () => {
+			lock.start();
+			schlafe(4);
+			taste();
+			await vi.advanceTimersByTimeAsync(10);
+			expect([lock.gesperrt, lock.anwendungSteht]).toEqual([true, true]);
+			expect(aufrufe()).toContain('/api/auth/sperren');
+		});
+
+		it('nach einem kurzen Schlaf und bei Arbeit im anderen Fenster nicht', () => {
+			lock.start();
+			schlafe(2);
+			taste();
+			schlafe(4);
+			bedient(1);
+			taste();
+			expect(lock.gesperrt).toBe(false);
+		});
+
+		it('ohne Netz leert sich die Theke einmal, danach wird weitergearbeitet', () => {
+			lock.start();
+			netz.ohneNetz = true;
+			schlafe(4);
+			taste();
+			expect([lock.gesperrt, omniboxStore.aktiverLeser]).toEqual([false, null]);
+			omniboxStore.aktiverLeser = { id: 's2', vorname: 'Ben' };
+			taste();
+			expect(omniboxStore.aktiverLeser, 'sonst leerte jede Taste die Theke').not.toBeNull();
+		});
+	});
+
+	it('sperrt niemanden bei der Arbeit, auch wenn der Browser nichts speichert', async () => {
+		const speichern = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+			throw new Error('QuotaExceededError');
+		});
+		try {
+			lock.start();
+			for (let i = 0; i < 6; i++) {
+				await vi.advanceTimersByTimeAsync(2 * 60_000);
+				window.dispatchEvent(new KeyboardEvent('keydown', { key: '1' }));
+				expect(lock.gesperrt, `nach ${2 * (i + 1)} Minuten`).toBe(false);
+			}
+		} finally {
+			speichern.mockRestore();
+		}
+	});
+
 	// Auf den öffentlichen Seiten läuft die Frist ab hier weiter (offeneAnmeldung.js).
-	it('vermerkt schon den Start als Bedienung, den in eine Sperre nicht', () => {
+	it('vermerkt schon den Start als Bedienung, den in eine Sperre nicht', async () => {
 		lock.start();
 		expect(localStorage.getItem(AKTIVITAET)).toBe(String(Date.now()));
 
 		lock.stop();
 		localStorage.clear();
-		lock.verdeckeVorDemStart();
+		await lock.pruefeStart(true);
 		lock.start();
 		expect(localStorage.getItem(AKTIVITAET)).toBeNull();
 	});
