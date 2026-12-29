@@ -119,6 +119,18 @@ describe('Theke: Hinweise zu ausgegebenen Schulbüchern', () => {
 		expect(texte(store)).toEqual(['Ida hat „Mathe 8“ jetzt zweimal']);
 	});
 
+	// „Nimm eines zurück“ (Hilfe): Kommt das ältere Exemplar statt des neuen, stimmt die Zeile auch nicht mehr.
+	it('nimmt „jetzt zweimal“ weg, wenn das andere Exemplar zurückkommt, nicht bei einem fremden', async () => {
+		const store = neuerStore();
+		const alt = { id: 'ex-8a', titel: 'Mathe 8' };
+		await scanne(store, { type: 'ausleihe', book: MATHE8, doppelt_hinweis: true });
+		const vorbesitzer = { vorname: 'Ben', nachname: 'Test' };
+		await scanne(store, { type: 'rueckgabe', book: alt, fremdrueckgabe: true, vorbesitzer });
+		expect(texte(store)).toEqual(['Ida hat „Mathe 8“ jetzt zweimal']);
+		await scanne(store, { type: 'rueckgabe', book: alt });
+		expect(texte(store)).toEqual([]);
+	});
+
 	// Das Kind nahm ein anderes Exemplar als das bereitgelegte. Die Meldung unten verschwindet nach
 	// Sekunden, die Arbeit bleibt: Im Abholfach sucht das Buch sonst niemand.
 	it('nennt das reservierte Exemplar, bis es selbst gescannt wird, und blitzt grün', async () => {

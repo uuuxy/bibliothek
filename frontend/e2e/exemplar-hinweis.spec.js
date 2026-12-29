@@ -126,6 +126,7 @@ test('Hinweis: die Theke zeigt ihn bei Ausleihe, Rückgabe und Schnellrückgabe'
 	await steht(`„${buch.titel}“ erfolgreich zurückgegeben`);
 	expect(offen(buch.a)).toBe('0');
 	await expect(zeile).toHaveText(satz);
+	await expect(page.getByText('jetzt zweimal'), 'Emma hat nur noch eines').toHaveCount(0);
 	await scanneWieScanner(page, buch.a);
 	await steht(`„${buch.titel}“ ausgeliehen an Emma`);
 	expect(offen(buch.a)).toBe('1');

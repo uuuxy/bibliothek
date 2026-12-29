@@ -82,7 +82,7 @@ export function erzeugeOmniboxAntwort({
 			ladeLeser(daten.student, daten.abholbereit);
 		}
 		// Erst nach dem Laden des Lesers: Es leert die Zeilen des vorigen.
-		hinweise.nachDerBuchung(daten.book, hinweisAmBuch(daten));
+		hinweise.nachDerBuchung(daten.book, hinweisAmBuch(daten), !daten.fremdrueckgabe);
 	}
 
 	// Das Fenster „Achtung! Vorgemerkt!“: nach einer Rückgabe und nach dem Scan, der ein Buch zurückholt.

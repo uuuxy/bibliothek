@@ -1898,7 +1898,8 @@ Die Theke zeigt je Hinweis eine Zeile über dem Konto, mit dem Titel (`utils/aus
 `OmniboxThekeHinweise.svelte`). Bei diesen dreien blitzt sie orange und hält die Reihe wartender Scans
 an wie bei der Fremdrückgabe. Die Zeilen stehen, bis ein anderer Leser geladen oder das Konto geschlossen wird:
 Beim Bücherstapel kommt der nächste Scan nach einer Sekunde, eine Zeile bis zum nächsten Scan
-läse niemand. Wer das Buch zurücknimmt (erneut scannen), nimmt seine Zeilen mit. Eine Snackbar
+läse niemand. Wer das Buch zurücknimmt (erneut scannen), nimmt seine Zeilen mit; „jetzt zweimal“ geht
+auch, wenn das Kind stattdessen das andere Exemplar zurückgibt. Eine Snackbar
 ginge nicht: „Only one snackbar may be displayed at a time" (M3, Snackbar, Guidelines), und sie
 verschwindet von selbst. Belegt: `internal/repository/buch_in_klasse_pg_test.go`,
 `internal/api/theke/auflagen_theke_pg_test.go`, `frontend/src/lib/stores/omniboxAusgabeHinweise.test.js`,

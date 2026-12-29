@@ -5,6 +5,7 @@ import {
 	ausgabeHinweiseAus,
 	hinweisAmBuch,
 	ohneExemplar,
+	nachRueckgabe,
 	stelltAusleiheInFrage
 } from './ausgabeHinweise.js';
 
@@ -61,6 +62,23 @@ describe('Hinweise zu einem ausgegebenen Schulbuch', () => {
 		expect(ohneExemplar(liste, { id: 'ex-7' })).toEqual([liste[1]]);
 		expect(ohneExemplar(liste, undefined)).toEqual(liste);
 		expect(ohneExemplar(liste, { id: '' })).toEqual(liste);
+	});
+
+	it('nimmt nach der Rückgabe eine Zeile „jetzt zweimal“ des Titels weg, die eigene zuerst', () => {
+		const zeile = (/** @type {string} */ id, titel = 'Mathe 8') =>
+			ausgabeHinweiseAus({ book: { id, titel }, doppelt_hinweis: true }, 'Ida')[0];
+		// Drei Exemplare: Das erste trug keine Zeile, zwei bleiben, der Satz stimmt noch.
+		const drei = [zeile('ex-2'), zeile('ex-3')];
+		expect(nachRueckgabe(drei, { id: 'ex-1', titel: 'Mathe 8' })).toEqual([drei[1]]);
+		expect(nachRueckgabe(drei, { id: 'ex-3', titel: 'Mathe 8' })).toEqual([drei[0]]);
+		expect(nachRueckgabe([drei[1]], { id: 'ex-1', titel: 'Mathe 8' })).toEqual([]);
+		// Ein anderer Titel und ein anderer Hinweis zum selben bleiben stehen.
+		const bleibt = [
+			zeile('ex-e', 'Englisch 8'),
+			{ exemplar: 'ex-2', art: /** @type {const} */ ('klasse'), text: 'a' }
+		];
+		expect(nachRueckgabe(bleibt, { id: 'ex-1', titel: 'Mathe 8' })).toEqual(bleibt);
+		expect(nachRueckgabe(bleibt, undefined)).toEqual(bleibt);
 	});
 });
 

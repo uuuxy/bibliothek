@@ -2,7 +2,7 @@
 // Hinweise zu gescannten Büchern (utils/ausgabeHinweise.js). Nur der Omnibox-Store lädt diese Datei
 // (frontend-hygiene-omnibox-teile.test.js).
 
-import { ohneExemplar } from '../utils/ausgabeHinweise.js';
+import { nachRueckgabe, ohneExemplar } from '../utils/ausgabeHinweise.js';
 
 /** @typedef {import('../utils/ausgabeHinweise.js').AusgabeHinweis} AusgabeHinweis */
 
@@ -32,11 +32,13 @@ export function erzeugeOmniboxHinweise({ leseLeser }) {
 		},
 		/**
 		 * Nach der Buchung eines Buchs: Seine alten Zeilen weichen den neuen.
-		 * @param {{ id?: string, barcode_id?: string } | undefined} buch
+		 * @param {{ id?: string, barcode_id?: string, titel?: string } | undefined} buch
 		 * @param {AusgabeHinweis[]} neu
+		 * @param {boolean} [zurueckgegeben] Der Leser an der Theke hatte es und gab es zurück
 		 */
-		nachDerBuchung(buch, neu) {
-			zuBuechern = [...ohneExemplar(zuBuechern, buch), ...neu];
+		nachDerBuchung(buch, neu, zurueckgegeben = false) {
+			const bleibt = zurueckgegeben ? nachRueckgabe : ohneExemplar;
+			zuBuechern = [...bleibt(zuBuechern, buch), ...neu];
 		},
 		/** Das Konto wechselt oder schließt, oder die Schnellrückgabe beginnt oder endet. */
 		leereZuBuechern() {
