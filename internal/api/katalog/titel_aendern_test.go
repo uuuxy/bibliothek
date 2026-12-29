@@ -200,7 +200,7 @@ func TestTitelAendern_LeerHeisstBeimAendernNichtVorgabe(t *testing.T) {
 		// Kein einziger gleicheBestandAb-Aufruf darf folgen: Das Feld "stock" fehlt im Rumpf.
 		erwarteFachBekannt(mock, "Mathe")
 		mock.ExpectBegin()
-		beliebig := make([]any, 21) // eine Stelle je Spalte, die Kennung und die genannten Felder
+		beliebig := make([]any, 23) // eine Stelle je Spalte, die Kennung und die genannten Felder
 		for i := range beliebig {
 			beliebig[i] = pgxmock.AnyArg()
 		}
@@ -270,7 +270,7 @@ func TestTitelAendern_LeerHeisstBeimAendernNichtVorgabe(t *testing.T) {
 			if fall.hatAutor {
 				mock.ExpectRollback()
 			} else {
-				beliebig := make([]any, 21)
+				beliebig := make([]any, 23)
 				for i := range beliebig {
 					beliebig[i] = pgxmock.AnyArg()
 				}

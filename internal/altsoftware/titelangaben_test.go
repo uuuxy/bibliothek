@@ -90,6 +90,32 @@ func TestTitelangabenKommenAn(t *testing.T) {
 	}
 }
 
+// Reihe und Sprache stehen dazu in den Feldern des Titels: die Sprache in der Schreibweise des Katalogs,
+// Überlanges gekürzt.
+func TestReiheUndSpracheKommenInDieFelder(t *testing.T) {
+	pool := pgTestPool(t)
+	leereAlles(t, pool)
+	s, _ := testSchreiber(t, pool, nil)
+
+	mit, lang, ohne := titel("1", "Ein Buch", ""), titel("2", "Noch eins", ""), titel("3", "Ein drittes", "")
+	mit.Angaben = map[string]string{"altsoftware_reihe": "Musterreihe", "altsoftware_sprache": "deutsch-französisch"}
+	lang.Angaben = map[string]string{"altsoftware_reihe": strings.Repeat("ü", 300), "altsoftware_sprache": strings.Repeat("ä", 300)}
+	if _, err := s.schreibeBestand(context.Background(), bestand(mit, lang, ohne)); err != nil {
+		t.Fatalf("schreibeBestand: %v", err)
+	}
+	var got string
+	if err := pool.QueryRow(context.Background(), `
+		SELECT string_agg(titel || '|' || coalesce(reihe, 'NULL') || '|' || coalesce(sprache, 'NULL'), chr(10) ORDER BY titel)
+		FROM buecher_titel`).Scan(&got); err != nil {
+		t.Fatal(err)
+	}
+	want := "Ein Buch|Musterreihe|Deutsch, Französisch\nEin drittes|NULL|NULL\nNoch eins|" + strings.Repeat("ü", 255) +
+		"|Ä" + strings.Repeat("ä", maxSprache-1)
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("Reihe und Sprache am Titel (-erwartet +ist):\n%s", diff)
+	}
+}
+
 // Telefon, Bemerkung und Kürzel, wie die bisherige Bibliothekssoftware sie am Leser führt.
 func TestLeserfelderAus(t *testing.T) {
 	z := map[string]string{"Telefon": " 06000 / 1234 ", "Mobiltelefon": "0170 999", "Bemerkung": "Laptop\r\nausgeliehen",

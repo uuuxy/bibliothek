@@ -21,8 +21,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// Der Abgleich der Angaben fragt je Titel nur die DNB und trägt Autor, Verlag und Jahr in leere
-// Felder ein. Echte Datenbank, nachgestellte DNB.
+// Der Abgleich der Angaben fragt je Titel nur die DNB und trägt Autor, Verlag, Jahr, Reihe und Sprache in
+// leere Felder ein. Echte Datenbank, nachgestellte DNB.
 
 // dnbSatz ist die Antwort der DNB mit einem Satz zur ISBN.
 func dnbSatz(autor, verlag, jahr string) string {
@@ -250,6 +250,9 @@ func TestErgaenzeFehlendeAngaben_EinLaufUeberDieAuswahl(t *testing.T) {
 	pool := pgtest.Pool(t)
 	leer := angabenTitel(t, pool, "9789991942101", "", "", 0)
 	voll := angabenTitel(t, pool, "9789991942118", "Eigener Autor", "Eigener Verlag", 1999)
+	if _, err := pool.Exec(context.Background(), `UPDATE buecher_titel SET sprache = 'Deutsch' WHERE id = $1`, voll.ID); err != nil {
+		t.Fatal(err)
+	}
 	dnb := &dnbAttrappe{t: t, status: http.StatusOK, rumpf: dnbSatz("Muster, Erika", "Musterverlag", "2021")}
 
 	svc := NewAngabenDienst(pool)

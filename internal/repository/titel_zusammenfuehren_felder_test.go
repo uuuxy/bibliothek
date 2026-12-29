@@ -13,13 +13,14 @@ func text(s string) *string { return &s }
 func TestFuegeTitelZusammen_FuelltLeeresAuf(t *testing.T) {
 	ziel := titelStand{
 		id: "z", titel: "Mathematik 5", medientyp: "Buch", erweitert: "{}",
-		untertitel: text("  "), autor: text("Anna Autorin"),
+		untertitel: text("  "), autor: text("Anna Autorin"), sprache: text("Deutsch"),
 	}
 	quelle := titelStand{
 		id: "q", titel: "Mathematik 5", medientyp: "Buch", erweitert: `{"altsoftware_eigentumsvermerk": "Land"}`,
 		isbn: text("9783060130764"), untertitel: text("Arbeitsheft"), autor: text("A. Autorin"),
 		zweig: text("G"), jahrgangVon: text("5"), jahrgangBis: text("6"), zaehldatum: text("2026-10-01"),
 		coverURL: text("/uploads/cover/q.jpg"), coverStatus: text("FOUND"),
+		reihe: text("Musterreihe"), sprache: text("Englisch"),
 	}
 
 	nachher, uebernommen, abweichend, err := fuegeTitelZusammen(ziel, quelle)
@@ -28,20 +29,21 @@ func TestFuegeTitelZusammen_FuelltLeeresAuf(t *testing.T) {
 	}
 	if wert(nachher.isbn) != "9783060130764" || wert(nachher.untertitel) != "Arbeitsheft" ||
 		wert(nachher.autor) != "Anna Autorin" || nachher.zweig != nil ||
-		wert(nachher.jahrgangVon) != "5" || wert(nachher.coverStatus) != "FOUND" {
+		wert(nachher.jahrgangVon) != "5" || wert(nachher.coverStatus) != "FOUND" ||
+		wert(nachher.reihe) != "Musterreihe" || wert(nachher.sprache) != "Deutsch" {
 		t.Errorf("nachher: %+v", nachher)
 	}
 	if nachher.erweitert != quelle.erweitert {
 		t.Errorf("weitere Angaben %q, erwartet die der Quelle zum Ergänzen", nachher.erweitert)
 	}
 	want := []TitelFeld{
-		{"ISBN", "9783060130764"}, {"Untertitel", "Arbeitsheft"}, {"Zähldatum", "01.10.2026"},
+		{"ISBN", "9783060130764"}, {"Untertitel", "Arbeitsheft"}, {"Reihe", "Musterreihe"}, {"Zähldatum", "01.10.2026"},
 		{"Jahrgang", "5–6"}, {"Cover", ""},
 	}
 	if !slices.Equal(uebernommen, want) {
 		t.Errorf("übernommen %+v, erwartet %+v", uebernommen, want)
 	}
-	wantAb := []TitelAbweichung{{"Schulzweig", "alle", "G"}, {"Autor", "Anna Autorin", "A. Autorin"}}
+	wantAb := []TitelAbweichung{{"Schulzweig", "alle", "G"}, {"Autor", "Anna Autorin", "A. Autorin"}, {"Sprache", "Deutsch", "Englisch"}}
 	if !slices.Equal(abweichend, wantAb) {
 		t.Errorf("abweichend %+v, erwartet %+v", abweichend, wantAb)
 	}

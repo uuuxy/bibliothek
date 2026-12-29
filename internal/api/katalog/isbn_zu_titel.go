@@ -59,6 +59,8 @@ func (t *Tueren) schreibeTitelAusMetadaten(ctx context.Context, isbn string, met
 		Fach:             kanonisch[meta.Fach],
 		Untertitel:       meta.Untertitel,
 		Listenpreis:      listenpreis,
+		Reihe:            meta.Reihe,
+		Sprache:          meta.Sprache,
 	})
 	if err != nil {
 		return isbnZuTitelAntwort{}, err

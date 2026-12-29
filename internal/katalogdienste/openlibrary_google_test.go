@@ -164,6 +164,7 @@ func TestSucheBeiGoogle(t *testing.T) {
 								"title": "Google Book",
 								"subtitle": "Google Subtitle",
 								"authors": ["Google Author"],
+								"language": "tr",
 								"imageLinks": {
 									"thumbnail": "http://thumbnail.cover",
 									"smallThumbnail": "http://small.thumbnail.cover"
@@ -201,6 +202,9 @@ func TestSucheBeiGoogle(t *testing.T) {
 		}
 		if ergebnis.Autor != "Google Author" {
 			t.Errorf("sucheBeiGoogle(…).Autor = '%s', erwartet 'Google Author'", ergebnis.Autor)
+		}
+		if ergebnis.Sprache != "Türkisch" {
+			t.Errorf("sucheBeiGoogle(…).Sprache = %q, erwartet %q", ergebnis.Sprache, "Türkisch")
 		}
 		if ergebnis.CoverURL != "https://thumbnail.cover" {
 			t.Errorf("ergebnis.CoverURL = '%s', erwartet 'https://thumbnail.cover'", ergebnis.CoverURL)

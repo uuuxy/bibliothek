@@ -66,3 +66,25 @@ func TestSchreibeTitelAusMetadaten_UntertitelUndLadenpreis(t *testing.T) {
 		t.Errorf("vorhandener Titel: untertitel=%v listenpreis=%v, erwartet „Gepflegt“ und 20.00", u, p)
 	}
 }
+
+// Reihe und Sprache der DNB stehen am Titel, den das Bestellen anlegt.
+func TestSchreibeTitelAusMetadaten_ReiheUndSprache(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+
+	resp, err := srv.schreibeTitelAusMetadaten(context.Background(), "9783551555551", &katalogdienste.MetadatenErgebnis{
+		Titel: "Wolkenkind", Reihe: "Musterreihe", Sprache: "Deutsch, Türkisch",
+	})
+	if err != nil {
+		t.Fatalf("anlegen: %v", err)
+	}
+	var got string
+	if err := pool.QueryRow(context.Background(), `SELECT concat_ws('|', reihe, sprache) FROM buecher_titel WHERE id = $1`,
+		resp.TitelID).Scan(&got); err != nil {
+		t.Fatal(err)
+	}
+	if want := "Musterreihe|Deutsch, Türkisch"; got != want {
+		t.Errorf("am Titel %q, erwartet %q", got, want)
+	}
+}

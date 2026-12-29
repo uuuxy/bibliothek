@@ -25,6 +25,11 @@ type titelsucheFaelle struct {
 		JahrgangVon   *int     `json:"jahrgang_von"`
 		JahrgangBis   *int     `json:"jahrgang_bis"`
 		Schlagworte   []string `json:"schlagworte"`
+		Reihe         string   `json:"reihe"`
+		Sprache       string   `json:"sprache"`
+		// Suchwoerter nennt, wo gesetzt, die Wörter, die die Suche im Browser mit dem Titel bekommt; sonst
+		// sind es seine Schlagworte.
+		Suchwoerter []string `json:"suchwoerter"`
 	} `json:"titel"`
 	Faelle []struct {
 		Fall    string   `json:"fall"`
@@ -101,6 +106,35 @@ func TestTitelsuche_GemeinsameFaelle(t *testing.T) {
 	}
 }
 
+// Der Browser sucht in den Wörtern, die der Server mit dem Titel liefert. Die Fall-Liste nennt sie; hier
+// kommen sie aus der Datenbank.
+func TestTitelsuche_SuchwoerterWieInDerFallListe(t *testing.T) {
+	f := leseTitelsucheFaelle(t)
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	tx := beginne(t, pool)
+	defer func() {
+		if err := tx.Rollback(ctx); err != nil {
+			t.Errorf("zurückrollen: %v", err)
+		}
+	}()
+	_, ids := legeFallTitelAn(ctx, t, tx, f)
+
+	geliefert, err := ladeSuchwoerterDerTitel(ctx, tx, ids)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, titel := range f.Titel {
+		erwartet := titel.Suchwoerter
+		if erwartet == nil {
+			erwartet = titel.Schlagworte
+		}
+		if got := geliefert[ids[i]]; !slices.Equal(got, erwartet) {
+			t.Errorf("%s: Suchwörter %q, erwartet %q", titel.ID, got, erwartet)
+		}
+	}
+}
+
 // legeFallTitelAn legt die Titel der Fall-Liste an. Es liefert zu jeder Kennung den Namen des
 // Titels in der Fall-Liste und die Kennungen in der Reihenfolge der Liste.
 func legeFallTitelAn(ctx context.Context, t *testing.T, d Datenbank, f titelsucheFaelle) (map[string]string, []string) {
@@ -118,10 +152,10 @@ func legeFallTitelAn(ctx context.Context, t *testing.T, d Datenbank, f titelsuch
 		}
 		var id string
 		if err := d.QueryRow(ctx, `INSERT INTO buecher_titel
-			(titel, autor, subject, isbn, signatur, ist_lernmittel, jahrgang_von, jahrgang_bis)
-			VALUES ($1, NULLIF($2, ''), NULLIF($3, ''), NULLIF($4, ''), NULLIF($5, ''), $6, $7, $8)
+			(titel, autor, subject, isbn, signatur, ist_lernmittel, jahrgang_von, jahrgang_bis, reihe, sprache)
+			VALUES ($1, NULLIF($2, ''), NULLIF($3, ''), NULLIF($4, ''), NULLIF($5, ''), $6, $7, $8, $9, $10)
 			RETURNING id::text`, titel.Titel, titel.Autor, titel.Subject, titel.ISBN, titel.Signatur,
-			titel.IstLernmittel, titel.JahrgangVon, titel.JahrgangBis).Scan(&id); err != nil {
+			titel.IstLernmittel, titel.JahrgangVon, titel.JahrgangBis, titel.Reihe, titel.Sprache).Scan(&id); err != nil {
 			t.Fatalf("Titel %s anlegen: %v", titel.ID, err)
 		}
 		for _, wort := range titel.Schlagworte {

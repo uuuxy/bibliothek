@@ -30,8 +30,8 @@ func (a *TitelAbfragen) legeTitelZeileAn(ctx context.Context, eintrag KatalogTit
 	}
 
 	abfrage := `
-		INSERT INTO buecher_titel (isbn, titel, autor, cover_url, subject, track, last_counted, medientyp, erweiterte_eigenschaften, jahrgang_von, jahrgang_bis, untertitel, verlag, erscheinungsjahr, signatur, ist_lernmittel, auflage, listenpreis, mehrjahresband)
-		VALUES (NULLIF($1, ''), $2, $3, $4, NULLIF($5, ''), $6, NULLIF($7::text, '')::date, $8, $9, NULLIF($10, 0), NULLIF($11, 0), $12, $13, $14, NULLIF($15, ''), $16, NULLIF($17, ''), $18, $19)
+		INSERT INTO buecher_titel (isbn, titel, autor, cover_url, subject, track, last_counted, medientyp, erweiterte_eigenschaften, jahrgang_von, jahrgang_bis, untertitel, verlag, erscheinungsjahr, signatur, ist_lernmittel, auflage, listenpreis, mehrjahresband, reihe, sprache)
+		VALUES (NULLIF($1, ''), $2, $3, $4, NULLIF($5, ''), $6, NULLIF($7::text, '')::date, $8, $9, NULLIF($10, 0), NULLIF($11, 0), $12, $13, $14, NULLIF($15, ''), $16, NULLIF($17, ''), $18, $19, $20, $21)
 		RETURNING id`
 
 	medientyp := eintrag.Medientyp
@@ -80,7 +80,7 @@ func (a *TitelAbfragen) legeTitelZeileAn(ctx context.Context, eintrag KatalogTit
 		eintrag.IstLernmittel,
 		eintrag.Auflage,
 		eintrag.Listenpreis,
-		eintrag.Mehrjahresband,
+		eintrag.Mehrjahresband, eintrag.Reihe, eintrag.Sprache,
 	).Scan(&id)
 	if err != nil {
 		return "", fmt.Errorf("buch konnte nicht erstellt werden: %w", uebersetzeDatenbankfehler(err))

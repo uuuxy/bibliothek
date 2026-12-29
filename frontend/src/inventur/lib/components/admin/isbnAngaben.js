@@ -17,6 +17,8 @@ function felderAus(daten) {
 		['author', daten.author],
 		['verlag', daten.verlag],
 		['erscheinungsjahr', jahr > 0 ? jahr : undefined],
+		['reihe', daten.reihe],
+		['sprache', daten.sprache],
 		['coverUrl', daten.coverUrl],
 		['subject', daten.subject],
 		['jahrgangVon', bis && von],

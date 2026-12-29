@@ -22,6 +22,8 @@ const DIENSTE = {
 		author: 'Autor A',
 		verlag: 'Verlag A',
 		jahr: '2001',
+		reihe: 'Reihe A',
+		sprache: 'Englisch',
 		jahrgangVon: 7,
 		jahrgangBis: 10,
 		preis: 12.5
@@ -40,7 +42,14 @@ const abfragenZu = (isbn) =>
 
 /** Eine neue Maske, in der zur ISBN A schon abgefragt ist. */
 async function nachAbfrageA() {
-	const formular = /** @type {any} */ ({ id: null, isbn: A, title: '', author: '' });
+	const formular = /** @type {any} */ ({
+		id: null,
+		isbn: A,
+		title: '',
+		author: '',
+		reihe: '',
+		sprache: ''
+	});
 	const abfrage = erzeugeIsbnAbfrage(
 		() => formular,
 		() => undefined
@@ -50,6 +59,8 @@ async function nachAbfrageA() {
 	expect(formular).toMatchObject({
 		title: 'Buch A',
 		author: 'Autor A',
+		reihe: 'Reihe A',
+		sprache: 'Englisch',
 		jahrgangVon: 7,
 		jahrgangBis: 10
 	});
@@ -82,6 +93,10 @@ describe('isbnAbfrage: eine andere ISBN in derselben Maske', () => {
 			'',
 			undefined,
 			undefined
+		]);
+		expect([formular.reihe, formular.sprache], 'Reihe und Sprache des ersten Buchs').toEqual([
+			'',
+			''
 		]);
 		expect([formular.jahrgangVon, formular.jahrgangBis], 'der Jahrgang des ersten Buchs').toEqual([
 			undefined,

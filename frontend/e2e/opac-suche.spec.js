@@ -40,6 +40,31 @@ test('OPAC: öffentliche Suche ohne Login zeigt Verfügbarkeit, leakt keine Pers
 	}
 });
 
+// Reihe und Fremdsprache stehen in keinem Titel und finden das Buch trotzdem; die Kachel nennt beide.
+test('OPAC: findet über Reihe und Sprache und nennt sie am Buch', async ({ page }) => {
+	const s = uniqueSuffix();
+	seedSQL(`
+        WITH t AS (
+            INSERT INTO buecher_titel (titel, autor, reihe, sprache)
+            VALUES ('Opac Zuckerfest ${s}', 'Reihenautor ${s}', 'Opacreihe ${s}', 'türkisch')
+            RETURNING id
+        )
+        INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
+        SELECT id, 'OPACR-${s}', true FROM t;
+    `);
+
+	await page.goto('/katalog');
+	const feld = page.getByPlaceholder('Titel, Autor oder ISBN eingeben …');
+	for (const suche of [`opacreihe ${s}`, `türkisch ${s}`]) {
+		await feld.fill(suche);
+		await expect(page.getByRole('heading', { name: `Opac Zuckerfest ${s}` }), suche).toBeVisible();
+		await expect(page.getByText(`Reihe: Opacreihe ${s}`)).toBeVisible();
+		await expect(page.getByText('Sprache: Türkisch', { exact: true })).toBeVisible();
+		await feld.fill('');
+		await expect(page.getByText(`Reihe: Opacreihe ${s}`)).toHaveCount(0);
+	}
+});
+
 // Schulbücher der Lernmittelfreiheit werden klassensatzweise zugeteilt, nicht
 // recherchiert. Im öffentlichen Katalog würden sie die Treffer der Freihand-
 // Bibliothek zuschütten — bei Klassensatzstärke sind das hunderte Titel.

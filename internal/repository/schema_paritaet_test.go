@@ -34,7 +34,7 @@ var nichtVonAendereTitel = map[string]string{
 	"erstellt_am":   "wird beim Anlegen gesetzt und danach nie wieder",
 	"sort_order":    "laufende Nummer aus dem Anlegen (SERIAL), ohne Schreiber; die Dublettenkontrolle liest sie als Reihenfolge des Anlegens",
 	"search_vector": "GENERATED ALWAYS — Postgres pflegt die Spalte, ein Schreibversuch wäre ein Fehler",
-	"suchtext":      "GENERATED ALWAYS wie search_vector, aus Titel, Autor, Fach und Signatur (Migration 186)",
+	"suchtext":      "GENERATED ALWAYS wie search_vector, aus Titel, Autor, Fach, Signatur, Reihe und Sprache (Migration 221)",
 	"cover_status":  "gehört der asynchronen Cover-Beschaffung (internal/service/cover.go)",
 	"angaben_abgleich_isbn": "gehört dem Abgleich der Angaben (internal/service/angaben.go, VermerkeAngabenAbgleich); " +
 		"eine neue ISBN aus der Titelmaske holt den Titel von selbst wieder in seine Auswahl",
@@ -122,7 +122,7 @@ func sqlVonAendereTitel(t *testing.T) string {
 	// AnyArg für jedes Argument: Hier zählt die Anweisung, nicht was hineinfließt. Ohne diese Zeile
 	// erwartet pgxmock null Argumente und bricht ab; der Test wäre rot, ohne etwas über das Schema zu
 	// sagen.
-	beliebig := make([]any, 21) // 20 Werte und die Namen der Felder, die die Änderung nennt
+	beliebig := make([]any, 23) // 22 Werte und die Namen der Felder, die die Änderung nennt
 	for i := range beliebig {
 		beliebig[i] = pgxmock.AnyArg()
 	}

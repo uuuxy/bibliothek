@@ -98,6 +98,13 @@
 		/>
 	</div>
 
+	<!-- Über beide findet die Suche den Titel. Die Schreibweise der Sprache ordnet die Datenbank
+	     (sprachen_normalform). -->
+	<div class="grid grid-cols-2 gap-4">
+		<Feld id="buch-reihe" etikett="Reihe" bind:value={formular.reihe} />
+		<Feld id="buch-sprache" etikett="Sprache" bind:value={formular.sprache} />
+	</div>
+
 	<!-- Auflage und Listenpreis beschreiben diese Ausgabe. Die Auflage unterscheidet zwei gleich
 	     heißende Schulbücher; der Listenpreis ist, was ein Ersatz heute kostet. Leer heißt dort
 	     „nicht erfasst": Dann rechnet der Schadensersatz mit dem Kaufpreis, eine 0 ergäbe 0,00 €. -->

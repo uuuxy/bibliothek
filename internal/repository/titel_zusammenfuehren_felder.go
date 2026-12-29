@@ -34,6 +34,7 @@ type titelStand struct {
 	istLernmittel, mehrjahresband                                           bool
 	isbn, untertitel, autor, verlag, erscheinungsjahr, auflage, listenpreis *string
 	signatur, fach, zweig, coverURL, coverStatus, zaehldatum                *string
+	reihe, sprache                                                          *string
 	jahrgangVon, jahrgangBis, ausleiheGeloeschter                           *string
 }
 
@@ -47,6 +48,8 @@ var auffuellbar = []struct {
 	{"Autor", func(t *titelStand) **string { return &t.autor }},
 	{"Verlag", func(t *titelStand) **string { return &t.verlag }},
 	{"Erscheinungsjahr", func(t *titelStand) **string { return &t.erscheinungsjahr }},
+	{"Reihe", func(t *titelStand) **string { return &t.reihe }},
+	{"Sprache", func(t *titelStand) **string { return &t.sprache }},
 	{"Auflage", func(t *titelStand) **string { return &t.auflage }},
 	{"Listenpreis", func(t *titelStand) **string { return &t.listenpreis }},
 	{"Signatur", func(t *titelStand) **string { return &t.signatur }},
@@ -186,7 +189,7 @@ func (t titelStand) alsProtokoll() map[string]any {
 		{"erscheinungsjahr", t.erscheinungsjahr}, {"auflage", t.auflage}, {"listenpreis", t.listenpreis},
 		{"signatur", t.signatur}, {"subject", t.fach}, {"track", t.zweig}, {"cover_url", t.coverURL},
 		{"last_counted", t.zaehldatum}, {"jahrgang_von", t.jahrgangVon}, {"jahrgang_bis", t.jahrgangBis},
-		{"letzte_ausleihe_geloeschter", t.ausleiheGeloeschter},
+		{"letzte_ausleihe_geloeschter", t.ausleiheGeloeschter}, {"reihe", t.reihe}, {"sprache", t.sprache},
 	} {
 		if !leer(f.wert) {
 			felder[f.schluessel] = *f.wert
@@ -202,12 +205,12 @@ func ladeTitelStand(ctx context.Context, tx pgx.Tx, id string) (titelStand, erro
 		SELECT titel, medientyp, erweiterte_eigenschaften::text, ist_lernmittel, mehrjahresband,
 		       isbn, untertitel, autor, verlag, erscheinungsjahr::text, auflage, listenpreis::text,
 		       signatur, subject, track, cover_url, cover_status, last_counted::text,
-		       jahrgang_von::text, jahrgang_bis::text, letzte_ausleihe_geloeschter::text
+		       jahrgang_von::text, jahrgang_bis::text, letzte_ausleihe_geloeschter::text, reihe, sprache
 		FROM buecher_titel WHERE id = $1`, id).Scan(
 		&t.titel, &t.medientyp, &t.erweitert, &t.istLernmittel, &t.mehrjahresband,
 		&t.isbn, &t.untertitel, &t.autor, &t.verlag, &t.erscheinungsjahr, &t.auflage, &t.listenpreis,
 		&t.signatur, &t.fach, &t.zweig, &t.coverURL, &t.coverStatus, &t.zaehldatum,
-		&t.jahrgangVon, &t.jahrgangBis, &t.ausleiheGeloeschter)
+		&t.jahrgangVon, &t.jahrgangBis, &t.ausleiheGeloeschter, &t.reihe, &t.sprache)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return t, ErrTitelNichtGefunden
 	}
@@ -229,13 +232,14 @@ func schreibeTitelStand(ctx context.Context, tx pgx.Tx, t titelStand) error {
 			jahrgang_von = $14::integer, jahrgang_bis = $15::integer, mehrjahresband = $17,
 			ist_lernmittel = $18,
 			letzte_ausleihe_geloeschter = greatest(letzte_ausleihe_geloeschter, $19::timestamptz),
+			reihe = $20, sprache = $21,
 			erweiterte_eigenschaften = $16::jsonb || erweiterte_eigenschaften
 		WHERE id = $1`,
 		t.id, t.isbn, t.untertitel, t.autor, t.verlag, t.erscheinungsjahr,
 		t.auflage, t.listenpreis, t.signatur, t.fach,
 		t.coverURL, t.coverStatus, t.zaehldatum,
 		t.jahrgangVon, t.jahrgangBis, t.erweitert, t.mehrjahresband, t.istLernmittel,
-		t.ausleiheGeloeschter)
+		t.ausleiheGeloeschter, t.reihe, t.sprache)
 	if err != nil {
 		return fmt.Errorf("titel zusammenführen: ziel schreiben: %w", err)
 	}

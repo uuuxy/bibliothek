@@ -48,8 +48,13 @@ type KatalogTitel struct {
 	// verschiedene Aussagen, und der Unterschied steht am Ende in einem Bescheid an
 	// Erziehungsberechtigte. Bei nil weicht die Staffel auf den Kaufpreis aus und sagt
 	// das; bei 0 nennte sie 0,00 €.
-	Listenpreis             *betrag.Cent   `json:"listenpreis" db:"listenpreis"`
-	Verlag                  string         `json:"verlag" db:"verlag"`
+	Listenpreis *betrag.Cent `json:"listenpreis" db:"listenpreis"`
+	Verlag      string       `json:"verlag" db:"verlag"`
+	// Reihe ohne Bandzählung („Königs Erläuterungen“) und Sprache des Textes („Deutsch, Französisch“),
+	// in der Form, in die die Datenbank sie bringt (titel_text_in_normalform). Die Katalogliste lässt sie
+	// leer: Dort zählen sie nur für die Suche und stehen in Suchwoerter.
+	Reihe                   string         `json:"reihe" db:"reihe"`
+	Sprache                 string         `json:"sprache" db:"sprache"`
 	Erscheinungsjahr        int            `json:"erscheinungsjahr" db:"erscheinungsjahr"`
 	ErweiterteEigenschaften map[string]any `json:"erweiterteEigenschaften" db:"erweiterte_eigenschaften"`
 	// Schlagworte stehen in einer eigenen Tabelle. nil heißt „keine
@@ -57,7 +62,8 @@ type KatalogTitel struct {
 	// vorhandenen unangetastet. Eine leere Liste ist eine Aussage — keine Schlagworte.
 	Schlagworte []string `json:"schlagworte"`
 	// Suchwoerter: die Wörter, über die die Katalogsuche im Browser den Titel findet —
-	// seine Schlagworte und die Verweise darauf (ladeSuchwoerterDerTitel). Nur in
+	// seine Schlagworte, die Verweise darauf, seine Reihe und seine Sprachen außer Deutsch
+	// (ladeSuchwoerterDerTitel). Nur in
 	// der Katalogliste. Ein Suchindex, keine Anzeige und kein Schreibweg: Ein Verweis ist
 	// kein Schlagwort des Titels, und das Speichern liest das Feld nicht.
 	Suchwoerter []string `json:"suchwoerter,omitempty"`

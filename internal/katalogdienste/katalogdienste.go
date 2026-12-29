@@ -46,7 +46,11 @@ type MetadatenErgebnis struct {
 	JahrgangBis int    `json:"jahrgangBis"`
 	Verlag      string `json:"verlag"`
 	Jahr        string `json:"jahr"`
-	Zielgruppe  string `json:"zielgruppe"` // Altersempfehlung des Verlags, z. B. "ab 10 Jahre" (DNB 653)
+	// Reihe ohne Bandzählung und Sprache des Textes als deutsche Namen („Deutsch, Englisch“); leer,
+	// wenn die Quelle nichts nennt.
+	Reihe      string `json:"reihe"`
+	Sprache    string `json:"sprache"`
+	Zielgruppe string `json:"zielgruppe"` // Altersempfehlung des Verlags, z. B. "ab 10 Jahre" (DNB 653)
 	// Preis ist der DNB-Ladenpreis (MARC21 020 $c) als Vorschlag. 0 = keiner ermittelbar.
 	// Er gilt zum Erscheinungszeitpunkt und ist nicht der Schulpreis — die Oberflaeche
 	// darf ihn nur vorschlagen, nie als erfasste Ausgabe verbuchen.

@@ -98,7 +98,8 @@ sie. Über 255 Zeichen kürzt die Übernahme und vermerkt es im Protokoll.
 **Weitere Angaben am Titel:** Reihe, Sprache, Umfang, Annotation, Beigaben, Erscheinungsort, Fußnote und
 die übrigen Spalten, für die das Programm kein Feld hat, stehen nach der Übernahme unverändert bei der
 Herkunft des Titels (`buecher_titel.erweiterte_eigenschaften`, Schlüssel `altsoftware_…`,
-`internal/altsoftware/titelangaben.go`). Die Oberfläche zeigt sie nicht. Reihe und Sprache sind am Titel
+`internal/altsoftware/titelangaben.go`). Die Oberfläche zeigt sie nicht, bis auf Reihe und Sprache: Sie
+kommen dazu in die Felder des Titels (FACHKONZEPT.md §13). In der bisherigen Bibliothekssoftware sind beide
 Nummern; als Wort kommen sie mit, wenn die Mappe die Tabellen `Reihe` und `Sprache` trägt.
 **Angaben am Leser:** Die Bemerkung kommt in das Feld der Akte, samt drei Info-Feldern der bisherigen Bibliothekssoftware, das
 Telefon ebenso, beim Kollegium dazu das Geburtsdatum. Die E-Mail eines Schülers kommt als die seiner

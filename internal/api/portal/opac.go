@@ -29,8 +29,10 @@ type OPACTitel struct {
 	Autor      string `json:"autor"`
 	ISBN       string `json:"isbn,omitempty"`
 	CoverURL   string `json:"cover_url,omitempty"`
-	Verfuegbar int    `json:"verfuegbar"` // Exemplare, die gerade ausleihbar sind
-	Gesamt     int    `json:"gesamt"`     // alle Exemplare
+	Reihe      string `json:"reihe,omitempty"`
+	Sprache    string `json:"sprache,omitempty"` // fehlt am nur deutschen Buch
+	Verfuegbar int    `json:"verfuegbar"`        // Exemplare, die gerade ausleihbar sind
+	Gesamt     int    `json:"gesamt"`            // alle Exemplare
 	// Vormerkbar: Keins ist frei, aber auf eins lässt sich warten. Sind alle gesperrt, wartete ein
 	// Schüler vergeblich.
 	Vormerkbar bool `json:"vormerkbar"`
@@ -40,6 +42,7 @@ type OPACTitel struct {
 func opacTitelAus(t repository.KatalogTreffer) OPACTitel {
 	return OPACTitel{
 		ID: t.ID, Titel: t.Titel, Autor: t.Autor, ISBN: t.ISBN, CoverURL: t.CoverURL,
+		Reihe: t.Reihe, Sprache: t.Sprache,
 		Verfuegbar: t.Verfuegbar, Gesamt: t.Gesamt,
 		Vormerkbar: t.Verfuegbar == 0 && t.Erwartbar > 0,
 	}

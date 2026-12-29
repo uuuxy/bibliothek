@@ -1,12 +1,14 @@
 package portal
 
 import (
+	"encoding/json"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
+	"bibliothek/internal/repository"
 
 	"github.com/pashagolub/pgxmock/v6"
 )
@@ -25,5 +27,23 @@ func TestOPACSuche_ZuLangerSuchtextFragtDieDatenbankNicht(t *testing.T) {
 	s.OPACSuche()(rec, httptest.NewRequest("GET", "/api/public/opac/suche?q="+strings.Repeat("ä", opacSuchtextMax+1), nil))
 	if rec.Code != 200 || strings.TrimSpace(rec.Body.String()) != "[]" {
 		t.Errorf("Status %d, Antwort %q, erwartet 200 mit leerer Liste", rec.Code, rec.Body.String())
+	}
+}
+
+// Die Kachel zeigt je eine Zeile für Reihe und Sprache; fehlt die Angabe, fehlt der Schlüssel.
+func TestOPACTitel_ReiheUndSprache(t *testing.T) {
+	mit, err := json.Marshal(opacTitelAus(repository.KatalogTreffer{ID: "1", Reihe: "Musterreihe", Sprache: "Türkisch"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(mit), `"reihe":"Musterreihe","sprache":"Türkisch"`) {
+		t.Errorf("Antwort %s, erwartet Reihe und Sprache", mit)
+	}
+	ohne, err := json.Marshal(opacTitelAus(repository.KatalogTreffer{ID: "2"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(ohne), "reihe") || strings.Contains(string(ohne), "sprache") {
+		t.Errorf("Antwort %s, erwartet beide Schlüssel nur mit Wert", ohne)
 	}
 }

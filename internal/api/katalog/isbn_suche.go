@@ -55,6 +55,8 @@ func (t *Tueren) ISBNSuche() http.HandlerFunc {
 			"jahrgangBis":         ergebnis.JahrgangBis,
 			"verlag":              ergebnis.Verlag,
 			"jahr":                ergebnis.Jahr,
+			"reihe":               ergebnis.Reihe,
+			"sprache":             ergebnis.Sprache,
 			"zielgruppe":          ergebnis.Zielgruppe,
 			"preis":               ergebnis.Preis,
 			"lernmittelVorschlag": ergebnis.IstSchulbuch,

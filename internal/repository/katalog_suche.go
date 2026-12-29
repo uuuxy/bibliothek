@@ -12,7 +12,10 @@ import (
 // und Zählwerte, keine Ausleih- und keine Personendaten.
 type KatalogTreffer struct {
 	ID, Titel, Autor, ISBN, CoverURL string
-	Verfuegbar, Gesamt, ImZulauf     int
+	Reihe                            string
+	// Sprache ist leer, wenn das Buch nur deutsch ist oder die Sprache unbekannt.
+	Sprache                      string
+	Verfuegbar, Gesamt, ImZulauf int
 	// Erwartbar zählt die Exemplare, auf die sich warten lässt (sqlExemplarErwartbar).
 	Erwartbar int
 }
@@ -69,7 +72,8 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 	rows, err := q.Query(ctx, fmt.Sprintf(`
 		WITH %s
 		SELECT bt.id, bt.titel, COALESCE(bt.autor, ''), COALESCE(bt.isbn, ''),
-		       COALESCE(bt.cover_url, ''),
+		       COALESCE(bt.cover_url, ''), COALESCE(bt.reihe, ''),
+		       CASE WHEN fremdsprachen(bt.sprache) <> '' THEN bt.sprache ELSE '' END,
 		       `+sqlFilterVerfuegbar+` AS verfuegbar,
 		       COUNT(e.id) FILTER (WHERE %s) AS gesamt,
 		       %s AS im_zulauf,
@@ -79,7 +83,7 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 		LEFT JOIN buecher_exemplare e ON e.titel_id = bt.id
 		LEFT JOIN ausleihen a ON a.exemplar_id = e.id AND a.rueckgabe_am IS NULL
 		WHERE %s
-		GROUP BY bt.id, bt.titel, bt.autor, bt.isbn, bt.cover_url
+		GROUP BY bt.id, bt.titel, bt.autor, bt.isbn, bt.cover_url, bt.reihe, bt.sprache
 		ORDER BY %s
 		LIMIT %d`,
 		woerterSQL, SQLExemplarImBestand, sqlFilterImZulauf, strings.Join(bedingungen, " AND "), ordnung, s.Grenze), args...)
@@ -92,7 +96,7 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 	gesamt := 0
 	for rows.Next() {
 		var t KatalogTreffer
-		if err := rows.Scan(&t.ID, &t.Titel, &t.Autor, &t.ISBN, &t.CoverURL,
+		if err := rows.Scan(&t.ID, &t.Titel, &t.Autor, &t.ISBN, &t.CoverURL, &t.Reihe, &t.Sprache,
 			&t.Verfuegbar, &t.Gesamt, &t.ImZulauf, &t.Erwartbar, &gesamt); err != nil {
 			return nil, 0, fmt.Errorf("katalogtreffer lesen: %w", err)
 		}

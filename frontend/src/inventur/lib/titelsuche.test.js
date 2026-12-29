@@ -211,7 +211,7 @@ describe('buecherSuchen: geteilte Fälle mit dem Server', () => {
 		istLernmittel: t.ist_lernmittel,
 		jahrgangVon: t.jahrgang_von ?? 0,
 		jahrgangBis: t.jahrgang_bis ?? 0,
-		suchwoerter: t.schlagworte
+		suchwoerter: t.suchwoerter ?? t.schlagworte
 	}));
 
 	it('hat dieselben Kürzel wie die Fall-Liste', () => {

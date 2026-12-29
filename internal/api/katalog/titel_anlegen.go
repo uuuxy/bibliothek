@@ -200,6 +200,8 @@ func (t *Tueren) TitelAnlegen() http.HandlerFunc {
 			Listenpreis:             eingabe.Listenpreis,
 			Verlag:                  strings.TrimSpace(eingabe.Verlag),
 			Erscheinungsjahr:        eingabe.Erscheinungsjahr,
+			Reihe:                   strings.TrimSpace(eingabe.Reihe),
+			Sprache:                 strings.TrimSpace(eingabe.Sprache),
 			Signatur:                strings.TrimSpace(eingabe.Signatur),
 			ErweiterteEigenschaften: eingabe.ErweiterteEigenschaften,
 			Schlagworte:             schlagworte,
@@ -263,6 +265,8 @@ type titelAnfrage struct {
 	Listenpreis             *betrag.Cent   `json:"listenpreis"`
 	Verlag                  string         `json:"verlag"`
 	Erscheinungsjahr        int            `json:"erscheinungsjahr"`
+	Reihe                   string         `json:"reihe"`
+	Sprache                 string         `json:"sprache"`
 	Signatur                string         `json:"signatur"`
 	ErweiterteEigenschaften map[string]any `json:"erweiterteEigenschaften"`
 	// Schlagworte: Zeiger aus demselben Grund wie Bestand — „nicht mitgeschickt" (nil)

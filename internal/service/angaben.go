@@ -14,8 +14,8 @@ import (
 	"bibliothek/internal/repository"
 )
 
-// AngabenDienst ergänzt im Hintergrund leere Angaben der Titel aus der DNB: Autor, Verlag und
-// Jahr. Ein Feld mit eigenem Eintrag bleibt stehen. Neue Angaben über vorhandene holt nur der Knopf
+// AngabenDienst ergänzt im Hintergrund leere Angaben der Titel aus der DNB: Autor, Verlag, Jahr,
+// Reihe und Sprache. Ein Feld mit eigenem Eintrag bleibt stehen. Neue Angaben über vorhandene holt nur der Knopf
 // neben der ISBN in „Titel bearbeiten“, wo sie jemand vor dem Speichern sieht.
 type AngabenDienst struct {
 	pool db.Pool
@@ -41,7 +41,7 @@ const angabenAbgleichTakt = time.Second
 // dann auf, statt jeden übrigen Titel bis zur Zeitgrenze warten zu lassen; der nächste fragt weiter.
 const angabenAusfallGrenze = 3
 
-// angabeHoechstlaenge ist die Breite der Spalten autor und verlag in Zeichen (schema.sql). Eine
+// angabeHoechstlaenge ist die Breite der Spalten autor, verlag und reihe in Zeichen (schema.sql). Eine
 // längere Angabe bleibt draußen, statt das Schreiben der übrigen scheitern zu lassen.
 const angabeHoechstlaenge = 255
 
@@ -162,5 +162,7 @@ func angabenAus(treffer *katalogdienste.MetadatenErgebnis) repository.TitelAngab
 		Autor:            passt(treffer.Autor),
 		Verlag:           passt(treffer.Verlag),
 		Erscheinungsjahr: treffer.Erscheinungsjahr(),
+		Reihe:            passt(treffer.Reihe),
+		Sprache:          treffer.Sprache,
 	}
 }

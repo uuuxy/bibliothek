@@ -50,22 +50,26 @@ test.describe.serial('Round-Trip-Sonde migrierter Felder', () => {
 		`);
 	});
 
-	test('Buch anlegen: Bestand und Zähldatum kommen in der DB an', async ({ page }) => {
+	test('Buch anlegen: Reihe, Sprache, Bestand und Zähldatum kommen in der DB an', async ({
+		page
+	}) => {
 		await uiLogin(page);
 		await page.goto('/medienkatalog');
 		await titelVerwaltung(page);
 		await page.getByRole('button', { name: 'Titel anlegen' }).first().click();
 		await page.locator('#buch-titel').fill(`RT Neu ${s}`);
 		await page.locator('#buch-isbn').fill(ISBN);
+		await page.getByLabel('Reihe', { exact: true }).fill(`RT Reihe ${s}`);
+		await page.getByLabel('Sprache', { exact: true }).fill('deutsch-türkisch');
 		await page.locator('#buch-signatur').fill('BIB Rt');
 		await page.locator('#buch-bestand').fill('3');
 		await page.locator('#buch-zaehldatum').fill('2026-08-25');
 		await page.getByRole('button', { name: 'Speichern' }).click();
 		await expect(page.getByText(`RT Neu ${s}`).first()).toBeVisible({ timeout: 10000 });
 		const row = querySQL(
-			`SELECT last_counted::text || '|' || (SELECT count(*) FROM buecher_exemplare e WHERE e.titel_id = t.id) FROM buecher_titel t WHERE titel = 'RT Neu ${s}'`
+			`SELECT last_counted::text || '|' || (SELECT count(*) FROM buecher_exemplare e WHERE e.titel_id = t.id) || '|' || reihe || '|' || sprache FROM buecher_titel t WHERE titel = 'RT Neu ${s}'`
 		);
-		expect(row).toBe('2026-08-25|3');
+		expect(row).toBe(`2026-08-25|3|RT Reihe ${s}|Deutsch, Türkisch`);
 	});
 
 	// Die Wahl „Lernmittel" und das Kästchen „Mehrjahresband" stehen in der Gruppe „An der

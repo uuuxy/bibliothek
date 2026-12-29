@@ -67,6 +67,45 @@ describe('OpacSuche: Zahl der Treffer', () => {
 	});
 });
 
+// Reihe und Sprache stehen zwischen Autor und Bestand, jede nur, wo der Server sie nennt.
+describe('OpacSuche: Reihe und Sprache', () => {
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+	});
+
+	it('zeigt beide Zeilen am Treffer, der sie trägt, und sonst keine', async () => {
+		vi.useFakeTimers();
+		const basis = { autor: 'Erika Muster', verfuegbar: 2, gesamt: 2 };
+		stelleSuche(
+			vi.fn(async () => ({
+				ok: true,
+				json: async () => [
+					{ ...basis, id: 'a', titel: 'Buch A', reihe: 'EinFach Deutsch' },
+					{ ...basis, id: 'b', titel: 'Buch B', sprache: 'Deutsch, Türkisch' },
+					{ ...basis, id: 'c', titel: 'Buch C' }
+				],
+				headers: new Headers({ 'X-Treffer-Gesamt': '3' })
+			}))
+		);
+		const screen = render(OpacSuche);
+		await suche(screen, 'Buch');
+
+		const zeilen = ['Buch A', 'Buch B', 'Buch C'].map((titel) =>
+			[
+				.../** @type {HTMLElement} */ (
+					screen.getByRole('heading', { name: titel }).parentElement
+				).querySelectorAll('p')
+			].map((p) => p.textContent)
+		);
+		expect(zeilen).toEqual([
+			['Erika Muster', 'Reihe: EinFach Deutsch', '2 von 2 verfügbar'],
+			['Erika Muster', 'Sprache: Deutsch, Türkisch', '2 von 2 verfügbar'],
+			['Erika Muster', '2 von 2 verfügbar']
+		]);
+	});
+});
+
 // Der Katalog hat keine Anmeldung und keine Live-Leitung: Von einem Update erfährt ein offenes
 // Fenster nur aus der Antwort auf die Suche.
 describe('OpacSuche: neue Fassung', () => {

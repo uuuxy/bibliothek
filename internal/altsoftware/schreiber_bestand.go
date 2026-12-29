@@ -19,9 +19,9 @@ const sqlTitelEinfuegen = `
 	INSERT INTO buecher_titel
 		(titel, untertitel, autor, isbn, verlag, erscheinungsjahr,
 		 medientyp, signatur, erweiterte_eigenschaften, erstellt_am,
-		 ist_lernmittel, subject, jahrgang_von, jahrgang_bis, auflage)
+		 ist_lernmittel, subject, jahrgang_von, jahrgang_bis, auflage, reihe, sprache)
 	VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,
-	        $11, NULLIF($12, ''), NULLIF($13, 0), NULLIF($14, 0), $15)
+	        $11, NULLIF($12, ''), NULLIF($13, 0), NULLIF($14, 0), $15, $16, $17)
 	RETURNING id`
 
 // etikett_gedruckt ($7): Altbestand trägt seine Etiketten aus der bisherigen Bibliothekssoftware physisch; als ungedruckt stünde er
@@ -226,7 +226,7 @@ func (l *bestandslauf) schreibeTitel(
 		jahrOderNil(t.Erscheinungsjahr),
 		f.medientyp, f.signatur, eigenschaften, l.s.opt.Jetzt,
 		lern.IstLernmittel, kanonisch[lern.Fach], lern.JahrgangVon, lern.JahrgangBis,
-		f.auflage,
+		f.auflage, f.reihe, f.sprache,
 	).Scan(&titelID)
 	if err != nil {
 		return "", nil, reservierteISBN, fmt.Errorf("beim Titel %q: %w", f.titel, err)
@@ -334,48 +334,6 @@ func (ab *Altbestand) lernmittelFuer(titelID string) (lernmittelfelder, bool) {
 		lern.IstLernmittel = true
 	}
 	return lern, ausSchlagworten
-}
-
-// titelfelder sind die auf Spaltenbreite gebrachten Textfelder eines Titels.
-type titelfelder struct {
-	titel      string
-	untertitel *string
-	autor      *string
-	verlag     *string
-	signatur   *string
-	auflage    *string
-	medientyp  string
-}
-
-func (l *bestandslauf) felder(t Titel) titelfelder {
-	k := func(feld, wert string, grenze int) string {
-		return uebernahme.Kuerze(uebernahme.Kuerzung{Protokoll: l.s.prot, QuellID: t.ID, Kennung: t.ISBN, Feld: feld, Wert: wert, Max: grenze})
-	}
-	kn := func(feld, wert string, grenze int) *string {
-		return uebernahme.KuerzeNullbar(uebernahme.Kuerzung{Protokoll: l.s.prot, QuellID: t.ID, Kennung: t.ISBN, Feld: feld, Wert: wert, Max: grenze})
-	}
-
-	f := titelfelder{
-		titel:      k("titel", t.Haupttitel, uebernahme.MaxFreitext),
-		untertitel: kn("untertitel", t.Untertitel, uebernahme.MaxFreitext),
-		autor:      kn("autor", t.Autor, uebernahme.MaxFreitext),
-		verlag:     kn("verlag", l.ab.Verlage[t.VerlagID], uebernahme.MaxFreitext),
-		signatur:   kn("signatur", l.ab.Signaturen[t.ID], uebernahme.MaxFreitext),
-		// Die Datenbank bringt nur Titel, Untertitel, Autor und Verlag selbst in die Form der
-		// Titeltexte; die Auflage vergleicht die Dublettenkontrolle im Wortlaut.
-		auflage:   kn("auflage", repository.TiteltextNormalform(t.Auflage), uebernahme.MaxAuflage),
-		medientyp: "Buch",
-	}
-	// buecher_titel.titel ist NOT NULL; ein Katalogeintrag ohne Aufschrift wäre in der
-	// Oberfläche eine leere Zeile, die niemand zuordnen kann.
-	if f.titel == "" {
-		f.titel = "[ohne Titel, die bisherige Bibliothekssoftware " + t.ID + "]"
-		l.s.prot.Warnung(t.ID, t.ISBN, "Haupttitel ist leer, Platzhalter eingesetzt")
-	}
-	if name := l.ab.Medienarten[t.MedienartID]; name != "" {
-		f.medientyp = k("medientyp", name, uebernahme.MaxMedientyp)
-	}
-	return f
 }
 
 // erworbenAm liefert das Zugangsdatum; ohne lesbaren Wert das Datum des Laufs.

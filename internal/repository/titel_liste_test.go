@@ -36,11 +36,11 @@ func TestTitelAbfragen_LadeTitelListe(t *testing.T) {
 				"id", "isbn", "title", "author", "signatur", "cover_url", "subject", "track", "ist_lernmittel",
 				"verfuegbar", "gesamt", "verliehen", "im_zulauf", "last_counted", "sort_order", "medientyp", "jahrgang_von", "jahrgang_bis",
 				"untertitel", "verlag", "erscheinungsjahr", "erweiterte_eigenschaften", "auflage",
-				"listenpreis", "mehrjahresband", "werk_id", "werk_rang",
+				"listenpreis", "mehrjahresband", "reihe", "sprache", "werk_id", "werk_rang",
 			}).AddRow(
 				"book-1", "123", "Algebra", "Smith", "SIG-1", "url", "Math", "A", false,
 				2, 3, 1, 0, &zuletztGezaehlt, 1, "Buch", 5, 6,
-				"", "", 2020, map[string]any{}, "4. Aufl. 2023", nil, false, "werk-1", 2,
+				"", "", 2020, map[string]any{}, "4. Aufl. 2023", nil, false, "", "", "werk-1", 2,
 			))
 		mock.ExpectQuery(`SELECT tsw.titel_id.+FROM schlagworte sw`).
 			WithArgs([]string{"book-1"}).
@@ -295,11 +295,11 @@ func TestTitelAbfragen_LadeTitelNachIDs(t *testing.T) {
 				"id", "isbn", "title", "author", "signatur", "cover_url", "subject", "track", "ist_lernmittel",
 				"verfuegbar", "gesamt", "verliehen", "im_zulauf", "last_counted", "sort_order", "medientyp", "jahrgang_von", "jahrgang_bis",
 				"untertitel", "verlag", "erscheinungsjahr", "erweiterte_eigenschaften", "auflage",
-				"listenpreis", "mehrjahresband", "werk_id", "werk_rang",
+				"listenpreis", "mehrjahresband", "reihe", "sprache", "werk_id", "werk_rang",
 			}).AddRow(
 				"book-1", "123", "Algebra", "Smith", "SIG-1", "url", "Math", "A", false,
 				2, 3, 1, 0, &zuletztGezaehlt, 1, "Buch", 5, 6,
-				"", "", 2020, map[string]any{}, "4. Aufl. 2023", nil, false, "", 0,
+				"", "", 2020, map[string]any{}, "4. Aufl. 2023", nil, false, "Musterreihe", "Deutsch", "", 0,
 			))
 		// Das Feld „Standort" der Titelmaske öffnet mit den Standorten aus dem Einzelabruf.
 		mock.ExpectQuery(`SELECT e.titel_id::text, e.standort.+FROM buecher_exemplare e`).

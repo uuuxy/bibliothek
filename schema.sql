@@ -505,6 +505,13 @@ COMMENT ON TABLE werke IS
     'Ein Buch über seinen Auflagen (Migration 148): Titel mit derselben werk_id sind '
     'Auflagen desselben Buchs. Geschrieben nur über repository/auflagen.go.';
 
+-- Migration 221: die Sprachen eines Titels außer Deutsch, für die Titelsuche und die Trefferliste des
+-- offenen Katalogs. Fast jeder Titel ist deutsch; „deutsch“ fände sonst das ganze Haus.
+CREATE OR REPLACE FUNCTION fremdsprachen(sprache text)
+RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT array_to_string(array_remove(string_to_array(coalesce(sprache, ''), ', '), 'Deutsch'), ', ')
+$$;
+
 -- Table: buecher_titel (Master book catalog metadata)
 -- Under the strict rule: metadata is separated from physical copies
 CREATE TABLE buecher_titel (
@@ -537,6 +544,11 @@ CREATE TABLE buecher_titel (
     -- eigener Titel mit eigener ISBN; dieses Feld ist das, was die beiden Zeilen in einer
     -- Liste unterscheidbar macht.
     auflage VARCHAR(50),
+    -- Migration 221: die Reihe ohne Bandzählung („Königs Erläuterungen“) und die Sprache des Textes in
+    -- der Form von sprachen_normalform („Deutsch, Französisch“). NULL heißt unbekannt, bei der Reihe
+    -- auch: keine.
+    reihe VARCHAR(255),
+    sprache VARCHAR(255),
     -- Migration 148: das Buch, zu dem diese Auflage gehört. NULL heißt:
     -- keine andere Auflage zugeordnet. Geschrieben nur über internal/repository/auflagen.go, nicht
     -- über AendereTitel; ein Werk löscht nur diese Datei, nachdem sie den letzten Titel gelöst
@@ -567,14 +579,17 @@ CREATE TABLE buecher_titel (
             coalesce(isbn, '')
         )
     ) STORED,
-    -- Migration 186: Titel, Autor, Fach und Signatur nach suchnorm, getrennt durch einen
-    -- Zeilenumbruch, für die Titelsuche des Programms (repository.sqlTextfelderEnthalten). Ein
-    -- Suchwort enthält keinen Zeilenumbruch und trifft deshalb nie über zwei Felder hinweg.
+    -- Migration 186 und 221: Titel, Autor, Fach, Signatur, Reihe und die Sprachen außer Deutsch nach
+    -- suchnorm, getrennt durch einen Zeilenumbruch, für die Titelsuche des Programms
+    -- (repository.sqlTextfelderTreffen). Ein Suchwort enthält keinen Zeilenumbruch und trifft deshalb
+    -- nie über zwei Felder hinweg.
     suchtext TEXT GENERATED ALWAYS AS (
         suchnorm(coalesce(titel, '')) || E'\n' ||
         suchnorm(coalesce(autor, '')) || E'\n' ||
         suchnorm(coalesce(subject, '')) || E'\n' ||
-        suchnorm(coalesce(signatur, ''))
+        suchnorm(coalesce(signatur, '')) || E'\n' ||
+        suchnorm(coalesce(reihe, '')) || E'\n' ||
+        suchnorm(fremdsprachen(sprache))
     ) STORED
 );
 
@@ -646,6 +661,19 @@ RETURNS text LANGUAGE sql IMMUTABLE STRICT AS $$
         ' ', 'g')), NFC)
 $$;
 
+-- Migration 221: Sprachen eines Titels: Jede beginnt groß und steht einmal da, getrennt durch ein Komma.
+-- Der Bindestrich trennt nur nach einem ganzen Namen auf „sch“ („deutsch-englisch“); „Serbo-Kroatisch“
+-- bleibt eine Sprache.
+CREATE OR REPLACE FUNCTION sprachen_normalform(roh text)
+RETURNS text LANGUAGE sql IMMUTABLE STRICT AS $$
+    SELECT string_agg(name, ', ' ORDER BY nr)
+    FROM (SELECT upper(left(wort, 1)) || substr(wort, 2) AS name, min(nr) AS nr
+          FROM regexp_split_to_table(titeltext_normalform(roh),
+              '\s*[,;/+]\s*|(?<=sch)\s*-\s*|\s+und\s+') WITH ORDINALITY AS t(wort, nr)
+          WHERE wort <> ''
+          GROUP BY name) AS sprachen
+$$;
+
 CREATE OR REPLACE FUNCTION titel_text_in_normalform()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -653,11 +681,13 @@ BEGIN
     NEW.untertitel := titeltext_normalform(NEW.untertitel);
     NEW.autor := titeltext_normalform(NEW.autor);
     NEW.verlag := titeltext_normalform(NEW.verlag);
+    NEW.reihe := nullif(titeltext_normalform(NEW.reihe), '');
+    NEW.sprache := sprachen_normalform(NEW.sprache);
     RETURN NEW;
 END $$;
 
 CREATE TRIGGER trg_titel_text_normalform
-BEFORE INSERT OR UPDATE OF titel, untertitel, autor, verlag ON buecher_titel
+BEFORE INSERT OR UPDATE OF titel, untertitel, autor, verlag, reihe, sprache ON buecher_titel
 FOR EACH ROW EXECUTE FUNCTION titel_text_in_normalform();
 
 CREATE INDEX idx_buecher_titel_search ON buecher_titel USING GIN (search_vector);
@@ -2121,7 +2151,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('217_haendlermail_nennt_die_schule.sql'),
 ('218_haendlermail_ohne_bogen_im_text.sql'),
 ('219_name_und_geburtsdatum_nur_unter_schuelern.sql'),
-('220_hinweis_am_exemplar.sql')
+('220_hinweis_am_exemplar.sql'),
+('221_reihe_und_sprache_am_titel.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

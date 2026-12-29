@@ -67,6 +67,7 @@ func (c *MetadatenClient) sucheBeiGoogle(kontext context.Context, isbn string) (
 				Titel      string   `json:"title"`
 				Untertitel string   `json:"subtitle"`
 				Autoren    []string `json:"authors"`
+				Sprache    string   `json:"language"`
 				Bilder     struct {
 					Vorschau       string `json:"thumbnail"`
 					KleineVorschau string `json:"smallThumbnail"`
@@ -98,5 +99,6 @@ func (c *MetadatenClient) sucheBeiGoogle(kontext context.Context, isbn string) (
 		Untertitel: angaben.Untertitel,
 		Autor:      autor,
 		CoverURL:   coverBild,
+		Sprache:    spracheAusCodes([]string{angaben.Sprache}),
 	}, nil
 }

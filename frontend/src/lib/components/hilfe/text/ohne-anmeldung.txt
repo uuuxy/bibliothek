@@ -2,7 +2,7 @@
 > Seiten, die jeder öffnen kann
 ## Öffentlicher Katalog | Adresse unter Einstellungen › Erreichbarkeit & Alarme | -
 ~ OPAC, Schüler, Eltern, Handy, Katalog
-> Schüler und Eltern suchen nach Titel, Autor, Schlagwort oder ISBN und sehen, ob das Buch da ist.
+> Schüler und Eltern suchen nach Titel, Autor, Schlagwort, Reihe, Sprache oder ISBN und sehen, ob das Buch da ist.
 * Keine Schulbücher, keine Namen, keine Ausleihdaten.
 ## Monitor im Flur | Adresse unter Einstellungen › Erreichbarkeit & Alarme | -
 ~ Bildschirm, Anzeige, Buch des Monats

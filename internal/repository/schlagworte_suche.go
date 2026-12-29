@@ -55,9 +55,10 @@ type SchlagwortFilter struct {
 	Wort string `json:"wort"`
 }
 
-// ladeSuchwoerterDerTitel liefert je Titel die Wörter, über die er gefunden wird: seine
-// Schlagworte und die Verweise darauf, alphabetisch. Ein Titel ohne Schlagworte fehlt in
-// der Antwort.
+// ladeSuchwoerterDerTitel liefert je Titel die Wörter, über die er neben Titel, Autor, Fach und
+// Signatur gefunden wird: seine Schlagworte und die Verweise darauf, alphabetisch, dahinter seine
+// Reihe und seine Sprachen außer Deutsch, wie sie im Suchtext der Datenbank stehen (Migration 221).
+// Ein Titel ohne solche Wörter fehlt in der Antwort.
 //
 // Das ist ein Suchindex, keine Anzeige: Ein Verweis ist kein Schlagwort des Titels. Was am
 // Titel steht, liefert LadeSchlagworteDesTitels.
@@ -67,10 +68,15 @@ func ladeSuchwoerterDerTitel(ctx context.Context, q Datenbank, titelIDs []string
 		return woerter, nil
 	}
 	rows, err := q.Query(ctx, `
-		SELECT tsw.titel_id::text, array_agg(sw.wort ORDER BY lower(sw.wort) COLLATE deutsch)
-		FROM `+sqlWortZumTitel+`
-		WHERE tsw.titel_id = ANY($1::uuid[])
-		GROUP BY tsw.titel_id`, titelIDs)
+		WITH worte AS (
+			SELECT tsw.titel_id, array_agg(sw.wort ORDER BY lower(sw.wort) COLLATE deutsch) AS liste
+			FROM `+sqlWortZumTitel+`
+			WHERE tsw.titel_id = ANY($1::uuid[])
+			GROUP BY tsw.titel_id)
+		SELECT t.id::text, array_remove(coalesce(w.liste, '{}') || ARRAY[coalesce(t.reihe, ''), fremdsprachen(t.sprache)], '')
+		FROM buecher_titel t LEFT JOIN worte w ON w.titel_id = t.id
+		WHERE t.id = ANY($1::uuid[])
+		  AND (w.liste IS NOT NULL OR t.reihe IS NOT NULL OR fremdsprachen(t.sprache) <> '')`, titelIDs)
 	if err != nil {
 		return nil, fmt.Errorf("suchwörter der titel lesen: %w", err)
 	}

@@ -7,6 +7,8 @@
 - Titel: „wald“ findet „Der Wald im Winter“.
 - Autor: Vor- oder Nachname genügt.
 - Schlagwort: „Tierwelt“ findet jedes Buch mit diesem Schlagwort. Auch ein Verweis findet es.
+- Reihe: „einfach deutsch“ findet alle Bücher der Reihe „EinFach Deutsch“.
+- Sprache: „türkisch“ findet die Bücher auf Türkisch, auch zweisprachige. „deutsch“ findet das Fach, nicht jedes deutsche Buch.
 - Fach: „mathe“ findet auch „Mathematik“.
 - Jahrgang: Eine Zahl gilt als Jahrgang. „mathe 7“ findet Mathematik in Klasse 7.
 - Signatur: „Kri“ findet alle Bücher dieser Signatur.

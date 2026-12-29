@@ -28,6 +28,8 @@ const TITELANGABEN = [
 	'buch-autor',
 	'buch-verlag',
 	'buch-jahr',
+	'buch-reihe',
+	'buch-sprache',
 	'buch-auflage',
 	'buch-listenpreis',
 	'buch-schlagworte'

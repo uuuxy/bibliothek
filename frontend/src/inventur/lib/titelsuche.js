@@ -164,7 +164,7 @@ function trifftBegriff(b, term, trifftFeld, isbnFormenDesBegriffs, istJahrgang) 
 	if (trifftFeld(b.signatur)) return true;
 	if (b.signaturen?.some((/** @type {{ signatur: string }} */ s) => trifftFeld(s.signatur)))
 		return true;
-	// Schlagworte und die Verweise darauf (docs/OFFEN.md 4.20). Welche Wörter einen
+	// Schlagworte und die Verweise darauf, Reihe und Sprachen außer Deutsch. Welche Wörter einen
 	// Titel finden, entscheidet der Server (repository.ladeSuchwoerterDerTitel) — dieselbe
 	// Regel, nach der die Titel-Verwaltung und das Portal am Server suchen.
 	if (

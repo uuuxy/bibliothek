@@ -122,6 +122,20 @@ func TestISBNSuche_Erfolg(t *testing.T) {
 	}
 }
 
+// Reihe und Sprache füllen die Titelmaske unter den Namen ihrer Felder.
+func TestISBNSuche_ReiheUndSprache(t *testing.T) {
+	rr := findeISBNMitDNB(t, `
+          <datafield tag="041" ind1=" " ind2=" "><subfield code="a">ger</subfield></datafield>
+          <datafield tag="245" ind1="1" ind2="0"><subfield code="a">Woyzeck</subfield></datafield>
+          <datafield tag="490" ind1="0" ind2=" "><subfield code="a">EinFach Deutsch</subfield></datafield>`)
+
+	for _, erwartet := range []string{`"reihe":"EinFach Deutsch"`, `"sprache":"Deutsch"`} {
+		if !strings.Contains(rr.Body.String(), erwartet) {
+			t.Errorf("ISBNSuche: Antwort %s, erwartet darin %s", rr.Body.String(), erwartet)
+		}
+	}
+}
+
 // Nennt der Titel zwei Jahrgänge, trägt die Antwort die Spanne in „jahrgangVon" und
 // „jahrgangBis". Das Titelfeld ist das der DNB zur ISBN 9783141096835.
 func TestISBNSuche_SpanneAusDemTitel(t *testing.T) {

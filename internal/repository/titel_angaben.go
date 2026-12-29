@@ -7,21 +7,25 @@ import (
 
 // Die Felder, die der Abgleich der Angaben ergänzt, gelten als leer nach diesen Bedingungen:
 // beim Auswählen und noch einmal beim Schreiben, weil ein Feld dazwischen von Hand gefüllt sein kann.
-// Autor und Verlag stehen ohne Leerraum am Rand in der Datenbank (titeltext_normalform).
+// Autor und Verlag stehen ohne Leerraum am Rand in der Datenbank (titeltext_normalform); Reihe und
+// Sprache sind dort leer NULL.
 const (
-	sqlAutorLeer  = `COALESCE(autor, '') = ''`
-	sqlVerlagLeer = `COALESCE(verlag, '') = ''`
-	sqlJahrLeer   = `COALESCE(erscheinungsjahr, 0) = 0`
+	sqlAutorLeer   = `COALESCE(autor, '') = ''`
+	sqlVerlagLeer  = `COALESCE(verlag, '') = ''`
+	sqlJahrLeer    = `COALESCE(erscheinungsjahr, 0) = 0`
+	sqlReiheLeer   = `reihe IS NULL`
+	sqlSpracheLeer = `sprache IS NULL`
 )
 
 // angabenAbgleichAuswahl wählt die Titel, deren Angaben der Abgleich aus der DNB ergänzen kann:
-// Autor, Verlag oder Jahr fehlt, und zu ihrer ISBN hat die DNB noch nicht geantwortet. Nach einer
-// berichtigten ISBN kommt ein Titel so von selbst wieder dran.
+// Autor, Verlag, Jahr oder Sprache fehlt, und zu ihrer ISBN hat die DNB noch nicht geantwortet. Nach
+// einer berichtigten ISBN kommt ein Titel so von selbst wieder dran. Eine fehlende Reihe allein ist kein
+// Grund zu fragen: Die meisten Titel gehören zu keiner.
 const angabenAbgleichAuswahl = `
 		SELECT id, isbn FROM buecher_titel
 		WHERE isbn IS NOT NULL AND isbn <> ''
 		  AND isbn IS DISTINCT FROM angaben_abgleich_isbn
-		  AND (` + sqlAutorLeer + ` OR ` + sqlVerlagLeer + ` OR ` + sqlJahrLeer + `)`
+		  AND (` + sqlAutorLeer + ` OR ` + sqlVerlagLeer + ` OR ` + sqlJahrLeer + ` OR ` + sqlSpracheLeer + `)`
 
 // TitelAngaben sind die Angaben der DNB zu einem Titel, die der Abgleich in leere Felder einträgt.
 // Leer und nil heißen: Die DNB nennt nichts.
@@ -29,6 +33,8 @@ type TitelAngaben struct {
 	Autor            string
 	Verlag           string
 	Erscheinungsjahr *int
+	Reihe            string
+	Sprache          string
 }
 
 // LadeTitelFuerAngabenAbgleich liest die Titel aus angabenAbgleichAuswahl.
@@ -46,12 +52,16 @@ func ErgaenzeLeereAngaben(ctx context.Context, db Datenbank, titelID, isbn strin
 		    autor = CASE WHEN `+sqlAutorLeer+` AND $3::text <> '' THEN $3::text ELSE autor END,
 		    verlag = CASE WHEN `+sqlVerlagLeer+` AND $4::text <> '' THEN $4::text ELSE verlag END,
 		    erscheinungsjahr = CASE WHEN `+sqlJahrLeer+` AND $5::int IS NOT NULL THEN $5::int ELSE erscheinungsjahr END,
+		    reihe = CASE WHEN `+sqlReiheLeer+` AND $6::text <> '' THEN $6::text ELSE reihe END,
+		    sprache = CASE WHEN `+sqlSpracheLeer+` AND $7::text <> '' THEN $7::text ELSE sprache END,
 		    aktualisiert_am = CURRENT_TIMESTAMP
 		WHERE id = $1 AND isbn = $2
 		  AND (   `+sqlAutorLeer+` AND $3::text <> ''
 		       OR `+sqlVerlagLeer+` AND $4::text <> ''
-		       OR `+sqlJahrLeer+` AND $5::int IS NOT NULL)`,
-		titelID, isbn, angaben.Autor, angaben.Verlag, angaben.Erscheinungsjahr)
+		       OR `+sqlJahrLeer+` AND $5::int IS NOT NULL
+		       OR `+sqlReiheLeer+` AND $6::text <> ''
+		       OR `+sqlSpracheLeer+` AND $7::text <> '')`,
+		titelID, isbn, angaben.Autor, angaben.Verlag, angaben.Erscheinungsjahr, angaben.Reihe, angaben.Sprache)
 	if err != nil {
 		return false, fmt.Errorf("angaben ergänzen: %w", err)
 	}

@@ -98,7 +98,7 @@ export function bestandHinweis(id, bestand) {
  * leeresBuchFormular: die eine Vorlage für ein neues Buch. Anfangszustand und „Titel anlegen"
  * lesen sie beide, ein neues Feld steht damit an einer Stelle. Einen Jahrgang trägt sie
  * nicht: Ohne Eintrag ist er unbekannt.
- * @returns {{ id: null, isbn: string, title: string, author: string, subject: string, istLernmittel: boolean|null, track: string, mehrjahresband: boolean, stock: number, standort: string, hinweis: string, coverUrl: string, lastCounted: string, medientyp: string, auflage: string, schlagworte: string[], listenpreis: number|null }}
+ * @returns {{ id: null, isbn: string, title: string, author: string, subject: string, istLernmittel: boolean|null, track: string, mehrjahresband: boolean, stock: number, standort: string, hinweis: string, coverUrl: string, lastCounted: string, medientyp: string, reihe: string, sprache: string, auflage: string, schlagworte: string[], listenpreis: number|null }}
  */
 export function leeresBuchFormular() {
 	return {
@@ -121,6 +121,8 @@ export function leeresBuchFormular() {
 		coverUrl: '',
 		lastCounted: '',
 		medientyp: 'Buch',
+		reihe: '',
+		sprache: '',
 		auflage: '',
 		// Schlagworte (Migration 138): Ein neuer Titel beginnt ohne. Eine leere Liste ist
 		// hier richtig — beim Anlegen gibt es nichts, was sie überschreiben könnte.

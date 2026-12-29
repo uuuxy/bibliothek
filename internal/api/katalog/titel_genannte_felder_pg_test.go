@@ -178,6 +178,8 @@ func TestTitelAendern_SchreibtNurDasGenannteFeld(t *testing.T) {
 		"auflage":                 {"2. Aufl.", "auflage", `"2. Aufl."`},
 		"listenpreis":             {19.9, "listenpreis", "19.90"},
 		"mehrjahresband":          {true, "mehrjahresband", "true"},
+		"reihe":                   {"Neue Reihe", "reihe", `"Neue Reihe"`},
+		"sprache":                 {"deutsch/türkisch", "sprache", `"Deutsch, Türkisch"`},
 	}
 	if len(beispiele) != len(repository.TitelFeldNamen()) {
 		t.Errorf("%d Beispiele für %d Felder der Tür", len(beispiele), len(repository.TitelFeldNamen()))

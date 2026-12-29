@@ -173,11 +173,11 @@ func sqlTitelTrifft(alias, eingabe string, start int) (string, []any) {
 	return bedingung, args
 }
 
-// sqlTextfelderTreffen liefert die Bedingungen „Titel, Autor, Fach, Signatur, die eigene Signatur
-// eines Exemplars oder ein Schlagwort trifft das Suchwort“; vergleich ist sqlEnthaelt oder
-// sqlEnthaeltZahl.
-// Die vier Felder stehen schon normalisiert in suchtext (Migration 186): suchnorm je Feld und
-// Titel kostete jede Suche rund 40 ms. Ein Suchwort enthält keinen Zeilenumbruch, den Trenner
+// sqlTextfelderTreffen liefert die Bedingungen „Titel, Autor, Fach, Signatur, Reihe, eine Sprache außer
+// Deutsch, die eigene Signatur eines Exemplars oder ein Schlagwort trifft das Suchwort“; vergleich ist
+// sqlEnthaelt oder sqlEnthaeltZahl.
+// Die Felder des Titels stehen schon normalisiert in suchtext (Migration 186 und 221): suchnorm je
+// Feld und Titel kostete jede Suche rund 40 ms. Ein Suchwort enthält keinen Zeilenumbruch, den Trenner
 // der Felder, und trifft deshalb nie über zwei Felder hinweg.
 func sqlTextfelderTreffen(alias, vergleich string) []string {
 	return []string{

@@ -38,21 +38,23 @@ var buchListenSelect = `
 		COALESCE(bt.jahrgang_von, 0) AS jahrgang_von, COALESCE(bt.jahrgang_bis, 0) AS jahrgang_bis,
 		COALESCE(bt.untertitel, '') AS untertitel, COALESCE(bt.verlag, '') AS verlag,
 		COALESCE(bt.erscheinungsjahr, 0) AS erscheinungsjahr,
-		bt.erweiterte_eigenschaften, COALESCE(bt.auflage, '') AS auflage, bt.listenpreis, bt.mehrjahresband` + buchWerkSpalten + `
+		bt.erweiterte_eigenschaften, COALESCE(bt.auflage, '') AS auflage, bt.listenpreis, bt.mehrjahresband,
+		COALESCE(bt.reihe, '') AS reihe, COALESCE(bt.sprache, '') AS sprache` + buchWerkSpalten + `
 	FROM buecher_titel bt
 	LEFT JOIN buecher_exemplare e ON e.titel_id = bt.id
 	LEFT JOIN ausleihen a ON a.exemplar_id = e.id AND a.rueckgabe_am IS NULL
 `
 
 const buchListenGroupBy = `
-	GROUP BY bt.id, bt.titel, bt.autor, bt.isbn, bt.signatur, bt.cover_url, bt.subject, bt.track, bt.ist_lernmittel, bt.last_counted, bt.sort_order, bt.medientyp, bt.jahrgang_von, bt.jahrgang_bis, bt.untertitel, bt.verlag, bt.erscheinungsjahr, bt.erweiterte_eigenschaften, bt.auflage, bt.listenpreis, bt.mehrjahresband, bt.werk_id
+	GROUP BY bt.id, bt.titel, bt.autor, bt.isbn, bt.signatur, bt.cover_url, bt.subject, bt.track, bt.ist_lernmittel, bt.last_counted, bt.sort_order, bt.medientyp, bt.jahrgang_von, bt.jahrgang_bis, bt.untertitel, bt.verlag, bt.erscheinungsjahr, bt.erweiterte_eigenschaften, bt.auflage, bt.listenpreis, bt.mehrjahresband, bt.reihe, bt.sprache, bt.werk_id
 `
 
 // buchListenSelectSchlank ist die Listen-Variante: gleiche Spaltenzahl und -reihenfolge
 // (scanBuchZeilen bleibt unverändert), aber die schwerste Spalte, erweiterte_eigenschaften
-// (JSONB), kommt als leere Konstante statt vom Server. Die Listen- und Katalogansicht und
-// ihre Suche im Browser nutzen sie nicht; das Detail holt sie per Einzel-Read
-// (LadeTitelNachIDs) mit dem vollen buchListenSelect nach.
+// (JSONB), kommt als leere Konstante statt vom Server, ebenso Reihe und Sprache. Die Listen- und
+// Katalogansicht zeigt sie nicht, und ihre Suche im Browser bekommt Reihe und Sprache als
+// Suchwörter; das Detail holt alle per Einzel-Read (LadeTitelNachIDs) mit dem vollen
+// buchListenSelect nach.
 var buchListenSelectSchlank = `
 	SELECT
 		bt.id, COALESCE(bt.isbn, '') AS isbn, bt.titel AS title, COALESCE(bt.autor, '') AS author,
@@ -67,7 +69,8 @@ var buchListenSelectSchlank = `
 		COALESCE(bt.jahrgang_von, 0) AS jahrgang_von, COALESCE(bt.jahrgang_bis, 0) AS jahrgang_bis,
 		COALESCE(bt.untertitel, '') AS untertitel, COALESCE(bt.verlag, '') AS verlag,
 		COALESCE(bt.erscheinungsjahr, 0) AS erscheinungsjahr,
-		'{}'::jsonb AS erweiterte_eigenschaften, COALESCE(bt.auflage, '') AS auflage, bt.listenpreis, bt.mehrjahresband` + buchWerkSpalten + `
+		'{}'::jsonb AS erweiterte_eigenschaften, COALESCE(bt.auflage, '') AS auflage, bt.listenpreis, bt.mehrjahresband,
+		'' AS reihe, '' AS sprache` + buchWerkSpalten + `
 	FROM buecher_titel bt
 	LEFT JOIN buecher_exemplare e ON e.titel_id = bt.id
 	LEFT JOIN ausleihen a ON a.exemplar_id = e.id AND a.rueckgabe_am IS NULL
@@ -117,6 +120,8 @@ func leseTitelZeilen(zeilen pgx.Rows) ([]KatalogTitel, error) {
 			&eintrag.Auflage,
 			&eintrag.Listenpreis,
 			&eintrag.Mehrjahresband,
+			&eintrag.Reihe,
+			&eintrag.Sprache,
 			&eintrag.WerkID,
 			&eintrag.WerkRang,
 		)

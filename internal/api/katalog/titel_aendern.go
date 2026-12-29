@@ -76,6 +76,8 @@ func (t *Tueren) aendereTitel(antwort http.ResponseWriter, anfrage *http.Request
 		Listenpreis:             eingabe.Listenpreis,
 		Verlag:                  eingabe.Verlag,
 		Erscheinungsjahr:        eingabe.Erscheinungsjahr,
+		Reihe:                   strings.TrimSpace(eingabe.Reihe),
+		Sprache:                 strings.TrimSpace(eingabe.Sprache),
 		Signatur:                strings.TrimSpace(eingabe.Signatur),
 		ErweiterteEigenschaften: eingabe.ErweiterteEigenschaften,
 		Schlagworte:             schlagworte,

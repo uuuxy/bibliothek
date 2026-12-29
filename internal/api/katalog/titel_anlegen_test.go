@@ -261,6 +261,8 @@ func TestTitelAnlegen(t *testing.T) {
 				// einem echten Nachschlagen füllt ihn der DNB-Ladenpreis.
 				pgxmock.AnyArg(),
 				false, // mehrjahresband
+				"",    // reihe
+				"",    // sprache
 			).
 			WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow("11111111-1111-1111-1111-111111111111"))
 		mock.ExpectCommit()

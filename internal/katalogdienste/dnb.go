@@ -89,6 +89,8 @@ type marcBibDaten struct {
 	verlag          string
 	jahr            string
 	isbn            string
+	reihe           string
+	sprachcodes     []string
 	genres          []string
 	// freieWoerter: 653 $a ohne Vorsatz, die Wörter des Verlags („Burgen", „Erste Liebe").
 	// Einträge mit Vorsatz sind Angaben anderer Art: „(Zielgruppe)", „(Lesealter)", „(Produktform)",
@@ -111,6 +113,8 @@ func (b *marcBibDaten) verarbeiteFeld(feld marcDatafield) {
 	switch feld.Tag {
 	case "020":
 		b.verarbeiteISBN(feld.Subfield)
+	case "041":
+		b.verarbeiteSprache(feld.Subfield)
 	case "082":
 		b.verarbeiteSachgruppe(feld.Subfield)
 	case "245":
@@ -119,6 +123,8 @@ func (b *marcBibDaten) verarbeiteFeld(feld marcDatafield) {
 		b.verarbeiteAutor(feld.Subfield)
 	case "260", "264":
 		b.verarbeitePublikation(feld.Subfield)
+	case "490":
+		b.verarbeiteReihe(feld.Subfield)
 	case "655":
 		b.verarbeiteGenre(feld.Subfield)
 	case "653":
@@ -309,6 +315,8 @@ func (c *MetadatenClient) sucheDNB(kontext context.Context, isbn string) (*Metad
 		Autor:        finalerAutor,
 		Verlag:       akk.verlag,
 		Jahr:         akk.jahr,
+		Reihe:        akk.reiheOhneVerlag(),
+		Sprache:      spracheAusCodes(akk.sprachcodes),
 		Zielgruppe:   akk.zielgruppe,
 		Preis:        akk.preis,
 		Stichwoerter: akk.stichwoerter(),

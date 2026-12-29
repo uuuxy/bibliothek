@@ -1,5 +1,5 @@
 {
-	"_zweck": "Geteilte Fälle der Titelsuche: buecherSuchen im Browser (titelsuche.js) und die Bedingung am Server (internal/repository/titelsuche.go) finden zu jeder Suche dieselben Titel. Die Kürzel beider Seiten müssen der Liste hier gleichen. Wo ein Fall eine reihenfolge nennt, ordnen beide Seiten die Treffer so: vorn, wessen Titel mit den meisten eingegebenen Wörtern beginnt, sonst nach dem Titel.",
+	"_zweck": "Geteilte Fälle der Titelsuche: buecherSuchen im Browser (titelsuche.js) und die Bedingung am Server (internal/repository/titelsuche.go) finden zu jeder Suche dieselben Titel. Die Kürzel beider Seiten müssen der Liste hier gleichen. Suchwörter, die ein Titel nicht aus seinen Schlagworten hat, nennt er selbst: Sie kommen aus seiner Reihe und seinen Sprachen außer Deutsch, und der Server liefert sie mit dem Titel. Wo ein Fall eine reihenfolge nennt, ordnen beide Seiten die Treffer so: vorn, wessen Titel mit den meisten eingegebenen Wörtern beginnt, sonst nach dem Titel.",
 	"kuerzel": {
 		"powi": "politik",
 		"mathe": "mathematik",
@@ -159,7 +159,39 @@
 			"ist_lernmittel": false,
 			"jahrgang_von": null,
 			"jahrgang_bis": null,
-			"schlagworte": []
+			"schlagworte": [],
+			"reihe": "Probenreihe",
+			"sprache": "Deutsch",
+			"suchwoerter": ["Probenreihe"]
+		},
+		{
+			"id": "woyzeck",
+			"titel": "Woyzeck",
+			"autor": "Norbert Schläbitz",
+			"subject": "",
+			"isbn": "",
+			"signatur": "",
+			"ist_lernmittel": false,
+			"jahrgang_von": null,
+			"jahrgang_bis": null,
+			"schlagworte": ["Drama"],
+			"reihe": "EinFach Deutsch",
+			"sprache": "Deutsch",
+			"suchwoerter": ["Drama", "EinFach Deutsch"]
+		},
+		{
+			"id": "zuckerfest",
+			"titel": "Das Zuckerfest",
+			"autor": "",
+			"subject": "",
+			"isbn": "",
+			"signatur": "",
+			"ist_lernmittel": false,
+			"jahrgang_von": null,
+			"jahrgang_bis": null,
+			"schlagworte": [],
+			"sprache": "Türkisch, Deutsch",
+			"suchwoerter": ["Türkisch"]
 		}
 	],
 	"faelle": [
@@ -178,7 +210,9 @@
 				"redline6",
 				"action",
 				"blueline",
-				"werkheft"
+				"werkheft",
+				"woyzeck",
+				"zuckerfest"
 			]
 		},
 		{ "fall": "Kürzel und Jahrgang", "suche": "mathe 7", "treffer": ["mathe7"] },
@@ -256,6 +290,20 @@
 		},
 		{ "fall": "führende Null in der Suche", "suche": "red line 02", "treffer": ["redline2"] },
 		{ "fall": "führende Null vor einer längeren Zahl", "suche": "0123", "treffer": ["action"] },
-		{ "fall": "eine Null ist keine leere Zahl", "suche": "werk 0", "treffer": [] }
+		{ "fall": "eine Null ist keine leere Zahl", "suche": "werk 0", "treffer": [] },
+		{ "fall": "Reihe", "suche": "einfach deutsch", "treffer": ["woyzeck"] },
+		{ "fall": "Reihe am Titel ohne Schlagwort", "suche": "probenreihe", "treffer": ["werkheft"] },
+		{ "fall": "Reihe neben dem Titel", "suche": "woyzeck einfach", "treffer": ["woyzeck"] },
+		{
+			"fall": "fremde Sprache, auch am zweisprachigen Buch",
+			"suche": "türkisch",
+			"treffer": ["zuckerfest"]
+		},
+		{ "fall": "fremde Sprache ohne Umlaut", "suche": "turkisch", "treffer": ["zuckerfest"] },
+		{
+			"fall": "Deutsch meint das Fach oder die Reihe, nicht die Sprache",
+			"suche": "deutsch",
+			"treffer": ["raeuber", "woyzeck"]
+		}
 	]
 }

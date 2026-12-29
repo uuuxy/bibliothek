@@ -20,6 +20,8 @@ const titel = () => ({
 	untertitel: '',
 	verlag: 'Klett',
 	erscheinungsjahr: 2019,
+	reihe: '',
+	sprache: 'Deutsch',
 	istLernmittel: true,
 	lastCounted: '2026-01-15T00:00:00Z',
 	listenpreis: 12.5,
@@ -51,6 +53,13 @@ describe('buch_felder: geaenderteFelder', () => {
 		const formular = await oeffne();
 		formular.verlag = 'Cornelsen';
 		expect(geaenderteFelder(formular)).toEqual({ verlag: 'Cornelsen' });
+	});
+
+	it('Reihe und Sprache gehen unter ihren eigenen Namen hinaus', async () => {
+		const formular = await oeffne();
+		formular.reihe = 'EinFach Deutsch';
+		formular.sprache = '';
+		expect(geaenderteFelder(formular)).toEqual({ reihe: 'EinFach Deutsch', sprache: '' });
 	});
 
 	it('zurück auf den alten Wert getippt ist keine Änderung', async () => {

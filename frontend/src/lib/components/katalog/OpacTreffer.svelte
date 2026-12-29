@@ -65,6 +65,13 @@
 				{#if book.autor}
 					<p class="line-clamp-1">{book.autor}</p>
 				{/if}
+				{#if book.reihe}
+					<p class="line-clamp-1">Reihe: {book.reihe}</p>
+				{/if}
+				<!-- Der Server nennt die Sprache nur am Buch, das nicht rein deutsch ist. -->
+				{#if book.sprache}
+					<p class="line-clamp-1">Sprache: {book.sprache}</p>
+				{/if}
 				<p>{book.verfuegbar} von {book.gesamt} verfügbar</p>
 				{#if vorgemerkt}
 					<div class="mt-2">

@@ -40,6 +40,8 @@ var titelFelder = []titelFeld{
 	// Ein Listenpreis ohne Wert (nil) löscht ihn: „nicht erfasst" ist etwas anderes als 0.
 	{"listenpreis", "listenpreis", "$19"},
 	{"mehrjahresband", "mehrjahresband", "$20"},
+	{"reihe", "reihe", "$22"},
+	{"sprache", "sprache", "$23"},
 }
 
 // sqlTitelAendern setzt je Spalte den neuen Wert, wenn $21 ihr Feld nennt, und sonst den, der
@@ -175,6 +177,7 @@ func (a *TitelAbfragen) titelWerte(ctx context.Context, id string, eintrag Katal
 		eintrag.ZuletztGezaehlt, medientyp, eigenschaften, eintrag.JahrgangVon, eintrag.JahrgangBis,
 		eintrag.Untertitel, eintrag.Verlag, eintrag.Erscheinungsjahr, id, eintrag.Signatur,
 		eintrag.IstLernmittel, eintrag.Auflage, eintrag.Listenpreis, eintrag.Mehrjahresband, felder,
+		eintrag.Reihe, eintrag.Sprache,
 	}, nil
 }
 
