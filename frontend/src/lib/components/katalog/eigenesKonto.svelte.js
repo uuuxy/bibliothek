@@ -106,8 +106,7 @@ export function erzeugeEigenesKonto() {
 		} catch (e) {
 			if (meiner !== besuch) return;
 			token = '';
-			// Wer inzwischen wieder sucht, sähe die Absage erst beim nächsten „Vormerken“.
-			if (offen) fehler = fehlertext(e);
+			fehler = fehlertext(e);
 		} finally {
 			if (meiner === besuch) laeuft = false;
 		}
@@ -184,8 +183,9 @@ export function erzeugeEigenesKonto() {
 		get offen() {
 			return offen;
 		},
-		/** Wer die Anmeldung wieder verlässt, will das Buch nicht mehr vormerken. @param {boolean} ja */
+		/** Wer die Anmeldung verlässt, bricht sie ab: Ihre späte Antwort gälte dem Nächsten. @param {boolean} ja */
 		zeige(ja) {
+			if (laeuft && !ja) return beende();
 			offen = ja;
 			vorhaben = null;
 			fehler = '';

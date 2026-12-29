@@ -372,6 +372,28 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		expect(seite.queryByRole('alert')).toBeNull();
 	});
 
+	it.each([
+		['angenommen', () => antwort({ token: 'tok-mia' })],
+		['abgelehnt', () => antwort({ error: 'Benutzername oder Passwort stimmt nicht' }, 401)]
+	])(
+		'bricht die Anmeldung ab, wer sie verlässt: Dem Nächsten gilt ihre Antwort nicht (%s)',
+		async (_, spaet) => {
+			const seite = await oeffneKatalog();
+			await suche(seite);
+			await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
+			const antworte = haltAuf('anmelden');
+			await meldeAn(seite);
+			await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+
+			await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
+			await antworte(spaet());
+			expect(server.vormerkungen).toEqual([]);
+			expect(seite.queryByRole('alert')).toBeNull();
+			await meldeAn(seite);
+			await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
+		}
+	);
+
 	it('nimmt beim Verlassen der Seite die Meldung mit dem Namen weg, auch eine verspätete', async () => {
 		const seite = await oeffneKatalog();
 		await oeffneAusleihen(seite);
@@ -492,7 +514,8 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
 
 		await waitFor(() => expect(meldung()).toBe(grund));
-		expect(seite.getByRole('button', { name: 'Tschick vormerken' })).toBeTruthy();
+		const nochmal = seite.getByRole('button', { name: 'Tschick vormerken' });
+		await waitFor(() => expect(nochmal).toHaveProperty('disabled', false));
 	});
 
 	it('nimmt den Klick auf das nächste Buch an, bevor das erste vorgemerkt ist', async () => {
@@ -508,6 +531,7 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 
 		// Das erste Buch ist gespeichert, die neue Liste noch unterwegs.
 		const antworte = haltAuf('laden');
+		void klicke('Tschick');
 		await klicke('Tschick');
 		await waitFor(() => expect(server.vormerkungen).toHaveLength(1));
 		const standNachDemErsten = antwort(meinKonto());
