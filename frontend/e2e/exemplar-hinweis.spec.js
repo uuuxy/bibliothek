@@ -113,16 +113,22 @@ test('Hinweis: die Theke zeigt ihn bei Ausleihe, Rückgabe und Schnellrückgabe'
 	await expect(name).toBeVisible();
 	await scanneWieScanner(page, buch.a);
 	await expect(zeile).toHaveText(satz);
+	// Vor dem nächsten Scan muss die Antwort dastehen, gebucht ist früher: Nach „jetzt zweimal“ bucht
+	// die Theke keinen wartenden Scan, und dieselbe Nummer fällt bis zur Antwort als Doppelscan weg.
+	const steht = (/** @type {string} */ text) => expect(page.getByText(text)).toBeVisible();
 	// Das zweite Buch geht ohne Zutun hinaus, die Zeile bleibt.
 	await scanneWieScanner(page, buch.b);
-	await expect.poll(() => offen(buch.b)).toBe('1');
+	await steht(`Emma hat „${buch.titel}“ jetzt zweimal`);
+	expect(offen(buch.b)).toBe('1');
 	await expect(zeile).toHaveText(satz);
 
 	await scanneWieScanner(page, buch.a);
-	await expect.poll(() => offen(buch.a)).toBe('0');
+	await steht(`„${buch.titel}“ erfolgreich zurückgegeben`);
+	expect(offen(buch.a)).toBe('0');
 	await expect(zeile).toHaveText(satz);
 	await scanneWieScanner(page, buch.a);
-	await expect.poll(() => offen(buch.a)).toBe('1');
+	await steht(`„${buch.titel}“ ausgeliehen an Emma`);
+	expect(offen(buch.a)).toBe('1');
 
 	await page.keyboard.press('Escape');
 	await expect(name).toBeHidden();

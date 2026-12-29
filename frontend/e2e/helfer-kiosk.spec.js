@@ -103,7 +103,7 @@ test('Helfer: kommt weder per UI noch per API an fremde Bereiche', async ({ page
 test('Helfer: Ein Scan zeigt Name und Klasse ohne Ablehnung, und das Buch ist gebucht', async ({
 	page
 }) => {
-	const { ausweis, buch, nachname } = seedLeserUndBuch();
+	const { ausweis, buch, nachname, titel } = seedLeserUndBuch();
 	seedHelfer();
 	const stoerungen = sammleStoerungen(page, () => 'Theke');
 	await uiLogin(page, HELFER_EMAIL);
@@ -120,7 +120,9 @@ test('Helfer: Ein Scan zeigt Name und Klasse ohne Ablehnung, und das Buch ist ge
 	await expect(page.getByRole('tab')).toHaveCount(0);
 
 	await scanneWieScanner(page, buch);
-	await expect.poll(() => verliehenAn(buch)).toBe(ausweis);
+	// Bis die Antwort dasteht, fällt dieselbe Nummer als Doppelscan weg; gebucht ist früher.
+	await expect(page.getByText(`„${titel}“ ausgeliehen an Hanna`)).toBeVisible();
+	expect(verliehenAn(buch)).toBe(ausweis);
 
 	await scanneWieScanner(page, buch);
 	await expect.poll(() => verliehenAn(buch)).toBe('');
