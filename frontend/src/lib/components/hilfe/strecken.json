@@ -2347,5 +2347,68 @@
 			[-1, 4, "", "", ""]
 		],
 		"ende": "Das Buch ist vorgemerkt und steht unter „Deine Ausleihen“."
+	},
+	"buecherstapel": {
+		"b": 1116,
+		"h": 660,
+		"bilder": [
+			"s-buecherstapel-1",
+			"s-buecherstapel-2",
+			"s-buecherstapel-3",
+			"s-buecherstapel-4",
+			"s-buecherstapel-5",
+			"s-buecherstapel-6"
+		],
+		"stellen": {
+			"s0": {
+				"x": 29.69,
+				"y": 3.64,
+				"b": 7.5,
+				"h": 4.85,
+				"rund": 4,
+				"blick": 33.44
+			},
+			"s1": {
+				"x": 2.15,
+				"y": 14.7,
+				"b": 64.52,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 18.15
+			},
+			"s2": {
+				"x": 41.7,
+				"y": 84.32,
+				"b": 12.25,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 47.83
+			},
+			"s3": {
+				"x": 32.08,
+				"y": 47.65,
+				"b": 30.11,
+				"h": 5.45,
+				"rund": 4,
+				"blick": 47.13
+			},
+			"s4": {
+				"x": 49.94,
+				"y": 64.77,
+				"b": 12.25,
+				"h": 5.45,
+				"rund": 999,
+				"blick": 56.06
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Bücherstapel", "unten"],
+			[0, 1, "s1", "Bücher scannen", "unten"],
+			[1, 2, "s2", "Standort ändern", "oben"],
+			[2, 3, "s3", "Standort eintragen", "unten"],
+			[2, 4, "s4", "Standort ändern", "oben"],
+			[-1, 5, "", "", ""]
+		],
+		"ende": "Alle vier Bücher haben den neuen Standort."
 	}
 }

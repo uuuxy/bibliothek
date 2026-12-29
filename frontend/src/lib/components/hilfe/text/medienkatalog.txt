@@ -172,6 +172,7 @@
 ## Bücherstapel | Medienkatalog › Bücherstapel | view_books+edit_copies|delete_copies
 ~ mehrere Bücher auf einmal, verschiedene Titel, aussondern, aussortieren, ausmustern, umstellen, Regal umräumen
 > Bücher nacheinander scannen, auch verschiedene, und dann zusammen umstellen oder löschen.
+@ klick buecherstapel
 1. Klick auf „Bücherstapel“ und scanne die Bücher nacheinander. Das neueste steht oben.
 2. Wähl unten, was mit ihnen geschehen soll, zum Beispiel „Standort ändern“.
 3. Trag den neuen Standort ein und klick auf „Standort ändern“.
@@ -182,5 +183,5 @@
 * Soll ein Buch nicht mit, nimm seinen Haken weg.
 * Was keinen Haken mehr hat, verschwindet mit dem nächsten Scan. So fängst du einfach einen neuen Stapel an.
 * Der Stapel bleibt liegen, wenn du zwischendurch an die Theke gehst. Beim Abmelden ist er weg.
-! Ein Buch bleibt nach dem Löschen in der Liste: Es ist verliehen. Buch erst die Rückgabe, dann lösch es noch einmal.
+! Ein Buch bleibt nach dem Löschen in der Liste: Es ist verliehen. Nimm es erst an der Theke zurück, dann lösch es noch einmal.
 ! Ein Buch kommt nicht in die Liste: Die Meldung nennt den Grund, zum Beispiel, dass es schon ausgesondert ist.

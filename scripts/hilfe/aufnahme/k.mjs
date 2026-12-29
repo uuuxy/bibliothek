@@ -50,10 +50,10 @@ async function bilde(p, name, clip, maus) {
 	if (drueber.length) console.log(`  ÜBER DEM FENSTER (${name}): ${drueber.join(' | ')}`);
 	await p.screenshot({ path: O + `roh/${name}.png`, animations: 'disabled', clip });
 }
-/** ueber: { Eintrag: Locator | null }; raum: Ausschnitt, sonst das offene Fenster oder der Inhalt.
+/** ueber: { Eintrag: Locator | null }; raum: Ausschnitt, sonst das offene Fenster oder der Inhalt; luft: Rand um ihn.
  *  ecken: { Eintrag: 'unten' | 'rechts' | 'daneben' }, wo die Zahl steht, wenn sie sonst auf einer anderen oder auf Text läge;
  *  'daneben' für bloßen Text (Reiter, Überschrift), an dem die Zahl auf der Ecke den letzten Buchstaben verdeckte. */
-export async function karte(p, name, { raum, ueber = {}, rand = 14, bis, fokus = false, ecken = {} } = {}) {
+export async function karte(p, name, { raum, ueber = {}, rand = 14, bis, fokus = false, ecken = {}, luft } = {}) {
 	const b = blatt('karte', name); raum ??= await raumVon(p);
 	const kasten = await raum.boundingBox(); const stellen = {}, ohne = []; let unten = 0;
 	for (const e of b.eintraege) {
@@ -64,7 +64,7 @@ export async function karte(p, name, { raum, ueber = {}, rand = 14, bis, fokus =
 		stellen[e] = k; unten = Math.max(unten, k.y2);
 	}
 	const H = p.viewportSize().height, B = p.viewportSize().width;
-	const inhalt = (await raum.getAttribute('id')) === 'hauptinhalt', r0 = inhalt ? -1 : 4; const clip = { x: Math.max(0, kasten.x - r0), y: Math.max(0, kasten.y - 4) }; clip.width = Math.min(B - clip.x, kasten.width + 2 * r0);
+	const inhalt = (await raum.getAttribute('id')) === 'hauptinhalt', r0 = luft ?? (inhalt ? -1 : 4); const clip = { x: Math.max(0, kasten.x - r0), y: Math.max(0, kasten.y - 4) }; clip.width = Math.min(B - clip.x, kasten.width + 2 * r0);
 	clip.height = Math.min(H - clip.y, bis ? (await bis.first().boundingBox()).y + (await bis.first().boundingBox()).height + rand - clip.y : Math.max(unten + rand + 14 - clip.y, 120));
 	const pz = (v, g) => +((v / g) * 100).toFixed(2); const aus = {};
 	for (const [e, k] of Object.entries(stellen)) { const br = k.x2 - k.x, ho = k.y2 - k.y; if (k.y2 > clip.y + clip.height + 2) { ohne.push(e + ' (unter dem Rand)'); continue; } aus[e] = { x: pz(k.x - clip.x, clip.width), y: pz(k.y - clip.y, clip.height), b: pz(br, clip.width), h: pz(ho, clip.height), ecke: ecken[e] ?? (br < 60 || k.y - clip.y < 12 ? 'unten' : 'rechts') }; }

@@ -642,8 +642,8 @@ python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/componen
   Aufnahme wieder `frisch.sh`: Liegt die neue Kopie unter dem laufenden Programm, steht auf jeder
   Seite „Eine neue Fassung des Programms ist eingespielt“, auch im Bild.
 - `theke/b1.mjs` bis `b7.mjs`: die Theke. Jede Aufnahme bucht wirklich und prüft an der Datenbank;
-  vorher `frisch.sh` ohne „alles“. `theke/t.mjs` misst die Bilder zu „Titel bearbeiten“,
-  `theke/uebernimm.py` übernimmt die Theke.
+  vorher `frisch.sh` ohne „alles“. `theke/t.mjs` nimmt den Weg zu „Titel bearbeiten“ auf (die Maske
+  selbst `a2.mjs titelmaske`), `theke/uebernimm.py` übernimmt die Theke.
 - `cover.py`: erfundene Buchbilder. Ohne sie holte die Instanz Cover aus dem Netz, und solche Bilder
   gehören nicht ins Repository. Ändert sich ein Buchbild, werden alle Bilder neu aufgenommen, die es
   zeigen, auch mit kleinem Deckel in einer Liste oder an der Theke. `welt.sql`, `welt2.sql` und

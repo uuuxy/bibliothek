@@ -1,5 +1,5 @@
 // Die Blätter, die bis a4 kein Bild hatten. Läuft als Letztes: Er verändert Plan, Klassen und Katalog.
-import { seite, ruhe, browser, geh, reiter, knopf, karte, strecke, tu, querySQL, seedSQL, BASIS } from './k.mjs';
+import { seite, ruhe, browser, geh, reiter, knopf, karte, strecke, tu, querySQL, seedSQL, scanneWieScanner, BASIS } from './k.mjs';
 import { R } from './h.mjs';
 const { apiPut } = await import(R + '/e2e/helpers.js');
 const nur = process.argv[2]; const t = async (n, f) => { if (!nur || nur === n) await tu(n, f); };
@@ -19,6 +19,14 @@ await t('titelloeschen', async () => {
 	seedSQL("INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar) SELECT id, 'B-6101' || g, true FROM buecher_titel, generate_series(1, 2) g WHERE titel = 'Altes Lexikon' AND NOT EXISTS (SELECT 1 FROM buecher_exemplare WHERE barcode_id = 'B-61011')");
 	const p = await seite('leitung@schule.example', S1); await geh(p, '/medienkatalog'); await p.getByRole('button', { name: 'Altes Lexikon', exact: true }).first().click(); await ruhe(p, 1000); const s = strecke(p, 'titelloeschen'); const k = p.getByRole('button', { name: 'Titel löschen' }); await s.stand(1, k, 'Titel löschen'); await k.click(); await ruhe(p, 900);
 	const d = p.getByRole('dialog').or(p.getByRole('alertdialog')).first(); console.log('  Fenster:', (await d.innerText()).replace(/\s+/g, ' ').slice(0, 200)); await s.stand(2, d.getByText('Alter Bestand', { exact: true }), 'Grund wählen', 'oben'); const b = d.getByRole('button', { name: 'Löschen', exact: true }); await s.stand(3, b, 'Löschen', 'oben'); await b.click(); await ruhe(p, 1500); console.log('  Meldung:', await meldung(p)); await s.ende('Der Titel ist gelöscht.'); await frei(p);
+});
+// Vier Bücher verschiedener Titel wechseln den Standort; davor aufgenommen, stünde er in den Bildern der Buchakte.
+await t('buecherstapel', async () => {
+	const nummer = (titel) => querySQL(`SELECT e.barcode_id FROM buecher_exemplare e JOIN buecher_titel t ON t.id = e.titel_id WHERE t.titel = '${titel}' AND NOT e.ist_ausgesondert ORDER BY 1 DESC LIMIT 1`);
+	const p = await seite('leitung@schule.example', S1); await geh(p, '/medienkatalog'); const s = strecke(p, 'buecherstapel'); const r = p.getByRole('tab', { name: 'Bücherstapel' }); await s.stand(1, r, 'Bücherstapel'); await r.click(); await ruhe(p, 700);
+	for (const titel of ['Sternenfahrt', 'Die Insel der Vögel', 'Der Wald im Winter', 'Das Pferd am Deich']) { await scanneWieScanner(p, nummer(titel)); await ruhe(p, 500); }
+	await s.stand(1, p.locator('#hauptinhalt').locator('div:has(> input[type=search])').first(), 'Bücher scannen'); const k = p.getByRole('button', { name: 'Standort ändern' }); await s.stand(2, k, 'Standort ändern', 'oben'); await k.click(); await ruhe(p, 900);
+	const d = p.getByRole('dialog'); const f = d.getByLabel('Standort', { exact: true }); await f.fill('Magazin'); await p.evaluate(() => document.activeElement?.blur()); await ruhe(p, 300); await s.stand(3, f, 'Standort eintragen'); const b = d.getByRole('button', { name: 'Standort ändern' }); await s.stand(3, b, 'Standort ändern', 'oben'); await b.click(); await ruhe(p, 1500); console.log('  Meldung:', await meldung(p)); await s.ende('Alle vier Bücher haben den neuen Standort.'); await frei(p);
 });
 await t('lmfaktion', async () => {
 	const p = await seite('admin@schule.example', { b: 1180, h: 660, scale: 1.5 }); await geh(p, '/einstellungen'); await p.getByRole('navigation', { name: /Kategorien|Einstellungen/ }).getByRole('button', { name: /^LMF-Aktionen/ }).click(); await ruhe(p, 900); const s = strecke(p, 'lmfaktion');

@@ -12,7 +12,7 @@ const EINTRAEGE = [
 /** Breite des Bilds; „Mehr laden“ hat im Bild keine Stelle. @param {number} b */
 function zeige(b) {
 	const karte = {
-		bild: { name: 'f-schule', b, h: 400 },
+		bild: { name: 'k-schule', b, h: 400 },
 		stellen: { Suche: stelle, Status: stelle }
 	};
 	const { container } = render(HilfeFelder, { karte, eintraege: /** @type {any} */ (EINTRAEGE) });
@@ -59,7 +59,7 @@ describe('Bild mit nummerierten Stellen', () => {
 
 	it('stellt die Zahl neben bloßen Text statt auf seine Ecke', () => {
 		const karte = {
-			bild: { name: 'f-schule', b: 1000, h: 400 },
+			bild: { name: 'k-schule', b: 1000, h: 400 },
 			stellen: { Suche: { ...stelle, ecke: 'daneben' }, Status: stelle }
 		};
 		const { container } = render(HilfeFelder, { karte, eintraege: /** @type {any} */ (EINTRAEGE) });
