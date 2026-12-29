@@ -1625,9 +1625,11 @@ eigene Seite: Neben „Bücher suchen“ steht der Reiter „Deine Ausleihen“
   keiner oder passen zwei, gibt es keine Liste, sondern die Bitte, in die Bibliothek zu kommen: Geraten
   sähe ein Kind die Bücher eines anderen.
 - **Grenzen der Zuordnung:** Wer in einen anderen Zug oder in die Oberstufe wechselt, kommt erst nach
-  dem LUSD-Import wieder hinein. Fehlt ein Kind in der Leserdatei und steht dort ein anderes mit
-  demselben Namen in derselben Klasse oder im selben Zug des Nachbarjahrgangs, öffnet sich dessen
-  Konto; ohne Geburtsdatum lässt sich das nicht erkennen.
+  dem LUSD-Import wieder hinein. Passt der eigene Eintrag eines Kindes nicht, weil er fehlt, im
+  Papierkorb liegt oder eine andere Klasse oder andere Vornamen nennt, und passt zugleich der eines
+  Namensvetters, öffnet sich dessen Konto; ohne Geburtsdatum lässt sich das nicht erkennen. Als
+  derselbe Name zählt dabei, was der Import gleichsetzt („Müller“ und „Mueller“, aber auch „Michael“
+  und „Michal“).
 - **Sichtbar** sind Name, Klasse, die laufenden Ausleihen mit Frist und die eigenen Vormerkungen. Keine
   Forderung, keine Sperre, keine Bemerkung, keine Nummer eines Exemplars, nichts Zurückgegebenes.
 - **Vormerken:** „Vormerken“ steht unter einem Titel, von dem kein Exemplar frei ist, auf den sich aber

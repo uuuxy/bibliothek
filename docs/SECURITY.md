@@ -299,14 +299,18 @@ Fällen.
   `internal/api/portal/schuelerkonto_pg_test.go`).
 - **Im Zweifel keine Liste:** Passen Name und Klasse nicht zu genau einem Schüler, bleibt das Konto zu.
   Nicht zu erkennen ist ein Namensvetter in derselben Klasse oder im selben Zug des Nachbarjahrgangs,
-  wenn das Kind selbst in der Leserdatei fehlt: Ein Geburtsdatum liefert der Verzeichnisdienst nicht.
+  wenn das Kind selbst in der Leserdatei fehlt oder dort eine andere Klasse oder andere Vornamen hat:
+  Ein Geburtsdatum liefert der Verzeichnisdienst nicht.
 - **Bremse je Benutzername und je Eintrag, ohne Adresse:** Das Passwort gilt für alles an der Schule.
   Fünf Fehlversuche in 15 Minuten, egal von welchem Rechner und in welcher Schreibweise des
   Benutzernamens, danach prüft das Programm am Verzeichnisdienst kein Passwort mehr; einer, der nach
   mehr Fehlversuchen sperrt, sperrt so niemanden wegen des Katalogs.
   Dazu je Adresse höchstens 50 (`internal/api/anmelde_bremse.go`), gezählt getrennt vom Personal: Eine
   Klasse, die sich vertippt, hält die Theke nicht auf. Die Absage kommt frühestens nach drei Sekunden und
-  lautet immer gleich, ob es den Benutzernamen gibt oder nicht.
+  lautet immer gleich, ob es den Benutzernamen gibt oder nicht. **Grenze:** Ist der Eintrag nach fünf
+  Fehlversuchen zu, antwortet die Bremse auch auf eine andere Schreibweise des Benutzernamens sofort mit
+  „Zu viele fehlgeschlagene Anmeldungen“; so ließe sich herausfinden, ob es ihn gibt. Dafür liest ein
+  Kind, das sich fünfmal vertippt hat, dass Warten hilft.
 - **Nichts im Log, was ein Kind nennt:** Die Zeilen heißen „Schülerkonto“ und tragen weder Benutzername
   noch Name, weil der Benutzername eines Schülers sein Name ist.
 

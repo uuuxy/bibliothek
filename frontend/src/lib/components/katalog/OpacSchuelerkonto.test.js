@@ -151,18 +151,27 @@ function haltAuf(tuer) {
 	};
 }
 
+const verlasseSeite = () => fireEvent(window, new Event('pagehide'));
+
+/** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
+async function meldeAb(seite) {
+	await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
+	await fireEvent.click(seite.getByRole('button', { name: 'Abmelden' }));
+}
+
 /**
  * Merkt „Tschick“ vor und meldet sich ab, bevor der Server antwortet.
  * @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite @param {Response} spaet
+ * @param {() => Promise<unknown>} [davor] was bis zur Antwort noch geschieht
  */
-async function meldeVorDerAntwortAb(seite, spaet) {
+async function meldeVorDerAntwortAb(seite, spaet, davor) {
 	await suche(seite);
 	await oeffneAusleihen(seite);
 	await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
 	const antworte = haltAuf('vormerken');
 	await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
-	await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
-	await fireEvent.click(seite.getByRole('button', { name: 'Abmelden' }));
+	await meldeAb(seite);
+	await davor?.();
 	await antworte(spaet);
 }
 
@@ -305,26 +314,62 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
 	});
 
-	it('nimmt das Vormerken des Nächsten an, bevor der Server dem Vorigen geantwortet hat', async () => {
+	it.each([
+		['verlassen', verlasseSeite],
+		['abgemeldet', meldeAb]
+	])(
+		'nimmt das Vormerken des Nächsten an, bevor der Server dem Vorigen geantwortet hat (%s)',
+		async (_, gehe) => {
+			const seite = await oeffneKatalog();
+			await suche(seite);
+			await oeffneAusleihen(seite);
+			await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+			const antworteDemVorigen = haltAuf('vormerken');
+			const knopf = () => seite.getByRole('button', { name: 'Tschick vormerken' });
+			await fireEvent.click(knopf());
+			await gehe(seite);
+
+			await oeffneAusleihen(seite);
+			await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+			const antworte = haltAuf('vormerken');
+			await fireEvent.click(knopf());
+			expect(anfragen('POST')).toHaveLength(2);
+			await antworteDemVorigen(/** @type {any} */ (Promise.reject(new TypeError('kein Netz'))));
+			expect(meldung()).toBeUndefined();
+			expect(knopf()).toHaveProperty('disabled', true);
+			await antworte(antwort({}, 201));
+			await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
+		}
+	);
+
+	it.each([
+		[
+			'nach dem Schließen der Anmeldung',
+			async (/** @type {any} */ seite, /** @type {() => Promise<void>} */ sageAb) => {
+				await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+				await sageAb();
+			}
+		],
+		[
+			'vor dem Verlassen der Seite',
+			async (/** @type {any} */ seite, /** @type {() => Promise<void>} */ sageAb) => {
+				await sageAb();
+				await seite.findByRole('alert');
+				await verlasseSeite();
+			}
+		]
+	])('zeigt beim nächsten „Vormerken“ keine Absage, die %s kam', async (_, gehe) => {
 		const seite = await oeffneKatalog();
 		await suche(seite);
-		await oeffneAusleihen(seite);
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
-		const antworteDemVorigen = haltAuf('vormerken');
-		const knopf = () => seite.getByRole('button', { name: 'Tschick vormerken' });
-		await fireEvent.click(knopf());
-		await fireEvent(window, new Event('pagehide'));
+		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
+		const antworte = haltAuf('anmelden');
+		await meldeAn(seite, 'falsch');
+		const absage = antwort({ error: 'Benutzername oder Passwort stimmt nicht' }, 401);
+		await gehe(seite, () => antworte(absage));
 
-		await oeffneAusleihen(seite);
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
-		const antworte = haltAuf('vormerken');
-		await fireEvent.click(knopf());
-		expect(anfragen('POST')).toHaveLength(2);
-		await antworteDemVorigen(/** @type {any} */ (Promise.reject(new TypeError('kein Netz'))));
-		expect(meldung()).toBeUndefined();
-		expect(knopf()).toHaveProperty('disabled', true);
-		await antworte(antwort({}, 201));
-		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
+		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
+		expect(seite.getByLabelText('Passwort')).toBeTruthy();
+		expect(seite.queryByRole('alert')).toBeNull();
 	});
 
 	it('nimmt beim Verlassen der Seite die Meldung mit dem Namen weg, auch eine verspätete', async () => {
@@ -493,16 +538,27 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
 	});
 
-	it('merkt nichts für das nächste Kind vor, wenn das erste sich vor der Antwort abmeldet', async () => {
-		const seite = await oeffneKatalog();
-		await meldeVorDerAntwortAb(
-			seite,
-			antwort({ error: 'Nicht angemeldet. Bitte neu anmelden.' }, 401)
-		);
-		await meldeAn(seite);
-		await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
-		expect(anfragen('POST')).toHaveLength(1);
-	});
+	it.each([
+		['gleich richtig', null],
+		['erst mit falschem Passwort', 'falsch']
+	])(
+		'merkt nichts für das nächste Kind vor, wenn das erste sich vor der Antwort abmeldet: %s',
+		async (_, passwort) => {
+			const seite = await oeffneKatalog();
+			await meldeVorDerAntwortAb(
+				seite,
+				antwort({ error: 'Nicht angemeldet. Bitte neu anmelden.' }, 401),
+				async () => {
+					if (!passwort) return;
+					await meldeAn(seite, passwort);
+					await seite.findByRole('alert');
+				}
+			);
+			await meldeAn(seite);
+			await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
+			expect(anfragen('POST')).toHaveLength(1);
+		}
+	);
 
 	it('sagt nach dem Abmelden noch, für wen vorgemerkt ist, und zeigt dem Nächsten keinen Fehler', async () => {
 		const seite = await oeffneKatalog();

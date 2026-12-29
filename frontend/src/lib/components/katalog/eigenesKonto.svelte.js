@@ -34,7 +34,7 @@ export function erzeugeEigenesKonto() {
 	let offen = $state(false);
 	/** Das Buch, für das sich jemand erst anmeldet. @type {Buch | null} */
 	let vorhaben = $state.raw(null);
-	/** Zählt, wie oft jemand den Rechner verlassen hat: Eine Antwort von davor verwirft sich. */
+	/** Zählt jede Anmeldung und jedes Verlassen: Eine Antwort von davor gilt dem Nächsten nicht. */
 	let besuch = 0;
 	/** Zählt die Abrufe des Kontos: Es gilt der jüngste, auch wenn der davor später antwortet. */
 	let abruf = 0;
@@ -44,6 +44,7 @@ export function erzeugeEigenesKonto() {
 		konto = null;
 		fehler = '';
 		vorhaben = null;
+		merktVor.clear();
 		// Eine offene Rückfrage („Vormerkung löschen?“) stünde sonst vor dem Nächsten.
 		bestaetigungStore.antworten(false);
 	}
@@ -54,7 +55,6 @@ export function erzeugeEigenesKonto() {
 		abmelden();
 		offen = false;
 		laeuft = false;
-		merktVor.clear();
 		// „Vorgemerkt für …“ nennt den Namen.
 		for (const { id } of snackbars.toasts) snackbars.removeToast(id);
 	}
@@ -86,7 +86,7 @@ export function erzeugeEigenesKonto() {
 
 	/** @param {string} benutzername @param {string} passwort */
 	async function anmelden(benutzername, passwort) {
-		const meiner = besuch;
+		const meiner = ++besuch;
 		laeuft = true;
 		fehler = '';
 		try {
@@ -106,7 +106,8 @@ export function erzeugeEigenesKonto() {
 		} catch (e) {
 			if (meiner !== besuch) return;
 			token = '';
-			fehler = fehlertext(e);
+			// Wer inzwischen wieder sucht, sähe die Absage erst beim nächsten „Vormerken“.
+			if (offen) fehler = fehlertext(e);
 		} finally {
 			if (meiner === besuch) laeuft = false;
 		}
@@ -156,10 +157,8 @@ export function erzeugeEigenesKonto() {
 	/** @param {EigeneVormerkung} v */
 	async function loesche(v) {
 		const gesendet = token;
-		const geloescht = await loescheVormerkung(v, () =>
-			rufe(`/vormerkungen/${v.id}`, { method: 'DELETE' })
-		);
-		if (!geloescht || !konto || token !== gesendet) return;
+		const sende = () => rufe(`/vormerkungen/${v.id}`, { method: 'DELETE' });
+		if (!(await loescheVormerkung(v, sende)) || !konto || token !== gesendet) return;
 		konto = { ...konto, vormerkungen: konto.vormerkungen.filter((x) => x.id !== v.id) };
 	}
 
