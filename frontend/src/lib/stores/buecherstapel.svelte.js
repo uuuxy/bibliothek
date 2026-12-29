@@ -19,6 +19,12 @@ import { satzZurUnbekanntenNummer } from '../utils/unbekannteNummer.js';
  * }} Stapelbuch
  */
 
+/** @param {string} grund */
+function lehneAb(grund) {
+	melde(grund, 'error');
+	spieleFehlerton();
+}
+
 function erzeugeBuecherstapel() {
 	let buecher = $state.raw(/** @type {Stapelbuch[]} */ ([]));
 	const auswahl = erzeugeAuswahl();
@@ -46,12 +52,6 @@ function erzeugeBuecherstapel() {
 			grund = `„${nummer}“ ist nicht im Stapel: ${fehlertext(e)}`;
 		}
 		lehneAb(grund);
-	}
-
-	/** @param {string} grund */
-	function lehneAb(grund) {
-		melde(grund, 'error');
-		spieleFehlerton();
 	}
 
 	// Das zuletzt gescannte Buch liegt oben, auch wenn es schon im Stapel war. Was keinen Haken mehr
