@@ -38,6 +38,7 @@ const OEFFENTLICH = [
 const INTERN = [
 	['Ausleihe', '/kiosk'],
 	['Medienkatalog', '/medienkatalog'],
+	['Medienkatalog › Bücherstapel', '/medienkatalog', 'Bücherstapel'],
 	['Druck-Center', '/druck-center'],
 	['Klassensätze', '/schulklassen'],
 	['Leserdatei', '/schuelerdatei'],
