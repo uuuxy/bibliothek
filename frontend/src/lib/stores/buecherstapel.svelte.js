@@ -94,11 +94,21 @@ function erzeugeBuecherstapel() {
 			buecher = buecher.filter((b) => !ids.includes(b.id));
 			auswahl.angleichen(buecher);
 		},
+		/**
+		 * Leert den Stapel. Ein Scan, dessen Antwort noch fehlt, kommt nicht mehr hinein.
+		 * @returns {() => void} legt die Bücher mit ihren Haken zurück, unter die seither gescannten
+		 */
 		leere() {
+			const [vorher, haken] = [buecher, auswahl.ids];
 			stapelNr++;
 			reihe.verwirf();
 			buecher = [];
 			auswahl.leeren();
+			return () => {
+				const zurueck = vorher.filter((b) => !buecher.some((neu) => neu.id === b.id));
+				buecher = [...buecher, ...zurueck];
+				for (const { id } of zurueck) if (haken.includes(id)) auswahl.umschalten(id);
+			};
 		}
 	});
 }

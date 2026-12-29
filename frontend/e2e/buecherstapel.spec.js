@@ -157,6 +157,31 @@ test('Bücherstapel: löschen mit Grund, das verliehene Buch bleibt stehen', asy
 	await expect(zeilen).toHaveCount(1);
 });
 
+test('Bücherstapel: leeren und mit „Rückgängig“ zurückholen', async ({ page }) => {
+	const { s, nummern } = seedStapel();
+	const { feld, zeilen, leiste } = await oeffneStapel(page);
+	for (const nummer of nummern.slice(0, 3)) await scanneWieScanner(page, nummer);
+	await expect(zeilen).toHaveCount(3);
+	await page.getByRole('checkbox', { name: `Exemplar ${nummern[0]} auswählen` }).click();
+
+	await page.getByRole('button', { name: 'Stapel leeren' }).click();
+	await expect(page.getByText('Stapel geleert')).toBeVisible();
+	await expect(zeilen).toHaveCount(0);
+	await expect(feld).toBeFocused();
+	// Leer ist nur die Liste, die Bücher bleiben im Bestand.
+	expect(inDerTabelle(s, "CASE WHEN ist_ausgesondert THEN 'weg' ELSE 'da' END")).toBe(
+		'da|da|da|da'
+	);
+
+	// Das seither gescannte Buch bleibt oben, das abgewählte kommt ohne Haken zurück.
+	await scanneWieScanner(page, nummern[3]);
+	await expect(zeilen).toHaveCount(1);
+	await page.getByRole('button', { name: 'Rückgängig' }).click();
+	await expect(zeilen).toHaveCount(4);
+	await expect(zeilen.first()).toContainText(nummern[3]);
+	await expect(leiste).toContainText('3 ausgewählt');
+});
+
 test('Bücherstapel: weit unten in der Liste kommt der nächste Scan noch an', async ({ page }) => {
 	const s = uniqueSuffix().toUpperCase().slice(0, 7);
 	angelegt.push(s);

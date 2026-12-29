@@ -232,6 +232,56 @@ describe('Bücherstapel: was keinen Haken mehr hat, geht mit dem nächsten Scan'
 	});
 });
 
+describe('Bücherstapel: „Stapel leeren“', () => {
+	it('leert ohne Rückfrage nur die Liste, danach steht der Fokus im Feld', async () => {
+		render(Buecherstapel);
+		expect(screen.queryByRole('button', { name: 'Stapel leeren' })).toBeNull();
+		await scanne('B-40004', 'B-40007');
+		await waitFor(() => expect(nummern()).toHaveLength(2));
+		screen.getByRole('button', { name: 'Stapel leeren' }).focus();
+		await klicke('Stapel leeren');
+		expect(nummern()).toEqual([]);
+		expect(screen.queryByRole('button', { name: 'Stapel leeren' })).toBeNull();
+		expect(bestaetigungStore.anfrage).toBeNull();
+		expect(meldungen()).toEqual(['Stapel geleert']);
+		expect(document.activeElement).toBe(feld());
+		// Außer den beiden Abfragen zu den Nummern ging nichts an den Server.
+		expect(vi.mocked(apiFetch).mock.calls).toHaveLength(2);
+		await scanne('B-40013');
+		await waitFor(() => expect(nummern()).toEqual(['B-40013']));
+	});
+
+	it('„Rückgängig“ legt die Bücher mit ihren Haken wieder hin', async () => {
+		render(Buecherstapel);
+		await scanne('B-40004', 'B-40007', 'B-40013');
+		await waitFor(() => expect(nummern()).toHaveLength(3));
+		await fireEvent.click(kaestchen('B-40007'));
+		const vorher = zeilen();
+		await klicke('Stapel leeren');
+		snackbars.toasts[0].aktion?.onClick();
+		await tick();
+		expect(zeilen()).toEqual(vorher);
+		expect(screen.getByText('2 ausgewählt')).toBeTruthy();
+	});
+
+	it('„Rückgängig“ lässt oben, was seither gescannt ist, und nennt kein Buch doppelt', async () => {
+		render(Buecherstapel);
+		await scanne('B-40004', 'B-40007');
+		await waitFor(() => expect(nummern()).toHaveLength(2));
+		await klicke('Stapel leeren');
+		await scanne('B-40007', 'B-40013');
+		await waitFor(() => expect(nummern()).toHaveLength(2));
+		await fireEvent.click(kaestchen('B-40007'));
+		snackbars.toasts[0].aktion?.onClick();
+		await tick();
+		expect(zeilen().map((z) => [z[0], z.at(-1)])).toEqual([
+			['B-40013', true],
+			['B-40007', false],
+			['B-40004', true]
+		]);
+	});
+});
+
 describe('Bücherstapel: umstellen und löschen', () => {
 	/** @param {any[]} exemplare */
 	const antworte = (exemplare) =>

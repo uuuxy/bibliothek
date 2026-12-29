@@ -1210,6 +1210,10 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
     Was keinen Haken mehr hat, weil es erledigt oder abgewählt ist, geht mit dem nächsten Scan: So beginnt
     ein neuer Stapel, ohne dass jemand den alten leeren muss. Was der Server nicht löscht, etwa ein
     verliehenes Buch, behält den Haken, und die Meldung nennt den Grund.
+  - _Stapel leeren_ rechts über der Liste ist für Bücher, die gescannt, aber nicht bearbeitet sind: Sie
+    behalten sonst den Haken und wären bei der nächsten Aktion dabei. Es leert nur die Liste und fragt
+    nicht nach (wie die Download-Liste von Chrome); „Rückgängig“ in der Meldung legt die Bücher mit ihren
+    Haken zurück, unter die seither gescannten.
   - Gehören die Bücher zu verschiedenen Titeln, wechselt _Signatur ändern_ nur das Regal: Was nach dem
     Schrägstrich auf dem Etikett steht, behält jedes Buch; steht da nichts, gilt das Kürzel aus Autor und
     Titel (`kuerzelDesBuchs`, `kuerzel` in `PUT /api/exemplare/signatur`).

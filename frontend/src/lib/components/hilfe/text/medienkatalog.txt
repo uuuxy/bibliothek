@@ -170,7 +170,7 @@
 = Zubehör: Für die Checkliste an der Theke, mit Komma getrennt.
 = Zustandsnotiz: Zum Beispiel „Kratzer auf dem Display“.
 ## Bücherstapel | Medienkatalog › Bücherstapel | view_books+edit_copies|delete_copies
-~ mehrere Bücher auf einmal, verschiedene Titel, aussondern, aussortieren, ausmustern, umstellen, Regal umräumen
+~ mehrere Bücher auf einmal, verschiedene Titel, aussondern, aussortieren, ausmustern, umstellen, Regal umräumen, Liste leeren
 > Bücher nacheinander scannen, auch verschiedene, und dann zusammen umstellen oder löschen.
 @ klick buecherstapel
 1. Klick auf „Bücherstapel“ und scanne die Bücher nacheinander. Das neueste steht oben.
@@ -180,8 +180,9 @@
 - Standort ändern: Für die Bücher mit Haken. „Standort entfernen“ löscht ihn. {edit_copies}
 - Eigentum ändern: Land, Schulträger, ohne Topf (Spende) oder Vorgabe, mit Grund. {edit_copies}
 - Löschen: Fragt nach dem Grund. Die Bücher kommen damit ins Abgangsbuch. {delete_copies}
+- Stapel leeren: Rechts über der Liste. Leert nur die Liste, die Bücher bleiben im Bestand. „Rückgängig“ in der Meldung holt sie mit ihren Haken zurück.
 * Soll ein Buch nicht mit, nimm seinen Haken weg.
-* Was keinen Haken mehr hat, verschwindet mit dem nächsten Scan. So fängst du einfach einen neuen Stapel an.
+* Ist ein Stapel erledigt, scanne einfach weiter: Was keinen Haken mehr hat, verschwindet mit dem nächsten Scan.
 * Der Stapel bleibt liegen, wenn du zwischendurch an die Theke gehst. Beim Abmelden ist er weg.
 ! Ein Buch bleibt nach dem Löschen in der Liste: Die Meldung nennt den Grund. Ist es verliehen, nimm es erst an der Theke zurück und lösch es dann noch einmal.
 ! Ein Buch kommt nicht in die Liste: Die Meldung nennt den Grund, zum Beispiel, dass es schon ausgesondert ist.

@@ -8,6 +8,7 @@
 		loescheExemplareMitGrund
 	} from '../buchakte/exemplareLoeschen.js';
 	import BuchCover from '../ui/BuchCover.svelte';
+	import Button from '../ui/Button.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import Suchpille from '../ui/Suchpille.svelte';
 	import Tabelle from '../ui/Tabelle.svelte';
@@ -18,6 +19,7 @@
 	import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 	import { buecherstapel as stapel } from '../../stores/buecherstapel.svelte.js';
 	import { leerlaufSperre } from '../../stores/leerlaufSperre.svelte.js';
+	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
 	import { erzeugeScanSchutz } from '../../utils/scanErkennung.js';
 	import { kuerzelDesBuchs } from '../../utils/signaturen.js';
@@ -63,6 +65,14 @@
 		stapel.scanne(nummer);
 	}
 
+	// Ohne Rückfrage, weil sich der Schritt zurücknehmen lässt. Der Knopf verschwindet mit der Liste, und
+	// der Fokus fiele auf den Anfang der Seite; als Nächstes wird gescannt.
+	function leere() {
+		const legeZurueck = stapel.leere();
+		snackbars.addToast('Stapel geleert', 'success', { label: 'Rückgängig', onClick: legeZurueck });
+		document.getElementById(SCANFELD)?.focus();
+	}
+
 	let loescht = $state(false);
 	async function loesche() {
 		const ids = markiert.map((b) => b.id);
@@ -101,9 +111,12 @@
 	</form>
 
 	{#if stapel.buecher.length > 0}
-		<h2 class="border-b border-outline-variant pb-4 text-lg text-on-surface">
-			{anzahlText(stapel.buecher.length, 'Buch', 'Bücher')}
-		</h2>
+		<div class="flex items-center justify-between gap-3 border-b border-outline-variant pb-4">
+			<h2 class="text-lg text-on-surface">
+				{anzahlText(stapel.buecher.length, 'Buch', 'Bücher')}
+			</h2>
+			<Button variant="ghost" onclick={leere}>Stapel leeren</Button>
+		</div>
 		<div class="overflow-x-auto" {@attach mehrfachauswahl}>
 			<Tabelle beschriftung="Gescannte Bücher">
 				<thead>
