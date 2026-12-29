@@ -32,6 +32,21 @@ func TestSucheDNB_ReiheUndSprache(t *testing.T) {
 			reihe: "Fischer-Taschenbücher",
 		},
 		{
+			name:   "die Klammer um einen Teil bleibt ganz: vorn",
+			felder: `<datafield tag="490" ind1="0" ind2=" "><subfield code="a">[Ullstein-Bücher] Ullstein-Buch ;</subfield></datafield>`,
+			reihe:  "[Ullstein-Bücher] Ullstein-Buch",
+		},
+		{
+			name:   "die Klammer um einen Teil bleibt ganz: hinten",
+			felder: `<datafield tag="490" ind1="0" ind2=" "><subfield code="a">Lesehefte Politik für die Sekundarstufe I [eins]</subfield></datafield>`,
+			reihe:  "Lesehefte Politik für die Sekundarstufe I [eins]",
+		},
+		{
+			name:   "zwei Klammern sind keine um alles",
+			felder: `<datafield tag="490" ind1="0" ind2=" "><subfield code="a">[Die Reihe] im [Verlag]</subfield></datafield>`,
+			reihe:  "[Die Reihe] im [Verlag]",
+		},
+		{
 			name:   "die Reihe nennt nur den Verlag",
 			felder: verlag + `<datafield tag="490" ind1="0" ind2=" "><subfield code="a">CARLSEN</subfield><subfield code="v">1234</subfield></datafield>`,
 		},

@@ -13,13 +13,25 @@ func (b *marcBibDaten) verarbeiteSprache(subfelder []marcSubfield) {
 }
 
 // verarbeiteReihe liest die Reihe aus Tag 490 $a, die erste, wenn der Satz mehrere nennt; die Bandzählung
-// ($v) bleibt weg. Eckige Klammern kennzeichnen, was nicht im Buch steht („[Fischer-Taschenbücher]“).
+// ($v) bleibt weg.
 func (b *marcBibDaten) verarbeiteReihe(subfelder []marcSubfield) {
 	for _, unterFeld := range subfelder {
 		if unterFeld.Code == "a" && b.reihe == "" {
-			b.reihe = strings.Trim(unterFeld.Value, "[]:;,/ ")
+			b.reihe = ohneKlammerUmAlles(strings.Trim(unterFeld.Value, ":;,/ "))
 		}
 	}
+}
+
+// ohneKlammerUmAlles nimmt die eckige Klammer um den ganzen Namen weg, mit der die DNB kennzeichnet, was
+// nicht im Buch steht („[Fischer-Taschenbücher]“). Eine um einen Teil bleibt, sonst stünde eine halbe da
+// („[Ullstein-Bücher] Ullstein-Buch“).
+func ohneKlammerUmAlles(reihe string) string {
+	innen, auf := strings.CutPrefix(reihe, "[")
+	innen, zu := strings.CutSuffix(innen, "]")
+	if !auf || !zu || strings.ContainsAny(innen, "[]") {
+		return reihe
+	}
+	return strings.TrimSpace(innen)
 }
 
 // reiheOhneVerlag ist die Reihe, wenn sie mehr nennt als den Verlag: „Carlsen“ von Carlsen ist die
