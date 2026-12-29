@@ -7,6 +7,8 @@ import (
 
 	"bibliothek/internal/bereitschaft"
 	"bibliothek/internal/repository"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Ein Lesefehler ist keine Entwarnung: Der Punkt stünde sonst auf der Seite in Ordnung, und sein
@@ -14,9 +16,10 @@ import (
 // Punkte in Ordnung, die sie nicht brauchen.
 func TestSammleLage_LesefehlerIstKeineEntwarnung(t *testing.T) {
 	p := newIgnorierProbe(t)
+	einstellungen := repository.NewEinstellungsAbfragen(p.pool)
 	inOrdnung := func(ctx context.Context) []string {
 		var namen []string
-		for _, b := range bereitschaft.Pruefe(p.srv.sammleLage(ctx, repository.NewEinstellungsAbfragen(p.pool),
+		for _, b := range bereitschaft.Pruefe(p.srv.sammleLage(ctx, einstellungen,
 			repository.NewMailEinstellungsAbfragen(p.pool), p.zustand)) {
 			if b.Stufe == bereitschaft.StufeOK {
 				namen = append(namen, b.Bereich)
@@ -36,5 +39,16 @@ func TestSammleLage_LesefehlerIstKeineEntwarnung(t *testing.T) {
 		if !slices.Contains(brauchenSieNicht, bereich) {
 			t.Errorf("%q ist in Ordnung, obwohl die Datenbank nicht antwortet", bereich)
 		}
+	}
+
+	// Jede Abfrage kann auch allein scheitern: Dann ist unbekannt, an wen die Alarme gehen.
+	geschlossen, err := pgxpool.NewWithConfig(t.Context(), p.pool.Config())
+	if err != nil {
+		t.Fatal(err)
+	}
+	geschlossen.Close()
+	einstellungen = repository.NewEinstellungsAbfragen(geschlossen)
+	if ohne := inOrdnung(t.Context()); slices.Contains(ohne, "Admin-Konten") || !slices.Contains(ohne, "Demo-Daten") {
+		t.Errorf("ohne Einstellungen in Ordnung sind %q, erwartet „Demo-Daten“ und nicht „Admin-Konten“", ohne)
 	}
 }

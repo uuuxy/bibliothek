@@ -113,6 +113,8 @@ type Lage struct {
 	// AlarmEmpfaenger ist die Einstellung alarm_empfaenger (repository.LeseAlarmEmpfaenger). Leer gehen
 	// die Kritisch-Alarme an alle aktiven Admin-Konten.
 	AlarmEmpfaenger string
+	// EinstellungenUnlesbar heißt, AlarmEmpfaenger ist leer, ohne dass es jemand so eingestellt hat.
+	EinstellungenUnlesbar bool
 	// AlarmWarnungen ist die Einstellung alarm_warnungen: Die Mail nennt dann auch Warnungen.
 	AlarmWarnungen bool
 

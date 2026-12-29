@@ -69,6 +69,8 @@ func (t *Tueren) sammleLage(
 	// Anwendung längst mit einem anderen Wert arbeitet.
 	if einstellungen, err := einstellungsAbfragen.Lade(ctx); err == nil && einstellungen != nil {
 		einstellungenInDieLage(&lage, einstellungen)
+	} else {
+		lage.EinstellungenUnlesbar = true
 	}
 
 	// DSGVO-Löschroutinen: Zustand statt Log, und zwar für alle, nicht nur die

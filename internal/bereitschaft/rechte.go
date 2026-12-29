@@ -15,9 +15,9 @@ import (
 func pruefeAdminKonten(l Lage) Befund {
 	b := Befund{Bereich: "Admin-Konten"}
 	switch {
-	case l.AdminKonten == nil:
+	case l.AdminKonten == nil || l.EinstellungenUnlesbar:
 		b.Stufe = StufeWarnung
-		b.Befund = "Die Admin-Konten konnten nicht gelesen werden"
+		b.Befund = "Die Admin-Konten oder die Alarm-Empfänger konnten nicht gelesen werden"
 		b.Folge = "Unbekannt, wer Vollzugriff hat und die Alarm-Mails erhält"
 		b.Abhilfe = abhilfeDBNeuLaden
 	case len(l.AdminKonten) == 0:
