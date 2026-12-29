@@ -20,10 +20,15 @@ func setzeReiheUndSprache(t *testing.T, pool *pgxpool.Pool, titelID, reihe, spra
 	}
 }
 
-// dnbSatzMitReihe ist die Antwort der DNB zu einem zweisprachigen Buch der genannten Reihe.
-func dnbSatzMitReihe(reihe string) string {
+// dnbSatzMitReihe ist die Antwort der DNB zu einem Buch der genannten Reihe, ohne Codes in Deutsch und
+// Englisch.
+func dnbSatzMitReihe(reihe string, codes ...string) string {
+	if len(codes) == 0 {
+		codes = []string{"ger", "eng"}
+	}
+	sprachen := `<subfield code="a">` + strings.Join(codes, `</subfield><subfield code="a">`) + `</subfield>`
 	return strings.Replace(dnbSatz("Muster, Erika", "Musterverlag", "2021"), `<datafield tag="100"`,
-		`<datafield tag="041" ind1=" " ind2=" "><subfield code="a">ger</subfield><subfield code="a">eng</subfield></datafield>
+		`<datafield tag="041" ind1=" " ind2=" ">`+sprachen+`</datafield>
       <datafield tag="490" ind1="0" ind2=" "><subfield code="a">`+reihe+`</subfield></datafield>
       <datafield tag="100"`, 1)
 }
@@ -65,20 +70,25 @@ func TestVerarbeiteAngaben_ReiheUndSprache(t *testing.T) {
 	}
 }
 
-// Eine Reihe breiter als ihre Spalte bleibt weg, statt das Schreiben der Sprache scheitern zu lassen.
-func TestVerarbeiteAngaben_UeberlangeReiheBleibtWeg(t *testing.T) {
+// Eine Angabe breiter als ihre Spalte bleibt weg, statt das Schreiben der übrigen scheitern zu lassen.
+func TestVerarbeiteAngaben_UeberlangeAngabeBleibtWeg(t *testing.T) {
 	pool := pgtest.Pool(t)
-	dnb := &dnbAttrappe{t: t, status: http.StatusOK, rumpf: dnbSatzMitReihe(strings.Repeat("ü", angabeHoechstlaenge+1))}
-	titel := angabenTitel(t, pool, "9789991943047", "", "", 0)
+	vieleSprachen := strings.Fields("ger eng fre spa lat tur ara rus ukr ita pol dan dut gre por hun alb rum bul hrv srp bos mac slv slo cze swe nor fin")
+	for _, f := range []struct{ name, isbn, rumpf, soll string }{
+		{"Reihe", "9789991943047", dnbSatzMitReihe(strings.Repeat("ü", angabeHoechstlaenge+1)), "NULL|Deutsch, Englisch"},
+		{"Sprache", "9789991943054", dnbSatzMitReihe("Musterreihe", vieleSprachen...), "Musterreihe|NULL"},
+	} {
+		titel := angabenTitel(t, pool, f.isbn, "", "", 0)
 
-	verarbeiteMit(pool, dnb, titel)
+		verarbeiteMit(pool, &dnbAttrappe{t: t, status: http.StatusOK, rumpf: f.rumpf}, titel)
 
-	var got string
-	if err := pool.QueryRow(context.Background(), `SELECT COALESCE(reihe, 'NULL') || '|' || COALESCE(sprache, 'NULL') FROM buecher_titel WHERE id = $1`,
-		titel.ID).Scan(&got); err != nil {
-		t.Fatal(err)
-	}
-	if want := "NULL|Deutsch, Englisch"; got != want {
-		t.Errorf("am Titel %q, erwartet %q", got, want)
+		var got string
+		if err := pool.QueryRow(context.Background(), `SELECT COALESCE(reihe, 'NULL') || '|' || COALESCE(sprache, 'NULL') FROM buecher_titel WHERE id = $1`,
+			titel.ID).Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got != f.soll {
+			t.Errorf("%s zu lang: am Titel %q, erwartet %q", f.name, got, f.soll)
+		}
 	}
 }

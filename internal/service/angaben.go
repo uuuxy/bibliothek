@@ -41,7 +41,7 @@ const angabenAbgleichTakt = time.Second
 // dann auf, statt jeden übrigen Titel bis zur Zeitgrenze warten zu lassen; der nächste fragt weiter.
 const angabenAusfallGrenze = 3
 
-// angabeHoechstlaenge ist die Breite der Spalten autor, verlag und reihe in Zeichen (schema.sql). Eine
+// angabeHoechstlaenge ist die Breite der Spalten autor, verlag, reihe und sprache in Zeichen (schema.sql). Eine
 // längere Angabe bleibt draußen, statt das Schreiben der übrigen scheitern zu lassen.
 const angabeHoechstlaenge = 255
 
@@ -163,6 +163,6 @@ func angabenAus(treffer *katalogdienste.MetadatenErgebnis) repository.TitelAngab
 		Verlag:           passt(treffer.Verlag),
 		Erscheinungsjahr: treffer.Erscheinungsjahr(),
 		Reihe:            passt(treffer.Reihe),
-		Sprache:          treffer.Sprache,
+		Sprache:          passt(treffer.Sprache),
 	}
 }
