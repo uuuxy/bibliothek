@@ -50,11 +50,11 @@ describe('Bild mit nummerierten Stellen', () => {
 		expect(umrandet(figur)).toBe('1');
 	});
 
-	it('zieht den Rahmen 4 px um die Stelle', () => {
+	it('zieht den Rahmen 4 px um die Stelle, höchstens bis zum Bildrand', () => {
 		const rahmen = /** @type {HTMLElement} */ (zeige(1000).figur.querySelector('.border-primary'));
 		// Links und oben 1 %, rechts und unten 89 % vom Rand; jsdom fasst die vier Seiten zusammen.
-		const seiten = rahmen.getAttribute('style')?.match(/\d+% - 4px/g);
-		expect(seiten).toEqual(['1% - 4px', '89% - 4px', '89% - 4px', '1% - 4px']);
+		const seiten = rahmen.getAttribute('style')?.match(/max\(0%, \d+% - 4px\)/g);
+		expect(seiten).toEqual([1, 89, 89, 1].map((prozent) => `max(0%, ${prozent}% - 4px)`));
 	});
 
 	it('stellt die Zahl neben bloßen Text statt auf seine Ecke', () => {

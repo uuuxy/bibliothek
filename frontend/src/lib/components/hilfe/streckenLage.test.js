@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { berechneLage } from './streckenLage.js';
+import { berechneLage, RAND } from './streckenLage.js';
 import strecken from './strecken.json';
 
 const bild = { b: 1180, h: 660 };
@@ -89,7 +89,7 @@ describe('Klickstrecke: Bild und Zettel', () => {
 		});
 	});
 
-	it('hält jeden Zettel jeder Strecke in jeder Breite im Bild', () => {
+	it('hält jeden Zettel jeder Strecke in jeder Breite im Bild, mit Abstand zum Rand', () => {
 		let geprueft = 0;
 		for (const s of Object.values(strecken)) {
 			for (const breite of [320, 360, 560, 700, 900, 1180]) {
@@ -98,10 +98,10 @@ describe('Klickstrecke: Bild und Zettel', () => {
 					const st = /** @type {Record<string, any>} */ (s.stellen)[wo];
 					if (!st) continue;
 					const { zettel: z } = berechneLage(rahmen, s, st, zettel, seite);
-					expect(z?.x).toBeGreaterThanOrEqual(0);
-					expect((z?.x ?? 0) + zettel.breite).toBeLessThanOrEqual(breite);
-					expect(z?.y).toBeGreaterThanOrEqual(0);
-					expect((z?.y ?? 0) + zettel.hoehe).toBeLessThanOrEqual(rahmen.hoehe);
+					expect(z?.x).toBeGreaterThanOrEqual(RAND);
+					expect((z?.x ?? 0) + zettel.breite).toBeLessThanOrEqual(breite - RAND);
+					expect(z?.y).toBeGreaterThanOrEqual(RAND);
+					expect((z?.y ?? 0) + zettel.hoehe).toBeLessThanOrEqual(rahmen.hoehe - RAND);
 					geprueft++;
 				}
 			}

@@ -40,8 +40,8 @@ type Verzeichnis struct {
 	// Treffer liefert zu Suchordner und Filter, wie sie ankamen, die DNs der Einträge.
 	Treffer func(basis, filter string) []string
 	// FehlendeBasen sind Suchordner und Einträge, die es für den Fragenden nicht gibt: Der Server
-	// antwortet mit Code 32.
-	FehlendeBasen map[string]bool
+	// antwortet mit Code 32. VerweigerteBasen gibt es, lesen darf er sie nicht: Code 50.
+	FehlendeBasen, VerweigerteBasen map[string]bool
 	// Passwoerter ordnet einem DN sein Passwort zu.
 	Passwoerter map[string]string
 	// Felder ordnet einem DN seine Attribute zu; geliefert wird, wonach die Suche fragt.
@@ -225,6 +225,10 @@ func (v *Verzeichnis) beantworteSuche(c net.Conn, id int64, op *ber.Packet, ange
 	}
 	if v.FehlendeBasen[basis] {
 		schreibe(c, ergebnis(id, ldap.ApplicationSearchResultDone, ldap.LDAPResultNoSuchObject))
+		return true
+	}
+	if v.VerweigerteBasen[basis] {
+		schreibe(c, ergebnis(id, ldap.ApplicationSearchResultDone, ldap.LDAPResultInsufficientAccessRights))
 		return true
 	}
 	dns := []string{basis}

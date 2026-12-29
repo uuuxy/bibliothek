@@ -86,6 +86,9 @@ func TestPruefeSchuelerZugang_LiefertNameUndKlasse(t *testing.T) {
 	for name, nimmKlasse := range map[string]func(*ldaptest.Verzeichnis){
 		"ohne Klasse": func(v *ldaptest.Verzeichnis) { delete(v.Felder[testSchuelerDN], "streetAddress") },
 		"Klasse zu lesen verweigert": func(v *ldaptest.Verzeichnis) {
+			v.NurSelbstLesbar, v.VerweigerteBasen = []string{"streetAddress"}, map[string]bool{testSchuelerDN: true}
+		},
+		"eigener Eintrag nicht zu finden": func(v *ldaptest.Verzeichnis) {
 			v.NurSelbstLesbar, v.FehlendeBasen = []string{"streetAddress"}, map[string]bool{testSchuelerDN: true}
 		},
 	} {

@@ -28,8 +28,11 @@ test('Theke leert sich nach 5 Minuten, Sperrbildschirm nach 15, Passwort entsper
 	const seitenfehler = [];
 	/** @type {string[]} */
 	const anfragen = [];
+	// Was im Augenblick der Sperre noch unterwegs war, trifft erst nach ihr ein und zählt nicht.
+	let zaehltAb = 0;
 	page.on('pageerror', (e) => seitenfehler.push(e.message));
 	page.on('response', (r) => {
+		if (r.request().timing().startTime < zaehltAb) return;
 		const pfad = new URL(r.url()).pathname;
 		if (pfad.startsWith('/api/') || pfad === '/events') anfragen.push(`${r.status()} ${pfad}`);
 	});
@@ -99,6 +102,7 @@ test('Theke leert sich nach 5 Minuten, Sperrbildschirm nach 15, Passwort entsper
 	// Neuladen öffnet die Anwendung nicht — und fragt den Server nur nach dem Zustand der
 	// Anmeldung und den Fristen, nicht nach Daten.
 	anfragen.length = 0;
+	zaehltAb = Date.now();
 	const fristenGelesen = page.waitForResponse(
 		(r) => new URL(r.url()).pathname === '/api/einstellungen/sitzung'
 	);
