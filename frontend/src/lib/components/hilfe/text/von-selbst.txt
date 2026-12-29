@@ -23,7 +23,7 @@
 - Wer in der LUSD-Datei fehlt: Kommt beim Import zu den Ehemaligen. Die Ausleihe ist gesperrt, Vormerkungen enden. Von Hand angelegte Schüler bleiben.
 - Wer wieder in der LUSD-Datei steht: Kommt zurück, und diese Sperre fällt weg. Eine von Hand gesetzte bleibt.
 - Neue Klassen: Legt der Import an. Eine Klasse ohne Schüler fällt aus der Klassenauswahl.
-- Klassenleitungen: Rücken zum neuen Schuljahr mit auf. Für die neuen 5. und 7. Klassen, die Einführungsphase und die 12 fehlen sie danach: Dort bekommt niemand die Mahnliste, bis die LUSD-Datei jemanden nennt oder ihr jemanden eintragt (Einstellungen › Klassenleitungen). {assign_class_teachers|send_dunning}
+- Klassenleitungen: Rücken zum neuen Schuljahr mit auf. Für die neuen 5. und 7. Klassen, die Einführungsphase und die 12 fehlen sie danach: Dort bekommt niemand die Mahnliste, bis die LUSD-Datei jemanden mit Konto nennt oder ihr jemanden eintragt (Einstellungen › Klassenleitungen). {assign_class_teachers|send_dunning}
 - Namen ehemaliger Schüler: Verschwinden nach 90 Tagen (einstellbar), gezählt ab dem Abgang oder ab der letzten Rückgabe oder Zahlung. Ist noch ein Buch oder eine Forderung offen, bleiben sie. Der Eintrag ohne Namen wird ab dem 30. Januar danach gelöscht.
 - Namen an zurückgegebenen Büchern: Verschwinden bei Büchern der Bücherei nach einem Tag, bei Schulbüchern nach zwei Jahren. Ist dazu eine Forderung offen, bleiben sie. Einstellbar unter Einstellungen › Datenschutz & Sitzung.
 - Wer an der Theke gebucht hat: Steht 14 Tage nach der Rückgabe nicht mehr an der Ausleihe.

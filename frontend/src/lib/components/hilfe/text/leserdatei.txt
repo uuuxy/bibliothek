@@ -73,7 +73,7 @@
 ## Akte: Ausleihen & Vormerkungen | Akte › Ausleihen & Vormerkungen | view_students
 ~ geliehene Bücher, was hat der Schüler
 > Alle geliehenen Bücher mit Nummer und Rückgabe, darunter die Vormerkungen.
-* Schüler haben dieselbe Übersicht im Katalog, unter „Deine Ausleihen“, wenn die Schule es eingeschaltet hat.
+* Schüler sehen ihre Bücher und Vormerkungen auch selbst, im Katalog unter „Deine Ausleihen“, wenn die Schule es eingeschaltet hat.
 @ karte akteausleihen
 - Ausleihe verlängern: Um die übliche Leihfrist. {extend_loans}
 - Rückgabedatum ändern: Der Stift neben dem Datum. {extend_loans}
@@ -138,7 +138,7 @@
 * Was jemand noch hat, steht hier unter „Offene Ausleihen“. Im Mahnwesen steht ein ehemaliger Schüler erst, wenn eine Frist abgelaufen ist, ein Kollege nie.
 * Die Abschlussklassen vor der Entlassung stehen unter „Abgänger“.
 * Wer als Schüler im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Vormerkungen enden. Steht jemand später wieder in der Datei, holt der Import die Person zurück und hebt diese Sperre auf. Eine von Hand gesetzte Sperre bleibt.
-* Kollegen markierst du in der Akte (Blatt „Akte: Als ehemalig markieren“). Gesperrt wird dabei nichts. {edit_students}
+* Kollegen markierst du in der Akte (Blatt „Akte: Als ehemalig markieren“). Die Ausleihe sperrt das nicht, nur anmelden geht nicht mehr. {edit_students}
 ## Vielleicht doppelt | Leserdatei › Vielleicht doppelt | view_students+merge_students
 ~ doppelt, zweimal, Dublette, gleiche Person, zusammenführen
 > Zwei Datensätze, die dieselbe Person sein könnten. Den Reiter gibt es nur, solange das Programm solche Paare findet.

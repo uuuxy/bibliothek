@@ -17,7 +17,7 @@
 > Ist ein Buch verliehen, merkt ein Kind es im Katalog selbst vor.
 @ klick selbstvormerken
 1. Das Kind sucht im Katalog das Buch.
-2. Es klickt darunter auf „Vormerken“. Der Knopf steht nur da, wenn alle Exemplare verliehen sind.
+2. Es klickt darunter auf „Vormerken“. Der Knopf steht nur da, wenn kein Exemplar frei ist.
 3. Es meldet sich mit Benutzername und Passwort vom Schulportal an.
 * Ein Kind kann höchstens so viele Bücher vormerken, wie es ausleihen darf.
 * Kommt das Buch zurück, meldet es die Theke wie jede Vormerkung. Das Kind sieht dann „Abholbereit bis“.
