@@ -17,6 +17,7 @@
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 	import { buecherstapel as stapel } from '../../stores/buecherstapel.svelte.js';
+	import { leerlaufSperre } from '../../stores/leerlaufSperre.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
 	import { erzeugeScanSchutz } from '../../utils/scanErkennung.js';
 	import { kuerzelDesBuchs } from '../../utils/signaturen.js';
@@ -41,10 +42,11 @@
 	);
 
 	// Wie an der Theke: Nach einem Klick auf ein Kästchen oder einen Knopf geht der nächste Scan trotzdem
-	// ins Feld, und in einem offenen Fenster drückt er keinen Knopf.
+	// ins Feld, und in einem offenen Fenster drückt er keinen Knopf. Den Scan am Sperrbildschirm
+	// beantwortet die Sperre, auch wenn dahinter ein Fenster offen steht.
 	$effect(() => {
 		const haeltAn = erzeugeScanSchutz(
-			() => !!dialog || !!bestaetigungStore.anfrage,
+			() => !leerlaufSperre.gesperrt && (!!dialog || !!bestaetigungStore.anfrage),
 			stapel.scanInsFenster
 		);
 		/** @param {KeyboardEvent} e */

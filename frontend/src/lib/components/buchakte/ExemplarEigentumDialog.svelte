@@ -22,7 +22,8 @@
 	import { MITTEL, MITTEL_REIHENFOLGE } from '../bestellungen/mittel.js';
 
 	/**
-	 * @type {{ open: boolean, exemplarIds: string[], onclose: () => void, onGeaendert: () => Promise<void> | void }}
+	 * onGeaendert bekommt die Kennungen, die der Dialog geschickt hat.
+	 * @type {{ open: boolean, exemplarIds: string[], onclose: () => void, onGeaendert: (ids: string[]) => Promise<void> | void }}
 	 */
 	let { open, exemplarIds, onclose, onGeaendert } = $props();
 
@@ -55,10 +56,11 @@
 			return;
 		}
 		sendet = true;
+		const ids = exemplarIds;
 		const lauf = anfrage.beginne();
 		try {
 			const res = await apiClient.put('/api/exemplare/eigentum', {
-				exemplar_ids: exemplarIds,
+				exemplar_ids: ids,
 				eigentum: gewaehlt === VORGABE ? '' : gewaehlt,
 				grund: grund.trim()
 			});
@@ -74,7 +76,7 @@
 					: `Eigentum geändert: ${anzahlText(n, 'Exemplar', 'Exemplare')}`,
 				'success'
 			);
-			await onGeaendert();
+			await onGeaendert(ids);
 			if (lauf.nochOffen()) onclose();
 		} catch {
 			lauf.scheitert('Netzwerkfehler beim Ändern des Eigentums', 'Nicht geändert', speichern);

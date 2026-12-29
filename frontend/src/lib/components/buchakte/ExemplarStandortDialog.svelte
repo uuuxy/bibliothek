@@ -16,8 +16,8 @@
 	import { anzahlText } from '../../utils/format.js';
 
 	/**
-	 * onGeaendert bekommt die Exemplare mit ihren neuen Werten.
-	 * @type {{ open: boolean, exemplarIds: string[], onclose: () => void, onGeaendert: (stellen?: any[]) => Promise<void> | void }}
+	 * onGeaendert bekommt die Kennungen, die der Dialog geschickt hat, und die Exemplare mit den neuen Werten.
+	 * @type {{ open: boolean, exemplarIds: string[], onclose: () => void, onGeaendert: (ids: string[], stellen?: any[]) => Promise<void> | void }}
 	 */
 	let { open, exemplarIds, onclose, onGeaendert } = $props();
 
@@ -54,10 +54,11 @@
 		if (sendet || !gueltig) return;
 		const weg = entfernen;
 		sendet = true;
+		const ids = exemplarIds;
 		const lauf = anfrage.beginne();
 		try {
 			const res = await apiClient.put('/api/exemplare/standort', {
-				exemplar_ids: exemplarIds,
+				exemplar_ids: ids,
 				standort: weg ? '' : neu
 			});
 			if (!res.ok) {
@@ -72,7 +73,7 @@
 					: `Standort ${weg ? 'entfernt' : 'geändert'}: ${exemplare(n)}`,
 				'success'
 			);
-			await onGeaendert(stellen);
+			await onGeaendert(ids, stellen);
 			if (lauf.nochOffen()) onclose();
 		} catch {
 			lauf.scheitert('Netzwerkfehler beim Ändern des Standorts', 'Nicht geändert', speichern);

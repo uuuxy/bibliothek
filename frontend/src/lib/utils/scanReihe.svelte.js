@@ -40,6 +40,10 @@ export function erzeugeScanReihe(bucheScan) {
 				}
 			})();
 			return gebucht;
+		},
+		/** Nimmt aus der Reihe, was noch nicht am Server ist. */
+		verwirf() {
+			wartend.length = 0;
 		}
 	});
 }

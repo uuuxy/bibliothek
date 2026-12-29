@@ -145,7 +145,18 @@ describe('ExemplarSignaturDialog', () => {
 			signatur: 'KS 11',
 			kuerzel
 		});
-		await waitFor(() => expect(onGeaendert).toHaveBeenCalledWith(stellen));
+		await waitFor(() => expect(onGeaendert).toHaveBeenCalledWith(['e1', 'e2'], stellen));
+	});
+
+	it('nimmt „KS 11 /“ als Regal, der Schrägstrich kommt mit dem Kürzel', async () => {
+		vi.mocked(apiPut).mockResolvedValue(antwort({ geaendert: 2, exemplare: [] }));
+		const { getByRole, getByLabelText } = dialog({
+			titel: null,
+			kuerzel: { e1: 'Bei', e2: 'Mus' }
+		});
+		await fireEvent.input(feld(getByLabelText), { target: { value: 'KS 11 / ' } });
+		await fireEvent.click(aendern(getByRole));
+		expect(vi.mocked(apiPut).mock.calls[0][1]).toMatchObject({ signatur: 'KS 11' });
 	});
 
 	// M3, Dialogs: „General errors such as network issues preventing saving or submitting should

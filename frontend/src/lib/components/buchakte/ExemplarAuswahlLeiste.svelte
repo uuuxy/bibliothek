@@ -14,13 +14,13 @@
 	/**
 	 * markiert: die Kennungen der markierten Exemplare; alleMarkiert blendet „Alle auswählen“ aus;
 	 * titel und kuerzel gehen an den Dialog der Signatur; loeschtAlle: Das Löschen aller markierten
-	 * läuft. onGeaendert bekommt nach Signatur und Standort die neuen Werte der Exemplare. offen: welcher
-	 * Dialog gerade offen ist.
+	 * läuft. onGeaendert bekommt die geänderten Kennungen, nach Signatur und Standort dazu die neuen Werte
+	 * der Exemplare. offen: welcher Dialog gerade offen ist.
 	 * @type {{
 	 *   markiert: string[], alleMarkiert: boolean, titel: any, kuerzel?: Record<string, string>,
 	 *   darfBearbeiten: boolean, darfLoeschen: boolean, loeschtAlle: boolean,
 	 *   onalle: () => void, onleeren: () => void, onloeschen: () => void,
-	 *   onGeaendert: (stellen?: any[]) => Promise<void> | void,
+	 *   onGeaendert: (ids: string[], stellen?: any[]) => Promise<void> | void,
 	 *   offen?: 'signatur' | 'standort' | 'eigentum' | null
 	 * }}
 	 */

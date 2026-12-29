@@ -101,7 +101,7 @@ describe('ExemplarStandortDialog', () => {
 		});
 		await waitFor(() => expect(onclose).toHaveBeenCalledTimes(1));
 		// Der Bücherstapel zeigt damit die neuen Werte, ohne die Bücher noch einmal zu holen.
-		expect(onGeaendert.mock.calls).toEqual([[stellen]]);
+		expect(onGeaendert.mock.calls).toEqual([[['e1', 'e2'], stellen]]);
 		expect(snackbars.addToast).toHaveBeenCalledWith('Standort geändert: 2 Exemplare', 'success');
 	});
 

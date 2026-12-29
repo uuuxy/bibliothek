@@ -78,14 +78,16 @@ function erzeugeBuecherstapel() {
 			lehneAb('Das Buch ist nicht im Stapel: Erst das Fenster schließen, dann scannen');
 		},
 		/**
-		 * Nach einer Änderung stehen die gespeicherten Werte in den Zeilen, und die Haken sind weg wie in
-		 * der Buchakte.
+		 * Nach einer Änderung stehen die gespeicherten Werte in den Zeilen, und die Haken dieser Bücher sind
+		 * weg wie in der Buchakte. Ein Buch, das erst während des Speicherns dazukam, behält seinen: Ohne
+		 * ihn ginge es mit dem nächsten Scan, obwohl es niemand geändert hat.
+		 * @param {string[]} ids die geänderten Bücher
 		 * @param {{ id: string, signatur: string, standort: string }[]} [stellen] die Antwort des Servers
 		 */
-		uebernimm(stellen = []) {
+		uebernimm(ids, stellen = []) {
 			const jeBuch = Object.fromEntries(stellen.map((s) => [s.id, s]));
 			buecher = buecher.map((b) => ({ ...b, ...jeBuch[b.id] }));
-			auswahl.leeren();
+			for (const id of ids) if (auswahl.enthaelt(id)) auswahl.umschalten(id);
 		},
 		/** @param {string[]} ids */
 		entferne(ids) {
@@ -94,6 +96,7 @@ function erzeugeBuecherstapel() {
 		},
 		leere() {
 			stapelNr++;
+			reihe.verwirf();
 			buecher = [];
 			auswahl.leeren();
 		}

@@ -15,6 +15,7 @@ import { serverAntwort } from '../../serverAntwort.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { buecherstapel } from '../../stores/buecherstapel.svelte.js';
+import { leerlaufSperre } from '../../stores/leerlaufSperre.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { spieleErfolgston, spieleFehlerton } from '../../utils/audio.js';
 import { tippe } from '../../utils/scanTippen.js';
@@ -99,6 +100,7 @@ beforeEach(() => {
 });
 afterEach(() => {
 	bestaetigungStore.antworten(null);
+	leerlaufSperre.gesperrt = false;
 	authStore.currentUser = null;
 });
 
@@ -241,6 +243,36 @@ describe('Bücherstapel: umstellen und löschen', () => {
 		]);
 	});
 
+	// Der Scan war schon unterwegs, als der Dialog aufging. Ohne Haken ginge das Buch mit dem nächsten Scan
+	// aus dem Stapel, ohne dass es jemand geändert hat.
+	it('lässt dem Buch den Haken, das erst während des Speicherns dazukommt', async () => {
+		let gib = () => {};
+		let speichere = () => {};
+		spaeter['B-40007'] = new Promise((ja) => (gib = () => ja(undefined)));
+		const stelle = { id: 'e4', signatur: 'Tie / Bei', standort: 'Keller' };
+		vi.mocked(apiClient.put).mockReturnValue(
+			new Promise((ja) => {
+				speichere = () => ja(serverAntwort(200, { geaendert: 1, exemplare: [stelle] }));
+			})
+		);
+		render(Buecherstapel);
+		await scanne('B-40004', 'B-40007');
+		await waitFor(() => expect(nummern()).toEqual(['B-40004']));
+		await klicke('Standort ändern');
+		const dialog = within(screen.getByRole('dialog'));
+		await fireEvent.input(dialog.getByLabelText('Standort'), { target: { value: 'Keller' } });
+		await fireEvent.click(dialog.getByRole('button', { name: 'Standort ändern' }));
+		gib();
+		await waitFor(() => expect(nummern()).toEqual(['B-40007', 'B-40004']));
+		speichere();
+		await waitFor(() =>
+			expect(zeilen()).toEqual([
+				['B-40007', 'Tie / Bei', 'Magazin', true],
+				['B-40004', 'Tie / Bei', 'Keller', false]
+			])
+		);
+	});
+
 	/** Öffnet „Signatur ändern“, trägt „Nat“ ein und liefert, was an den Server geht. */
 	async function stelleUnterNat() {
 		await klicke('Signatur ändern');
@@ -318,6 +350,26 @@ describe('Bücherstapel: umstellen und löschen', () => {
 		}
 	);
 
+	// Hinter dem Sperrbildschirm bleibt das Fenster offen. Den Scan dort beantwortet die Sperre selbst.
+	it('überlässt einen Scan am Sperrbildschirm der Sperre', async () => {
+		render(Buecherstapel);
+		await scanne('B-40004');
+		await waitFor(() => expect(nummern()).toHaveLength(1));
+		await klicke('Standort ändern');
+		const sperre = document.createElement('div');
+		sperre.dataset.sperrbildschirm = '';
+		const passwort = sperre.appendChild(document.createElement('input'));
+		document.body.append(sperre);
+		leerlaufSperre.gesperrt = true;
+		const beiEnter = vi.fn();
+		passwort.addEventListener('keydown', (e) => e.key === 'Enter' && beiEnter());
+		for (const key of [...'B-40007', 'Enter']) await fireEvent.keyDown(passwort, { key });
+		sperre.remove();
+		expect(beiEnter).toHaveBeenCalledOnce();
+		expect(meldungen()).toEqual([]);
+		expect(spieleFehlerton).not.toHaveBeenCalled();
+	});
+
 	it('löscht nach „Abbrechen“ nichts', async () => {
 		render(Buecherstapel);
 		await scanne('B-40004');
@@ -357,11 +409,11 @@ describe('Bücherstapel: wie lange er liegt', () => {
 		expect(nummern()).toEqual(['B-40007', 'B-40004']);
 	});
 
-	it('nimmt nach dem Leeren die Antwort auf einen Scan davor nicht mehr an', async () => {
+	it('nimmt nach dem Leeren keinen Scan davor mehr an, auch keinen wartenden', async () => {
 		let gib = () => {};
 		spaeter['B-40004'] = new Promise((ja) => (gib = () => ja(undefined)));
 		render(Buecherstapel);
-		await scanne('B-40004');
+		await scanne('B-40004', 'B-40007');
 		buecherstapel.leere();
 		gib();
 		await new Promise((r) => setTimeout(r, 10));

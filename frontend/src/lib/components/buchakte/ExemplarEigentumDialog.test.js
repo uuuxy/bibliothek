@@ -83,7 +83,7 @@ describe('ExemplarEigentumDialog', () => {
 			grund: 'aus Mitteln des Kreises'
 		});
 		await waitFor(() => expect(onclose).toHaveBeenCalledTimes(1));
-		expect(onGeaendert).toHaveBeenCalledTimes(1);
+		expect(onGeaendert.mock.calls).toEqual([[['e1', 'e2']]]);
 	});
 
 	it('schickt „Vorgabe" als leeres Eigentum', async () => {
