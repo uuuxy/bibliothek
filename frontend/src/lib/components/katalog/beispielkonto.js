@@ -2,8 +2,8 @@ import { apiFetch } from '../../apiFetch.js';
 import { schule } from '../../stores/schule.svelte.js';
 
 /**
- * Der Demo-Zugang zum Vorführen: Er öffnet „Deine Ausleihen“ eines erfundenen Kindes. Alle Antworten
- * gibt der Browser, in der Datenbank steht nichts; neu geladen ist alles wie am Anfang. Es gibt ihn
+ * Der Demo-Zugang zum Vorführen: Er öffnet den Katalog als erfundenes Kind. Alle Antworten zu seinem
+ * Konto gibt der Browser, in der Datenbank steht nichts; neu geladen ist alles wie am Anfang. Es gibt ihn
  * nur auf einem Server mit SCHUELERANSICHT=true (docs/DEPLOYMENT.md).
  *
  * @typedef {import('./schuelerkontoAnfragen.js').Ausleihe} Ausleihe

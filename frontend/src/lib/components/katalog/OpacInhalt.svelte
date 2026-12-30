@@ -54,7 +54,7 @@
 		}
 		laedt = true;
 		try {
-			// Ohne Anmeldung und Live-Leitung erfährt der Katalog ein Update nur aus dieser Antwort;
+			// Ohne Live-Leitung erfährt der Katalog ein Update nur aus dieser Antwort;
 			// apiFetch merkt sich den Stand des Servers.
 			const res = await apiFetch(`/api/public/opac/suche?q=${encodeURIComponent(q)}`);
 			if (!res.ok) throw new Error(await leseApiFehler(res));

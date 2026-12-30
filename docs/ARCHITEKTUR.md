@@ -2707,8 +2707,8 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Hinweis beim Scannen   | Was die Theke zu einem Exemplar zeigt, „1 CD hinten im Buch“                | `buecher_exemplare.hinweis`                             |
 | Omnibox                | Das eine Eingabefeld der Theke                                              | `internal/service/omnibox.go`, `components/omnibox/Omnibox.svelte` |
 | OPAC                   | Der öffentliche Katalog `/katalog`                                          | `internal/api/portal/opac.go`                           |
-| Schüleransicht         | „Deine Ausleihen“ eines erfundenen Kindes zum Vorführen, mit Demo-Zugang    | `components/katalog/beispielkonto.js`, `SCHUELERANSICHT` |
-| Schülerkonto           | „Deine Ausleihen“ im Katalog, hinter der Anmeldung am Verzeichnisdienst     | `internal/api/portal/schuelerkonto.go`                  |
+| Schüleransicht         | Der Katalog als erfundenes Kind zum Vorführen, mit Demo-Zugang              | `components/katalog/beispielkonto.js`, `SCHUELERANSICHT` |
+| Schülerkonto           | Anmeldung der Schüler am Katalog, dahinter auch „Deine Ausleihen“           | `internal/api/portal/schuelerkonto.go`                  |
 | Regaladresse, Signatur | Teil der Aufschrift vor „ / “; trägt einen Namen („Kri“ heißt „Krimi“)      | `internal/repository/signatur_praefix.go`, `signatur_namen` |
 | Schlagwort, Verweis    | Freies Wort am Titel; eine Schreibweise, die auf ein Schlagwort umleitet    | `schlagworte`, `schlagworte.verweis_auf`                |
 | Schnellrückgabe        | Theke nimmt nur zurück, bis ein Ausweis kommt                               | `OmniboxSchnellrueckgabe.svelte`                        |
