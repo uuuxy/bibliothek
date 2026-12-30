@@ -59,6 +59,15 @@ function serverAntwortet(antworten) {
 const netzIstZurueck = () => [...rueckkehr].forEach((h) => h());
 const aufrufe = () => vi.mocked(apiFetch).mock.calls.map(([url]) => String(url));
 const signal = () => (localStorage.getItem(SPERRE) ?? '').split(':')[0];
+/** Wie ein privates Fenster: Der Browser speichert nichts. @returns {() => void} hebt es wieder auf */
+function ohneSpeicher() {
+	const verweigert = /** @type {const} */ (['getItem', 'setItem']).map((name) =>
+		vi.spyOn(Storage.prototype, name).mockImplementation(() => {
+			throw new Error('SecurityError');
+		})
+	);
+	return () => verweigert.forEach((v) => v.mockRestore());
+}
 /** Vermerkt, dass in diesem Browser zuletzt vor so vielen Minuten gearbeitet wurde. @param {number} minuten */
 const bedient = (minuten) =>
 	localStorage.setItem(AKTIVITAET, String(Date.now() - minuten * 60_000));
@@ -741,8 +750,12 @@ describe('leerlaufSperre: Sperre am Server', () => {
 			expect(aufrufe()).toContain('/api/auth/sperren');
 		});
 
-		it('arbeitet weiter, wer inzwischen gescannt hat', async () => {
+		it.each([
+			['', 0],
+			[', auch wenn die Uhr des Rechners inzwischen zurückgestellt wurde', 60]
+		])('arbeitet weiter, wer inzwischen gescannt hat%s', async (_, minuten) => {
 			await nachDerFrist();
+			vi.setSystemTime(Date.now() - minuten * 60_000);
 			taste();
 			scanne();
 			await serverIstZurueck();
@@ -802,15 +815,18 @@ describe('leerlaufSperre: Sperre am Server', () => {
 			expect(lock.gesperrt).toBe(true);
 		});
 
-		it('trifft nach dem Abmelden nicht den Nächsten', async () => {
-			await nachDerFrist();
-			lock.stop();
-			serverErreichbar.mockResolvedValue(true);
-			// Zurückgestellt läge die Uhr des Rechners vor dem Fälligwerden.
-			vi.setSystemTime(Date.now() - 60 * 60_000);
-			lock.start();
-			await vi.advanceTimersByTimeAsync(2 * 60_000);
-			expect(lock.gesperrt).toBe(false);
+		it('trifft nach dem Abmelden nicht den Nächsten, auch wenn der Browser nichts speichert', async () => {
+			const mitSpeicher = ohneSpeicher();
+			try {
+				await nachDerFrist();
+				lock.stop();
+				serverErreichbar.mockResolvedValue(true);
+				lock.start();
+				await vi.advanceTimersByTimeAsync(2 * 60_000);
+				expect(lock.gesperrt).toBe(false);
+			} finally {
+				mitSpeicher();
+			}
 		});
 
 		it('kommt nach dem Aufschließen nicht von selbst wieder', async () => {
@@ -835,18 +851,14 @@ describe('leerlaufSperre: Sperre am Server', () => {
 	}
 
 	it('sperrt niemanden bei der Arbeit, auch wenn der Browser nichts speichert', async () => {
-		const verweigert = /** @type {const} */ (['getItem', 'setItem']).map((name) =>
-			vi.spyOn(Storage.prototype, name).mockImplementation(() => {
-				throw new Error('SecurityError');
-			})
-		);
+		const mitSpeicher = ohneSpeicher();
 		const schildAb = stelleSperrSchildAuf(lock);
 		try {
 			lock.start();
 			await arbeite();
 		} finally {
 			schildAb();
-			for (const v of verweigert) v.mockRestore();
+			mitSpeicher();
 		}
 	});
 
@@ -854,6 +866,13 @@ describe('leerlaufSperre: Sperre am Server', () => {
 		lock.start();
 		vi.setSystemTime(Date.now() - 60 * 60_000);
 		await arbeite();
+	});
+
+	it('sperrt nach der Frist auch, wenn die Uhr des Rechners inzwischen zurückgestellt wurde', async () => {
+		lock.start();
+		vi.setSystemTime(Date.now() - 60 * 60_000);
+		await vi.advanceTimersByTimeAsync(3 * 60_000 + 10);
+		expect(lock.gesperrt).toBe(true);
 	});
 
 	// Auf den öffentlichen Seiten läuft die Frist ab hier weiter (offeneAnmeldung.js).

@@ -68,8 +68,8 @@ export class LeerlaufSperre {
 	#fokusVorDerSperre = null;
 	/** Beendet, was der Wächter sonst noch beobachtet. @type {(() => void)[]} */
 	#abmeldungen = [];
-	// Seit wann eine Sperre aussteht, weil sie ohne den Server nicht wieder aufginge; 0 heißt, keine.
-	#faelligSeit = 0;
+	// Bei welcher vermerkten Bedienung eine Sperre fällig wurde, die ohne den Server nicht wieder aufginge.
+	#faelligBei = /** @type {number | null} */ (null);
 	// Ohne `storage`-Ereignis (privates Fenster) erfährt ein gesperrtes Fenster erst beim
 	// Hinsehen, dass nebenan aufgeschlossen wurde.
 	#fokusHandler = () => void this.#folgeDemServer();
@@ -169,7 +169,7 @@ export class LeerlaufSperre {
 		for (const abmelden of this.#abmeldungen) abmelden();
 		this.#abmeldungen = [];
 		this.#loescheTimer();
-		this.#faelligSeit = 0;
+		this.#faelligBei = null;
 		this.#amServerGesperrt = false;
 		this.gesperrt = false;
 		this.anwendungSteht = false;
@@ -191,7 +191,7 @@ export class LeerlaufSperre {
 
 	/** Aufgehoben ist sie mit der nächsten vermerkten Bedienung, und das ist ein Scan (omniboxReihe). */
 	get #stehtAus() {
-		return this.#faelligSeit > leseAktivitaet();
+		return this.#faelligBei === leseAktivitaet();
 	}
 
 	/**
@@ -223,7 +223,7 @@ export class LeerlaufSperre {
 
 	#merkeFaellig() {
 		this.thekeLeeren();
-		this.#faelligSeit = Date.now();
+		this.#faelligBei = leseAktivitaet();
 	}
 
 	/**
@@ -250,7 +250,7 @@ export class LeerlaufSperre {
 	#verdecke(amServer) {
 		this.thekeLeeren();
 		this.#loescheTimer();
-		this.#faelligSeit = 0;
+		this.#faelligBei = null;
 		authStore.haltLiveAn();
 		if (amServer) this.#amServerGesperrt = true;
 		if (this.gesperrt) return;
