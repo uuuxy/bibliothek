@@ -49,7 +49,7 @@
 <!-- data-chip: Marker für das Typo-Gate — Chips dürfen 12 px (dense), Zellen-Text nicht. -->
 <span
 	class="inline-flex items-center gap-1 rounded-md px-2 text-label-medium {umbrechen
-		? 'min-h-6 py-1'
+		? 'min-h-6 max-w-full py-1'
 		: 'h-6 whitespace-nowrap'} {kuerzen ? 'min-w-0' : 'shrink-0'} {toene[ton]}"
 	data-chip
 	data-tip={tip}

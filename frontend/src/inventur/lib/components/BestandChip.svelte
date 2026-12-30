@@ -21,12 +21,14 @@
 	const satz = $derived(bestandSatz(gesamt, verfuegbar, imZulauf));
 </script>
 
-<!-- Ohne Zahlen im Payload gibt es keinen Chip. -->
+<!-- Ohne Zahlen im Payload gibt es keinen Chip. „Keine Exemplare“ ist breiter als die Kachel am
+     Handy bei 360 px und bricht dort um. -->
 {#if kurz}
 	<StatusChip
 		text={kurz}
 		punkt={BESTAND_PUNKT[bestandLage(gesamt, verfuegbar)]}
 		vorlesen={kurz === satz ? '' : satz}
 		tip={satz}
+		umbrechen
 	/>
 {/if}
