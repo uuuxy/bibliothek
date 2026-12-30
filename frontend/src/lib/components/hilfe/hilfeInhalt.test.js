@@ -41,7 +41,7 @@ describe('Inhalt der Hilfe', () => {
 			['students_dir', 17],
 			['mahnwesen', 6],
 			['graduates', 2],
-			['orders', 9],
+			['orders', 10],
 			['inventory', 5],
 			['berichte', 6],
 			['system-logs', 3],

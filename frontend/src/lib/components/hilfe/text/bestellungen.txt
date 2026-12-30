@@ -80,6 +80,15 @@
 - Verfügbar: So viele stehen dafür im Regal, etwa „9 verfügbar“.
 ! Du findest das Buch nicht: Setz das Exemplar in der Buchakte auf „Verloren“ (Kapitel Medienkatalog, „Buchakte: Exemplare“). Das Kind bleibt vorgemerkt und bekommt das nächste, das zurückkommt.
 * Bleibt das Buch im Regal, geht es dem Kind nicht verloren: Das letzte gibt die Theke niemand anderem.
+## Zurück ins Regal | Bestellungen › Reservierungen | manage_vormerkungen
+~ nicht abgeholt, liegen geblieben, Abholfach, zurückstellen, Vormerkung gelöscht
+> Bücher im Abholfach, die niemand abgeholt hat oder deren Vormerkung gelöscht ist. Gibt es keine, ist die Liste nicht da.
+@ klick zurueckinsregal
+1. Stell das Buch aus dem Abholfach zurück ins Regal.
+2. Klick auf „Im Regal“. Die Zeile ist weg.
+* Statt zu klicken, kannst du das Buch auch unter „Ausleihe“ scannen, ohne offene Akte.
+* Merkt es vorher ein anderes Kind vor, bleibt es im Abholfach: Die Zeile verschwindet, und das Buch liegt gleich für dieses Kind bereit.
+* Zwei gleiche Bücher im Abholfach: Scanne eins davon. Kommt das rote Fenster, bleibt dieses liegen, und das andere kommt ins Regal.
 ## Klassensätze bereitstellen | Bestellungen › Reservierungen | handle_requests
 ~ Reservierung, Klassensatz-Reservierung, Lehrer, Klassensatz bereitstellen
 > Was Lehrkräfte reserviert haben, die älteste zuerst. Reservieren sperrt keinen Bestand.

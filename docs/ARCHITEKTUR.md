@@ -980,6 +980,12 @@ Läuft die Abholfrist ab, räumt der Lauf zur vollen Stunde gleich nach Mitterna
 Ausfall der Start; bis dahin geht das Exemplar an niemand anderen (`FindeVormerkungAmExemplar`, mit
 PG-Test).
 
+Wartet dann niemand mehr, bleibt das Exemplar im Abholfach, bis es jemand zurückstellt
+(`StelleZurueckInsRegal`) oder vormerkt (`teileAusDemAbholfachZu`). Festgehalten ist das in
+`abholfach_freigegeben_am`: Die Freigabe (`stempleFreigabe`) schreibt es zusammen mit
+`letzte_bewegung_am`, und solange beide gleich sind, liegt das Buch noch dort. Kein Schreiber muss den
+Vermerk löschen, denn jede spätere Bewegung stempelt neu.
+
 Ein vorgemerktes Buch aus dem Regal nimmt denselben Weg ins Abholfach (`legeFuerWartendenZurueck`): mit
 dem Scan ohne offene Akte, weil es niemand ausgeliehen hat (`verarbeiteFreiesExemplar`), und mit dem Scan
 bei offener Akte, wenn für diesen Leser keins übrig ist (`verarbeiteFreiesAmLeser`). Wie viele übrig sind,

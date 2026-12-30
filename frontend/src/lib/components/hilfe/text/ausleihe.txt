@@ -138,7 +138,7 @@
 ! Du hast bei offenem Fenster weiter gescannt: Diese Bücher sind nicht gebucht. Klick auf „Verstanden“ und scanne sie noch einmal.
 * Ist das Schülerkonto eingeschaltet, merken Schüler auch selbst vor, im Katalog unter dem Buch. Bis wann es bereitliegt, steht dort unter „Deine Ausleihen“.
 * Es liegt drei Tage bereit. Fällt der letzte auf ein Wochenende oder in die Ferien, gilt der nächste Schultag. Holt es niemand ab, bekommt es von selbst der Nächste auf der Warteliste.
-* Nicht abgeholt: Scanne das Buch aus dem Abholfach ohne offene Akte. Das rote Fenster sagt, für wen es noch bereitliegt. Kommt es nicht, stell das Buch ins Regal.
+* Nicht abgeholt: Das Buch steht unter Bestellungen › Reservierungen bei „Zurück ins Regal“. Oder scanne es ohne offene Akte: Kommt das rote Fenster, bleibt es im Abholfach. Sonst stell es ins Regal.
 ## Die Ausleihe ist blockiert | Ausleihe | perform_actions
 ~ gesperrt, Sperre, Ausleihe blockiert
 > Das rote Fenster sagt, warum: eine Sperre, eine offene Forderung oder zu viele überfällige Bücher.

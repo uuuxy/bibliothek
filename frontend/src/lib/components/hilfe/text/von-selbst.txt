@@ -9,6 +9,7 @@
 - Höchstzahl: Ein Schüler hat höchstens fünf Bücher der Bücherei zugleich. Schulbücher zählen nicht. Einstellbar unter Einstellungen › Ausleihe & Fristen.
 - Vorgemerktes Buch: Kommt es zurück, wird es neu geliefert oder scannst du es aus dem Regal, sagt das Programm, für wen es ist. Es liegt drei Tage im Abholfach bereit, danach bekommt es der Nächste auf der Warteliste.
 - Vorgemerktes Buch im Regal: Steht unter Bestellungen › Reservierungen, bis es jemand zurücklegt. Auch ohne das gibt die Theke das letzte Exemplar niemand anderem. {manage_vormerkungen}
+- Nicht abgeholtes Buch: Steht unter Bestellungen › Reservierungen bei „Zurück ins Regal“, bis es jemand zurückstellt. Merkt es vorher ein anderes Kind vor, bleibt es gleich für dieses Kind im Abholfach. {manage_vormerkungen}
 - Verlorenes Buch: Scannst du es, ist es wieder im Bestand, und eine unbezahlte Forderung ist storniert.
 - Ersatzbetrag: Das Programm rechnet ihn aus dem Preis und bei Schulbüchern auch aus dem Alter. Du kannst ihn ändern. {report_damage}
 - Hinweis am Buch: Trägt ein Buch einen Hinweis, zum Beispiel „1 CD hinten im Buch“, zeigt ihn die Theke beim Ausleihen und bei der Rückgabe.

@@ -92,4 +92,9 @@ await t('zuruecklegen', async () => {
 	const f = p.getByRole('alertdialog'); console.log('  Fenster:', (await f.innerText()).replace(/\s+/g, ' ')); await p.evaluate(() => document.querySelectorAll('[role=status] [aria-label="Schließen"]').forEach((b) => b.click())); await ruhe(p, 300); await s.stand(3, f, 'Für wen ist es?');
 	const k = f.getByRole('button', { name: 'Verstanden' }); await s.stand(3, k, 'Verstanden', 'unten', { alt: true }); await k.click(); await geh(p, '/bestellungen'); await reiter(p, /^Reservierungen/); await s.ende('Das Buch liegt im Abholfach bereit und steht nicht mehr auf der Liste.'); await frei(p);
 });
+await t('zurueckinsregal', async () => {
+	seedSQL("UPDATE buecher_exemplare SET letzte_bewegung_am = now(), abholfach_freigegeben_am = now() WHERE id = (SELECT e.id FROM buecher_exemplare e JOIN buecher_titel t ON t.id = e.titel_id WHERE t.titel = 'Kommissar Blau ermittelt' AND e.ist_ausleihbar AND NOT e.ist_ausgesondert AND NOT EXISTS (SELECT 1 FROM ausleihen a WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL) ORDER BY e.barcode_id LIMIT 1)");
+	const p = await seite('mitarbeit@schule.example', S1); await geh(p, '/bestellungen'); await reiter(p, /^Reservierungen/); const s = strecke(p, 'zurueckinsregal'); const z = p.locator('#hauptinhalt section').filter({ hasText: 'Zurück ins Regal' }).locator('li').first(); console.log('  Zeile:', (await z.innerText()).replace(/\s+/g, ' ')); await s.stand(1, z, 'Dieses Buch zurückstellen');
+	const k = z.getByRole('button', { name: 'Im Regal' }); await s.stand(1, k, 'Im Regal', 'unten', { alt: true }); await k.click(); await ruhe(p, 900); await s.ende('Das Buch steht nicht mehr auf der Liste.'); await frei(p);
+});
 await browser.close();

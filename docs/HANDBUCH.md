@@ -28,8 +28,8 @@ verweisen die §-Angaben hin.
   Gerät. In der Suche merken sie Bücher vor, auch wenn noch welche im Regal stehen, höchstens so viele, wie
   _Max. Ausleihen_ erlaubt. Eine Nachricht bekommt das Kind nicht; „Abholbereit bis“ steht unter „Deine
   Ausleihen“. Löscht es die Vormerkung, verschwindet sie von der Liste „Für Schüler zurücklegen“; liegt das
-  Buch schon im Abholfach, erfährt die Theke das nicht. Lässt der Server den Katalog nur im Schulnetz zu,
-  geht auch das Schülerkonto nur dort. (§16.4)
+  Buch schon im Abholfach, steht es danach unter „Zurück ins Regal“. Lässt der Server den Katalog nur im
+  Schulnetz zu, geht auch das Schülerkonto nur dort. (§16.4)
 - **Monitor** (`https://<schule>/monitor`): Buch des Monats hat die meisten Ausleihen in 30 Tagen.
   Schulbücher kommen nicht vor, Klassensätze an Lehrkräfte zählen nicht. Die Folie _Heute_ nennt
   Stunden und Klassen des Tages; der Hinweis aus dem Plan ist dort für alle lesbar. Der Monitor
@@ -427,10 +427,10 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   laut Rechnung und verschickt die Bestellmail. _Lieferungen einbuchen_ („Einbuchen“ im Wareneingang)
   und _Lieferanten verwalten_ sind eigene Rechte; wer nur das Paket auspackt, bucht ein, ohne bei
   Händlern zu bestellen.
-- **Reservierungen und Meldungen ohne die Bestellungen:** _Für Schüler zurücklegen_ hängt an
-  _Vormerkungen verwalten_, die Liste der Klassensätze an _Klassensätze bereitstellen_, die der Meldungen
-  an _Meldungen erledigen_. Wer nur eines davon hat, sieht unter _Bestellungen_ nur diese Liste; wer nur
-  _Bestellungen anzeigen_ hat, sieht keine.
+- **Reservierungen und Meldungen ohne die Bestellungen:** _Für Schüler zurücklegen_ und _Zurück ins
+  Regal_ hängen an _Vormerkungen verwalten_, die Liste der Klassensätze an _Klassensätze bereitstellen_,
+  die der Meldungen an _Meldungen erledigen_. Wer nur eines davon hat, sieht unter _Bestellungen_ nur
+  dessen Listen; wer nur _Bestellungen anzeigen_ hat, sieht keine.
 - Die LDAP-Kennung eines Admin-Kontos ändert nur ein Admin, das eigene Anmeldeverfahren nur eine andere
   Person mit Administratorrechten.
 - Verlässt jemand die Schule, wird die Person in der _Leserdatei_ als ehemalig markiert; damit ist ihr
