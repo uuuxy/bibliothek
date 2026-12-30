@@ -98,11 +98,21 @@ describe('Inhalt der Hilfe', () => {
 			...KAPITEL.flatMap((k) => (k.achtungRecht ? k.achtungRecht.split(/[+|]/) : [])),
 			...blaetter.flatMap((b) => [
 				...b.recht.split(/[+|]/),
-				...b.eintraege.flatMap((e) => (e.recht ? e.recht.split(/[+|]/) : []))
+				...[...b.eintraege, ...b.hinweise].flatMap((z) => (z.recht ? z.recht.split(/[+|]/) : []))
 			])
 		];
 		expect(genannt.length).toBeGreaterThan(20);
 		expect(genannt.filter((r) => r !== '-' && !RECHTE.includes(r))).toEqual([]);
+	});
+
+	it('kein Recht in Klammern steht als Text auf dem Blatt', () => {
+		const texte = blaetter.flatMap((b) => [
+			b.satz,
+			...b.schritte,
+			...[...b.eintraege, ...b.hinweise].map((z) => z.text)
+		]);
+		expect(texte.length).toBeGreaterThan(500);
+		expect(texte.filter((t) => /\{[\w+|]+\}/.test(t))).toEqual([]);
 	});
 
 	it('jede Klickstrecke gibt es, und jeder ihrer Stände zeigt auf einen Schritt des Blatts', () => {
@@ -209,6 +219,19 @@ describe('Wer findet was in der Hilfe', () => {
 		expect(eintraege(abWerk('HELFER'))).toEqual([]);
 	});
 
+	it('ein Hinweis, der ein weiteres Recht braucht, fehlt ohne dieses Recht', () => {
+		/** @param {string[]} permissions */
+		const hinweise = (permissions) =>
+			sichtbareKapitel({ rolle: 'helfer', permissions })
+				.flatMap((k) => k.blaetter)
+				.find((b) => b.titel === 'Ehemalige')
+				?.hinweise.map((h) => h.text)
+				.join(' ');
+		expect(hinweise(['view_students'])).toContain('Abschlussklassen');
+		expect(hinweise(['view_students'])).not.toContain('legt sie in den Papierkorb');
+		expect(hinweise(['view_students', 'delete_students'])).toContain('legt sie in den Papierkorb');
+	});
+
 	// Ein Eintrag zeigt sich mit dem Recht des Knopfs oder Menüpunkts, den er nennt, nicht mit dem
 	// eines Nachbarn: der Listenimport an import_export_books, der Export an export_books, die
 	// Schlagworte an edit_keywords, „Signatur anlegen“ an edit_books, die Suche unter Bestellungen an
@@ -280,12 +303,12 @@ describe('Wer findet was in der Hilfe', () => {
 				for (const permissions of wahlen) {
 					const sieht = tueren.some((p) => darfSehen(p, { rolle: 'helfer', permissions }));
 					expect(sieht, `${k.titel} › ${b.titel} mit ${permissions}`).toBe(true);
-					// Tragen alle Einträge ein eigenes Recht, stünde sonst nur die Überschrift da.
-					const zeilen = b.eintraege.filter(
-						(e) => !e.recht || darf(e.recht, { rolle: 'helfer', permissions })
+					// Tragen alle Zeilen ein eigenes Recht, stünde sonst nur die Überschrift da.
+					const zeilen = [...b.eintraege, ...b.hinweise].filter(
+						(z) => !z.recht || darf(z.recht, { rolle: 'helfer', permissions })
 					);
 					expect(
-						zeilen.length + b.schritte.length + b.hinweise.length + b.satz.length,
+						zeilen.length + b.schritte.length + b.satz.length,
 						`${k.titel} › ${b.titel} ist mit ${permissions} leer`
 					).toBeGreaterThan(0);
 					geprueft++;

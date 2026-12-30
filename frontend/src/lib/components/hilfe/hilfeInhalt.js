@@ -9,7 +9,7 @@ import { hatRecht } from '../../menue.js';
 const texte = import.meta.glob('./text/*.txt', { eager: true, query: '?raw', import: 'default' });
 
 /** @typedef {{ name: string, text: string, bild?: string, recht?: string, art: 'tun' | 'feld' }} Eintrag */
-/** @typedef {{ name?: string, text: string, bild?: string }} Hinweis */
+/** @typedef {{ name?: string, text: string, bild?: string, recht?: string }} Hinweis */
 /**
  * @typedef {Object} Blatt
  * @property {string} id
@@ -66,7 +66,7 @@ const ZEILEN = [
 			b.eintraege.push({ art: art === '=' ? 'feld' : 'tun', name, ...zerlege(rest) })
 	],
 	[/^! (.+?): (.+)$/, (b, name, rest) => b.hinweise.push({ name, ...zerlege(rest) })],
-	[/^\* (.+)$/, (b, text) => b.hinweise.push({ text })]
+	[/^\* (.+)$/, (b, rest) => b.hinweise.push(zerlege(rest))]
 ];
 
 /**
@@ -175,6 +175,8 @@ export function darf(ausdruck, benutzer) {
  * @returns {Kapitel[]}
  */
 export function sichtbareKapitel(benutzer) {
+	/** @param {{ recht?: string }} zeile */
+	const sichtbar = (zeile) => !zeile.recht || darf(zeile.recht, benutzer);
 	return KAPITEL.map((k) => ({
 		...k,
 		achtung: !k.achtungRecht || darf(k.achtungRecht, benutzer) ? k.achtung : '',
@@ -182,7 +184,8 @@ export function sichtbareKapitel(benutzer) {
 			.filter((b) => darf(b.recht, benutzer))
 			.map((b) => ({
 				...b,
-				eintraege: b.eintraege.filter((e) => !e.recht || darf(e.recht, benutzer))
+				eintraege: b.eintraege.filter(sichtbar),
+				hinweise: b.hinweise.filter(sichtbar)
 			}))
 	})).filter((k) => k.blaetter.length > 0);
 }
