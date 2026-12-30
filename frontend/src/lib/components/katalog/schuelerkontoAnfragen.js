@@ -13,32 +13,42 @@ import { erzeugeBeispielkonto, istSchueleransicht } from './beispielkonto.js';
 
 const PFAD = '/api/public/schuelerkonto';
 
-/** In der Schüleransicht antwortet das erfundene Konto; an den Server geht dann nichts. */
-const beispielkonto = erzeugeBeispielkonto();
-
 /**
- * Eine Anfrage an das Schülerkonto; der Schüler weist sich mit seinem Token aus.
- * @param {string} token @param {string} pfad @param {Anfrage} [anfrage]
+ * Die Anfragen einer geöffneten Seite an das Schülerkonto. In der Schüleransicht antwortet das
+ * erfundene Konto, an den Server geht dann nichts; es gilt, solange die Seite steht.
  */
-export const frageSchuelerkonto = (token, pfad, { method = 'GET', daten, buch } = {}) =>
-	istSchueleransicht()
-		? beispielkonto.frage(pfad, method, buch)
-		: apiFetch(PFAD + pfad, {
-				method,
-				headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-				body: daten && JSON.stringify(daten)
-			});
+export function erzeugeAnfragen() {
+	const beispielkonto = erzeugeBeispielkonto();
 
-/** Meldet einen Schüler an und liefert sein Token. @param {string} benutzername @param {string} passwort */
-export async function holeToken(benutzername, passwort) {
-	if (istSchueleransicht()) return 'beispiel';
-	const res = await apiFetch(`${PFAD}/anmelden`, {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ benutzername, passwort }),
-		// Wie die Anmeldung der Anwendung: Der Verzeichnisdienst darf 15 Sekunden brauchen.
-		timeoutMs: 20000
-	});
-	if (!res.ok) throw new Error(await leseApiFehler(res));
-	return (await res.json()).token;
+	return {
+		/**
+		 * Der Schüler weist sich mit seinem Token aus.
+		 * @param {string} token @param {string} pfad @param {Anfrage} [anfrage]
+		 */
+		frage: (token, pfad, { method = 'GET', daten, buch } = {}) =>
+			istSchueleransicht()
+				? beispielkonto.frage(pfad, method, buch)
+				: apiFetch(PFAD + pfad, {
+						method,
+						headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+						body: daten && JSON.stringify(daten)
+					}),
+
+		/**
+		 * Meldet einen Schüler an und liefert sein Token.
+		 * @param {string} benutzername @param {string} passwort
+		 */
+		async holeToken(benutzername, passwort) {
+			if (istSchueleransicht()) return 'beispiel';
+			const res = await apiFetch(`${PFAD}/anmelden`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ benutzername, passwort }),
+				// Wie die Anmeldung der Anwendung: Der Verzeichnisdienst darf 15 Sekunden brauchen.
+				timeoutMs: 20000
+			});
+			if (!res.ok) throw new Error(await leseApiFehler(res));
+			return (await res.json()).token;
+		}
+	};
 }

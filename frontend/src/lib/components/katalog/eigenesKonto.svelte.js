@@ -6,7 +6,7 @@ import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { verlaengereAusleihe } from '../../utils/ausleiheVerlaengern.js';
 import { loescheVormerkung } from '../../utils/vormerkungLoeschen.js';
-import { frageSchuelerkonto, holeToken } from './schuelerkontoAnfragen.js';
+import { erzeugeAnfragen } from './schuelerkontoAnfragen.js';
 
 /** Ohne Bedienung ist danach abgemeldet: Der Katalog steht auch an Rechnern, die viele benutzen. */
 export const ABMELDEN_NACH_MS = 5 * 60 * 1000;
@@ -16,12 +16,12 @@ export const ABMELDEN_NACH_MS = 5 * 60 * 1000;
  * vormerken, eine Vormerkung löschen. Das Token steht nur im Speicher dieser Seite; wer sie neu lädt
  * oder schließt, ist abgemeldet.
  *
- * @typedef {import('./schuelerkontoAnfragen.js').EigeneVormerkung} EigeneVormerkung
  * @typedef {import('./schuelerkontoAnfragen.js').Ausleihe} Ausleihe
  * @typedef {import('./schuelerkontoAnfragen.js').Schuelerkonto} Schuelerkonto
  * @typedef {import('./schuelerkontoAnfragen.js').Buch} Buch
  */
 export function erzeugeEigenesKonto() {
+	const { frage, holeToken } = erzeugeAnfragen();
 	let token = '';
 	/** @type {Schuelerkonto | null} */
 	let konto = $state.raw(null);
@@ -61,7 +61,7 @@ export function erzeugeEigenesKonto() {
 	/** @param {string} pfad @param {import('./schuelerkontoAnfragen.js').Anfrage} [anfrage] */
 	async function rufe(pfad, anfrage) {
 		const gesendet = token;
-		const res = await frageSchuelerkonto(gesendet, pfad, anfrage);
+		const res = await frage(gesendet, pfad, anfrage);
 		if (res.status === 401 && token === gesendet) {
 			abmelden();
 			fehler = 'Du bist abgemeldet. Melde dich bitte neu an.';
@@ -153,7 +153,7 @@ export function erzeugeEigenesKonto() {
 		konto = { ...konto, ausleihen: konto.ausleihen.map((a) => (a.ausleihe_id === id ? neu : a)) };
 	}
 
-	/** @param {EigeneVormerkung} v */
+	/** @param {import('./schuelerkontoAnfragen.js').EigeneVormerkung} v */
 	async function loesche(v) {
 		const gesendet = token;
 		const sende = () => rufe(`/vormerkungen/${v.id}`, { method: 'DELETE' });

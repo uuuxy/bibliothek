@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import OpacSuche from './OpacSuche.svelte';
-import { erzeugeBeispielkonto } from './beispielkonto.js';
 import { ABMELDEN_NACH_MS } from './eigenesKonto.svelte.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { schule } from '../../stores/schule.svelte.js';
@@ -160,10 +159,9 @@ describe('Schüleransicht', () => {
 
 	it('kommt auch, wenn die Suche nach den Covern scheitert', async () => {
 		server.sucheGeht = false;
-		const konto = await (await erzeugeBeispielkonto().frage('', 'GET')).json();
-		expect(konto.name).toBe('Mia Muster');
-		const buecher = [...konto.ausleihen, ...konto.vormerkungen];
-		expect(buecher.map((b) => b.cover_url)).toEqual([undefined, undefined, undefined, undefined]);
+		const seite = await oeffneAnsicht();
+		expect(zeile(seite, 'Gregs Tagebuch')).toContain(`Zurück bis ${inTagen(9)}`);
+		expect(seite.container.querySelectorAll('li img')).toHaveLength(0);
 	});
 });
 
