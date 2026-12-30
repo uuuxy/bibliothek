@@ -33,7 +33,7 @@ Menüpunkt zum Ordner und nennt die Stelle für häufige Änderungen.
   der Art des Lesers — „Schülerausweis" oder „Lehrerausweis".
 - **Geräteausleihe** (Laptops/Tablets) mit Zubehör-Checklisten.
 - **Datenschutz** — Löschroutinen für Abgänger, verschlüsselte Schülerfotos, Audit-Trail.
-- **Öffentliche Seiten ohne Anmeldung** — Katalog (`/katalog`) für Schüler und Eltern mit
+- **Öffentliche Seiten ohne Anmeldung** — Katalog (`/katalog`) für Schüler mit
   Cover, Verfügbarkeit, den neu eingetroffenen Büchern und dem Tag, an dem ein verliehenes
   zurück sein soll, Bibliotheks-Monitor (`/monitor`) als Endlos-Slideshow für den
   Bildschirm im Flur (Buch des Monats, Neuzugänge, Beliebt diese Woche). Beide liefern nur

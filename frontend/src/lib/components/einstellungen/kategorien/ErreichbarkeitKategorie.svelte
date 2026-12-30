@@ -50,7 +50,7 @@
 			name: 'Katalog (OPAC)',
 			wer: daten.schuelerkonto_aktiv
 				? 'für Schüler, mit den Zugangsdaten vom Schulportal'
-				: 'für Schüler, Eltern und Kollegium, ohne Anmeldung'
+				: 'für Schüler und Kollegium, ohne Anmeldung'
 		},
 		{
 			pfad: '/monitor',

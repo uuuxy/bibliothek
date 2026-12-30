@@ -1628,7 +1628,7 @@ Adressen stehen unter _Einstellungen → Erreichbarkeit & Alarme_ zum Kopieren.
 
 ### 16.1 Katalog (OPAC) — `/katalog`
 
-Für Schülerinnen, Schüler, Eltern und Kollegium, mit eingeschaltetem Schülerkonto nur für Schüler nach der
+Für Schülerinnen, Schüler und Kollegium, mit eingeschaltetem Schülerkonto nur für Schüler nach der
 Anmeldung (§16.4): Suche nach Titel, Autor, ISBN, Schlagwort, Reihe oder
 Fremdsprache (die eine Titelsuche des Programms, `repository.sqlTitelTrifft`; ein Verweis findet sein Schlagwort, §13;
 `internal/api/portal/opac.go`), Trefferkarte mit Cover, Reihe, Sprache (nur am Buch, das nicht rein
@@ -1731,7 +1731,7 @@ merken selbst vor. Es ist keine eigene Seite: Neben „Bücher suchen“ steht d
   die Türen antworten 404.
 - **Der Katalog beginnt mit der Anmeldung.** Vorher steht dort nichts, auch keine Suche; danach geht alles
   ohne neue Abfrage. Das ist ein Weg für alle: Erst suchen und sich zum Vormerken doch anmelden, wären zwei.
-  Der Preis: Wer sein Passwort nicht weiß, sucht hier nicht, und Eltern und Kollegium kommen nicht hinein.
+  Der Preis: Wer sein Passwort nicht weiß, sucht hier nicht, und das Kollegium kommt nicht hinein.
   Lehrkräfte suchen in „Mein Portal“ (§4.2). Einen Weg an der Anmeldung vorbei gibt es auch dann nicht, wenn
   das Programm das Kind nicht eindeutig in der Leserdatei findet, der Verzeichnisdienst nicht antwortet oder
   das Netz nach 50 falschen Passwörtern gesperrt ist. Sagt der Server nicht, ob es das Schülerkonto gibt,

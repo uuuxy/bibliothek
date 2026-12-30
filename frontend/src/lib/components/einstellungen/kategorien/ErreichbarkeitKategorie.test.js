@@ -16,7 +16,7 @@ describe('ErreichbarkeitKategorie, öffentliche Seiten', () => {
 	});
 
 	it('sagt ohne Schülerkonto, dass es ohne Anmeldung geht', () => {
-		expect(beimKatalog({})).toBe('für Schüler, Eltern und Kollegium, ohne Anmeldung');
+		expect(beimKatalog({})).toBe('für Schüler und Kollegium, ohne Anmeldung');
 	});
 
 	it('sagt nur an der Seite selbst, ob sie ohne Anmeldung geht, nicht über beiden', () => {

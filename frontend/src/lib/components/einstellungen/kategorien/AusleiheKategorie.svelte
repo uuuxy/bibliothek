@@ -117,8 +117,7 @@
 			Rückgabe und merkt vor, was gerade verliehen ist, höchstens so viele Bücher, wie „Max.
 			Ausleihen“ erlaubt. Kommt eins zurück, liegt es wie jede Vormerkung im Abholfach. Die
 			Leserakte findet das Programm über Name und Klasse; passt keine eindeutig, bittet es in die
-			Bibliothek. Eltern und Lehrkräfte kommen dann nicht mehr in den Katalog; Lehrkräfte suchen in
-			„Mein Portal“.
+			Bibliothek. Lehrkräfte kommen dann nicht mehr in den Katalog, sie suchen in „Mein Portal“.
 		</p>
 		<p>
 			Ihre Bücher verlängern Schüler dort selbst, so oft und um so viele Tage, wie hier eingetragen,

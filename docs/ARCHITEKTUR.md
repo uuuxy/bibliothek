@@ -97,7 +97,7 @@ verliert (Q2 vor Q4).
 | Mitarbeiter                        | Tagesgeschäft an der Theke ohne Systemwissen                      | Omnibox; Fehler sagen auf Deutsch die nächste Handlung                                     |
 | Helfer (Eltern, Hilfskräfte)       | Ausleihe, Rückgabe, Auskunft zum Bestand                          | Drei Rechte (`perform_actions`, `view_books`, `view_stock_books`); die Akte hängt an `view_students` |
 | Kollegium                          | Selbst anmelden, Klassensätze reservieren, LMF-Termine, Meldungen, eigene Ausleihen | Selbstanmeldung mit Freischaltung durch die Bibliothek; Portal am Recht `create_reservations` |
-| Schüler und Eltern                 | Sehen, ob ein Buch da ist oder wann es zurück sein soll, ohne Konto; mit dem Schülerkonto Schüler nach der Anmeldung, dazu ihre Ausleihen, die sie selbst verlängern | Öffentlicher Katalog und Monitor ohne Personendaten; Schülerkonto im Katalog, ab Werk aus (A31) |
+| Schüler                            | Sehen, ob ein Buch da ist oder wann es zurück sein soll, ohne Konto; mit dem Schülerkonto nach der Anmeldung, dazu ihre Ausleihen, die sie selbst verlängern | Öffentlicher Katalog und Monitor ohne Personendaten; Schülerkonto im Katalog, ab Werk aus (A31) |
 | Sekretariat                        | Schülerdaten ohne Doppelerfassung; Versetzung und Abgang          | LUSD-Import mit Zuordnung, Umbenennung und Karenz ([LUSD.md](LUSD.md))                     |
 | Datenschutzbeauftragte(r)          | Fristen, Rechtsgrundlagen, Verzeichnis, Auskunft                  | PII-Matrix mit Gate, Löschroutinen, Entwürfe unter `docs/datenschutz/`                     |
 | Schulträger                        | Zugangs- und Abgangsbuch, Bestandsnachweis, getrennte Töpfe       | Bestandsbücher mit Druckblatt, Mittelherkunft an der Bestellung ([FACHKONZEPT.md](FACHKONZEPT.md) §7) |
@@ -216,7 +216,7 @@ graph TB
         SEK[Sekretariat]
     end
     subgraph Öffentlich
-        SCH[Schüler & Eltern]
+        SCH[Schüler]
         MON[Flur-Monitor]
     end
     subgraph Extern
@@ -248,7 +248,8 @@ Besonderheiten der Nachbarn:
   freigeschaltet.
 - **Sekretariat** liefert den LUSD-Bericht als `.xlsx` oder Semikolon-CSV; die Kopfzeile wird
   gesucht, weil Berichte Titelzeilen darüber tragen.
-- **Schüler und Eltern** sehen nie Ausleiherdaten (PII-Stufe 0, `internal/api/pii_matrix_test.go`).
+- **Schüler** sehen nie Daten anderer, ohne Anmeldung gar keine (PII-Stufe 0,
+  `internal/api/pii_matrix_test.go`), im Schülerkonto nur die eigenen.
 - **Buchhändler** bestätigen über einen Token im Pfad; gespeichert wird nur sein Hash, im Log
   steht er maskiert (`maskiereToken`).
 - **Schulträger**: Bücher ohne hinterlegte Bestellung stehen „ohne Zuordnung“ im Zugangsbuch.
