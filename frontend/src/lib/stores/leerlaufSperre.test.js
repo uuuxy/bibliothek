@@ -35,6 +35,7 @@ vi.mock('../liveEvents.js', () => ({
 }));
 
 import { apiFetch } from '../apiFetch.js';
+import { serverAntwort } from '../serverAntwort.js';
 import { abonniere } from '../liveEvents.js';
 import { meldeAktivitaet } from './fensterSignale.js';
 import { LeerlaufSperre } from './leerlaufSperre.svelte.js';
@@ -148,6 +149,35 @@ describe('leerlaufSperre', () => {
 		expect(lock.gesperrt).toBe(true);
 	});
 
+	it('fragt den Server ohne Passwort nicht: Es zählte dort als Fehlversuch', async () => {
+		lock.start();
+		lock.sperren();
+		// Die Sperre selbst geht noch zum Server.
+		await vi.advanceTimersByTimeAsync(0);
+		vi.mocked(apiFetch).mockClear();
+		expect(await lock.entsperren('')).toBe(false);
+		expect(lock.entsperrFehler).toBe('Bitte Passwort eingeben');
+		expect(apiFetch).not.toHaveBeenCalled();
+	});
+
+	// Hinter der Sperre steht die Live-Leitung still, die eine neue Frist sonst meldet.
+	it('holt nach dem Aufschließen die Fristen, die inzwischen gelten', async () => {
+		lock.start();
+		lock.sperren();
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockImplementation(async (url) =>
+			serverAntwort(
+				200,
+				url === '/api/einstellungen/sitzung'
+					? { theke_leeren_minuten: 7, sperre_minuten: 9 }
+					: { email: 'theke@schule.example', rolle: 'mitarbeiter', permissions: [] }
+			)
+		);
+		expect(await lock.entsperren('richtig')).toBe(true);
+		await vi.advanceTimersByTimeAsync(0);
+		expect([lock.thekeLeerenMinuten, lock.sperreMinuten]).toEqual([7, 9]);
+	});
+
 	it('Theke leeren stoppt den Kamera-Scanner — er würde sonst hinter der Sperre weiterbuchen', () => {
 		const stop = vi.fn(() => Promise.resolve());
 		omniboxStore.kamera = /** @type {any} */ ({ stop });
@@ -174,6 +204,11 @@ describe('leerlaufSperre', () => {
 		expect(vi.mocked(apiFetch).mock.calls[0]?.[0]).toBe('/api/einstellungen/sitzung');
 		expect(lock.thekeLeerenMinuten).toBe(7);
 		expect(lock.sperreMinuten).toBe(0);
+		// Sie gelten gleich, nicht erst nach der nächsten Bedienung: Die alten Uhren liefen auf 1 und 3 Minuten.
+		vi.advanceTimersByTime(6 * 60_000);
+		expect([omniboxStore.aktiverLeser?.id, lock.gesperrt]).toEqual(['s1', false]);
+		vi.advanceTimersByTime(60_000 + 10);
+		expect(omniboxStore.aktiverLeser).toBeNull();
 	});
 
 	it('stop meldet das Fristen-Abo ab — sonst lädt jeder Logout-Login-Zyklus doppelt', () => {

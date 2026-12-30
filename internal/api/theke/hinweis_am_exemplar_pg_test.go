@@ -24,6 +24,9 @@ func TestHinweisAmExemplar_StehtInJederAntwort(t *testing.T) {
 		if r.Exemplar.Hinweis != wantHinweis {
 			t.Errorf("%s: Hinweis %q, erwartet %q", name, r.Exemplar.Hinweis, wantHinweis)
 		}
+		if wantFremd := name == "Fremdrückgabe"; r.Fremdrueckgabe != wantFremd {
+			t.Errorf("%s: Fremdrückgabe %v, erwartet %v", name, r.Fremdrueckgabe, wantFremd)
+		}
 	}
 
 	scanne("Ausleihe ohne Hinweis", w.anna, "ausleihe", "")

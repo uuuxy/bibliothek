@@ -151,6 +151,14 @@ describe('Bücherstapel: scannen', () => {
 		await waitFor(() => expect(nummern()).toEqual(['B-40007', 'B-40004']));
 	});
 
+	it('tut nichts bei Enter im leeren Feld', async () => {
+		render(Buecherstapel);
+		await scanne('');
+		expect(apiFetch).not.toHaveBeenCalled();
+		expect(meldungen()).toEqual([]);
+		expect(spieleFehlerton).not.toHaveBeenCalled();
+	});
+
 	it('nimmt einen Scan auch an, wenn der Fokus auf einem Kästchen steht', async () => {
 		render(Buecherstapel);
 		await scanne('B-40004');
@@ -222,9 +230,14 @@ describe('Bücherstapel: was keinen Haken mehr hat, geht mit dem nächsten Scan'
 		render(Buecherstapel);
 		await scanne('B-40004', 'B-40007');
 		await waitFor(() => expect(nummern()).toHaveLength(2));
+		const alle = /** @type {HTMLInputElement} */ (screen.getByLabelText('Alle Bücher auswählen'));
+		expect([alle.checked, alle.indeterminate]).toEqual([true, false]);
+		await fireEvent.click(kaestchen('B-40004'));
+		expect([alle.checked, alle.indeterminate], 'nur ein Teil').toEqual([false, true]);
 		await klicke('Auswahl aufheben');
+		expect([alle.checked, alle.indeterminate]).toEqual([false, false]);
 		expect(zeilen().map((z) => z.at(-1))).toEqual([false, false]);
-		await fireEvent.click(screen.getByLabelText('Alle Bücher auswählen'));
+		await fireEvent.click(alle);
 		expect(screen.getByText('2 ausgewählt')).toBeTruthy();
 		await klicke('Auswahl aufheben');
 		await scanne('B-40013');
@@ -314,6 +327,20 @@ describe('Bücherstapel: umstellen und löschen', () => {
 			'/api/exemplare/standort',
 			{ exemplar_ids: ['e13', 'e4'], standort: 'Keller' }
 		]);
+	});
+
+	it('lässt nach „Eigentum ändern“ Signatur und Standort stehen und nimmt den Haken weg', async () => {
+		vi.mocked(apiClient.put).mockResolvedValue(serverAntwort(200, { geaendert: 1 }));
+		render(Buecherstapel);
+		await scanne('B-40007');
+		await waitFor(() => expect(nummern()).toHaveLength(1));
+		await klicke('Eigentum ändern');
+		const dialog = within(screen.getByRole('dialog'));
+		await fireEvent.click(dialog.getByRole('radio', { name: 'Vorgabe' }));
+		await fireEvent.input(dialog.getByRole('textbox'), { target: { value: 'Spende gebucht' } });
+		await fireEvent.click(dialog.getByRole('button', { name: 'Eigentum ändern' }));
+		await waitFor(() => expect(meldungen()).toEqual(['Eigentum geändert: 1 Exemplar']));
+		expect(zeilen()).toEqual([['B-40007', 'Tie / Bei', 'Magazin', false]]);
 	});
 
 	// Der Scan war schon unterwegs, als der Dialog aufging. Ohne Haken ginge das Buch mit dem nächsten Scan
