@@ -2,7 +2,6 @@ package druck
 
 import (
 	"fmt"
-	"log/slog"
 	"net/http"
 	"strings"
 
@@ -65,10 +64,7 @@ func (t *Tueren) SchuelerEtiketten(leserAbfragen *repository.LeserAbfragen) http
 		if !req.Muster {
 			t.schreibeBogenstand(r.Context(), req.FormatID, req.Startposition, len(etiketten), 0)
 		}
-		tuer.SetzeDateiKopf(w, tuer.ContentTypePDF, tuer.Zeigen, "schueler_etiketten.pdf")
-		if err := bogen.Output(w); err != nil {
-			slog.Error("Fehler beim Senden des Etikettenbogens", "fehler", err)
-		}
+		antworteBogen(w, "schueler_etiketten.pdf", bogen)
 	}
 }
 

@@ -78,7 +78,14 @@ func (v *Verbindung) Close() {
 // Transaktion schon abgeschlossen (pgx.ErrTxClosed), ist das kein Fehler; jeder andere steht
 // im Log.
 func Verwerfe(ctx context.Context, tx pgx.Tx) {
-	if err := tx.Rollback(ctx); err != nil && !errors.Is(err, pgx.ErrTxClosed) {
-		slog.Error("db: transaction rollback failed", "fehler", err)
+	err := tx.Rollback(ctx)
+	if err == nil || errors.Is(err, pgx.ErrTxClosed) {
+		return
 	}
+	// Bricht die Anfrage mitten in einer Abfrage ab, schließt pgx die Verbindung und nennt hier nur „conn
+	// closed“. Mit dem Abbruch als Ursache zählt die Zeile nicht als Fehler (docs/STIL.md 11).
+	if abbruch := ctx.Err(); abbruch != nil {
+		err = fmt.Errorf("%w: %w", abbruch, err)
+	}
+	slog.Error("db: transaction rollback failed", "fehler", err)
 }

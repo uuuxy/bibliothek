@@ -1,9 +1,9 @@
 package druck
 
 import (
+	"bytes"
 	"context"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"strings"
 
@@ -104,10 +104,18 @@ func (t *Tueren) verarbeiteEtikettenbogen(ctx context.Context, w http.ResponseWr
 	if req.Merken {
 		t.schreibeBogenstand(ctx, req.FormatID, req.Startposition, req.belegteFelder(), req.gedruckteSchrift())
 	}
-	tuer.SetzeDateiKopf(w, tuer.ContentTypePDF, tuer.Zeigen, dateiname)
-	if err := bogen.Output(w); err != nil {
-		slog.Error("Fehler beim Senden des PDFs", "fehler", err)
+	antworteBogen(w, dateiname, bogen)
+}
+
+// antworteBogen schreibt den Bogen fertig und schickt ihn dann: Scheitert das Schreiben, kommt eine
+// Fehlerantwort statt eines leeren PDFs.
+func antworteBogen(w http.ResponseWriter, dateiname string, bogen *gofpdf.Fpdf) {
+	var daten bytes.Buffer
+	if err := bogen.Output(&daten); err != nil {
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("etikettenbogen konnte nicht geschrieben werden: %w", err))
+		return
 	}
+	tuer.AntworteDatei(w, tuer.ContentTypePDF, tuer.Zeigen, dateiname, daten.Bytes())
 }
 
 // belegteFelder zählt die Felder, die der Auftrag auf dem Bogen belegt: mit der Signatur hinter dem

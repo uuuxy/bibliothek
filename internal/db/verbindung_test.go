@@ -5,10 +5,13 @@ import (
 	"context"
 	"errors"
 	"log"
+	"log/slog"
 	"os"
 	"strings"
 	"testing"
 	"time"
+
+	"bibliothek/internal/pkg/logger"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/pashagolub/pgxmock/v6"
@@ -150,5 +153,36 @@ func TestVerwerfe(t *testing.T) {
 
 	if err := mock.ExpectationsWereMet(); err != nil {
 		t.Errorf("there were unfulfilled expectations: %s", err)
+	}
+}
+
+// Lädt jemand die Seite neu, während eine Abfrage läuft, schließt pgx die Verbindung, und das
+// Zurückrollen nennt nur „conn closed“. Ohne den Abbruch als Ursache stünde die Zeile als Fehler des
+// Servers im Log und in der Alarm-Mail.
+func TestVerwerfe_AbbruchIstKeinFehler(t *testing.T) {
+	pool := pgTestPool(t)
+	ctx, brichAb := context.WithCancel(context.Background())
+	defer brichAb()
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatalf("Begin: %v", err)
+	}
+	time.AfterFunc(50*time.Millisecond, brichAb)
+	if _, err := tx.Exec(ctx, "SELECT pg_sleep(5)"); !errors.Is(err, context.Canceled) {
+		t.Fatalf("Abfrage endet mit %v, erwartet den Abbruch", err)
+	}
+
+	var protokoll bytes.Buffer
+	stand := logger.NewFehlerstand()
+	vorher := slog.Default()
+	slog.SetDefault(slog.New(stand.SchalteVor(slog.NewTextHandler(&protokoll, nil))))
+	t.Cleanup(func() { slog.SetDefault(vorher) })
+	Verwerfe(ctx, tx)
+
+	if zeile := protokoll.String(); !strings.Contains(zeile, "level=WARN") || !strings.Contains(zeile, "conn closed") {
+		t.Errorf("Log = %q, erwartet eine Warnung mit „conn closed“", zeile)
+	}
+	if gruppen := stand.Gruppen(time.Now()); len(gruppen) != 0 {
+		t.Errorf("Fehlerstand = %+v, erwartet keinen Eintrag", gruppen)
 	}
 }
