@@ -6,7 +6,7 @@
  * im Buch“), bei Ausgabe und Rückgabe, und das Exemplar, das im Abholfach für das Kind lag und zurück
  * ins Regal muss, weil es ein anderes genommen hat. Die Zeilen stehen über dem Konto, bis die Theke
  * einen anderen Leser lädt (stores/omniboxHinweise.svelte.js) oder das Exemplar der Zeile wieder gescannt wird;
- * „jetzt zweimal“ geht auch, wenn das Kind das andere Exemplar zurückgibt.
+ * „jetzt zweimal“ gilt dem Buch über alle Auflagen und zählt mit, wenn das Kind eines davon zurückgibt.
  *
  * Satzzeichen nach M3 (Content design, Grammar and punctuation): ein einzelner Satz ohne Punkt,
  * mehrere Sätze mit Punkt; keine Klammer für einen Nachsatz, kein Gedankenstrich.
@@ -16,8 +16,9 @@ import { auflagenHinweisText } from './auflagenText.js';
 import { anzahlText } from './format.js';
 
 /**
- * `exemplar` ist die Kennung des Exemplars, beim reservierten seine Nummer; `titel` steht beim doppelten.
- * @typedef {{ exemplar: string, art: 'doppelt' | 'klasse' | 'auflagen' | 'hinweis' | 'reserviert', text: string, titel?: string }} AusgabeHinweis
+ * `exemplar` ist die Kennung des Exemplars, beim reservierten seine Nummer. Beim doppelten ist es das Buch über
+ * alle Auflagen (`werk_id`), dazu die Zahl und was der Satz sonst nennt.
+ * @typedef {{ exemplar: string, art: 'doppelt' | 'klasse' | 'auflagen' | 'hinweis' | 'reserviert', text: string, anzahl?: number, vorname?: string, titel?: string }} AusgabeHinweis
  */
 
 /**
@@ -31,12 +32,17 @@ export function klassenHinweisText(h, titel) {
 }
 
 /**
- * Der Satz zu einem Buch, das das Kind schon hat.
+ * Die Zeile zu einem Buch, das das Kind schon hat, mit der Zahl seiner Exemplare.
+ * @param {string} exemplar das Buch über alle Auflagen
  * @param {string} vorname
  * @param {string} titel
+ * @param {number} anzahl
+ * @returns {AusgabeHinweis}
  */
-export function doppeltHinweisText(vorname, titel) {
-	return `${vorname || 'Das Kind'} hat „${titel}“ jetzt zweimal`;
+export function doppeltHinweis(exemplar, vorname, titel, anzahl) {
+	const oft = ['zweimal', 'dreimal', 'viermal'][anzahl - 2] ?? `${anzahl}-mal`;
+	const text = `${vorname || 'Das Kind'} hat „${titel}“ jetzt ${oft}`;
+	return { exemplar, art: 'doppelt', text, anzahl, vorname, titel };
 }
 
 /**
@@ -72,7 +78,9 @@ export function ausgabeHinweiseAus(daten, vorname) {
 	/** @type {AusgabeHinweis[]} */
 	const liste = [];
 	if (daten.doppelt_hinweis) {
-		liste.push({ exemplar, art: 'doppelt', titel, text: doppeltHinweisText(vorname ?? '', titel) });
+		// Eine Antwort, die der Server vor seinem Update abgelegt hat, nennt weder Buch noch Zahl.
+		const buch = daten.book?.werk_id || exemplar;
+		liste.push(doppeltHinweis(buch, vorname ?? '', titel, daten.doppelt_anzahl ?? 2));
 	}
 	if (daten.klassen_hinweis) {
 		liste.push({ exemplar, art: 'klasse', text: klassenHinweisText(daten.klassen_hinweis, titel) });
@@ -97,24 +105,20 @@ export function ausgabeHinweiseAus(daten, vorname) {
 }
 
 /**
- * Die Hinweise ohne die eines Exemplars: Es kam zurück oder ging eben neu hinaus.
+ * Die Hinweise, die nach einer Buchung stehen bleiben. Die des gebuchten Exemplars gehen: Es kam zurück
+ * oder ging eben neu hinaus. „jetzt zweimal“ gilt dem Buch: Nach einer Ausleihe nennt die Antwort die
+ * neue Zahl; gibt das Kind eines zurück, hat es eines weniger. Bei einer Fremdrückgabe hatte es das Buch nicht.
  * @param {AusgabeHinweis[]} liste
- * @param {{ id?: string, barcode_id?: string }} [buch]
+ * @param {any} daten Antwort von POST /api/action
+ * @returns {AusgabeHinweis[]}
  */
-export function ohneExemplar(liste, buch) {
-	return liste.filter((h) => h.exemplar !== buch?.id && h.exemplar !== buch?.barcode_id);
-}
-
-/**
- * Die Hinweise, nachdem das Kind ein Buch zurückgegeben hat. „jetzt zweimal“ trägt das zuletzt
- * ausgeliehene Exemplar; kommt stattdessen ein anderes desselben Titels, geht dafür eine Zeile. Verglichen
- * wird der Titel, wie er im Satz steht: Die andere Auflage ist im Katalog ein eigener Eintrag.
- * @param {AusgabeHinweis[]} liste
- * @param {{ id?: string, barcode_id?: string, titel?: string }} [buch]
- */
-export function nachRueckgabe(liste, buch) {
-	const rest = ohneExemplar(liste, buch);
-	if (liste.some((h) => h.art === 'doppelt' && h.exemplar === buch?.id)) return rest;
-	const stelle = rest.findIndex((h) => h.art === 'doppelt' && h.titel === buch?.titel);
-	return rest.filter((_, i) => i !== stelle);
+export function nachDerBuchung(liste, { type, book, fremdrueckgabe }) {
+	const rest = liste.filter((h) => h.exemplar !== book?.id && h.exemplar !== book?.barcode_id);
+	if (type === 'ausleihe') return rest.filter((h) => h.exemplar !== book?.werk_id);
+	if (type !== 'rueckgabe' || fremdrueckgabe) return rest;
+	return rest.flatMap((h) => {
+		if (h.exemplar !== book?.werk_id) return [h];
+		const bleiben = (h.anzahl ?? 2) - 1;
+		return bleiben > 1 ? [doppeltHinweis(h.exemplar, h.vorname ?? '', h.titel ?? '', bleiben)] : [];
+	});
 }

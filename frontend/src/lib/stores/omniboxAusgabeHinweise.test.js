@@ -31,8 +31,9 @@ const AUFLAGEN = {
 	andere: [{ auflage: '3. Aufl.', erscheinungsjahr: 2019, kinder: 12 }]
 };
 const KLASSE = { klasse: '08G1', mit_buechern: 19, kinder: 28 };
-const MATHE7 = { id: 'ex-7', titel: 'Mathe 7' };
-const MATHE8 = { id: 'ex-8', titel: 'Mathe 8' };
+const MATHE7 = { id: 'ex-7', werk_id: 'werk-7', titel: 'Mathe 7' };
+const MATHE8 = { id: 'ex-8', werk_id: 'werk-8', titel: 'Mathe 8' };
+const DOPPELT = { doppelt_hinweis: true, doppelt_anzahl: 2 };
 const IDA = { id: 'ida', vorname: 'Ida', art: 'schueler' };
 
 const SATZ_AUFLAGEN =
@@ -90,7 +91,7 @@ describe('Theke: Hinweise zu ausgegebenen Schulbüchern', () => {
 		await scanne(store, {
 			type: 'ausleihe',
 			book: MATHE7,
-			doppelt_hinweis: true,
+			...DOPPELT,
 			klassen_hinweis: KLASSE
 		});
 		expect(texte(store)).toEqual(['Ida hat „Mathe 7“ jetzt zweimal', SATZ_KLASSE]);
@@ -105,8 +106,8 @@ describe('Theke: Hinweise zu ausgegebenen Schulbüchern', () => {
 		await scanne(store, { type: 'rueckgabe', book: { id: 'ex-d', titel: 'Deutsch 7' } });
 		await scanne(store, {
 			type: 'ausleihe',
-			book: { id: 'ex-8b', titel: 'Mathe 8' },
-			doppelt_hinweis: true
+			book: { ...MATHE8, id: 'ex-8b' },
+			...DOPPELT
 		});
 		expect(texte(store)).toEqual([SATZ_KLASSE, 'Ida hat „Mathe 8“ jetzt zweimal']);
 	});
@@ -114,20 +115,25 @@ describe('Theke: Hinweise zu ausgegebenen Schulbüchern', () => {
 	it('nimmt die Zeile weg, wenn das Buch zurückkommt', async () => {
 		const store = neuerStore();
 		await scanne(store, { type: 'ausleihe', book: MATHE7, klassen_hinweis: KLASSE });
-		await scanne(store, { type: 'ausleihe', book: MATHE8, doppelt_hinweis: true });
+		await scanne(store, { type: 'ausleihe', book: MATHE8, ...DOPPELT });
 		await scanne(store, { type: 'rueckgabe', book: MATHE7 });
 		expect(texte(store)).toEqual(['Ida hat „Mathe 8“ jetzt zweimal']);
 	});
 
-	// „Nimm eines zurück“ (Hilfe): Kommt das ältere Exemplar statt des neuen, stimmt die Zeile auch nicht mehr.
-	it('nimmt „jetzt zweimal“ weg, wenn das andere Exemplar zurückkommt, nicht bei einem fremden', async () => {
+	// „Nimm eines zurück“ (Hilfe): Es zählt jedes Exemplar des Buchs, auch das einer anderen Auflage, die im
+	// Katalog anders heißt.
+	it('zählt „jetzt dreimal“ mit den Rückgaben des Kindes herunter, nicht mit einer fremden', async () => {
 		const store = neuerStore();
-		const alt = { id: 'ex-8a', titel: 'Mathe 8' };
-		await scanne(store, { type: 'ausleihe', book: MATHE8, doppelt_hinweis: true });
+		const alt = { id: 'ex-8a', werk_id: 'werk-8', titel: 'Mathematik 8' };
+		await scanne(store, { type: 'ausleihe', book: { ...MATHE8, id: 'ex-8b' }, ...DOPPELT });
+		await scanne(store, { type: 'ausleihe', book: MATHE8, ...DOPPELT, doppelt_anzahl: 3 });
+		expect(texte(store)).toEqual(['Ida hat „Mathe 8“ jetzt dreimal']);
 		const vorbesitzer = { vorname: 'Ben', nachname: 'Test' };
 		await scanne(store, { type: 'rueckgabe', book: alt, fremdrueckgabe: true, vorbesitzer });
-		expect(texte(store)).toEqual(['Ida hat „Mathe 8“ jetzt zweimal']);
+		expect(texte(store)).toEqual(['Ida hat „Mathe 8“ jetzt dreimal']);
 		await scanne(store, { type: 'rueckgabe', book: alt });
+		expect(texte(store)).toEqual(['Ida hat „Mathe 8“ jetzt zweimal']);
+		await scanne(store, { type: 'rueckgabe', book: MATHE8 });
 		expect(texte(store)).toEqual([]);
 	});
 

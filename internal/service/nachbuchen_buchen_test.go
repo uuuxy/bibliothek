@@ -39,7 +39,7 @@ func TestOmniboxErgebnisAus(t *testing.T) {
 		AbholfachJetztFuer:   "Mia Muster, 07A",
 		AuflagenHinweis:      hinweis,
 		KlassenHinweis:       klasse,
-		DoppeltHinweis:       true,
+		DoppeltAnzahl:        2,
 	})
 	soll := &OmniboxErgebnis{
 		Art:                  "rueckgabe",
@@ -56,7 +56,7 @@ func TestOmniboxErgebnisAus(t *testing.T) {
 		AbholfachJetztFuer:   "Mia Muster, 07A",
 		AuflagenHinweis:      hinweis,
 		KlassenHinweis:       klasse,
-		DoppeltHinweis:       true,
+		DoppeltAnzahl:        2,
 	}
 	if !cmp.Equal(antwort, soll) {
 		t.Errorf("Antwort %+v, erwartet %+v", antwort, soll)

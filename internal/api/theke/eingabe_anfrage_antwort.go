@@ -22,7 +22,9 @@ type EingabeAnfrage struct {
 
 // eingabeAntwort ist die Antwort der Theke auf eine Eingabe: service.OmniboxErgebnis in der
 // Form für JSON, mit der Theken-Sicht auf den Leser (thekenLeser) statt des vollen
-// Datensatzes. Was die Felder bedeuten, steht dort.
+// Datensatzes. Was die Felder bedeuten, steht dort. Ein Feld behält seinen Typ, auch in den
+// Datensätzen darin: Die Ablage zum Scan (idempotency_keys) liest auch die nächste Fassung
+// (TestAblage_LiestDieVorigeFassung).
 type eingabeAntwort struct {
 	Art             string               `json:"type"`
 	Meldung         string               `json:"message,omitempty"`
@@ -59,10 +61,11 @@ type eingabeAntwort struct {
 	AuflagenHinweis *repository.AuflagenMischung `json:"auflagen_hinweis,omitempty"`
 	// KlassenHinweis: Mehr als die Hälfte der Klasse hat ihre Schulbücher für das Schuljahr, und
 	// kein anderes Kind davon hat das eben ausgeliehene Buch; Klasse und Zahlen, keine Namen.
-	// DoppeltHinweis: Das Kind hat das Buch schon als anderes Exemplar. PII-Matrix: Stufe 1 wie
-	// der Auflagen-Hinweis.
+	// DoppeltHinweis: Das Kind hat das Buch schon als anderes Exemplar; DoppeltAnzahl: wie viele es
+	// jetzt sind. PII-Matrix: Stufe 1 wie der Auflagen-Hinweis.
 	KlassenHinweis *repository.BuchFremdInKlasse `json:"klassen_hinweis,omitempty"`
 	DoppeltHinweis bool                          `json:"doppelt_hinweis,omitempty"`
+	DoppeltAnzahl  int                           `json:"doppelt_anzahl,omitempty"`
 }
 
 // abholbereiteVormerkung ist ein Eintrag des Abholfach-Hinweises.

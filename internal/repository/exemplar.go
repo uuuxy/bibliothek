@@ -42,6 +42,9 @@ type Exemplar struct {
 	ID string `json:"id"`
 	// TitelID verweist auf die Metadaten des Buchtitels.
 	TitelID string `json:"titel_id"`
+	// WerkID ist für alle Auflagen eines Buchs dieselbe: die Kennung der zusammengefassten Auflagen,
+	// sonst die des Titels (COALESCE(werk_id, id)).
+	WerkID string `json:"werk_id"`
 	// BarcodeID ist die physische Inventar- oder Barcode-Nummer des Exemplars.
 	BarcodeID string `json:"barcode_id"`
 	// ZustandNotiz dokumentiert eventuelle Beschädigungen (z. B. "Wasserschaden") oder Reservierungen.
@@ -96,7 +99,7 @@ type Exemplar struct {
 func leseExemplar(row scanner) (*Exemplar, error) {
 	var bc Exemplar
 	err := row.Scan(
-		&bc.ID, &bc.TitelID, &bc.BarcodeID, &bc.ZustandNotiz, &bc.Hinweis, &bc.Standort, &bc.ErworbenAm, &bc.IstAusleihbar, &bc.IstAusgesondert, &bc.ErstelltAm, &bc.AktualisiertAm,
+		&bc.ID, &bc.TitelID, &bc.WerkID, &bc.BarcodeID, &bc.ZustandNotiz, &bc.Hinweis, &bc.Standort, &bc.ErworbenAm, &bc.IstAusleihbar, &bc.IstAusgesondert, &bc.ErstelltAm, &bc.AktualisiertAm,
 		&bc.Titel, &bc.Autor, &bc.Verlag, &bc.ISBN, &bc.CoverURL, &bc.Medientyp, &bc.Signatur, &bc.TitelSignatur, &bc.Mehrjahresband, &bc.JahrgangBis, &bc.IstLernmittel, &bc.ErweiterteEigenschaften,
 	)
 	if err != nil {
@@ -113,7 +116,7 @@ func leseExemplar(row scanner) (*Exemplar, error) {
 func (a *KatalogAbfragen) FindeExemplar(ctx context.Context, barcode string) (*Exemplar, error) {
 	query := `
 		SELECT 
-			e.id, e.titel_id, coalesce(e.barcode_id, ''), coalesce(e.zustand_notiz, ''), coalesce(e.hinweis, ''), coalesce(e.standort, ''), e.erworben_am, coalesce(e.ist_ausleihbar, false), coalesce(e.ist_ausgesondert, false), e.erstellt_am, e.aktualisiert_am,
+			e.id, e.titel_id, coalesce(t.werk_id, t.id), coalesce(e.barcode_id, ''), coalesce(e.zustand_notiz, ''), coalesce(e.hinweis, ''), coalesce(e.standort, ''), e.erworben_am, coalesce(e.ist_ausleihbar, false), coalesce(e.ist_ausgesondert, false), e.erstellt_am, e.aktualisiert_am,
 			coalesce(t.titel, ''), coalesce(t.autor, ''), coalesce(t.verlag, ''), coalesce(t.isbn, ''), coalesce(t.cover_url, ''), coalesce(t.medientyp, ''), coalesce(` + sqlExemplarSignatur("e", "t") + `, ''), coalesce(btrim(t.signatur), ''), t.mehrjahresband, coalesce(t.jahrgang_bis, 0), t.ist_lernmittel, coalesce(t.erweiterte_eigenschaften, '{}'::jsonb)
 		FROM buecher_exemplare e
 		JOIN buecher_titel t ON e.titel_id = t.id

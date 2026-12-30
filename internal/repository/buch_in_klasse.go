@@ -85,23 +85,22 @@ func FindeBuchFremdInKlasse(ctx context.Context, q Datenbank, titelID, schuelerI
 	return &h, nil
 }
 
-// HatBuchSchon sagt, ob schuelerID neben exemplarID ein weiteres Exemplar desselben Buchs offen
-// ausgeliehen hat, auch in einer anderen Auflage (COALESCE(werk_id, id) wie in der
+// ZaehleBuchBeimKind zählt, wie viele Exemplare des Buchs von exemplarID schuelerID offen ausgeliehen
+// hat, dieses eingeschlossen, auch in einer anderen Auflage (COALESCE(werk_id, id) wie in der
 // Klassensatz-Übersicht).
-func HatBuchSchon(ctx context.Context, q Datenbank, exemplarID, schuelerID string) (bool, error) {
-	var hat bool
+func ZaehleBuchBeimKind(ctx context.Context, q Datenbank, exemplarID, schuelerID string) (int, error) {
+	var anzahl int
 	err := q.QueryRow(ctx, `
-		SELECT EXISTS (
-			SELECT 1
-			FROM buecher_exemplare neu
-			JOIN buecher_titel nt ON nt.id = neu.titel_id
-			JOIN ausleihen a ON a.schueler_id = $2 AND a.rueckgabe_am IS NULL AND a.exemplar_id <> neu.id
-			JOIN buecher_exemplare e ON e.id = a.exemplar_id
-			JOIN buecher_titel t ON t.id = e.titel_id
-			WHERE neu.id = $1 AND COALESCE(t.werk_id, t.id) = COALESCE(nt.werk_id, nt.id))`,
-		exemplarID, schuelerID).Scan(&hat)
+		SELECT count(*)
+		FROM buecher_exemplare neu
+		JOIN buecher_titel nt ON nt.id = neu.titel_id
+		JOIN ausleihen a ON a.schueler_id = $2 AND a.rueckgabe_am IS NULL
+		JOIN buecher_exemplare e ON e.id = a.exemplar_id
+		JOIN buecher_titel t ON t.id = e.titel_id
+		WHERE neu.id = $1 AND COALESCE(t.werk_id, t.id) = COALESCE(nt.werk_id, nt.id)`,
+		exemplarID, schuelerID).Scan(&anzahl)
 	if err != nil {
-		return false, fmt.Errorf("buch schon ausgeliehen: %w", err)
+		return 0, fmt.Errorf("exemplare des buchs beim kind: %w", err)
 	}
-	return hat, nil
+	return anzahl, nil
 }

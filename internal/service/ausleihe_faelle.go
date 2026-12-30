@@ -173,16 +173,18 @@ func (d *AusleihDienst) verarbeiteAusleihe(
 	return erg, nil
 }
 
-// ladeBuchHinweise fragt nach der Buchung, ob das Kind das Buch schon hat und ob es sonst
-// niemand in der Klasse hat (repository.HatBuchSchon, repository.FindeBuchFremdInKlasse). Wie
+// ladeBuchHinweise fragt nach der Buchung, wie oft das Kind das Buch jetzt hat und ob es sonst
+// niemand in der Klasse hat (repository.ZaehleBuchBeimKind, repository.FindeBuchFremdInKlasse). Wie
 // beim Auflagen-Hinweis kostet ein Fehler die gebuchte Ausleihe nichts: Er landet im Log, und
 // die Theke zeigt den Hinweis nicht.
 func (d *AusleihDienst) ladeBuchHinweise(ctx context.Context, exemplar *repository.Exemplar, schuelerID string, ausleihe *repository.Ausleihe, erg *AusleihErgebnis) {
-	doppelt, err := repository.HatBuchSchon(ctx, d.pool, exemplar.ID, schuelerID)
+	anzahl, err := repository.ZaehleBuchBeimKind(ctx, d.pool, exemplar.ID, schuelerID)
 	if err != nil {
 		slog.Warn("doppelt-hinweis nicht ladbar", "fehler", err)
 	}
-	erg.DoppeltHinweis = doppelt
+	if anzahl > 1 {
+		erg.DoppeltAnzahl = anzahl
+	}
 	if ausleihe == nil {
 		return
 	}

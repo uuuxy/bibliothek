@@ -198,7 +198,7 @@ func TestFindeBuchFremdInKlasse_Ausnahmen(t *testing.T) {
 	}
 }
 
-func TestHatBuchSchon(t *testing.T) {
+func TestZaehleBuchBeimKind(t *testing.T) {
 	pool := pgTestPool(t)
 	resetAuflagen(t, pool)
 	ctx := context.Background()
@@ -212,34 +212,66 @@ func TestHatBuchSchon(t *testing.T) {
 	ida := legeSchuelerAn(t, pool, "S-BIK-30", "Ida", "8g1")
 	ben := legeSchuelerAn(t, pool, "S-BIK-31", "Ben", "8g1")
 
-	pruefe := func(stufe, exemplar string, soll bool) {
+	pruefe := func(stufe, exemplar string, soll int) {
 		t.Helper()
-		ist, err := HatBuchSchon(ctx, pool, exemplar, ida)
+		ist, err := ZaehleBuchBeimKind(ctx, pool, exemplar, ida)
 		if err != nil {
 			t.Fatalf("%s: %v", stufe, err)
 		}
 		if ist != soll {
-			t.Errorf("%s: %v, erwartet %v", stufe, ist, soll)
+			t.Errorf("%s: %d, erwartet %d", stufe, ist, soll)
 		}
 	}
 
 	neu := leiheMitFrist(t, pool, mathe8, ida, fristSchuljahrNeu, false)
-	pruefe("nur die eine Ausleihe", neu, false)
+	pruefe("nur die eine Ausleihe", neu, 1)
 
 	leiheMitFrist(t, pool, physik, ida, fristSchuljahrNeu, false)
 	leiheMitFrist(t, pool, mathe8, ben, fristSchuljahrNeu, false)
-	pruefe("anderes Buch, anderes Kind", neu, false)
+	pruefe("anderes Buch, anderes Kind", neu, 1)
 
 	leiheMitFrist(t, pool, mathe8, ida, fristSchuljahrAlt, true)
-	pruefe("zurückgegebenes Exemplar", neu, false)
+	pruefe("zurückgegebenes Exemplar", neu, 1)
 
 	alt := leiheMitFrist(t, pool, mathe8Alt, ida, fristSchuljahrAlt, false)
-	pruefe("andere Auflage, altes Schuljahr", neu, true)
+	pruefe("andere Auflage, altes Schuljahr", neu, 2)
 	if _, err := pool.Exec(ctx, `UPDATE ausleihen SET rueckgabe_am = now() WHERE exemplar_id = $1`, alt); err != nil {
 		t.Fatal(err)
 	}
-	pruefe("andere Auflage zurückgegeben", neu, false)
+	pruefe("andere Auflage zurückgegeben", neu, 1)
 
 	leiheMitFrist(t, pool, mathe8, ida, fristSchuljahrNeu, false)
-	pruefe("zweites Exemplar derselben Auflage", neu, true)
+	pruefe("zweites Exemplar derselben Auflage", neu, 2)
+	leiheMitFrist(t, pool, mathe8Alt, ida, fristSchuljahrNeu, false)
+	pruefe("drei aus zwei Auflagen", neu, 3)
+}
+
+// An WerkID erkennt die Theke, dass eine zurückgegebene ältere Auflage dasselbe Buch ist wie das doppelte
+// (frontend/src/lib/utils/ausgabeHinweise.js); der Titel unterscheidet sich.
+func TestFindeExemplar_WerkIDVerbindetAuflagen(t *testing.T) {
+	pool := pgTestPool(t)
+	resetAuflagen(t, pool)
+	ctx := context.Background()
+
+	neu := legeAuflageAn(t, pool, "Mathe 8", 2023, true)
+	alt := legeAuflageAn(t, pool, "Mathematik 8", 2018, true)
+	physik := legeAuflageAn(t, pool, "Physik", 2023, true)
+	if _, err := FasseAuflagenZusammen(ctx, pool, alt, neu); err != nil {
+		t.Fatal(err)
+	}
+	werk := func(titelID, nummer string) string {
+		t.Helper()
+		testdaten.LegeExemplarAn(t, pool, titelID, nummer, true, "")
+		exemplar, err := NewKatalogAbfragen(pool).FindeExemplar(ctx, nummer)
+		if err != nil || exemplar == nil {
+			t.Fatalf("%s: %+v, %v", nummer, exemplar, err)
+		}
+		return exemplar.WerkID
+	}
+	if ist, soll := werk(alt, "B-WERK-1"), werk(neu, "B-WERK-2"); ist == "" || ist != soll {
+		t.Errorf("WerkID der alten Auflage %q, der neuen %q — erwartet dieselbe", ist, soll)
+	}
+	if ist := werk(physik, "B-WERK-3"); ist != physik {
+		t.Errorf("WerkID ohne andere Auflage %q, erwartet den Titel %q", ist, physik)
+	}
 }

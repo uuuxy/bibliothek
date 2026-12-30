@@ -1926,8 +1926,9 @@ Nach der Buchung eines Schulbuchs an einen Schüler fragt der Dienst drei Dinge
 (`AusleihDienst.verarbeiteAusleihe`); keines hält die Ausleihe auf, und ein Fehler dabei landet
 im Log:
 
-- **Doppelt** (`doppelt_hinweis`, `repository.HatBuchSchon`): Das Kind hat ein weiteres
-  Exemplar desselben Buchs offen, auch in einer anderen Auflage (`COALESCE(werk_id, id)`).
+- **Doppelt** (`doppelt_hinweis`, `repository.ZaehleBuchBeimKind`): Das Kind hat ein weiteres
+  Exemplar desselben Buchs offen, auch in einer anderen Auflage (`COALESCE(werk_id, id)`). Die Zeile
+  nennt, wie oft es das Buch jetzt hat (`doppelt_anzahl`).
 - **Sonst niemand in der Klasse** (`klassen_hinweis`, `repository.FindeBuchFremdInKlasse`):
   Mehr als die Hälfte der Klasse, mindestens fünf Kinder, hat Schulbücher für das Schuljahr, und
   kein anderes davon hat dieses Buch. Klasse und Schwelle sind die der Klassensatz-Übersicht
@@ -1944,8 +1945,9 @@ Die Theke zeigt je Hinweis eine Zeile über dem Konto, mit dem Titel (`utils/aus
 `OmniboxThekeHinweise.svelte`). Bei diesen dreien blitzt sie orange und hält die Reihe wartender Scans
 an wie bei der Fremdrückgabe. Die Zeilen stehen, bis ein anderer Leser geladen oder das Konto geschlossen wird:
 Beim Bücherstapel kommt der nächste Scan nach einer Sekunde, eine Zeile bis zum nächsten Scan
-läse niemand. Wer das Buch zurücknimmt (erneut scannen), nimmt seine Zeilen mit; „jetzt zweimal“ geht
-auch, wenn das Kind stattdessen das andere Exemplar zurückgibt. Eine Snackbar
+läse niemand. Wer das Buch zurücknimmt (erneut scannen), nimmt seine Zeilen mit. „jetzt zweimal“ gilt
+dem Buch über alle Auflagen: Gibt das Kind eines davon zurück, gleich welches, zählt die Zeile herunter
+und geht, wenn es nur noch eines hat. Eine Snackbar
 ginge nicht: „Only one snackbar may be displayed at a time" (M3, Snackbar, Guidelines), und sie
 verschwindet von selbst. Belegt: `internal/repository/buch_in_klasse_pg_test.go`,
 `internal/api/theke/auflagen_theke_pg_test.go`, `frontend/src/lib/stores/omniboxAusgabeHinweise.test.js`,

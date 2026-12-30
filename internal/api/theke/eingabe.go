@@ -303,7 +303,8 @@ func zurEingabeAntwort(ergebnis *service.OmniboxErgebnis) *eingabeAntwort {
 		Abholbereit:          zuAbholbereitenVormerkungen(ergebnis.Abholbereit),
 		AuflagenHinweis:      ergebnis.AuflagenHinweis,
 		KlassenHinweis:       ergebnis.KlassenHinweis,
-		DoppeltHinweis:       ergebnis.DoppeltHinweis,
+		DoppeltHinweis:       ergebnis.DoppeltAnzahl > 0,
+		DoppeltAnzahl:        ergebnis.DoppeltAnzahl,
 	}
 }
 

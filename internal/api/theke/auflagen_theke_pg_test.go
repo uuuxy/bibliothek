@@ -116,24 +116,26 @@ func TestTheke_BuchHinweiseBeimStapel(t *testing.T) {
 
 	// Fünf Kinder der 8G1 bekommen Mathe 8: kein Hinweis.
 	for i, k := range kinder[:5] {
-		if a := scan(exemplar(mathe8), k); a.Art != "ausleihe" || a.KlassenHinweis != nil || a.DoppeltHinweis {
-			t.Fatalf("Mathe 8 an Kind %d: Typ %q, Klasse %+v, doppelt %v — erwartet Ausleihe ohne Hinweis",
-				i, a.Art, a.KlassenHinweis, a.DoppeltHinweis)
+		if a := scan(exemplar(mathe8), k); a.Art != "ausleihe" || a.KlassenHinweis != nil || a.DoppeltHinweis || a.DoppeltAnzahl != 0 {
+			t.Fatalf("Mathe 8 an Kind %d: Typ %q, Klasse %+v, doppelt %d — erwartet Ausleihe ohne Hinweis",
+				i, a.Art, a.KlassenHinweis, a.DoppeltAnzahl)
 		}
 	}
 
 	// Das sechste bekommt Mathe 7, das sonst niemand hat: Mit ihm haben sechs von acht ihre Bücher.
 	a := scan(exemplar(mathe7), kinder[5])
 	soll := repository.BuchFremdInKlasse{Klasse: "08G1", MitBuechern: 6, Kinder: 8}
-	if a.Art != "ausleihe" || a.KlassenHinweis == nil || *a.KlassenHinweis != soll || a.DoppeltHinweis {
-		t.Errorf("Mathe 7: Typ %q, Klasse %+v, doppelt %v — erwartet Ausleihe mit %+v",
-			a.Art, a.KlassenHinweis, a.DoppeltHinweis, soll)
+	if a.Art != "ausleihe" || a.KlassenHinweis == nil || *a.KlassenHinweis != soll || a.DoppeltHinweis || a.DoppeltAnzahl != 0 {
+		t.Errorf("Mathe 7: Typ %q, Klasse %+v, doppelt %d — erwartet Ausleihe mit %+v",
+			a.Art, a.KlassenHinweis, a.DoppeltAnzahl, soll)
 	}
 
-	// Das erste Kind bekommt ein zweites Mathe 8: doppelt, aber kein fremdes Buch.
-	if a := scan(exemplar(mathe8), kinder[0]); a.Art != "ausleihe" || !a.DoppeltHinweis || a.KlassenHinweis != nil {
-		t.Errorf("zweites Mathe 8: Typ %q, Klasse %+v, doppelt %v — erwartet Ausleihe, doppelt",
-			a.Art, a.KlassenHinweis, a.DoppeltHinweis)
+	// Das erste Kind bekommt ein zweites und ein drittes Mathe 8: doppelt, aber kein fremdes Buch.
+	for _, anzahl := range []int{2, 3} {
+		if a := scan(exemplar(mathe8), kinder[0]); a.Art != "ausleihe" || !a.DoppeltHinweis || a.DoppeltAnzahl != anzahl || a.KlassenHinweis != nil {
+			t.Errorf("Mathe 8 zum %d. Mal: Typ %q, Klasse %+v, doppelt %d — erwartet Ausleihe, doppelt %d",
+				anzahl, a.Art, a.KlassenHinweis, a.DoppeltAnzahl, anzahl)
+		}
 	}
 }
 

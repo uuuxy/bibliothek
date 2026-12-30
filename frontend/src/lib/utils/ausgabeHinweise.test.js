@@ -1,11 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
 	klassenHinweisText,
-	doppeltHinweisText,
+	doppeltHinweis,
 	ausgabeHinweiseAus,
 	hinweisAmBuch,
-	ohneExemplar,
-	nachRueckgabe,
+	nachDerBuchung,
 	stelltAusleiheInFrage
 } from './ausgabeHinweise.js';
 
@@ -17,14 +16,19 @@ describe('Hinweise zu einem ausgegebenen Schulbuch', () => {
 		);
 	});
 
-	it('nennt beim doppelten Buch das Kind, ohne Vornamen „Das Kind“', () => {
-		expect(doppeltHinweisText('Ida', 'Mathe 8')).toBe('Ida hat „Mathe 8“ jetzt zweimal');
-		expect(doppeltHinweisText('', 'Mathe 8')).toBe('Das Kind hat „Mathe 8“ jetzt zweimal');
+	it('nennt beim doppelten Buch das Kind und wie oft es das Buch hat, ohne Vornamen „Das Kind“', () => {
+		const satz = (/** @type {number} */ anzahl, vorname = 'Ida') =>
+			doppeltHinweis('werk-8', vorname, 'Mathe 8', anzahl).text;
+		expect(satz(2)).toBe('Ida hat „Mathe 8“ jetzt zweimal');
+		expect(satz(3)).toBe('Ida hat „Mathe 8“ jetzt dreimal');
+		expect(satz(4)).toBe('Ida hat „Mathe 8“ jetzt viermal');
+		expect(satz(5)).toBe('Ida hat „Mathe 8“ jetzt 5-mal');
+		expect(satz(2, '')).toBe('Das Kind hat „Mathe 8“ jetzt zweimal');
 	});
 
 	it('liest die Hinweise einer Antwort in der Reihenfolge der Theke', () => {
 		const daten = {
-			book: { id: 'ex-7', titel: 'Mathe 7', hinweis: '1 CD hinten im Buch' },
+			book: { id: 'ex-7', werk_id: 'werk-7', titel: 'Mathe 7', hinweis: '1 CD hinten im Buch' },
 			auflagen_hinweis: {
 				klasse: '08G1',
 				auflage: '4. Aufl.',
@@ -32,10 +36,11 @@ describe('Hinweise zu einem ausgegebenen Schulbuch', () => {
 			},
 			klassen_hinweis: { klasse: '08G1', mit_buechern: 6, kinder: 8 },
 			doppelt_hinweis: true,
+			doppelt_anzahl: 2,
 			regalfreigabe_barcode: 'B-9'
 		};
 		expect(ausgabeHinweiseAus(daten, 'Ida').map((h) => [h.exemplar, h.art])).toEqual([
-			['ex-7', 'doppelt'],
+			['werk-7', 'doppelt'],
 			['ex-7', 'klasse'],
 			['ex-7', 'auflagen'],
 			['ex-7', 'hinweis'],
@@ -54,31 +59,54 @@ describe('Hinweise zu einem ausgegebenen Schulbuch', () => {
 		expect(ausgabeHinweiseAus(daten, 'Ida')).toEqual([]);
 	});
 
-	it('nimmt nur die Zeilen des Exemplars weg, ohne Exemplar keine', () => {
-		const liste = [
-			{ exemplar: 'ex-7', art: /** @type {const} */ ('klasse'), text: 'a' },
-			{ exemplar: 'ex-8', art: /** @type {const} */ ('doppelt'), text: 'b' }
-		];
-		expect(ohneExemplar(liste, { id: 'ex-7' })).toEqual([liste[1]]);
-		expect(ohneExemplar(liste, undefined)).toEqual(liste);
-		expect(ohneExemplar(liste, { id: '' })).toEqual(liste);
+	// Der Server legt die Antwort auf einen Scan ab; nach seinem Update kommt sie noch in der alten Form.
+	it('liest „doppelt“ auch aus einer Antwort ohne Buch und Zahl', () => {
+		const daten = { book: { id: 'ex-7', werk_id: '', titel: 'Mathe 7' }, doppelt_hinweis: true };
+		const [zeile] = ausgabeHinweiseAus(daten, 'Ida');
+		expect(zeile).toMatchObject({ exemplar: 'ex-7', text: 'Ida hat „Mathe 7“ jetzt zweimal' });
 	});
 
-	it('nimmt nach der Rückgabe eine Zeile „jetzt zweimal“ des Titels weg, die eigene zuerst', () => {
-		const zeile = (/** @type {string} */ id, titel = 'Mathe 8') =>
-			ausgabeHinweiseAus({ book: { id, titel }, doppelt_hinweis: true }, 'Ida')[0];
-		// Drei Exemplare: Das erste trug keine Zeile, zwei bleiben, der Satz stimmt noch.
-		const drei = [zeile('ex-2'), zeile('ex-3')];
-		expect(nachRueckgabe(drei, { id: 'ex-1', titel: 'Mathe 8' })).toEqual([drei[1]]);
-		expect(nachRueckgabe(drei, { id: 'ex-3', titel: 'Mathe 8' })).toEqual([drei[0]]);
-		expect(nachRueckgabe([drei[1]], { id: 'ex-1', titel: 'Mathe 8' })).toEqual([]);
-		// Ein anderer Titel und ein anderer Hinweis zum selben bleiben stehen.
-		const bleibt = [
-			zeile('ex-e', 'Englisch 8'),
-			{ exemplar: 'ex-2', art: /** @type {const} */ ('klasse'), text: 'a' }
-		];
-		expect(nachRueckgabe(bleibt, { id: 'ex-1', titel: 'Mathe 8' })).toEqual(bleibt);
-		expect(nachRueckgabe(bleibt, undefined)).toEqual(bleibt);
+	describe('nach einer Buchung', () => {
+		const zeile = (anzahl = 2, werk = 'werk-8', titel = 'Mathe 8') =>
+			doppeltHinweis(werk, 'Ida', titel, anzahl);
+		const buch = (/** @type {string} */ id, werk = 'werk-8') => ({ id, werk_id: werk });
+
+		it('gehen nur die Zeilen des gebuchten Exemplars, ohne Buch keine', () => {
+			const liste = [
+				{ exemplar: 'ex-7', art: /** @type {const} */ ('klasse'), text: 'a' },
+				{ exemplar: 'B-8', art: /** @type {const} */ ('reserviert'), text: 'b' }
+			];
+			for (const type of ['ausleihe', 'rueckgabe', 'info']) {
+				expect(nachDerBuchung(liste, { type, book: buch('ex-7') }), type).toEqual([liste[1]]);
+				const reserviert = { id: 'ex-8', barcode_id: 'B-8', werk_id: 'werk-8' };
+				expect(nachDerBuchung(liste, { type, book: reserviert }), type).toEqual([liste[0]]);
+				expect(nachDerBuchung(liste, { type, geraet: { id: 'g-1' } }), type).toEqual(liste);
+			}
+		});
+
+		it('zählt „jetzt dreimal“ herunter, gleich welches Exemplar das Kind zurückgibt', () => {
+			const rueckgabe = { type: 'rueckgabe', book: buch('ex-1') };
+			const zwei = nachDerBuchung([zeile(3)], rueckgabe);
+			expect(zwei).toEqual([zeile(2)]);
+			expect(nachDerBuchung(zwei, rueckgabe)).toEqual([]);
+		});
+
+		it('lässt die Zahl stehen: anderes Buch gleichen Titels, Fremdrückgabe, Rückkehr', () => {
+			const liste = [zeile()];
+			for (const daten of [
+				{ type: 'rueckgabe', book: { ...buch('ex-1', 'werk-9'), titel: 'Mathe 8' } },
+				{ type: 'rueckgabe', book: buch('ex-1'), fremdrueckgabe: true },
+				{ type: 'info', book: buch('ex-1') }
+			]) {
+				expect(nachDerBuchung(liste, daten), JSON.stringify(daten)).toEqual(liste);
+			}
+		});
+
+		it('weicht nach einer Ausleihe der neuen Zahl, die Zeile eines anderen Buchs nicht', () => {
+			const englisch = zeile(2, 'werk-e', 'Englisch 8');
+			const daten = { type: 'ausleihe', book: buch('ex-3') };
+			expect(nachDerBuchung([englisch, zeile()], daten)).toEqual([englisch]);
+		});
 	});
 });
 

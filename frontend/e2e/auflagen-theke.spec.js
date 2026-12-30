@@ -52,8 +52,9 @@ test('Theke: Hinweis, wenn eine Klasse gemischte Auflagen bekommt', async ({ pag
 });
 
 // Der Bücherstapel: Fünf Kinder einer Klasse bekommen Mathe 8, das sechste Mathe 7, das sonst
-// niemand hat. Die Zeile steht über dem Konto und übersteht die nächsten Scans; ein zweites Mathe 8
-// bringt die zweite Zeile, zurückgenommen fällt sie weg, und mit dem nächsten Kind sind beide fort.
+// niemand hat. Die Zeile steht über dem Konto und übersteht die nächsten Scans; ein zweites und ein drittes
+// Mathe 8 bringen die zweite Zeile, jede Rückgabe zählt sie herunter, und mit dem nächsten Kind sind beide
+// fort. Eines der drei ist die ältere Auflage, die im Katalog anders heißt.
 test('Theke: Hinweise beim Bücherstapel stehen, bis das nächste Kind kommt', async ({ page }) => {
 	const s = uniqueSuffix();
 	// Eine Klasse in der Form der Schule, damit die Datenbank sie in ihre Anzeigeform bringt
@@ -62,15 +63,19 @@ test('Theke: Hinweise beim Bücherstapel stehen, bis das nächste Kind kommt', a
 	const klasse = `8q${nr}`;
 	const namen = ['Ada', 'Ben', 'Cem', 'Dora', 'Emil', 'Fia', 'Gus', 'Hen'];
 	const mathe8 = `E2E-Stapel-Mathe8 ${s}`;
+	const mathe8Alt = `E2E-Stapel-Mathematik8 ${s}`;
 	const mathe7 = `E2E-Stapel-Mathe7 ${s}`;
 	const kinder = namen
 		.map((v, i) => `('${v}', 'Stapel${i}-${s}', '${klasse}', 'S-STP${i}${s}', 2031)`)
 		.join(', ');
 	seedSQL(`
-		WITH m8 AS (INSERT INTO buecher_titel (titel, ist_lernmittel) VALUES ('${mathe8}', true) RETURNING id),
+		WITH w AS (INSERT INTO werke DEFAULT VALUES RETURNING id),
+		m8 AS (INSERT INTO buecher_titel (titel, ist_lernmittel, werk_id) SELECT '${mathe8}', true, id FROM w RETURNING id),
+		m8alt AS (INSERT INTO buecher_titel (titel, ist_lernmittel, werk_id) SELECT '${mathe8Alt}', true, id FROM w RETURNING id),
 		m7 AS (INSERT INTO buecher_titel (titel, ist_lernmittel) VALUES ('${mathe7}', true) RETURNING id)
 		INSERT INTO buecher_exemplare (titel_id, barcode_id)
 		SELECT m8.id, 'B-STP8-' || i || '${s}' FROM m8, generate_series(0, 6) AS i
+		UNION ALL SELECT m8alt.id, 'B-STP8A${s}' FROM m8alt
 		UNION ALL SELECT m7.id, 'B-STP7${s}' FROM m7;
 
 		INSERT INTO schueler (vorname, nachname, klasse, barcode_id, abgaenger_jahr) VALUES ${kinder};
@@ -91,7 +96,7 @@ test('Theke: Hinweise beim Bücherstapel stehen, bis das nächste Kind kommt', a
 			await expect(page.getByText(`Stapel${i}-${s}`).first()).toBeVisible();
 		};
 		const fremdZeile = page.getByRole('status').filter({ hasText: 'sonst niemand' });
-		const doppeltZeile = page.getByRole('status').filter({ hasText: 'jetzt zweimal' });
+		const doppeltZeile = page.getByRole('status').filter({ hasText: /jetzt \S+mal/ });
 
 		for (let i = 0; i < 5; i++) {
 			await ladeKind(i);
@@ -112,14 +117,17 @@ test('Theke: Hinweise beim Bücherstapel stehen, bis das nächste Kind kommt', a
 		await expect(fremdZeile).toHaveText(fremd);
 		await expect(doppeltZeile).toHaveCount(0);
 
-		// Ein zweites Mathe 8 bringt die zweite Zeile; die erste bleibt.
+		// Ein zweites Mathe 8 bringt die zweite Zeile, das dritte zählt sie hoch; die erste bleibt.
+		await scanne(`B-STP8A${s}`);
+		await expect(doppeltZeile).toHaveText(`Fia hat „${mathe8Alt}“ jetzt zweimal`);
 		await scanne(`B-STP8-6${s}`);
-		await expect(doppeltZeile).toHaveText(`Fia hat „${mathe8}“ jetzt zweimal`);
+		await expect(doppeltZeile).toHaveText(`Fia hat „${mathe8}“ jetzt dreimal`);
 		await expect(fremdZeile).toHaveText(fremd);
 
-		// Zurückgenommen (erneuter Scan): Die Zeile dieses Buchs fällt weg, die andere bleibt.
-		await scanne(`B-STP8-6${s}`);
-		await expect(page.getByText(`„${mathe8}“ erfolgreich zurückgegeben`)).toBeVisible();
+		// Zurückgenommen (erneuter Scan): Hat Fia nur noch eines, fällt die Zeile weg, die andere bleibt.
+		await scanne(`B-STP8A${s}`);
+		await expect(doppeltZeile).toHaveText(`Fia hat „${mathe8}“ jetzt zweimal`);
+		await scanne(`B-STP8-5${s}`);
 		await expect(doppeltZeile).toHaveCount(0);
 		await expect(fremdZeile).toHaveText(fremd);
 
@@ -130,8 +138,9 @@ test('Theke: Hinweise beim Bücherstapel stehen, bis das nächste Kind kommt', a
 		seedSQL(`
 			DELETE FROM ausleihen WHERE exemplar_id IN (
 				SELECT e.id FROM buecher_exemplare e JOIN buecher_titel t ON t.id = e.titel_id
-				WHERE t.titel IN ('${mathe8}', '${mathe7}'));
-			DELETE FROM buecher_titel WHERE titel IN ('${mathe8}', '${mathe7}');
+				WHERE t.titel IN ('${mathe8}', '${mathe8Alt}', '${mathe7}'));
+			DELETE FROM werke WHERE id IN (SELECT werk_id FROM buecher_titel WHERE titel = '${mathe8}');
+			DELETE FROM buecher_titel WHERE titel IN ('${mathe8}', '${mathe8Alt}', '${mathe7}');
 			DELETE FROM leser WHERE barcode_id IN (${namen.map((_, i) => `'S-STP${i}${s}'`).join(', ')});
 		`);
 	}

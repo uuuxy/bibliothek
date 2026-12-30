@@ -46,8 +46,9 @@ type AusleihErgebnis struct {
 	// KlassenHinweis ist gesetzt, wenn mehr als die Hälfte der Klasse ihre Schulbücher für das
 	// Schuljahr hat und kein anderes Kind davon dieses Buch. Er ist nur ein Hinweis.
 	KlassenHinweis *repository.BuchFremdInKlasse
-	// DoppeltHinweis sagt, dass das Kind dieses Buch schon als anderes Exemplar hat.
-	DoppeltHinweis bool
+	// DoppeltAnzahl sagt, wie viele Exemplare dieses Buchs das Kind jetzt hat, auch in einer anderen
+	// Auflage; 0, wenn es nur dieses eine ist.
+	DoppeltAnzahl int
 }
 
 // AusleihDienst bucht Ausleihe und Rückgabe eines Buchs an der Theke, je in einer Transaktion,

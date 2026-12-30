@@ -61,8 +61,9 @@ type OmniboxErgebnis struct {
 	// KlassenHinweis ist gesetzt, wenn kein anderes Kind der Klasse das eben ausgeliehene
 	// Schulbuch hat, obwohl mehr als die Hälfte ihre Schulbücher für das Schuljahr hat.
 	KlassenHinweis *repository.BuchFremdInKlasse
-	// DoppeltHinweis sagt, dass das Kind das eben ausgeliehene Schulbuch schon hat.
-	DoppeltHinweis bool
+	// DoppeltAnzahl sagt, wie viele Exemplare des eben ausgeliehenen Schulbuchs das Kind jetzt hat; 0,
+	// wenn es nur dieses eine ist.
+	DoppeltAnzahl int
 }
 
 // AbholbereiteVormerkung ist ein Eintrag des Hinweises auf das Abholfach: Titel und Abholfrist,
@@ -105,7 +106,7 @@ func (d *OmniboxDienst) uebernimmAusleihErgebnis(ausleihErg *AusleihErgebnis, er
 	erg.AbholfachJetztFuer = ausleihErg.AbholfachJetztFuer
 	erg.AuflagenHinweis = ausleihErg.AuflagenHinweis
 	erg.KlassenHinweis = ausleihErg.KlassenHinweis
-	erg.DoppeltHinweis = ausleihErg.DoppeltHinweis
+	erg.DoppeltAnzahl = ausleihErg.DoppeltAnzahl
 }
 
 // OmniboxErgebnisAus überträgt ein Ergebnis der Ausleihe in die Form der Omnibox, mit derselben

@@ -1,0 +1,147 @@
+{
+	"nachbuchen": {
+		"schluessel": "x",
+		"ergebnis": "x",
+		"grund": "x",
+		"daten": {
+			"type": "x",
+			"message": "x",
+			"student": {
+				"id": "x",
+				"art": "x",
+				"barcode_id": "x",
+				"vorname": "x",
+				"nachname": "x",
+				"klasse": "x",
+				"ist_gesperrt": true,
+				"is_manually_blocked": true,
+				"ist_abgaenger": true
+			},
+			"book": {
+				"id": "x",
+				"titel_id": "x",
+				"werk_id": "x",
+				"barcode_id": "x",
+				"zustand_notiz": "x",
+				"hinweis": "x",
+				"erworben_am": "2026-12-01T10:00:00Z",
+				"ist_ausleihbar": true,
+				"ist_ausgesondert": true,
+				"erstellt_am": "2026-12-01T10:00:00Z",
+				"aktualisiert_am": "2026-12-01T10:00:00Z",
+				"titel": "x",
+				"autor": "x",
+				"verlag": "x",
+				"isbn": "x",
+				"cover_url": "x",
+				"medientyp": "x",
+				"signatur": "x",
+				"mehrjahresband": true,
+				"jahrgang_bis": 2,
+				"ist_lernmittel": true,
+				"erweiterteEigenschaften": {
+					"x": "x"
+				}
+			},
+			"geraet": {
+				"id": "x",
+				"modellname": "x",
+				"seriennummer": "x",
+				"barcode_id": "x",
+				"zubehoer": "x",
+				"ist_ausleihbar": true,
+				"ist_ausgesondert": true,
+				"zustand_notiz": "x",
+				"erstellt_am": "2026-12-01T10:00:00Z",
+				"aktualisiert_am": "2026-12-01T10:00:00Z"
+			},
+			"due_date": "2026-12-01T10:00:00Z",
+			"loan_id": "x",
+			"fremdrueckgabe": true,
+			"vorbesitzer": {
+				"id": "x",
+				"art": "x",
+				"barcode_id": "x",
+				"vorname": "x",
+				"nachname": "x",
+				"klasse": "x",
+				"ist_gesperrt": true,
+				"is_manually_blocked": true,
+				"ist_abgaenger": true
+			},
+			"search_results": [
+				{
+					"id": "x",
+					"titel": "x",
+					"untertitel": "x",
+					"autor": "x",
+					"isbn": "x",
+					"verlag": "x",
+					"erscheinungsjahr": 2,
+					"signatur": "x",
+					"auflage": "x",
+					"mehrjahresband": true,
+					"ist_lernmittel": true,
+					"cover_url": "x",
+					"medientyp": "x",
+					"erstellt_am": "2026-12-01T10:00:00Z",
+					"aktualisiert_am": "2026-12-01T10:00:00Z",
+					"erweiterteEigenschaften": {
+						"x": "x"
+					},
+					"bestand": 2,
+					"verfuegbar": 2,
+					"im_zulauf": 2,
+					"signaturen": [
+						{
+							"signatur": "x",
+							"gesamt": 2,
+							"verfuegbar": 2,
+							"verliehen": 2,
+							"standorte": [
+								{
+									"standort": "x",
+									"anzahl": 2
+								}
+							]
+						}
+					]
+				}
+			],
+			"has_vormerkung": true,
+			"vormerkung_titel": "x",
+			"vormerkung_user": "x",
+			"regalfreigabe_barcode": "x",
+			"abholfach_jetzt_fuer": "x",
+			"aufsicht_informieren": "x",
+			"abholbereit": [
+				{
+					"titel": "x",
+					"bereitgestellt_bis": "2026-12-01T10:00:00Z"
+				}
+			],
+			"auflagen_hinweis": {
+				"klasse": "x",
+				"auflage": "x",
+				"erscheinungsjahr": 2,
+				"andere": [
+					{
+						"id": "x",
+						"auflage": "x",
+						"erscheinungsjahr": 2,
+						"kinder": 2
+					}
+				]
+			},
+			"klassen_hinweis": {
+				"klasse": "x",
+				"mit_buechern": 2,
+				"kinder": 2
+			},
+			"doppelt_hinweis": true,
+			"doppelt_anzahl": 2
+		},
+		"aufsicht_informieren": "x",
+		"abholfach_fuer": "x"
+	}
+}

@@ -3,11 +3,16 @@ package theke
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
@@ -81,5 +86,64 @@ func TestAntworteAusAblage_LogNenntDenWartendenNicht(t *testing.T) {
 	}
 	if !strings.Contains(protokoll.String(), `"status":409`) || strings.Contains(protokoll.String(), "Muster") {
 		t.Errorf("Logzeile %q, erwartet eine zum Status 409 ohne den Namen", protokoll.String())
+	}
+}
+
+// Die Ablage überlebt das Update: Ging die Antwort im Neustart verloren, schickt die Theke denselben Scan
+// danach noch einmal, und die neue Fassung liest die Antwort der alten. Kann sie es nicht, bucht sie ein
+// zweites Mal, aus der Ausleihe wird eine Rückgabe. testdata/ablage.json hält deshalb jedes Feld mit seinem
+// Typ fest, beim Scan am Netz und beim Nachbuchen: Ein neues kommt dort dazu, ein anderer Typ braucht ein
+// neues Feld.
+func TestAblage_LiestDieVorigeFassung(t *testing.T) {
+	datei, err := os.ReadFile("testdata/ablage.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ablage nachbuchAblage
+	if err := json.Unmarshal(datei, &ablage); err != nil {
+		t.Fatalf("ein Feld hat den Typ gewechselt, der wiederholte Scan würde neu gebucht: %v", err)
+	}
+	for _, feld := range leereFelder(reflect.ValueOf(ablage), "ablage") {
+		t.Errorf("%s steht nicht in testdata/ablage.json", feld)
+	}
+
+	scan, err := json.Marshal(ablage.Nachbuchen.Daten)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Tueren{Basis: &tuer.Basis{}}
+	w := httptest.NewRecorder()
+	if !s.antworteAusAblage(w, &repository.IdempotenzAntwort{Status: http.StatusOK, Daten: scan}) || w.Body.String() != string(scan)+"\n" {
+		t.Errorf("die Theke bekommt %s statt der abgelegten Antwort", w.Body.String())
+	}
+}
+
+// leereFelder nennt die Felder ohne Wert, auch in den Datensätzen darin; ein Feld, das nicht ins JSON
+// geht, zählt nicht.
+func leereFelder(v reflect.Value, pfad string) []string {
+	if v.IsZero() {
+		return []string{pfad}
+	}
+	switch v.Kind() {
+	case reflect.Pointer:
+		return leereFelder(v.Elem(), pfad)
+	case reflect.Slice:
+		if v.Len() == 0 {
+			return []string{pfad}
+		}
+		return leereFelder(v.Index(0), pfad)
+	case reflect.Struct:
+		if v.Type() == reflect.TypeFor[time.Time]() {
+			return nil
+		}
+		var leer []string
+		for i := range v.NumField() {
+			if feld := v.Type().Field(i); feld.Tag.Get("json") != "-" {
+				leer = append(leer, leereFelder(v.Field(i), fmt.Sprintf("%s.%s", pfad, feld.Name))...)
+			}
+		}
+		return leer
+	default:
+		return nil
 	}
 }

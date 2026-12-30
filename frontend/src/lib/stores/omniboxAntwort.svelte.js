@@ -82,7 +82,7 @@ export function erzeugeOmniboxAntwort({
 			ladeLeser(daten.student, daten.abholbereit);
 		}
 		// Erst nach dem Laden des Lesers: Es leert die Zeilen des vorigen.
-		hinweise.nachDerBuchung(daten.book, hinweisAmBuch(daten), !daten.fremdrueckgabe);
+		hinweise.nachDerBuchung(daten, hinweisAmBuch(daten));
 	}
 
 	// Das Fenster „Achtung! Vorgemerkt!“: nach einer Rückgabe und nach dem Scan, der ein Buch zurückholt.
@@ -130,7 +130,7 @@ export function erzeugeOmniboxAntwort({
 		// Fremdrückgabe, und eine Zeile über dem Konto sagt, was. Sonst blitzt es grün.
 		const vorname = (daten.student ?? leseLeser())?.vorname;
 		const neu = ausgabeHinweiseAus(daten, vorname);
-		hinweise.nachDerBuchung(daten.book, neu);
+		hinweise.nachDerBuchung(daten, neu);
 		nimmAusDemAbholfach(daten.book?.titel);
 		const inFrage = stelltAusleiheInFrage(neu);
 		leuchteBildschirm(inFrage ? 'warning' : 'success');
@@ -175,7 +175,7 @@ export function erzeugeOmniboxAntwort({
 		if (daten.type === 'info') {
 			const akteOffen = Boolean(leseLeser());
 			verarbeiteRueckkehr(daten, akteOffen);
-			hinweise.nachDerBuchung(daten.book, hinweisAmBuch(daten));
+			hinweise.nachDerBuchung(daten, hinweisAmBuch(daten));
 			zeigeVormerkung(daten);
 			if (reloadProfileCb) reloadProfileCb();
 			return !akteOffen;
