@@ -1074,35 +1074,35 @@
 		"bild": {
 			"name": "k-eerreichbar",
 			"b": 708,
-			"h": 726
+			"h": 706
 		},
 		"stellen": {
 			"Öffentliche Adresse": {
 				"x": 0.56,
-				"y": 20.11,
+				"y": 20.68,
 				"b": 47.18,
-				"h": 4.96,
+				"h": 5.1,
 				"ecke": "rechts"
 			},
 			"Alarm-Empfänger": {
 				"x": 52.26,
-				"y": 20.11,
+				"y": 20.68,
 				"b": 47.18,
-				"h": 4.96,
+				"h": 5.1,
 				"ecke": "rechts"
 			},
 			"Auch Warnungen mailen": {
 				"x": 92.09,
-				"y": 39.26,
+				"y": 40.37,
 				"b": 7.34,
-				"h": 4.41,
+				"h": 4.53,
 				"ecke": "unten"
 			},
 			"Öffentliche Seiten": {
 				"x": 93.08,
-				"y": 67.22,
+				"y": 66.29,
 				"b": 4.52,
-				"h": 4.41,
+				"h": 4.53,
 				"ecke": "unten"
 			}
 		}
