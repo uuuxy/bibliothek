@@ -128,24 +128,6 @@ describe('Anmeldung: Domain der Schule', () => {
 		expect(globalThis.fetch).toHaveBeenCalledTimes(2);
 	});
 
-	// Nur ein Server zum Vorführen meldet sie; an einer Schule steht sie nicht da.
-	it('bietet die Schüleransicht an, wenn der Server sie zeigt, und sonst nicht', async () => {
-		serverNennt({ domain: '', ldap: true, schueleransicht: true });
-		const vorfuehrung = render(Anmeldung);
-		const ansicht = await vorfuehrung.findByRole('link', { name: 'Schüleransicht' });
-		expect(ansicht.getAttribute('href')).toBe('/katalog?schueleransicht');
-		expect(
-			vorfuehrung.getByText(/^Nur zur Demo, im normalen Programm nicht zu sehen/)
-		).toBeTruthy();
-		vorfuehrung.unmount();
-
-		serverNennt({ domain: '', ldap: true, schueleransicht: false });
-		const schule = render(Anmeldung);
-		await schule.findByLabelText('E-Mail oder Benutzername');
-		expect(schule.queryByText('Schüleransicht')).toBeNull();
-		expect(schule.queryByText(/Demo/)).toBeNull();
-	});
-
 	it('nimmt mit LDAP auch einen Benutzernamen an', async () => {
 		serverNennt({ domain: '', ldap: true });
 		const k = render(Anmeldung);

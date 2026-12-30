@@ -1,14 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import OpacSuche from './OpacSuche.svelte';
-import { ABMELDEN_NACH_MS } from './eigenesKonto.svelte.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { schule } from '../../stores/schule.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { formatDatum } from '../../utils/format.js';
 
-// Die Schüleransicht zum Vorführen, am Bauteil der ganzen Seite: Der Server sagt nur, ob es sie gibt.
-// Alles Weitere beantwortet der Browser; eine Anfrage an das Schülerkonto wäre ein Fehler.
+// Die Schüleransicht zum Vorführen, am Bauteil der ganzen Seite: Der Server sagt nur, ob es den
+// Demo-Zugang gibt. Alles Weitere beantwortet der Browser; eine Anfrage an das Schülerkonto wäre ein Fehler.
 
 const COVER = '/uploads/tagebuch.webp';
 const verliehen = { autor: '', verfuegbar: 0, gesamt: 1, vormerkbar: true };
@@ -43,13 +42,10 @@ beforeEach(() => {
 		return new Response(JSON.stringify(KATALOG[url.split('=')[1]] ?? []));
 	});
 	vi.stubGlobal('fetch', abruf);
-	window.history.replaceState(null, '', '/katalog?schueleransicht');
 });
 
 afterEach(() => {
-	vi.useRealTimers();
 	vi.unstubAllGlobals();
-	window.history.replaceState(null, '', '/');
 	schule.name = '';
 	schule.schuelerkonto = false;
 	schule.schueleransicht = false;
@@ -65,21 +61,30 @@ const inTagen = (tage) => {
 };
 const MIA = { name: 'Mia Muster, Klasse 6b' };
 
-async function oeffneAnsicht() {
+const HINWEIS = 'Nur zur Demo, im normalen Programm nicht zu sehen';
+
+async function oeffneAnmeldung() {
 	const seite = render(OpacSuche);
-	await seite.findByRole('heading', MIA);
+	await fireEvent.click(await seite.findByRole('tab', { name: 'Deine Ausleihen' }));
 	return seite;
 }
 
-/** @param {Awaited<ReturnType<typeof oeffneAnsicht>>} seite */
-async function meldeAn(seite) {
+/** @param {Awaited<ReturnType<typeof oeffneAnmeldung>>} seite @param {string} [zugang] */
+async function meldeAn(seite, zugang = 'demo') {
 	for (const feld of ['Benutzername', 'Passwort']) {
-		await fireEvent.input(seite.getByLabelText(feld), { target: { value: 'gast' } });
+		await fireEvent.input(seite.getByLabelText(feld), { target: { value: zugang } });
 	}
 	await fireEvent.click(seite.getByRole('button', { name: 'Anmelden' }));
 }
 
-/** @param {Awaited<ReturnType<typeof oeffneAnsicht>>} seite @param {string} titel */
+async function oeffneAnsicht() {
+	const seite = await oeffneAnmeldung();
+	await meldeAn(seite);
+	await seite.findByRole('heading', MIA);
+	return seite;
+}
+
+/** @param {Awaited<ReturnType<typeof oeffneAnmeldung>>} seite @param {string} titel */
 const zeile = (seite, titel) =>
 	seite
 		.getAllByRole('listitem')
@@ -88,11 +93,14 @@ const zeile = (seite, titel) =>
 		.trim();
 
 describe('Schüleransicht', () => {
-	it('zeigt ohne Anmeldung die Seite eines erfundenen Kindes und sagt, dass sie eine Demo ist', async () => {
-		const seite = await oeffneAnsicht();
+	it('nennt unter der Anmeldung den Demo-Zugang; er öffnet die Seite eines erfundenen Kindes', async () => {
+		const seite = await oeffneAnmeldung();
+		expect(seite.getByText('Benutzername demo, Passwort demo')).toBeTruthy();
+		expect(seite.getByText(HINWEIS)).toBeTruthy();
+		expect(seite.queryByText('Demo mit erfundenen Daten')).toBeNull();
+		await meldeAn(seite);
+		await seite.findByRole('heading', MIA);
 		expect(seite.getByText('Demo mit erfundenen Daten')).toBeTruthy();
-		expect(seite.queryByText(/Keine Namen sichtbar/)).toBeNull();
-		expect(seite.getByRole('tab', { selected: true }).textContent?.trim()).toBe('Deine Ausleihen');
 		expect(zeile(seite, 'Der Herr der Ringe')).toContain(`Wartet seit: ${inTagen(-4)}`);
 		expect(zeile(seite, 'Gregs Tagebuch')).toContain(`Zurück bis ${inTagen(9)}`);
 		expect(zeile(seite, 'Die Wilden Hühner')).toContain(`Zurück bis ${inTagen(16)}`);
@@ -142,19 +150,20 @@ describe('Schüleransicht', () => {
 		expect(seite.queryByRole('heading', { name: 'Vorgemerkt' }), 'sie bleiben weg').toBeNull();
 	});
 
-	it('zeigt nach dem Abmelden die Anmeldung der Schüler und lässt mit jeder Eingabe wieder hinein', async () => {
+	it('merkt das Buch vor, für das sich jemand mit dem Demo-Zugang anmeldet, auch groß geschrieben', async () => {
+		const seite = render(OpacSuche);
+		await seite.findByRole('tab', { name: 'Deine Ausleihen' });
+		await fireEvent.input(seite.getByRole('searchbox'), { target: { value: 'Tschick' } });
+		await fireEvent.click(await seite.findByRole('button', { name: 'Tschick vormerken' }));
+		await meldeAn(seite, 'Demo');
+		await vi.waitFor(() => expect(zeile(seite, 'Tschick')).toContain('Wartet seit'));
+	});
+
+	it('nimmt nach dem Abmelden den Hinweis aus dem Kopf und zeigt wieder die Anmeldung', async () => {
 		const seite = await oeffneAnsicht();
 		await fireEvent.click(seite.getByRole('button', { name: 'Abmelden' }));
 		expect(seite.getByText('Mit deinen Zugangsdaten vom Schulportal')).toBeTruthy();
-		await meldeAn(seite);
-		await seite.findByRole('heading', MIA);
-	});
-
-	it('bleibt stehen, solange niemand etwas eingibt', async () => {
-		vi.useFakeTimers({ shouldAdvanceTime: true });
-		const seite = await oeffneAnsicht();
-		await vi.advanceTimersByTimeAsync(3 * ABMELDEN_NACH_MS);
-		expect(seite.queryByRole('heading', MIA)).toBeTruthy();
+		expect(seite.queryByText('Demo mit erfundenen Daten')).toBeNull();
 	});
 
 	it('kommt auch, wenn die Suche nach den Covern scheitert', async () => {
@@ -165,30 +174,27 @@ describe('Schüleransicht', () => {
 	});
 });
 
-describe('Ohne Schüleransicht ist der Katalog der gewöhnliche', () => {
-	const fragtSchuelerkonto = () =>
-		abruf.mock.calls.some(([url]) => url.startsWith('/api/public/schuelerkonto'));
+describe('An den Server geht die Anmeldung', () => {
+	/** @param {Awaited<ReturnType<typeof oeffneAnmeldung>>} seite */
+	const erwarteAbweisung = async (seite) => {
+		await seite.findByRole('alert');
+		const anmeldungen = abruf.mock.calls.filter(([url]) => url.endsWith('/anmelden'));
+		expect(anmeldungen).toHaveLength(1);
+		expect(seite.queryByRole('heading', MIA)).toBeNull();
+	};
 
-	it('an einer Schule, auch mit der Adresse', async () => {
+	it('an einer Schule, auch mit „demo“; vom Demo-Zugang steht dort nichts', async () => {
 		server.schueleransicht = false;
 		server.schuelerkonto = true;
-		const seite = render(OpacSuche);
-		await seite.findByRole('tab', { name: 'Deine Ausleihen' });
-		expect(seite.getByRole('tab', { selected: true }).textContent?.trim()).toBe('Bücher suchen');
-		expect(seite.queryByText('Demo mit erfundenen Daten')).toBeNull();
-
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
+		const seite = await oeffneAnmeldung();
+		expect(seite.queryByText(/demo/i)).toBeNull();
 		await meldeAn(seite);
-		await seite.findByRole('alert');
-		expect(fragtSchuelerkonto(), 'die Anmeldung geht an den Server').toBe(true);
-		expect(seite.queryByRole('heading', MIA)).toBeNull();
+		await erwarteAbweisung(seite);
 	});
 
-	it('auf dem Server zum Vorführen ohne die Adresse', async () => {
-		window.history.replaceState(null, '', '/katalog');
-		const seite = render(OpacSuche);
-		await seite.findByText('DSGVO-konform · Keine Namen sichtbar');
-		expect(seite.queryByRole('tab')).toBeNull();
-		expect(seite.queryByRole('heading', MIA)).toBeNull();
+	it('auf dem Server zum Vorführen mit jedem anderen Zugang', async () => {
+		const seite = await oeffneAnmeldung();
+		await meldeAn(seite, 'sofia');
+		await erwarteAbweisung(seite);
 	});
 });

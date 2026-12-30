@@ -35,26 +35,22 @@ func TestErgaenzeSchulDomain_OhneDomainKeineRaterei(t *testing.T) {
 	}
 }
 
-// Die Anmeldeseite bekommt die Domain als Wert, ohne Anmeldung; ohne Domain einen leeren Text. Die
-// Schüleransicht bietet sie nur an, wenn der Server ausdrücklich zum Vorführen da ist.
+// Die Anmeldeseite bekommt die Domain als Wert, ohne Anmeldung; ohne Domain einen leeren Text.
 func TestDomain_NenntDieDomainDerSchule(t *testing.T) {
-	for _, tt := range []struct{ eingetragen, ldapURL, ansicht, want string }{
-		{"Schule.Example", "", "", `{"domain":"schule.example","ldap":false,"schueleransicht":false}`},
-		{"", "", "", `{"domain":"","ldap":false,"schueleransicht":false}`},
-		{"", "ldaps://dc.schule.test", "", `{"domain":"","ldap":true,"schueleransicht":false}`},
-		{"", "", "true", `{"domain":"","ldap":false,"schueleransicht":true}`},
-		{"", "", "false", `{"domain":"","ldap":false,"schueleransicht":false}`},
+	for _, tt := range []struct{ eingetragen, ldapURL, want string }{
+		{"Schule.Example", "", `{"domain":"schule.example","ldap":false}`},
+		{"", "", `{"domain":"","ldap":false}`},
+		{"", "ldaps://dc.schule.test", `{"domain":"","ldap":true}`},
 	} {
 		t.Setenv(selbstanmeldeDomainVariable, tt.eingetragen)
 		t.Setenv("LDAP_URL", tt.ldapURL)
-		t.Setenv(schueleransichtVariable, tt.ansicht)
 		rec := httptest.NewRecorder()
 		Domain()(rec, httptest.NewRequest(http.MethodGet, "/api/auth/domain", nil))
 		if rec.Code != http.StatusOK {
 			t.Fatalf("Status %d, erwartet 200", rec.Code)
 		}
 		if got := rec.Body.String(); got != tt.want && got != tt.want+"\n" {
-			t.Errorf("Antwort bei Domain %q, Schüleransicht %q = %q, erwartet %s", tt.eingetragen, tt.ansicht, got, tt.want)
+			t.Errorf("Antwort bei %q = %q, erwartet %s", tt.eingetragen, got, tt.want)
 		}
 		// Wie jede JSON-Antwort mit Inhaltstyp: Ohne ihn liefert Go „text/plain", und mit
 		// X-Content-Type-Options: nosniff behandelt ein strenger Client die Antwort als Text.

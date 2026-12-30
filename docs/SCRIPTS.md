@@ -583,9 +583,9 @@ desselben Projekts, und ein neues meldet OK, ohne etwas geprüft zu haben.
 
 **Die Übersicht der Schüler vorführen:** Im Katalog sehen Schüler unter „Deine Ausleihen“ ihre Bücher
 mit dem Tag der Rückgabe und merken vor ([FACHKONZEPT.md](FACHKONZEPT.md) §16.4). Zum Zeigen genügt
-`SCHUELERANSICHT=true` ([DEPLOYMENT.md](DEPLOYMENT.md)): Der Knopf „Schüleransicht“ unter der Anmeldung
-öffnet die Seite mit einem erfundenen Kind. Cover haben dessen Bücher, soweit der Katalog sie findet. Für
-die echte Anmeldung braucht die Instanz einen Verzeichnisdienst (`LDAP_*`) mit einem Eintrag, der heißt wie
+`SCHUELERANSICHT=true` ([DEPLOYMENT.md](DEPLOYMENT.md)): Der Demo-Zugang unter der Anmeldung dort
+(demo, Passwort demo) öffnet die Seite eines erfundenen Kindes. Cover haben dessen Bücher, soweit der Katalog
+sie findet. Für die echte Anmeldung braucht die Instanz einen Verzeichnisdienst (`LDAP_*`) mit einem Eintrag, der heißt wie
 ein Schüler der Leserdatei (`givenName`, `sn`, dazu die Klasse in `streetAddress`), und den Schalter
 „Schülerkonto im Katalog“.
 

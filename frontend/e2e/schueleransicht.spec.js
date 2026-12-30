@@ -1,20 +1,18 @@
 import { test, expect } from '@playwright/test';
 
 // Die Schüleransicht zum Vorführen (docs/FACHKONZEPT.md 16.4). Der Stack ist kein Server zum Vorführen;
-// dass sie eingeschaltet ist, sagen deshalb die Antworten hier.
+// dass sie eingeschaltet ist, sagt deshalb die Antwort hier.
 
 /** @param {import('@playwright/test').Page} page */
 async function schalteEin(page) {
-	for (const tuer of ['**/api/auth/domain', '**/api/public/schule']) {
-		await page.route(tuer, async (route) => {
-			const antwort = await route.fetch();
-			const json = { ...(await antwort.json()), schueleransicht: true };
-			await route.fulfill({ response: antwort, json });
-		});
-	}
+	await page.route('**/api/public/schule', async (route) => {
+		const antwort = await route.fetch();
+		const json = { ...(await antwort.json()), schueleransicht: true };
+		await route.fulfill({ response: antwort, json });
+	});
 }
 
-test('Schüleransicht: ein Klick unter der Anmeldung zeigt die Seite eines erfundenen Kindes', async ({
+test('Schüleransicht: Der Demo-Zugang im Schüler-Login öffnet die Seite eines erfundenen Kindes', async ({
 	page
 }) => {
 	await schalteEin(page);
@@ -28,9 +26,13 @@ test('Schüleransicht: ein Klick unter der Anmeldung zeigt die Seite eines erfun
 	});
 
 	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto('/');
+	await page.goto('/katalog');
+	await page.getByRole('tab', { name: 'Deine Ausleihen' }).click();
+	await expect(page.getByText('Benutzername demo, Passwort demo')).toBeInViewport({ ratio: 1 });
 	await expect(page.getByText('im normalen Programm nicht zu sehen')).toBeInViewport({ ratio: 1 });
-	await page.getByRole('link', { name: 'Schüleransicht' }).click();
+	await page.getByLabel('Benutzername').fill('demo');
+	await page.getByLabel('Passwort').fill('demo');
+	await page.getByRole('button', { name: 'Anmelden' }).click();
 	await expect(page.getByRole('heading', { name: 'Mia Muster, Klasse 6b' })).toBeVisible();
 	await expect(page.getByText('Demo mit erfundenen Daten')).toBeInViewport({ ratio: 1 });
 
@@ -39,22 +41,23 @@ test('Schüleransicht: ein Klick unter der Anmeldung zeigt die Seite eines erfun
 	await tagebuch.getByRole('button', { name: /verlängern$/ }).click();
 	await expect(tagebuch).toContainText(/noch\s1.mal/);
 
-	// Neu geladen ist alles wie am Anfang: Nichts davon stand je am Server.
+	// Neu geladen ist abgemeldet, wie im Schülerkonto. Nichts davon stand je am Server.
 	await page.reload();
-	await expect(tagebuch).toContainText(/noch\s2.mal/);
+	await expect(page.getByRole('tab', { name: 'Bücher suchen', selected: true })).toBeVisible();
+	await expect(page.getByText('Demo mit erfundenen Daten')).toHaveCount(0);
 	expect(amServer).toEqual([]);
 });
 
-test('Schüleransicht: ohne den Schalter am Server gibt es sie nicht, auch nicht mit der Adresse', async ({
+test('Schüleransicht: Ohne den Schalter am Server steht nirgends etwas von einer Demo', async ({
 	page
 }) => {
-	const domain = page.waitForResponse('**/api/auth/domain');
 	await page.goto('/');
-	expect(await (await domain).json()).toMatchObject({ schueleransicht: false });
 	await expect(page.getByRole('button', { name: 'Anmelden' })).toBeVisible();
-	await expect(page.getByText('Schüleransicht')).toHaveCount(0);
+	await expect(page.getByText(/Demo|Schüleransicht/)).toHaveCount(0);
 
-	await page.goto('/katalog?schueleransicht');
+	const schule = page.waitForResponse('**/api/public/schule');
+	await page.goto('/katalog');
+	expect(await (await schule).json()).toMatchObject({ schueleransicht: false });
 	await expect(page.getByText('DSGVO-konform')).toBeVisible();
-	await expect(page.getByText('Mia Muster')).toHaveCount(0);
+	await expect(page.getByRole('tab')).toHaveCount(0);
 });

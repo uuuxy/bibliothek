@@ -14,7 +14,7 @@ export class Schule {
 	anschrift = $state('');
 	/** Der Katalog zeigt den Schülern auch ihre Ausleihen (Einstellungen). */
 	schuelerkonto = $state(false);
-	/** Der Server ist zum Vorführen da und zeigt die Schüleransicht (katalog/beispielkonto.js). */
+	/** Der Server ist zum Vorführen da, der Katalog hat einen Demo-Zugang (katalog/beispielkonto.js). */
 	schueleransicht = $state(false);
 	#ort = $state('');
 

@@ -12,7 +12,6 @@
 	import OpacAusleihen from './OpacAusleihen.svelte';
 	import OpacNeu from './OpacNeu.svelte';
 	import OpacTreffer from './OpacTreffer.svelte';
-	import { istSchueleransicht } from './beispielkonto.js';
 	import { ABMELDEN_NACH_MS, erzeugeEigenesKonto } from './eigenesKonto.svelte.js';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { schule } from '../../stores/schule.svelte.js';
@@ -20,20 +19,12 @@
 	import { nachLeerlauf } from '../../utils/leerlauf.js';
 
 	const eigenes = erzeugeEigenesKonto();
-	// Zum Vorführen öffnet die Seite gleich „Deine Ausleihen“ des erfundenen Kindes.
-	const ansicht = $derived(istSchueleransicht());
-	onMount(async () => {
-		await schule.lade();
-		if (!ansicht) return;
-		await eigenes.anmelden('', '');
-		eigenes.zeige(true);
-	});
+	onMount(() => void schule.lade());
 	$effect(() => {
-		// Beim Vorführen steht niemand angemeldet da, und die Seite bleibt, solange jemand erzählt.
-		if (ansicht || !(eigenes.konto || eigenes.offen)) return;
-		return nachLeerlauf(ABMELDEN_NACH_MS, eigenes.beende);
+		if (eigenes.konto || eigenes.offen) return nachLeerlauf(ABMELDEN_NACH_MS, eigenes.beende);
 	});
-	const mitKonto = $derived(ansicht || schule.schuelerkonto);
+	// Zum Vorführen steht „Deine Ausleihen“ immer da, für den Demo-Zugang (beispielkonto.js).
+	const mitKonto = $derived(schule.schuelerkonto || schule.schueleransicht);
 	const onvormerken = $derived(mitKonto ? eigenes.merkeVor : undefined);
 
 	let suche = $state('');
@@ -115,7 +106,7 @@
 				<p class="text-sm text-on-surface-variant">Öffentlicher Medienkatalog</p>
 			</div>
 		</div>
-		{#if ansicht}
+		{#if eigenes.istDemo}
 			<StatusChip text="Demo mit erfundenen Daten" />
 		{:else if schule.name && !mitKonto}
 			<StatusChip icon="verified_user" text="DSGVO-konform · Keine Namen sichtbar" />

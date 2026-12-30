@@ -2,18 +2,22 @@ import { apiFetch } from '../../apiFetch.js';
 import { schule } from '../../stores/schule.svelte.js';
 
 /**
- * Die Schüleransicht zum Vorführen: „Deine Ausleihen“ eines erfundenen Kindes, ohne Anmeldung. Alle
- * Antworten gibt der Browser, in der Datenbank steht nichts; neu geladen ist alles wie am Anfang. Es
- * gibt sie nur auf einem Server mit SCHUELERANSICHT=true (docs/DEPLOYMENT.md).
+ * Der Demo-Zugang zum Vorführen: Er öffnet „Deine Ausleihen“ eines erfundenen Kindes. Alle Antworten
+ * gibt der Browser, in der Datenbank steht nichts; neu geladen ist alles wie am Anfang. Es gibt ihn
+ * nur auf einem Server mit SCHUELERANSICHT=true (docs/DEPLOYMENT.md).
  *
  * @typedef {import('./schuelerkontoAnfragen.js').Ausleihe} Ausleihe
  * @typedef {import('./schuelerkontoAnfragen.js').Buch} Buch
  * @typedef {import('./schuelerkontoAnfragen.js').Schuelerkonto} Schuelerkonto
  */
 
-/** Ob diese Seite sie zeigt: Die Adresse verlangt sie, und der Server lässt sie zu. */
-export const istSchueleransicht = () =>
-	schule.schueleransicht && new URLSearchParams(window.location.search).has('schueleransicht');
+/** Benutzername und Passwort, wie sie unter der Anmeldung stehen. Den Server erreichen sie nie. */
+export const DEMO_ZUGANG = 'demo';
+
+/** @param {string} benutzername @param {string} passwort */
+export const istDemoZugang = (benutzername, passwort) =>
+	schule.schueleransicht &&
+	[benutzername, passwort].every((eingabe) => eingabe.toLowerCase() === DEMO_ZUGANG);
 
 /** Wie die Vorgaben der Einstellungen: zweimal um 21 Tage. */
 const VERLAENGERUNGEN = 2;

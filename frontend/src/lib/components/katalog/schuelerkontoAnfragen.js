@@ -1,5 +1,5 @@
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
-import { erzeugeBeispielkonto, istSchueleransicht } from './beispielkonto.js';
+import { erzeugeBeispielkonto, istDemoZugang } from './beispielkonto.js';
 
 /**
  * @typedef {{ id: string, titel: string, isbn?: string, cover_url?: string }} Buch
@@ -13,9 +13,12 @@ import { erzeugeBeispielkonto, istSchueleransicht } from './beispielkonto.js';
 
 const PFAD = '/api/public/schuelerkonto';
 
+/** Weist den Demo-Zugang aus; ein Token des Servers sieht anders aus. */
+export const DEMO_TOKEN = 'demo';
+
 /**
- * Die Anfragen einer geöffneten Seite an das Schülerkonto. In der Schüleransicht antwortet das
- * erfundene Konto, an den Server geht dann nichts; es gilt, solange die Seite steht.
+ * Die Anfragen einer geöffneten Seite an das Schülerkonto. Dem Demo-Zugang antwortet das erfundene
+ * Konto, an den Server geht dann nichts; es gilt, solange die Seite steht.
  */
 export function erzeugeAnfragen() {
 	const beispielkonto = erzeugeBeispielkonto();
@@ -26,7 +29,7 @@ export function erzeugeAnfragen() {
 		 * @param {string} token @param {string} pfad @param {Anfrage} [anfrage]
 		 */
 		frage: (token, pfad, { method = 'GET', daten, buch } = {}) =>
-			istSchueleransicht()
+			token === DEMO_TOKEN
 				? beispielkonto.frage(pfad, method, buch)
 				: apiFetch(PFAD + pfad, {
 						method,
@@ -39,7 +42,7 @@ export function erzeugeAnfragen() {
 		 * @param {string} benutzername @param {string} passwort
 		 */
 		async holeToken(benutzername, passwort) {
-			if (istSchueleransicht()) return 'beispiel';
+			if (istDemoZugang(benutzername, passwort)) return DEMO_TOKEN;
 			const res = await apiFetch(`${PFAD}/anmelden`, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },

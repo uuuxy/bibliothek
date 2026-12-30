@@ -208,6 +208,7 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 			'Tablet 3 Zurück bis 04.05.2099'
 		]);
 		expect(seite.queryByText('Vorgemerkt')).toBeNull();
+		expect(seite.queryByText(/Demo/), 'nur beim erfundenen Kind').toBeNull();
 	});
 
 	it('nennt ein falsches Passwort und leert nur das Passwortfeld', async () => {

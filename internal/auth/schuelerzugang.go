@@ -50,8 +50,8 @@ func IstLDAPEingerichtet() bool {
 // schueleransichtVariable öffnet auf einem Server zum Vorführen die Schüleransicht.
 const schueleransichtVariable = "SCHUELERANSICHT"
 
-// IstSchueleransichtOffen sagt, ob dieser Server die Schüleransicht zeigt: „Deine Ausleihen“ eines
-// erfundenen Kindes, ohne Anmeldung. Die Antworten gibt der Browser selbst
+// IstSchueleransichtOffen sagt, ob dieser Server die Schüleransicht zeigt: Im Katalog öffnet dann ein
+// Demo-Zugang „Deine Ausleihen“ eines erfundenen Kindes. Prüfung und Antworten gibt der Browser selbst
 // (frontend/src/lib/components/katalog/beispielkonto.js); eine Tür öffnet der Server dafür nicht.
 func IstSchueleransichtOffen() bool {
 	return strings.TrimSpace(os.Getenv(schueleransichtVariable)) == "true"

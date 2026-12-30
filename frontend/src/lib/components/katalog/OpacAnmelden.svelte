@@ -7,6 +7,8 @@
 	import Button from '../ui/Button.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
+	import { DEMO_ZUGANG } from './beispielkonto.js';
+	import { schule } from '../../stores/schule.svelte.js';
 	import { scanSchutz } from '../../utils/scanErkennung.js';
 
 	/** @type {{ eigenes: ReturnType<typeof import('./eigenesKonto.svelte.js').erzeugeEigenesKonto> }} */
@@ -83,5 +85,11 @@
 	</Button>
 	{#if meldung}
 		<p role="alert" class="text-center text-body-small-emphasized text-error">{meldung}</p>
+	{/if}
+	{#if schule.schueleransicht}
+		<div class="space-y-1.5 text-center text-sm">
+			<p class="text-on-surface">Benutzername {DEMO_ZUGANG}, Passwort {DEMO_ZUGANG}</p>
+			<p class="text-on-surface-variant">Nur zur Demo, im normalen Programm nicht zu sehen</p>
+		</div>
 	{/if}
 </form>

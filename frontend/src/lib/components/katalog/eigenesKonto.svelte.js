@@ -6,7 +6,7 @@ import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { verlaengereAusleihe } from '../../utils/ausleiheVerlaengern.js';
 import { loescheVormerkung } from '../../utils/vormerkungLoeschen.js';
-import { erzeugeAnfragen } from './schuelerkontoAnfragen.js';
+import { DEMO_TOKEN, erzeugeAnfragen } from './schuelerkontoAnfragen.js';
 
 /** Ohne Bedienung ist danach abgemeldet: Der Katalog steht auch an Rechnern, die viele benutzen. */
 export const ABMELDEN_NACH_MS = 5 * 60 * 1000;
@@ -165,6 +165,10 @@ export function erzeugeEigenesKonto() {
 		/** Angemeldet ist, wer hier steht. */
 		get konto() {
 			return konto;
+		},
+		/** Ob das erfundene Kind des Demo-Zugangs angemeldet ist. */
+		get istDemo() {
+			return konto !== null && token === DEMO_TOKEN;
 		},
 		get laeuft() {
 			return laeuft;
