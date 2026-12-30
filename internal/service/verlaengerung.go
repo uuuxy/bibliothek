@@ -18,18 +18,19 @@ import (
 // dem späteren von alter Frist und jetzt. Wer vor dem Ablauf verlängert, verliert die übrigen Tage
 // nicht, und eine überfällige Ausleihe bekommt keine Frist in der Vergangenheit. Ein Abgänger
 // verlängert außer beim Schulbuch nicht über den letzten Schultag vor den Sommerferien hinaus
-// (abgaengerFrist); kürzer als bisher wird die Frist dadurch nicht. laenger ist false, wenn sie
-// deshalb auf ihrem Tag stehen bleibt: Dann gibt es nichts zu verlängern und nichts zu zählen.
+// (letzterTagDesAbgaengers), in den Ferien also gar nicht; kürzer als bisher wird die Frist dadurch
+// nicht. laenger ist false, wenn sie deshalb auf ihrem Tag stehen bleibt: Dann gibt es nichts zu
+// verlängern und nichts zu zählen.
 func VerlaengerteFrist(alteFrist, jetzt time.Time, tage int, klasse string, lernmittel bool, kalender lmfplan.Ferientabelle) (neueFrist time.Time, laenger bool) {
 	basis := jetzt
 	if alteFrist.After(basis) {
 		basis = alteFrist
 	}
 	neueFrist = kalender.Tagesfrist(basis, tage)
-	if !lernmittel {
-		neueFrist = abgaengerFrist(neueFrist, klasse, kalender, jetzt)
+	if ende, abgaenger := letzterTagDesAbgaengers(klasse, kalender, jetzt); abgaenger && !lernmittel && neueFrist.After(ende) {
+		neueFrist = ende
 	}
-	if !schulzeit.TagesEnde(neueFrist).After(schulzeit.TagesEnde(alteFrist)) {
+	if neueFrist.Before(jetzt) || !schulzeit.TagesEnde(neueFrist).After(schulzeit.TagesEnde(alteFrist)) {
 		return alteFrist, false
 	}
 	return neueFrist, true

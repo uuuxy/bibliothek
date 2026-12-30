@@ -128,15 +128,10 @@ func fristOhneSchulbuch(frist time.Time, exemplar *repository.Exemplar, klasse, 
 // Schulbücher gilt sie nicht, die haben ihre eigene Regel. Ohne bekannte Sommerferien bleibt die
 // Frist, wie sie ist.
 func abgaengerFrist(frist time.Time, klasse string, kalender lmfplan.Ferientabelle, heute time.Time) time.Time {
-	if !repository.IstAbschlussklasse(klasse) {
-		return frist
-	}
-	ferien, _, ok := kalender.Naechste(heute, false)
+	grenze, ok := letzterTagDesAbgaengers(klasse, kalender, heute)
 	if !ok {
 		return frist
 	}
-	tag := lmfplan.LetzterSchultagVor(ferien)
-	grenze := schulzeit.TagesEnde(time.Date(tag.Year(), tag.Month(), tag.Day(), 12, 0, 0, 0, schulzeit.Zone()))
 	if heuteEnde := schulzeit.TagesEnde(heute); grenze.Before(heuteEnde) {
 		grenze = heuteEnde
 	}
@@ -144,6 +139,21 @@ func abgaengerFrist(frist time.Time, klasse string, kalender lmfplan.Ferientabel
 		return grenze
 	}
 	return frist
+}
+
+// letzterTagDesAbgaengers ist das Ende des letzten Schultags vor den Sommerferien, mit denen ein
+// Abgänger die Schule verlässt; in den Ferien liegt es zurück. ok ist false, wenn er keiner ist oder
+// die Ferien nicht bekannt sind.
+func letzterTagDesAbgaengers(klasse string, kalender lmfplan.Ferientabelle, heute time.Time) (ende time.Time, ok bool) {
+	if !repository.IstAbschlussklasse(klasse) {
+		return time.Time{}, false
+	}
+	ferien, _, ok := kalender.Naechste(heute, false)
+	if !ok {
+		return time.Time{}, false
+	}
+	tag := lmfplan.LetzterSchultagVor(ferien)
+	return schulzeit.TagesEnde(time.Date(tag.Year(), tag.Month(), tag.Day(), 12, 0, 0, 0, schulzeit.Zone())), true
 }
 
 // mehrjahresbandJahre zählt die Jahre, die ein Band über mehrere Jahrgänge über das laufende

@@ -354,6 +354,15 @@ func TestAusleiheVerlaengern_AbgaengerNichtUeberDieSommerferien(t *testing.T) {
 	if gezaehlt != 1 {
 		t.Errorf("verlaengerungen = %d, erwartet 1", gezaehlt)
 	}
+
+	// Ein Schulbuch hat seine eigene Regel und endet nicht vor den Ferien.
+	if _, err := pool.Exec(t.Context(), `UPDATE buecher_titel SET ist_lernmittel = true`); err != nil {
+		t.Fatal(err)
+	}
+	if rec := verlaengere(); rec.Code != http.StatusOK {
+		t.Errorf("Schulbuch verlängern: Status %d: %s", rec.Code, rec.Body.String())
+	}
+	pruefeFrist(t, testdaten.LadeFrist(t, pool, ausleihe), testdaten.FristEnde(2031, time.August, 18))
 }
 
 // Ein Gerät verlängert um die Leihfrist der Geräte, wie bei seiner Ausleihe (service.geraeteFrist),

@@ -77,6 +77,43 @@ func TestVerlaengerteFrist(t *testing.T) {
 	}
 }
 
+// In den Ferien ist der letzte Schultag des Abgängers vorbei, auch am Wochenende davor: Ein überfälliges
+// Buch bekommt keine neue Frist, und sein Mahnen beginnt nicht von vorn. Am letzten Schultag selbst
+// gilt noch das Ende des Tages.
+func TestVerlaengerteFrist_AbgaengerNachDemLetztenSchultag(t *testing.T) {
+	kalender := lmfplan.FerientabelleAus(sommerferien2031)
+	alt := fristEnde2031(time.June, 20)
+	inDenFerien := time.Date(2031, time.July, 20, 10, 0, 0, 0, schulzeit.Zone())
+	for _, f := range []struct {
+		name, klasse string
+		lernmittel   bool
+		jetzt        time.Time
+		erwartet     time.Time
+		laenger      bool
+	}{
+		{"am letzten Schultag", "10R1", false, time.Date(2031, time.July, 4, 10, 0, 0, 0, schulzeit.Zone()), fristEnde2031(time.July, 4), true},
+		{"am Samstag danach", "10R1", false, time.Date(2031, time.July, 5, 10, 0, 0, 0, schulzeit.Zone()), alt, false},
+		{"in den Ferien", "10R1", false, inDenFerien, alt, false},
+		{"Schulbuch in den Ferien", "10R1", true, inDenFerien, fristEnde2031(time.August, 18), true},
+		{"keine Abschlussklasse", "5a", false, inDenFerien, fristEnde2031(time.August, 18), true},
+	} {
+		got, laenger := VerlaengerteFrist(alt, f.jetzt, 21, f.klasse, f.lernmittel, kalender)
+		if !got.Equal(f.erwartet) || laenger != f.laenger {
+			t.Errorf("%s: %v (länger: %t), erwartet %v (länger: %t)", f.name, got, laenger, f.erwartet, f.laenger)
+		}
+	}
+}
+
+// Kennt das Programm die Sommerferien eines Jahres nicht, begrenzt nichts die Frist.
+func TestVerlaengerteFrist_AbgaengerOhneBekannteFerien(t *testing.T) {
+	jetzt := time.Date(2099, time.June, 1, 10, 0, 0, 0, schulzeit.Zone())
+	erwartet := schulzeit.TagesEnde(time.Date(2099, time.June, 22, 12, 0, 0, 0, schulzeit.Zone()))
+	got, laenger := VerlaengerteFrist(jetzt, jetzt, 21, "10R1", false, lmfplan.FerientabelleAus(""))
+	if !laenger || !got.Equal(erwartet) {
+		t.Errorf("%v (länger: %t), erwartet %v", got, laenger, erwartet)
+	}
+}
+
 // Beim Buch gilt der Ferien-Leseclub für einen Abgänger nicht, und seine Frist endet am letzten
 // Schultag vor den Ferien. Ein Kind der Klasse 5 bekommt das Datum des Leseclubs. Liegt der
 // Leseclub vor den Sommerferien (Ostern), bekommt der Abgänger die Leihfrist der Bücher.

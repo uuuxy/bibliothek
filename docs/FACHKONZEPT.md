@@ -83,8 +83,9 @@ Das System unterscheidet zwischen verschiedenen Medien und Leihertypen:
 - **Abgänger** (Abschlussklassen, `repository.IstAbschlussklasse`): Was kein Lernmittel ist, Buch,
   Medium oder Gerät, ist spätestens am letzten Schultag vor den Sommerferien fällig, mit denen sie
   gehen; wer danach noch ausleiht, bekommt das Ende des Tages. Der Ferien-Leseclub gilt für sie
-  nicht, und eine Verlängerung geht nicht über diesen Tag hinaus (`service.abgaengerFrist`); endet
-  die Frist schon dort, lehnen Theke und Schülerkonto sie mit dem Grund ab, und sie zählt nicht.
+  nicht, und eine Verlängerung geht nicht über diesen Tag hinaus (`service.VerlaengerteFrist`); endet
+  die Frist schon dort oder ist der Tag vorbei, lehnen Theke und Schülerkonto sie mit dem Grund ab,
+  und sie zählt nicht.
   Schulbücher behalten ihre Regel.
   Der Rückgabe-Termin der Klasse im LMF-Plan bestimmt diese Frist nicht: Ein zweiter Weg zur selben
   Frist (Plan nachschlagen, Ersatz ohne Termin, Nachziehen beim Veröffentlichen) wöge mehr als ein
