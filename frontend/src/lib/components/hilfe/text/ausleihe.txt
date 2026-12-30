@@ -125,18 +125,20 @@
 * Lehrkräfte leihen ohne Frist. Sie werden nicht gemahnt und nicht gesperrt, „Kollegen sperren“ ist aus.
 * Zurücknehmen geht wie bei Schülern: Buch scannen.
 ## Ein Buch ist vorgemerkt | Ausleihe | perform_actions
-~ reserviert, Vormerkung, Abholfach
+~ reserviert, Vormerkung, Abholfach, nicht abgeholt
 @ klick vorgemerkt
-1. Scanne das Buch, das zurückkommt.
+1. Scanne das Buch, das zurückkommt oder das du aus dem Regal geholt hast.
 2. Lies im roten Fenster „Achtung! Vorgemerkt!“, für wen es ist.
 3. Leg das Buch ins Abholfach, nicht ins Regal. Klick auf „Verstanden“.
 4. Kommt das Kind, scanne seinen Ausweis. Die blaue Zeile sagt: „… liegt im Abholfach bereit“.
 5. Hol das Buch aus dem Abholfach und scanne es.
 ! Achtung, dieses Exemplar ist noch für … reserviert: Das Buch liegt für jemand anderen bereit. Es ist nicht ausgeliehen. Leg es zurück ins Abholfach.
+! Buch vorgemerkt: Es ist für jemand anderen reserviert: Du hast das letzte aus dem Regal bei offener Akte gescannt. Es ist nicht ausgeliehen. Leg es ins Abholfach.
 ! Reserviertes Exemplar … zurück ins Regal räumen: Das Kind hat ein anderes Exemplar bekommen. Das Buch aus dem Abholfach kommt ins Regal.
 ! Du hast bei offenem Fenster weiter gescannt: Diese Bücher sind nicht gebucht. Klick auf „Verstanden“ und scanne sie noch einmal.
 * Ist das Schülerkonto eingeschaltet, merken Schüler auch selbst vor, im Katalog unter dem Buch. Bis wann es bereitliegt, steht dort unter „Deine Ausleihen“.
 * Es liegt drei Tage bereit. Fällt der letzte auf ein Wochenende oder in die Ferien, gilt der nächste Schultag. Holt es niemand ab, bekommt es von selbst der Nächste auf der Warteliste.
+* Nicht abgeholt: Scanne das Buch aus dem Abholfach ohne offene Akte. Das rote Fenster sagt, für wen es noch bereitliegt. Kommt es nicht, stell das Buch ins Regal.
 ## Die Ausleihe ist blockiert | Ausleihe | perform_actions
 ~ gesperrt, Sperre, Ausleihe blockiert
 > Das rote Fenster sagt, warum: eine Sperre, eine offene Forderung oder zu viele überfällige Bücher.

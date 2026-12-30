@@ -59,7 +59,7 @@
 3. Klick auf „Auswählen“.
 = Interne Notiz: Nur für die Bibliothek, zum Beispiel „braucht es für ein Referat“.
 - Vormerkung löschen: Das Symbol an der Zeile.
-! Ein Exemplar steht frei im Regal: Vormerken geht nur, wenn keines da ist. Leih das Buch gleich aus.
+* Steht das Buch im Regal, kommt es auf die Liste „Für Schüler zurücklegen“ unter Bestellungen › Reservierungen. Ist es verliehen, wartet der Schüler auf das nächste, das zurückkommt.
 ! Die Suche nach Schülern braucht das Recht „Leserdatei anzeigen“: Frag die Leitung.
 ## Buchakte: Historie | Buchakte › Historie | view_books+view_students
 ~ frühere Ausleihen, wer hatte

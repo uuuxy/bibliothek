@@ -16,7 +16,7 @@
 = Max. Ausleihen: Wie viele Bücher ein Schüler zugleich haben darf, Vorgabe 5. Schulbücher zählen nicht.
 = Eingangsjahrgänge: Jahrgänge, die nach den Ferien Bücher bekommen.
 = Ferien-Leseclub: An heißt, was Schüler jetzt ausleihen, ist erst am „Ferienende“ fällig. Schulbücher und Abschlussklassen sind ausgenommen.
-= Schülerkonto im Katalog: An heißt, der Katalog beginnt mit der Anmeldung, und nur Schüler kommen hinein, mit den Zugangsdaten vom Schulportal. Sie suchen, merken verliehene Bücher vor, sehen ihre Ausleihen und verlängern sie. Ab Werk aus: Dann ist der Katalog für alle offen.
+= Schülerkonto im Katalog: An heißt, der Katalog beginnt mit der Anmeldung, und nur Schüler kommen hinein, mit den Zugangsdaten vom Schulportal. Sie suchen, merken Bücher vor, sehen ihre Ausleihen und verlängern sie. Ab Werk aus: Dann ist der Katalog für alle offen.
 = Max. Verlängerungen: Wie oft ein Schüler ein Buch dort selbst verlängert, Vorgabe 2. Bei 0 geht es nur an der Theke. Das Feld steht da, sobald das Schülerkonto an ist.
 = Verlängerung um: In Tagen, Vorgabe 21.
 ## Mahnwesen | Einstellungen › Mahnwesen | manage_school_settings

@@ -16,7 +16,7 @@
 > Links steht das Menü, rechts die Seite.
 @ karte bildschirm
 - Navigation einklappen: Der Doppelpfeil oben links. Eingeklappt stehen nur die Zeichen da. Fährst du mit der Maus darüber, klappt das Menü auf.
-- Menü: Die Seiten des Programms, nach Gruppen. Eine Zahl daran sagt, was dort wartet: im Druck-Center Bücher ohne Etikett, bei den Bestellungen Reservierungen und Meldungen der Lehrkräfte.
+- Menü: Die Seiten des Programms, nach Gruppen. Eine Zahl daran sagt, was dort wartet: im Druck-Center Bücher ohne Etikett, bei den Bestellungen vorgemerkte Bücher im Regal, Klassensätze und Meldungen der Lehrkräfte.
 - System: Ist am Anfang zu. Ein Klick darauf öffnet die Gruppe.
 - Reiter: Die Wörter oben auf der Seite. Ein Klick wechselt den Bereich.
 - Suche: Steht auf den meisten Seiten. Sie sucht das, worum es auf der Seite geht.

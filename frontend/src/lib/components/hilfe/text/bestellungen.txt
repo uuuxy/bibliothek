@@ -70,8 +70,18 @@
 - Buchakte öffnen: Öffnet die Buchakte des Titels, der Pfeil dort führt zur Bestellung zurück. {view_books}
 - Etiketten nachdrucken: Die Zahl der fehlenden Etiketten führt ins Druck-Center. {edit_copies}
 - Zurück zur Bestellhistorie: Der Pfeil oben links.
-## Klassensatz-Reservierungen | Bestellungen › Klassensatz-Reservierungen | handle_requests
-~ Reservierung, Lehrer, Klassensatz bereitstellen
+## Für Schüler zurücklegen | Bestellungen › Reservierungen | manage_vormerkungen
+~ Vormerkung, vorgemerkt, reserviert, Reservierung, Abholfach, bereitlegen, aus dem Regal holen
+> Bücher, die Schüler vorgemerkt haben und die im Regal stehen, die älteste Vormerkung zuerst.
+@ klick zuruecklegen
+1. Hol das Buch aus dem Regal. Jedes Exemplar passt, auf die Nummer kommt es nicht an.
+2. Scanne es unter „Ausleihe“. Ist dort noch eine Akte offen, drück vorher Escape.
+3. Im roten Fenster steht, für wen es ist. Leg es ins Abholfach und klick auf „Verstanden“.
+- Verfügbar: So viele stehen dafür im Regal, etwa „9 verfügbar“.
+! Du findest das Buch nicht: Setz das Exemplar in der Buchakte auf „Verloren“ (Kapitel Medienkatalog, „Buchakte: Exemplare“). Das Kind bleibt vorgemerkt und bekommt das nächste, das zurückkommt.
+* Bleibt das Buch im Regal, geht es dem Kind nicht verloren: Das letzte gibt die Theke niemand anderem.
+## Klassensätze bereitstellen | Bestellungen › Reservierungen | handle_requests
+~ Reservierung, Klassensatz-Reservierung, Lehrer, Klassensatz bereitstellen
 > Was Lehrkräfte reserviert haben, die älteste zuerst. Reservieren sperrt keinen Bestand.
 @ klick abschliessen
 1. Klick nach der Übergabe auf „Bereitstellen“.
@@ -79,7 +89,7 @@
 3. Klick auf „Bereitstellen & Mail senden“. Die Lehrkraft bekommt die Mail.
 - Liste drucken: Die offenen Reservierungen, zum Abhaken mit dem Stift.
 - Zettel drucken: Hak die Kästchen der Reservierungen an, die du zurücklegst. Je Reservierung kommt ein Blatt mit der Klasse für den Stapel. Solange etwas angehakt ist, ist „Liste drucken“ weg.
-- Verfügbar: Was im Regal steht, abzüglich der Reservierungen desselben Titels davor, etwa „nur 9 frei nach 11t4“. Rot heißt: Es reicht nicht.
+- Verfügbar: Was im Regal steht, abzüglich der Bücher für Schüler und der Reservierungen desselben Titels davor, etwa „nur 9 frei nach 11t4“. Rot heißt: Es reicht nicht.
 * „Zuletzt bereitgestellt“ steht zugeklappt unter der Liste. Ein Klick klappt es auf.
 ## Meldungen der Lehrkräfte | Bestellungen › Meldungen | handle_reports
 ~ Wunsch, Problem, Anliegen, Beschwerde, gesucht

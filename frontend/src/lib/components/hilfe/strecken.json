@@ -848,7 +848,7 @@
 		"stellen": {
 			"s0": {
 				"x": 85.13,
-				"y": 24.7,
+				"y": 50.76,
 				"b": 12.72,
 				"h": 5.45,
 				"rund": 999,
@@ -856,7 +856,7 @@
 			},
 			"s1": {
 				"x": 12.19,
-				"y": 33.64,
+				"y": 59.7,
 				"b": 57.88,
 				"h": 5.45,
 				"rund": 4,
@@ -864,7 +864,7 @@
 			},
 			"s2": {
 				"x": 79.98,
-				"y": 33.94,
+				"y": 60,
 				"b": 17.87,
 				"h": 4.85,
 				"rund": 999,
@@ -2137,7 +2137,7 @@
 			},
 			"s1": {
 				"x": 52.38,
-				"y": 56.06,
+				"y": 56.67,
 				"b": 8.98,
 				"h": 5.45,
 				"rund": 999,
@@ -2332,7 +2332,7 @@
 			},
 			"s3": {
 				"x": 8.8,
-				"y": 90,
+				"y": 86.84,
 				"b": 9.56,
 				"h": 4.21,
 				"rund": 999,
@@ -2463,5 +2463,52 @@
 			[-1, 4, "", "", ""]
 		],
 		"ende": "Das Buch bleibt drei Wochen länger. In der Zeile steht der neue Tag."
+	},
+	"zuruecklegen": {
+		"b": 1116,
+		"h": 660,
+		"bilder": ["s-zuruecklegen-1", "s-zuruecklegen-2", "s-zuruecklegen-3", "s-zuruecklegen-4"],
+		"stellen": {
+			"s0": {
+				"x": 2.15,
+				"y": 19.55,
+				"b": 95.7,
+				"h": 12.12,
+				"rund": 4,
+				"blick": 18.15
+			},
+			"s1": {
+				"x": 2.15,
+				"y": 3.64,
+				"b": 64.52,
+				"h": 7.27,
+				"rund": 999,
+				"blick": 18.15
+			},
+			"s2": {
+				"x": 27.06,
+				"y": 19.7,
+				"b": 40.14,
+				"h": 60.61,
+				"rund": 28,
+				"blick": 47.13
+			},
+			"s3": {
+				"x": 40.57,
+				"y": 68.79,
+				"b": 13.13,
+				"h": 6.06,
+				"rund": 999,
+				"blick": 47.13
+			}
+		},
+		"staende": [
+			[0, 0, "s0", "Dieses Buch holen", "unten"],
+			[1, 1, "s1", "Buch scannen", "unten"],
+			[2, 2, "s2", "Für wen ist es?", "unten"],
+			[2, 2, "s3", "Verstanden", "unten"],
+			[-1, 3, "", "", ""]
+		],
+		"ende": "Das Buch liegt im Abholfach bereit und steht nicht mehr auf der Liste."
 	}
 }

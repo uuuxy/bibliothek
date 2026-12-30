@@ -98,17 +98,17 @@ await t('selbstverlaengern', async () => {
 	const r = p.getByRole('tab', { name: 'Deine Ausleihen' }); await s.stand(2, r, 'Deine Ausleihen'); await r.click(); await ruhe(p, 700); const v = p.getByRole('button', { name: 'Kommissar Blau ermittelt verlängern' }); await s.stand(2, v, 'Verlängern'); await v.click(); await ruhe(p, 900);
 	console.log('  Meldung:', await meldung(p)); await s.ende('Das Buch bleibt drei Wochen länger. In der Zeile steht der neue Tag.'); await frei(p);
 });
-// Von „Sternenfahrt“ ist nichts mehr da: Der Katalog nennt den Rückgabetag und bietet das Vormerken an.
+// Vor „opac“: Dort ist „Sternenfahrt“ verliehen, hier steht es noch im Regal.
+await t('selbstvormerken', async () => {
+	const p = await katalog({ b: 1000, h: 760, scale: 1.5 }, [], [wartet]); const s = strecke(p, 'selbstvormerken', { links: 0 }); await melde(p, s); const f = p.getByRole('searchbox').first(); await s.stand(2, p.locator('div:has(> input[type=search])').first(), 'Buch suchen'); await f.fill('Sternenfahrt'); await ruhe(p, 1500); console.log('  Treffer:', (await p.locator('main .grid > div').first().innerText()).replace(/\s+/g, ' '));
+	const v = p.getByRole('button', { name: 'Sternenfahrt vormerken' }); await s.stand(3, v, 'Vormerken'); await v.click(); await ruhe(p, 1500);
+	console.log('  Meldung:', await meldung(p)); await s.ende('Das Buch ist vorgemerkt. Es steht auch unter „Deine Ausleihen“.'); await frei(p);
+});
+// Von „Sternenfahrt“ ist nichts mehr da: Der Katalog nennt den Rückgabetag.
 const verleiheSternenfahrt = () => seedSQL("INSERT INTO ausleihen (exemplar_id, schueler_id, ausgeliehen_am, rueckgabe_frist) SELECT e.id, l.id, now() - interval '4 days', now() + interval '17 days' FROM buecher_exemplare e JOIN buecher_titel t ON t.id = e.titel_id JOIN leser l ON l.barcode_id = 'S-10010' WHERE t.titel = 'Sternenfahrt' AND NOT EXISTS (SELECT 1 FROM ausleihen a WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL)");
 await t('opac', async () => {
 	verleiheSternenfahrt(); const c = await browser.newContext({ baseURL: BASIS, viewport: { width: 1000, height: 900 }, locale: 'de-DE', deviceScaleFactor: 1.5, serviceWorkers: 'block' }); const p = await c.newPage(); p.setDefaultTimeout(7000); await geh(p, '/katalog', 1500);
 	const h = p.getByRole('heading', { name: 'Neu eingetroffen' }); await h.evaluate((e) => (e.style.width = 'fit-content'));
 	await karte(p, 'opac', { raum: p.locator('body'), luft: 0, bis: p.locator('main .grid > div').nth(3), ueber: { 'Neu eingetroffen': h, 'Zurück bis': p.getByText(/^Zurück bis/).first() }, ecken: { 'Neu eingetroffen': 'daneben', 'Zurück bis': 'daneben' } }); await frei(p);
-});
-await t('selbstvormerken', async () => {
-	verleiheSternenfahrt();
-	const p = await katalog({ b: 1000, h: 760, scale: 1.5 }, [], [wartet]); const s = strecke(p, 'selbstvormerken', { links: 0 }); await melde(p, s); const f = p.getByRole('searchbox').first(); await s.stand(2, p.locator('div:has(> input[type=search])').first(), 'Buch suchen'); await f.fill('Sternenfahrt'); await ruhe(p, 1500);
-	const v = p.getByRole('button', { name: 'Sternenfahrt vormerken' }); await s.stand(3, v, 'Vormerken'); await v.click(); await ruhe(p, 1500);
-	console.log('  Meldung:', await meldung(p)); await s.ende('Das Buch ist vorgemerkt. Es steht auch unter „Deine Ausleihen“.'); await frei(p);
 });
 await browser.close();

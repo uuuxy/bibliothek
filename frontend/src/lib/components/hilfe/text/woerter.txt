@@ -25,4 +25,4 @@
 - Titel: Das Werk, zum Beispiel „Der Wald im Winter“. Dazu gehören die Exemplare.
 - Topf: Aus welchem Geld ein Buch bezahlt wird.
 - Verweis: Eine andere Schreibweise, die zum richtigen Schlagwort führt.
-- Vormerkung: Ein Leser wartet auf ein verliehenes Buch.
+- Vormerkung: Ein Schüler lässt sich ein Buch zurücklegen oder wartet auf ein verliehenes.

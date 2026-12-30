@@ -7,7 +7,7 @@
 @ kopf Das sieht ein Kind
 - Abmelden: Daneben steht, wer angemeldet ist. Abgemeldet ist auch, wer die Seite schließt, neu lädt oder fünf Minuten nichts eingibt.
 - Deine Ausleihen: Die eigenen Bücher. Unter „Bücher suchen“ geht es zurück zur Suche.
-- Vorgemerkt: Bücher, auf die es wartet. Bei „Abholbereit bis“ liegt das Buch im Abholfach.
+- Vorgemerkt: Bücher, die es sich zurücklegen lässt. Bei „Abholbereit bis“ liegt das Buch im Abholfach.
 - Vormerkung löschen: Der Papierkorb an der Zeile.
 - Ausgeliehen: Was es hat und bis wann. Die nächste Rückgabe steht oben.
 - Verlängern: Steht an jedem Buch, das länger bleiben darf. Sonst steht dort der Grund.
@@ -21,19 +21,20 @@
 1. Das Kind meldet sich im Katalog mit Benutzername und Passwort vom Schulportal an.
 2. Es öffnet „Deine Ausleihen“ und klickt am Buch auf „Verlängern“. Der Tag in der Zeile ändert sich.
 * Ab Werk sind es zweimal 21 Tage. Ändern lässt es sich unter Einstellungen › Ausleihe & Fristen. Bei 0 fehlt der Knopf, und nur die Theke verlängert.
-* Wartet ein anderes Kind auf das Buch, geht es nicht. Auch nicht, wenn es schon überfällig ist.
+* Es geht nicht, wenn das Buch schon überfällig ist, und auch nicht, wenn ein anderes Kind es vorgemerkt hat und keins im Regal steht.
 * Schulbücher und Geräte verlängert nur die Theke. Ist das Kind gesperrt, steht auch nur „nur an der Theke verlängerbar“ da, nicht der Grund.
 * Jede Verlängerung zählt, auch eine an der Theke.
 * Wer die Schule verlässt, verlängert höchstens bis zum letzten Schultag vor den Sommerferien.
 ## Bücher selbst vormerken | Katalog › Bücher suchen | -
-~ Schülerkonto, Schüler, Vormerkung, reservieren, Reservierung
-> Ist ein Buch verliehen, merkt ein Kind es im Katalog selbst vor.
+~ Schülerkonto, Schüler, Vormerkung, reservieren, Reservierung, zurücklegen lassen
+> Ein Kind lässt sich ein Buch zurücklegen, auch wenn es noch im Regal steht.
 @ klick selbstvormerken
 1. Das Kind meldet sich im Katalog mit Benutzername und Passwort vom Schulportal an.
 2. Es sucht das Buch.
-3. Es klickt darunter auf „Vormerken“. Der Knopf steht nur da, wenn kein Exemplar frei ist.
+3. Es klickt darunter auf „Vormerken“.
+* Steht das Buch im Regal, legt die Bibliothek es zurück (Kapitel Bestellungen, „Für Schüler zurücklegen“). Ist es verliehen, bekommt das Kind das nächste, das zurückkommt.
+* Liegt es bereit, sieht das Kind „Abholbereit bis“. Eine Nachricht bekommt es nicht.
 * Ein Kind kann höchstens so viele Bücher vormerken, wie es ausleihen darf.
-* Kommt das Buch zurück, meldet es die Theke wie jede Vormerkung. Das Kind sieht dann „Abholbereit bis“.
 ## Ein Kind kommt nicht hinein | Katalog | -
 ~ Schülerkonto, Schüler, Anmeldung geht nicht, Passwort, einschalten
 > Was die Meldung heißt und was dann hilft.
