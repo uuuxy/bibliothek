@@ -643,7 +643,10 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
 - Eine Karte ist umrandet, ohne Flächenton, Ecke 12 px (`frontend-hygiene-karten.test.js`).
   Buchkacheln sind keine Karten: das Cover ohne Rahmen wie bei Google Play (`KACHEL`,
   `RASTER_ABSTAND` in `BuchKarte.svelte`); in Mein Portal öffnet die Kachel ein Seitenblatt
-  (`ui/Seitenblatt`) statt eines Dialogs.
+  (`ui/Seitenblatt`) statt eines Dialogs. Im öffentlichen Katalog und im Medienkatalog stehen am
+  Handy zwei nebeneinander (sweeps.md, „Layout, Spacing“). Im Medienkatalog zählt dafür der Platz
+  neben der Navigation, nicht das Fenster: Ab 25 rem ist jede Kachel mindestens 12 rem breit, und was
+  nur die schmalere betrifft, steht an `@max-[12rem]`.
 - Zwei Bereiche nebeneinander (Bestellseite, Leserakte, Signaturen, Klassensatz-Dialog) trennt
   eine senkrechte Linie in `outline-variant`, keine getönte Fläche. M3, Layout, Parts of layout,
   lässt beides zu: „Explicit grouping uses distinct colors or outlines to visually delineate

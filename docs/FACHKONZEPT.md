@@ -1161,7 +1161,9 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   Treffer an der Theke nennen dieselben Signaturen ohne die Zahlen, die häufigste zuerst („Pa / Fri ·
   KS 11 / Fri“), die Kachel über alle Auflagen des Buchs; was nicht in den Platz passt, nennt die
   Sprechblase (`signaturenDesBuchs` in `frontend/src/lib/utils/exemplarSignaturen.js`). Ebenso die
-  Titel eines Fachs in der Statistik, am Bildschirm und im Ausdruck (`signaturenDerZeile`). Die bisherige
+  Titel eines Fachs in der Statistik, am Bildschirm und im Ausdruck (`signaturenDerZeile`). Am Handy
+  steht die Signatur in der Kachel über dem Bestand, wenn beide nicht nebeneinander passen; eine
+  Sprechblase gibt es am Finger nicht, die ganze Signatur zeigt die Akte. Die bisherige
   Bibliothekssoftware führt die Signatur am Exemplar: Die
   Übernahme gibt dem Titel die häufigste und jedem Exemplar mit einer anderen diese als eigene.
   Bedienung: Hilfe, Blatt „Buchakte: Exemplare“. Belegt: `internal/repository/exemplar_signatur_pg_test.go`,
@@ -1608,6 +1610,9 @@ auch Lernmittel und bestellte Titel zeigt (§4.2).
   jede Frist vorbei, steht nur „Ausgeliehen“ da: Wann ein überfälliges Buch kommt, weiß niemand. Bei
   wem es ist, sagt der Katalog nie; der Hinweis oben heißt deshalb „DSGVO-konform · Keine Namen
   sichtbar“. Mit eingeschaltetem Schülerkonto entfällt er (§16.4).
+- **Am Handy:** Zwei Bücher stehen nebeneinander, unter 360 px Breite (kleines Gerät, vergrößerte
+  Anzeige) eins. Titel, Autor, Reihe und Sprache laufen dort über so viele Zeilen, wie sie brauchen; am
+  Rechner enden sie nach zwei Zeilen oder einer, und den ganzen Titel zeigt die Sprechblase.
 
 ### 16.2 Bibliotheks-Monitor — `/monitor`
 

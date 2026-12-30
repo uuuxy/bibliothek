@@ -800,3 +800,23 @@ export async function imFenster(l) {
 	const hoehe = l.page().viewportSize()?.height ?? 0;
 	return !!b && b.y >= 0 && b.y + b.height <= hoehe;
 }
+
+/**
+ * Wie Kacheln oder ihre Cover stehen: die Zahl der Spalten und jede Beschriftung, die seitlich aus
+ * ihrem Kasten ragt. Gemessen wird im Browser, weil die Breite erst aus Schrift und Raster entsteht.
+ * @param {import('@playwright/test').Locator} kaesten
+ */
+export function lageDerKacheln(kaesten) {
+	return kaesten.evaluateAll((liste) => ({
+		spalten: new Set(liste.map((k) => Math.round(k.getBoundingClientRect().left))).size,
+		ragtHeraus: liste.flatMap((kasten) => {
+			const { left, right } = kasten.getBoundingClientRect();
+			return [...kasten.querySelectorAll('[data-chip], button, h3, p, [data-tip]')]
+				.filter((el) => {
+					const r = el.getBoundingClientRect();
+					return r.width > 1 && (r.left < left - 1 || r.right > right + 1);
+				})
+				.map((el) => el.textContent?.trim() || el.getAttribute('aria-label'));
+		})
+	}));
+}

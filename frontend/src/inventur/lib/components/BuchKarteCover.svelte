@@ -57,7 +57,11 @@
 	const signaturText = $derived(signaturen.join(' · '));
 </script>
 
-<div class="group/cover relative" data-waehlbar={onwaehlen ? '' : undefined}>
+<div
+	class="group/cover relative"
+	data-waehlbar={onwaehlen ? '' : undefined}
+	data-auswahl={auswahlLaeuft ? '' : undefined}
+>
 	<!-- Der Knopf trägt die Semantik (Tastatur, Screenreader) mit dem Titel als Namen, die
 	     Überschrift macht die Kacheln für Hilfstechnik einzeln anspringbar. Einen eigenen
 	     Handler hat er nicht: Sein Klick steigt zur Kachel auf und öffnet dort die Akte, ein
@@ -82,10 +86,14 @@
 		></div>
 	{/if}
 
-	<div class="absolute inset-x-2 bottom-2 flex items-center gap-2">
+	<!-- In der schmalen Kachel am Handy steht die Signatur über dem Bestand, wenn beide nicht
+	     nebeneinander passen: Sie sagt, wo das Buch steht. -->
+	<div
+		class="absolute inset-x-2 bottom-2 flex items-center gap-2 @max-[12rem]:inset-x-1 @max-[12rem]:bottom-1 @max-[12rem]:flex-wrap-reverse @max-[12rem]:justify-between @max-[12rem]:gap-1"
+	>
 		<BestandChip {gesamt} {verfuegbar} {imZulauf} />
 		{#if signaturText}
-			<span class="ml-auto flex min-w-0">
+			<span class="ml-auto flex min-w-0 @max-[12rem]:ml-0">
 				<StatusChip
 					text={signaturText}
 					icon="location_on"

@@ -95,7 +95,7 @@
 	<LogoRelief />
 
 	<header
-		class="bg-surface-container-lowest border-b border-outline-variant px-6 py-4 flex items-center justify-between relative z-10"
+		class="bg-surface-container-lowest border-b border-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 relative z-10"
 	>
 		<div class="flex items-center gap-3">
 			<Icon name="menu_book" />

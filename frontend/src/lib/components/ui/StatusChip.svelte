@@ -14,7 +14,8 @@
 	// punkt: ein Statuspunkt vor dem Text, wo die Fläche neutral bleibt (BestandChip auf dem
 	// Cover der Buchkacheln). vorlesen: der ganze Satz für Hilfstechnik, wenn der sichtbare Text eine
 	// Kurzform ist. kuerzen: Der Text endet mit Auslassung, statt aus seinem Platz zu ragen; den
-	// ganzen Text zeigt dann tip.
+	// ganzen Text zeigt dann tip. In einer Kachel unter 12 rem weicht vorher das Symbol. umbrechen:
+	// Der Text bricht um, wo keine Sprechblase den Rest zeigt.
 	let {
 		ton = 'neutral',
 		text,
@@ -23,7 +24,8 @@
 		icon = undefined,
 		punkt = undefined,
 		vorlesen = '',
-		kuerzen = false
+		kuerzen = false,
+		umbrechen = false
 	} = $props();
 
 	const toene = {
@@ -46,9 +48,9 @@
 
 <!-- data-chip: Marker für das Typo-Gate — Chips dürfen 12 px (dense), Zellen-Text nicht. -->
 <span
-	class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-label-medium whitespace-nowrap {kuerzen
-		? 'min-w-0'
-		: 'shrink-0'} {toene[ton]}"
+	class="inline-flex items-center gap-1 rounded-md px-2 text-label-medium {umbrechen
+		? 'min-h-6 py-1'
+		: 'h-6 whitespace-nowrap'} {kuerzen ? 'min-w-0' : 'shrink-0'} {toene[ton]}"
 	data-chip
 	data-tip={tip}
 >
@@ -56,7 +58,7 @@
 		<span class="size-2 shrink-0 rounded-full {punkte[punkt]}" aria-hidden="true"></span>
 	{/if}
 	{#if icon}
-		<Icon name={icon} groesse={18} />
+		<Icon name={icon} groesse={18} class={kuerzen ? '@max-[12rem]:hidden' : ''} />
 	{/if}
 	<!-- Ein zusammengesetzter String statt zweier Knoten: Zwischen {#if}-Blöcken frisst der
 	     Formatierer die Leerzeichen, im Browser stand dann „Bestätigt  · 05.08." -->

@@ -89,7 +89,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div
-	class="group h-full cursor-pointer {KACHEL} text-on-surface {onwaehlen
+	class="group @container h-full cursor-pointer {KACHEL} text-on-surface {onwaehlen
 		? 'select-none [-webkit-touch-callout:none]'
 		: ''}"
 	data-kachel
@@ -113,7 +113,7 @@
 		{onwaehlen}
 	/>
 
-	<div class="flex h-9 items-center gap-2 pl-1 text-xs text-on-surface-variant">
+	<div class="flex h-9 items-center gap-2 pl-1 text-xs text-on-surface-variant @max-[12rem]:gap-0">
 		{#if geprueft}
 			<span class="flex items-center gap-1" data-tip="Geprüft am {geprueft}">
 				<Icon name="check" groesse={18} />

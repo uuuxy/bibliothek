@@ -3,12 +3,14 @@
 	 *  (CoverEinblendung) setzt Fach und Titel in denselben Klassen und deckt den Platzhalter
 	 *  damit genau; stünden sie zweimal da, liefen sie auseinander. Lange Wörter brechen um,
 	 *  denn ohne Bild ist der Platzhalter die einzige Stelle, an der der Titel sichtbar steht.
-	 *  An einer Kachel zum Ankreuzen (BuchKarteCover) bleibt neben beiden Platz für das Kästchen. */
+	 *  An einer Kachel zum Ankreuzen (BuchKarteCover) bleibt neben beiden Platz für das Kästchen, in
+	 *  einer schmalen (unter 12 rem, am Handy) erst, wenn die Auswahl läuft: Ohne Zeiger ist es vorher
+	 *  nicht da. Liegt oben ein Chip (data-chip-oben), beginnt der Titel darunter. */
+	const PLATZ_KAESTCHEN = 'in-data-auswahl:pr-8 @min-[12rem]:in-data-waehlbar:pr-8';
 	export const PLATZHALTER = {
-		flaeche: 'bg-surface-container-highest p-5',
-		fach: 'text-label-medium wrap-break-word text-on-surface-variant in-data-waehlbar:pr-8',
-		titel:
-			'mt-1.5 text-title-small leading-snug wrap-break-word text-on-surface in-data-waehlbar:pr-8'
+		flaeche: 'bg-surface-container-highest p-5 @max-[12rem]:p-3',
+		fach: `text-label-medium wrap-break-word text-on-surface-variant ${PLATZ_KAESTCHEN}`,
+		titel: `mt-1.5 text-title-small leading-snug wrap-break-word text-on-surface in-data-chip-oben:mt-5 ${PLATZ_KAESTCHEN}`
 	};
 </script>
 

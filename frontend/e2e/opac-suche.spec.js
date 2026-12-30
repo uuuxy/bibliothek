@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { apiPost, seedCoverDatei, seedSQL, uiLogin, uniqueSuffix } from './helpers.js';
+import {
+	apiPost,
+	lageDerKacheln,
+	querySQL,
+	seedCoverDatei,
+	seedSQL,
+	uiLogin,
+	uniqueSuffix
+} from './helpers.js';
 
 // Öffentlicher Medienkatalog (/katalog): die einzige komplett anonyme Route.
 // Muss OHNE Login erreichbar sein und darf keine Ausleiher-Daten leaken (DSGVO).
@@ -120,6 +128,103 @@ test('OPAC: findet über Reihe und Sprache und nennt sie am Buch', async ({ page
 		await feld.fill('');
 		await expect(page.getByText('1 Treffer', { exact: true })).toHaveCount(0);
 	}
+});
+
+// Am Handy teilen sich zwei Bücher die Breite. Was eine Kachel dort kürzt, zeigt niemand mehr: Eine
+// Sprechblase gibt es am Finger nicht.
+test('OPAC: Am Handy stehen zwei Bücher nebeneinander, und jeder Text steht ganz da', async ({
+	page
+}) => {
+	const s = uniqueSuffix();
+	const lang = `Der lange Weg zurück nach Hause: Wie drei Freunde einen Sommer lang reisten ${s}`;
+	const abholbereit = querySQL(`
+        WITH t AS (
+            INSERT INTO buecher_titel (titel, autor, sprache) VALUES
+                ('${lang}', 'Handyautorin ${s}', 'deutsch, englisch, französisch, türkisch'),
+                ('Opac Gesperrt ${s}', 'Handyautorin ${s}', NULL),
+                ('Opac Abholbereit ${s}', 'Handyautorin ${s}', NULL)
+            RETURNING id, titel
+        ), e AS (
+            INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
+            SELECT id, 'OPACH-' || left(id::text, 8) || '-${s}', titel NOT LIKE '%Gesperrt%' FROM t
+        )
+        SELECT id FROM t WHERE titel LIKE '%Abholbereit%';
+    `);
+
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/katalog');
+	await expect(page.getByText('DSGVO-konform')).toBeInViewport({ ratio: 1 });
+
+	// Einen Verzeichnisdienst hat der Stack nicht: Das Kind, für das ein Buch bereitliegt, ist
+	// nachgestellt.
+	const konto = '**/api/public/schuelerkonto';
+	await page.route('**/api/public/schule', async (route) => {
+		const antwort = await route.fetch();
+		const json = { ...(await antwort.json()), schuelerkonto: true };
+		await route.fulfill({ response: antwort, json });
+	});
+	await page.route(`${konto}/anmelden`, (route) => route.fulfill({ json: { token: 'probe' } }));
+	await page.route(konto, (route) =>
+		route.fulfill({
+			json: {
+				name: 'Probe Kind',
+				klasse: '07A',
+				ausleihen: [],
+				vormerkungen: [
+					{
+						id: 'v1',
+						titel_id: abholbereit,
+						titel: `Opac Abholbereit ${s}`,
+						erstellt_am: '2026-01-02T08:00:00Z',
+						status: 'abholbereit',
+						bereitgestellt_bis: '2099-03-04T12:00:00Z'
+					}
+				]
+			}
+		})
+	);
+	await page.goto('/katalog');
+	await page.getByRole('tab', { name: 'Deine Ausleihen' }).click();
+	await page.getByLabel('Benutzername').fill('probe');
+	await page.getByLabel('Passwort', { exact: true }).fill('probe');
+	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await expect(page.getByRole('heading', { name: 'Probe Kind' })).toBeVisible();
+	await page.getByRole('tab', { name: 'Bücher suchen' }).click();
+	await page.getByPlaceholder('Titel, Autor oder ISBN eingeben …').fill(`Handyautorin ${s}`);
+	await expect(page.getByText('3 Treffer', { exact: true })).toBeVisible();
+	await expect(page.getByText('Abholbereit bis: 04.03.2099')).toBeVisible();
+
+	const cover = page.locator('[data-chip-oben]');
+	const kacheln = page.locator('div:has(> [data-chip-oben])');
+	for (const breite of [360, 390]) {
+		await page.setViewportSize({ width: breite, height: 844 });
+		const zwei = { spalten: 2, ragtHeraus: [] };
+		await expect.poll(() => lageDerKacheln(kacheln), `Kacheln bei ${breite} px`).toEqual(zwei);
+		expect(await lageDerKacheln(cover), `Cover bei ${breite} px`).toEqual(zwei);
+		const gekuerzt = await kacheln.evaluateAll((liste) =>
+			liste.flatMap((k) =>
+				[...k.querySelectorAll('h3, h3 ~ p')]
+					.filter((el) => el.scrollHeight > el.clientHeight + 1)
+					.map((el) => el.textContent)
+			)
+		);
+		expect(gekuerzt, `gekürzt bei ${breite} px`).toEqual([]);
+		// Ohne Bild steht der Titel auch auf dem Cover, unter dem Zustand oben rechts.
+		const verdeckt = await cover.evaluateAll((liste) =>
+			liste.map((c) => {
+				const titel = c.querySelector('[data-platzhalter] p:last-child');
+				const chip = c.querySelector('[data-chip]');
+				return (
+					(titel?.getBoundingClientRect().top ?? 0) < (chip?.getBoundingClientRect().bottom ?? 0)
+				);
+			})
+		);
+		expect(verdeckt, `Titel unter dem Zustand bei ${breite} px`).toEqual([false, false, false]);
+	}
+
+	// Schmaler, etwa bei vergrößerter Anzeige, steht wieder ein Buch je Reihe.
+	await page.setViewportSize({ width: 340, height: 844 });
+	await expect.poll(() => lageDerKacheln(kacheln)).toEqual({ spalten: 1, ragtHeraus: [] });
 });
 
 // Schulbücher der Lernmittelfreiheit werden klassensatzweise zugeteilt, nicht
