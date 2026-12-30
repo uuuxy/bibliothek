@@ -311,12 +311,15 @@ describe('Katalog mit Schülerkonto: Anmeldung', () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		await meldeAn(seite, 'falsch');
 		await seite.findByRole('alert');
+		seite.getByLabelText('Passwort').focus();
 		await fireEvent.input(seite.getByLabelText('Passwort'), { target: { value: 'geheim' } });
 		await gehe();
 
 		expect(seite.queryByRole('alert')).toBeNull();
 		expect(seite.getByLabelText('Benutzername')).toHaveProperty('value', '');
 		expect(seite.getByLabelText('Passwort')).toHaveProperty('value', '');
+		// Der Nächste tippte seinen Benutzernamen sonst ins Passwortfeld.
+		expect(document.activeElement).toBe(seite.getByLabelText('Benutzername'));
 	});
 
 	it.each([

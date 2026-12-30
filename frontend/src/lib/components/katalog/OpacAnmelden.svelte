@@ -28,10 +28,11 @@
 	const fokussiere = (id) => document.getElementById(id)?.focus();
 	onMount(() => fokussiere('konto-benutzername'));
 
-	/** Was jemand stehen lässt, gilt dem Nächsten am Rechner nicht. */
+	/** Was jemand stehen lässt, gilt dem Nächsten am Rechner nicht; er beginnt im ersten Feld. */
 	function leere() {
 		benutzername = passwort = '';
 		verlangt = gescannt = false;
+		fokussiere('konto-benutzername');
 	}
 	$effect(() => {
 		if (benutzername || passwort || verlangt || gescannt || eigenes.fehler) {
