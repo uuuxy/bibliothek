@@ -46,10 +46,10 @@ describe('Doppelklick (utils/doppelklick.js)', () => {
 	}
 
 	/** Tippt wie Safari am iPhone, wo jeder Klick 1 zählt.
-	 * @param {string} id @param {number} zeit @param {number} [x] */
-	function tippe(id, zeit, x = 100) {
+	 * @param {string} id @param {number} zeit @param {number} [x] @param {number} [y] */
+	function tippe(id, zeit, x = 100, y = 100) {
 		druecke(id, 'touch');
-		const klick = new MouseEvent('click', { ...art, clientX: x, clientY: 100, detail: 1 });
+		const klick = new MouseEvent('click', { ...art, clientX: x, clientY: y, detail: 1 });
 		Object.defineProperty(klick, 'timeStamp', { value: zeit });
 		el(id).dispatchEvent(klick);
 	}
@@ -123,6 +123,26 @@ describe('Doppelklick (utils/doppelklick.js)', () => {
 		expect(angekommen).toEqual(['zeile1', 'zeile1']);
 	});
 
+	it('hält zwei Bedienelemente jeder Art auseinander', () => {
+		for (const html of [
+			'<a></a>',
+			'<input>',
+			'<select></select>',
+			'<textarea></textarea>',
+			'<summary></summary>',
+			'<li></li>',
+			'<div role="button"></div>',
+			'<div role="option"></div>'
+		]) {
+			el('schleier').innerHTML = html + html;
+			[...el('schleier').children].forEach((kind, i) => (kind.id = `kind${i}`));
+			angekommen = [];
+			klicke('kind0');
+			klicke('kind1', 2);
+			expect(angekommen, html).toEqual(['kind0']);
+		}
+	});
+
 	it('kreuzt ein Kästchen, das eben erst dort steht, nicht an, auch nicht über seinen Text', () => {
 		const kaestchen = /** @type {HTMLInputElement} */ (el('kaestchen'));
 		for (const davor of ['erstes', 'schleier']) {
@@ -164,6 +184,20 @@ describe('Doppelklick (utils/doppelklick.js)', () => {
 		tippe('umkehr', 3000);
 		tippe('umkehr', 3499);
 		expect(angekommen).toEqual(['erstes', 'umkehr']);
+	});
+
+	it('nimmt beim Tippen 24 px als dieselbe Stelle, waagerecht wie senkrecht', () => {
+		for (const [x, y, gilt] of /** @type {const} */ ([
+			[123, 100, false],
+			[100, 123, false],
+			[124, 100, true],
+			[100, 124, true]
+		])) {
+			angekommen = [];
+			tippe('erstes', 1000);
+			tippe('zweites', 1300, x, y);
+			expect(angekommen, `${x}/${y}`).toEqual(gilt ? ['erstes', 'zweites'] : ['erstes']);
+		}
 	});
 
 	it('zählt beim Tippen den abgeschalteten Knopf mit', () => {
