@@ -24,7 +24,7 @@ const bedient = () => localStorage.setItem(AKTIVITAET, String(Date.now()));
  */
 describe('bewacheOffeneAnmeldung', () => {
 	async function oeffneSeite() {
-		void bewacheOffeneAnmeldung();
+		bewacheOffeneAnmeldung();
 		await vi.advanceTimersByTimeAsync(0);
 	}
 
@@ -47,7 +47,7 @@ describe('bewacheOffeneAnmeldung', () => {
 	});
 
 	afterEach(() => {
-		// Damit endet auch die Schleife der geöffneten Seite.
+		// Damit endet auch das Nachsehen der geöffneten Seite.
 		vi.clearAllTimers();
 		vi.useRealTimers();
 	});
@@ -104,6 +104,14 @@ describe('bewacheOffeneAnmeldung', () => {
 		bedient();
 		await vi.advanceTimersByTimeAsync(16 * MINUTE);
 		expect(aufrufe()).toContain(SPERREN);
+	});
+
+	it('fragt kein zweites Mal, solange die erste Antwort fehlt', async () => {
+		localStorage.setItem(AKTIVITAET, String(Date.now() - 60 * MINUTE));
+		vi.mocked(apiFetch).mockReturnValue(new Promise(() => {}));
+		await oeffneSeite();
+		await vi.advanceTimersByTimeAsync(10 * MINUTE);
+		expect(aufrufe()).toEqual([FRISTEN]);
 	});
 
 	it('gibt nicht auf, solange der Server nicht antwortet', async () => {

@@ -61,7 +61,7 @@ func (t *Tueren) verlaengereAusleihe(w http.ResponseWriter, r *http.Request, ein
 	}
 
 	ctx := r.Context()
-	tage, sommerferien := verlaengerungsRegel(ctx, einstellungsAbfragen)
+	angaben := verlaengerungsRegel(ctx, einstellungsAbfragen)
 
 	tx, err := t.DB.Pool.Begin(ctx)
 	if err != nil {
@@ -105,7 +105,7 @@ func (t *Tueren) verlaengereAusleihe(w http.ResponseWriter, r *http.Request, ein
 		return
 	}
 	jetzt := t.Jetzt()
-	neueFrist, ok := ladeVerlaengerteFrist(ctx, w, tx, ausleiheID, alteFrist, jetzt, tage, lmfplan.FerientabelleAus(sommerferien))
+	neueFrist, ok := ladeVerlaengerteFrist(ctx, w, tx, ausleiheID, alteFrist, jetzt, angaben)
 	if !ok {
 		return
 	}
@@ -146,17 +146,17 @@ func (t *Tueren) protokolliereUeberfaelligVerlaengert(ctx context.Context, ausle
 // ladeVerlaengerteFrist rechnet die neue Frist (service.VerlaengerteFrist), beim Gerät mit den Tagen
 // der Geräte wie bei seiner Ausleihe. Bleibt die Frist stehen, lehnt sie ab: „Verlängert bis …“ wäre
 // falsch. ok=false: Die Fehlerantwort ist geschrieben.
-func ladeVerlaengerteFrist(ctx context.Context, w http.ResponseWriter, tx pgx.Tx, ausleiheID string, alteFrist, jetzt time.Time, tage verlaengerungsTage, kalender lmfplan.Ferientabelle) (neueFrist time.Time, ok bool) {
+func ladeVerlaengerteFrist(ctx context.Context, w http.ResponseWriter, tx pgx.Tx, ausleiheID string, alteFrist, jetzt time.Time, angaben verlaengerungsAngaben) (neueFrist time.Time, ok bool) {
 	klasse, lernmittel, geraet, err := repository.LadeFristRegelDerAusleihe(ctx, tx, ausleiheID)
 	if err != nil {
 		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("einzel-verlängerung: %w", err))
 		return time.Time{}, false
 	}
-	n := tage.buch
+	tage := angaben.buchTage
 	if geraet {
-		n = tage.geraet
+		tage = angaben.geraeteTage
 	}
-	neueFrist, laenger := service.VerlaengerteFrist(alteFrist, jetzt, n, klasse, lernmittel, kalender)
+	neueFrist, laenger := service.VerlaengerteFrist(alteFrist, jetzt, tage, klasse, lernmittel, angaben.ferien)
 	if !laenger {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, meldungFristSchonVorDenFerien, nil)
 	}
@@ -214,27 +214,34 @@ func leseFristText(text string) (time.Time, error) {
 	return schulzeit.TagesEnde(datum), nil
 }
 
-// verlaengerungsTage sind die Tage einer Verlängerung: die Leihfrist der Bücher und die der Geräte.
-type verlaengerungsTage struct {
-	buch, geraet int
+// verlaengerungsAngaben sind die Angaben, aus denen die Theke eine Verlängerung rechnet: die Leihfrist
+// der Bücher, die der Geräte und die Sommerferien.
+type verlaengerungsAngaben struct {
+	buchTage, geraeteTage int
+	ferien                lmfplan.Ferientabelle
 }
 
-// verlaengerungsRegel liefert die Tage einer Verlängerung und die Sommerferien aus den
-// Einstellungen. Sind sie nicht lesbar, gelten die Vorgaben der Leihfristen, mit denen auch die
-// Ausleihe dann rechnet, und die Ferientabelle des Programms.
-func verlaengerungsRegel(ctx context.Context, einstellungsAbfragen einstellungsAbruf) (tage verlaengerungsTage, sommerferien string) {
-	tage = verlaengerungsTage{buch: repository.FristBuchTageVorgabe, geraet: repository.FristGeraeteTageVorgabe}
+// verlaengerungsRegel liest die Angaben aus den Einstellungen. Sind sie nicht lesbar, gelten die
+// Vorgaben der Leihfristen, mit denen auch die Ausleihe dann rechnet, und die Ferientabelle des
+// Programms.
+func verlaengerungsRegel(ctx context.Context, einstellungsAbfragen einstellungsAbruf) verlaengerungsAngaben {
+	angaben := verlaengerungsAngaben{
+		buchTage:    repository.FristBuchTageVorgabe,
+		geraeteTage: repository.FristGeraeteTageVorgabe,
+		ferien:      lmfplan.FerientabelleAus(""),
+	}
 	einstellungen, err := einstellungsAbfragen.Lade(ctx)
 	if err != nil {
-		return tage, ""
+		return angaben
 	}
 	if einstellungen.FristBuchTage > 0 {
-		tage.buch = einstellungen.FristBuchTage
+		angaben.buchTage = einstellungen.FristBuchTage
 	}
 	if einstellungen.FristGeraeteTage > 0 {
-		tage.geraet = einstellungen.FristGeraeteTage
+		angaben.geraeteTage = einstellungen.FristGeraeteTage
 	}
-	return tage, einstellungen.Sommerferien
+	angaben.ferien = lmfplan.FerientabelleAus(einstellungen.Sommerferien)
+	return angaben
 }
 
 // sperreDerAusleihe fragt die Regel der Theke (pruefeAusleihSperre) für eine Verlängerung oder

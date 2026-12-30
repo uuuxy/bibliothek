@@ -63,6 +63,17 @@ function erzeugeBuecherstapel() {
 		if (!auswahl.enthaelt(buch.id)) auswahl.umschalten(buch.id);
 	}
 
+	/**
+	 * Legt geleerte Bücher mit ihren Haken zurück, unter die seither gescannten.
+	 * @param {Stapelbuch[]} geleerte @param {string[]} haken
+	 */
+	function legeZurueck(geleerte, haken) {
+		const seither = buecher.map((b) => b.id);
+		const zurueck = geleerte.filter((b) => !seither.includes(b.id));
+		buecher = [...buecher, ...zurueck];
+		for (const { id } of zurueck) if (haken.includes(id)) auswahl.umschalten(id);
+	}
+
 	return /** @satisfies {object} */ ({
 		get buecher() {
 			return buecher;
@@ -96,7 +107,7 @@ function erzeugeBuecherstapel() {
 		},
 		/**
 		 * Leert den Stapel. Ein Scan, dessen Antwort noch fehlt, kommt nicht mehr hinein.
-		 * @returns {() => void} legt die Bücher mit ihren Haken zurück, unter die seither gescannten
+		 * @returns {() => void} macht das Leeren rückgängig (legeZurueck)
 		 */
 		leere() {
 			const [vorher, haken] = [buecher, auswahl.ids];
@@ -104,11 +115,7 @@ function erzeugeBuecherstapel() {
 			reihe.verwirf();
 			buecher = [];
 			auswahl.leeren();
-			return () => {
-				const zurueck = vorher.filter((b) => !buecher.some((neu) => neu.id === b.id));
-				buecher = [...buecher, ...zurueck];
-				for (const { id } of zurueck) if (haken.includes(id)) auswahl.umschalten(id);
-			};
+			return () => legeZurueck(vorher, haken);
 		}
 	});
 }

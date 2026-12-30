@@ -202,9 +202,9 @@ test('Nach dem Schließen fragt das Programm beim Öffnen nach dem Passwort, sob
 	await expect
 		.poll(async () => (await spaeter.request.get('/api/schueler')).status(), { timeout: 5000 })
 		.toBe(423);
-	expect(await spaeter.evaluate(() => document.documentElement.dataset.anwendungStand)).toBe(
-		undefined
-	);
+	expect(
+		await spaeter.evaluate(() => document.documentElement.dataset.anwendungStand)
+	).toBeUndefined();
 	expect(daten, 'vor dem Passwort darf das Programm nichts holen').toEqual([]);
 
 	await spaeter.locator('#sperre-passwort').fill(ADMIN_PASSWORD);

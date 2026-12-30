@@ -36,6 +36,7 @@ import (
 // parameterStrukturen: Typname → warum ein fehlendes Feld hier schadet.
 var parameterStrukturen = map[string]string{
 	"fristAngaben":           "fehlendes Feld = 0 Tage Frist und damit eine falsche Mahnung",
+	"verlaengerungsAngaben":  "fehlendes Feld = Verlängerung um 0 Tage oder ohne Sommerferien, also bis in die Ferien",
 	"ausweisPruefung":        "fehlendes Feld = leere Ausschluss-ID oder leere Meldung",
 	"WareneingangAngaben":    "fehlendes Feld = Wareneingang ohne Bearbeiter im Protokoll",
 	"Kuerzung":               "fehlendes Feld = Übernahme-Protokoll ohne Quelle, Kennung oder Wert",

@@ -13,14 +13,17 @@ import { sperreBisZumServer } from './sperreAmServer.js';
 const ABSTAND_MS = 60_000;
 
 /** Sieht jede Minute nach, ob die offene Anmeldung zu sperren ist, solange die Seite steht. */
-export async function bewacheOffeneAnmeldung() {
+export function bewacheOffeneAnmeldung() {
 	/** Die Bedienung, nach der nichts mehr offen ist; erst mit der nächsten gibt es wieder etwas zu tun. */
 	let erledigt = 0;
-	for (;;) {
+
+	async function siehNach() {
 		const zuletzt = leseAktivitaet();
 		if (zuletzt !== erledigt && (await sperreWennFaellig())) erledigt = zuletzt;
-		await new Promise((weiter) => setTimeout(weiter, ABSTAND_MS));
+		// Kein setInterval: Die Minute zählt ab der Antwort, zwei Anläufe überholen sich nicht.
+		setTimeout(siehNach, ABSTAND_MS);
 	}
+	siehNach();
 }
 
 /** @returns {Promise<boolean>} ob nichts mehr offen ist, was sich sperren ließe */
