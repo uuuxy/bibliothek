@@ -1,7 +1,7 @@
 # Benutzer & Rechte | berechtigungen | key
 > Wer sich anmelden kann und wer was darf
 ## Benutzer anlegen oder ändern | Benutzer & Rechte › Benutzer | manage_users
-~ Konto, Zugang, Mitarbeiter, freischalten
+~ Konto, Zugang, Mitarbeiter, freischalten, Zugang sperren
 @ karte benutzeranlegen
 1. Klick auf „Benutzer anlegen“ oder auf das Symbol „Bearbeiten“ („Benutzer bearbeiten“).
 2. Füll die Felder aus und klick auf „Speichern“.
@@ -29,6 +29,6 @@
 > „Benutzer unwiderruflich löschen?“ fragt vorher. Löscht den Zugang, nicht die Person. Wer einen Ausweis hat, steht weiter in der Leserdatei.
 ! Das eigene Konto lässt sich nicht löschen: Das muss jemand anderes tun.
 ## Rollen & Rechte | Benutzer & Rechte › Rollen & Rechte | manage_users
-~ Recht vergeben, Schalter, Matrix
+~ Recht vergeben, Schalter, Matrix, Rolle Helfer, Schülerhelfer, Unterschied Mitarbeiter und Leitung
 > Je Recht ein Schalter für jede Rolle. Wirkt sofort. Ändern kann nur ein Admin. „Administrator hat immer alle Rechte“.
 * Weicht eine Rolle von der Vorgabe des Programms ab, meldet es die Betriebsbereitschaft.

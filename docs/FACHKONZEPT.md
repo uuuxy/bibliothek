@@ -1255,7 +1255,10 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   Hand anlegen, umbenennen oder löschen geht nur dort. Belegt: `menue.test.js`, `Systematik.test.js`,
   `Medienkatalog.test.js`, `frontend/e2e/signaturen.spec.js`, `frontend/e2e/rundgang-rechte.spec.js`.
 - **Hilfe:** die letzte Zeile der Seitenleiste. Sie öffnet das Kapitel der Seite, von der man kommt, und zeigt
-  nur die Blätter, deren Rechte der Benutzer hat. „Erste Schritte“, „Suchen und finden“ und „Wörter erklärt“
+  nur die Blätter, deren Rechte der Benutzer hat. Eine Zeile mit eigenem Recht fehlt ohne dieses Recht;
+  bleibt keine übrig, fehlt das Blatt („Das Schuljahr: was wann dran ist“). Die Suche verlangt jedes Wort der
+  Frage: Was jemand anders nennt als der Text, etwa „Referendar“ statt LiV, steht als Suchwort am Blatt (Zeile
+  `~` in `hilfe/text/`), nicht als Synonymliste im Code. „Erste Schritte“, „Suchen und finden“ und „Wörter erklärt“
   hat jeder, deshalb steht die Zeile bei jedem angemeldeten Konto, auch ganz ohne Recht; ein Konto, dessen
   Rechte keine eigene Seite öffnen, beginnt dort. Aufgenommen ist nur, was am
   laufenden Programm geprüft ist. Der Text steckt in der Oberfläche

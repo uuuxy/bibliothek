@@ -2,9 +2,9 @@
 > Meldungen und was dann zu tun ist
 ## An der Theke | Ausleihe | perform_actions
 ~ Meldung, Fehler, rot
-! Ausweis … ist nicht registriert: Die Nummer gibt es nicht. Such den Leser mit dem Namen.
+! Ausweis … ist nicht registriert: Die Nummer gibt es nicht. Drück zuerst Escape: Die Akte vom Leser davor ist noch offen, und das nächste Buch ginge an ihn. Such dann den Leser mit dem Namen.
 ! Buchexemplar-Barcode … wurde nicht gefunden: Die Nummer gibt es nicht. Leg das Buch zur Seite und frag nach.
-! Nummer … wurde nicht gefunden: Kein Buch und kein Ausweis hat diese Nummer. Leg das Buch zur Seite und frag nach. War es ein Ausweis, such den Leser mit dem Namen.
+! Nummer … wurde nicht gefunden: Kein Buch und kein Ausweis hat diese Nummer. Leg das Buch zur Seite und frag nach. War es ein Ausweis, drück Escape und such den Leser mit dem Namen.
 ! … ist die ISBN vom Verlag: Das ist der Strichcode des Verlags. Scanne das Etikett der Bibliothek.
 ! Dieses Buchexemplar ist aktuell nicht ausgeliehen: In der Schnellrückgabe: Es war nicht verliehen. Stell es ins Regal.
 ! Ausleihlimit von … Büchern überschritten: Der Leser hat schon so viele Bücher, wie erlaubt sind.
@@ -17,7 +17,7 @@
 ! Gescannt und NICHT gebucht: Die Nummern stehen rot unter dem Scanfeld, davor der Grund. Scanne jede noch einmal, bevor der nächste Ausweis kommt. Mit ihm gehen sie weg.
 ! Nicht gebucht, erst die Eingaben in der Maske speichern oder verwerfen: In „Stammdaten bearbeiten“ ist etwas offen.
 ## Beim Drucken | Druck-Center, Leserdatei, Mahnwesen | view_students|view_dunning|edit_copies
-~ Drucker, PDF, Popup
+~ Drucker, PDF, Popup, Drucker einrichten
 ! Bitte erlaube Popups: Erlaube sie in der Adresszeile und klick noch einmal.
 ! Nicht gedruckt, das Ausweis-Design ist nicht geladen: Klick noch einmal.
 ! Der Kartendrucker druckt nichts: Wähl im Druckfenster „XPS Card Printer“, nicht „Microsoft XPS Document Writer“.

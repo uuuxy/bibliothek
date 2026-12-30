@@ -7,7 +7,7 @@
 - Bücherausgabe nach den Sommerferien: Nur die Eingangsjahrgänge.
 - Als PDF: Der ganze Plan auf einem Blatt. Was noch nicht gespeichert ist, wird dabei gespeichert. Ist der Plan schon veröffentlicht, fragt das Programm vorher.
 ## Zeitraum einstellen | Schuljahreswechsel › Zeitraum | edit_lmf_plan
-~ erster Tag, letzter Tag, Stunden, freier Tag
+~ erster Tag, letzter Tag, Stunden, freier Tag, Schließtag
 @ karte planzeitraum
 = Letzter Tag: Beim Büchertausch. Vorbelegt ist der Donnerstag vor den Sommerferien. Dazu „Ende am letzten Tag“.
 = Erster Tag: Bei der Bücherausgabe. Dazu „Beginn am ersten Tag“.

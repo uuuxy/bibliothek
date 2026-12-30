@@ -29,7 +29,7 @@
 - Liste drucken: Druckt, wer das Buch hat.
 * „Überfällig“ steht an Büchern, deren Frist vorbei ist. „ohne Frist“ heißt Dauerleihe.
 ## Buchakte: Exemplare | Buchakte › Exemplare | view_books
-~ einzelnes Buch, Barcode, Etikett, Zustand, Signatur, Standort, Eigentum, Hinweis, CD
+~ einzelnes Buch, Barcode, Etikett, Zustand, Signatur, Standort, Eigentum, Hinweis, CD, Buch wegwerfen
 > Jede Zeile ist ein einzelnes Buch im Regal, mit Nummer, Stand, Eigentum und Ersatzwert.
 @ karte exemplarliste
 - Etikett im Druck-Center drucken: Legt das Etikett dieses Exemplars zum Drucken bereit. {edit_copies}
@@ -79,7 +79,7 @@
 - Weitere Bücher laden: Zeigt die nächsten Zeilen.
 * Fehlende Buchbilder sucht das Programm alle sechs Stunden auch von selbst.
 ## Titel anlegen | Medienkatalog › Titel-Verwaltung › Titel anlegen | view_books+edit_books
-~ neues Buch, Buch aufnehmen, katalogisieren, erfassen, ISBN
+~ neues Buch, Buch aufnehmen, katalogisieren, erfassen, ISBN, Buch eintragen, geschenktes Buch, Spende
 @ klick titelanlegen
 1. Scanne oder tipp die ISBN. Das Programm holt die Angaben.
 2. Prüf sie.
@@ -88,6 +88,7 @@
 5. Klick auf „Speichern“. Die Etiketten warten im Druck-Center unter „Fehlende Etiketten“.
 * Bei einem Schulbuch ist „Lernmittel“ meist schon gewählt, nach den Angaben der DNB. Das steht dann unter der ISBN.
 * Eine ISBN braucht es nicht (Zeitschrift, Spiel, altes Buch). Pflicht ist der Titel, bei einem Buch der Bibliothek auch die Signatur.
+* Ein geschenktes Buch legst du genauso an. Setz danach in der Buchakte unter „Exemplare“ das Kästchen, klick auf „Eigentum ändern“ und wähl „ohne Topf“. {edit_copies}
 ! Ist es dasselbe Medium?: Es gibt schon einen gleichen Titel. „Titel öffnen“ zeigt ihn, „Anderes Medium“ legt einen neuen an.
 ## Titel bearbeiten: Angaben zum Buch | Medienkatalog › Titel-Verwaltung › Titel anklicken | view_books+edit_books
 ~ Titelmaske, Formular, Felder, ändern, Buchdaten
@@ -120,7 +121,7 @@
 = Schulzweig: Nur wenn das Buch wirklich einem Zweig gehört. Leer gilt für alle.
 = Jahrgang von: „Im Unterricht von Jahrgang“ bei Lernmitteln, „Geeignet für Jahrgang von“ bei Büchern der Bibliothek.
 = bis Jahrgang: Geht mit „von“ mit. „7“ und „10“ heißt Klasse 7 bis 10.
-= Mehrjahresband: Das Buch bleibt über die ganze Spanne beim Kind.
+= Mehrjahresband: Das Buch bleibt über die ganze Spanne beim Kind, etwa ein Atlas von Klasse 7 bis 10. Aus der bisherigen Bibliothekssoftware kam der Haken nicht mit, setz ihn selbst. Ohne ihn zählt der Bestellbedarf die Kinder nicht mit, die das Buch über das Schuljahr hinaus behalten.
 - Andere Auflage zuordnen: Fasst zwei Auflagen desselben Schulbuchs zusammen. Jede behält ISBN und Exemplare. Im Fenster: „Andere Auflage suchen“, anklicken, „Zuordnen“. „Andere wählen“ geht zurück zur Suche.
 - Aus den Auflagen lösen: Trennt sie wieder.
 ## Titel bearbeiten: Bild und Knöpfe | Medienkatalog › Titel-Verwaltung › Titel anklicken | view_books+edit_books
@@ -157,7 +158,7 @@
 3. Klick auf „Löschen“.
 * Verliehene Bücher nennt das Fenster mit Namen. Dann heißt der Knopf „… Exemplare löschen“, und die verliehenen bleiben, außer du kreuzt sie mit an.
 ## Geräte | Medienkatalog › Geräte | view_books
-~ Laptop, Tablet, Beamer, defekt
+~ Laptop, Tablet, Beamer, defekt, kaputt, Reparatur
 > Alle Geräte mit Nummer, Zubehör und Stand: im Schrank, verliehen, defekt oder gesperrt, verloren.
 @ karte geraete
 - Gerät anlegen: Öffnet die Felder für ein neues Gerät. {manage_devices}

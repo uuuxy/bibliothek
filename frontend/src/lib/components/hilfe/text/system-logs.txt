@@ -5,7 +5,7 @@
 > Jede Buchung mit Zeit, Aktion, Bereich, Kennung und Bearbeiter.
 - Aktualisieren: Lädt neu.
 ## Verwaltungsprotokoll | System-Logs › Verwaltungsprotokoll | view_admin_log
-~ wer hat geändert, Änderungen
+~ wer hat geändert, Änderungen, wer hat was gemacht
 > Wer wann was geändert hat.
 - Aktualisieren: Lädt neu.
 ## Theken-Auskunft | System-Logs › Theken-Auskunft | audit_details

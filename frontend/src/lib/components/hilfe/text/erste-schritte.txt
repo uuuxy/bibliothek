@@ -26,6 +26,21 @@
 * Du siehst nur, was du darfst. Fehlt ein Menüpunkt oder ein Knopf, fehlt dir das Recht dazu.
 * Lange Listen zeigen erst einen Teil. „Mehr laden“ zeigt die nächsten Zeilen.
 * Bucht jemand an einem anderen Platz, siehst du es in der offenen Akte, im Mahnwesen und bei den Abgängern von selbst.
+## Das Schuljahr: was wann dran ist | überall | -
+~ Jahresablauf, Schuljahresbeginn, Schuljahresende, neues Schuljahr, Jahresplan, Kalender, Checkliste, Übersicht, Termine
+> Was jedes Jahr wiederkommt, in der Reihenfolge des Schuljahrs.
+@ kopf Von August bis Juli
+- Die LUSD hat die neuen Klassen: Lies die Datei ein (Kapitel Einstellungen, „LUSD-Datei einlesen“). {import_students}
+- Danach die Klassenleitungen: Sieh unter Einstellungen › Klassenleitungen nach, wer noch fehlt. {assign_class_teachers}
+- Nach den Sommerferien: Bücherausgabe an die Eingangsjahrgänge, nach dem Plan unter Schuljahreswechsel. {edit_lmf_plan}
+- Ab 16. September: Druck das Zugangsbuch des letzten Halbjahrs und hefte es ab (Berichte › Zugangsbuch). {view_stock_books}
+- 1. November: Letzter Liefertermin für Schulbücher. Was bis dahin nicht da ist, wird storniert und kommt aus dem Programm heraus (Kapitel Bestellungen, „Bestelltes Buch kommt nicht“). {view_orders}
+- Januar: Druck die Jahresstatistik für das alte Jahr (Berichte › Statistiken). {view_stats}
+- Ab 16. März: Druck wieder das Zugangsbuch. {view_stock_books}
+- Frühjahr: Sieh nach, was fürs nächste Schuljahr fehlt, und bestell es (Bestellungen › Bestellbedarf). {view_orders}
+- Ab 1. Mai: Die Abschlussklassen stehen unter Abgänger. Druck ihre Kontoauszüge oder schick sie den Klassenleitungen. {view_graduates}
+- Vor den Sommerferien: Büchertausch. Veröffentliche den Plan unter Schuljahreswechsel, dann stimmen die Rückgabedaten. {edit_lmf_plan}
+- Nach dem Büchertausch: Wer noch alte Bücher hat, steht im Mahnwesen. {view_dunning}
 ## Den Scanner benutzen | überall, wo ein Suchfeld steht | perform_actions|inventory_scan|view_books|view_students|view_orders
 ~ Barcode, Strichcode, Handscanner, Datalogic, Kamera, Handy, Tablet, Scanner geht nicht, funktioniert nicht, Tastatur, deutsch, amerikanisch, ß, Bindestrich, umstellen, einrichten, Country Mode
 > Ein neuer Scanner muss zuerst auf deutsche Tastatur gestellt werden.

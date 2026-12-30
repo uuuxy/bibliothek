@@ -1,7 +1,7 @@
 # Leserdatei | students_dir | group
 > Alle, die Bücher bekommen können: Schüler und Kollegium
 ## Einen Leser finden | Leserdatei › Aktive Leser | view_students
-~ Schüler suchen, Lehrer suchen, Kartei
+~ Schüler suchen, Lehrer suchen, Kartei, Kind suchen
 @ karte leserliste
 - Leser suchen: Name, Klasse oder Ausweisnummer.
 - Nach Jahrgang filtern: Zeigt nur einen Jahrgang.
@@ -10,7 +10,7 @@
 - Name: Ein Klick öffnet die Akte.
 * Am Stand siehst du: „Alles ok“, „Überfällig“, „Gesperrt“ oder „Forderung offen“. „Forderung offen“ heißt, ein Schadensersatz ist nicht bezahlt: Bei einem Bibliotheksbuch meldet die Theke dann „Ausleihe blockiert“. „ohne Ausweis“ heißt, die Nummer fehlt.
 ## Leser anlegen: Schüler | Leserdatei › Leser anlegen | view_students+create_students
-~ neuer Schüler, aufnehmen
+~ neuer Schüler, aufnehmen, Kind anlegen, Gastschüler
 @ karte leseranlegen
 1. Klick auf „Leser anlegen“. Die Seite „Schüler anlegen“ öffnet sich, die „Art des Lesers“ steht schon auf Schüler.
 2. Füll die Felder aus und klick oben rechts auf „Speichern“. Danach siehst du die Akte des neuen Schülers.
@@ -23,7 +23,7 @@
 * Die LUSD-ID trägst du nach dem Anlegen in der Akte nach.
 ! Diese Person gibt es bereits: Such sie in der Leserdatei.
 ## Leser anlegen: Kollegium | Leserdatei › Leser anlegen | view_students+create_students
-~ neue Lehrkraft, LiV, Praktikum, Sekretariat, U-plus, Fachbereich
+~ neue Lehrkraft, LiV, Praktikum, Sekretariat, U-plus, Fachbereich, Referendar, Vertretungslehrer
 @ karte kollegiumanlegen
 1. Klick auf „Leser anlegen“ und wähl bei „Art des Lesers“: Lehrkraft, LiV, Praktikum, Sekretariat, U-plus oder Fachbereich. Die Überschrift nennt die gewählte Art.
 2. Füll die Felder aus und klick oben rechts auf „Speichern“. Danach siehst du die Akte der neuen Person.
@@ -40,7 +40,7 @@
 - Abgang: Das Jahr, in dem der Schüler geht. Ein Klick ändert es, „Neu berechnen“ rechnet es aus der Klasse. Bei Kollegen steht es erst, wenn sie ehemalig sind. {edit_students}
 - Akte schließen: Das Kreuz.
 ## Akte: Konto-Status und Sperre | Akte | view_students+lock_students
-~ sperren, entsperren, Ausleihsperre, Schüler sperren, Konto sperren
+~ sperren, entsperren, Ausleihsperre, Schüler sperren, Konto sperren, Kind sperren
 > Zeigt „Aktiv“ oder „Gesperrt“ mit Grund, dazu „Offene Forderungen“. Bei Lehrkräften „Dauerleihe“, und „Ehemalig“, wenn sie die Schule verlassen haben.
 @ klick sperren
 1. Klick links in der Akte auf „Schüler sperren“.
@@ -70,8 +70,15 @@
 * Strg + P (Mac: Cmd + P) druckt die „Ausleih-Quittung“ mit den offenen Ausleihen.
 = Gültig bis: Das Jahr auf dem Ausweis, aus der Klasse gerechnet. Für einen Druck änderbar.
 ! Ohne Ausweisnummer lässt sich keine Karte drucken: Trag sie über „Bearbeiten“ ein.
+## Ausweis verloren oder kaputt | Leserdatei › Name anklicken | view_students
+~ Karte verloren, neuer Ausweis, neue Karte, Ersatzausweis, gestohlen, zerbrochen, unlesbar, neue Nummer, Nummer ändern, ungültig
+> Druck die Karte einfach noch einmal. Nummer, Bücher und Bild bleiben, wie sie sind.
+1. Klick in der Leserdatei auf den Namen.
+2. Klick links in der Akte auf „Ausweis drucken“. Die neue Karte trägt dieselbe Nummer wie die alte.
+! Die alte Karte taucht wieder auf: Beide gelten, denn sie tragen dieselbe Nummer. Wirf die alte weg.
+! Die alte Karte soll nicht mehr gelten, etwa weil sie gestohlen ist: Klick vor dem Drucken auf „Bearbeiten“, trag bei „Ausweisnummer“ eine andere ein und klick auf „Speichern“. Hat sie schon jemand, lehnt das Programm sie ab. Die alte Karte kennt die Theke danach nicht mehr. {edit_students}
 ## Akte: Ausleihen & Vormerkungen | Akte › Ausleihen & Vormerkungen | view_students
-~ geliehene Bücher, was hat der Schüler
+~ geliehene Bücher, was hat der Schüler, was hat das Kind
 > Alle geliehenen Bücher mit Nummer und Rückgabe, darunter die Vormerkungen.
 * Schüler sehen ihre Bücher und Vormerkungen auch selbst, im Katalog unter „Deine Ausleihen“, wenn die Schule es eingeschaltet hat.
 @ karte akteausleihen
@@ -83,7 +90,7 @@
 - Vormerkung löschen: Das Symbol an der Vormerkung. {manage_vormerkungen}
 - Nach Titel sortieren, Nach Rückgabe sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um. Eine Dauerleihe steht bei der Rückgabe hinten.
 ## Akte: Gebühren & Schäden | Akte › Gebühren & Schäden | view_students
-~ Geld, bezahlen, Rechnung, Forderung, Bescheid
+~ Geld, bezahlen, Rechnung, Forderung, Bescheid, Buch bezahlt, Zahlung eintragen, bezahlt eintragen
 > Offene, bezahlte und stornierte Forderungen, darunter die Bescheide.
 @ karte aktegebuehren
 - Bezahlt: Bucht die Forderung aus. {manage_claims}
@@ -91,7 +98,7 @@
 - Bescheid erstellen: Der Brief an die Eltern. {issue_notices}
 - Nachdruck: Druckt denselben Bescheid noch einmal.
 ## Akte: Stammdaten & Adresse | Akte › Bearbeiten | view_students+edit_students
-~ Adresse ändern, Klasse ändern, Name ändern, Ausweisnummer
+~ Adresse ändern, Klasse ändern, Name ändern, Ausweisnummer, Heirat, neuer Name
 > Drei Teile: „Persönliche Daten“, „Schuldaten“ und „Kontaktdaten“.
 @ karte stammdaten
 = Art des Lesers: Ein Schüler bleibt Schüler. Im Kollegium lässt sich die Art wechseln.
@@ -115,7 +122,7 @@
 3. Klick auf „Zusammenführen“. Das lässt sich nicht rückgängig machen.
 * Ausleihen, Gebühren, Vormerkungen, Historie und Foto wandern zum bleibenden Datensatz.
 ## Akte: Löschen | Akte › Stammdaten & Adresse › Gefahrenzone | view_students+delete_students
-~ Schüler löschen, archivieren, entfernen
+~ Schüler löschen, archivieren, entfernen, Kind löschen
 @ klick leserloeschen
 1. Klick auf „Schüler archivieren oder löschen“ (bei Lehrkräften „Kollegen archivieren oder löschen“).
 2. Lies das Fenster („Schüler löschen“ oder „Kollegen löschen“) und klick auf „In den Papierkorb“.
@@ -140,7 +147,7 @@
 * Wer als Schüler im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Vormerkungen enden. Steht jemand später wieder in der Datei, holt der Import die Person zurück und hebt diese Sperre auf. Eine von Hand gesetzte Sperre bleibt.
 * Kollegen markierst du in der Akte (Blatt „Akte: Als ehemalig markieren“). Die Ausleihe sperrt das nicht, nur anmelden geht nicht mehr. {edit_students}
 ## Vielleicht doppelt | Leserdatei › Vielleicht doppelt | view_students+merge_students
-~ doppelt, zweimal, Dublette, gleiche Person, zusammenführen
+~ doppelt, zweimal, Dublette, doppelter Schüler, gleiche Person, zusammenführen
 > Zwei Datensätze, die dieselbe Person sein könnten. Den Reiter gibt es nur, solange das Programm solche Paare findet.
 @ karte doppelt
 - Nicht doppelt: Es sind zwei Menschen. Das Paar kommt nicht wieder.

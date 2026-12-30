@@ -32,23 +32,23 @@ const titel = (benutzer) =>
 describe('Inhalt der Hilfe', () => {
 	it('liest jedes Kapitel mit allen Blättern', () => {
 		expect(KAPITEL.map((k) => [k.id, k.blaetter.length])).toEqual([
-			['start', 8],
+			['start', 9],
 			['suchen', 10],
 			['kiosk', 19],
 			['media_catalog', 16],
 			['druck-center', 4],
 			['schulklassen', 3],
-			['students_dir', 16],
+			['students_dir', 17],
 			['mahnwesen', 6],
 			['graduates', 2],
-			['orders', 7],
+			['orders', 8],
 			['inventory', 5],
 			['berichte', 6],
 			['system-logs', 3],
 			['schuljahr', 5],
 			['systematik', 3],
 			['berechtigungen', 4],
-			['settings', 16],
+			['settings', 17],
 			['kollegium_portal', 6],
 			['schuelerkonto', 4],
 			['ohne', 3],
@@ -232,6 +232,23 @@ describe('Wer findet was in der Hilfe', () => {
 		expect(hinweise(['view_students', 'delete_students'])).toContain('legt sie in den Papierkorb');
 	});
 
+	it('das Blatt zum Schuljahr zeigt je Konto seine Zeilen und fehlt, wenn keine bleibt', () => {
+		/** @param {any} b */
+		const zeilen = (b) =>
+			sichtbareKapitel(b)
+				.flatMap((k) => k.blaetter)
+				.find((x) => x.titel === 'Das Schuljahr: was wann dran ist')
+				?.eintraege.map((e) => e.name);
+		expect(zeilen(admin)?.length).toBe(11);
+		expect(zeilen({ rolle: 'helfer', permissions: ['view_orders'] })).toEqual([
+			'1. November',
+			'Frühjahr'
+		]);
+		expect(zeilen(abWerk('MITARBEITER'))).toContain('Die LUSD hat die neuen Klassen');
+		expect(zeilen({ rolle: 'helfer', permissions: ['perform_actions'] })).toBeUndefined();
+		expect(zeilen(abWerk('KOLLEGIUM'))).toBeUndefined();
+	});
+
 	// Ein Eintrag zeigt sich mit dem Recht des Knopfs oder Menüpunkts, den er nennt, nicht mit dem
 	// eines Nachbarn: der Listenimport an import_export_books, der Export an export_books, die
 	// Schlagworte an edit_keywords, „Signatur anlegen“ an edit_books, die Suche unter Bestellungen an
@@ -355,7 +372,26 @@ describe('Suche in der Hilfe', () => {
 		['Schüler von zu Hause', 'Eigene Bücher ansehen'],
 		['zuhause', 'Eigene Bücher ansehen'],
 		['Automatik', 'Theke: was von selbst geschieht'],
-		['neue Klassenleitung', 'Leser und neues Schuljahr: was von selbst geschieht']
+		['neue Klassenleitung', 'Leser und neues Schuljahr: was von selbst geschieht'],
+		['Was ist wann dran?', 'Das Schuljahr: was wann dran ist'],
+		['Schuljahresende', 'Das Schuljahr: was wann dran ist'],
+		['Wann drucke ich das Zugangsbuch?', 'Das Schuljahr: was wann dran ist'],
+		['LUSD Spalten', 'LUSD-Datei einlesen'],
+		['zu viele neue Schüler', 'LUSD-Datei einlesen'],
+		['Ausweis verloren', 'Ausweis verloren oder kaputt'],
+		['neue Karte', 'Ausweis verloren oder kaputt'],
+		['Bestellung stornieren', 'Bestelltes Buch kommt nicht'],
+		['Kind sperren', 'Akte: Konto-Status und Sperre'],
+		['Kind suchen', 'Einen Leser finden'],
+		['neues Buch eintragen', 'Titel anlegen'],
+		['geschenktes Buch', 'Titel anlegen'],
+		['Buch wieder aufgetaucht', 'Verlust oder Schaden melden'],
+		['Lehrkraft gibt Bücher zurück', 'Lehrkräfte'],
+		['Laptop kaputt', 'Geräte'],
+		['Referendar', 'Leser anlegen: Kollegium'],
+		['Eltern anschreiben', 'Mahnbriefe drucken'],
+		['Zugang sperren', 'Benutzer anlegen oder ändern'],
+		['wer hat was gemacht', 'Verwaltungsprotokoll']
 	])('„%s“ findet zuerst „%s“', (frage, erwartet) => {
 		expect(finde(frage)[0]).toBe(erwartet);
 	});

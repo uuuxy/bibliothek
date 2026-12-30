@@ -9,7 +9,7 @@
 - Zurück bis: Ist kein Exemplar da, der Tag, bis zu dem das nächste zurück sein soll. Ist er vorbei, steht nur „Ausgeliehen“ da.
 * Keine Schulbücher und keine Namen. Wer ein Buch hat, sieht hier niemand.
 ## Monitor im Flur | Adresse unter Einstellungen › Erreichbarkeit & Alarme | -
-~ Bildschirm, Anzeige, Buch des Monats
+~ Bildschirm, Anzeige, Buch des Monats, Fernseher, aufstellen
 > Zeigt von selbst: Buch des Monats, Neu eingetroffen, Beliebt diese Woche. An einem Tag des LMF-Plans dazu: Heute.
 ## Seite für den Händler | Link in der Bestellmail | view_orders
 ~ Bestätigung, Lieferant, Etiketten

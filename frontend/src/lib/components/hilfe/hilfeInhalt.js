@@ -180,13 +180,13 @@ export function sichtbareKapitel(benutzer) {
 	return KAPITEL.map((k) => ({
 		...k,
 		achtung: !k.achtungRecht || darf(k.achtungRecht, benutzer) ? k.achtung : '',
-		blaetter: k.blaetter
-			.filter((b) => darf(b.recht, benutzer))
-			.map((b) => ({
-				...b,
-				eintraege: b.eintraege.filter(sichtbar),
-				hinweise: b.hinweise.filter(sichtbar)
-			}))
+		blaetter: k.blaetter.flatMap((b) => {
+			const eintraege = b.eintraege.filter(sichtbar);
+			const hinweise = b.hinweise.filter(sichtbar);
+			// Fallen alle Zeilen eines Blatts weg, stünde nur seine Überschrift da.
+			const leer = b.eintraege.length > 0 && ![...b.schritte, ...eintraege, ...hinweise].length;
+			return leer || !darf(b.recht, benutzer) ? [] : [{ ...b, eintraege, hinweise }];
+		})
 	})).filter((k) => k.blaetter.length > 0);
 }
 

@@ -18,11 +18,12 @@
 ~ Liste, Ausdruck
 > Druckt, was Reiter, Filter und Suche gerade zeigen. Zählt nicht als Mahnung.
 ## Mahnbriefe drucken | Mahnwesen › Kästchen › Mahnbriefe drucken | view_dunning+send_dunning
-~ Brief an die Eltern, Mahnschreiben
+~ Brief an die Eltern, Mahnschreiben, Eltern anschreiben, Umschlag, Fensterumschlag
 @ klick mahnbriefe
 1. Setz die Kästchen an den Kindern.
 2. Klick unten auf „Mahnbriefe drucken“.
 * Der Druck zählt als Mahnung, höchstens einmal am Tag je Buch. Wer 18 ist, bekommt den Brief selbst.
+* Die Anschrift steht dort, wo ein Fensterumschlag sein Fenster hat. Fehlt sie in der Akte, steht da „Keine Adresse hinterlegt“.
 ## Alle anmahnen (Mail an Klassenleitungen) | Mahnwesen › Alle anmahnen | view_dunning+send_dunning
 ~ Mahnlauf, Sammelmahnung, Klassenlehrer, E-Mail
 @ klick anmahnen

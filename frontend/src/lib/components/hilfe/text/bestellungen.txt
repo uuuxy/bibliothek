@@ -29,6 +29,7 @@
 - Als PDF: Die Bestellliste als Datei zum Ausdrucken.
 - Weitere … anzeigen: Zeigt die nächsten Zeilen.
 * Wie viele fehlen, rechnet das Programm: An den Ausleihen dieses Schuljahres sieht es, welcher Jahrgang das Buch braucht, und zählt die Kinder, die nachrücken. Verliehene und bestellte Bücher zählen als Bestand mit.
+! Ein Schulbuch, das mehrere Jahre beim Kind bleibt, fehlt in der Liste: Setz beim Titel den Haken „Mehrjahresband“ (Kapitel Medienkatalog, „Titel bearbeiten: An der Schule“). Aus der bisherigen Bibliothekssoftware kam er nicht mit.
 * „gerechnet mit den Schulbüchern von … Kinder“: Haben noch nicht alle ihre Schulbücher über das Programm bekommen, ist der Bedarf zu niedrig.
 ## Wareneingang | Bestellungen › Wareneingang | view_orders+receive_deliveries
 ~ Lieferung, einbuchen, angekommen, Zulauf
@@ -40,6 +41,15 @@
 ! Von einem Titel ist erst ein Teil da: Das Kästchen bucht immer alle ein. Kleben die Etiketten schon auf den Büchern, scann die angekommenen an der Theke: Sie meldet „Buch reaktiviert“, und der Rest bleibt in der Liste.
 ! Ins Abholfach legen: Ein eingebuchtes Buch ist vorgemerkt. Leg es ins Abholfach und klick auf „Verstanden“.
 * Was nicht eingebucht ist, steht in keinem Bestandsnachweis.
+## Bestelltes Buch kommt nicht | Bestellungen › Bestellhistorie › Zeile anklicken | view_orders+view_books+delete_copies
+~ Bestellung stornieren, Stornierung, storniert, abbestellen, vergriffen, nicht lieferbar, Liefertermin, November
+> Stornieren kann das Programm nicht. Sag dem Händler ab und lösch die bestellten Exemplare. Sonst zählt der Bestellbedarf sie weiter als vorhanden.
+1. Klick in der Bestellung beim Buch auf „Buchakte öffnen“, dann auf „Exemplare“.
+2. Setz die Kästchen an den Zeilen, an denen „Bestellt“ steht.
+3. Klick unten auf „Löschen“, wähl einen Grund und bestätige.
+* Welchen Grund du wählst, ist egal: Ein Buch, das nie da war, steht weder im Zugangsbuch noch im Abgangsbuch, auch wenn das Fenster es sagt.
+* Die Bestellung bleibt in der Bestellhistorie, wie sie war, mit Menge und Betrag.
+* Bei Schulbüchern der Lernmittelfreiheit ist der 1. November der letzte Liefertermin. Was bis dahin nicht da ist, wird storniert.
 ## Bestellhistorie | Bestellungen › Bestellhistorie | view_orders
 ~ alte Bestellungen, bestellt, Stand
 > Alle abgeschickten Bestellungen mit Datum, Lieferant, Topf, Stand, Exemplaren und Betrag.

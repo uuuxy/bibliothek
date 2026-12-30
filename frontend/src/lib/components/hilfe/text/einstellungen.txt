@@ -44,7 +44,7 @@
 = Vor dem Senden fragen: An heißt, vor der Mail an den Händler nennt ein Fenster Adresse, Exemplare und Summe. Vorgabe an.
 = Bestätigungs-Link gültig: Wie viele Tage der Händler bestätigen kann.
 ## Lieferanten | Einstellungen › Lieferanten | view_orders+manage_suppliers
-~ Händler, Buchhandlung, Kundennummer
+~ Händler, Buchhandlung, Kundennummer, Rabatt
 @ karte elieferanten
 = Name, E-Mail: Der Händler und wohin die Bestellung geht.
 = Kundennummer: Für Lernmittel.
@@ -97,24 +97,48 @@
 1. Unter „LMF-Verlängerung für eine Klasse“: Wähl die Klasse und trag „Neues Rückgabedatum“ ein.
 2. Klick auf „Ausleihen der Klasse verlängern“ und bestätige.
 ## Datenverwaltung | Einstellungen › Datenverwaltung | import_export_books|export_books|import_altsoftware
-~ Import, Export, Übernahme, bisherige Bibliothekssoftware, Excel, CSV, Sicherung
+~ Import, Export, Übernahme, bisherige Bibliothekssoftware, Excel, CSV, Sicherung, exportieren, Download
 @ karte edaten
 - Übernahme aus der bisherigen Bibliothekssoftware: Einmal, in ein leeres Programm. Die Option erscheint nur, solange kein Buch, kein Schüler und keine Ausleihe im Programm steht, auch kein gelöschter Leser im Papierkorb. Konten stören nicht. „Paketdatei auswählen …“, „Passwort der Datei“, „Probelauf starten“, dann „Jetzt übernehmen“. Der Probelauf schreibt nichts. „Protokoll ansehen“ zeigt das Ergebnis. {import_altsoftware}
 - Listenimport nach ISBN und Stückzahl: Legt aus einer Tabelle Titel und Exemplare an. Spalten sind ISBN, Titel, Autor, Fach, Klasse und Bestand; Pflicht ist nur die ISBN. Ohne Kopfzeile erkennt das Programm die Spalten am Inhalt. Je Zeile entsteht ein Titel mit so vielen Exemplaren, wie im Bestand steht, jedes mit einer neuen B-Nummer; ihre Etiketten stehen danach im Druck-Center unter „Fehlende Etiketten“. „CSV- oder Excel-Datei auswählen …“, dann „Liste importieren“. {import_export_books}
 - Katalog als CSV herunterladen: Eine Zeile je Exemplar. {export_books}
 - Offline-Sicherungen einspielen: Immer, wenn ein Rechner der Theke ohne Netz eine Sicherung gespeichert hat; das Programm merkt es nicht selbst. „Sicherungsdateien auswählen“, mehrere auf einmal. Zweimal schadet nicht. {perform_actions}
+## LUSD-Datei einlesen | Einstellungen › LUSD & Versetzung | import_students
+~ LUSD-Import, Schülerdaten, Schülerliste, Bericht, Export, Spalten, Excel, neue Schüler, neue Klassen, neues Schuljahr, zu viele neue Schüler, Vorschau, Fehler, abbrechen
+> Bis „Import finalisieren“ ändert sich nichts. Passt in der Vorschau etwas nicht, hör einfach auf.
+1. Hol in der LUSD unter „Extras › Berichte“ einen „Individuellen Bericht“ über alle Klassen der Schule, mit den Spalten unten. Er kommt als Excel-Datei.
+2. Zieh die Datei in das Feld „LUSD-CSV oder -Excel auswählen oder reinziehen“ und klick auf „Vorschau laden“.
+3. Lies zuerst „Zu klären“. Kreuz unter „Vermutlich dieselbe Person“ an, was wirklich dasselbe Kind ist.
+4. Klapp „Neue Schüler“ und „Ehemalige“ auf und lies ein paar Namen.
+5. Stimmt alles, klick auf „Import finalisieren“. Dann steht da: „Import abgeschlossen, der Bestand ist aktuell“.
+6. Such zwei, drei Schüler in der Leserdatei und sieh nach, ob ihre Klasse stimmt.
+@ kopf Diese Spalten gehören in die Datei
+- Name: „Schueler_Vorname“ und „Schueler_Nachname“. Pflicht.
+- Klasse: „Klassen_Klassenbezeichnung“. Pflicht.
+- Geburtsdatum: „Schueler_Geburtsdatum“. Daran erkennt das Programm jeden Schüler wieder. Ohne diese Spalte lässt es Schüler mit gleichem Namen unverändert.
+- Schuleintritt: „Schueler_Eintritt_AktuelleSchule“. Daran erkennt es ein Kind auch nach einer Namensänderung.
+- Anschrift: „Schueler_Straße“, „Schueler_Postleitzahl“ und „Schueler_Ort“. Für Mahnbrief und Ersatzforderung.
+- Lehrkraft der Klasse: „Klassen_Klassenleitung“. Sie bekommt die Mahnliste ihrer Klasse.
+! Die Datei wird abgelehnt: Die Meldung nennt den Grund und die Zeilen, oft fehlt dort das Geburtsdatum. Eingelesen ist dann nichts. Trag es in der LUSD nach und hol den Bericht noch einmal.
+! Unter „Neue Schüler“ stehen Kinder, die es im Programm schon gibt: Importiere nicht, sonst stehen sie danach doppelt da. Mitten im Schuljahr sind hier nur einzelne normal, zum neuen Schuljahr die neuen Jahrgänge.
+! Unter „Ehemalige“ steht eine ganze Klasse, die es noch gibt: Importiere nicht. Die Klasse fehlt in der Datei. Hol den Bericht noch einmal über alle Klassen.
+! Auffällig viele Ehemalige: Bei der ersten Datei nach der Übernahme aus der bisherigen Bibliothekssoftware kann das stimmen, denn von dort kamen auch Schüler mit, die längst gegangen sind. Sonst fehlen der Datei Klassen.
+! Nicht abgleichbar oder Mehrdeutig: Das Programm weiß nicht, wen die Datei meint, und ändert dort nichts. Meist fehlt in der Akte das Geburtsdatum. Trag es ein und lies die Datei noch einmal ein.
+! Du hast die falsche Datei eingelesen: Lies die richtige ein. Sie holt zurück, wer zu Unrecht unter „Ehemalige“ steht. Das geht 90 Tage lang (einstellbar), danach ist der Name gelöscht.
+* Wer in der Datei fehlt, wird Ehemaliger. Nur Schüler, die du in diesem Programm von Hand angelegt hast, bleiben stehen.
+* Neue Klassen legt der Import selbst an. „5a“, „5 A“ und „05A“ sind für das Programm dieselbe Klasse.
+* Ändere Klasse und Anschrift in der LUSD, nicht im Programm: Der nächste Import überschreibt, was hier steht.
+* Andere Angaben, etwa Konfession oder Förderbedarf, braucht das Programm nicht. Lass sie weg.
+* Die Vorschau hat drei Gruppen, und was leer ist, fehlt. „Zu klären“: Vermutlich dieselbe Person, Nicht abgleichbar, Doppelt in der Datei, Mehrdeutig, Klassenleitungen ohne Konto. „Ändert sich“: Neue Schüler, Zusammengeführt, Klassenwechsel, Rückkehrer, Ehemalige, Klassenleitungen. „Bleibt“: Nicht im Export.
 ## LUSD & Versetzung | Einstellungen › LUSD & Versetzung | import_students|promote_students|manage_school_settings
-~ Schülerdaten, Import, Versetzung, Schuljahreswechsel, neues Schuljahr, Ferien
+~ Versetzung, Klassen hochzählen, Schuljahreswechsel, Sommerferien, Ferien eintragen
 @ karte elusd
-- LUSD-Import: „LUSD-CSV oder -Excel auswählen oder reinziehen“ („Andere Datei wählen“ wechselt sie, „Weitere Datei importieren“ beginnt neu), „Vorschau laden“, prüfen, „Import finalisieren“. Vorher ändert sich nichts. So kommen die Klassen auch ins neue Schuljahr: Trägt die Datei schon die neuen, ist mit dem Import alles getan. {import_students}
+- LUSD-Import: „LUSD-CSV oder -Excel auswählen oder reinziehen“ („Andere Datei wählen“ wechselt sie, „Weitere Datei importieren“ beginnt neu), „Vorschau laden“, prüfen, „Import finalisieren“. Vorher ändert sich nichts. So kommen die Klassen auch ins neue Schuljahr: Trägt die Datei schon die neuen, ist mit dem Import alles getan. Was in die Datei gehört und wann du abbrichst, steht im Blatt „LUSD-Datei einlesen“. {import_students}
 - Vermutlich dieselbe Person: Bestätige Paare nach einer Namensänderung („sicher“, „vermutlich“, „bereits ehemalig“). Ausweis und Bücher bleiben dann. Bei „Neue Schüler“ und „Ehemalige“ zählt ein angekreuztes Paar nicht mit. {import_students}
 - Massenabgang bestätigen & endgültig importieren: Nur wenn auffällig viele Schüler fehlen. Datei genau prüfen. {import_students}
 - Klassen von Hand hochzählen: Notweg, nur wenn die LUSD-Datei noch die alten Klassen trägt. „Vorschau berechnen“, dann „Klassen hochzählen“ und „Ja, unwiderruflich ausführen“. Alle rücken eine Klasse auf, die Abschlussklassen werden Ehemalige. Eine Klasse ohne Jahrgang am Anfang, etwa in der Einführungsphase, bleibt stehen; die Vorschau nennt sie. Es gibt keinen Weg zurück. Sitzenbleiber, einzelne Klassenwechsel und die stehen gebliebenen Klassen korrigiert danach der LUSD-Import. {promote_students}
 - Sommerferien: Beginn und Ende je Jahr. „Jahr aufnehmen“, dann „Sommerferien speichern“. Das Kreuz an der Zeile entfernt einen eigenen Eintrag. Der LMF-Plan endet am Donnerstag vor den Sommerferien und beginnt am ersten Schultag danach. {manage_school_settings}
-* Die Datei muss alle Klassen enthalten. Wer darin fehlt, wird Ehemaliger. Nur Schüler, die du in diesem Programm von Hand angelegt hast, bleiben stehen.
-* Neue Klassen legt der LUSD-Import selbst an. „5a“, „5 A“ und „05A“ sind für das Programm dieselbe Klasse.
 * Stehen die Sommerferien nur noch bis zum nächsten Jahr da, warnt die Betriebsbereitschaft. Die Daten stehen bei kmk.org unter „Ferienregelung“.
-* Die Vorschau hat drei Gruppen, und was leer ist, fehlt. „Zu klären“: Vermutlich dieselbe Person, Nicht abgleichbar, Doppelt in der Datei, Mehrdeutig, Klassenleitungen ohne Konto. „Ändert sich“: Neue Schüler, Zusammengeführt, Klassenwechsel, Rückkehrer, Ehemalige, Klassenleitungen. „Bleibt“: Nicht im Export.
 ## Sicherung | Einstellungen › Sicherung | manage_settings
 ~ Backup, Datensicherung
 = Jede Nacht selbst sichern: Einschalten, wenn der Server der Schule nicht selbst gesichert wird.

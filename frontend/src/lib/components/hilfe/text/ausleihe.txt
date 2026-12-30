@@ -9,9 +9,9 @@
 3. Der Nächste ist dran: Scanne einfach seinen Ausweis.
 ! Falsches Buch gescannt: Scanne es noch einmal. Dann ist es zurückgegeben.
 ! Buch reaktiviert: Das Buch war als verloren oder beschädigt gemeldet. Jetzt ist es wieder im Bestand, ausgeliehen ist es noch nicht. Scanne es noch einmal.
-! Ausweis … ist nicht registriert: Das Programm kennt die Nummer nicht. Such den Leser mit dem Namen.
+! Ausweis … ist nicht registriert: Das Programm kennt die Nummer nicht. Drück zuerst Escape: Die Akte vom Leser davor ist noch offen, und das nächste Buch ginge an ihn. Such dann den Leser mit dem Namen.
 ! Buchexemplar-Barcode … wurde nicht gefunden: Das Programm kennt die Nummer nicht. Leg das Buch zur Seite und frag nach. [bild balken-unbekannt]
-! Nummer … wurde nicht gefunden: Kein Buch und kein Ausweis hat diese Nummer. Leg das Buch zur Seite und frag nach. War es ein Ausweis, such den Leser mit dem Namen.
+! Nummer … wurde nicht gefunden: Kein Buch und kein Ausweis hat diese Nummer. Leg das Buch zur Seite und frag nach. War es ein Ausweis, drück Escape und such den Leser mit dem Namen.
 ! … ist die ISBN vom Verlag: Du hast den Strichcode des Verlags gescannt. Scanne das Etikett der Bibliothek.
 ! Gescannt und NICHT gebucht: Vor diesen Büchern gab es einen Fehler, der Grund steht davor. Scanne die genannten Nummern noch einmal, bevor der nächste Ausweis kommt. [bild balken-nichtgebucht]
 ! Ausleihlimit von … Büchern überschritten: Der Leser hat schon so viele Bücher, wie erlaubt sind. Erst muss eines zurück. Schulbücher zählen nicht mit. [bild balken-limit]
@@ -82,7 +82,7 @@
 * Es gilt genau der Tag, den du einträgst. Wochenenden und Ferien prüft das Programm hier nicht.
 * Zeigst du auf das Datum, steht da „Geliehen am …“, bei einem überfälligen Buch „Überfällig, geliehen am …“.
 ## Verlust oder Schaden melden | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | view_students+report_damage
-~ Buch verloren, Buch kaputt, Wasserschaden, beschädigt, Ersatz
+~ Buch verloren, Buch kaputt, Wasserschaden, beschädigt, Ersatz, gestohlen, nass, wieder aufgetaucht, Geld zurück
 @ klick schaden
 1. Klick an der Buchzeile auf das rote Dreieck („Verlust oder Schaden melden“).
 2. Wähl „Verloren, nicht zurückgegeben“ oder „Beschädigt zurückgegeben“.
@@ -91,7 +91,7 @@
 = Was ist passiert?: Verloren oder beschädigt.
 = Grund: Ein paar Worte, zum Beispiel „Wasserschaden“.
 = Ersatzbetrag: Das Programm schlägt ihn vor, du kannst ihn ändern. Bei 0 € entsteht keine Forderung. Für Geräte gibt es keinen Vorschlag.
-! Das Buch taucht wieder auf: Scanne es an der Theke. Dann ist es wieder im Bestand, und eine unbezahlte Forderung ist storniert.
+! Das Buch taucht wieder auf: Scanne es an der Theke. Dann ist es wieder im Bestand, und eine unbezahlte Forderung ist storniert. Eine bezahlte bleibt stehen. Ob es Geld zurück gibt, entscheidet ihr.
 * Die Ausleihe ist damit beendet, das Buch ist ausgesondert. Die Forderung steht unter „Gebühren & Schäden“ und im Mahnwesen unter „Schadensersatz“. Der Brief an die Eltern ist ein eigener Schritt.
 * Bei Lehrkräften entsteht keine Forderung.
 * Den Ersatzbetrag rechnet das Programm: Ein Buch des Landes kostet im ersten Verleihjahr den vollen Preis, danach 80, 60, 40, 20 und ab dem sechsten 10 Prozent. Ein Buch der Schülerbücherei kostet den vollen Preis.
@@ -117,7 +117,7 @@
 * Zurücknehmen geht ohne Ausweis: Gerät scannen, Zubehör prüfen, „Alles vollständig, weiter“. Danach Escape.
 * Ein Gerät ohne Zubehör ist nach dem Scan gleich gebucht, ohne Fenster.
 ## Lehrkräfte | Ausleihe | perform_actions
-~ Lehrer, Kollegium, Dauerleihe, Klassensatz ausgeben
+~ Lehrer, Kollegium, Dauerleihe, Klassensatz ausgeben, Bücher zurückgeben
 @ klick lehrkraft
 1. Scanne den Ausweis oder tipp den Namen. Unten steht: „Geladen: …“.
 2. Scanne die Bücher.
@@ -191,7 +191,7 @@
 - Rot, Fehlerton: Nichts ist gebucht. Lies den roten Balken unter dem Scanfeld oder das Fenster. [bild farbe-rot]
 * Kein Ton: Das Fenster „Zubehör prüfen“ wartet auf dich.
 ## Ohne Netz weiterarbeiten | Ausleihe | perform_actions
-~ offline, kein Internet, Netz weg, Sicherung
+~ offline, kein Internet, Netz weg, Sicherung, Stromausfall, Strom weg
 @ klick ohnenetz
 1. Oben steht „Keine Verbindung. Scannen geht weiter, die Buchungen folgen von selbst.“ Arbeite weiter.
 2. Scanne den Ausweis. Statt der Akte steht unten nur seine Nummer.

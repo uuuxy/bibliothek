@@ -1,7 +1,7 @@
 # Druck-Center | druck-center | print
 > Etiketten für Bücher und Ausweise für Leser
 ## Buch-Etiketten drucken | Druck-Center › Buch-Etiketten | view_books+edit_copies
-~ Barcode drucken, Etikett, Aufkleber, Rückenetikett, Signatur drucken, Signaturetikett
+~ Barcode drucken, Etikett, Aufkleber, Rückenetikett, Signatur drucken, Signaturetikett, neues Etikett, Etikett kaputt
 @ klick etiketten
 1. Such den Titel, oder wähl „Aus Klasse laden“ und „Buch aus Klasse“. Für viele Bücher auf einmal wähl ein ganzes Fach oder einen Nummernbereich.
 2. Wähl die Exemplare. Bei einem Fach oder Nummernbereich sind es alle.
