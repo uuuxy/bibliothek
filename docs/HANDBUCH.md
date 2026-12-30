@@ -24,11 +24,12 @@ verweisen die §-Angaben hin.
   Schulportal auf; Lehrkräfte suchen in _Mein Portal_. Unter „Deine Ausleihen“ sehen Schüler ihre
   Bücher mit dem Tag der Rückgabe und verlängern sie selbst, so oft und um so viele Tage, wie es dort
   unter dem Schalter steht. Jede Verlängerung zählt, auch eine an der Theke; nicht verlängern lässt sich,
-  worauf ein anderes Kind wartet, was überfällig ist, ein Schulbuch und ein Gerät. In der Suche merken sie
-  Bücher vor, auch wenn noch welche im Regal stehen, höchstens so viele, wie _Max. Ausleihen_ erlaubt. Eine
-  Nachricht bekommt das Kind nicht; „Abholbereit bis“ steht unter „Deine Ausleihen“. Löscht es die
-  Vormerkung, erfährt die Theke das nicht. Lässt der Server den Katalog nur im Schulnetz zu, geht auch
-  das Schülerkonto nur dort. (§16.4)
+  worauf ein anderes Kind wartet und wovon keins im Regal steht, was überfällig ist, ein Schulbuch und ein
+  Gerät. In der Suche merken sie Bücher vor, auch wenn noch welche im Regal stehen, höchstens so viele, wie
+  _Max. Ausleihen_ erlaubt. Eine Nachricht bekommt das Kind nicht; „Abholbereit bis“ steht unter „Deine
+  Ausleihen“. Löscht es die Vormerkung, verschwindet sie von der Liste „Für Schüler zurücklegen“; liegt das
+  Buch schon im Abholfach, erfährt die Theke das nicht. Lässt der Server den Katalog nur im Schulnetz zu,
+  geht auch das Schülerkonto nur dort. (§16.4)
 - **Monitor** (`https://<schule>/monitor`): Buch des Monats hat die meisten Ausleihen in 30 Tagen.
   Schulbücher kommen nicht vor, Klassensätze an Lehrkräfte zählen nicht. Die Folie _Heute_ nennt
   Stunden und Klassen des Tages; der Hinweis aus dem Plan ist dort für alle lesbar. Der Monitor
@@ -97,7 +98,8 @@ _Ausleihe (Theke)_.
   Klick stellt die jüngste Ausleihe nach oben; ein Klick auf „Titel“ ordnet wieder nach dem Titel. (§11)
 - **Bücherliste:** Nach dem ersten Kästchen steht es an allen Karten, und ein Klick kreuzt an, statt
   die Akte zu öffnen. _Liste drucken_ nennt je Buch Titel, Autor, den Standort, wenn es nicht an
-  seinem Platz nach der Signatur steht, und ob es zurzeit da, verliehen oder nicht ausleihbar ist;
+  seinem Platz nach der Signatur steht, und ob es zurzeit da, verliehen oder nicht ausleihbar (gesperrt
+  oder vorgemerkt) ist;
   über der Liste stehen die Suchwörter (§13). Stehen Exemplare unter einer eigenen Signatur, steht das
   Buch auch dort, mit diesen Exemplaren.
 - **Themenliste:** Ein Thema ist ein Schlagwort. _Schlagwort hinzufügen_ in derselben Leiste gibt es

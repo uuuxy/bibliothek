@@ -18,7 +18,7 @@ const anzahlAn = (standorte, standort) =>
 
 /**
  * Was man zurzeit vorfindet. Kein freies Exemplar heißt nicht verliehen: Die übrigen können
- * gesperrt sein oder im Abholfach liegen.
+ * gesperrt, vorgemerkt oder für jemanden zurückgelegt sein.
  * @param {any[]} auflagen
  */
 function zurzeit(auflagen) {

@@ -134,7 +134,7 @@
 5. Hol das Buch aus dem Abholfach und scanne es.
 ! Achtung, dieses Exemplar ist noch für … reserviert: Das Buch liegt für jemand anderen bereit. Es ist nicht ausgeliehen. Leg es zurück ins Abholfach.
 ! Buch vorgemerkt: Es ist für jemand anderen reserviert: Du hast das letzte aus dem Regal bei offener Akte gescannt. Es ist nicht ausgeliehen. Leg es ins Abholfach.
-! Reserviertes Exemplar … zurück ins Regal räumen: Das Kind hat ein anderes Exemplar bekommen. Das Buch aus dem Abholfach kommt ins Regal.
+! Reserviertes Exemplar … zurück ins Regal räumen: Das Kind hat ein anderes Exemplar bekommen. Das Buch aus dem Abholfach kommt ins Regal. Steht dort „bleibt im Abholfach, jetzt für …“, lass es liegen.
 ! Du hast bei offenem Fenster weiter gescannt: Diese Bücher sind nicht gebucht. Klick auf „Verstanden“ und scanne sie noch einmal.
 * Ist das Schülerkonto eingeschaltet, merken Schüler auch selbst vor, im Katalog unter dem Buch. Bis wann es bereitliegt, steht dort unter „Deine Ausleihen“.
 * Es liegt drei Tage bereit. Fällt der letzte auf ein Wochenende oder in die Ferien, gilt der nächste Schultag. Holt es niemand ab, bekommt es von selbst der Nächste auf der Warteliste.
@@ -187,7 +187,7 @@
 @ kopf Was sie bedeuten
 - Grün, zwei Töne abwärts: Ausgeliehen. [bild farbe-gruen]
 - Grün, zwei Töne aufwärts: Zurückgegeben oder Ausweis erkannt.
-- Orange, Fehlerton: Das Buch war bei jemand anderem oder als verloren gemeldet. Zurückgenommen ist es, ausgeliehen noch nicht. [bild farbe-orange]
+- Orange, Fehlerton: Ausgeliehen ist noch nichts. Das Buch war bei jemand anderem oder als verloren gemeldet, dann ist es jetzt zurückgenommen. Oder es ist für jemand anderen vorgemerkt. [bild farbe-orange]
 - Orange, zwei Töne abwärts: Das Schulbuch ist ausgeliehen, aber lies die orange Zeile.
 - Orange, zwei Töne aufwärts: Ohne Netz gemerkt. Gebucht wird, wenn die Verbindung zurück ist.
 - Rot, Fehlerton: Nichts ist gebucht. Lies den roten Balken unter dem Scanfeld oder das Fenster. [bild farbe-rot]
