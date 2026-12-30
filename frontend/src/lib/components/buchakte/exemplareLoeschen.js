@@ -1,8 +1,8 @@
 /**
  * Exemplare löschen, in der Buchakte, in der Buchmaske und im Bücherstapel: Der Dialog fragt nach
  * dem Grund, vorgewählt „Alter Bestand"; das Exemplar wird ausgesondert und steht mit diesem Grund im
- * Abgangsbuch (DELETE /api/buecher/exemplare/{id}). Ein verliehenes lehnt der Server ab und nennt
- * den Weg über die Leserakte.
+ * Abgangsbuch (DELETE /api/buecher/exemplare/{id}), außer es war nur bestellt: Dann kam es nie in den
+ * Bestand. Ein verliehenes lehnt der Server ab und nennt den Weg über die Leserakte.
  */
 import { melde } from '../../../inventur/lib/store.svelte.js';
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
@@ -11,17 +11,31 @@ import { fehlertext } from '../../utils/fehlertext.js';
 import { anzahlText } from '../../utils/format.js';
 
 /**
+ * Was mit den Exemplaren geschieht, ein Satz.
+ * @param {number} anzahl @param {number} bestellt
+ */
+function folgeDesLoeschens(anzahl, bestellt) {
+	if (bestellt === anzahl)
+		return anzahl === 1
+			? 'Es ist nur bestellt und kommt nicht ins Abgangsbuch'
+			: 'Sie sind nur bestellt und kommen nicht ins Abgangsbuch';
+	if (anzahl === 1) return 'Es kommt mit diesem Grund ins Abgangsbuch';
+	const satz = 'Sie kommen mit diesem Grund ins Abgangsbuch';
+	if (bestellt === 0) return satz;
+	return `${satz}, außer ${bestellt === 1 ? 'dem bestellten' : `den ${bestellt} bestellten`}`;
+}
+
+/**
  * Fragt nach dem Grund für die genannten Exemplare.
  * @param {string[]} barcodes
+ * @param {number} bestellt so viele davon sind nur bestellt (exemplarZahlen)
  * @returns {Promise<string | null>} der Grund, null: abgebrochen
  */
-export async function frageGrundFuerExemplare(barcodes) {
+export async function frageGrundFuerExemplare(barcodes, bestellt) {
 	const eines = barcodes.length === 1;
 	const wahl = await loeschenMitGrund({
 		titel: eines ? `Exemplar ${barcodes[0]} löschen?` : `${barcodes.length} Exemplare löschen?`,
-		text: eines
-			? 'Es kommt mit diesem Grund ins Abgangsbuch'
-			: 'Sie kommen mit diesem Grund ins Abgangsbuch'
+		text: folgeDesLoeschens(barcodes.length, bestellt)
 	});
 	return wahl?.grund ?? null;
 }

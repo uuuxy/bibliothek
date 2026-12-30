@@ -5,6 +5,7 @@
 		loescheExemplareMitGrund,
 		loescheExemplarMitGrund
 	} from './exemplareLoeschen.js';
+	import { exemplarZahlen } from './exemplarStatus.js';
 	import { erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
@@ -75,7 +76,7 @@
 	/** Lag es im Abholfach, wartet die Vormerkung wieder: Dann lädt die Akte neu. @param {any} ex */
 	async function loescheExemplar(ex) {
 		if (loescht.has(ex.id)) return;
-		const grund = await frageGrundFuerExemplare([ex.barcode_id]);
+		const grund = await frageGrundFuerExemplare([ex.barcode_id], exemplarZahlen([ex]).bestellt);
 		if (!grund) return;
 		loescht.add(ex.id);
 		try {
@@ -94,7 +95,8 @@
 		const ids = markiert.filter((id) => !loescht.has(id));
 		if (ids.length === 0) return;
 		const barcodes = ids.map((id) => exemplare.find((e) => e.id === id)?.barcode_id ?? id);
-		const grund = await frageGrundFuerExemplare(barcodes);
+		const { bestellt } = exemplarZahlen(exemplare.filter((e) => ids.includes(e.id)));
+		const grund = await frageGrundFuerExemplare(barcodes, bestellt);
 		if (!grund) return;
 		for (const id of ids) loescht.add(id);
 		const geloescht = await loescheExemplareMitGrund(ids, grund);

@@ -45,6 +45,7 @@ const buch = (nr, titel, autor, mehr = {}) => ({
 	signatur: `Tie / ${autor.slice(0, 3)}`,
 	titel_signatur: `Tie / ${autor.slice(0, 3)}`,
 	standort: '',
+	im_bestand: true,
 	...mehr
 });
 /** @type {Record<string, any>} */
@@ -53,6 +54,7 @@ const BESTAND = {
 	'B-40007': buch('7', 'Der Wald im Winter', 'Beispiel, Anna', { standort: 'Magazin' }),
 	'B-40013': buch('13', 'Die Insel der Vögel', 'Muster, Mara', { signatur: '' }),
 	'B-40014': buch('14', 'Die Insel der Vögel', 'Muster, Mara', { titel_id: 't13' }),
+	'B-40020': buch('20', 'Der neue Atlas', 'Neu, Nele', { im_bestand: false }),
 	'B-40099': buch('99', 'Altes Buch', 'Alt, Alma', { ausgesondert: true })
 };
 /** Zu einer Nummer oder Kennung: wartet, bis der Test die Antwort gibt. @type {Record<string, Promise<any>>} */
@@ -426,6 +428,16 @@ describe('Bücherstapel: umstellen und löschen', () => {
 			['/api/buecher/exemplare/e13', '{"grund":"AUSSORTIERT"}'],
 			['/api/buecher/exemplare/e7', '{"grund":"AUSSORTIERT"}']
 		]);
+	});
+
+	it('nimmt ein Buch, das noch als bestellt geführt wird, vom Abgangsbuch aus', async () => {
+		render(Buecherstapel);
+		await scanne('B-40004', 'B-40020');
+		await waitFor(() => expect(nummern()).toHaveLength(2));
+		await klicke('Löschen');
+		expect(bestaetigungStore.anfrage?.text).toBe(
+			'Sie kommen mit diesem Grund ins Abgangsbuch, außer dem bestellten'
+		);
 	});
 
 	it('sperrt „Löschen“, solange es läuft', async () => {

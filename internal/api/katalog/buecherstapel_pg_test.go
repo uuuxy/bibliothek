@@ -71,21 +71,39 @@ func stellenAus(t *testing.T, rec *httptest.ResponseRecorder) (int, map[string]r
 	return antwort.Geaendert, je
 }
 
-func TestBuecherstapel_ScanBringtDieGanzeZeile(t *testing.T) {
-	s := legeStapelAn(t)
+// erkenne scannt eine Nummer und liefert die Zeile dazu.
+func (s stapel) erkenne(t *testing.T, code string) *service.ExemplarTreffer {
+	t.Helper()
 	rec := httptest.NewRecorder()
 	s.srv.ExemplarErkennen(repository.NewKatalogAbfragen(s.pool))(rec,
-		httptest.NewRequest(http.MethodGet, "/api/buecher/exemplare/erkennen?code=B-40013", nil))
+		httptest.NewRequest(http.MethodGet, "/api/buecher/exemplare/erkennen?code="+code, nil))
 	var antwort exemplarErkennenAntwort
 	if err := json.Unmarshal(rec.Body.Bytes(), &antwort); err != nil {
 		t.Fatalf("Status %d: %v", rec.Code, err)
 	}
+	return antwort.Treffer
+}
+
+func TestBuecherstapel_ScanBringtDieGanzeZeile(t *testing.T) {
+	s := legeStapelAn(t)
 	// Die Signatur ist die des Exemplars; die des Titels steht daneben, für „Signatur des Titels nehmen“.
 	soll := &service.ExemplarTreffer{ID: s.insel, TitelID: s.inselTitel, Barcode: "B-40013", Titel: "Die Insel der Vögel",
 		Autor: "Muster, Mara", ISBN: "9783060158423", CoverURL: "/uploads/insel.jpg",
-		Signatur: "KS 11 / Mus", TitelSignatur: "Nat / Mus", Standort: "Magazin"}
-	if abweichung := cmp.Diff(soll, antwort.Treffer); abweichung != "" {
+		Signatur: "KS 11 / Mus", TitelSignatur: "Nat / Mus", Standort: "Magazin", ImBestand: true}
+	if abweichung := cmp.Diff(soll, s.erkenne(t, "B-40013")); abweichung != "" {
 		t.Errorf("Zeile zum Scan (-soll +ist):\n%s", abweichung)
+	}
+}
+
+// Das Etikett klebt schon, die Lieferung ist noch nicht verbucht: Das Löschfenster sagt dann nicht
+// „kommt ins Abgangsbuch“, denn dort steht nur, was im Bestand war.
+func TestBuecherstapel_BestelltesIstNichtImBestand(t *testing.T) {
+	s := legeStapelAn(t)
+	if _, err := s.pool.Exec(t.Context(), `UPDATE buecher_exemplare SET bestellstatus = 'bestellt', ist_ausleihbar = false WHERE id = $1`, s.pferd); err != nil {
+		t.Fatal(err)
+	}
+	if treffer := s.erkenne(t, "B-40004"); treffer == nil || treffer.ImBestand || treffer.Ausgesondert {
+		t.Errorf("bestelltes Exemplar: %+v, erwartet weder im Bestand noch ausgesondert", treffer)
 	}
 }
 

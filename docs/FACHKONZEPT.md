@@ -1357,7 +1357,8 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   unsicherer, sein Bestätigungsknopf stünde, wo eben geklickt wurde (M3, Dialogs). Der Server löscht
   nur verliehene Exemplare, die der Dialog bestätigt hat; wurde eines danach ausgeliehen, bleibt sein
   Titel oder das Löschen endet mit 409. „Exemplar löschen“ in der Buchakte fragt nach demselben Grund
-  und verweist bei einem verliehenen Exemplar auf „Verlust oder Schaden melden“. Belegt:
+  und verweist bei einem verliehenen Exemplar auf „Verlust oder Schaden melden“; ein nur bestelltes nimmt
+  sein Satz vom Abgangsbuch aus, auch im Bücherstapel (`buchakte/exemplareLoeschen.js`). Belegt:
   `internal/api/katalog/titel_loeschen_pg_test.go`, `internal/repository/titel_loeschen_samt_ausleihen_pg_test.go`,
   `internal/repository/aussonderungsgrund_zwilling_pg_test.go`.
 - **Zugangsbuch** (Menüpunkt „Berichte“): Welche Exemplare in einem Zeitraum in den Bestand

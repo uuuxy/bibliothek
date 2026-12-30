@@ -74,7 +74,8 @@
 	/** @param {any} ex */
 	async function loescheExemplar(ex) {
 		if (loescht.has(ex.id)) return;
-		const grund = await frageGrundFuerExemplare([ex.barcode_id]);
+		// Bestellte führt die Liste nicht.
+		const grund = await frageGrundFuerExemplare([ex.barcode_id], 0);
 		if (!grund) return;
 		loescht.add(ex.id);
 		try {

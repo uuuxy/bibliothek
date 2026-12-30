@@ -7,6 +7,7 @@
 		frageGrundFuerExemplare,
 		loescheExemplareMitGrund
 	} from '../buchakte/exemplareLoeschen.js';
+	import { exemplarZahlen } from '../buchakte/exemplarStatus.js';
 	import BuchCover from '../ui/BuchCover.svelte';
 	import Button from '../ui/Button.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
@@ -76,7 +77,10 @@
 	let loescht = $state(false);
 	async function loesche() {
 		const ids = markiert.map((b) => b.id);
-		const grund = await frageGrundFuerExemplare(markiert.map((b) => b.barcode));
+		const grund = await frageGrundFuerExemplare(
+			markiert.map((b) => b.barcode),
+			exemplarZahlen(markiert).bestellt
+		);
 		if (!grund) return;
 		loescht = true;
 		stapel.entferne(await loescheExemplareMitGrund(ids, grund));

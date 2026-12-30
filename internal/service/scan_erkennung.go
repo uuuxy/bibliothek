@@ -26,6 +26,9 @@ type ExemplarTreffer struct {
 	Signatur      string `json:"signatur"`
 	TitelSignatur string `json:"titel_signatur"`
 	Standort      string `json:"standort"`
+	// ImBestand ist falsch bei einem bestellten Exemplar, das noch nicht eingetroffen ist, und bei
+	// einem ausgesonderten, wie in der Exemplarliste des Titels.
+	ImBestand bool `json:"im_bestand"`
 }
 
 // ErkenneExemplar löst einen Wert zu einem Exemplar auf (findeExemplarZumScan); nil, wenn
@@ -43,6 +46,7 @@ func ErkenneExemplar(ctx context.Context, katalogAbfragen exemplarErkennung, tex
 		Ausgesondert: exemplar.IstAusgesondert,
 		Titel:        exemplar.Titel, Autor: exemplar.Autor, ISBN: exemplar.ISBN, CoverURL: exemplar.CoverURL,
 		Signatur: exemplar.Signatur, TitelSignatur: exemplar.TitelSignatur, Standort: exemplar.Standort,
+		ImBestand: exemplar.ImBestand,
 	}, nil
 }
 

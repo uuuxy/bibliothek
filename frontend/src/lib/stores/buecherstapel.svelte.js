@@ -15,7 +15,8 @@ import { satzZurUnbekanntenNummer } from '../utils/unbekannteNummer.js';
 /**
  * Ein Buch im Stapel, wie die Erkennung es liefert (service.ExemplarTreffer).
  * @typedef {{ id: string, titel_id: string, barcode: string, titel: string, autor: string,
- *   isbn: string, cover_url: string, signatur: string, titel_signatur: string, standort: string
+ *   isbn: string, cover_url: string, signatur: string, titel_signatur: string, standort: string,
+ *   im_bestand: boolean
  * }} Stapelbuch
  */
 

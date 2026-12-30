@@ -47,7 +47,7 @@
 1. Klick in der Bestellung beim Buch auf „Buchakte öffnen“, dann auf „Exemplare“.
 2. Setz die Kästchen an den Zeilen, an denen „Bestellt“ steht.
 3. Klick unten auf „Löschen“, wähl einen Grund und bestätige.
-* Welchen Grund du wählst, ist egal: Ein Buch, das nie da war, steht weder im Zugangsbuch noch im Abgangsbuch, auch wenn das Fenster es sagt.
+* Welchen Grund du wählst, ist egal: Ein Buch, das nie da war, steht weder im Zugangsbuch noch im Abgangsbuch.
 * Die Bestellung bleibt in der Bestellhistorie, wie sie war, mit Menge und Betrag.
 * Bei Schulbüchern der Lernmittelfreiheit ist der 1. November der letzte Liefertermin. Was bis dahin nicht da ist, wird storniert.
 ## Bestellhistorie | Bestellungen › Bestellhistorie | view_orders

@@ -27,7 +27,7 @@ describe('frageGrundFuerExemplare', () => {
 
 	it('nennt das eine Exemplar und liefert den Grund', async () => {
 		vi.mocked(loeschenMitGrund).mockResolvedValue({ grund: 'BESCHAEDIGUNG', zusatz: false });
-		expect(await frageGrundFuerExemplare(['B-7'])).toBe('BESCHAEDIGUNG');
+		expect(await frageGrundFuerExemplare(['B-7'], 0)).toBe('BESCHAEDIGUNG');
 		expect(loeschenMitGrund).toHaveBeenCalledWith({
 			titel: 'Exemplar B-7 löschen?',
 			text: 'Es kommt mit diesem Grund ins Abgangsbuch'
@@ -36,11 +36,27 @@ describe('frageGrundFuerExemplare', () => {
 
 	it('zählt mehrere und liefert bei Abbrechen null', async () => {
 		vi.mocked(loeschenMitGrund).mockResolvedValue(null);
-		expect(await frageGrundFuerExemplare(['B-1', 'B-2'])).toBeNull();
+		expect(await frageGrundFuerExemplare(['B-1', 'B-2'], 0)).toBeNull();
 		expect(loeschenMitGrund).toHaveBeenCalledWith({
 			titel: '2 Exemplare löschen?',
 			text: 'Sie kommen mit diesem Grund ins Abgangsbuch'
 		});
+	});
+
+	// Ein bestelltes Exemplar trägt kein Zugangsdatum, das Abgangsbuch führt es nicht.
+	it.each([
+		[['B-1'], 1, 'Es ist nur bestellt und kommt nicht ins Abgangsbuch'],
+		[['B-1', 'B-2'], 2, 'Sie sind nur bestellt und kommen nicht ins Abgangsbuch'],
+		[['B-1', 'B-2'], 1, 'Sie kommen mit diesem Grund ins Abgangsbuch, außer dem bestellten'],
+		[
+			['B-1', 'B-2', 'B-3'],
+			2,
+			'Sie kommen mit diesem Grund ins Abgangsbuch, außer den 2 bestellten'
+		]
+	])('nimmt bestellte vom Abgangsbuch aus: %j, bestellt %i', async (barcodes, bestellt, text) => {
+		vi.mocked(loeschenMitGrund).mockResolvedValue(null);
+		await frageGrundFuerExemplare(barcodes, bestellt);
+		expect(vi.mocked(loeschenMitGrund).mock.calls[0][0].text).toBe(text);
 	});
 });
 

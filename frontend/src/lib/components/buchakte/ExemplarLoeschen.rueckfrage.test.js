@@ -44,4 +44,33 @@ describe('Buchakte: die Rückfrage zum Löschen der Markierten', () => {
 		});
 		expect(apiFetch, 'abgebrochen: kein DELETE').not.toHaveBeenCalled();
 	});
+
+	// Gezählt werden nur die markierten: B-3 ist auch bestellt und steht nicht zur Wahl.
+	it('nimmt ein bestelltes vom Abgangsbuch aus, an der Karte wie unter den Markierten', async () => {
+		const exemplare = [true, false, false].map((imBestand, i) => ({
+			id: `e${i + 1}`,
+			barcode_id: `B-${i + 1}`,
+			ist_ausleihbar: imBestand,
+			ist_verfuegbar: true,
+			im_bestand: imBestand
+		}));
+		const screen = render(BuchakteExemplare, {
+			props: { exemplare, titel: { id: 't-1', title: 'Momo' }, ladeAlles: () => {} }
+		});
+		const satz = async (/** @type {HTMLElement} */ knopf) => {
+			vi.mocked(loeschenMitGrund).mockClear();
+			await fireEvent.click(knopf);
+			await waitFor(() => expect(loeschenMitGrund).toHaveBeenCalledOnce());
+			return vi.mocked(loeschenMitGrund).mock.calls[0][0].text;
+		};
+		const [imHaus, bestellt] = screen.getAllByRole('button', { name: 'Exemplar löschen' });
+		expect(await satz(imHaus)).toBe('Es kommt mit diesem Grund ins Abgangsbuch');
+		expect(await satz(bestellt)).toBe('Es ist nur bestellt und kommt nicht ins Abgangsbuch');
+
+		await fireEvent.click(screen.getByLabelText('Exemplar B-1 auswählen'));
+		await fireEvent.click(screen.getByLabelText('Exemplar B-2 auswählen'));
+		expect(await satz(screen.getByRole('button', { name: 'Löschen' }))).toBe(
+			'Sie kommen mit diesem Grund ins Abgangsbuch, außer dem bestellten'
+		);
+	});
 });
