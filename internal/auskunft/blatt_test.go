@@ -9,6 +9,7 @@ import (
 
 	"bibliothek/internal/pdf"
 	"bibliothek/internal/pdftest"
+	"bibliothek/internal/repository"
 )
 
 // Das Blatt schreibt jede Art eines Lesers aus. Die Arten stehen in den Prüffällen, die Server
@@ -95,5 +96,25 @@ func TestBlatt_StatusMitUmlautUndUnbekanntesAbgangsjahr(t *testing.T) {
 	}
 	if !slices.ContainsFunc(texte, func(z string) bool { return strings.Contains(z, "Status: übergeben") }) {
 		t.Errorf("„Status: übergeben“ fehlt: %q", texte)
+	}
+}
+
+// Was die Datenbank als Kennwort speichert, steht auf dem Blatt in Worten.
+func TestBlatt_KennwoerterStehenInWorten(t *testing.T) {
+	for _, f := range []struct{ kennwort, blatt, worte string }{
+		{"nicht_zurueckgegeben", dsgvoSchadensart(string(repository.SchadensArtNichtZurueck)), "nicht zurückgegeben"},
+		{"beschaedigt", dsgvoSchadensart(string(repository.SchadensArtBeschaedigt)), "beschädigt"},
+		{"umgebucht", dsgvoNachbuchErgebnis(repository.NachbuchUmgebucht), "lag bei jemand anderem, dort zurückgenommen und neu ausgeliehen"},
+		{"nur_reaktiviert", dsgvoNachbuchErgebnis(repository.NachbuchNurReaktiviert), "Buch war abgeschrieben und ist wieder im Umlauf"},
+		{"nicht_gebucht", dsgvoNachbuchErgebnis(repository.NachbuchNichtGebucht), "nicht gebucht"},
+		{"veraltet", dsgvoNachbuchErgebnis(repository.NachbuchVeraltet), "nicht gebucht, weil es schon eine neuere Buchung gab"},
+		{"bereits_ausgeliehen", dsgvoNachbuchErgebnis(repository.NachbuchBereitsAusgeliehen), "war schon ausgeliehen"},
+		{"zurueckgegeben", dsgvoNachbuchErgebnis(repository.NachbuchZurueckgegeben), "zurückgegeben"},
+		{"ausleiher", dsgvoNachbuchRolle("ausleiher"), "ausleihende Person"},
+		{"vorbesitzer", dsgvoNachbuchRolle("vorbesitzer"), "zuvor ausleihende Person"},
+	} {
+		if f.blatt != f.worte {
+			t.Errorf("%s: auf dem Blatt steht %q, erwartet %q", f.kennwort, f.blatt, f.worte)
+		}
 	}
 }

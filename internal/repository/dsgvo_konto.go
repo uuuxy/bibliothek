@@ -109,6 +109,11 @@ const dsgvoKontoEreignisseSQL = `
 	       AND lower(details->>'email') = lower($2) AND zeitstempel >= $3)
 	ORDER BY zeitstempel DESC, id`
 
+const dsgvoKlassenleitungenSQL = `
+	SELECT klasse FROM klassen_lehrer_mapping
+	WHERE lower(lehrer_email) = lower($1)
+	ORDER BY klasse COLLATE deutsch`
+
 // LadeDSGVOZugangskonto liest das Konto, das auf diesen Leser zeigt, samt allem, was daran
 // hängt. Ohne Konto: nil, kein Fehler.
 func LadeDSGVOZugangskonto(ctx context.Context, q Datenbank, leserID string) (*DSGVOZugangskonto, error) {
@@ -123,10 +128,7 @@ func LadeDSGVOZugangskonto(ctx context.Context, q Datenbank, leserID string) (*D
 		return nil, fmt.Errorf("zugangskonto: %w", err)
 	}
 
-	if k.Klassenleitungen, err = sammle(ctx, q, `
-		SELECT klasse FROM klassen_lehrer_mapping
-		WHERE lower(lehrer_email) = lower($1)
-		ORDER BY klasse COLLATE deutsch`, func(r pgx.Rows) (string, error) {
+	if k.Klassenleitungen, err = sammle(ctx, q, dsgvoKlassenleitungenSQL, func(r pgx.Rows) (string, error) {
 		var klasse string
 		return klasse, r.Scan(&klasse)
 	}, k.Email); err != nil {

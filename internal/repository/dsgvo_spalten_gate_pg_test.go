@@ -23,6 +23,8 @@ func TestDSGVOAuskunft_KenntJedeSpalte(t *testing.T) {
 		person     = "die Person, um die es geht"
 		gegenstand = "Titel oder Modell und die Nummer stehen ausgeschrieben da"
 		personal   = "das Konto, das gebucht hat: Angabe über eine andere Person"
+		umfang     = "der Bestand, den die Inventur zählt; er steht als scope_label da"
+		inventur   = "das Ergebnis der Inventur, keine Angabe über die Person"
 	)
 	_, reservierungen, _ := strings.Cut(dsgvoAnfragenSQL, "UNION ALL")
 	quellen := map[string]struct {
@@ -60,7 +62,8 @@ func TestDSGVOAuskunft_KenntJedeSpalte(t *testing.T) {
 			"erstellt_am":       "derselbe Tag wie brief_datum",
 		}},
 		"nachbuch_meldungen": {dsgvoNachbuchSQL, map[string]string{
-			"id": kennung, "idempotency_key": kennung, "exemplar_id": gegenstand,
+			"id": kennung, "idempotency_key": kennung,
+			"exemplar_id":             "die gescannte Nummer steht ausgeschrieben da",
 			"vorbesitzer_schueler_id": "steht als Rolle da",
 			"erstellt_am":             "wann das Programm die Zeile schrieb; gescannt wurde am gescannt_am",
 			"quittiert_von":           personal,
@@ -82,6 +85,20 @@ func TestDSGVOAuskunft_KenntJedeSpalte(t *testing.T) {
 		}},
 		"klassensatz_reservierungen": {reservierungen, map[string]string{
 			"id": kennung, "titel_id": gegenstand, "angefordert_von": person, "idempotenz_schluessel": kennung,
+		}},
+		"klassen_lehrer_mapping": {dsgvoKlassenleitungenSQL, map[string]string{
+			"lehrer_email": "steht als E-Mail beim Konto", "erstellt_am": "wann das Programm die Zeile schrieb",
+		}},
+		"inventur_sessions": {dsgvoEigeneVorgaengeSQL, map[string]string{
+			"id": kennung, "gestartet_von": person, "scope_type": umfang, "scope_signatur": umfang,
+			"scope_genau": umfang, "scope_subject": umfang, "scope_grade": umfang,
+			"abgeschlossen_am": inventur, "verloren_gemeldet": inventur, "erfasst_gemeldet": inventur, "verworfen": inventur,
+		}},
+		"sitzungen": {dsgvoEigeneVorgaengeSQL, map[string]string{
+			"id": kennung, "benutzer_id": person,
+			"passwort_pruefwert":   "das Geheimnis, an dem der Server die Anmeldung prüft",
+			"laeuft_ab":            "wann die Anmeldung von selbst endet; mit ihr verschwindet die Zeile",
+			"passwort_geprueft_am": "wann der Server das Passwort zuletzt beim Anmeldedienst prüfte",
 		}},
 	}
 	for _, q := range testdaten.DSGVOLeserQuellen {

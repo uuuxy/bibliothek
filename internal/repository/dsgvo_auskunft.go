@@ -10,6 +10,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -233,13 +235,24 @@ const dsgvoNachbuchSQL = `
 		WHERE ausleiher_schueler_id = $1 OR vorbesitzer_schueler_id = $1
 		ORDER BY gescannt_am DESC`
 
+// forderungAmBuch trifft, was eine Meldung über die Forderung am Buch sagt. Sie gehört dem, der es als
+// verloren gemeldet hatte, und das ist selten die Person, die danach mit ihm an der Theke steht. Die
+// eigenen Forderungen und Bescheide nennt die Auskunft in ihren Abschnitten.
+var forderungAmBuch = regexp.MustCompile(`; Forderung über [^€]*€ storniert|Die Forderung über [^€]*€ ist storniert\. ?|Die Forderung steht auf Bescheid .*$`)
+
 // LadeDSGVONachbuchMeldungen liest die Nachbuch-Meldungen, in denen die Person als Ausleiher
 // oder Vorbesitzer steht. Nach der Tilgung findet die Abfrage nichts mehr: Beide
 // Personenspalten sind dann NULL.
 func LadeDSGVONachbuchMeldungen(ctx context.Context, q Datenbank, id string) ([]DSGVONachbuchZeile, error) {
 	return sammle(ctx, q, dsgvoNachbuchSQL, func(r pgx.Rows) (DSGVONachbuchZeile, error) {
 		var m DSGVONachbuchZeile
-		return m, r.Scan(&m.Rolle, &m.Ausweis, &m.Barcode, &m.Ergebnis, &m.Grund, &m.GescanntAm, &m.QuittiertAm)
+		if err := r.Scan(&m.Rolle, &m.Ausweis, &m.Barcode, &m.Ergebnis, &m.Grund, &m.GescanntAm, &m.QuittiertAm); err != nil {
+			return m, err
+		}
+		if m.Grund != nil {
+			*m.Grund = strings.TrimSpace(forderungAmBuch.ReplaceAllString(*m.Grund, ""))
+		}
+		return m, nil
 	}, id)
 }
 
@@ -296,13 +309,17 @@ const dsgvoProtokollSQL = `
 		LEFT JOIN geraete g ON l.tabelle = 'ausleihen' AND g.id = l.datensatz_id
 		WHERE (l.tabelle = 'schueler' AND l.datensatz_id = $1::uuid)
 		   OR (l.tabelle <> 'benutzer' AND l.details->>'schueler_id' = $1::text)
+		   OR (l.tabelle = 'schadensfaelle' AND l.datensatz_id IN (SELECT id FROM schadensfaelle WHERE schueler_id = $1::uuid))
+		   OR (l.tabelle = 'schadensersatz_bescheide' AND l.datensatz_id IN (SELECT id FROM schadensersatz_bescheide WHERE schueler_id = $1::uuid))
 		ORDER BY ` + sqlProtokollJuengsteZuerst
 
 // LadeDSGVOProtokollEintraege liest jeden Eintrag der Datensatz-Historie, der den Leser nennt: die
 // Einträge an seiner Leserzeile (datensatz_id) und die jeder anderen Tabelle, die seine Kennung
 // in details tragen — Ausleihe und Rückgabe (datensatz_id ist dort das Exemplar oder Gerät), die
 // Stornierung einer Forderung, die Spur einer Ausleihe, Forderung oder Vormerkung, deren Titel
-// gelöscht wurde. Den Löscheintrag eines Zugangskontos liest LadeDSGVOFruehereZugangskonten.
+// gelöscht wurde. Die Bezahlung einer Forderung und die Rückgabe nach der Übergabe eines Bescheids
+// tragen sie nicht und werden über die Forderung und den Bescheid gefunden. Den Löscheintrag eines
+// Zugangskontos liest LadeDSGVOFruehereZugangskonten.
 func LadeDSGVOProtokollEintraege(ctx context.Context, q Datenbank, id string) ([]DSGVOProtokollZeile, error) {
 	return sammle(ctx, q, dsgvoProtokollSQL, func(r pgx.Rows) (DSGVOProtokollZeile, error) {
 		var e DSGVOProtokollZeile

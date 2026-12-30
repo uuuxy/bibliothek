@@ -27,13 +27,16 @@ type dsgvoVorgangsArt struct{ tabelle, aktion, merker string }
 var dsgvoVorgaenge = map[dsgvoVorgangsArt]string{
 	{"ausleihen", "CHECKOUT", ""}:                                             "Ausleihe",
 	{"ausleihen", "RETURN", ""}:                                               "Rückgabe",
+	{"ausleihen", "UPDATE", ""}:                                               "Als gesucht gemeldet",
 	{"ausleihen", "DELETE", repository.ProtokollAktionTitelMitAusleihe}:       "Titel gelöscht, während das Buch ausgeliehen war",
 	{"schueler", "UPDATE", "soft_delete"}:                                     "Leserdatensatz in den Papierkorb gelegt",
 	{"schueler", "DELETE", "purge"}:                                           "Leserdatensatz endgültig gelöscht",
 	{"schueler", "ZUSAMMENGEFUEHRT", "zusammenfuehren"}:                       "Mit einem zweiten Datensatz derselben Person zusammengeführt",
 	{"schueler", "dsgvo_auskunft", ""}:                                        "Auskunft nach Art. 15 DSGVO erteilt",
 	{"schadensfaelle", "STORNIERUNG", ""}:                                     "Forderung storniert",
-	{"schadensfaelle", "STORNIERUNG", "rueckgabe"}:                            "Forderung storniert, weil das Buch zurück ist",
+	{"schadensfaelle", "STORNIERUNG", "rueckgabe"}:                            "Forderung storniert, weil das Buch oder Gerät zurück ist",
+	{"schadensfaelle", "ZAHLUNG", ""}:                                         "Forderung bezahlt",
+	{"schadensersatz_bescheide", "UPDATE", ""}:                                "Buch oder Gerät nach der Übergabe des Bescheids zurückgegeben",
 	{"schadensfaelle", "DELETE", repository.ProtokollAktionTitelMitForderung}: "Titel gelöscht, während eine Forderung offen war",
 	{"vormerkungen", "DELETE", repository.ProtokollAktionTitelMitBezug}:       "Titel gelöscht, während eine Vormerkung offen war",
 }
@@ -42,12 +45,16 @@ var dsgvoVorgaenge = map[dsgvoVorgangsArt]string{
 // schreibt. Das Blatt nennt den Vorgang in eigenen Worten und lässt sie weg; jeder andere
 // kontext steht hinter dem Vorgang.
 var dsgvoProgrammSaetze = map[string]bool{
-	"Soft-Delete Routine":                                           true,
-	"Gebühr storniert":                                              true,
-	"Forderung storniert: das Buch ist zurück":                      true,
-	"Titel gelöscht, Buch war zu diesem Zeitpunkt verliehen":        true,
-	"Titel gelöscht, es stand noch eine unbezahlte Forderung offen": true,
-	"Titel gelöscht, eine Vormerkung stand noch offen":              true,
+	"Soft-Delete Routine":                       true,
+	"Als gesucht gemeldet":                      true,
+	"Gebühr storniert":                          true,
+	"Gebühr bezahlt":                            true,
+	"Forderung storniert: das Buch ist zurück":  true,
+	"Forderung storniert: das Gerät ist zurück": true,
+	"Rückgabe nach Übergabe, die Schulaufsicht ist unverzüglich zu informieren": true,
+	"Titel gelöscht, Buch war zu diesem Zeitpunkt verliehen":                    true,
+	"Titel gelöscht, es stand noch eine unbezahlte Forderung offen":             true,
+	"Titel gelöscht, eine Vormerkung stand noch offen":                          true,
 }
 
 // dsgvoVerwaltungsVorgaenge nennt je Aktion des Verwaltungsprotokolls (audit_logs) die Worte
