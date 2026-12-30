@@ -55,7 +55,7 @@
 		{
 			pfad: '/monitor',
 			name: 'Bibliotheks-Monitor',
-			wer: 'Endlos-Slideshow für den Bildschirm im Flur'
+			wer: 'Endlos-Slideshow für den Bildschirm im Flur, ohne Anmeldung'
 		}
 	]);
 	let kopiert = $state('');
@@ -132,8 +132,7 @@
 	<section class="mt-6" aria-labelledby="oeffentliche-seiten">
 		<h3 id="oeffentliche-seiten" class="text-on-surface text-title-medium">Öffentliche Seiten</h3>
 		<p class="text-on-surface-variant text-sm mt-1">
-			Ohne Anmeldung erreichbar und ohne Menüpunkt: Diese Adressen weitergeben oder auf dem
-			Flur-Bildschirm eintragen
+			Im Menü stehen sie nicht: Diese Adressen weitergeben oder auf dem Flur-Bildschirm eintragen
 		</p>
 		<ul class="mt-3 space-y-2">
 			{#each oeffentlicheSeiten as seite (seite.pfad)}

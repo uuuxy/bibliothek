@@ -18,4 +18,10 @@ describe('ErreichbarkeitKategorie, öffentliche Seiten', () => {
 	it('sagt ohne Schülerkonto, dass es ohne Anmeldung geht', () => {
 		expect(beimKatalog({})).toBe('für Schüler, Eltern und Kollegium, ohne Anmeldung');
 	});
+
+	it('sagt nur an der Seite selbst, ob sie ohne Anmeldung geht, nicht über beiden', () => {
+		const seite = render(ErreichbarkeitKategorie, { daten: { schuelerkonto_aktiv: true } });
+		const angaben = seite.getAllByText(/ohne Anmeldung/i).map((e) => e.textContent?.trim());
+		expect(angaben).toEqual(['Endlos-Slideshow für den Bildschirm im Flur, ohne Anmeldung']);
+	});
 });
