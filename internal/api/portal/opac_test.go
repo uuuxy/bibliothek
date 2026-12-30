@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
@@ -45,5 +46,13 @@ func TestOPACTitel_ReiheUndSprache(t *testing.T) {
 	}
 	if strings.Contains(string(ohne), "reihe") || strings.Contains(string(ohne), "sprache") {
 		t.Errorf("Antwort %s, erwartet beide Schlüssel nur mit Wert", ohne)
+	}
+}
+
+// Der Rückgabetag ist der Tag in der Schule: Kurz nach Mitternacht ist es in UTC noch der Vortag.
+func TestOPACTitel_RueckgabetagInDerSchulzeit(t *testing.T) {
+	kurzNachMitternacht := time.Date(2031, time.February, 11, 23, 30, 0, 0, time.UTC)
+	if got := opacTitelAus(repository.KatalogTreffer{ZurueckBis: &kurzNachMitternacht}).ZurueckBis; got != "2031-02-12" {
+		t.Errorf("zurueck_bis = %q, erwartet 2031-02-12", got)
 	}
 }

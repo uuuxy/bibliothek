@@ -81,6 +81,11 @@ describe('AusleiheKategorie: Schülerkonto im Katalog', () => {
 			max_verlaengerungen_schueler: 0,
 			frist_verlaengerung_tage: 14
 		});
+		// Die Null ist erlaubt: Sonst hielte das Speichern mit „mindestens 1“ an.
+		const [auftrag] = /** @type {any[]} */ (vi.mocked(speichereKategorie).mock.calls[0]);
+		expect(auftrag.zahlen).toContainEqual(
+			expect.objectContaining({ schluessel: 'max_verlaengerungen_schueler', min: 0 })
+		);
 	});
 
 	it('hält das Speichern nicht mit einem Feld auf, das niemand sieht', async () => {

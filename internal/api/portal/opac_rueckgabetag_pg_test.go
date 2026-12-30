@@ -50,10 +50,11 @@ func TestOPACSuche_Rueckgabetag(t *testing.T) {
 		aendern string
 	}
 	const (
-		gesperrt   = `UPDATE buecher_exemplare SET ist_ausleihbar = false WHERE id = $1`
-		gesucht    = `UPDATE ausleihen SET gesucht_seit = now() WHERE exemplar_id = $1`
-		dauerleihe = `UPDATE ausleihen SET ist_handapparat = true WHERE exemplar_id = $1`
-		zurueck    = `UPDATE ausleihen SET rueckgabe_am = now() WHERE exemplar_id = $1`
+		gesperrt     = `UPDATE buecher_exemplare SET ist_ausleihbar = false WHERE id = $1`
+		ausgesondert = `UPDATE buecher_exemplare SET ist_ausgesondert = true, aussonderung_grund = 'VERLUST' WHERE id = $1`
+		gesucht      = `UPDATE ausleihen SET gesucht_seit = now() WHERE exemplar_id = $1`
+		dauerleihe   = `UPDATE ausleihen SET ist_handapparat = true WHERE exemplar_id = $1`
+		zurueck      = `UPDATE ausleihen SET rueckgabe_am = now() WHERE exemplar_id = $1`
 	)
 	for i, fall := range []struct {
 		name      string
@@ -68,6 +69,7 @@ func TestOPACSuche_Rueckgabetag(t *testing.T) {
 		{"überfällig und eins mit Tag", []exemplar{{tage: -2}, {tage: 8}}, 8},
 		{"gesucht", []exemplar{{tage: 5, aendern: gesucht}}, ohneTag},
 		{"gesperrt", []exemplar{{tage: 5, aendern: gesperrt}}, ohneTag},
+		{"ausgesondert und eins mit Tag", []exemplar{{tage: 5, aendern: ausgesondert}, {tage: 30}}, 30},
 		{"Dauerleihe", []exemplar{{tage: 5, aendern: dauerleihe}}, ohneTag},
 		{"Dauerleihe und eins mit Tag", []exemplar{{tage: 5, aendern: dauerleihe}, {tage: 30}}, 30},
 		{"schon zurück", []exemplar{{tage: 5, aendern: zurueck}}, ohneTag},

@@ -281,7 +281,9 @@ func TestSchuelerkonto_Verlaengern(t *testing.T) {
 	}
 	const vormerken = `INSERT INTO vormerkungen (titel_id, schueler_id) SELECT e.titel_id, $2
 		FROM ausleihen a JOIN buecher_exemplare e ON e.id = a.exemplar_id WHERE a.id = $1`
+	const inDieAbschlussklasse = `UPDATE leser SET klasse = '10R1' FROM ausleihen a WHERE a.id = $1 AND leser.id = a.schueler_id`
 	ueberfaellig := schulzeit.TagesEnde(schulzeit.Jetzt().AddDate(0, 0, -3))
+	hinterDenFerien := inZehnTagen.AddDate(2, 0, 0)
 	for _, fall := range []struct {
 		name, ausleiheID string
 		gezeigt          time.Time
@@ -298,6 +300,8 @@ func TestSchuelerkonto_Verlaengern(t *testing.T) {
 			"Dieses Buch ist überfällig. Bitte bring es in die Bibliothek."},
 		{"gesucht", lege("Gesucht", `UPDATE ausleihen SET gesucht_seit = now() WHERE id = $1`, inZehnTagen), inZehnTagen,
 			http.StatusConflict, "Dieses Buch lässt sich nur an der Theke verlängern"},
+		{"in der Abschlussklasse", lege("Zuletzt", inDieAbschlussklasse, hinterDenFerien), hinterDenFerien,
+			http.StatusConflict, "Vor den Sommerferien geht es nicht länger"},
 		{"bei Tom", testdaten.LegeAusleiheMitFristAn(t, f.pool, tom, "Bei Tom", inZehnTagen), inZehnTagen,
 			http.StatusNotFound, "Dieses Buch ist schon zurückgegeben"},
 	} {

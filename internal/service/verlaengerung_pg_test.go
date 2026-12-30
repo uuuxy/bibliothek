@@ -237,6 +237,39 @@ func TestVerlaengereEigeneAusleihe_NurEigeneLaufende(t *testing.T) {
 	}
 }
 
+// Bucht die Theke das Buch zurück, während das Kind verlängert, findet der Auftrag keine laufende Ausleihe
+// mehr, und die Frist bleibt. Die Rückgabe liegt vor dem letzten Vorgang des Kindes, wie eine
+// nachgebuchte: Sonst hielte schon ihr Stempel an der Leserzeile den Auftrag auf.
+func TestVerlaengereEigeneAusleihe_RueckgabeImSelbenAugenblick(t *testing.T) {
+	f := legeVerlaengernFallAn(t, "2", "21")
+	frist := testdaten.FristEnde(2031, time.February, 12)
+	ausleihe := testdaten.LegeAusleiheMitFristAn(t, f.pool, f.mia, "Buch", frist)
+	f.aendere(t, `UPDATE leser SET letzter_vorgang_am = now() + interval '1 hour' WHERE id = $1`, f.mia)
+	theke, err := f.pool.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Verwerfe(context.Background(), theke)
+	if _, err := theke.Exec(t.Context(), `UPDATE ausleihen SET rueckgabe_am = now() WHERE id = $1`, ausleihe); err != nil {
+		t.Fatalf("zurückbuchen: %v", err)
+	}
+	ergebnis := make(chan error, 1)
+	go func() {
+		_, err := VerlaengereEigeneAusleihe(context.Background(), f.pool, f.mia, ausleihe, frist, verlaengernJetzt)
+		ergebnis <- err
+	}()
+	warteAufWartende(t, f.pool, theke, 1)
+	if err := theke.Commit(t.Context()); err != nil {
+		t.Fatalf("Rückgabe abschließen: %v", err)
+	}
+	if err := <-ergebnis; !errors.Is(err, ErrNichtGefunden) {
+		t.Errorf("Verlängern = %v, erwartet ErrNichtGefunden", err)
+	}
+	if got := testdaten.LadeFrist(t, f.pool, ausleihe); !got.Equal(frist) || f.zaehleVerlaengerungen(t, ausleihe) != 0 {
+		t.Errorf("Frist %v, erwartet unverändert %v und keine gezählte Verlängerung", got, frist)
+	}
+}
+
 // Zwei Klicks zugleich, etwa an zwei Geräten: Einer verlängert, der andere erfährt die neue Frist. Die
 // gesperrte Ausleihe hält beide auf, bis beide unterwegs sind.
 func TestVerlaengereEigeneAusleihe_ZweiKlicksZugleich(t *testing.T) {
