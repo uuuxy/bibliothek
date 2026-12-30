@@ -123,4 +123,24 @@ test.describe('Lehrerportal: Schulbücher je Fach', () => {
 		expect(körper.length).toBeGreaterThan(1000);
 		expect(körper.subarray(0, 5).toString()).toBe('%PDF-');
 	});
+
+	test('Am Handy steht der Name des Fachs über den Zahlen, und keine liegt über „Als PDF“', async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await uiLogin(page, LEHRER_EMAIL);
+		await page.goto('/mein-portal');
+		await page.getByRole('tab', { name: 'Schulbücher' }).click();
+		const karte = page.getByRole('button', { name: new RegExp(FACH) });
+		const name = karte.getByText(FACH, { exact: true });
+
+		for (const breite of [360, 390, 1280]) {
+			await page.setViewportSize({ width: breite, height: 844 });
+			await expect(name, `${breite} px`).toBeVisible();
+			const ueberlauf = () => karte.evaluate((k) => k.scrollWidth - k.clientWidth);
+			await expect.poll(ueberlauf, `Zeile bei ${breite} px`).toBeLessThanOrEqual(0);
+			const gekuerzt = await name.evaluate((n) => n.scrollWidth - n.clientWidth);
+			expect(gekuerzt, `Name bei ${breite} px`).toBeLessThanOrEqual(0);
+		}
+	});
 });

@@ -39,8 +39,8 @@
 	const rasterID = $derived(`schulbuecher-${(fach.fach || 'ohne-fach').replace(/\s+/g, '-')}`);
 </script>
 
-<div class="border-b border-outline-variant last:border-b-0">
-	<div class="flex items-center justify-between gap-4 py-3">
+<div class="@container border-b border-outline-variant last:border-b-0">
+	<div class="flex items-start justify-between gap-4 py-3 @lg:items-center">
 		<!-- Die ganze Zeile schaltet um, nicht nur das Dreieck: Das Ziel ist so groß wie die
 		     Aussage, die es betrifft (wie in KlassenKarte). -->
 		<button
@@ -48,20 +48,26 @@
 			onclick={onToggle}
 			aria-expanded={offen}
 			aria-controls={rasterID}
-			class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg py-1 text-left"
+			class="flex min-w-0 flex-1 cursor-pointer items-start gap-3 rounded-lg py-1.5 text-left @lg:items-center @lg:py-1"
 		>
 			<Icon
 				name="expand_more"
 				class="text-on-surface-variant transition-transform {offen ? '' : '-rotate-90'}"
 			/>
-			<span class="inline-flex min-w-26 shrink-0">
-				<StatusChip ton="tonal" text={bestand} />
-			</span>
-			<span class="truncate text-base font-medium text-on-surface">{name}</span>
-			<span class="shrink-0 text-sm tabular-nums text-on-surface-variant">
-				{formatZahl(fach.titel)} Titel{fach.verliehen
-					? ` · ${formatZahl(fach.verliehen)} verliehen`
-					: ''}
+			<!-- Ohne Platz für alles in einer Zeile stehen die Zahlen unter dem Namen (M3 Lists:
+			     „supporting text below the label text“), Pfeil und „Als PDF“ neben ihm. -->
+			<span class="flex min-w-0 flex-1 flex-col gap-1 @lg:flex-row @lg:items-center @lg:gap-3">
+				<span class="inline-flex min-w-26 shrink-0">
+					<StatusChip ton="tonal" text={bestand} />
+				</span>
+				<span class="text-base font-medium wrap-break-word text-on-surface @max-lg:order-first">
+					{name}
+				</span>
+				<span class="text-sm tabular-nums text-on-surface-variant">
+					{formatZahl(fach.titel)} Titel{fach.verliehen
+						? ` · ${formatZahl(fach.verliehen)} verliehen`
+						: ''}
+				</span>
 			</span>
 		</button>
 
