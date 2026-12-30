@@ -155,6 +155,38 @@ describe('Anmeldung: der Grund einer Ablehnung', () => {
 	});
 });
 
+// Die Karte teilt sich das Personal mit den Schülern (AnmeldeKarte.svelte).
+describe('Anmeldung: Karte', () => {
+	afterEach(() => {
+		authStore.isLoggingIn = false;
+		authStore.abmeldeHinweis = null;
+	});
+
+	it('sagt dem Browser und der Handy-Tastatur, was in die Felder gehört', () => {
+		const k = render(Anmeldung);
+		const name = k.getByLabelText('E-Mail');
+		expect(name.getAttribute('autocomplete')).toBe('email');
+		expect(name.getAttribute('autocapitalize')).toBe('none');
+		expect(name.getAttribute('spellcheck')).toBe('false');
+		const passwort = k.getByLabelText('Passwort');
+		expect(passwort.getAttribute('type')).toBe('password');
+		expect(passwort.getAttribute('autocomplete')).toBe('current-password');
+	});
+
+	it('nimmt „Anmelden“ nicht noch einmal an, solange die Antwort aussteht', () => {
+		authStore.isLoggingIn = true;
+		const k = render(Anmeldung);
+		expect(k.getByRole('button', { name: 'Anmelden …' })).toHaveProperty('disabled', true);
+	});
+
+	it('nennt eine Abmeldung, die der Server nicht bestätigt hat', () => {
+		authStore.abmeldeHinweis = 'Die Abmeldung ist noch nicht bestätigt';
+		const k = render(Anmeldung);
+		const hinweise = k.getAllByRole('status').map((e) => e.textContent?.trim());
+		expect(hinweise).toContain('Die Abmeldung ist noch nicht bestätigt');
+	});
+});
+
 // Der Fokus steht sofort im E-Mail-Feld. Käme er erst nach einer Zeit, spränge er mitten in der
 // Eingabe zurück, und das Passwort landete im E-Mail-Feld.
 describe('Anmeldung: Fokus', () => {

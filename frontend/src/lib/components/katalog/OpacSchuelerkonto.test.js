@@ -122,11 +122,11 @@ async function suche(seite) {
 	await seite.findByRole('heading', { name: 'Tschick' });
 }
 
-/** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite @param {string} [passwort] */
-async function meldeAn(seite, passwort = 'geheim') {
+/** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite @param {string} [passwort] @param {string} [name] */
+async function meldeAn(seite, passwort = 'geheim', name = 'mia.muster') {
 	const tippe = (/** @type {string} */ feld, /** @type {string} */ value) =>
 		fireEvent.input(seite.getByLabelText(feld), { target: { value } });
-	await tippe('Benutzername', 'mia.muster');
+	await tippe('Benutzername', name);
 	await tippe('Passwort', passwort);
 	await fireEvent.click(seite.getByRole('button', { name: 'Anmelden' }));
 }
@@ -255,12 +255,25 @@ describe('Katalog mit Schülerkonto: Anmeldung', () => {
 	/** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
 	const schickeLeerAb = (seite) => fireEvent.click(seite.getByRole('button', { name: 'Anmelden' }));
 
-	it('sagt am leeren Feld, was fehlt, und fragt den Server nicht', async () => {
+	it('führt zum leeren Feld, sagt dort, was fehlt, und fragt den Server nicht', async () => {
 		const seite = await oeffneKatalog();
+		const [name, passwort] = ['Benutzername', 'Passwort'].map((feld) => seite.getByLabelText(feld));
+		passwort.focus();
 		await schickeLeerAb(seite);
-
 		expect(seite.getByText('Bitte deinen Benutzernamen eintragen')).toBeTruthy();
+		expect(document.activeElement).toBe(name);
+
+		await fireEvent.input(name, { target: { value: 'mia.muster' } });
+		await schickeLeerAb(seite);
+		expect(seite.getByText('Bitte dein Passwort eintragen')).toBeTruthy();
+		expect(document.activeElement).toBe(passwort);
 		expect(anfragen('POST', `${KONTO}/anmelden`)).toHaveLength(0);
+	});
+
+	it('nimmt den Benutzernamen auch mit dem Leerzeichen, das die Handy-Tastatur anhängt', async () => {
+		const seite = await oeffneKatalog();
+		await meldeAn(seite, 'geheim', 'mia.muster ');
+		await seite.findByText('Mia Muster, Klasse 07A');
 	});
 
 	/** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
@@ -332,6 +345,18 @@ describe('Katalog mit Schülerkonto: Anmeldung', () => {
 		expect(seite.queryByRole('searchbox')).toBeNull();
 		expect(seite.queryByRole('alert')).toBeNull();
 		await kommeHinein(seite);
+	});
+
+	it('zeigt dem Nächsten kein Konto, das erst nach dem Verlassen der Seite ankommt', async () => {
+		const seite = await oeffneKatalog();
+		const antworte = haltAuf('laden');
+		await meldeAn(seite);
+		await waitFor(() => expect(anfragen('GET', KONTO)).toHaveLength(1));
+		await verlasseSeite();
+		await antworte(antwort(meinKonto()));
+
+		expect(seite.queryByText('Mia Muster, Klasse 07A')).toBeNull();
+		expect(seite.getByRole('button', { name: 'Anmelden' })).toHaveProperty('disabled', false);
 	});
 
 	it('lässt die Anmeldung des Nächsten laufen, wenn die Antwort an den Vorigen kommt', async () => {
@@ -445,6 +470,18 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		await verlasseSeite();
 		await antworte(antwort({}, 201));
 		expect(meldung()).toBeUndefined();
+	});
+
+	it('sagt es, wenn das Buch vorgemerkt ist und nur die neue Liste nicht kommt', async () => {
+		const seite = await oeffneKatalog();
+		await oeffneSuche(seite);
+		server.laden = () => antwort({ error: 'Nicht erreichbar' }, 503);
+		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
+		await waitFor(() =>
+			expect(snackbars.toasts.map((t) => t.message)).toContain(
+				'Vorgemerkt, die Liste konnte nicht neu geladen werden'
+			)
+		);
 	});
 
 	it('sagt dem Nächsten nichts, wenn die neue Liste des Vorigen erst nach dem Verlassen scheitert', async () => {
