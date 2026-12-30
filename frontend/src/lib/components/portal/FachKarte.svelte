@@ -12,8 +12,9 @@
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
-	import KlassenBuchKachel from '../../../inventur/lib/components/admin/KlassenBuchKachel.svelte';
-	import { RASTER_ABSTAND } from '../../../inventur/lib/components/BuchKarte.svelte';
+	import KlassenBuchKachel, {
+		KLASSEN_RASTER
+	} from '../../../inventur/lib/components/admin/KlassenBuchKachel.svelte';
 	import { anzahlText, formatZahl, zulaufSatz } from '../../utils/format.js';
 
 	/**
@@ -85,12 +86,8 @@
 
 	{#if offen}
 		<!-- Umbrechendes Raster, kein Karussell, wie bei den Klassensätzen: Pfeile auf :hover
-		     gibt es am Tablet nicht. Abstand wie im Katalog (RASTER_ABSTAND). -->
-		<div
-			id={rasterID}
-			class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] {RASTER_ABSTAND} pt-1 pb-6"
-			data-testid="schulbuecher-raster"
-		>
+		     gibt es am Tablet nicht. -->
+		<div id={rasterID} class="{KLASSEN_RASTER} pt-1 pb-6" data-testid="schulbuecher-raster">
 			{#each buecher as book (book.id)}
 				<KlassenBuchKachel
 					titel={book}

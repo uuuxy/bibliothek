@@ -75,9 +75,12 @@ const CODE = /^\.{0,2}\/|^data:|https?:\/\/|^[^\s\p{Lu}]+$/u;
 // „Use forward slashes, as appropriate, in computer file paths and URLs.“
 const ADRESSE = /[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\/[^\s()]*|(?:[\w-]+\/)+[\w-]+\.[a-z]{2,4}\b/gu;
 
+// Auch eine Klasse mit eigenem Wert ist Code: grid-cols-[repeat(auto-fill,minmax(11rem,1fr))].
+const KLASSE = /[\w@:-]+-\[[^\]\s]+\]/g;
+
 /** @param {string} roh @returns {string[]} */
 function nebenzeichen(roh) {
-	const t = roh.replace(/\s+/g, ' ').trim();
+	const t = roh.replace(KLASSE, '').replace(/\s+/g, ' ').trim();
 	// CSS: eine Eigenschaft, eine Funktion, ein Selektor mit :not( oder eine Media-Query.
 	if (/^[a-z-]+: |^[a-z-]+\(|:not\(|^\([a-z-]+(?::| [<>])/.test(t)) return [];
 	const funde = [...t.matchAll(/\(([^()]*)\)/g)]
@@ -261,6 +264,9 @@ describe('Satzzeichen in den Texten der Oberfläche', () => {
 		for (const gut of ['transform: scale({…});', 'input:not([type="file"])', '(width < 80rem)'])
 			expect(nebenzeichen(gut), gut).toEqual([]);
 		expect(nebenzeichen('calc({…}px + 1rem)')).toEqual([]);
+		const raster = 'grid @min-[23rem]:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]';
+		expect(nebenzeichen(raster)).toEqual([]);
+		expect(nebenzeichen(`${raster} (optional)`)).toEqual(['Klammer (optional)']);
 		expect(nebenzeichen('Notiz (optional)')).toEqual(['Klammer (optional)']);
 		expect(nebenzeichen('Schüler/in')).toEqual(['Schrägstrich']);
 	});

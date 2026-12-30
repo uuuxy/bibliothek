@@ -1,6 +1,7 @@
 <script>
-	import KlassenBuchKachel from '$lib/components/admin/KlassenBuchKachel.svelte';
-	import { RASTER_ABSTAND } from '$lib/components/BuchKarte.svelte';
+	import KlassenBuchKachel, {
+		KLASSEN_RASTER
+	} from '$lib/components/admin/KlassenBuchKachel.svelte';
 	import { sortiereNachFachUndTitel } from '$lib/titelSortierung.js';
 	import Button from '../../../../lib/components/ui/Button.svelte';
 	import Icon from '../../../../lib/components/ui/Icon.svelte';
@@ -45,7 +46,7 @@
 <!-- Eine Zeile je Klasse, ausklappbar: Die Zeile sagt, welche Klassen es gibt und wie viele
      Bücher ihr Satz hat; das Raster zeigt den Satz der einen Klasse, die man gerade ansieht.
      Mit zwanzig ausgebreiteten Sätzen wäre die Klassenliste nicht mehr zu überblicken. -->
-<div class="class-group border-b border-outline-variant last:border-b-0">
+<div class="class-group @container border-b border-outline-variant last:border-b-0">
 	<div class="flex items-center justify-between gap-4 py-3">
 		<!-- Die ganze Zeile schaltet um, nicht nur ein kleines Dreieck: Das Ziel ist so
 		     gross wie die Aussage, die es betrifft. -->
@@ -61,8 +62,9 @@
 				class="text-on-surface-variant transition-transform {offen ? '' : '-rotate-90'}"
 			/>
 			<!-- Feste Mindestbreite: Sonst steht der Chip bei „28 Bücher" breiter als bei „5 Bücher",
-			     und der Klassenname rutscht je Zeile nach rechts. -->
-			<span class="inline-flex min-w-26 shrink-0">
+			     und der Klassenname rutscht je Zeile nach rechts. In der schmalen Karte (Handy unter
+			     390 px) nur so breit wie „28 Bücher": Vom Klassennamen bliebe sonst „0…". -->
+			<span class="inline-flex min-w-19 shrink-0 @min-[18rem]:min-w-26">
 				<StatusChip
 					ton="tonal"
 					text="{group.books.length} {group.books.length === 1 ? 'Buch' : 'Bücher'}"
@@ -104,12 +106,8 @@
 	{#if offen}
 		<!-- Umbrechendes Raster statt waagerechtem Karussell: Ein Karussell legt den größeren
 		     Teil eines Satzes außerhalb des Bildes ab. M3 sieht es für das Stöbern in
-		     Bildmaterial vor, nicht für das Prüfen eines Bestands. Abstand wie im Katalog
-		     (RASTER_ABSTAND). -->
-		<div
-			id={rasterID}
-			class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] {RASTER_ABSTAND} pt-1 pb-6"
-		>
+		     Bildmaterial vor, nicht für das Prüfen eines Bestands. -->
+		<div id={rasterID} class="{KLASSEN_RASTER} pt-1 pb-6">
 			{#each sortierteTitel as book (book.id)}
 				<KlassenBuchKachel
 					titel={book}

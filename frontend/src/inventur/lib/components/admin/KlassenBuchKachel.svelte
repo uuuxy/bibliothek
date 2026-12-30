@@ -5,11 +5,23 @@
      wie „Auflagen in der Klasse" versteckt sich nicht hinter dem Zeigen, das es am Tablet nicht
      gibt. ISBN, Prüfdatum und Stift fehlen: Hier zählt, was die Klasse hat und ob der
      Bestand reicht. -->
+<script module>
+	import { KACHEL, RASTER_ABSTAND } from '../BuchKarte.svelte';
+
+	/** Das Raster dieser Kacheln in Klassensätzen und Portal, gemessen an der Karte (@container):
+	 *  mindestens 176 px je Buch. Passen keine zwei davon, stehen am Handy zwei schmalere
+	 *  nebeneinander wie im Medienkatalog (BuchRasterStartseite), unter 260 px Platz eins. */
+	export const KLASSEN_RASTER = `grid grid-cols-1 @min-[16.25rem]:grid-cols-2 @min-[23rem]:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] ${RASTER_ABSTAND}`;
+
+	/** Nur in der schmalen Karte ist die Kachel selbst das Maß: Rand des Platzhalters und Lage des
+	 *  Bestands folgen dort der Kachel des Medienkatalogs (@max-[12rem]). */
+	const HUELLE = `group @max-[23rem]:@container ${KACHEL}`;
+</script>
+
 <script>
 	import BuchCover from '../../../../lib/components/ui/BuchCover.svelte';
 	import BestandChip from '../BestandChip.svelte';
 	import CoverEinblendung from '../CoverEinblendung.svelte';
-	import { KACHEL } from '../BuchKarte.svelte';
 	import {
 		auflagenDerKlasse,
 		auflagenAufschluesselung
@@ -84,12 +96,12 @@
 			/>
 		</div>
 		<CoverEinblendung titel={titel.title} fach={titel.subject} nummer={titel.isbn} />
-		<div class="absolute inset-x-2 bottom-2 flex">
+		<div class="absolute inset-x-2 bottom-2 flex @max-[12rem]:inset-x-1 @max-[12rem]:bottom-1">
 			<BestandChip gesamt={titel.gesamt} verfuegbar={titel.verfuegbar} imZulauf={titel.imZulauf} />
 		</div>
 	</div>
 	{#if hinweise}
-		<div class="flex flex-col gap-0.5 text-sm">
+		<div class="flex flex-col gap-0.5 text-sm wrap-break-word">
 			{@render hinweiseDerKlasse()}
 		</div>
 	{/if}
@@ -129,7 +141,7 @@
 
 {#if aktion}
 	<div
-		class="group cursor-pointer rounded-lg {KACHEL}"
+		class="cursor-pointer rounded-lg {HUELLE}"
 		onclick={aktion}
 		aria-pressed={bearbeitbar ? undefined : gewaehlt}
 		role="button"
@@ -148,7 +160,7 @@
 		<span class="sr-only">{bearbeitbar ? 'bearbeiten' : 'Angaben zeigen'}</span>
 	</div>
 {:else}
-	<div class="group {KACHEL}">
+	<div class={HUELLE}>
 		{@render inhalt()}
 	</div>
 {/if}
