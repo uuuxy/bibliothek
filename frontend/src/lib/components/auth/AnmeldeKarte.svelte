@@ -47,7 +47,7 @@
 	>
 		<img src={logoUrl} alt="Bibliosys" class="w-24 h-24 object-contain" />
 		<div class="max-w-full text-center space-y-1.5 wrap-break-word">
-			<h2 class="text-title-medium text-on-surface">Anmelden</h2>
+			<h1 class="text-title-medium text-on-surface">Anmelden</h1>
 			<p class="text-sm text-on-surface-variant">{untertitel}</p>
 		</div>
 		<!-- Die Beschriftung steht über dem Feld wie in jeder Maske: Ein Platzhalter verschwände beim

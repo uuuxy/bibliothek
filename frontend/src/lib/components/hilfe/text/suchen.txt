@@ -85,4 +85,4 @@
 - Bestellungen: Bücher im Bestand und in der DNB. {view_orders+create_orders}
 - Inventur: Hier wird gescannt, nicht gesucht. {inventory_scan}
 - Mein Portal: Bücher der Bücherei und Schulbücher. {create_reservations}
-- Katalog ohne Anmeldung: Bücher der Bücherei, keine Schulbücher.
+- Katalog für Schüler: Bücher der Bücherei, keine Schulbücher.

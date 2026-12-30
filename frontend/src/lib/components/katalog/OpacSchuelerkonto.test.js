@@ -223,6 +223,7 @@ describe('Katalog mit Schülerkonto: Anmeldung', () => {
 
 		await antworte(antwort({ name: 'Testschule', schuelerkonto: true }));
 		expect(document.activeElement).toBe(seite.getByLabelText('Benutzername'));
+		expect(seite.getByRole('heading', { level: 1 }).textContent).toBe('Anmelden');
 		expect(seite.getByText('Zum Katalog mit deinen Zugangsdaten vom Schulportal')).toBeTruthy();
 		expect(seite.queryByText(/demo/i), 'der Demo-Zugang steht nur beim Vorführen da').toBeNull();
 		expect(leer()).toBe(true);
