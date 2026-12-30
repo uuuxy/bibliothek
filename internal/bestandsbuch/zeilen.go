@@ -13,8 +13,8 @@ import (
 	"bibliothek/internal/service"
 )
 
-// So beschreibt die Arbeitshilfe das Zugangsbuch: „jede Lieferung mit Eingangsdatum,
-// Titel, Anzahl, Lieferant, Inventarnummer" (docs/mittel_konzept.md 7.1). Eine Zeile je Exemplar
+// Der Leitfaden Lernmittelfreiheit (11.2) verlangt im Zugangsbuch alle Lieferungen mit
+// Eingangsdatum, Titel, Anzahl, Lieferant und Inventarnummer. Eine Zeile je Exemplar
 // stellte einen Klassensatz mit 45 Zeilen hin.
 //
 // Zusammengefasst wird, was in allen Spalten des Buchs gleich ist; zwei Zeilen, die sich nur im

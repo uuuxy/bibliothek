@@ -100,7 +100,7 @@ verliert (Q2 vor Q4).
 | Schüler und Eltern                 | Sehen, ob ein Buch da ist oder wann es zurück sein soll, ohne Konto; Schüler dazu ihre Ausleihen, die sie selbst verlängern | Öffentlicher Katalog und Monitor ohne Personendaten; Schülerkonto im Katalog, ab Werk aus (A31) |
 | Sekretariat                        | Schülerdaten ohne Doppelerfassung; Versetzung und Abgang          | LUSD-Import mit Zuordnung, Umbenennung und Karenz ([LUSD.md](LUSD.md))                     |
 | Datenschutzbeauftragte(r)          | Fristen, Rechtsgrundlagen, Verzeichnis, Auskunft                  | PII-Matrix mit Gate, Löschroutinen, Entwürfe unter `docs/datenschutz/`                     |
-| Schulträger                        | Zugangs- und Abgangsbuch, Bestandsnachweis, getrennte Töpfe       | Bestandsbücher mit Druckblatt, Mittelherkunft an der Bestellung ([mittel_konzept.md](mittel_konzept.md)) |
+| Schulträger                        | Zugangs- und Abgangsbuch, Bestandsnachweis, getrennte Töpfe       | Bestandsbücher mit Druckblatt, Mittelherkunft an der Bestellung ([FACHKONZEPT.md](FACHKONZEPT.md) §7) |
 | Land (Lernmittelfreiheit)          | Fristen, Ersatzwert-Staffel, Bescheid statt Bargeld               | `internal/pkg/ersatzwert`, `internal/api/schaden/bescheid_*.go`, `docs/ersatzwert_staffel_test.go` |
 | Betreiber und Entwickler (eine Person) | Kein Deploy zerstört still etwas; Fehler melden sich          | Gates, Drift-Tests, Selbstprüfung, `OFFEN.md` als einzige Liste                            |
 
@@ -158,7 +158,7 @@ Anmeldequelle und für die Nachsicht mit alten Barcodes.
 | O2  | Der Betrieb läuft, während gebaut wird         | Migrationen laufen idempotent beim Start; ein Deploy beendet SSE sauber (A6)                           |
 | O3  | Lernmittelfreiheit ist Landesrecht             | Schuljahresende, Ersatzwert-Staffel und Bescheid sind Vorgaben; die Staffel ist ein Vorschlag mit Herleitung |
 | O4  | Das Kollegium legt niemand von Hand an         | Selbstanmeldung über die Schuldomain, Freischaltung bei der Schule                                    |
-| O5  | Anforderungsprotokoll der Schule               | Alte Aufdrucke bleiben lesbar (A14); ein Lernmittel kann mehrere Jahre beim Kind bleiben (`mehrjahresband`); Abweichungen im Mahnwesen in [mittel_konzept.md](mittel_konzept.md), Abschnitt 3 |
+| O5  | Anforderungsprotokoll der Schule               | Alte Aufdrucke bleiben lesbar (A14); ein Lernmittel kann mehrere Jahre beim Kind bleiben (`mehrjahresband`); was im Mahnwesen abweicht, steht in [FACHKONZEPT.md](FACHKONZEPT.md) §20 |
 | O6  | Kein Passwort-Selbstservice                    | Passwörter und Konten liegen beim Schul-IT-Betrieb                                                     |
 | O7  | Altbestand aus der bisherigen Bibliothekssoftware verlustfrei übernehmen      | Eine Transaktion, darin ein Savepoint je Datensatz; Probelauf, Abgleich gegen den Zeilenzuwachs        |
 | O8  | Datenschutz ist nachweispflichtig              | Die Einstufung je Route ist ein Dokument mit Gate (`internal/api/pii_matrix_test.go`)                  |
@@ -2544,6 +2544,16 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   verleiht, trägt den Stempel vom Beginn seiner Transaktion, vor dem Warten am Exemplar. Begann
   die Transaktion einer Rückgabe vor der ihrer Ausleihe, steht die Rückgabe auf dem Beginn der
   Ausleihe (`sqlRueckgabeJetzt`); `check_return_date` wiese sie sonst ab. Anlass: eine Abfrage „wer hatte das Exemplar wann“; dann `clock_timestamp()`.
+- **Die Übergabe eines Bescheids an die Schulaufsicht** setzt nur Status und Zeitpunkt; ein Blatt für
+  die Aufsicht druckt das Programm nicht. Die Forderung bleibt offen und hält die Löschung des
+  Schülers auf. Bucht sie jemand als bezahlt oder storniert, meldet die Theke eine spätere Rückgabe
+  nicht mehr. Entschieden ist, dass der Fall mit der Übergabe für die Schule erledigt ist; die Schritte
+  stehen in `git show 101a2a04:docs/OFFEN.md`, 4.4 und 5.3. Anlass: eine Übergabe steht an.
+- **Die Rechnung für Bücher der Schülerbücherei** trägt weder Nummer noch Frist und nennt keinen
+  Zahlungsweg. Beim Bau gehört der Topf in die Nummer: Der Zähler läuft je Topf, `referenznummer` ist
+  aber über alle Töpfe eindeutig, und schon der erste Brief des zweiten Topfs scheiterte an der Nummer
+  des ersten, bei jedem Versuch. Die Schritte stehen ebenda, 5.4. Anlass: Der Schulträger nennt den
+  Zahlungsweg.
 
 #### Theke, Netz und Zwischenspeicher
 
@@ -2640,7 +2650,7 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 #### Bewusst nicht entschieden
 
 Bundle-Splitting · API-Versionierung · Mandanten (RLS) · Trennlinien-Durchgang · Ausdruck der
-Bestandskartei zum 15.3. und 15.9. ([mittel_konzept.md](mittel_konzept.md), Abschnitt 7.1) · ein
+Bestandskartei zum 15.3. und 15.9. (Leitfaden Lernmittelfreiheit, 11.5) · ein
 Schüler wird Lehrkraft (die Datenbank verbietet es) · Schlagwortliste drucken und als Datei
 tauschen · Verweise für Autoren · Statistik nach Zweigen.
 
@@ -2689,7 +2699,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Mahnstufe              | Zahl der gedruckten Mahnungen                                               | `internal/api/mahnwesen/mahnbriefe.go`                  |
 | Mehrjahresband         | Lernmittel, das über seine Jahrgänge beim Kind bleibt                       | `buecher_titel.mehrjahresband`                          |
 | Meldung                | Was eine Lehrkraft im Portal meldet; im Code „Anliegen“                     | `lehrer_anliegen`                                       |
-| Mittel, Topf           | Landes- oder Trägermittel                                                   | `internal/pkg/mitteltopf`, [mittel_konzept.md](mittel_konzept.md) |
+| Mittel, Topf           | Landes- oder Trägermittel                                                   | `internal/pkg/mitteltopf`, [FACHKONZEPT.md](FACHKONZEPT.md) §7 |
 | Nachbuchen             | Einbuchen offline erfasster Scans                                           | `internal/api/theke/nachbuchen.go`                      |
 | Hinweis beim Scannen   | Was die Theke zu einem Exemplar zeigt, „1 CD hinten im Buch“                | `buecher_exemplare.hinweis`                             |
 | Omnibox                | Das eine Eingabefeld der Theke                                              | `internal/service/omnibox.go`, `components/omnibox/Omnibox.svelte` |

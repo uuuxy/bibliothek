@@ -14,7 +14,7 @@ import (
 // Der Ausdruck des Abgangsbuchs — das Blatt, das die Schule zum Stichtag abheftet.
 //
 // Zwei Abschnitte, einer je Topf, jeder mit eigener Stückzahl: Die Finanzen von Land und
-// Schulträger werden getrennt geführt (docs/mittel_konzept.md 1.1/1.2), und wer die Summen
+// Schulträger werden getrennt geführt (docs/FACHKONZEPT.md §7), und wer die Summen
 // aus einer gemischten Liste von Hand zieht, zieht sie jedes Halbjahr neu und anders.
 // Dieselbe Regel und dieselben Überschriften wie im Bestellbericht.
 

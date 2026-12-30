@@ -155,7 +155,7 @@ var eindeutigkeitBestand = []string{
 	// Befragt, mit uniq_bescheid_nummer: Einziger Schreiber ist das Anlegen eines Bescheids. Die
 	// laufende Nummer zieht es je Topf und Kassenjahr aus der gesperrten Zeile von
 	// schadensersatz_nummern (zieheLaufendeNummer). Die Referenznummer im Format des Landes nennt
-	// den Topf nicht; für den Schulträger sieht docs/mittel_konzept.md ein eigenes Format vor, bis
+	// den Topf nicht; ein Brief des Schulträgers bräuchte ein eigenes (docs/ARCHITEKTUR.md 11.5), bis
 	// dahin lehnt die Tür jeden anderen Topf ab (internal/api/schaden/bescheid_erstellen.go).
 	"schadensersatz_bescheide_referenznummer_key @ schadensersatz_bescheide (referenznummer)",
 	// Befragt, mit den beiden Regeln der Bezeichnung: Anlegen und Ändern einer Sachgruppe antworten

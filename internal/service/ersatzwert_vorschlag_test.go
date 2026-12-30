@@ -14,7 +14,7 @@ import (
 //
 // Der teure Fehler wäre, die Staffel der Arbeitshilfe auf den Bestand der Schülerbücherei
 // anzuwenden: Sie gehört dem Schulträger, und dessen Benutzungsordnung verlangt „zuerst
-// Ersatzbeschaffung, sonst Geld in Höhe des NEUWERTS" (mittel_konzept.md 1.2) — ohne
+// Ersatzbeschaffung, sonst Geld in Höhe des NEUWERTS" (docs/FACHKONZEPT.md §14) — ohne
 // Abschlag für das Alter. Ein zehn Jahre altes Büchereibuch mit 10 % anzusetzen, weil die
 // Staffel das für Schulbücher sagt, verschenkt das Geld eines fremden Trägers.
 //

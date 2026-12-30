@@ -18,7 +18,7 @@ import (
 //   - Lernmittel (Landesmittel): die Staffel der Arbeitshilfe zum Erlass vom 17.12.2014.
 //     1. Verleihjahr voller Kaufpreis, dann 80/60/40/20 %, ab dem 6. Jahr 10 %.
 //   - Schülerbücherei (Mittel des Schulträgers): „zuerst Ersatzbeschaffung, sonst Geld in
-//     Höhe des NEUWERTS" (Benutzungsordnung, mittel_konzept.md 1.2). Kein Abschlag für
+//     Höhe des NEUWERTS" (Benutzungsordnung, docs/FACHKONZEPT.md §14). Kein Abschlag für
 //     das Alter: Ein fünf Jahre alter Roman kostet in der Ersatzbeschaffung so viel wie
 //     ein neuer.
 //

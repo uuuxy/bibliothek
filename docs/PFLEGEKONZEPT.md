@@ -482,9 +482,11 @@ urheberrechtlich geschützt, die Quellen des Pakets enthalten Personendaten. Ort
 - das Handbuch der bisherigen Bibliothekssoftware
 - die Quellen des Pakets: Excel-Mappe, Etikettendruck und Fotoordner ([SCRIPTS.md](SCRIPTS.md),
   Abschnitt 1a); die alte Sicherung der bisherigen Bibliothekssoftware (`.mdb`) ist wegen ihrer Personendaten gelöscht
-- die Arbeitshilfe zu Mahnschreiben (Erlass vom 17.12.2014, Az. 674.100.002-00178)
-- die Anforderungsliste zum Mahnverfahren („Ablauf Mahnverfahren"); abgeglichen in
-  [mittel_konzept.md](mittel_konzept.md) Abschnitt 3
+- der Leitfaden Lernmittelfreiheit
+- die Arbeitshilfe zu Mahnschreiben (Erlass vom 17.12.2014, Az. 674.100.002-00178), dazu die
+  Verfahrensbeschreibung und das Musteranschreiben
+- die Anforderungsliste zum Mahnverfahren („Ablauf Mahnverfahren"); was davon nicht gebaut ist,
+  steht in [FACHKONZEPT.md](FACHKONZEPT.md) §20
 
 ### 7.2 Arbeitsnotizen der Entwicklung
 

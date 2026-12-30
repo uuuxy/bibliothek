@@ -1,12 +1,11 @@
 # LUSD-Import — Schülerdaten ohne Schüler-ID
 
-Stand: 2026-12-27. **Das eine Dokument zum LUSD-Import:** Was die Schule exportieren muss,
+Stand: 2026-12-30. **Das eine Dokument zum LUSD-Import:** Was die Schule exportieren muss,
 wie der Import Schüler wiedererkennt, was mit Ehemaligen passiert, und wie man eine falsche
 Zuordnung repariert. Der Code steht in `internal/api/leser/lusd.go` und
 `internal/repository/lusd_bestand.go`; die fachliche Kurzfassung im [Fachkonzept §8](FACHKONZEPT.md),
-die Bedienung in der Hilfe (Einstellungen › LUSD & Versetzung), die Abnahme in der
-[Abnahme-Checkliste §1](abnahme_checkliste.md). Womit der Import geprüft ist (bis zu 10.000 Schüler,
-zehn Schuljahre am Stück), steht in §9.
+die Bedienung in der Hilfe („LUSD-Datei einlesen“ und „LUSD & Versetzung“). Womit der Import geprüft
+ist (bis zu 10.000 Schüler, zehn Schuljahre am Stück), steht in §9.
 
 **Für wen welcher Abschnitt:**
 

@@ -132,7 +132,7 @@ func Berechne(verleihjahr int, kaufpreis, neupreis betrag.Cent, zustandAbschlag 
 // Die Staffel gilt hier nicht. Sie steht in einer Arbeitshilfe für die Lehrwerke der
 // Lernmittelfreiheit, die das Land bezahlt; zur Bücherei sagen Erlass und Arbeitshilfe nichts.
 // Für sie gilt die Benutzungsordnung: „zuerst Ersatzbeschaffung, sonst Geld in Höhe des
-// Neuwerts" (docs/mittel_konzept.md 1.2).
+// Neuwerts" (docs/FACHKONZEPT.md §14).
 //
 // Neuwert ist der Listenpreis und nicht der Kaufpreis, weil ein Ersatz den heutigen Preis
 // kostet. Ein 2015 für 8 € gekaufter Roman, der heute 14 € kostet, wäre mit dem Kaufpreis um

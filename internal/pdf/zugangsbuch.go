@@ -13,8 +13,8 @@ import (
 // Der Ausdruck des Zugangsbuchs. Aufbau wie beim Abgangsbuch (abgangsbuch.go): ein
 // Abschnitt je Topf, jeder mit eigener Stückzahl, leere werden übersprungen.
 
-// zugangSpalten: Die Spalten sind die der Arbeitshilfe: Eingangsdatum, Titel, Anzahl, Lieferant
-// und Inventarnummer (docs/mittel_konzept.md 7.1), die Nummer auf dem Etikett, im Programm der
+// zugangSpalten: Die Spalten nennt der Leitfaden Lernmittelfreiheit (11.2): Eingangsdatum, Titel,
+// Anzahl, Lieferant und Inventarnummer, die Nummer auf dem Etikett, im Programm der
 // Barcode. Eine Zeile fasst die Exemplare eines Titels zusammen, die am selben Tag vom selben
 // Lieferanten kamen; jeder Barcode steht darin, denn genau die braucht die Bestandskartei.
 var zugangSpalten = []tabellenSpalte{

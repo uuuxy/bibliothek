@@ -11,7 +11,7 @@ import (
 // druckt den Nachweis zum Stichtag aus und heftet ihn ab.
 //
 // Getrennt nach Topf, weil die Finanzen getrennt geführt werden: Lernmittel gehören dem Land,
-// der Bücherei-Bestand dem Schulträger (docs/mittel_konzept.md 1.1/1.2). Ein Nachweis, der
+// der Bücherei-Bestand dem Schulträger (docs/FACHKONZEPT.md §7). Ein Nachweis, der
 // beides mischt, muss von Hand sortiert werden, bevor er irgendwo hingeht.
 
 // AbgangsZeile ist ein Abgang, wie er im Buch steht.

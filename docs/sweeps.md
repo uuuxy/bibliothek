@@ -351,7 +351,7 @@ steht im Kopfkommentar der Datei.
 | `docs/vorgeschichte_ratsche_test.go` | Vorgeschichte ohne volles Datum („früher“, „bis dahin“, „im Juli“) und ein zweites Datum in einer Zeile mit Datum. Sie zählt nur; ob ein Datum im Bestand Vorgeschichte ist, liest ein Mensch. `docs/OFFEN.md` zählt sie mit Absicht nicht. |
 | `docs/umgebung_paritaet_test.go` | Nur eingetragene Fundstellen: ein neues Compose-, Workflow- oder Deploy-Skript mit eigenem Pin. |
 | `docs/deployment_anleitung_test.go` | Nur zwei Textmuster (`rand -base64`, die kurzen openssl-Formen) und die Pflicht-Jobs aus release.yml in §8; einen Befehl, der richtig heißt und anders wirkt, und andere Abschnitte nicht. |
-| `docs/ersatzwert_staffel_test.go` | Nur die Form `N→P %` in mittel_konzept.md (Boden ≥ 12 Angaben); eine Angabe in Prosa („ab dem 5. Jahr“) nicht. |
+| `docs/ersatzwert_staffel_test.go` | Nur die Form `N→P %` in FACHKONZEPT.md (Boden: sechs Angaben); eine Angabe in Prosa („ab dem 5. Jahr“) nicht. |
 | `docs/invarianten_fundstellen_test.go` | Nur, ob ein Backtick-Bezeichner in schema.sql existiert, nicht ob er noch das Gemeinte bezeichnet. Dateiverweise hält `docs/dateiverweise_test.go`. |
 | `docs/wegweiser_test.go` | Ob eine Zeile den richtigen Ordner zum Menüpunkt nennt; eine Beschriftung, die das Menü nicht als `label: '…'` schreibt; Ordner ohne Datei in der Tabelle der Änderungen. |
 | `docs/dateiverweise_test.go` | Einen Dateinamen ohne Ordner (`router.go`), ein Muster (`internal/api/bestell*.go`), einen Ordner ohne Datei; im Go-Code alles außer Kommentaren; Migrationen und `schema.sql`; einen Pfad hinter einem Commit (`git show 1bd5f001:…`); von `.gitignore` ausgenommene Dateien. Ob die Datei noch enthält, was der Verweis meint, nicht. |

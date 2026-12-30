@@ -10,12 +10,11 @@ import (
 	"bibliothek/internal/pkg/ersatzwert"
 )
 
-// Gate gegen eine Staffel, die im Konzept anders steht als im Code. Die Prozentzahlen stehen
-// am Ende in einem Bescheid an Erziehungsberechtigte, und wer das Konzept liest, um eine
+// Gate gegen eine Staffel, die im Fachkonzept anders steht als im Code. Die Prozentzahlen stehen
+// am Ende in einem Bescheid an Erziehungsberechtigte, und wer das Fachkonzept liest, um eine
 // Änderung zu bauen, baut nach dem Dokument; ein Test am Code allein sieht den Widerspruch
-// nicht. Die Staffel steht in mittel_konzept.md an zwei Stellen in derselben
-// maschinenlesbaren Form (`Verleihjahr→Prozent`), und das Gate hält jedes Paar gegen
-// ersatzwert.Berechne.
+// nicht. Die Staffel steht in FACHKONZEPT.md §14 in einer maschinenlesbaren Form
+// (`Verleihjahr→Prozent`), und das Gate hält jedes Paar gegen ersatzwert.Berechne.
 //
 // Maßstab ist die Arbeitshilfe zum Erlass vom 17.12.2014: „Nach 5 Jahren und für jedes
 // weitere Jahr werden insgesamt 10 % des Neupreises berechnet", also ab dem sechsten
@@ -25,9 +24,9 @@ import (
 // abschreiben. Stimmt der Code, gehört das Dokument nachgezogen; stimmt das Dokument,
 // ist es ein Fehler in internal/pkg/ersatzwert und betrifft echtes Geld.
 func TestStaffelImKonzeptStimmtMitDerRechnung(t *testing.T) {
-	konzept, err := os.ReadFile("mittel_konzept.md")
+	konzept, err := os.ReadFile("FACHKONZEPT.md")
 	if err != nil {
-		t.Fatalf("mittel_konzept.md lesen: %v", err)
+		t.Fatalf("FACHKONZEPT.md lesen: %v", err)
 	}
 
 	// `1→100 %`, `6+→10 %` — das Pluszeichen markiert „und jedes weitere Jahr".
@@ -36,9 +35,9 @@ func TestStaffelImKonzeptStimmtMitDerRechnung(t *testing.T) {
 
 	// Sanity-Floor nach dem Muster von TestInvariantenFundstellenExistieren: Greift der
 	// Scanner durch eine geänderte Schreibweise plötzlich nicht mehr, ist das Gate
-	// faktisch abgeschaltet. Zwei Stellen mit je sechs Paaren = zwölf.
-	if len(treffer) < 12 {
-		t.Fatalf("nur %d Staffel-Angaben in mittel_konzept.md erkannt (erwartet ≥12) — "+
+	// faktisch abgeschaltet. Die Staffel hat sechs Stufen.
+	if len(treffer) < 6 {
+		t.Fatalf("nur %d Staffel-Angaben in FACHKONZEPT.md erkannt (erwartet ≥6) — "+
 			"steht die Staffel dort noch in der Form `Verleihjahr→Prozent`?", len(treffer))
 	}
 
@@ -59,7 +58,7 @@ func TestStaffelImKonzeptStimmtMitDerRechnung(t *testing.T) {
 			t.Helper()
 			ist := ersatzwert.Berechne(j, 10000, 10000, 0, ersatzwert.PreisquelleListenpreis).Prozent
 			if ist != erwartet {
-				t.Errorf("mittel_konzept.md schreibt %s→%d %%, ersatzwert.Berechne rechnet für "+
+				t.Errorf("FACHKONZEPT.md schreibt %s→%d %%, ersatzwert.Berechne rechnet für "+
 					"das %d. Verleihjahr %d %% — eine der beiden Stellen ist falsch, und die "+
 					"Zahl steht in einem Bescheid an Eltern",
 					paar[1]+paar[2], erwartet, j, ist)

@@ -21,7 +21,7 @@ type ForderungOhneBescheid struct {
 	Seit time.Time `json:"seit"`
 	// Land heißt: Mindestens eine der Forderungen betrifft ein Buch des Landes (Eigentum nach
 	// ExemplarTopfSQL) und kann auf den Bescheid des Landes. Für die Schülerbücherei gibt es
-	// noch keinen Brief (mittel_konzept.md 4.7).
+	// noch keinen Brief (docs/ARCHITEKTUR.md 11.5).
 	Land bool `json:"land"`
 }
 

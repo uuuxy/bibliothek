@@ -9,9 +9,9 @@ import (
 
 // Das Zugangsbuch: welche Exemplare in einem Zeitraum in den Bestand gekommen sind.
 //
-// Die Gegenrichtung zum Abgangsbuch (abgangsbuch.go). Die Arbeitshilfe verlangt „jede Lieferung
-// mit Eingangsdatum, Titel, Anzahl, Lieferant, Inventarnummer; bei EDV-Führung je Schulhalbjahr
-// ein Ausdruck der Neuanschaffungen" (docs/mittel_konzept.md 7.1).
+// Die Gegenrichtung zum Abgangsbuch (abgangsbuch.go). Der Leitfaden Lernmittelfreiheit verlangt
+// jede Lieferung mit Eingangsdatum, Titel, Anzahl, Lieferant und Inventarnummer (11.2) und je
+// Schulhalbjahr einen Ausdruck der Neuanschaffungen (11.5).
 //
 // Das Datum kommt aus `zugang_am`: der Tag, an dem das Exemplar in den Bestand kam.
 // `erworben_am` ist der Tag, an dem die Zeile entstand, und die entsteht im Bestellweg beim

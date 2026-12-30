@@ -17,7 +17,7 @@ import (
 // Die Abschnitte eines Bestandsnachweises: ein Ort für Reihenfolge und Überschriften.
 //
 // Zugangs- und Abgangsbuch zeigen ihre Zeilen getrennt nach Topf, weil die Finanzen von Land
-// und Schulträger getrennt geführt werden (docs/mittel_konzept.md 1.1/1.2). Beide Bücher gibt
+// und Schulträger getrennt geführt werden (docs/FACHKONZEPT.md §7). Beide Bücher gibt
 // es zweimal, auf dem Bildschirm und als Blatt. Der Server baut die Abschnitte samt Überschrift
 // (mitteltopf.Beschriftung), damit Ausdruck und Bildschirm für denselben Topf dasselbe Wort
 // tragen.

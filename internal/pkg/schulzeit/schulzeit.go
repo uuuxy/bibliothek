@@ -65,9 +65,9 @@ func TagesEnde(t time.Time) time.Time {
 // Halbjahr liefert das Schulhalbjahr, in dem ein Tag liegt, als ersten und letzten
 // Kalendertag.
 //
-// Die Stichtage sind der 15.3. und der 15.9.: An ihnen verlangt die Arbeitshilfe den Ausdruck
-// der Bestandskartei, und „je Schulhalbjahr ein Ausdruck der Neuanschaffungen" meint dieselben
-// zwei Schnitte (docs/mittel_konzept.md 7.1). Ein Halbjahr läuft also vom 16.3. bis zum 15.9.
+// Die Stichtage sind der 15.3. und der 15.9.: An ihnen verlangt der Leitfaden Lernmittelfreiheit
+// (11.5) den Ausdruck der Bestandskartei, und dieselben zwei Schnitte gelten hier für seinen
+// Ausdruck der Neuanschaffungen je Schulhalbjahr. Ein Halbjahr läuft also vom 16.3. bis zum 15.9.
 // und vom 16.9. bis zum 15.3. des Folgejahres.
 //
 // Das Schuljahr (1.8. bis 31.7.) ist etwas anderes. Eine Liste nach Schuljahr verfehlte einen

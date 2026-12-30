@@ -4,8 +4,7 @@
 -- Zugangs- und Abgangsbuch lasen nur buecher_exemplare. Wer einen Titel löschte oder einen
 -- Verlust nach der Inventur endgültig löschte, nahm die Exemplare aus beiden Büchern, auch aus
 -- Halbjahren, deren Ausdruck schon abgeheftet war; unter dem Abgangsbuch stand nur ihre Zahl.
--- Das Verfahren der Schule verlangt den Nachweis der Aussonderungen (docs/mittel_konzept.md 1.1:
--- „nie löschen, immer aussondern").
+-- Das Verfahren verlangt den Nachweis der Aussonderungen (Leitfaden Lernmittelfreiheit, 11.3).
 --
 -- Jede Zeile entsteht in derselben Anweisung, die das Exemplar löscht
 -- (repository.loescheExemplareMitBuchzeile), und hält fest, was beide Bücher zeigen. Kein

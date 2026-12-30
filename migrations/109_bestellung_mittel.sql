@@ -8,7 +8,7 @@
 -- Bibliotheksbestände, und die Rechnungen der beiden Töpfe werden getrennt geführt.
 -- Deshalb steht der Topf ab jetzt auf der Bestellung selbst — eine Bestellung = ein Topf,
 -- ein gemischter Warenkorb wird beim Auslösen in zwei Bestellungen geteilt (bestätigt von
--- der EDV-Servicestelle für Schulbibliotheken, 10.09.2026; docs/mittel_konzept.md, Teil B).
+-- der EDV-Servicestelle für Schulbibliotheken, 10.09.2026; docs/FACHKONZEPT.md §7).
 --
 -- Vokabular: 'land' (Lernmittelfreiheit, Eigentum des Landes) und 'schultraeger'
 -- (Schülerbücherei, Mittel des Schulträgers). Neue Bestellungen MÜSSEN einen Topf tragen
