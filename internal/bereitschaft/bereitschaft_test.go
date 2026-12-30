@@ -397,6 +397,13 @@ func TestBetriebsbereitschaft_MeldetJedeLuecke(t *testing.T) {
 			enthaelt: "Kein aktives Admin-Konto",
 		},
 		{
+			name:     "kein aktives Admin-Konto, Alarm-Empfänger nicht lesbar",
+			aendere:  func(l *Lage) { l.AdminKonten, l.EinstellungenUnlesbar = []string{}, true },
+			bereich:  "Admin-Konten",
+			stufe:    StufeKritisch,
+			enthaelt: "Kein aktives Admin-Konto",
+		},
+		{
 			// Als leer gelesen hieße der Punkt in Ordnung, und das Ignorieren einer falschen Adresse endete.
 			name:     "Alarm-Empfänger nicht lesbar",
 			aendere:  func(l *Lage) { l.EinstellungenUnlesbar = true },

@@ -15,16 +15,17 @@ import (
 func pruefeAdminKonten(l Lage) Befund {
 	b := Befund{Bereich: "Admin-Konten"}
 	switch {
+	// Ohne Admin ist es kritisch, auch wenn sich die Einstellungen nicht lesen lassen.
+	case l.AdminKonten != nil && len(l.AdminKonten) == 0:
+		b.Stufe = StufeKritisch
+		b.Befund = "Kein aktives Admin-Konto vorhanden"
+		b.Folge = "Niemand kann das System verwalten, und die Kritisch-Alarme erreichen niemanden"
+		b.Abhilfe = "Über die Datenbank bzw. INITIAL_ADMIN_EMAIL ein Admin-Konto herstellen"
 	case l.AdminKonten == nil || l.EinstellungenUnlesbar:
 		b.Stufe = StufeWarnung
 		b.Befund = "Die Admin-Konten oder die Alarm-Empfänger konnten nicht gelesen werden"
 		b.Folge = "Unbekannt, wer Vollzugriff hat und die Alarm-Mails erhält"
 		b.Abhilfe = abhilfeDBNeuLaden
-	case len(l.AdminKonten) == 0:
-		b.Stufe = StufeKritisch
-		b.Befund = "Kein aktives Admin-Konto vorhanden"
-		b.Folge = "Niemand kann das System verwalten, und die Kritisch-Alarme erreichen niemanden"
-		b.Abhilfe = "Über die Datenbank bzw. INITIAL_ADMIN_EMAIL ein Admin-Konto herstellen"
 	default:
 		b.Stufe = StufeOK
 		konten, ziel := "Admin-Konten", "Die Kritisch-Alarme gehen an alle diese Konten"
