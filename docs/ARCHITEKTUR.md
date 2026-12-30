@@ -1175,7 +1175,7 @@ Migrationen laufen beim Start des neuen Containers (A6).
 
 ## 7. Verteilungssicht
 
-Stand: 14.12.2026 · Betriebsanleitung: [DEPLOYMENT.md](DEPLOYMENT.md)
+Stand: 30.12.2026 · Betriebsanleitung: [DEPLOYMENT.md](DEPLOYMENT.md)
 
 ---
 
@@ -1296,7 +1296,7 @@ und was in die Datenbank, in 8.12.
 | -------------------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
 | `ci.yml`             | Push, Pull Request                | `actionlint`; Go: gofmt, golangci-lint, Deadcode-Gate, `go test -race -shuffle=on`, Skip-Bilanz; Oberfläche: ESLint, Prettier, `svelte-check`, Vitest gemischt; e2e am gebauten Stack, in drei Teilen zugleich |
 | `security-scan.yml`  | Push, Pull Request, Zeitplan      | `govulncheck`, `gosec`, `npm audit` über Gates mit benannten Ausnahmen; Trivy am Image mit Smoke-Test |
-| `docker-publish.yml` | Push auf `main`, `v*.*.*`, manuell | Image (`linux/amd64`) nach `ghcr.io/uuuxy/bibliothek`                                  |
+| `docker-publish.yml` | Push auf `main`, `v*.*.*`         | Image (`linux/amd64`) nach `ghcr.io/uuuxy/bibliothek`; `latest` ist die höchste Version, gesetzt erst nach grünen Prüfungen und einem Start des Images |
 | `release.yml`        | Tag `v*.*.*`                      | Release nur bei grüner CI auf `main`                                                     |
 | `fuzz.yml`           | nachts, manuell                   | Je Fuzz-Test 15 Minuten; ein Fund macht den Lauf rot                                     |
 

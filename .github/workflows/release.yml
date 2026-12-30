@@ -3,9 +3,9 @@ name: Release anlegen (bei v-Tag)
 # Tag setzen = Release. Ein Git-Tag `v1.2.3` erzeugt hier automatisch das GitHub-Release
 # mit generierten Notes (alle Commits seit dem vorigen Tag); parallel baut
 # docker-publish.yml zum selben Tag das versionierte Image ghcr.io/uuuxy/bibliothek:1.2.3
-# (plus 1.2 und latest). Ohne diesen Workflow wurde das Release von Hand angelegt und
-# wanderte nicht mit: „1.0" zeigte dauerhaft auf einen alten Commit, und weil der Tag
-# kein führendes „v" hatte, gab es dazu nicht einmal ein Image.
+# und setzt danach 1.2 und latest darauf. Ohne diesen Workflow wurde das Release von Hand
+# angelegt und wanderte nicht mit: „1.0" zeigte dauerhaft auf einen alten Commit, und weil
+# der Tag kein führendes „v" hatte, gab es dazu nicht einmal ein Image.
 #
 # Ablauf für ein Release (vom Repo-Root, auf grünem main):
 #   git tag -a v1.2.3 -m "v1.2.3 — drei Stichworte" -m "$(cat notiz.md)" && git push origin v1.2.3

@@ -18,8 +18,6 @@ zuständigen Dokument. Einen zweiten Ort für Offenes gibt es nicht.
 - [ ] Die Vertretung holt eine Sicherung an einem fremden Ziel zurück, allein mit dem
   [PFLEGEKONZEPT.md](PFLEGEKONZEPT.md). (7.4)
 - [ ] Den vorbereiteten Text an den Support von GitHub schicken.
-- [ ] Frage: Soll `latest` nur noch auf geprüfte Versionen zeigen? Es zeigt nach jedem Hochladen auf
-  `main`, auch wenn die Prüfung noch läuft oder rot ist ([DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt 8).
 - [ ] Ab dem 20. Oktober 2027: Node 27, nach der Regel „immer die aktive LTS“
   ([PFLEGEKONZEPT.md](PFLEGEKONZEPT.md), Abschnitt 4).
 

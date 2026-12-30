@@ -6,10 +6,12 @@ name: Docker Image veröffentlichen (ghcr.io)
 # Image ziehen, statt auf dem Server neu zu bauen.
 #
 # Bildname: ghcr.io/uuuxy/bibliothek
-#   - Push auf main        → Tag `latest` und `main-<kurz-sha>`
-#   - Git-Tag `v1.2.3`     → Tags `1.2.3` und `1.2`, nicht latest: latest ist der neueste
-#                            main, und ein Hotfix-Tag auf altem Stand setzte es zurück
-#   - manuell (Actions-UI) → Tag `latest`
+#   - Push auf main    → Tag `main-<kurz-sha>`, ein Zwischenstand
+#   - Git-Tag `v1.2.3` → Tag `1.2.3`; ist das Image einmal gestartet, ziehen `1.2` und `latest`
+#                        nach (scripts/latest-setzen.sh, nur vorwärts)
+#
+# `latest` ist damit die neueste veröffentlichte Version: Wer keine Nummer nennt, bekommt keinen
+# Zwischenstand, dessen Prüfungen noch laufen.
 #
 # Das Package ist ÖFFENTLICH (anonym per `docker pull` ziehbar — praktisch für den
 # Schulserver; das Repo ist ohnehin public, das Image enthält nur Repo-Inhalte, keine .env).
@@ -19,7 +21,6 @@ on:
   push:
     branches: [main]
     tags: ['v*.*.*']
-  workflow_dispatch:
 
 # Nur der jeweils neueste Lauf je Ref zählt — ältere Builds werden abgebrochen.
 concurrency:
@@ -84,19 +85,19 @@ jobs:
           DOCKER_METADATA_ANNOTATIONS_LEVELS: index
         with:
           images: ghcr.io/uuuxy/bibliothek
-          # latest=false: Sonst hängt metadata-action bei semver-Tags automatisch latest an.
+          # latest=false: Sonst hängt metadata-action jeder Version latest an, auch einer
+          # Korrektur auf altem Stand, und bevor das Image einmal gestartet ist.
           flavor: |
             latest=false
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
             type=sha,prefix=main-,enable={{is_default_branch}}
             type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
 
       - name: Buildx einrichten
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Image bauen und veröffentlichen
+        id: bau
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -114,3 +115,27 @@ jobs:
             GIT_COMMIT=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # Die Prüfungen des Commits liefen an einem eigenen Bau. Dieses Image startet hier einmal
+      # mit leerer Datenbank und muss gesund werden, bevor `latest` darauf zeigt. Den Namen
+      # bibliothek-backend gäbe Compose dem Image, wenn es selbst baute.
+      - name: Veröffentlichtes Image einmal starten
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          IMAGE: ghcr.io/uuuxy/bibliothek@${{ steps.bau.outputs.digest }}
+          POSTGRES_PASSWORD: ci-start-throwaway-password
+        run: |
+          set -euo pipefail
+          docker pull --quiet "$IMAGE"
+          docker tag "$IMAGE" bibliothek-backend
+          docker network create caddy_global_net
+          docker compose -p bibliothek -f docker-compose.local.yml up -d --no-build --wait --wait-timeout 180 || {
+            docker compose -p bibliothek -f docker-compose.local.yml logs --tail 100
+            exit 1
+          }
+
+      - name: latest auf diese Version setzen
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: ./scripts/latest-setzen.sh "$TAG"

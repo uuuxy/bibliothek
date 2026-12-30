@@ -639,8 +639,8 @@ Zwei Dinge laufen automatisch, ein drittes bewusst nicht:
 
 | Ereignis              | Was passiert                                                                                          | Workflow                             |
 | --------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Push auf `main`       | Image `ghcr.io/uuuxy/bibliothek:latest` + `main-<kurz-sha>`                                           | `docker-publish.yml`                 |
-| Git-Tag `v1.2.3`      | Image `1.2.3` und `1.2` (**kein** `latest`, siehe unten) **und** GitHub-Release mit generierten Notes | `docker-publish.yml` + `release.yml` |
+| Push auf `main`       | Image `ghcr.io/uuuxy/bibliothek:main-<kurz-sha>`, ein Zwischenstand                                   | `docker-publish.yml`                 |
+| Git-Tag `v1.2.3`      | Image `1.2.3`, danach `1.2` und `latest` darauf, **und** GitHub-Release mit generierten Notes         | `docker-publish.yml` + `release.yml` |
 | Deploy auf dem Server | **nicht** automatisch — `./update.sh` (Release oder git pull, lokaler Build), siehe §2                          | —                                    |
 
 **Welche Zahl steigt** (entschieden am 17.09.2026):
@@ -666,9 +666,29 @@ Filter in beiden Workflows, damit Release und Image nie auseinanderlaufen. Das
 Release „1.0" (ohne „v", von Hand angelegt) zeigt fest auf `889e6aea` und hat kein
 versioniertes Image; es bleibt stehen.
 
-`latest` heißt „neuester main", nicht „neuestes Release": Der Tag-Lauf setzt `latest` nicht
-(`flavor: latest=false`). Wer einen festen Stand
-will, nimmt den Versions-Tag. Beide Tag-Workflows prüfen vorher das strikte Muster
+**`latest` ist die neueste veröffentlichte Version,** nie der Stand von `main`: Wer das Paket ohne
+Nummer holt, bekommt `latest`, und das soll sein, was jeder nehmen kann, der keine Version nennt. Wer
+einen festen Stand will, nennt die Nummer. So hält es Docker bei den eigenen Paketen
+([Tags and aliases](https://github.com/docker-library/official-images#tags-and-aliases)), so halten es
+Vaultwarden (`latest`) und Immich (dort heißt der Name `release`). Gesetzt wird er an einer Stelle,
+`scripts/latest-setzen.sh`, als letzter Schritt des Tag-Laufs:
+
+1. Die Prüfläufe des Commits sind grün (Tag-Gate, unten).
+2. Das Image der Version ist gebaut und hochgeladen.
+3. Genau dieses Image ist einmal mit leerer Datenbank gestartet und gesund geworden.
+4. Der Name wird umgehängt, nichts neu gebaut: `latest` und `1.2.3` haben denselben Digest.
+
+Es geht nur vorwärts, wie bei `update.sh`: Ein wiederholter Lauf einer alten Version oder eine
+Korrektur auf altem Stand lässt `latest` stehen, denn Migrationen laufen nie zurück. Scheitert ein
+Schritt, bleibt `latest` auf der Version davor, bis der Lauf auf GitHub wiederholt ist. Ist eine
+Version schlecht, folgt eine neue mit der Korrektur, und `latest` zieht nach. Nachsehen, ob beide
+dasselbe Paket sind:
+
+```bash
+for name in latest 1.2.3; do docker buildx imagetools inspect "ghcr.io/uuuxy/bibliothek:$name" --format '{{.Manifest.Digest}}'; done
+```
+
+Beide Tag-Workflows prüfen vorher das strikte Muster
 `v<major>.<minor>.<patch>` und dass der Commit auf `main` liegt — ein Tag auf einem
 Feature-Branch erzeugt weder Release noch Image. Beide fragen außerdem die Prüfläufe des
 Commits ab, über dasselbe Skript (`scripts/tag-gate.sh`): Ein Tag auf rotem Stand erzeugt
@@ -702,9 +722,9 @@ unter „Worum es in diesem Stand geht" an den Anfang der Release-Seite, vor die
 die Commit-Liste; die erste Zeile der Marke steht nur in `git tag -n`. Zwischenüberschriften in
 der Notiz fett schreiben: Eine Zeile, die mit `#` beginnt, lässt git beim Anlegen der Marke weg.
 
-**Deploy-Weg bleibt `update.sh` mit lokalem Build** (am Schulserver das Release-Tag, am
-Testserver `git pull`); die ghcr-Images sind
-Nachweis und Artefakt, kein zweiter Deploy-Pfad. Rollback = Backup zurückspielen
+**`update.sh` baut auf dem Server selbst** (am Schulserver das Release-Tag, am Testserver
+`git pull`). Das fertige Paket führt zum selben Stand: `latest` und das höchste Release-Tag sind
+dieselbe Version. Rollback = Backup zurückspielen
 (Abschnitt 6); Migrationen laufen nur vorwärts.
 
 ---
