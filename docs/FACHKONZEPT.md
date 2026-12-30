@@ -1732,8 +1732,10 @@ merken selbst vor. Es ist keine eigene Seite: Neben „Bücher suchen“ steht d
 - **Der Katalog beginnt mit der Anmeldung.** Vorher steht dort nichts, auch keine Suche; danach geht alles
   ohne neue Abfrage. Das ist ein Weg für alle: Erst suchen und sich zum Vormerken doch anmelden, wären zwei.
   Der Preis: Wer sein Passwort nicht weiß, sucht hier nicht, und Eltern und Kollegium kommen nicht hinein.
-  Lehrkräfte suchen in „Mein Portal“ (§4.2). Sagt der Server nicht, ob es das Schülerkonto gibt, öffnet der
-  Katalog ohne Anmeldung.
+  Lehrkräfte suchen in „Mein Portal“ (§4.2). Einen Weg an der Anmeldung vorbei gibt es auch dann nicht, wenn
+  das Programm das Kind nicht eindeutig in der Leserdatei findet, der Verzeichnisdienst nicht antwortet oder
+  das Netz nach 50 falschen Passwörtern gesperrt ist. Sagt der Server nicht, ob es das Schülerkonto gibt,
+  öffnet der Katalog ohne Anmeldung.
 - **Anmeldung** mit Benutzername und Passwort des Schulportals am Verzeichnisdienst der Schule, auf derselben
   Seite wie beim Personal (`components/auth/AnmeldeKarte.svelte`). Das Programm legt dafür kein Konto an
   und speichert weder Passwort noch Zeitpunkt. Läuft sie nach einer Stunde beim Vormerken ab, klickt das Kind
