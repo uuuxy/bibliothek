@@ -107,8 +107,8 @@ Allgemeine Schritte: (1) Anwendung stoppen, (2) Backup auswählen, (3) Datenbank
 (4) Anwendung neu starten. Das Einspielen unterscheidet sich je nach Backup-Format.
 
 > Der Backup-Restore-Round-Trip (Verschlüsselung ↔ Entschlüsselung) ist durch automatisierte Tests
-> abgesichert: `go test ./internal/jobs/ -run TestBackupRestore`. Vor einem produktiven Go-Live sollte zusätzlich
-> **einmal** ein echtes Restore in eine Wegwerf-Datenbank durchgespielt werden (siehe 2e).
+> abgesichert: `go test ./internal/jobs/ -run TestBackupRestore`. Den ganzen Weg mit einer echten Sicherung,
+> in eine Wegwerf-Datenbank, geht die Probe in 2e.
 
 > **Kein Platzhalter in den Befehlen.** Dateiname und Schlüssel stehen in Shell-Variablen.
 > Eine Anleitung mit spitzen Klammern lässt sich wörtlich einfügen. Hier wöge der Fehler
@@ -319,7 +319,7 @@ shred -u wiederherstellung.sql vor-restore.sql 2>/dev/null \
   || rm -f wiederherstellung.sql vor-restore.sql
 ```
 
-### 2e. Restore-Probe vor Go-Live (dringend empfohlen)
+### 2e. Restore-Probe von Hand (dringend empfohlen)
 
 Ein Backup, das nie zurückgespielt wurde, ist kein verlässliches Backup.
 

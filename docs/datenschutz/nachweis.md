@@ -4,14 +4,11 @@ Stand: 30.12.2026 (Entwurf)
 
 Eine Übersicht zum Weitergeben an Schulleitung, schulischen Datenschutzbeauftragten und
 Schulträger: was das Programm mit Personendaten tut, woran sich jede Zusage prüfen lässt, was
-bei einer Datenpanne zu tun ist und was die Schule vor dem Echtbetrieb entscheidet. Die
+bei einer Datenpanne zu tun ist und was die Schule entscheidet. Die
 Einzelheiten stehen in den Unterlagen, auf die jeder Abschnitt verweist. Die rechtliche
 Einordnung steht im Entwurf des Verzeichnisses der Verarbeitungstätigkeiten; bestätigen muss
 sie der Datenschutzbeauftragte der Schule. Die Quellen, gegen die das Programm bewertet wurde,
 nennt der Anhang.
-
-Einen Echtbetrieb gibt es noch nicht. Das Programm läuft auf einem Testserver ohne echte
-Schülerdaten; für den Betrieb ist ein Server der Schule vorgesehen.
 
 ---
 
@@ -261,14 +258,14 @@ ihrer Nummer (B1 bis B7).
 - Das IT-Sicherheitskonzept mit dem Schulträger aufstellen, dabei den Platz von Server und
   Theken-Rechnern im Netz festlegen.
 - Regeln, in welcher Rolle die Person, die das Programm wartet, Zugang zu Schülerdaten hat.
-- Für die Übernahme aus dem bisherigen Programm die bisherige Bibliothekssoftware festlegen, was übernommen wird: nur,
-  was aktuell ist und einen Zweck hat.
+- Für die Übernahme aus der bisherigen Bibliothekssoftware festlegen, was übernommen wird: nur, was
+  aktuell ist und einen Zweck hat.
 
 | # | Punkt |
 |---|---|
 | B1 | **VVT** nach HBDI-Muster — **Entwurf liegt vor:** [vvt_entwurf.md](vvt_entwurf.md) (drei Tätigkeiten: Lernmittel, Schülerbücherei, Personal/Protokolle; TOM-Anhang). Schule füllt Klammern, DSB prüft, Schulleitung beschließt. |
 | B2 | **Datenschutzhinweis** (Art. 13) — **Entwurf liegt vor:** [datenschutzhinweis_art13.md](datenschutzhinweis_art13.md), Fassung A (Lernmittel, Schulaufnahme-Information § 5 (2) SchDSV) und B (Schülerbücherei, mit Einwilligungsfeld). |
-| B3 | **Foto auf dem Schülerausweis**: Anlage 1 kennt kein Foto. Entweder deckt es der Schülerausweis-Erlass (prüfen) oder es braucht eine Einwilligung (§ 3). Vor dem ersten Ausweisdruck klären, und bevor die Übernahme aus der bisherigen Bibliothekssoftware Fotos mitbringt; ein Paket ohne Fotos geht auch ([SCRIPTS.md](../SCRIPTS.md), Abschnitt 1c). |
+| B3 | **Foto auf dem Schülerausweis**: Anlage 1 kennt kein Foto. Entweder deckt es der Schülerausweis-Erlass (prüfen) oder es braucht eine Einwilligung (§ 3). Vor dem ersten Ausweisdruck klären, und bevor die Übernahme aus der bisherigen Bibliothekssoftware Fotos mitbringt; ein Paket ohne Fotos geht auch ([SCRIPTS.md](../SCRIPTS.md), Abschnitt 1a). |
 | B4 | **Schulischer DSB** beteiligen; Schwellwertanalyse DSFA dokumentieren (Minderjährige, Fotos — Ergebnis vermutlich „nicht erforderlich", aber schriftlich). |
 | B5 | **IT-Sicherheitskonzept im Benehmen mit dem Schulträger** (§ 6 (3)); **Netzplatzierung** klären: Schülerdaten ins Verwaltungsnetz, Theke/Kiosk und Lehrer-Browser sitzen meist im pädagogischen Netz. |
 | B6 | **Rolle des Entwicklers/Wartenden**: Wer Admin-Zugang hat und Schülerdaten sehen kann, braucht eine Regelung — als Lehrkraft dienstlich, als Externer AVV/Wartungsvertrag. |
