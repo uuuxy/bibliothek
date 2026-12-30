@@ -1629,7 +1629,7 @@ wäre auf einem Bestand, der zum größten Teil aus Schulbüchern besteht, das M
 | Folie                   | Regel                                                                                                                                                               |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Buch des Monats**     | der Titel **mit Cover**, der in den letzten **30 Tagen** am häufigsten ausgeliehen wurde; gibt es keinen, der zuletzt eingetroffene Titel mit Cover |
-| **Neu eingetroffen**    | die zehn Titel mit Cover, deren erstes Exemplar zuletzt ins Haus kam (`zugang_am`); am selben Tag der zuletzt angelegte zuerst. Mit ihnen öffnet auch der Katalog (§16.1) |
+| **Neu eingetroffen**    | die zehn Titel mit Cover, deren erstes Exemplar der Bücherei zuletzt ins Haus kam (`zugang_am`); am selben Tag der zuletzt angelegte zuerst. Exemplare aus LMF-Mitteln zählen nicht, auch wenn ihr Titel nicht als Lernmittel gekennzeichnet ist (`exemplarTopfBelegtSQL`). Mit ihnen öffnet auch der Katalog (§16.1) |
 | **Beliebt diese Woche** | die fünf Titel mit den meisten Ausleihen der letzten **7 Tage** — auch ohne Cover (Platzhalter-Kachel)                                                  |
 | **Heute Bücherausgabe** / **Heute Büchertausch** | nur an einem Tag mit Zeilen im veröffentlichten LMF-Plan (§2.3): je Zeile Stunde, Klassen und Vermerk; welcher Plan gilt, entscheidet dieselbe Regel wie im Portal (`LMFAbfragen.LadeNaechstenPlan`). Die Folie steht vorn im Kreis; an jedem anderen Tag gibt es weder Folie noch Punkt |
 

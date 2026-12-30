@@ -212,6 +212,58 @@ func TestMonitor_NeuIstWasZuletztInsHausKam(t *testing.T) {
 	}
 }
 
+// „Neu eingetroffen“ sind Bücher der Bücherei. Aus Mitteln der Lernmittelfreiheit kommen auch Titel, die nicht als
+// Lernmittel gekennzeichnet sind, ein Satz Lektüren etwa oder eine neue Auflage: Ihre Exemplare zählen nicht mit.
+func TestMonitor_NeuOhneBuecherAusLernmittelfreiheit(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	ctx := context.Background()
+	// Woher das Geld kam, steht am Exemplar (eigentum) oder an seiner Bestellung.
+	type exemplar struct {
+		eigentum, bestelltAus  string
+		tage                   int
+		ausgesondert, bestellt bool
+	}
+	nummer := 0
+	titel := func(name string, exemplare ...exemplar) {
+		t.Helper()
+		id := testdaten.LegeTitelMitCoverUndAlterAn(t, pool, name, "Jug "+name, true, 0)
+		for _, e := range exemplare {
+			nummer++
+			var bestellung any
+			if e.bestelltAus != "" {
+				bestellung = testdaten.LegeBestellungAn(t, e.bestelltAus)
+			}
+			kennung := testdaten.LegeExemplarAn(t, pool, id, fmt.Sprintf("TOPF-%d", nummer), !e.bestellt, "")
+			if _, err := pool.Exec(ctx, `
+				UPDATE buecher_exemplare SET bestellung_id = $3,
+				       zugang_am = CASE WHEN NOT $6 THEN current_date - $2::int END, bestellstatus = CASE WHEN $6 THEN 'bestellt' END,
+				       eigentum = NULLIF($4, ''), eigentum_quelle = CASE WHEN $4 <> '' THEN 'hand' END,
+				       ist_ausgesondert = $5, aussonderung_grund = CASE WHEN $5 THEN 'AUSSORTIERT' END
+				WHERE id = $1`, kennung, e.tage, bestellung, e.eigentum, e.ausgesondert, e.bestellt); err != nil {
+				t.Fatalf("%s: %v", name, err)
+			}
+		}
+	}
+	titel("Lektüre des Landes", exemplar{eigentum: "land", tage: 1}, exemplar{eigentum: "land", tage: 1})
+	titel("Neue Auflage aus LMF bestellt", exemplar{bestelltAus: "land", tage: 1})
+	titel("Nur noch der Satz des Landes da", exemplar{tage: 2, ausgesondert: true}, exemplar{eigentum: "land", tage: 1})
+	titel("Für die Bücherei erst bestellt", exemplar{bestelltAus: "schultraeger", bestellt: true}, exemplar{eigentum: "land", tage: 1})
+	titel("Roman und Klassensatz", exemplar{tage: 40}, exemplar{eigentum: "land", tage: 900}, exemplar{eigentum: "land", tage: 1})
+	titel("Vom Schulträger", exemplar{bestelltAus: "schultraeger", tage: 30})
+	titel("Gespendet", exemplar{bestelltAus: "spende", tage: 20})
+	titel("Am Buch berichtigt", exemplar{eigentum: "schultraeger", bestelltAus: "land", tage: 10})
+
+	var got []string
+	for _, n := range leseMonitorAntwort(t, pool).NeuEingetroffen {
+		got = append(got, n.Titel)
+	}
+	want := []string{"Am Buch berichtigt", "Gespendet", "Vom Schulträger", "Roman und Klassensatz"}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("Neu eingetroffen (-erwartet +ist):\n%s", diff)
+	}
+}
+
 // legeZurueckgegebeneAusleiheAn bucht eine abgeschlossene Schüler-Ausleihe (vor vier Tagen
 // geliehen, vor drei zurück) — im Fenster, aber das Exemplar ist wieder frei.
 func legeZurueckgegebeneAusleiheAn(t *testing.T, pool *pgxpool.Pool, exemplarID, schuelerID string) {

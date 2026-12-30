@@ -40,7 +40,7 @@
 - Klassensätze: Hat mehr als die Hälfte einer Klasse dasselbe Schulbuch, mindestens fünf Kinder, steht es unter Klassensätze bei ihr. Nach der Rückgabe verschwindet es wieder.
 - Neue Exemplare: Bekommen ihre Nummer vom Programm und stehen im Druck-Center unter „Fehlende Etiketten“. Hat der Hauptlieferant die Barcodes bekommen, beklebt er sie selbst, und sie fehlen dort. {edit_copies}
 - Inventur: Beim Abschluss bucht das Programm als Verlust, was im Regal stehen musste und nicht gescannt ist. Verliehene Bücher zählen nicht dazu, auch nicht, was während der Inventur verliehen oder zurückgegeben wurde. {inventory_scan}
-- Monitor im Flur: Zeigt das Buch des Monats, neu eingetroffene und beliebte Bücher, Schulbücher nie. An einem Tag des LMF-Plans zeigt er auch den Plan. Mit den neu eingetroffenen Büchern öffnet auch der Katalog für Schüler.
+- Monitor im Flur: Zeigt das Buch des Monats, neu eingetroffene und beliebte Bücher, Schulbücher nie. Neu eingetroffen sind nur Bücher der Bücherei, keine aus LMF-Mitteln. An einem Tag des LMF-Plans zeigt er auch den Plan. Mit den neu eingetroffenen Büchern öffnet auch der Katalog für Schüler.
 ## Bestellungen und LMF-Plan: was von selbst geschieht | Bestellungen, Schuljahreswechsel | view_orders|edit_lmf_plan
 ~ automatisch, Automatik, von allein, Büchertausch
 @ kopf Das macht das Programm

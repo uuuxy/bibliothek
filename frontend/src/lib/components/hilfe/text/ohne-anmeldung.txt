@@ -5,7 +5,7 @@
 > Schüler und Eltern suchen nach Titel, Autor, Schlagwort, Reihe, Sprache oder ISBN und sehen, ob das Buch da ist.
 @ karte opac
 @ kopf Das sehen Schüler und Eltern
-- Neu eingetroffen: Die neuesten Bücher mit Cover, dieselben wie am Monitor im Flur. Sobald jemand sucht, stehen dort die Treffer.
+- Neu eingetroffen: Die neuesten Bücher der Bücherei mit Cover, dieselben wie am Monitor im Flur. Was aus LMF-Mitteln bezahlt ist, steht nicht dabei. Sobald jemand sucht, stehen dort die Treffer.
 - Zurück bis: Ist kein Exemplar da, der Tag, bis zu dem das nächste zurück sein soll. Ist er vorbei, steht nur „Ausgeliehen“ da.
 * Keine Schulbücher und keine Namen. Wer ein Buch hat, sieht hier niemand.
 ## Monitor im Flur | Adresse unter Einstellungen › Erreichbarkeit & Alarme | -
