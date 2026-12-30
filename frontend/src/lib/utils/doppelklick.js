@@ -21,21 +21,21 @@ const TIPP_PX = 24;
  * @returns {() => void} meldet den Schutz wieder ab
  */
 export function richteDoppelklickSchutzEin(doc) {
-	/** @type {Element | null} */
-	let gedrueckt = null;
-	/** @type {Element | null} */
-	let erster = null;
+	/** Die letzten Drücke, der jüngste hinten. @type {{ element: Element | null, galt: boolean }[]} */
+	let druecke = [];
 	let mitDemFinger = false;
+	let getippt = 0;
 	let zuletzt = { zeit: -Infinity, x: 0, y: 0 };
 
 	// Nicht mousedown: Das fehlt bei einem abgeschalteten Knopf. Kommt die Antwort, bevor die Taste
 	// wieder oben ist, folgt trotzdem ein Klick.
 	/** @param {PointerEvent} e */
 	const druck = (e) => {
-		gedrueckt = getroffen(e);
+		druecke = [...druecke, { element: getroffen(e), galt: false }].slice(-50);
 		mitDemFinger = e.pointerType !== 'mouse';
+		getippt++;
 	};
-	/** @param {MouseEvent} e detail zählt die Klicks in Folge, die Tastatur liefert 0 */
+	/** @param {MouseEvent} e detail zählt die Drücke in Folge, die Tastatur liefert 0 */
 	const klick = (e) => {
 		if (e.detail === 0) return;
 		const nochmalGetippt =
@@ -43,11 +43,18 @@ export function richteDoppelklickSchutzEin(doc) {
 			e.timeStamp - zuletzt.zeit < TIPP_MS &&
 			Math.hypot(e.clientX - zuletzt.x, e.clientY - zuletzt.y) < TIPP_PX;
 		zuletzt = { zeit: e.timeStamp, x: e.clientX, y: e.clientY };
-		if (e.detail === 1 && !nochmalGetippt) {
-			erster = gedrueckt;
+		if (!nochmalGetippt) getippt = 1;
+		// Auch ein Druck auf einen abgeschalteten Knopf zählt mit, ohne dass er etwas bewirkt: Wer so
+		// lange klickt, bis der Knopf frei ist, hat ihn von Anfang an gemeint.
+		const folge = druecke.slice(-Math.max(e.detail, getippt));
+		const letzter = folge.at(-1);
+		const woanders = folge[0]?.element !== letzter?.element;
+		const nochEinmal =
+			folge.some((d) => d.galt) && letzter?.element?.hasAttribute('data-einmal') === true;
+		if (!woanders && !nochEinmal) {
+			if (letzter) letzter.galt = true;
 			return;
 		}
-		if (gedrueckt === erster && !gedrueckt?.hasAttribute('data-einmal')) return;
 		e.preventDefault();
 		e.stopPropagation();
 	};

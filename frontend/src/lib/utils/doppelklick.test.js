@@ -31,20 +31,25 @@ describe('Doppelklick (utils/doppelklick.js)', () => {
 		document.body.removeEventListener('click', merke);
 	});
 
-	/** Drückt und klickt, wie es der Browser meldet: `folge` zählt die Klicks an derselben Stelle.
+	const art = { bubbles: true, cancelable: true };
+
+	/** Drückt, ohne dass ein Klick daraus wird. @param {string} id @param {string} [womit] */
+	function druecke(id, womit = 'mouse') {
+		el(id).dispatchEvent(new PointerEvent('pointerdown', { ...art, pointerType: womit }));
+	}
+
+	/** Drückt und klickt, wie es der Browser meldet: `folge` zählt die Drücke an derselben Stelle.
 	 * @param {string} id @param {number} [folge] */
 	function klicke(id, folge = 1) {
-		const art = { bubbles: true, cancelable: true };
-		el(id).dispatchEvent(new PointerEvent('pointerdown', { ...art, pointerType: 'mouse' }));
+		druecke(id);
 		el(id).dispatchEvent(new MouseEvent('click', { ...art, detail: folge }));
 	}
 
 	/** Tippt wie Safari am iPhone, wo jeder Klick 1 zählt.
 	 * @param {string} id @param {number} zeit @param {number} [x] */
 	function tippe(id, zeit, x = 100) {
-		const art = { bubbles: true, cancelable: true, clientX: x, clientY: 100 };
-		el(id).dispatchEvent(new PointerEvent('pointerdown', { ...art, pointerType: 'touch' }));
-		const klick = new MouseEvent('click', { ...art, detail: 1 });
+		druecke(id, 'touch');
+		const klick = new MouseEvent('click', { ...art, clientX: x, clientY: 100, detail: 1 });
 		Object.defineProperty(klick, 'timeStamp', { value: zeit });
 		el(id).dispatchEvent(klick);
 	}
@@ -76,6 +81,37 @@ describe('Doppelklick (utils/doppelklick.js)', () => {
 
 		klicke('symbol');
 		expect(angekommen, 'der nächste einzelne Klick gilt').toEqual(['symbol', 'symbol']);
+	});
+
+	// Aus einem Druck auf einen abgeschalteten Knopf wird kein Klick, der Browser zählt ihn aber mit.
+	it('nimmt den Klick an, sobald ein abgeschalteter Knopf frei ist, den jemand schon drückt', () => {
+		for (const id of ['zweites', 'umkehr']) {
+			klicke('erstes');
+			angekommen = [];
+			druecke(id);
+			druecke(id);
+			klicke(id, 3);
+			expect(angekommen, id).toEqual([id]);
+		}
+
+		klicke('umkehr', 4);
+		expect(angekommen, 'einmal gewirkt, dann gilt data-einmal').toEqual(['umkehr']);
+	});
+
+	it('nimmt ihn nicht an, wenn die Folge woanders begann als am abgeschalteten Knopf', () => {
+		klicke('erstes');
+		druecke('zweites');
+		klicke('zweites', 3);
+		druecke('erstes');
+		klicke('zweites', 2);
+
+		expect(angekommen).toEqual(['erstes']);
+	});
+
+	it('zählt eine lange Folge auf demselben Knopf ganz', () => {
+		for (let i = 1; i <= 60; i++) klicke('erstes', i);
+
+		expect(angekommen).toHaveLength(60);
 	});
 
 	it('gilt für Zeilen und für die Fläche hinter einem Fenster', () => {
@@ -114,8 +150,10 @@ describe('Doppelklick (utils/doppelklick.js)', () => {
 		klicke('erstes');
 		klicke('zweites', 2);
 		el('zweites').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
+		klicke('umkehr');
+		el('umkehr').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
 
-		expect(angekommen).toEqual(['erstes', 'zweites']);
+		expect(angekommen).toEqual(['erstes', 'zweites', 'umkehr', 'umkehr']);
 	});
 
 	it('erkennt zweimal schnelles Tippen an Zeit und Stelle', () => {
@@ -126,6 +164,17 @@ describe('Doppelklick (utils/doppelklick.js)', () => {
 		tippe('umkehr', 3000);
 		tippe('umkehr', 3499);
 		expect(angekommen).toEqual(['erstes', 'umkehr']);
+	});
+
+	it('zählt beim Tippen den abgeschalteten Knopf mit', () => {
+		tippe('erstes', 1000);
+		druecke('zweites', 'touch');
+		tippe('zweites', 1400);
+		expect(angekommen, 'die Folge begann am ersten Knopf').toEqual(['erstes']);
+
+		druecke('zweites', 'touch');
+		tippe('zweites', 3000);
+		expect(angekommen).toEqual(['erstes', 'zweites']);
 	});
 
 	it('lässt langsames Tippen gelten und schnelles an einer anderen Stelle', () => {
