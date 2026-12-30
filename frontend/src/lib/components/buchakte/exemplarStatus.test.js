@@ -40,8 +40,19 @@ describe('exemplarStatus', () => {
 		expect(exemplarZahlen([imRegal, { ...imRegal, im_abholfach: true }])).toEqual({
 			bestand: 2,
 			verfuegbar: 1,
+			vorgemerkt: 0,
 			bestellt: 0
 		});
+	});
+
+	// Der Server ordnet jeder Vormerkung ein Exemplar zu, damit die Zahlen stimmen; zurückgelegt wird
+	// irgendeins. Trüge eine von mehreren Karten das Wort, suchte jemand genau diese Nummer.
+	it('nennt ein Exemplar vorgemerkt, sobald im Regal für andere keins übrig ist', () => {
+		const vorgemerkt = { ...imRegal, ist_vorgemerkt: true };
+		expect(exemplarStatus(vorgemerkt).text).toBe('Verfügbar');
+		expect(exemplarStatus(vorgemerkt, true)).toEqual({ ton: 'warten', text: 'Vorgemerkt' });
+		expect(exemplarStatus({ ...imRegal, ist_verfuegbar: false }, true).text).toBe('Ausgeliehen');
+		expect(exemplarStatus({ ...imRegal, im_abholfach: true }, true).text).toBe('Im Abholfach');
 	});
 
 	it('zählt ein Exemplar ohne das Feld im_bestand zum Bestand', () => {
@@ -59,7 +70,24 @@ describe('exemplarZahlen', () => {
 			{ im_bestand: false, ist_ausleihbar: false, ist_verfuegbar: true },
 			{ im_bestand: false, ist_ausgesondert: true }
 		];
-		expect(exemplarZahlen(liste)).toEqual({ bestand: 2, verfuegbar: 1, bestellt: 1 });
+		expect(exemplarZahlen(liste)).toEqual({
+			bestand: 2,
+			verfuegbar: 1,
+			vorgemerkt: 0,
+			bestellt: 1
+		});
+	});
+
+	// Wie der Katalog: Was im Regal für einen Schüler zurückzulegen ist, ist nicht mehr verfügbar.
+	it('zählt die vorgemerkten im Regal für sich', () => {
+		const imRegal = { im_bestand: true, ist_ausleihbar: true, ist_verfuegbar: true };
+		expect(
+			exemplarZahlen([
+				imRegal,
+				{ ...imRegal, ist_vorgemerkt: true },
+				{ ...imRegal, ist_verfuegbar: false }
+			])
+		).toEqual({ bestand: 3, verfuegbar: 1, vorgemerkt: 1, bestellt: 0 });
 	});
 
 	// Verfügbar ist, was die Karte „Verfügbar" nennt: im Bestand, ausleihbar, nicht verliehen.
@@ -79,6 +107,7 @@ describe('exemplarZahlen', () => {
 		expect(exemplarZahlen([{}, { ist_ausgesondert: true }])).toEqual({
 			bestand: 1,
 			verfuegbar: 0,
+			vorgemerkt: 0,
 			bestellt: 0
 		});
 	});

@@ -1,18 +1,23 @@
-// Die Reiter des Bestellwesens mit dem Recht ihrer Routen. Der Menüpunkt ist ein Sammelpunkt über
-// ihnen (menue.js): Wer nur Klassensätze bereitstellt oder nur Meldungen erledigt, erreicht seine
-// Liste, ohne Bestellungen mit Preisen und Lieferanten zu sehen.
+// Die Reiter des Bestellwesens mit den Rechten ihrer Routen; eines davon öffnet den Reiter (darfSehen).
+// Der Menüpunkt ist ein Sammelpunkt über ihnen (menue.js): Wer nur Reservierungen oder nur Meldungen
+// erledigt, erreicht seine Liste, ohne Bestellungen mit Preisen und Lieferanten zu sehen.
 
-/** @type {{ id: string, label: string, recht: string }[]} */
+/** @type {{ id: string, label: string, permissions: string[] }[]} */
 export const BESTELLWESEN_REITER = [
 	// GET /api/bestellungen, GET /api/bestellungen/zulauf, GET /api/bestellhistorie
-	{ id: 'bestellungen', label: 'Bestellungen', recht: 'view_orders' },
-	{ id: 'wareneingang', label: 'Wareneingang', recht: 'view_orders' },
-	{ id: 'historie', label: 'Bestellhistorie', recht: 'view_orders' },
-	// GET /api/reservierungen/klassensatz
-	{ id: 'klassensaetze', label: 'Klassensatz-Reservierungen', recht: 'handle_requests' },
+	{ id: 'bestellungen', label: 'Bestellungen', permissions: ['view_orders'] },
+	{ id: 'wareneingang', label: 'Wareneingang', permissions: ['view_orders'] },
+	{ id: 'historie', label: 'Bestellhistorie', permissions: ['view_orders'] },
+	// GET /api/vormerkungen/zuruecklegen, GET /api/reservierungen/klassensatz: Jede der beiden Listen
+	// erscheint nur mit ihrem Recht.
+	{
+		id: 'reservierungen',
+		label: 'Reservierungen',
+		permissions: ['manage_vormerkungen', 'handle_requests']
+	},
 	// GET /api/anliegen/offen
-	{ id: 'anliegen', label: 'Meldungen', recht: 'handle_reports' }
+	{ id: 'anliegen', label: 'Meldungen', permissions: ['handle_reports'] }
 ];
 
 /** Eines davon öffnet den Menüpunkt, denn jedes öffnet mindestens einen Reiter. */
-export const BESTELL_RECHTE = [...new Set(BESTELLWESEN_REITER.map((r) => r.recht))];
+export const BESTELL_RECHTE = [...new Set(BESTELLWESEN_REITER.flatMap((r) => r.permissions))];

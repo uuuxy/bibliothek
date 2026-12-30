@@ -85,6 +85,8 @@ class UIStore {
 	 */
 	sidebarWahl = $state(/** @type {boolean | null} */ (null));
 	pendingReservierungen = $state(0);
+	/** Vorgemerkte Bücher im Regal (Reiter „Reservierungen“): Jemand legt sie für die Schüler zurück. */
+	zurueckzulegen = $state(0);
 	/**
 	 * Exemplare ohne gedrucktes Etikett. Liegt hier und nicht im Bestellwesen, weil die
 	 * Zahl die SEITENLEISTE speist: Die Arbeit wartet im Druck-Center, also gehoert der
@@ -139,40 +141,35 @@ class UIStore {
 	 */
 	requestedEtikettenFilter = $state(/** @type {string | null} */ (null));
 
-	async fetchPendingReservierungen() {
+	/**
+	 * Holt eine Zahl der Seitenleiste. Ein fehlender Zähler hält die Navigation nicht auf: Ohne
+	 * Antwort bleibt die letzte Zahl stehen.
+	 * @param {'pendingReservierungen' | 'zurueckzulegen' | 'offeneAnliegen' | 'offeneEtiketten'} feld
+	 * @param {string} adresse
+	 */
+	async #holeZahl(feld, adresse) {
 		try {
-			const res = await apiFetch('/api/reservierungen/klassensatz/anzahl');
-			if (res.ok) {
-				const daten = await res.json();
-				this.pendingReservierungen = daten.anzahl ?? 0;
-			}
+			const res = await apiFetch(adresse);
+			if (res.ok) this[feld] = (await res.json()).anzahl ?? 0;
 		} catch {
-			/* ignore */
+			/* Der nächste Takt fragt wieder. */
 		}
 	}
 
-	async fetchOffeneAnliegen() {
-		try {
-			const res = await apiFetch('/api/anliegen/anzahl');
-			if (res.ok) {
-				const daten = await res.json();
-				this.offeneAnliegen = daten.anzahl ?? 0;
-			}
-		} catch {
-			/* ignore */
-		}
+	fetchPendingReservierungen() {
+		return this.#holeZahl('pendingReservierungen', '/api/reservierungen/klassensatz/anzahl');
 	}
 
-	async fetchOffeneEtiketten() {
-		try {
-			const res = await apiFetch('/api/exemplare/etiketten-offen/anzahl');
-			if (res.ok) {
-				const daten = await res.json();
-				this.offeneEtiketten = daten.anzahl ?? 0;
-			}
-		} catch {
-			/* Ein fehlender Zaehler darf die Navigation nicht aufhalten. */
-		}
+	fetchZurueckzulegen() {
+		return this.#holeZahl('zurueckzulegen', '/api/vormerkungen/zuruecklegen/anzahl');
+	}
+
+	fetchOffeneAnliegen() {
+		return this.#holeZahl('offeneAnliegen', '/api/anliegen/anzahl');
+	}
+
+	fetchOffeneEtiketten() {
+		return this.#holeZahl('offeneEtiketten', '/api/exemplare/etiketten-offen/anzahl');
 	}
 }
 

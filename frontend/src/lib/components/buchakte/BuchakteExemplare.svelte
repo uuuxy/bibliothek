@@ -58,6 +58,9 @@
 		for (const ex of exemplare) gewaehlteExemplare.add(ex.id);
 	}
 
+	// Eins im Regal heißt „Vorgemerkt“ erst, wenn für andere keins übrig ist (exemplarStatus).
+	const alleVorgemerkt = $derived(exemplarZahlen(exemplare).verfuegbar === 0);
+
 	const nenneAbholfach = erzeugeAbholfachHinweis();
 
 	/** Der Status hat das Abholfach berührt: Die Akte lädt neu, einen Wartenden nennt das Fenster. */
@@ -122,6 +125,7 @@
 				{darfBearbeiten}
 				{darfLoeschen}
 				{ex}
+				{alleVorgemerkt}
 				gewaehlt={gewaehlteExemplare.has(ex.id)}
 				onToggleSelect={() => toggleSelect(ex.id)}
 				loescht={loescht.has(ex.id)}

@@ -151,7 +151,7 @@
 			class="flex flex-col"
 		>
 			<span id="benutzer-zustaendig" class="text-sm {bereichFarbe}">
-				Sieht Klassensatz-Reservierungen und Meldungen für
+				Sieht Reservierungen und Meldungen für
 			</span>
 			{#each BEREICHE as bereich (bereich.wert)}
 				<Kaestchen

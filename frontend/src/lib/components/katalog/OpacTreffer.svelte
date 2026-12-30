@@ -6,8 +6,8 @@
 	 * @prop {any[]} ergebnisse
 	 * @prop {number} gesamt - alle Treffer; der Katalog zeigt höchstens 50
 	 * @prop {ReturnType<typeof import('./eigenesKonto.svelte.js').erzeugeEigenesKonto>} eigenes
-	 * @prop {(buch: any) => void} [onvormerken] - ein angemeldetes Kind merkt vor, was gerade
-	 *   verliehen ist
+	 * @prop {(buch: any) => void} [onvormerken] - ein angemeldetes Kind lässt sich das Buch
+	 *   zurücklegen; ist keins da, wartet es darauf
 	 * @prop {string} [ueberschrift] - statt der Zahl der Treffer
 	 */
 	import BuchCover from '../ui/BuchCover.svelte';
@@ -20,9 +20,13 @@
 	/** @type {{ ergebnisse: any[], gesamt: number, eigenes: ReturnType<typeof import('./eigenesKonto.svelte.js').erzeugeEigenesKonto>, onvormerken?: (buch: any) => void, ueberschrift?: string }} */
 	let { ergebnisse, gesamt, eigenes, onvormerken = undefined, ueberschrift = '' } = $props();
 
-	/** Sind alle Exemplare gesperrt, wartet man auf das Buch vergeblich. @param {any} book */
-	const standText = (book) =>
-		book.verfuegbar > 0 ? 'Verfügbar' : book.vormerkbar ? 'Ausgeliehen' : 'Nicht ausleihbar';
+	/** Vorgemerkt: Keins ist verliehen, was da ist, liegt für andere zurück. @param {any} book */
+	function standText(book) {
+		if (book.verfuegbar > 0) return 'Verfügbar';
+		if (book.vorgemerkt) return 'Vorgemerkt';
+		// Sind alle Exemplare gesperrt, wartet man auf das Buch vergeblich.
+		return book.vormerkbar ? 'Ausgeliehen' : 'Nicht ausleihbar';
+	}
 
 	/** @param {string} titelId */
 	const vormerkungZu = (titelId) => eigenes.konto?.vormerkungen.find((v) => v.titel_id === titelId);

@@ -50,6 +50,7 @@ describe('Bestellwesen: keine Zahl am Wareneingang', () => {
 		});
 		uiStore.offeneAnliegen = 0;
 		uiStore.pendingReservierungen = 3;
+		uiStore.zurueckzulegen = 2;
 		// Der Zulauf steht schon vor dem Öffnen im Speicher: init() lädt ihn nur alle 60 Sekunden
 		// neu. Lädt es doch, kommt derselbe Zulauf.
 		const zulauf = [{ id: 'l1', items: [{ menge: 4 }, { menge: 2 }] }];
@@ -59,8 +60,9 @@ describe('Bestellwesen: keine Zahl am Wareneingang', () => {
 		);
 		try {
 			render(Bestellwesen);
-			const klassensaetze = await screen.findByRole('tab', { name: /^Klassensatz-Reservierungen/ });
-			expect(klassensaetze.textContent).toMatch(/3/);
+			// Schüler und Klassensätze zusammen, wie die Seitenleiste sie zählt.
+			const reservierungen = await screen.findByRole('tab', { name: /^Reservierungen/ });
+			expect(reservierungen.textContent).toMatch(/5/);
 			expect(screen.getByRole('tab', { name: /^Wareneingang/ }).textContent?.trim()).toBe(
 				'Wareneingang'
 			);
@@ -68,6 +70,7 @@ describe('Bestellwesen: keine Zahl am Wareneingang', () => {
 			vi.mocked(apiGet).mockImplementation(async () => []);
 			bestellStore.incomingShipments = [];
 			uiStore.pendingReservierungen = 0;
+			uiStore.zurueckzulegen = 0;
 		}
 	});
 });

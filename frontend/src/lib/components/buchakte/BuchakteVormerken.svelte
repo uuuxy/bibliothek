@@ -1,7 +1,8 @@
 <!-- @component BuchakteVormerken — „+ Schüler vormerken" im Reiter Vormerkungen: Schüler suchen,
-     Notiz, Auswählen. Die Liste darunter führt BuchakteVormerkungen. -->
+     Notiz, Auswählen. Die Liste darunter führt BuchakteVormerkungen; nach dem Anlegen lädt sie über
+     `onangelegt` neu. -->
 <script>
-	import { apiFetch, apiClient, leseApiFehler } from '../../apiFetch.js';
+	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { melde } from '../../../inventur/lib/store.svelte.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { schuelerRechte } from '../leser/schuelerRechte.js';
@@ -12,10 +13,9 @@
 	import Suchfeld from '../ui/Suchfeld.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Icon from '../ui/Icon.svelte';
-	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 
-	/** @type {{ vormerkungen: any[], titel: any }} */
-	let { vormerkungen = $bindable(), titel } = $props();
+	/** @type {{ titel: any, onangelegt: () => void }} */
+	let { titel, onangelegt } = $props();
 
 	let isAdding = $state(false);
 	let suche = $state('');
@@ -69,13 +69,10 @@
 		sucheLeser();
 	}
 
-	const anfrage = erzeugeDialogAnfrage(() => true);
-	const NACHLADEN_GESCHEITERT = 'Vormerkung angelegt, die Liste konnte nicht neu geladen werden';
 	/** @param {string} studentId */
 	async function legeVormerkungAn(studentId) {
 		if (legtAn) return;
 		legtAn = studentId;
-		const { nochOffen } = anfrage.beginne();
 		try {
 			const res = await apiClient.post('/api/vormerkungen', {
 				titel_id: titel.id,
@@ -85,15 +82,7 @@
 			if (res.ok) {
 				melde('Erfolgreich vorgemerkt', 'success');
 				schliesse();
-				const listenAntwort = await apiFetch(`/api/vormerkungen?titel_id=${titel.id}`);
-				// Angelegt ist angelegt — schweigt die Liste, legt jemand sie ein zweites Mal an.
-				if (!listenAntwort.ok) {
-					melde(`${NACHLADEN_GESCHEITERT}: ${await leseApiFehler(listenAntwort)}`, 'error');
-					return;
-				}
-				const liste = await listenAntwort.json();
-				// Steht inzwischen ein anderer Titel da, gehört diese Liste nicht in seine Akte.
-				if (nochOffen()) vormerkungen = liste;
+				onangelegt();
 			} else {
 				melde(await leseApiFehler(res, 'Fehler beim Hinzufügen'), 'error');
 			}

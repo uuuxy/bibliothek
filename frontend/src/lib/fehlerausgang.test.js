@@ -39,7 +39,7 @@ const BESTAND = {
 	],
 
 	// — Zähler an Menüpunkten: Eine Pille, die fehlt, hält niemanden auf.
-	'src/lib/stores/uiStore.svelte.js': [3, 'Zählerpillen (Reservierungen, Anliegen, Etiketten)'],
+	'src/lib/stores/uiStore.svelte.js': [1, 'Zählerpillen, alle über #holeZahl'],
 
 	'src/lib/stores/backupStatus.svelte.js': [1, 'kein Abzeichen statt falscher Entwarnung'],
 	'src/lib/components/lmfplan/lmfplanPlaner.svelte.js': [

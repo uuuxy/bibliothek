@@ -14,19 +14,21 @@
 	// Der Reiter gehört zu einem Titel: Was hier noch läuft, meint nie den, der inzwischen dasteht.
 	const titel = untrack(() => angabe);
 
-	// Eine abholbereite gibt ihr Exemplar frei: Der Nächste rückt nach, oder es geht ins Regal.
-	// Beides ändert eine andere Vormerkung und das Exemplar, deshalb lädt die Akte dann neu.
+	// Eine Vormerkung hält ein Exemplar fest, im Abholfach oder im Regal. Fällt sie weg oder kommt eine
+	// hinzu, ändern sich die Zahlen im Kopf und manchmal eine andere Vormerkung: Die Akte lädt neu.
+	const ladeNeu = () => titel?.id && ladeAlles(titel.id);
+
 	/** @param {any} v */
 	async function loesche(v) {
 		if (!(await loescheVormerkung(v))) return;
 		vormerkungen = vormerkungen.filter((x) => x.id !== v.id);
-		if (v.status === 'abholbereit' && titel?.id) ladeAlles(titel.id);
+		ladeNeu();
 	}
 </script>
 
 <!-- Ohne eigene Überschrift: Der Reiter nennt den Inhalt, wie bei den anderen Reitern der Akte. -->
 <div class="space-y-6 pt-4">
-	<BuchakteVormerken bind:vormerkungen {titel} />
+	<BuchakteVormerken {titel} onangelegt={ladeNeu} />
 
 	{#if vormerkungen.length === 0}
 		<SuchZustand symbol="schedule" titel="Keine Vormerkungen" />

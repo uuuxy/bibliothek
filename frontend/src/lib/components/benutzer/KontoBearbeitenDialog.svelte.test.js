@@ -4,9 +4,9 @@ import { tick } from 'svelte';
 import KontoBearbeitenDialog from './KontoBearbeitenDialog.svelte';
 import { leeresBenutzerFormular } from './benutzerFormular.js';
 
-const GRUPPE = 'Sieht Klassensatz-Reservierungen und Meldungen für';
+const GRUPPE = 'Sieht Reservierungen und Meldungen für';
 
-// Ohne Bereich sähe das Konto keine Klassensatz-Reservierungen und keine Meldungen. Das sagt der
+// Ohne Bereich sähe das Konto keine Reservierungen und keine Meldungen. Das sagt der
 // Dialog an den Kästchen, bevor er sendet. Das Formular kommt wie in Konten.svelte aus einem
 // $state: Aus einem schlichten Objekt sähe der Dialog den neuen Haken nicht.
 /** @param {string[]} zustaendig */

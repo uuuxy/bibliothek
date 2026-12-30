@@ -93,12 +93,13 @@ describe('Bestellwesen: wer nur ansehen darf, sieht den Bestellbedarf', () => {
 	});
 });
 
-// Jeder Reiter hängt am Recht seiner Routen (bestellwesenReiter.js): „Klassensätze bereitstellen“ und
-// „Meldungen erledigen“ öffnen die Seite je mit ihrer Liste und fragen keine Tür der Bestellungen, die
-// mit 403 antwortete; „Bestellungen anzeigen“ allein zeigt die beiden Listen nicht.
+// Jeder Reiter hängt am Recht seiner Routen (bestellwesenReiter.js): „Vormerkungen verwalten“,
+// „Klassensätze bereitstellen“ und „Meldungen erledigen“ öffnen die Seite je mit ihrer Liste und fragen
+// keine Tür der Bestellungen, die mit 403 antwortete; „Bestellungen anzeigen“ allein zeigt sie nicht.
 describe('Bestellwesen: die Reiter folgen den Rechten', () => {
 	it.each([
-		[['handle_requests'], ['Klassensatz-Reservierungen']],
+		[['manage_vormerkungen'], ['Reservierungen']],
+		[['handle_requests'], ['Reservierungen']],
 		[['handle_reports'], ['Meldungen']],
 		[['view_orders'], ['Bestellungen', 'Wareneingang', 'Bestellhistorie']]
 	])('mit %j', async (permissions, erwartet) => {
@@ -116,6 +117,32 @@ describe('Bestellwesen: die Reiter folgen den Rechten', () => {
 				expect(screen.getByRole('tab', { name: new RegExp(`^${name}`) })).toBeTruthy();
 			expect(reiter[0].getAttribute('aria-selected')).toBe('true');
 			expect(vi.mocked(apiGet).mock.calls.length > 0).toBe(permissions.includes('view_orders'));
+		} finally {
+			vi.mocked(apiFetch).mockImplementation(/** @type {any} */ (sonst));
+		}
+	});
+
+	// Beide Listen stehen auf einem Reiter; ohne ihr Recht antwortete die Tür mit 403.
+	it.each([
+		[['manage_vormerkungen'], ['Für Schüler zurücklegen'], ['/api/vormerkungen/zuruecklegen']],
+		[['handle_requests'], ['Klassensätze'], ['/api/reservierungen/klassensatz']],
+		[
+			['manage_vormerkungen', 'handle_requests'],
+			['Für Schüler zurücklegen', 'Klassensätze'],
+			['/api/vormerkungen/zuruecklegen', '/api/reservierungen/klassensatz']
+		]
+	])('„Reservierungen“ zeigt mit %j: %j', async (permissions, abschnitte, adressen) => {
+		const sonst = vi.mocked(apiFetch).getMockImplementation();
+		vi.mocked(apiFetch).mockImplementation(
+			async () => /** @type {any} */ ({ ok: true, json: async () => [] })
+		);
+		try {
+			vi.mocked(apiFetch).mockClear();
+			seiteMit(permissions);
+			await screen.findByRole('tab', { name: /^Reservierungen/ });
+			const ueberschriften = screen.getAllByRole('heading', { level: 2 });
+			expect(ueberschriften.map((h) => h.textContent)).toEqual(abschnitte);
+			expect(vi.mocked(apiFetch).mock.calls.map(([adresse]) => adresse)).toEqual(adressen);
 		} finally {
 			vi.mocked(apiFetch).mockImplementation(/** @type {any} */ (sonst));
 		}
@@ -172,7 +199,7 @@ describe('Bestellwesen: die Warnung zur öffentlichen Adresse', () => {
 		try {
 			bestellStore.bestelllinkOhneAdresse = true;
 			seiteMit(['handle_requests']);
-			await screen.findByRole('tab', { name: /^Klassensatz-Reservierungen/ });
+			await screen.findByRole('tab', { name: /^Reservierungen/ });
 			expect(screen.queryByText(WARNUNG)).toBeNull();
 		} finally {
 			vi.mocked(apiFetch).mockImplementation(/** @type {any} */ (sonst));

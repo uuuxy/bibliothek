@@ -12,7 +12,7 @@ import { snackbars } from '../../stores/snackbars.svelte.js';
 
 const KONTO = '/api/public/schuelerkonto';
 const TREFFER = [
-	{ id: 'frei', titel: 'Momo', autor: '', verfuegbar: 1, gesamt: 2, vormerkbar: false },
+	{ id: 'frei', titel: 'Momo', autor: '', verfuegbar: 1, gesamt: 2, vormerkbar: true },
 	{
 		id: 'weg',
 		titel: 'Tschick',
@@ -526,15 +526,34 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		expect(seite.queryByRole('button', { name: 'Atlas vormerken' })).toBeNull();
 	});
 
-	it('bietet es nur an, wo kein Exemplar frei ist', async () => {
+	// Das einzige Exemplar steht im Regal und ist für ein anderes Kind zurückzulegen: Verliehen ist
+	// nichts, und wer sich anstellt, bekommt es danach.
+	it('nennt ein Buch „Vorgemerkt“, von dem alles für andere zurückliegt, und nimmt an', async () => {
+		server.treffer = [
+			{ ...TREFFER[1], vormerkbar: true, vorgemerkt: true },
+			{ ...TREFFER[0], vorgemerkt: false }
+		];
+		const seite = await oeffneKatalog();
+		await oeffneSuche(seite);
+		const karte = /** @type {HTMLElement} */ (
+			seite.getByRole('heading', { name: 'Tschick' }).parentElement?.parentElement
+		);
+		expect(within(karte).getByText('Vorgemerkt')).toBeTruthy();
+		expect(within(karte).queryByText('Ausgeliehen')).toBeNull();
+		expect(within(karte).getByRole('button', { name: 'Tschick vormerken' })).toBeTruthy();
+	});
+
+	it('bietet es auch an, wenn das Buch im Regal steht', async () => {
 		const seite = await oeffneKatalog();
 		await oeffneSuche(seite);
 		expect(seite.getAllByRole('button', { name: /vormerken/ }).map((k) => k.ariaLabel)).toEqual([
+			'Momo vormerken',
 			'Tschick vormerken'
 		]);
 	});
 
 	it('merkt mit einem Klick vor und nennt es am Treffer', async () => {
+		server.treffer = TREFFER.slice(1);
 		const seite = await oeffneKatalog();
 		await oeffneSuche(seite);
 		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
@@ -550,7 +569,7 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 	it('bleibt angemeldet auf der Suche, auch wenn der Server ablehnt', async () => {
 		const seite = await oeffneKatalog();
 		await oeffneSuche(seite);
-		const grund = 'Das Buch ist wieder da. Du kannst es in der Bibliothek ausleihen.';
+		const grund = 'Dieses Buch hast du schon ausgeliehen';
 		server.vormerken = () => antwort({ error: grund }, 409);
 		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
 

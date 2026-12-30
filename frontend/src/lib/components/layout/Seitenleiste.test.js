@@ -22,6 +22,29 @@ class Fensterbreite extends EventTarget {
 	}
 }
 
+// Unter „Bestellungen“ liegt Arbeit in zwei Reitern; die Zahl nennt sie zusammen, auch dem, der gerade
+// nichts bestellen will.
+describe('Seitenleiste: die Zahl an „Bestellungen“', () => {
+	it('zählt Bücher für Schüler, Klassensätze und Meldungen zusammen', () => {
+		Object.assign(uiStore, { zurueckzulegen: 1, pendingReservierungen: 2, offeneAnliegen: 4 });
+		uiStore.sidebarWahl = false;
+		authStore.currentUser = {
+			vorname: 'Kim',
+			nachname: 'Probe',
+			rolle: 'admin',
+			permissions: ['*']
+		};
+		try {
+			const eintrag = render(Seitenleiste).getByTitle('Bestellungen');
+			expect(eintrag.textContent?.replace(/\s+/g, ' ').trim()).toMatch(/^Bestellungen 7/);
+		} finally {
+			Object.assign(uiStore, { zurueckzulegen: 0, pendingReservierungen: 0, offeneAnliegen: 0 });
+			uiStore.sidebarWahl = null;
+			authStore.currentUser = null;
+		}
+	});
+});
+
 // Unter 1280 px Fensterbreite beginnt die Navigation eingeklappt, damit der Inhalt daneben
 // Platz hat (Leserakte: Karte und Ausleihliste nebeneinander). Wer den Doppelpfeil benutzt,
 // hat gewählt; die Wahl gilt vor der Fensterbreite.

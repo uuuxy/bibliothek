@@ -89,6 +89,27 @@ describe('GesuchtAbhaken', () => {
 		]);
 	});
 
+	// Kam es inzwischen an einem anderen Platz zurück und wartet jemand darauf, legt der Scan es zurück.
+	it('nennt das Abholfach auch, wenn das Buch schon zurück war', async () => {
+		vi.mocked(apiClient.post).mockResolvedValue(
+			antwort(200, {
+				type: 'abholfach',
+				book: { titel: 'Andorra' },
+				has_vormerkung: true,
+				vormerkung_user: 'Ben Ahorn, 7a'
+			})
+		);
+		const { screen, onerledigt } = oeffne();
+
+		await waehle(screen, 'Gefunden, zurückbuchen');
+
+		await waitFor(() => expect(onerledigt).toHaveBeenCalled());
+		expect(snackbars.addToast).toHaveBeenCalledWith('„Andorra“ war schon zurück', 'success');
+		expect(abholfachStore.exemplare).toEqual([
+			{ barcode_id: '4000000000108', titel: 'Andorra', abholfach: 'Ben Ahorn, 7a' }
+		]);
+	});
+
 	it('lässt die Zeile stehen, wenn unter der Nummer kein verliehenes Buch mehr steht', async () => {
 		vi.mocked(apiClient.post).mockResolvedValue(antwort(200, { type: 'search_results' }));
 		const { screen, onerledigt } = oeffne();

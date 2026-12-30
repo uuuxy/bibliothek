@@ -41,19 +41,16 @@ beforeEach(() => {
 // Der Reiter hält zwei Abläufe: einen Schüler vormerken und eine Vormerkung löschen. Beide
 // stehen hier, damit eine Umstellung der Oberfläche keinen von ihnen still bricht.
 describe('BuchakteVormerkungen', () => {
-	it('merkt einen gesuchten Schüler vor und lädt die Liste neu', async () => {
-		vi.mocked(apiFetch).mockImplementation(async (adresse) =>
-			String(adresse).startsWith('/api/schueler?q=')
-				? antwort([
-						{ id: 's1', vorname: 'Ida', nachname: 'Imker', klasse: '07A', barcode_id: 'A-1' }
-					])
-				: antwort([VORMERKUNG])
+	it('merkt einen gesuchten Schüler vor und lädt die Akte neu', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			antwort([{ id: 's1', vorname: 'Ida', nachname: 'Imker', klasse: '07A', barcode_id: 'A-1' }])
 		);
 		vi.mocked(apiClient.post).mockResolvedValue(antwort({}));
+		const ladeAlles = vi.fn();
 		const screen = render(BuchakteVormerkungen, {
 			vormerkungen: [],
 			titel: { id: 't1' },
-			ladeAlles: () => {}
+			ladeAlles
 		});
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
@@ -63,33 +60,27 @@ describe('BuchakteVormerkungen', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
 		await fireEvent.click(await screen.findByRole('button', { name: 'Auswählen' }));
 
-		await waitFor(() =>
-			expect(apiClient.post).toHaveBeenCalledWith('/api/vormerkungen', {
-				titel_id: 't1',
-				schueler_id: 's1',
-				notiz: ''
-			})
-		);
-		const tabelle = await screen.findByRole('table', { name: 'Vormerkungen' });
-		expect(within(tabelle).getByText('Ida Imker')).toBeTruthy();
+		await waitFor(() => expect(ladeAlles).toHaveBeenCalledExactlyOnceWith('t1'));
+		expect(apiClient.post).toHaveBeenCalledWith('/api/vormerkungen', {
+			titel_id: 't1',
+			schueler_id: 's1',
+			notiz: ''
+		});
 		expect(snackbars.toasts.map((t) => t.message)).toContain('Erfolgreich vorgemerkt');
 	});
 
-	// Angelegt ist angelegt: Scheitert danach das Nachladen der Liste, sagt die Meldung das zuerst
-	// und nennt dann den Grund des Servers.
-	it('nennt beim gescheiterten Nachladen die angelegte Vormerkung und den Grund', async () => {
-		vi.mocked(apiFetch).mockImplementation(async (adresse) =>
-			String(adresse).startsWith('/api/schueler?q=')
-				? antwort([
-						{ id: 's1', vorname: 'Ida', nachname: 'Imker', klasse: '07A', barcode_id: 'A-1' }
-					])
-				: serverAntwort(500, { error: 'Ein interner Serverfehler ist aufgetreten' })
+	// Abgelehnt ist nichts angelegt: Der Satz des Servers steht da, und die Akte bleibt, wie sie ist.
+	it('nennt den Grund, wenn der Server ablehnt, und lädt nichts neu', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			antwort([{ id: 's1', vorname: 'Ida', nachname: 'Imker', klasse: '07A', barcode_id: 'A-1' }])
 		);
-		vi.mocked(apiClient.post).mockResolvedValue(antwort({}));
+		const grund = 'Dieser Schüler hat den Titel bereits vorgemerkt';
+		vi.mocked(apiClient.post).mockResolvedValue(serverAntwort(409, { error: grund }));
+		const ladeAlles = vi.fn();
 		const screen = render(BuchakteVormerkungen, {
-			vormerkungen: [],
+			vormerkungen: [VORMERKUNG],
 			titel: { id: 't1' },
-			ladeAlles: () => {}
+			ladeAlles
 		});
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
@@ -99,11 +90,8 @@ describe('BuchakteVormerkungen', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
 		await fireEvent.click(await screen.findByRole('button', { name: 'Auswählen' }));
 
-		await waitFor(() =>
-			expect(snackbars.toasts.map((t) => t.message)).toContain(
-				'Vormerkung angelegt, die Liste konnte nicht neu geladen werden: Ein interner Serverfehler ist aufgetreten'
-			)
-		);
+		await waitFor(() => expect(snackbars.toasts.map((t) => t.message)).toEqual([grund]));
+		expect(ladeAlles).not.toHaveBeenCalled();
 	});
 
 	// M3, Tabs: „Text labels should clearly and succinctly describe the content within the
@@ -136,9 +124,9 @@ describe('BuchakteVormerkungen', () => {
 		expect(await screen.findByText('Keine Vormerkungen')).toBeTruthy();
 	});
 
-	// Eine abholbereite gibt ihr Exemplar frei: Der Server lässt den Nächsten nachrücken oder gibt
-	// es ins Regal. Dann lädt die Akte neu; nach einer wartenden ändert sich sonst nichts.
-	it('lädt die Akte nach dem Löschen einer abholbereiten Vormerkung neu', async () => {
+	// Jede Vormerkung hält ein Exemplar fest, im Abholfach oder im Regal: Der Nächste rückt nach, oder
+	// im Regal ist wieder eins mehr frei.
+	it.each(['Mia Moor', 'Tom Tal'])('lädt die Akte nach dem Löschen neu: %s', async (name) => {
 		vi.mocked(apiFetch).mockResolvedValue(antwort({}));
 		const ladeAlles = vi.fn();
 		const screen = render(BuchakteVormerkungen, {
@@ -149,18 +137,11 @@ describe('BuchakteVormerkungen', () => {
 			titel: { id: 't1' },
 			ladeAlles
 		});
-		const loeschen = (/** @type {string} */ name) =>
-			within(/** @type {HTMLElement} */ (screen.getByText(name).closest('tr'))).getByRole(
-				'button',
-				{ name: 'Vormerkung löschen' }
-			);
+		const zeile = /** @type {HTMLElement} */ (screen.getByText(name).closest('tr'));
+		await fireEvent.click(within(zeile).getByRole('button', { name: 'Vormerkung löschen' }));
 
-		await fireEvent.click(loeschen('Tom Tal'));
-		await waitFor(() => expect(screen.queryByText('Tom Tal')).toBeNull());
-		expect(ladeAlles).not.toHaveBeenCalled();
-
-		await fireEvent.click(loeschen('Mia Moor'));
-		await waitFor(() => expect(ladeAlles).toHaveBeenCalledWith('t1'));
+		await waitFor(() => expect(ladeAlles).toHaveBeenCalledExactlyOnceWith('t1'));
+		expect(screen.queryByText(name)).toBeNull();
 	});
 
 	// Lehnt der Server die Suche ab, steht sein Grund da. „Keine Schüler gefunden" hieße, es gebe

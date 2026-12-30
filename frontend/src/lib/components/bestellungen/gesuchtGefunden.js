@@ -16,13 +16,14 @@ export async function bucheGefunden(meldung) {
 	if (!res.ok) return { fehler: await leseApiFehler(res, 'Nicht zurückgebucht') };
 	const d = await res.json();
 	// Eine andere Antwort heißt: Unter der Nummer steht kein verliehenes Buch mehr, etwa weil das
-	// Etikett neu gedruckt wurde. Gebucht ist dann nichts.
-	if (d.type !== 'rueckgabe') {
+	// Etikett neu gedruckt wurde. Gebucht ist dann nichts, außer jemand wartet auf das Buch: Dann
+	// liegt es jetzt für ihn bereit („abholfach“).
+	if (d.type !== 'rueckgabe' && d.type !== 'abholfach') {
 		return { fehler: 'Nicht zurückgebucht, zur Nummer gehört kein verliehenes Buch' };
 	}
 	const titel = d.book?.titel ?? meldung.titel_text;
 	return {
-		satz: `„${titel}“ zurückgebucht`,
+		satz: d.type === 'rueckgabe' ? `„${titel}“ zurückgebucht` : `„${titel}“ war schon zurück`,
 		abholfach: d.has_vormerkung
 			? [
 					{

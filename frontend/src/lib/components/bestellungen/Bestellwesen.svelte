@@ -14,11 +14,12 @@
 	import BestellHistorie from './BestellHistorie.svelte';
 	import BestelllinkHinweis from './BestelllinkHinweis.svelte';
 	import Reiter from '../ui/Reiter.svelte';
+	import FuerSchuelerZuruecklegen from './FuerSchuelerZuruecklegen.svelte';
 	import KlassensatzReservierungen from './KlassensatzReservierungen.svelte';
 	import AnliegenListe from './AnliegenListe.svelte';
 	import { resthoehe } from '../../actions/resthoehe.js';
 	import { anzahlText } from '../../utils/format.js';
-	import { hatRecht } from '../../menue.js';
+	import { darfSehen, hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { rechteDesReiters } from '../etiketten/druckCenterReiter.js';
 	import { BESTELLWESEN_REITER } from './bestellwesenReiter.js';
@@ -32,13 +33,13 @@
 	);
 
 	// Die Reiter, die dieses Konto öffnen darf. Eine Zahl trägt nur ein Reiter, in dem Arbeit wartet
-	// (ui/Reiter): Klassensätze und Meldungen, dieselben zählt die Seitenleiste an „Bestellungen“
+	// (ui/Reiter): Reservierungen und Meldungen, dieselben zählt die Seitenleiste an „Bestellungen“
 	// (wartendeArbeit). Was unterwegs ist, nennt der Wareneingang selbst („n Exemplare erwartet“).
 	const reiter = $derived(
-		BESTELLWESEN_REITER.filter((r) => hatRecht(authStore.currentUser, r.recht)).map((r) => ({
+		BESTELLWESEN_REITER.filter((r) => darfSehen(r, authStore.currentUser)).map((r) => ({
 			...r,
 			anzahl: /** @type {Record<string, number>} */ ({
-				klassensaetze: uiStore.pendingReservierungen,
+				reservierungen: uiStore.zurueckzulegen + uiStore.pendingReservierungen,
 				anliegen: uiStore.offeneAnliegen
 			})[r.id]
 		}))
@@ -165,8 +166,11 @@
 		<BestellHistorie />
 	{/if}
 
-	{#if aktiv === 'klassensaetze'}
-		<KlassensatzReservierungen />
+	{#if aktiv === 'reservierungen'}
+		<div class="space-y-8">
+			{#if hatRecht(authStore.currentUser, 'manage_vormerkungen')}<FuerSchuelerZuruecklegen />{/if}
+			{#if hatRecht(authStore.currentUser, 'handle_requests')}<KlassensatzReservierungen />{/if}
+		</div>
 	{/if}
 
 	{#if aktiv === 'anliegen'}

@@ -4,7 +4,7 @@
      jeder Kachel. Die Worte kommen aus format.js, weil Theke, Portal und Klassensätze denselben
      Bestand in denselben Worten nennen. -->
 <script module>
-	/** Grün, wenn alles im Regal steht, gelb bei einem Teil. Nichts im Regal ist grau, nicht
+	/** Grün, wenn alles verfügbar ist, gelb bei einem Teil. Nichts verfügbar ist grau, nicht
 	 *  rot: Im Schuljahr ist fast jedes Lernmittel verliehen, und ein überall roter Katalog
 	 *  sagt nichts mehr. Das Portal färbt denselben Bestand gleich (PortalTrefferkarte). */
 	export const BESTAND_PUNKT = { alle: 'erfolg', teil: 'warten', keins: 'aus' };

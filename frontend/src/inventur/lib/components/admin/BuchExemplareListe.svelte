@@ -13,7 +13,10 @@
 	import Button from '../../../../lib/components/ui/Button.svelte';
 	import Ladekreis from '../../../../lib/components/ui/Ladekreis.svelte';
 	import StatusChip from '../../../../lib/components/ui/StatusChip.svelte';
-	import { exemplarStatus } from '../../../../lib/components/buchakte/exemplarStatus.js';
+	import {
+		exemplarStatus,
+		exemplarZahlen
+	} from '../../../../lib/components/buchakte/exemplarStatus.js';
 	import BuchEingabefelderInventar from './BuchEingabefelderInventar.svelte';
 	import { fehlertext } from '../../../../lib/utils/fehlertext.js';
 	import { hatRecht } from '../../../../lib/menue.js';
@@ -30,6 +33,8 @@
 	// Exemplare zählt der Bestand nicht; sie führt die Buchakte.
 	/** @type {any[]} */
 	let exemplare = $state([]);
+	// Wie in der Buchakte (BuchakteExemplare).
+	const alleVorgemerkt = $derived(exemplarZahlen(exemplare).verfuegbar === 0);
 	let ausgesondert = $state(0);
 	let bestellt = $state(0);
 	let laedt = $state(true);
@@ -136,7 +141,7 @@
 								>
 									{ex.barcode_id}
 								</span>
-								<StatusChip {...exemplarStatus(ex)} />
+								<StatusChip {...exemplarStatus(ex, alleVorgemerkt)} />
 								{#if ex.zustand_notiz}
 									<span
 										class="text-label-small text-on-surface-variant truncate max-w-37.5"

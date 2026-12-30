@@ -36,8 +36,8 @@ export function hatRecht(currentUser, permission) {
 }
 
 /**
- * Ob der Menüpunkt für diesen Benutzer sichtbar ist.
- * @param {MenuItem} item
+ * Ob der Menüpunkt für diesen Benutzer sichtbar ist, oder der Reiter eines Sammelpunkts.
+ * @param {Omit<MenuItem, 'icon'>} item
  * @param {any} currentUser
  * @returns {boolean}
  */

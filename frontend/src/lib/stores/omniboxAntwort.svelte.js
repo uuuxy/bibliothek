@@ -10,7 +10,7 @@ import {
 	hinweisAmBuch,
 	stelltAusleiheInFrage
 } from '../utils/ausgabeHinweise.js';
-import { regalfreigabeSatz } from '../utils/abholfach.js';
+import { abholfachSatz, regalfreigabeSatz } from '../utils/abholfach.js';
 import {
 	nichtAusgeliehenZeile,
 	vorbesitzerName,
@@ -44,8 +44,9 @@ export function erzeugeOmniboxAntwort({
 	leuchteRand,
 	melde
 }) {
-	// Das Buch ist zurück, aber nicht beim geladenen Leser, bewusst ohne Umbuchen: Es war auf
-	// jemand anderen verbucht oder abgeschrieben. Erst ein erneuter Scan leiht es aus.
+	// Das Buch ist nicht beim geladenen Leser, bewusst ohne Umbuchen: Es war auf jemand anderen verbucht
+	// oder abgeschrieben, dann leiht es erst ein erneuter Scan aus, oder es ist für jemand anderen
+	// zurückzulegen.
 	/** @param {any} daten @param {...string} saetze */
 	function meldeNichtAusgeliehen(daten, ...saetze) {
 		leuchteBildschirm('warning');
@@ -85,7 +86,8 @@ export function erzeugeOmniboxAntwort({
 		hinweise.nachDerBuchung(daten, hinweisAmBuch(daten));
 	}
 
-	// Das Fenster „Achtung! Vorgemerkt!“: nach einer Rückgabe und nach dem Scan, der ein Buch zurückholt.
+	// Das Fenster „Achtung! Vorgemerkt!“: nach einer Rückgabe und nach dem Scan, der ein Buch zurückholt
+	// oder zurücklegt.
 	const zeigeVormerkung = (d) =>
 		d.has_vormerkung &&
 		setzeVormerkungHinweis({ titel: d.vormerkung_titel || d.book?.titel, user: d.vormerkung_user });
@@ -97,9 +99,13 @@ export function erzeugeOmniboxAntwort({
 		{ text: daten.aufsicht_informieren, typ: /** @type {const} */ ('warning') }
 	];
 
-	// Bei offener Akte wollte die Theke das Buch ausleihen, sonst räumt sie es nur zurück.
-	function verarbeiteRueckkehr(daten, akteOffen) {
-		const teile = rueckkehrTeile(daten);
+	// Der Scan holt ein abgeschriebenes Buch zurück oder legt eins aus dem Regal ins Abholfach
+	// („abholfach“). Bei offener Akte wollte die Theke es ausleihen.
+	function verarbeiteOhneAusleihe(daten, akteOffen) {
+		const teile =
+			daten.type === 'abholfach'
+				? [{ text: abholfachSatz(daten.vormerkung_user) }]
+				: rueckkehrTeile(daten);
 		if (akteOffen) return meldeNichtAusgeliehen(daten, ...teile.map((t) => t.text));
 		leuchteBildschirm('success');
 		spieleErfolgston();
@@ -172,9 +178,9 @@ export function erzeugeOmniboxAntwort({
 			verarbeiteRueckgabe(daten, reloadProfileCb);
 			return !daten.fremdrueckgabe;
 		}
-		if (daten.type === 'info') {
+		if (daten.type === 'info' || daten.type === 'abholfach') {
 			const akteOffen = Boolean(leseLeser());
-			verarbeiteRueckkehr(daten, akteOffen);
+			verarbeiteOhneAusleihe(daten, akteOffen);
 			hinweise.nachDerBuchung(daten, hinweisAmBuch(daten));
 			zeigeVormerkung(daten);
 			if (reloadProfileCb) reloadProfileCb();

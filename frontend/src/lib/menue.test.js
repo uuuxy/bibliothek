@@ -311,27 +311,30 @@ describe('Menü-Sichtbarkeit', () => {
 
 	it('zeigt „Bestellungen“ genau dann, wenn einer seiner Reiter aufgeht', () => {
 		// Bestellungen, Wareneingang und Historie hängen an view_orders wie ihre Routen, die
-		// Klassensätze an handle_requests und die Meldungen an handle_reports
-		// (internal/api/routen_katalog.go): Wer nur eine der Listen abarbeitet, erreicht sie ohne die
-		// Bestellungen.
+		// Reservierungen an manage_vormerkungen (Schüler) oder handle_requests (Klassensätze) und die
+		// Meldungen an handle_reports (internal/api/routen_katalog.go): Wer nur eine der Listen
+		// abarbeitet, erreicht sie ohne die Bestellungen.
 		const bestellungen = allePunkte.find((i) => i.id === 'orders');
 		if (!bestellungen) throw new Error('Menüpunkt orders fehlt — Test läuft ins Leere');
-		expect(BESTELLWESEN_REITER.map((r) => [r.id, r.recht])).toEqual([
+		expect(BESTELLWESEN_REITER.map((r) => [r.id, ...r.permissions])).toEqual([
 			['bestellungen', 'view_orders'],
 			['wareneingang', 'view_orders'],
 			['historie', 'view_orders'],
-			['klassensaetze', 'handle_requests'],
+			['reservierungen', 'manage_vormerkungen', 'handle_requests'],
 			['anliegen', 'handle_reports']
 		]);
 		for (const rechte of [
 			[],
 			['view_orders'],
+			['manage_vormerkungen'],
 			['handle_requests'],
 			['handle_reports'],
 			['create_orders'],
 			['view_orders', 'handle_requests']
 		]) {
-			const reiterAuf = BESTELLWESEN_REITER.some((r) => rechte.includes(r.recht));
+			const reiterAuf = BESTELLWESEN_REITER.some((r) =>
+				r.permissions.some((recht) => rechte.includes(recht))
+			);
 			const nutzer = { rolle: 'mitarbeiter', permissions: rechte };
 			expect(darfSehen(bestellungen, nutzer), rechte.join(', ') || 'ohne Recht').toBe(reiterAuf);
 		}

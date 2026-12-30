@@ -1,12 +1,13 @@
 /**
  * Die Warteschlange der Klassensatz-Reservierungen. Reservieren sperrt keinen Bestand; wer
- * denselben Titel will, stellt sich an. Einer Reservierung bleibt deshalb, was im Regal steht,
- * abzüglich der offenen Reservierungen desselben Titels vor ihr. Portal, Liste der Bücherei
+ * denselben Titel will, stellt sich an. Einer Reservierung bleibt deshalb, was verfügbar ist,
+ * abzüglich der offenen Reservierungen desselben Titels vor ihr. Verfügbar ist weniger, als im Regal
+ * steht: Bücher, die Schüler vorgemerkt haben, zählt der Server nicht mit. Portal, Liste der Bücherei
  * und Druckblatt rechnen hier, damit „reicht“ überall dasselbe heißt.
  */
 
 /**
- * Was nach den Reservierungen davor im Regal frei bleibt; null, wenn der Bestand unbekannt ist.
+ * Was nach den Reservierungen davor frei bleibt; null, wenn der Bestand unbekannt ist.
  * @param {number | null | undefined} verfuegbar
  * @param {{ anzahl?: number }[]} davor
  * @returns {number | null}
@@ -46,7 +47,7 @@ export function vorgaengerJeReservierung(offene) {
 
 /**
  * Der Chip einer Zeile in der Liste der Bücherei: grün, wenn der Satz nach den Reservierungen
- * davor vollständig im Regal steht, sonst rot mit dem, was bleibt. Wer davor steht, steht im
+ * davor vollständig da ist, sonst rot mit dem, was bleibt. Wer davor steht, steht im
  * Text und nicht nur in der Sprechblase.
  * @param {{ anzahl: number, verfuegbar?: number | null }} r
  * @param {{ klasse: string, anzahl?: number }[]} davor
@@ -61,11 +62,11 @@ export function verfuegbarChip(r, davor) {
 			: {
 					text: `nur ${frei} verfügbar`,
 					ton: 'fehler',
-					tip: 'Regal-Blick: verliehene, bestellte oder ausgesonderte Exemplare fehlen gerade'
+					tip: 'Regal-Blick: verliehene, vorgemerkte, bestellte oder ausgesonderte Exemplare fehlen gerade'
 				};
 	}
 	const nach = `frei nach ${davor.map((o) => o.klasse).join(', ')}`;
-	const tip = `Im Regal ${r.verfuegbar}, davor reserviert ${summeDerSchlange(davor)}`;
+	const tip = `Verfügbar ${r.verfuegbar}, davor reserviert ${summeDerSchlange(davor)}`;
 	return frei >= r.anzahl
 		? { text: `${frei} ${nach}`, ton: 'erfolg', tip }
 		: { text: `nur ${frei} ${nach}`, ton: 'fehler', tip };

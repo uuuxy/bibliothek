@@ -164,17 +164,17 @@ export function bestandKurz(gesamt, verfuegbar, imZulauf) {
 }
 
 /**
- * Wie viel vom Bestand im Regal steht: alles, ein Teil oder nichts. Ein Titel ohne Exemplare
- * hat nichts im Regal, auch wenn etwas bestellt ist.
+ * Wie viel vom Bestand verfügbar ist: alles, ein Teil oder nichts. An einem Titel ohne Exemplare
+ * ist es nichts, auch wenn etwas bestellt ist.
  *
  * @param {number | null | undefined} gesamt
  * @param {number | null | undefined} verfuegbar
  * @returns {'alle' | 'teil' | 'keins'}
  */
 export function bestandLage(gesamt, verfuegbar) {
-	const imRegal = verfuegbar ?? 0;
-	if (!gesamt || imRegal <= 0) return 'keins';
-	return imRegal >= gesamt ? 'alle' : 'teil';
+	const frei = verfuegbar ?? 0;
+	if (!gesamt || frei <= 0) return 'keins';
+	return frei >= gesamt ? 'alle' : 'teil';
 }
 
 /**

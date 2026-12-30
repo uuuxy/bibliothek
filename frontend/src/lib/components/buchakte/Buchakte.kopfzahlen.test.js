@@ -105,6 +105,29 @@ describe('Buchakte: der Kopf zählt die Karten', () => {
 		await waitFor(() => expect(kopf(screen)).toBe('1 von 1'));
 	});
 
+	// Merkt ein Schüler den Titel vor, ist eins weniger verfügbar; der Kopf nennt es daneben, damit die
+	// Zahlen aufgehen. Die Karten sagen es erst, wenn für andere keins übrig ist: Zurückgelegt wird
+	// irgendeins, keins mit einer bestimmten Nummer.
+	it('nennt die vorgemerkten im Regal und an den Karten erst, wenn keins übrig ist', async () => {
+		const vorgemerkt = (/** @type {string} */ id) => ({ ...imRegal(id), ist_vorgemerkt: true });
+		const eins = await oeffne(vorgemerkt('e1'), imRegal('e2'), verliehen('e3'));
+		expect(kopf(eins)).toBe('1 von 3');
+		expect(eins.getByText('vorgemerkt').previousElementSibling?.textContent).toBe('1');
+		expect(eins.getAllByText('Verfügbar')).toHaveLength(2);
+		expect(eins.queryByText('Vorgemerkt')).toBeNull();
+		eins.unmount();
+
+		const alle = await oeffne(vorgemerkt('e1'), vorgemerkt('e2'), verliehen('e3'));
+		expect(kopf(alle)).toBe('0 von 3');
+		expect(alle.getAllByText('Vorgemerkt')).toHaveLength(2);
+		expect(alle.getByText('Ausgeliehen')).toBeTruthy();
+	});
+
+	it('schweigt über Vorgemerkte, wenn es keine gibt', async () => {
+		const screen = await oeffne(imRegal('e1'));
+		expect(screen.queryByText('vorgemerkt')).toBeNull();
+	});
+
 	// Ein bestelltes Exemplar stand nie im Bestand, sein Löschen ändert die Zahl nicht.
 	it.each([
 		['ein verfügbares', 0, '0 von 1'],

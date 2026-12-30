@@ -153,12 +153,13 @@
 
 <div class="space-y-6">
 	<div class="flex flex-wrap items-start justify-between gap-3">
-		<!-- Der Reiter nennt die Seite schon, wie in Meldungen und Wareneingang; was der Knopf
-		     tut, sagt die Zeile, die er öffnet. -->
-		<h2 class="sr-only">Klassensatz-Reservierungen</h2>
-		<p class="min-w-0 flex-1 text-sm text-on-surface-variant">
-			Von Lehrkräften angefragte Klassensätze, die älteste zuerst
-		</p>
+		<!-- Was der Knopf „Bereitstellen“ tut, sagt die Zeile, die er öffnet. -->
+		<div class="min-w-0 flex-1">
+			<h2 class="text-lg text-on-surface">Klassensätze</h2>
+			<p class="text-sm text-on-surface-variant">
+				Von Lehrkräften angefragte Klassensätze, die älteste zuerst
+			</p>
+		</div>
 		<!-- Mit einer Auswahl druckt nur die Leiste unten, wie in Gmail und im Mahnwesen; unsichtbar
 		     statt weg, damit die Liste beim ersten Haken nicht springt. -->
 		<Button

@@ -43,8 +43,8 @@ export function angeboten(auswahl, bearbeiter) {
 }
 
 /**
- * „Zuständig für“: aus welchen Bereichen ein Konto Klassensatz-Reservierungen und Meldungen
- * sieht, in der Reihenfolge des Servers (repository.Bereiche). Ab Werk alle.
+ * „Zuständig für“: aus welchen Bereichen ein Konto Reservierungen und Meldungen sieht, in der
+ * Reihenfolge des Servers (repository.Bereiche). Ab Werk alle.
  */
 export const BEREICHE = [
 	{ wert: 'buecherei', name: 'Bibliotheksbücher' },

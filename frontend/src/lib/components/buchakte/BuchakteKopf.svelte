@@ -1,8 +1,8 @@
 <!-- @component BuchakteKopf — der Kopf der Buchakte wie eine Play-Store-Detailseite: Titel
      groß links, darunter in ruhigem Grau die Einordnung (Fach · Jahrgang · Zweig ·
      Medienart), dann ISBN, Signatur und Standorte als Textzeilen, eine Zahlenreihe
-     (verfügbar, Ausleiher, bestellt) und die Aktionen als Knopfreihe. Das Cover steht
-     rechts mit Luft.
+     (verfügbar, Ausleiher, vorgemerkt, bestellt) und die Aktionen als Knopfreihe. Das Cover
+     steht rechts mit Luft.
 
      Der Standort steht am Exemplar: Die Zeile nennt die Standorte der Exemplare im Bestand,
      gezählt aus den Karten des Reiters „Exemplare", wie die Zahlenreihe. -->
@@ -65,7 +65,12 @@
 	const zahlen = $derived(
 		exemplare
 			? exemplarZahlen(exemplare)
-			: { bestand: titel.gesamt ?? 0, verfuegbar: titel.verfuegbar ?? 0, bestellt: 0 }
+			: {
+					bestand: titel.gesamt ?? 0,
+					verfuegbar: titel.verfuegbar ?? 0,
+					vorgemerkt: 0,
+					bestellt: 0
+				}
 	);
 	const standort = $derived(standortZeile(standorteAusExemplaren(exemplare ?? []), zahlen.bestand));
 </script>
@@ -118,6 +123,12 @@
 				<div class="px-6">
 					<dd class="text-lg font-semibold tabular-nums text-on-surface">{ausleiher.length}</dd>
 					<dt class="text-xs text-on-surface-variant">Ausleiher</dt>
+				</div>
+			{/if}
+			{#if zahlen.vorgemerkt > 0}
+				<div class="px-6">
+					<dd class="text-lg font-semibold tabular-nums text-on-surface">{zahlen.vorgemerkt}</dd>
+					<dt class="text-xs text-on-surface-variant">vorgemerkt</dt>
 				</div>
 			{/if}
 			{#if zahlen.bestellt > 0}

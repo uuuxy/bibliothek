@@ -2,6 +2,47 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../apiFetch.js', () => ({ apiFetch: vi.fn() }));
 
+// Vier Zahlen, vier Türen: Käme eine von der falschen oder ins falsche Feld, zählte das Menü
+// etwas anderes als die Seite dahinter.
+describe('uiStore: die Zahlen der Seitenleiste', () => {
+	it.each(
+		/** @type {const} */ ([
+			['fetchZurueckzulegen', '/api/vormerkungen/zuruecklegen/anzahl', 'zurueckzulegen'],
+			[
+				'fetchPendingReservierungen',
+				'/api/reservierungen/klassensatz/anzahl',
+				'pendingReservierungen'
+			],
+			['fetchOffeneAnliegen', '/api/anliegen/anzahl', 'offeneAnliegen'],
+			['fetchOffeneEtiketten', '/api/exemplare/etiketten-offen/anzahl', 'offeneEtiketten']
+		])
+	)('%s fragt %s und füllt nur %s; ohne Antwort bleibt die Zahl', async (hole, adresse, feld) => {
+		vi.resetModules();
+		const { apiFetch } = await import('../apiFetch.js');
+		const { uiStore: store } = await import('./uiStore.svelte.js');
+		const zahlen = () => ({
+			zurueckzulegen: store.zurueckzulegen,
+			pendingReservierungen: store.pendingReservierungen,
+			offeneAnliegen: store.offeneAnliegen,
+			offeneEtiketten: store.offeneEtiketten
+		});
+		const erwartet = { ...zahlen(), [feld]: 5 };
+
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => ({ anzahl: 5 }) })
+		);
+		await store[hole]();
+		expect(apiFetch).toHaveBeenLastCalledWith(adresse);
+		expect(zahlen()).toEqual(erwartet);
+
+		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ ({ ok: false, status: 503 }));
+		await store[hole]();
+		vi.mocked(apiFetch).mockRejectedValue(new TypeError('kein Netz'));
+		await store[hole]();
+		expect(zahlen()).toEqual(erwartet);
+	});
+});
+
 // Verlassen-Schutz (Register B, 07.09.2026): Der Setter von activeTab ist die EINE
 // Stelle, an der ein Bildschirm mit ungespeicherter Arbeit den Wechsel anhalten kann —
 // egal ob Seitenleiste, Router, Deep-Link oder Escape-Regel ihn auslösen.

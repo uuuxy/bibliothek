@@ -29,7 +29,7 @@ describe('klassensatzSchlange', () => {
 		expect(verfuegbarChip(offene[2], davor.get('b') ?? [])).toEqual({
 			text: 'nur 9 frei nach 11t4',
 			ton: 'fehler',
-			tip: 'Im Regal 104, davor reserviert 95'
+			tip: 'Verfügbar 104, davor reserviert 95'
 		});
 	});
 
@@ -39,7 +39,7 @@ describe('klassensatzSchlange', () => {
 		).toEqual({
 			text: '9 frei nach 11t4',
 			ton: 'erfolg',
-			tip: 'Im Regal 104, davor reserviert 95'
+			tip: 'Verfügbar 104, davor reserviert 95'
 		});
 	});
 
@@ -53,7 +53,7 @@ describe('klassensatzSchlange', () => {
 		).toEqual({
 			text: 'nur 0 frei nach 11t4, 10a',
 			ton: 'fehler',
-			tip: 'Im Regal 104, davor reserviert 125'
+			tip: 'Verfügbar 104, davor reserviert 125'
 		});
 		expect(freiNachSchlange(null, [])).toBeNull();
 		expect(verfuegbarChip({ anzahl: 5, verfuegbar: null }, [])).toBeUndefined();
@@ -63,7 +63,7 @@ describe('klassensatzSchlange', () => {
 		expect(verfuegbarChip({ anzahl: 30, verfuegbar: 20 }, [])).toEqual({
 			text: 'nur 20 verfügbar',
 			ton: 'fehler',
-			tip: 'Regal-Blick: verliehene, bestellte oder ausgesonderte Exemplare fehlen gerade'
+			tip: 'Regal-Blick: verliehene, vorgemerkte, bestellte oder ausgesonderte Exemplare fehlen gerade'
 		});
 	});
 });

@@ -87,7 +87,7 @@ describe('KontoBearbeitenDialog: Bereiche', () => {
 		const s = zeige(leeresBenutzerFormular());
 		const kaestchen = within(
 			s.getByRole('group', {
-				name: 'Sieht Klassensatz-Reservierungen und Meldungen für'
+				name: 'Sieht Reservierungen und Meldungen für'
 			})
 		).getAllByRole('checkbox');
 		expect(kaestchen.map((k) => k.closest('label')?.textContent?.trim())).toEqual([

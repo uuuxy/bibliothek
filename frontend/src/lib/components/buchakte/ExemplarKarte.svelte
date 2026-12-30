@@ -15,10 +15,12 @@
 	 * `loescht`: Das Löschen läuft; der Papierkorb ist bis zur Antwort gesperrt.
 	 * `onAbholfach`: Der Status hat das Abholfach berührt: Ein Wartender bekommt das Exemplar, dann
 	 * wird er genannt, oder es lag im Fach, und seine Vormerkung wartet wieder (leer).
-	 * @type {{ ex: any, gewaehlt: boolean, darfBearbeiten?: boolean, darfLoeschen?: boolean, loescht?: boolean, onToggleSelect: () => void, onDelete: () => void, onEtikett?: () => void, onAbholfach?: (fuer: string) => void }}
+	 * `alleVorgemerkt`: Im Regal ist für andere keins übrig (exemplarStatus).
+	 * @type {{ ex: any, alleVorgemerkt?: boolean, gewaehlt: boolean, darfBearbeiten?: boolean, darfLoeschen?: boolean, loescht?: boolean, onToggleSelect: () => void, onDelete: () => void, onEtikett?: () => void, onAbholfach?: (fuer: string) => void }}
 	 */
 	let {
 		ex,
+		alleVorgemerkt = false,
 		gewaehlt,
 		darfBearbeiten = false,
 		darfLoeschen = false,
@@ -32,7 +34,7 @@
 	let barcodeBearbeiten = $state(false);
 
 	let zustandBearbeiten = $state(false);
-	const status = $derived(exemplarStatus(ex));
+	const status = $derived(exemplarStatus(ex, alleVorgemerkt));
 	// Platzhalter (AUTO-, SYS-) bekommen statt des Etikett-Knopfs „Barcode scannen".
 	const platzhalter = $derived(/^(AUTO|SYS)-/.test(ex.barcode_id));
 </script>
