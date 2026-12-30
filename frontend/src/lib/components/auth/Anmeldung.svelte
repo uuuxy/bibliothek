@@ -136,7 +136,12 @@
 			</p>
 		{/if}
 		{#if schueleransicht}
-			<Button variant="ghost" href="/katalog?schueleransicht">Schüleransicht</Button>
+			<div class="text-center space-y-1.5">
+				<Button variant="ghost" href="/katalog?schueleransicht">Schüleransicht</Button>
+				<p class="text-sm text-on-surface-variant">
+					Nur zur Demo, im normalen Programm nicht zu sehen. Schüler melden sich dort im Katalog an.
+				</p>
+			</div>
 		{/if}
 	</form>
 </main>

@@ -29,9 +29,10 @@ test('Schüleransicht: ein Klick unter der Anmeldung zeigt die Seite eines erfun
 
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/');
+	await expect(page.getByText('im normalen Programm nicht zu sehen')).toBeInViewport({ ratio: 1 });
 	await page.getByRole('link', { name: 'Schüleransicht' }).click();
 	await expect(page.getByRole('heading', { name: 'Mia Muster, Klasse 6b' })).toBeVisible();
-	await expect(page.getByText('Beispiel mit erfundenen Daten')).toBeInViewport({ ratio: 1 });
+	await expect(page.getByText('Demo mit erfundenen Daten')).toBeInViewport({ ratio: 1 });
 
 	const tagebuch = page.getByRole('listitem').filter({ hasText: 'Gregs Tagebuch' });
 	await expect(tagebuch).toContainText(/noch\s2.mal/);

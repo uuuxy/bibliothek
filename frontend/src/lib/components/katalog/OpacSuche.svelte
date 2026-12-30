@@ -116,7 +116,7 @@
 			</div>
 		</div>
 		{#if ansicht}
-			<StatusChip text="Beispiel mit erfundenen Daten" />
+			<StatusChip text="Demo mit erfundenen Daten" />
 		{:else if schule.name && !mitKonto}
 			<StatusChip icon="verified_user" text="DSGVO-konform · Keine Namen sichtbar" />
 		{/if}

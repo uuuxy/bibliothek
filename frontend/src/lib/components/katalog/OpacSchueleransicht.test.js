@@ -89,9 +89,9 @@ const zeile = (seite, titel) =>
 		.trim();
 
 describe('Schüleransicht', () => {
-	it('zeigt ohne Anmeldung die Seite eines erfundenen Kindes und sagt, dass sie ein Beispiel ist', async () => {
+	it('zeigt ohne Anmeldung die Seite eines erfundenen Kindes und sagt, dass sie eine Demo ist', async () => {
 		const seite = await oeffneAnsicht();
-		expect(seite.getByText('Beispiel mit erfundenen Daten')).toBeTruthy();
+		expect(seite.getByText('Demo mit erfundenen Daten')).toBeTruthy();
 		expect(seite.queryByText(/Keine Namen sichtbar/)).toBeNull();
 		expect(seite.getByRole('tab', { selected: true }).textContent?.trim()).toBe('Deine Ausleihen');
 		expect(zeile(seite, 'Der Herr der Ringe')).toContain(`Wartet seit: ${inTagen(-4)}`);
@@ -177,7 +177,7 @@ describe('Ohne Schüleransicht ist der Katalog der gewöhnliche', () => {
 		const seite = render(OpacSuche);
 		await seite.findByRole('tab', { name: 'Deine Ausleihen' });
 		expect(seite.getByRole('tab', { selected: true }).textContent?.trim()).toBe('Bücher suchen');
-		expect(seite.queryByText('Beispiel mit erfundenen Daten')).toBeNull();
+		expect(seite.queryByText('Demo mit erfundenen Daten')).toBeNull();
 
 		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
 		await meldeAn(seite);
