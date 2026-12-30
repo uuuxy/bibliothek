@@ -156,6 +156,7 @@ func (c *MetadatenClient) SucheDNBNachISBN(kontext context.Context, isbn string)
 		// „nicht gefunden" oder unlesbare Antwort: Die DNB war da (wie in SucheNachISBN).
 		return nil, fmt.Errorf("%w: %w", ErrNichtInDerDNB, fehler)
 	}
+	ergebnis.passeInDieSpaltenEin()
 	return ergebnis, nil
 }
 
@@ -218,11 +219,13 @@ func (c *MetadatenClient) SucheNachISBN(kontext context.Context, isbn string) (*
 }
 
 // beendeSuche füllt das MetadatenErgebnis mit fehlenden Informationen auf:
-// automatische Kategorisierung (Fach und Schulstufe) sowie das lokal gespeicherte Cover.
+// automatische Kategorisierung (Fach und Schulstufe) sowie das lokal gespeicherte Cover. Gekürzt wird
+// danach: Die Kategorisierung liest den ganzen Titel.
 func (c *MetadatenClient) beendeSuche(kontext context.Context, ergebnis *MetadatenErgebnis, isbn string, googleGefragt bool, googleAusfall error) *MetadatenErgebnis {
 	ergebnis.CoverURL, ergebnis.CoverHindernis = c.aufloeseCover(kontext, ergebnis, isbn, googleGefragt, googleAusfall)
 
 	ergebnis.Fach, ergebnis.JahrgangVon, ergebnis.JahrgangBis = automatischeKategorisierung(ergebnis.Titel, ergebnis.Untertitel)
+	ergebnis.passeInDieSpaltenEin()
 	return ergebnis
 }
 

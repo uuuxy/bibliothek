@@ -75,7 +75,7 @@ func TestVerarbeiteAngaben_UeberlangeAngabeBleibtWeg(t *testing.T) {
 	pool := pgtest.Pool(t)
 	vieleSprachen := strings.Fields("ger eng fre spa lat tur ara rus ukr ita pol dan dut gre por hun alb rum bul hrv srp bos mac slv slo cze swe nor fin")
 	for _, f := range []struct{ name, isbn, rumpf, soll string }{
-		{"Reihe", "9789991943047", dnbSatzMitReihe(strings.Repeat("ü", angabeHoechstlaenge+1)), "NULL|Deutsch, Englisch"},
+		{"Reihe", "9789991943047", dnbSatzMitReihe(strings.Repeat("ü", spaltenbreite+1)), "NULL|Deutsch, Englisch"},
 		{"Sprache", "9789991943054", dnbSatzMitReihe("Musterreihe", vieleSprachen...), "Musterreihe|NULL"},
 	} {
 		titel := angabenTitel(t, pool, f.isbn, "", "", 0)

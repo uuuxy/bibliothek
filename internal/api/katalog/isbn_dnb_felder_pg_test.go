@@ -2,13 +2,18 @@ package katalog
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/db"
 	"bibliothek/internal/katalogdienste"
 	"bibliothek/internal/pgtest"
 	"bibliothek/internal/testdaten"
+	"bibliothek/internal/tuertest"
 )
 
 // Bestellen per ISBN legt den Titel aus der DNB an, mit Untertitel und Ladenpreis. Den Preis
@@ -64,6 +69,33 @@ func TestSchreibeTitelAusMetadaten_UntertitelUndLadenpreis(t *testing.T) {
 	}
 	if u, p := lies(resp.TitelID); u == nil || *u != "Gepflegt" || p == nil || *p != 20.00 {
 		t.Errorf("vorhandener Titel: untertitel=%v listenpreis=%v, erwartet „Gepflegt“ und 20.00", u, p)
+	}
+}
+
+// Die DNB führt bei manchem Buch den Werbetext des Verlags als Zusatz zum Titel, zusammen länger als
+// die Spalte. Über die ISBN lässt es sich trotzdem bestellen: Der Titel endet gekürzt.
+func TestISBNZuTitel_ZuLangerTitelWirdGekuerzt(t *testing.T) {
+	pool := pgtest.Pool(t)
+	testdaten.LeereBestandsdaten(t, pool)
+	satz := `<searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/"><records><record><recordData>
+		<record xmlns="http://www.loc.gov/MARC21/slim"><datafield tag="245" ind1="1" ind2="0">
+			<subfield code="a">Musterkartei</subfield><subfield code="b">` + strings.Repeat("Übung ", 60) + `</subfield>
+		</datafield></record></recordData></record></records></searchRetrieveResponse>`
+	client := metadatenUeber(&http.Client{Transport: tuertest.DNBAttrappe{Satz: satz}})
+	tuer := (&Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}).isbnZuTitelTuer(client)
+
+	rec := httptest.NewRecorder()
+	tuer(rec, httptest.NewRequest(http.MethodPost, "/api/buecher/aus-isbn", strings.NewReader(`{"isbn":"9783161484100"}`)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("aus-isbn: %d %s", rec.Code, rec.Body.String())
+	}
+
+	var titel string
+	if err := pool.QueryRow(context.Background(), `SELECT titel FROM buecher_titel WHERE isbn = '9783161484100'`).Scan(&titel); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(titel, "Musterkartei Übung Übung") || !strings.HasSuffix(titel, "…") || utf8.RuneCountInString(titel) != 255 {
+		t.Errorf("Titel mit %d Zeichen: %q, erwartet 255 Zeichen bis zum Auslassungszeichen", utf8.RuneCountInString(titel), titel)
 	}
 }
 

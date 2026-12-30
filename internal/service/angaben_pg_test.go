@@ -155,18 +155,21 @@ func TestVerarbeiteAngaben_ErgaenztNurLeereFelder(t *testing.T) {
 	}
 }
 
+// spaltenbreite ist die Breite der Spalten autor, verlag, reihe und sprache (schema.sql).
+const spaltenbreite = 255
+
 // Eine Angabe breiter als die Spalte bleibt draußen, statt das Schreiben der übrigen scheitern zu
 // lassen; gemessen in der Form, in der die Datenbank sie speichert, mit Leerraum in Folge als einem
 // Zeichen. Ein Jahr, das keins sein kann, bleibt auch draußen.
 func TestVerarbeiteAngaben_NimmtNurWasPasst(t *testing.T) {
 	pool := pgtest.Pool(t)
-	breit := strings.Repeat("ü", angabeHoechstlaenge-5) + strings.Repeat(" ", 10) + "x"
-	dnb := &dnbAttrappe{t: t, status: http.StatusOK, rumpf: dnbSatz(breit, strings.Repeat("Ä", angabeHoechstlaenge+1), "c2021")}
+	breit := strings.Repeat("ü", spaltenbreite-5) + strings.Repeat(" ", 10) + "x"
+	dnb := &dnbAttrappe{t: t, status: http.StatusOK, rumpf: dnbSatz(breit, strings.Repeat("Ä", spaltenbreite+1), "c2021")}
 	titel := angabenTitel(t, pool, "9789991942040", "", "", 0)
 
 	stand := verarbeiteMit(pool, dnb, titel)
 
-	erwartet := angabenAmTitel{strings.Repeat("ü", angabeHoechstlaenge-5) + " x", "", "9789991942040", 0}
+	erwartet := angabenAmTitel{strings.Repeat("ü", spaltenbreite-5) + " x", "", "9789991942040", 0}
 	if got := angabenVon(t, pool, titel.ID); got != erwartet || stand.ergaenzt != 1 {
 		t.Errorf("am Titel %+v, Stand %+v — erwartet %+v und ergänzt", got, stand, erwartet)
 	}

@@ -6,7 +6,6 @@ import (
 	"log/slog"
 	"sync/atomic"
 	"time"
-	"unicode/utf8"
 
 	"bibliothek/internal/db"
 	"bibliothek/internal/katalogdienste"
@@ -40,10 +39,6 @@ const angabenAbgleichTakt = time.Second
 // angabenAusfallGrenze: So oft in Folge nicht erreichbar heißt, die DNB ist weg. Der Lauf hört
 // dann auf, statt jeden übrigen Titel bis zur Zeitgrenze warten zu lassen; der nächste fragt weiter.
 const angabenAusfallGrenze = 3
-
-// angabeHoechstlaenge ist die Breite der Spalten autor, verlag, reihe und sprache in Zeichen (schema.sql). Eine
-// längere Angabe bleibt draußen, statt das Schreiben der übrigen scheitern zu lassen.
-const angabeHoechstlaenge = 255
 
 // angabenStand zählt, wie ein Lauf ausging.
 type angabenStand struct {
@@ -148,21 +143,13 @@ func (d *AngabenDienst) verarbeiteAngaben(ctx context.Context, metadaten *katalo
 }
 
 // angabenAus nimmt aus der Antwort der DNB, was der Abgleich einträgt; das Jahr nach derselben Regel
-// wie beim Anlegen über die ISBN. Gemessen wird ein Text in der Form, in der die Datenbank ihn
-// speichert: Leerraum in Folge ist dort ein Zeichen.
+// wie beim Anlegen über die ISBN. Was breiter ist als seine Spalte, hat SucheDNBNachISBN weggelassen.
 func angabenAus(treffer *katalogdienste.MetadatenErgebnis) repository.TitelAngaben {
-	passt := func(wert string) string {
-		wert = repository.TiteltextNormalform(wert)
-		if utf8.RuneCountInString(wert) > angabeHoechstlaenge {
-			return ""
-		}
-		return wert
-	}
 	return repository.TitelAngaben{
-		Autor:            passt(treffer.Autor),
-		Verlag:           passt(treffer.Verlag),
+		Autor:            treffer.Autor,
+		Verlag:           treffer.Verlag,
 		Erscheinungsjahr: treffer.Erscheinungsjahr(),
-		Reihe:            passt(treffer.Reihe),
-		Sprache:          passt(treffer.Sprache),
+		Reihe:            treffer.Reihe,
+		Sprache:          treffer.Sprache,
 	}
 }
