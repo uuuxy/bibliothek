@@ -830,6 +830,9 @@ CREATE TABLE buecher_exemplare (
     -- Schreibern gesetzt, nicht vom aktualisiert_am-Trigger. NULL = keine bekannte Bewegung.
     -- Der Wächter des Nachbuchens weist Scans ab, die älter sind als dieser Stempel.
     letzte_bewegung_am TIMESTAMP WITH TIME ZONE,
+    -- Freigabe im Abholfach (Migration 223): wann das Exemplar dort frei wurde, weil es niemand abgeholt
+    -- hat. Gleich letzte_bewegung_am heißt: Es liegt noch dort (repository.sqlExemplarNochImAbholfach).
+    abholfach_freigegeben_am TIMESTAMP WITH TIME ZONE,
     -- Abgangsdatum (Migration 128): WANN das Exemplar aus dem Bestand ging. Gesetzt vom
     -- Trigger trg_exemplar_abgangsdatum, nicht von den sechs Schreibern — der siebte würde
     -- es vergessen. NULL bei einem Exemplar im Bestand UND bei Altbestand, der schon vor
@@ -2156,7 +2159,8 @@ INSERT INTO schema_migrations (version) VALUES
 ('219_name_und_geburtsdatum_nur_unter_schuelern.sql'),
 ('220_hinweis_am_exemplar.sql'),
 ('221_reihe_und_sprache_am_titel.sql'),
-('222_verlaengerungen_an_der_ausleihe.sql')
+('222_verlaengerungen_an_der_ausleihe.sql'),
+('223_buch_liegt_noch_im_abholfach.sql')
 ON CONFLICT DO NOTHING;
 
 -- -------------------------------------------------------------

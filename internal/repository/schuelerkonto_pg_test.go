@@ -5,6 +5,7 @@ import (
 	"errors"
 	"slices"
 	"testing"
+	"time"
 
 	"bibliothek/internal/db"
 	"bibliothek/internal/testdaten"
@@ -76,7 +77,7 @@ func TestLegeEigeneAn_ZweiZugleichBleibenUnterDerGrenze(t *testing.T) {
 	if err := SperreLeserzeilen(ctx, erste, []string{mia}); err != nil {
 		t.Fatalf("Leser sperren: %v", err)
 	}
-	if _, err := schreibeVormerkung(ctx, erste, titelIDVonExemplar(t, pool, exemplare[0]), "", mia); err != nil {
+	if _, err := schreibeVormerkung(ctx, erste, titelIDVonExemplar(t, pool, exemplare[0]), "", mia, time.Now()); err != nil {
 		t.Fatalf("erste Vormerkung: %v", err)
 	}
 	fertig := make(chan error, 1)

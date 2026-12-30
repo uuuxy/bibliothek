@@ -62,10 +62,7 @@ func (d *AusleihDienst) bedieneVormerkung(ctx context.Context, tx pgx.Tx, exempl
 func (e *AusleihErgebnis) nenneWartenden(exemplar *repository.Exemplar, vorname, nachname, klasse string) {
 	e.HatVormerkung = true
 	e.VormerkungTitel = exemplar.Titel
-	e.VorgemerktFuer = vorname + " " + nachname
-	if klasse != "" {
-		e.VorgemerktFuer += ", " + klasse
-	}
+	e.VorgemerktFuer = repository.NameMitKlasse(vorname, nachname, klasse)
 }
 
 // legeFuerWartendenZurueck teilt ein Exemplar, das niemand ausgeliehen hat, dem nächsten wartenden
@@ -97,7 +94,8 @@ func (d *AusleihDienst) legeFuerWartendenZurueck(ctx context.Context, tx pgx.Tx,
 // verarbeiteFreiesExemplar beantwortet den Scan eines Buchs, das niemand ausgeliehen hat, ohne
 // geöffneten Leser. Wartet ein Schüler darauf, hat die Theke es für ihn aus dem Regal geholt
 // (repository.VormerkungImRegal), und es geht ins Abholfach. Liegt es dort schon, nennt die Antwort noch
-// einmal, für wen. Sonst ist der Scan ein Fehler: Ein freies Buch lässt sich nicht zurückgeben, und ginge
+// einmal, für wen. Hat es niemand abgeholt, kommt es damit aus dem Abholfach zurück wie jedes Buch, das
+// ins Regal geht. Sonst ist der Scan ein Fehler: Ein freies Buch lässt sich nicht zurückgeben, und ginge
 // es an das angemeldete Konto, sammelte, wer Rückläufer sortiert, Bücher auf seinem eigenen Namen.
 //
 // Gesperrt wird vor dem Blick ins Abholfach: Scannen zwei Plätze dasselbe Buch zugleich, legte es der
@@ -119,9 +117,20 @@ func (d *AusleihDienst) verarbeiteFreiesExemplar(ctx context.Context, tx pgx.Tx,
 	if err != nil {
 		return nil, err
 	}
-	if !zurueckgelegt {
+	if zurueckgelegt {
+		return erg, nil
+	}
+	nichtAbgeholt, err := repository.NimmAusDemAbholfach(ctx, tx, exemplar.ID)
+	if err != nil {
+		return nil, err
+	}
+	if !nichtAbgeholt {
 		return nil, meldung(ErrUngueltigerZustand, "Dieses Buchexemplar ist aktuell nicht ausgeliehen")
 	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+	erg.Art, erg.Exemplar = "rueckgabe", exemplar
 	return erg, nil
 }
 

@@ -111,12 +111,16 @@ func ersteZeile[T any](ctx context.Context, db SpurenDatenbank, sql string, args
 	return pgx.CollectOneRow(zeilen, pgx.RowTo[T])
 }
 
-// stempleFreigabe stempelt ein Exemplar, das das Abholfach verlässt, ohne verliehen zu werden: Es
-// geht ins Regal oder zum Nächsten in der Warteschlange, eine Bewegung (docs/invarianten.md 1).
+// stempleFreigabe stempelt ein Exemplar, das im Abholfach frei wird, ohne verliehen zu werden: Es geht
+// ins Regal oder an den Nächsten in der Warteschlange, eine Bewegung (docs/invarianten.md 1).
 // Ohne den Stempel erwartete eine laufende Inventur es im Regal und buchte es als Verlust, wenn das
 // Regal schon gezählt war (InventurBereich.bedingung).
+//
+// abholfach_freigegeben_am bekommt denselben Wert: Bis zur nächsten Bewegung liegt es noch dort
+// (sqlExemplarNochImAbholfach).
 func stempleFreigabe(ctx context.Context, db SpurenDatenbank, exemplarID string, jetzt time.Time) error {
-	_, err := db.Exec(ctx, `UPDATE buecher_exemplare SET letzte_bewegung_am = `+sqlStempelVor(`$2`)+`
+	_, err := db.Exec(ctx, `UPDATE buecher_exemplare SET letzte_bewegung_am = `+sqlStempelVor(`$2`)+`,
+			abholfach_freigegeben_am = `+sqlStempelVor(`$2`)+`
 		WHERE id = $1`, exemplarID, jetzt)
 	if err != nil {
 		return fmt.Errorf("freigabe aus dem abholfach stempeln: %w", err)

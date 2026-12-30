@@ -83,7 +83,7 @@ func (a *VormerkungsAbfragen) LegeEigeneAn(ctx context.Context, titelID, schuele
 	if vorhanden >= hoechstens {
 		return "", ErrZuVieleVormerkungen
 	}
-	id, err := schreibeVormerkung(ctx, tx, titelID, "", schuelerID)
+	id, err := schreibeVormerkung(ctx, tx, titelID, "", schuelerID, a.uhr())
 	if err != nil {
 		return "", err
 	}

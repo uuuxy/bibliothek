@@ -162,6 +162,7 @@ var listenGrenze = map[string]string{
 	"GET /api/systematics $":                                              "keine Obergrenze in der Abfrage; alle Sachgruppen der Systematik, wächst mit der Ordnung des Bestands, nicht mit den Büchern (repository.LadeSystematikKategorien)",
 	"GET /api/vormerkungen $":                                             "keine Obergrenze in der Abfrage; die Vormerkungen des einen Titels oder Schülers, der Filter ist Pflicht; erfüllte und verfallene werden gelöscht, die Tabelle hält nur offene (VormerkungsAbfragen.LadeListe; Migration 040)",
 	"GET /api/vormerkungen/zuruecklegen $":                                "keine Obergrenze in der Abfrage; je Vormerkung mit einem Exemplar im Regal eine Zeile, eine Warteschlange: Jeder Scan legt ein Buch ins Abholfach und nimmt eine Zeile weg (VormerkungsAbfragen.LadeImRegal)",
+	"GET /api/vormerkungen/nicht-abgeholt $":                              "keine Obergrenze in der Abfrage; je nicht abgeholtem Buch, das noch im Abholfach liegt, eine Zeile, eine Warteschlange: Jeder Klick und jeder Scan nimmt eine weg (VormerkungsAbfragen.LadeNichtAbgeholte)",
 	"GET /api/warenkorb $":                                                "keine Obergrenze in der Abfrage; höchstens eine Zeile je Titel (PRIMARY KEY titel_id), ein Merkzettel, aus dem jede Bestellung ihre Titel nimmt (repository.LadeWarenkorb)",
 }
 

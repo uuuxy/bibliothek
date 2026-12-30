@@ -74,6 +74,9 @@ type VormerkungsAbfragen struct {
 //   - Ist das Exemplar noch frei (nicht ausgeliehen, nicht ausgesondert), bekommt es der
 //     nächste wartende Schüler, der abholen darf, mit neuer Abholfrist ab a.uhr(). Sonst
 //     bedient die nächste Rückgabe die Warteschlange.
+//   - Wartet niemand, liegt es weiter im Abholfach. Kommt danach jemand an die Reihe, ohne neu
+//     vorzumerken, etwa weil seine Sperre aufgehoben ist, bekommt er es mit dem nächsten Lauf
+//     (teileAusDemAbholfachZu).
 //
 // Alles in einer Transaktion. Erst wird das Exemplar gesperrt, dann die Vormerkung, wie an der
 // Theke. Eines, das sie gerade bucht, lässt der Lauf aus (SKIP LOCKED): Es ist in einer Stunde
@@ -118,11 +121,15 @@ func (a *VormerkungsAbfragen) LasseAbgelaufeneVerfallen(ctx context.Context) (in
 			neuBereit++
 		}
 	}
+	liegenGeblieben, err := teileAusDemAbholfachZu(ctx, tx, nil, a.uhr())
+	if err != nil {
+		return 0, 0, err
+	}
 
 	if err := tx.Commit(ctx); err != nil {
 		return 0, 0, err
 	}
-	return len(freigaben), neuBereit, nil
+	return len(freigaben), neuBereit + liegenGeblieben, nil
 }
 
 // uhr liefert den Zeitpunkt, ab dem eine neue Abholfrist zählt.
@@ -198,7 +205,7 @@ func (a *VormerkungsAbfragen) LegeAn(ctx context.Context, titelID, notiz, schuel
 		return "", err
 	}
 	defer db.Verwerfe(ctx, tx)
-	id, err := schreibeVormerkung(ctx, tx, titelID, notiz, schuelerID)
+	id, err := schreibeVormerkung(ctx, tx, titelID, notiz, schuelerID, a.uhr())
 	if err != nil {
 		return "", err
 	}
@@ -206,8 +213,9 @@ func (a *VormerkungsAbfragen) LegeAn(ctx context.Context, titelID, notiz, schuel
 }
 
 // schreibeVormerkung prüft Schüler und Titel und schreibt die Vormerkung, für die Theke (LegeAn)
-// und das Schülerkonto (LegeEigeneAn).
-func schreibeVormerkung(ctx context.Context, tx pgx.Tx, titelID, notiz, schuelerID string) (string, error) {
+// und das Schülerkonto (LegeEigeneAn). Liegt ein nicht abgeholtes Exemplar des Titels noch im Abholfach,
+// bleibt es gleich dort (teileAusDemAbholfachZu); die Abholfrist zählt ab jetzt.
+func schreibeVormerkung(ctx context.Context, tx pgx.Tx, titelID, notiz, schuelerID string, jetzt time.Time) (string, error) {
 	if schuelerID != "" {
 		if err := pruefeSchuelerFuerVormerkung(ctx, tx, titelID, schuelerID); err != nil {
 			return "", err
@@ -231,6 +239,10 @@ func schreibeVormerkung(ctx context.Context, tx pgx.Tx, titelID, notiz, schueler
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "vormerkungen_titel_id_schueler_id_key" {
 		return "", ErrVormerkungBereitsVorhanden
 	}
+	if err != nil {
+		return "", err
+	}
+	_, err = teileAusDemAbholfachZu(ctx, tx, &titelID, jetzt)
 	return id, err
 }
 

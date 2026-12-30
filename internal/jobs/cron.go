@@ -97,7 +97,7 @@ func (z *Zeitplan) PlaneAdressabgleich(ctx context.Context, lauf func(context.Co
 // sind (tuer.Basis.MeldeAusleihAenderung); der Server reicht es nach seinem Aufbau herein.
 func (z *Zeitplan) PlaneVormerkungsVerfall(ctx context.Context, melde func(leserID string)) {
 	lauf := func() {
-		if z.fuehreVormerkungsVerfallAus(ctx) > 0 {
+		if z.fuehreVormerkungsVerfallAus(ctx) {
 			melde("")
 		}
 	}
@@ -213,20 +213,21 @@ func (z *Zeitplan) fuehreIdempotenzBereinigungAus(ctx context.Context) {
 
 // fuehreVormerkungsVerfallAus lässt abgelaufene Vormerkungen im Zustand „abholbereit"
 // verfallen und teilt das Exemplar dem nächsten Wartenden zu (LasseAbgelaufeneVerfallen). Geliefert
-// wird die Zahl der verfallenen.
-func (z *Zeitplan) fuehreVormerkungsVerfallAus(ctx context.Context) int {
+// wird, ob sich dabei etwas geändert hat.
+func (z *Zeitplan) fuehreVormerkungsVerfallAus(ctx context.Context) bool {
 	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
 
 	verfallen, neuBereit, err := repository.NewVormerkungsAbfragen(z.pool).LasseAbgelaufeneVerfallen(ctx)
 	if err != nil {
 		slog.Error("Scheduler Vormerkung-Verfall fehlgeschlagen", "fehler", err)
-		return 0
+		return false
 	}
-	if verfallen > 0 {
-		slog.Info("Scheduler Vormerkung-Verfall: abgelaufene Abhol-Reservierungen verfallen, Exemplare an den nächsten Wartenden zugeteilt", "verfallen", verfallen, "zugeteilt", neuBereit)
+	if verfallen == 0 && neuBereit == 0 {
+		return false
 	}
-	return verfallen
+	slog.Info("Scheduler Vormerkung-Verfall: abgelaufene Abhol-Reservierungen verfallen, Exemplare an den nächsten Wartenden zugeteilt", "verfallen", verfallen, "zugeteilt", neuBereit)
+	return true
 }
 
 // fuehreNaechtlicheDSGVOAus führt die Läufe der Nacht nach DSGVO nacheinander aus. Sie ist

@@ -11,7 +11,7 @@ import (
 // AusleihErgebnis ist das Ergebnis einer Ausleihe oder Rückgabe eines Buchs.
 type AusleihErgebnis struct {
 	// Art ist "ausleihe", "rueckgabe" oder "abholfach": Das Buch war nicht verliehen und liegt jetzt
-	// für einen wartenden Schüler bereit.
+	// für einen wartenden Schüler bereit. Eine Rückgabe ohne Leser ist ein Buch, das niemand abgeholt hat.
 	Art string
 	// Exemplar ist das gebuchte Exemplar.
 	Exemplar *repository.Exemplar

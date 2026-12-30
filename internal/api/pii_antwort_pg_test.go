@@ -272,6 +272,11 @@ func baueKanarienWelt(t *testing.T, pool *pgxpool.Pool, a *auth.Anmeldung) kanar
 		w.zweitTitelID, w.abgaengerID); err != nil {
 		t.Fatalf("Vormerkung des Zugvogels anlegen: %v", err)
 	}
+	// Ein weiteres hat niemand abgeholt: Es steht auf der Liste „Zurück ins Regal“, die keine Person nennt.
+	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET letzte_bewegung_am = now(), abholfach_freigegeben_am = now() WHERE id = $1`,
+		testdaten.LegeExemplarAn(t, pool, w.zweitTitelID, "BUCHBC-GATE-LIEGT", true, "")); err != nil {
+		t.Fatalf("nicht abgeholtes Exemplar anlegen: %v", err)
+	}
 
 	// Eintrag im Protokoll über den echten Schreiber: /api/audit darf ihn nicht ausbreiten,
 	// die Theken-Auskunft muss ihn (Stufe 2) zeigen.
@@ -414,6 +419,8 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		"GET /api/vormerkungen":                              {URL: "/api/vormerkungen?titel_id=" + w.titelID, Positiv: []string{"Pruefkanari"}},
 		"GET /api/vormerkungen/zuruecklegen":                 {URL: "/api/vormerkungen/zuruecklegen", Positiv: []string{"Zugvogel"}},
 		"GET /api/vormerkungen/zuruecklegen/anzahl":          {URL: "/api/vormerkungen/zuruecklegen/anzahl"},
+		"GET /api/vormerkungen/nicht-abgeholt":               {URL: "/api/vormerkungen/nicht-abgeholt", Positiv: []string{"BUCHBC-GATE-LIEGT"}},
+		"GET /api/vormerkungen/nicht-abgeholt/anzahl":        {URL: "/api/vormerkungen/nicht-abgeholt/anzahl"},
 		"GET /api/reservierungen/klassensatz":                {URL: "/api/reservierungen/klassensatz"},
 		"GET /api/reservierungen/klassensatz/anzahl":         {URL: "/api/reservierungen/klassensatz/anzahl"},
 		"GET /api/reservierungen/klassensatz/offen":          {URL: "/api/reservierungen/klassensatz/offen"},

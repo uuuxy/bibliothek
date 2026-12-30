@@ -12,23 +12,25 @@ import (
 	"github.com/google/uuid"
 )
 
+// lies ruft eine Tür unter der Anmeldung auf und liest ihre Antwort nach ziel.
+func (w *nachbuchWelt) lies(t *testing.T, tuer http.HandlerFunc, pfad string, ziel any) {
+	t.Helper()
+	rec := httptest.NewRecorder()
+	tuer(rec, w.sitzung(httptest.NewRequest(http.MethodGet, pfad, nil)))
+	if err := json.Unmarshal(rec.Body.Bytes(), ziel); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("%s: Status %d, %v (%s)", pfad, rec.Code, err, rec.Body.String())
+	}
+}
+
 // zuruecklegen liest die Liste „Für Schüler zurücklegen“ und die Zahl am Menüpunkt über ihre Türen.
 func (w *nachbuchWelt) zuruecklegen(t *testing.T) (liste []repository.VormerkungImRegal, anzahl int) {
 	t.Helper()
 	abfragen := repository.NewVormerkungsAbfragen(w.pool)
-	lies := func(tuer http.HandlerFunc, pfad string, ziel any) {
-		t.Helper()
-		rec := httptest.NewRecorder()
-		tuer(rec, w.sitzung(httptest.NewRequest(http.MethodGet, pfad, nil)))
-		if err := json.Unmarshal(rec.Body.Bytes(), ziel); err != nil || rec.Code != http.StatusOK {
-			t.Fatalf("%s: Status %d, %v (%s)", pfad, rec.Code, err, rec.Body.String())
-		}
-	}
 	var zaehler struct {
 		Anzahl *int `json:"anzahl"`
 	}
-	lies(w.srv.VormerkungenZuruecklegen(abfragen), "/api/vormerkungen/zuruecklegen", &liste)
-	lies(w.srv.VormerkungenZuruecklegenAnzahl(abfragen), "/api/vormerkungen/zuruecklegen/anzahl", &zaehler)
+	w.lies(t, w.srv.VormerkungenZuruecklegen(abfragen), "/api/vormerkungen/zuruecklegen", &liste)
+	w.lies(t, w.srv.VormerkungenZuruecklegenAnzahl(abfragen), "/api/vormerkungen/zuruecklegen/anzahl", &zaehler)
 	if zaehler.Anzahl == nil {
 		t.Fatal("die Antwort nennt keine Anzahl")
 	}

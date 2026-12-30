@@ -15,6 +15,13 @@ func erwarteSperreDesTitels(mock pgxmock.PgxPoolIface) {
 		WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow("titel-1"))
 }
 
+// erwarteNichtsImAbholfach erwartet, dass LegeAn nach einem nicht abgeholten Exemplar fragt, und liefert keins.
+func erwarteNichtsImAbholfach(mock pgxmock.PgxPoolIface) {
+	mock.ExpectQuery("abholfach_freigegeben_am").
+		WithArgs(pgxmock.AnyArg()).
+		WillReturnRows(pgxmock.NewRows([]string{"id", "titel_id"}))
+}
+
 // Hat der Schüler ein Exemplar des Titels selbst ausgeliehen, merkt er ihn nicht zusätzlich
 // vor; sonst bekäme er das Buch bei der Rückgabe sofort wieder. LegeAn liefert
 // ErrTitelBereitsAusgeliehen und unterlässt das INSERT.
@@ -69,6 +76,7 @@ func TestVormerkungLegeAn_ErlaubtWennNichtAusgeliehen(t *testing.T) {
 	mock.ExpectQuery("INSERT INTO vormerkungen").
 		WithArgs("titel-1", "Notiz", "schueler-1").
 		WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow("vorm-1"))
+	erwarteNichtsImAbholfach(mock)
 	mock.ExpectCommit()
 
 	id, err := repo.LegeAn(context.Background(), "titel-1", "Notiz", "schueler-1")
@@ -99,6 +107,7 @@ func TestVormerkungLegeAn_OhneSchuelerKeinePruefung(t *testing.T) {
 	mock.ExpectQuery("INSERT INTO vormerkungen").
 		WithArgs("titel-1", "", "").
 		WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow("vorm-2"))
+	erwarteNichtsImAbholfach(mock)
 	mock.ExpectCommit()
 
 	id, err := repo.LegeAn(context.Background(), "titel-1", "", "")

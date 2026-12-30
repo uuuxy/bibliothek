@@ -54,6 +54,14 @@ const (
 	// warten (sqlVorgemerktImRegal); NOT IN aus demselben Grund wie beim Abholfach.
 	sqlExemplarNichtVorgemerkt = `e.id NOT IN (SELECT vm.exemplar_id FROM (` + sqlVorgemerktImRegal + `) vm)`
 
+	// sqlFreigabeUnbewegt gilt für ein Exemplar, das im Abholfach frei wurde (stempleFreigabe) und sich
+	// seither nicht bewegt hat: Jede Bewegung trägt einen neueren Stempel. Das Exemplar ist als `e` gebunden.
+	sqlFreigabeUnbewegt = `e.abholfach_freigegeben_am = e.letzte_bewegung_am`
+
+	// sqlExemplarNochImAbholfach gilt für ein Exemplar, das niemand abgeholt hat: Jeder kann es bekommen,
+	// also zählt es als verfügbar, aber es liegt noch im Abholfach und muss zurück ins Regal.
+	sqlExemplarNochImAbholfach = sqlFreigabeUnbewegt + ` AND ` + sqlExemplarImRegal
+
 	// sqlFilterVerfuegbar zählt wie SQLBestandVerfuegbar in Abfragen, die die Exemplare als `e`
 	// und die offene Ausleihe als `a` joinen (Katalogliste, Suche, Klassensätze, Lernmittel).
 	sqlFilterVerfuegbar = `COUNT(e.id) FILTER (WHERE e.ist_ausleihbar = true AND e.ist_ausgesondert = false

@@ -31,6 +31,15 @@ type AbholfachVormerkung struct {
 	Klasse   string
 }
 
+// NameMitKlasse nennt einen Schüler, wie ihn die Theke nennt: „Mia Muster, 06B“.
+func NameMitKlasse(vorname, nachname, klasse string) string {
+	name := vorname + " " + nachname
+	if klasse != "" {
+		name += ", " + klasse
+	}
+	return name
+}
+
 // FindeVormerkungAmExemplar liefert, für wen das Exemplar im Abholfach liegt, solange die
 // Abholfrist läuft. bereit ist false, wenn es für niemanden bereitliegt.
 func FindeVormerkungAmExemplar(ctx context.Context, q Datenbank, exemplarID string) (vormerkung AbholfachVormerkung, bereit bool, err error) {

@@ -1,15 +1,17 @@
 # API-Inventar (generiert)
 
-> Generiert von `scripts/api_inventar.sh` am 2026-12-30. Nicht von Hand editieren.
+> Generiert von `scripts/api_inventar.sh` am 2026-12-31. Nicht von Hand editieren.
 
 ## Go-Routen ohne Frontend-Aufrufer
 
 (SSE `/events`, Dashboards und Public-Endpoints können legitim ohne SPA-Aufrufer sein — vor dem Löschen prüfen!)
 
 - `DELETE /api/public/schuelerkonto/vormerkungen/{id}`
+- `GET /api/vormerkungen/nicht-abgeholt/anzahl`
 - `POST /api/public/schuelerkonto/anmelden`
 - `POST /api/public/schuelerkonto/ausleihen/{ausleihe_id}/verlaengern`
 - `POST /api/public/schuelerkonto/vormerkungen`
+- `POST /api/vormerkungen/nicht-abgeholt/{id}/zurueckgestellt`
 
 ## Frontend-Aufrufe ohne Go-Route (Geister-Aufrufe = Bugs!)
 
@@ -19,7 +21,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (259)
+## Alle registrierten Routen (262)
 
 - `/`
 - `/favicon.ico`
@@ -164,6 +166,8 @@
 - `GET /api/statistiken`
 - `GET /api/systematics`
 - `GET /api/vormerkungen`
+- `GET /api/vormerkungen/nicht-abgeholt`
+- `GET /api/vormerkungen/nicht-abgeholt/anzahl`
 - `GET /api/vormerkungen/zuruecklegen`
 - `GET /api/vormerkungen/zuruecklegen/anzahl`
 - `GET /api/warenkorb`
@@ -247,6 +251,7 @@
 - `POST /api/students/promote`
 - `POST /api/systematics`
 - `POST /api/vormerkungen`
+- `POST /api/vormerkungen/nicht-abgeholt/{id}/zurueckgestellt`
 - `POST /api/warenkorb`
 - `POST /login`
 - `PUT /api/admin/permissions`

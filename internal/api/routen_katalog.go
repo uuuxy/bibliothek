@@ -172,6 +172,9 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	mux.Handle("GET /api/vormerkungen", s.verlangeRecht("manage_vormerkungen")(s.theke().Vormerkungen(vormerkungsAbfragen)))
 	mux.Handle("GET /api/vormerkungen/zuruecklegen", s.verlangeRecht("manage_vormerkungen")(s.theke().VormerkungenZuruecklegen(vormerkungsAbfragen)))
 	mux.Handle("GET /api/vormerkungen/zuruecklegen/anzahl", s.verlangeRecht("manage_vormerkungen")(s.theke().VormerkungenZuruecklegenAnzahl(vormerkungsAbfragen)))
+	mux.Handle("GET /api/vormerkungen/nicht-abgeholt", s.verlangeRecht("manage_vormerkungen")(s.theke().VormerkungenNichtAbgeholt(vormerkungsAbfragen)))
+	mux.Handle("GET /api/vormerkungen/nicht-abgeholt/anzahl", s.verlangeRecht("manage_vormerkungen")(s.theke().VormerkungenNichtAbgeholtAnzahl(vormerkungsAbfragen)))
+	mux.Handle("POST /api/vormerkungen/nicht-abgeholt/{id}/zurueckgestellt", s.verlangeRecht("manage_vormerkungen")(s.theke().NichtAbgeholtesZurueckstellen(vormerkungsAbfragen)))
 	mux.Handle("POST /api/vormerkungen", s.verlangeRecht("manage_vormerkungen")(s.theke().VormerkungAnlegen(vormerkungsAbfragen)))
 	mux.Handle("DELETE /api/vormerkungen/{id}", s.verlangeRecht("manage_vormerkungen")(s.theke().VormerkungLoeschen(vormerkungsAbfragen)))
 

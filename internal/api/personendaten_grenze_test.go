@@ -34,12 +34,13 @@ func TestPersonendatenRoutenHinterRechtSchuelerdateiAnzeigen(t *testing.T) {
 		t.Fatalf("routen_katalog.go lesen: %v", err)
 	}
 	for route, recht := range map[string]string{
-		"GET /api/vormerkungen":                 "manage_vormerkungen",
-		"GET /api/vormerkungen/zuruecklegen":    "manage_vormerkungen",
-		"POST /api/vormerkungen":                "manage_vormerkungen",
-		"DELETE /api/vormerkungen/{id}":         "manage_vormerkungen",
-		"GET /api/buecher/titel/{id}/ausleiher": "view_students",
-		"GET /api/buecher/titel/{id}/historie":  "view_students",
+		"GET /api/vormerkungen":                                      "manage_vormerkungen",
+		"GET /api/vormerkungen/zuruecklegen":                         "manage_vormerkungen",
+		"POST /api/vormerkungen":                                     "manage_vormerkungen",
+		"DELETE /api/vormerkungen/{id}":                              "manage_vormerkungen",
+		"POST /api/vormerkungen/nicht-abgeholt/{id}/zurueckgestellt": "manage_vormerkungen",
+		"GET /api/buecher/titel/{id}/ausleiher":                      "view_students",
+		"GET /api/buecher/titel/{id}/historie":                       "view_students",
 	} {
 		zeile := ""
 		for _, l := range strings.Split(string(quelle), "\n") {

@@ -117,6 +117,43 @@ func TestSchliesseLaufAb_BuchImAbholfachIstKeinVerlust(t *testing.T) {
 	}
 }
 
+// Auch ein Buch, das vor dem Beginn niemand abgeholt hat, liegt noch im Abholfach, bis es jemand
+// zurückstellt: Fehlt es im Regal, ist es kein Verlust. Stellt es jemand während des Laufs zurück, kommt es
+// vielleicht in ein schon gezähltes Regal. Gegenprobe: Steht es seit gestern wieder im Regal und fehlt,
+// bucht der Abschluss es.
+func TestSchliesseLaufAb_NichtAbgeholtesBuchIstKeinVerlust(t *testing.T) {
+	f := legeRegalFallAn(t, 3)
+	repo := NewInventurAbfragen(f.pool)
+	for i, name := range []string{"Mia", "Tom", "Ben"} {
+		f.legeInsAbholfach(t, name, i)
+	}
+	f.lasseVerfallen(t)
+	if _, err := f.abfragen.StelleZurueckInsRegal(t.Context(), f.exemplare[2]); err != nil {
+		t.Fatalf("StelleZurueckInsRegal: %v", err)
+	}
+	f.setze(t, `UPDATE buecher_exemplare SET letzte_bewegung_am = letzte_bewegung_am - interval '1 day', erstellt_am = erstellt_am - interval '1 day',
+		abholfach_freigegeben_am = abholfach_freigegeben_am - interval '1 day'`)
+
+	signatur := "Rega"
+	lauf, err := repo.LegeLaufAn(t.Context(), "signature", InventurBereich{Signatur: &signatur}, signatur, "")
+	if err != nil {
+		t.Fatalf("Lauf anlegen: %v", err)
+	}
+	if _, err := f.abfragen.StelleZurueckInsRegal(t.Context(), f.exemplare[1]); err != nil {
+		t.Fatalf("StelleZurueckInsRegal: %v", err)
+	}
+	stand, err := repo.ZaehleStand(t.Context(), lauf.ID, lauf.Bereich())
+	if err != nil || stand != (LaufStand{Erwartet: 1, Fehlend: 1}) {
+		t.Errorf("Stand = %+v, %v; erwartet nur das Buch, das seit gestern im Regal stehen muss", stand, err)
+	}
+	if verloren, _, err := repo.SchliesseLaufAb(t.Context(), lauf.ID, lauf.Bereich(), f.konto); err != nil || verloren != 1 {
+		t.Errorf("Abschluss buchte %d Verluste, %v; erwartet 1", verloren, err)
+	}
+	if aus := ausgesonderteZahl(t, f.pool, f.exemplare[2:]); aus != 1 {
+		t.Error("das Buch, das im Regal fehlt, ist nicht als Verlust gebucht")
+	}
+}
+
 // Verlässt ein Buch das Abholfach während des Laufs, ohne verliehen zu werden, kommt es ins Regal,
 // vielleicht in ein schon gezähltes: Der Abschluss bucht es nicht als Verlust, gleich ob nur die
 // Abholfrist abgelaufen ist, der stündliche Lauf die Vormerkung gelöscht hat oder jemand sie von

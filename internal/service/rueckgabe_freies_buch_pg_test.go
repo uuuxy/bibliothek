@@ -103,6 +103,47 @@ func TestFreiesBuch_GehtAnDenErstenWartenden(t *testing.T) {
 	}
 }
 
+// Ein Buch, das niemand abgeholt hat, nimmt der Scan aus dem Abholfach zurück wie jedes Buch, das ins Regal
+// geht: Die Theke sagt „zurückgegeben“, und es steht nicht mehr auf der Liste „Zurück ins Regal“. Der
+// zweite Scan findet ein freies Buch.
+func TestFreiesBuch_NichtAbgeholtKommtZurueck(t *testing.T) {
+	v := newVormerkTheke(t)
+	titelID, nummern := v.titel(t, "Liegengeblieben", "A")
+	v.merkeVor(t, titelID, v.leser(t, "Erste", "schueler"))
+	if _, err := v.scanne(t, nummern["A"]); err != nil {
+		t.Fatalf("zurücklegen: %v", err)
+	}
+	if _, err := v.pool.Exec(t.Context(), `UPDATE vormerkungen SET bereitgestellt_bis = now() - interval '1 minute' WHERE titel_id = $1`, titelID); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := repository.NewVormerkungsAbfragen(v.pool).LasseAbgelaufeneVerfallen(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	liegtNoch := func() (liegt bool) {
+		t.Helper()
+		if err := v.pool.QueryRow(t.Context(), `SELECT coalesce(abholfach_freigegeben_am = letzte_bewegung_am, false)
+			FROM buecher_exemplare WHERE titel_id = $1`, titelID).Scan(&liegt); err != nil {
+			t.Fatal(err)
+		}
+		return liegt
+	}
+	if !liegtNoch() {
+		t.Fatal("nach dem Ablauf gilt das Buch nicht als nicht abgeholt")
+	}
+
+	erg, err := v.scanne(t, nummern["A"])
+	if err != nil || erg.Art != "rueckgabe" || erg.Exemplar == nil || erg.Exemplar.BarcodeID != nummern["A"] ||
+		erg.Leser != nil || erg.AusleiheID != nil || erg.HatVormerkung {
+		t.Fatalf("Scan = %+v, %v; erwartet eine Rückgabe ohne Leser und ohne Wartenden", erg, err)
+	}
+	if liegtNoch() {
+		t.Error("nach dem Scan steht das Buch noch auf der Liste „Zurück ins Regal“")
+	}
+	if _, err := v.scanne(t, nummern["A"]); !errors.Is(err, ErrUngueltigerZustand) || !strings.Contains(MeldungAus(err), "nicht ausgeliehen") {
+		t.Errorf("zweiter Scan: %v, erwartet „nicht ausgeliehen“", err)
+	}
+}
+
 // Zwei Plätze scannen dasselbe Buch im selben Augenblick: Der Erste legt es zurück, der andere findet es
 // zurückgelegt. Teilten es beide zu, läge ein Buch für zwei Kinder bereit.
 func TestFreiesBuch_ZweiPlaetzeZugleich(t *testing.T) {
