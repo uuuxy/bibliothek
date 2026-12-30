@@ -225,7 +225,9 @@ Für die Entwicklung und für jeden, der sie übernimmt.
   nur, was im gebauten Programm landet; Bauwerkzeuge wie `vite`, `tailwindcss` und
   `@tailwindcss/vite` stehen unter `devDependencies`, das Image installiert sie nur in seiner
   Bau-Stufe. Abhilfe: `npm update` mit genau den gemeldeten Paketnamen; das ändert nur
-  `package-lock.json`. Die Sammel-PRs von Dependabot heben direkte Pakete; ein gemeldetes Paket
+  `package-lock.json`. Verlangt die neue Fassung ein Paket, das in `package.json` unter
+  `overrides` steht, kommt dessen Name mit in den Befehl: Sonst lässt npm es auf der alten Fassung
+  und meldet nichts. Die Sammel-PRs von Dependabot heben direkte Pakete; ein gemeldetes Paket
   aus dem Unterbaum ist darin nicht unbedingt enthalten.
 - **Die Sicherheitsprüfung ist rot, am Stand hat sich nichts geändert (Go-Bibliothek).** Der
   Job „Docker – Trivy image scan" meldet Schwachstellen in einer Bibliothek, etwa
