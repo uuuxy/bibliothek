@@ -114,9 +114,10 @@ func TestZusammenfuehrenRoute_AbweisungenNennenDenGrund(t *testing.T) {
 			a := schueler(t, "Selbst", "ZR-A1")
 			return a, a
 		}, http.StatusBadRequest, "mit sich selbst"},
+		// Auch zwei Lehrkräfte lassen sich zusammenführen: Der Satz spricht deshalb von Lesern.
 		{"unbekannte Quelle", func(t *testing.T) (string, string) {
-			return schueler(t, "Allein", "ZR-A2"), "00000000-0000-0000-0000-000000000000"
-		}, http.StatusNotFound, "nicht gefunden"},
+			return testdaten.LegeLeserAn(t, pool, "ZR-A2", "Zr", "Allein", "lehrkraft"), "00000000-0000-0000-0000-000000000000"
+		}, http.StatusNotFound, "Einer der beiden Leser wurde nicht gefunden"},
 		{"Quelle im Papierkorb", func(t *testing.T) (string, string) {
 			ziel, quelle := schueler(t, "Bleibt", "ZR-A3"), schueler(t, "Papierkorb", "ZR-A4")
 			if _, err := pool.Exec(ctx, `UPDATE leser SET deleted_at = NOW() WHERE id = $1`, quelle); err != nil {

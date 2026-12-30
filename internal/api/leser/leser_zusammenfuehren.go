@@ -57,7 +57,7 @@ func (t *Tueren) LeserZusammenfuehren() http.HandlerFunc {
 		case errors.Is(err, repository.ErrZusammenfuehrenGleich):
 			return apierrors.BadRequest("Ein Datensatz lässt sich nicht mit sich selbst zusammenführen", err)
 		case errors.Is(err, repository.ErrZusammenfuehrenNichtGefunden):
-			return apierrors.NotFound("Einer der beiden Schüler wurde nicht gefunden oder liegt im Papierkorb", err)
+			return apierrors.NotFound("Einer der beiden Leser wurde nicht gefunden oder liegt im Papierkorb", err)
 		case errors.Is(err, repository.ErrZusammenfuehrenAnonymisiert):
 			return apierrors.Conflict("Ein anonymisierter Datensatz trägt keine Person mehr und lässt sich nicht zusammenführen", err)
 		case errors.Is(err, repository.ErrZusammenfuehrenVerschiedeneArten):
