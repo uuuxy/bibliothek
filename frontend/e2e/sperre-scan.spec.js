@@ -27,6 +27,15 @@ function zaehlePost(page, pfad) {
 	return versuche;
 }
 
+/** Scannt an der Theke, ohne ins Feld zu klicken. @param {import('@playwright/test').Page} page @param {string[]} nummern */
+async function tippe(page, ...nummern) {
+	for (const nummer of nummern) {
+		await page.keyboard.type(nummer);
+		await page.keyboard.press('Enter');
+		await expect(page.locator('#omnibox-input')).toHaveValue('');
+	}
+}
+
 test('Sperrbildschirm: ein Scan geht nicht als Passwort zum Server und drückt keinen Knopf', async ({
 	page
 }) => {
@@ -94,6 +103,90 @@ test('Nach dem Schlaf des Rechners sperrt der erste Scan und tut sonst nichts', 
 	expect([versuche, gebucht]).toEqual([['/api/auth/entsperren'], []]);
 });
 
+// Nach fünf Minuten leert sich die Theke. Schlief der Rechner so lange, stand auch diese Uhr still, und das
+// nächste Buch ginge an den Leser davor.
+test('Schlief der Rechner sieben Minuten, geht das nächste Buch nicht an den Leser davor', async ({
+	page
+}) => {
+	const s = neuerTeil();
+	const buch = `B-1${s}`;
+	legeBuecherAn(s, [buch]);
+	try {
+		await page.clock.install();
+		await oeffneTheke(page);
+		const leser = await legeSchuelerAn(page, 'Nora', s);
+		await tippe(page, leser.nummer);
+		const akte = page.getByRole('heading', { name: /Nora/ });
+		await expect(akte.first()).toBeVisible();
+
+		await page.clock.setSystemTime(Date.now() + 7 * 60_000);
+		const gebucht = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/action');
+		await tippe(page, buch);
+		await gebucht;
+		await expect(akte).toHaveCount(0);
+		expect(verliehenAn(buch)).toBe('');
+		await expect(page.getByTestId('sperrbildschirm')).toHaveCount(0);
+	} finally {
+		raeumeAuf(s);
+	}
+});
+
+// Steht nur das Programm am Server, meldet der Browser weiter Netz. Gesperrt käme niemand mehr an die
+// Theke, denn das Passwort prüft der Server; sie wartet deshalb, bis er wieder antwortet.
+test('Antwortet der Server nicht, bleibt die Theke offen und sperrt erst, wenn er wieder da ist', async ({
+	page
+}) => {
+	const s = neuerTeil();
+	const [erstes, zweites] = [`B-1${s}`, `B-2${s}`];
+	const sperre = page.getByTestId('sperrbildschirm');
+	const wartend = async () => (await warteschlange(page)).length;
+	let steht = false;
+	/** Eine Viertelstunde bedient niemand die Theke, und der Server antwortet nicht. */
+	const ruheOhneServer = async () => {
+		const gefragt = page.waitForResponse((r) => new URL(r.url()).pathname === '/health');
+		await page.clock.fastForward('15:10');
+		expect((await gefragt).status()).toBe(502);
+	};
+	try {
+		await page.clock.install();
+		await page.route('**/events', (route) => route.abort());
+		await page.route(
+			(url) => url.pathname.startsWith('/api/') || url.pathname === '/health',
+			(route) => (steht ? route.fulfill({ status: 502, body: '' }) : route.continue())
+		);
+		await oeffneTheke(page);
+		const leser = await legeSchuelerAn(page, 'Nora', s);
+		legeBuecherAn(s, [erstes, zweites]);
+
+		steht = true;
+		await tippe(page, leser.nummer, erstes);
+		await expect.poll(wartend).toBe(1);
+		await ruheOhneServer();
+		await page.mouse.move(300, 300);
+		await expect(sperre).toHaveCount(0);
+		steht = false;
+		await page.clock.fastForward('01:05');
+		await expect(sperre).toBeVisible();
+		await expect.poll(() => verliehenAn(erstes)).toBe(leser.id);
+		await page.locator('#sperre-passwort').focus();
+		await page.keyboard.type(ADMIN_PASSWORD, { delay: 90 });
+		await page.keyboard.press('Enter');
+		await expect(sperre).toHaveCount(0);
+
+		// Wer inzwischen scannt, arbeitet weiter, auch wenn der Server zurückkommt.
+		steht = true;
+		await ruheOhneServer();
+		await tippe(page, leser.nummer, zweites);
+		await expect.poll(wartend).toBe(1);
+		steht = false;
+		await page.clock.fastForward('01:05');
+		await expect.poll(() => verliehenAn(zweites)).toBe(leser.id);
+		await expect(sperre).toHaveCount(0);
+	} finally {
+		raeumeAuf(s);
+	}
+});
+
 // Nach dem Aufwachen fehlt das Netz oft noch. Wer dann an der Theke scannt, arbeitet, und die fällige Sperre
 // träfe ihn mittendrin. Was schon vor dem Schlaf wartete, und eine Mausbewegung heben sie nicht auf.
 test('Ohne Netz aufgewacht: Ein Scan hebt die fällige Sperre auf, eine Mausbewegung nicht', async ({
@@ -104,14 +197,6 @@ test('Ohne Netz aufgewacht: Ein Scan hebt die fällige Sperre auf, eine Mausbewe
 	const [erstes, zweites] = [`B-1${s}`, `B-2${s}`];
 	const sperre = page.getByTestId('sperrbildschirm');
 	const wartend = async () => (await warteschlange(page)).length;
-	/** @param {string[]} nummern */
-	const tippe = async (...nummern) => {
-		for (const nummer of nummern) {
-			await page.keyboard.type(nummer);
-			await page.keyboard.press('Enter');
-			await expect(page.locator('#omnibox-input')).toHaveValue('');
-		}
-	};
 	try {
 		await page.clock.install();
 		await oeffneTheke(page);
@@ -120,14 +205,14 @@ test('Ohne Netz aufgewacht: Ein Scan hebt die fällige Sperre auf, eine Mausbewe
 
 		await schalteNetzAb(context, page);
 		await page.clock.setSystemTime(Date.now() + 20 * 60_000);
-		await tippe(leser.nummer, erstes);
+		await tippe(page, leser.nummer, erstes);
 		await expect.poll(wartend).toBe(1);
 		await context.setOffline(false);
 		await expect.poll(() => verliehenAn(erstes)).toBe(leser.id);
 		await expect(sperre).toHaveCount(0);
 
 		await schalteNetzAb(context, page);
-		await tippe(leser.nummer, zweites);
+		await tippe(page, leser.nummer, zweites);
 		await expect.poll(wartend).toBe(1);
 		await page.clock.setSystemTime(Date.now() + 60 * 60_000);
 		await page.mouse.move(300, 300);

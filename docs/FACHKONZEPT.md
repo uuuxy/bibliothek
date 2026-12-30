@@ -1818,7 +1818,8 @@ keines. Wer aus dem Programm in den Katalog oder zum Monitor wechselt, wird nach
 gesperrt, gerechnet ab der letzten Bedienung im Programm; „Zurück" zeigt dann den Sperrbildschirm.
 Das Fenster zu schließen meldet nicht ab: Innerhalb der Frist geht das Programm beim Öffnen ohne
 Passwort wieder auf, danach beginnt es mit dem Sperrbildschirm. Ebenso, wenn der Rechner länger
-geschlafen hat als die Frist.
+geschlafen hat als die Frist. Schlief er kürzer, aber länger als die Frist der Theke, ist sie vor der
+ersten Eingabe leer: Das nächste Buch geht nicht an den Leser, der davor dastand.
 Ist der Mailserver der Schule nicht erreichbar, schließt das Passwort trotzdem auf — der Server
 prüft es dann gegen einen Wert, den er sich bei der Anmeldung gemerkt hat und beim Abmelden löscht.
 
@@ -1855,11 +1856,16 @@ stehen wie online das Konto davor.
 **Warteschlange.** Die Scans liegen in einer lokalen IndexedDB (`offlineWarteschlange.js`) mit
 Scan-Zeitpunkt und Idempotenz-Schlüssel. Ein Band oben zeigt den Zustand; die Theke wird dabei
 nicht verdeckt, und ohne Netz sperrt auch der Inaktivitäts-Wächter nicht (aufgeschlossen wird
-am Server, und der ist dann nicht erreichbar). Die Warteschlange teilen sich alle Fenster des
-Browsers: Jedes zeigt, was wartet, auch nach dem Neuladen auf der Anmeldeseite, fragt vor dem
-Schließen nach und schickt es vor seinem nächsten Scan hinaus. Geleert wird die Theke weiter. War die Sperre
-fällig, wenn die Verbindung zurückkommt, überträgt der Rechner erst die Warteschlange und sperrt
-dann. Wer seither ohne Netz ein Buch gescannt hat, wird nicht gesperrt.
+am Server, und der ist dann nicht erreichbar). Dasselbe gilt, wenn nur das Programm am Server oder
+seine Datenbank steht: Der Browser meldet dann weiter Netz, deshalb fragt der Wächter vor dem Sperren
+den Server (`/health`) und ohne Antwort jede Minute noch einmal. Fällt der Server erst aus, wenn schon
+gesperrt ist, bleibt es dabei, bis er zurück ist; der Sperrbildschirm sagt es. Geleert wird die Theke
+weiter. War die Sperre fällig, wenn die Verbindung zurückkommt, überträgt der Rechner erst die
+Warteschlange und sperrt dann. Wer seither an der Theke gescannt hat, wird nicht gesperrt.
+
+Die Warteschlange teilen sich alle Fenster des Browsers: Jedes zeigt, was wartet, auch nach dem
+Neuladen auf der Anmeldeseite, fragt vor dem Schließen nach und schickt es vor seinem nächsten Scan
+hinaus.
 
 **Nachbuchen.** Kommt die Verbindung zurück, schickt der Rechner die Warteschlange in Portionen an
 `POST /api/action/nachbuchen`, spätestens mit dem nächsten Scan und vor ihm: Überholte die Rückgabe

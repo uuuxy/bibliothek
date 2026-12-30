@@ -35,15 +35,20 @@ export function leseAktivitaet() {
 }
 
 /**
- * Ob so viele Minuten lang niemand die Anwendung bedient hat; 0 Minuten heißt aus. Ist nichts
- * vermerkt, gilt die Frist als vorbei.
+ * Ob seit einem Zeitpunkt so viele Minuten vergangen sind; 0 Minuten heißt aus.
+ * @param {number} minuten @param {number} seit
+ */
+export const minutenVorbei = (minuten, seit) =>
+	minuten > 0 && Date.now() - seit >= minuten * 60_000;
+
+/**
+ * Ob so viele Minuten lang niemand die Anwendung bedient hat. Ist nichts vermerkt, gilt die Frist
+ * als vorbei.
  * @param {number} minuten
  * @param {number} [hier]  letzte Bedienung in diesem Fenster; sie zählt auch ohne Speicher
  */
 export function fristVorbei(minuten, hier = 0) {
-	/** @param {number} zuletzt */
-	const vorbei = (zuletzt) => Date.now() - zuletzt >= minuten * 60_000;
-	return minuten > 0 && vorbei(hier) && vorbei(leseAktivitaet());
+	return minutenVorbei(minuten, hier) && minutenVorbei(minuten, leseAktivitaet());
 }
 
 /**

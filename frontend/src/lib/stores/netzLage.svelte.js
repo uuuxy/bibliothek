@@ -22,8 +22,8 @@ const PROBE_FRIST_MS = 5000;
  */
 const NACHPROBE_MS = 60000;
 
-/** @returns {Promise<boolean>} */
-async function serverErreichbar() {
+/** Ob der Server antwortet, samt seiner Datenbank. @returns {Promise<boolean>} */
+export async function serverErreichbar() {
 	try {
 		const res = await holeTrotzBremse('/health', {
 			cache: 'no-store',

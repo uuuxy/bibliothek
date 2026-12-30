@@ -6,6 +6,7 @@
 import { spieleFehlerton } from '../utils/audio.js';
 import { ordneScanEin } from '../utils/scanEinordnen.js';
 import { buchBarcodes } from './buchBarcodes.svelte.js';
+import { meldeAktivitaet } from './fensterSignale.js';
 
 /**
  * Ein Scan und was der Aufrufer dazu vorgibt. `getippt`: Ein Mensch hat den Text getippt, er steht
@@ -65,6 +66,8 @@ export function erzeugeOmniboxReihe({
 	// Ein Scan kommt in die Reihe: Läuft keine Buchung, beginnt sie mit ihm, sonst wartet er.
 	/** @param {Auftrag} auftrag */
 	function reiheEin(auftrag) {
+		// Wer scannt, arbeitet: Eine Sperre, die noch aussteht, entfällt (leerlaufSperre.svelte.js).
+		meldeAktivitaet(Date.now());
 		// Hält die Akte Ungespeichertes („Stammdaten bearbeiten"), bucht die Theke nichts: Ob ein
 		// Scan ein Ausweis ist, sagt erst der Server, und ein Ausweis verwürfe die Eingaben.
 		if (ungespeichert()) {

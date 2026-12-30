@@ -2,6 +2,12 @@
 // Alle laufen unter /api/auth/: Ein 401 dort meldet den Arbeitsplatz nicht ab (apiFetch).
 
 import { apiFetch, leseApiFehler } from '../apiFetch.js';
+import { netzLage } from './netzLage.svelte.js';
+
+/** Gesperrt wurde noch mit Verbindung, verloren ging sie danach: Warten hilft, und Gescanntes bleibt. */
+const OHNE_VERBINDUNG =
+	'Ohne Verbindung lässt sich das Passwort nicht prüfen, die Anmeldung läuft über den Schulserver. ' +
+	'Sobald die Verbindung zurück ist, geht es hier weiter; gescannte Vorgänge bleiben gespeichert.';
 
 /** Abstand der Anläufe, solange die Sperre den Server nicht erreicht; wie die Warteschlange. */
 const NEUER_ANLAUF_MS = 60_000;
@@ -71,7 +77,8 @@ export async function sperreBisZumServer(faellig) {
  * @param {(konto: any) => void} schliesseAuf  öffnet das Fenster, bevor die nächste Sperre an der Reihe ist
  * @returns {Promise<{ ok: boolean, status: number, grund: string }>}  grund: warum es zu bleibt
  */
-export function entsperreAmServer(passwort, schliesseAuf) {
+export async function entsperreAmServer(passwort, schliesseAuf) {
+	if (netzLage.offline) return { ok: false, status: 0, grund: OHNE_VERBINDUNG };
 	return nacheinander(async () => {
 		const res = await apiFetch('/api/auth/entsperren', {
 			method: 'POST',
@@ -90,6 +97,8 @@ async function leseGrund(res) {
 	if (res.status === 401) return 'Passwort falsch';
 	if (res.status === 429) return 'Zu viele Versuche, bitte kurz warten';
 	if (res.status === 503) return 'Anmeldedienst nicht erreichbar';
+	// So antwortet der Webserver davor, wenn das Programm steht.
+	if (res.status === 502 || res.status === 504) return OHNE_VERBINDUNG;
 	return leseApiFehler(res, `Wiederanmeldung fehlgeschlagen: HTTP ${res.status}`);
 }
 

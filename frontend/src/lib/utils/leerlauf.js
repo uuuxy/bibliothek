@@ -11,6 +11,18 @@ export const AKTIVITAETS_EREIGNISSE = [
 ];
 
 /**
+ * Ruft fn bei jeder Bedienung.
+ * @param {() => void} fn
+ * @returns {() => void} die Abmeldung
+ */
+export function beiBedienung(fn) {
+	for (const ev of AKTIVITAETS_EREIGNISSE) window.addEventListener(ev, fn, { passive: true });
+	return () => {
+		for (const ev of AKTIVITAETS_EREIGNISSE) window.removeEventListener(ev, fn);
+	};
+}
+
+/**
  * Ruft fn, sobald ms lang niemand die Seite bedient hat. Schlief der Rechner so lange, ruft es fn
  * bei der ersten Bedienung: Sein Zeitgeber stand währenddessen still.
  * @param {number} ms
@@ -26,9 +38,9 @@ export function nachLeerlauf(ms, fn) {
 		zuletzt = Date.now();
 		zeitgeber = setTimeout(fn, ms);
 	};
-	for (const ev of AKTIVITAETS_EREIGNISSE) window.addEventListener(ev, bedient, { passive: true });
+	const abmelden = beiBedienung(bedient);
 	return () => {
 		clearTimeout(zeitgeber);
-		for (const ev of AKTIVITAETS_EREIGNISSE) window.removeEventListener(ev, bedient);
+		abmelden();
 	};
 }

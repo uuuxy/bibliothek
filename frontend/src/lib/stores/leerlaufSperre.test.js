@@ -16,7 +16,11 @@ vi.mock('./offlineSync.svelte.js', () => ({ offlineSync: netz }));
 // `online`-Ereignis des Fensters: Ein Browser, der dauerhaft „offline" meldet, feuert es nie.
 const rueckkehr = vi.hoisted(() => /** @type {Set<() => void>} */ (new Set()));
 vi.mock('./netzLage.svelte.js', () => ({
+	serverErreichbar: async () => true,
 	netzLage: {
+		get offline() {
+			return netz.ohneNetz;
+		},
 		beiRueckkehr: (/** @type {() => void} */ h) => {
 			rueckkehr.add(h);
 			return () => rueckkehr.delete(h);
@@ -32,6 +36,7 @@ vi.mock('../liveEvents.js', () => ({
 
 import { apiFetch } from '../apiFetch.js';
 import { abonniere } from '../liveEvents.js';
+import { meldeAktivitaet } from './fensterSignale.js';
 import { LeerlaufSperre } from './leerlaufSperre.svelte.js';
 import { authStore } from './authStore.svelte.js';
 import { omniboxStore } from './omnibox.svelte.js';
@@ -67,15 +72,15 @@ describe('leerlaufSperre', () => {
 		vi.useRealTimers();
 	});
 
-	it('leert die Theke nach der kurzen Frist, sperrt nach der langen', () => {
+	it('leert die Theke nach der kurzen Frist, sperrt nach der langen', async () => {
 		lock.start();
-		vi.advanceTimersByTime(59_000);
+		await vi.advanceTimersByTimeAsync(59_000);
 		expect(omniboxStore.aktiverLeser).not.toBeNull();
-		vi.advanceTimersByTime(2_000);
+		await vi.advanceTimersByTimeAsync(2_000);
 		expect(omniboxStore.aktiverLeser).toBeNull();
 		expect(omniboxStore.eingabe).toBe('');
 		expect(lock.gesperrt).toBe(false);
-		vi.advanceTimersByTime(2 * 60_000);
+		await vi.advanceTimersByTimeAsync(2 * 60_000);
 		expect(lock.gesperrt).toBe(true);
 	});
 
@@ -99,13 +104,13 @@ describe('leerlaufSperre', () => {
 		expect(lock.gesperrt).toBe(false);
 	});
 
-	it('sperren räumt die Theke mit ab; Bedienung im gesperrten Zustand entsperrt NICHT', () => {
+	it('sperren räumt die Theke mit ab; Bedienung im gesperrten Zustand entsperrt NICHT', async () => {
 		lock.start();
-		vi.advanceTimersByTime(3 * 60_000 + 10);
+		await vi.advanceTimersByTimeAsync(3 * 60_000 + 10);
 		expect(lock.gesperrt).toBe(true);
 		expect(omniboxStore.aktiverLeser).toBeNull();
 		window.dispatchEvent(new MouseEvent('pointerdown'));
-		vi.advanceTimersByTime(10 * 60_000);
+		await vi.advanceTimersByTimeAsync(10 * 60_000);
 		expect(lock.gesperrt).toBe(true);
 	});
 
@@ -139,7 +144,7 @@ describe('leerlaufSperre', () => {
 		expect(uebernimm).toHaveBeenCalledWith(konto);
 		uebernimm.mockRestore();
 		// Nach dem Entsperren läuft die Uhr wieder von vorn.
-		vi.advanceTimersByTime(3 * 60_000 + 10);
+		await vi.advanceTimersByTimeAsync(3 * 60_000 + 10);
 		expect(lock.gesperrt).toBe(true);
 	});
 
@@ -179,14 +184,14 @@ describe('leerlaufSperre', () => {
 		expect(abmelden).toHaveBeenCalledTimes(1);
 	});
 
-	it('stop hebt Sperre und Uhren auf (Logout)', () => {
+	it('stop hebt Sperre und Uhren auf (Logout)', async () => {
 		lock.start();
-		vi.advanceTimersByTime(3 * 60_000 + 10);
+		await vi.advanceTimersByTimeAsync(3 * 60_000 + 10);
 		expect(lock.gesperrt).toBe(true);
 		lock.stop();
 		expect(lock.gesperrt).toBe(false);
 		omniboxStore.aktiverLeser = { id: 's2' };
-		vi.advanceTimersByTime(60 * 60_000);
+		await vi.advanceTimersByTimeAsync(60 * 60_000);
 		expect(omniboxStore.aktiverLeser).not.toBeNull();
 	});
 
@@ -206,39 +211,42 @@ describe('leerlaufSperre', () => {
 			expect(lock.gesperrt).toBe(false);
 		});
 
-		it('holt die faellige Sperre nach, sobald die Verbindung zurueck ist', () => {
+		it('holt die faellige Sperre nach, sobald die Verbindung zurueck ist', async () => {
 			netz.ohneNetz = true;
 			lock.start();
-			vi.advanceTimersByTime(4 * 60_000);
+			await vi.advanceTimersByTimeAsync(4 * 60_000);
 			expect(lock.gesperrt).toBe(false);
 
 			netz.ohneNetz = false;
 			netzIstZurueck();
+			await vi.advanceTimersByTimeAsync(10);
 			// Es war laenger als die Frist niemand da, und der Bildschirm stand offen.
 			expect(lock.gesperrt).toBe(true);
 		});
 
 		// Wer ohne Netz scannt, arbeitet: Die nachgeholte Sperre nähme ihm den gemerkten Ausweis.
-		// Eine Bewegung der Maus sagt das nicht, etwa gleich nach dem Aufwachen des Rechners. Wie im
-		// Programm steht der Vorgang erst nach der letzten Taste des Scans in der Warteschlange.
+		// Eine Bewegung der Maus sagt das nicht, etwa gleich nach dem Aufwachen des Rechners. Den Scan
+		// vermerkt die Reihe der Theke (omniboxReihe.svelte.js, omniboxScanReihe.test.js).
+		const scanne = () => meldeAktivitaet(Date.now());
 		it.each([
-			['sperrt nicht nach, wenn inzwischen jemand ohne Netz gescannt hat', 0, 1],
-			['sperrt nicht nach, wenn zu Wartendem ein Scan dazugekommen ist', 2, 3],
-			['sperrt nach, wenn sich inzwischen nur etwas bewegt hat', 0, 0],
-			['sperrt nach, wenn nur wartet, was vor der Frist gescannt wurde', 2, 2]
-		])('%s', (_, vorher, nachher) => {
+			['sperrt nicht nach, wenn inzwischen jemand ohne Netz gescannt hat', false, true],
+			['sperrt nicht nach, wenn zu Wartendem ein Scan dazugekommen ist', true, true],
+			['sperrt nach, wenn sich inzwischen nur etwas bewegt hat', false, false],
+			['sperrt nach, wenn nur wartet, was vor der Frist gescannt wurde', true, false]
+		])('%s', async (_, vorher, nachher) => {
 			netz.ohneNetz = true;
-			netz.wartendeAnzahl = vorher;
 			lock.start();
-			vi.advanceTimersByTime(4 * 60_000);
+			if (vorher) scanne();
+			await vi.advanceTimersByTimeAsync(4 * 60_000);
 			expect(lock.gesperrt).toBe(false);
 
 			window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-			netz.wartendeAnzahl = nachher;
+			if (nachher) scanne();
 
 			netz.ohneNetz = false;
 			netzIstZurueck();
-			expect(lock.gesperrt).toBe(nachher === vorher);
+			await vi.advanceTimersByTimeAsync(10);
+			expect(lock.gesperrt).toBe(!nachher);
 		});
 
 		it('sperrt beim Netzwechsel NICHT, wenn gar keine Sperre faellig war', () => {
@@ -253,7 +261,7 @@ describe('leerlaufSperre', () => {
 		it('nennt beim Entsperren den Grund statt „Netzwerkfehler"', async () => {
 			// Gesperrt wurde MIT Netz; verloren ging es erst danach.
 			lock.start();
-			vi.advanceTimersByTime(4 * 60_000);
+			await vi.advanceTimersByTimeAsync(4 * 60_000);
 			expect(lock.gesperrt).toBe(true);
 
 			netz.ohneNetz = true;

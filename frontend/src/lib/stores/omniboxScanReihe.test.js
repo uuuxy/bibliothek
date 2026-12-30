@@ -36,6 +36,7 @@ import { spieleFehlerton } from '../utils/audio.js';
 import { snackbars } from './snackbars.svelte.js';
 import { erzeugeOmniboxStore } from './omnibox.svelte.js';
 import { uiStore } from './uiStore.svelte.js';
+import { leseAktivitaet } from './fensterSignale.js';
 import { ladeWarteschlange, dequeueOfflineAction } from './offlineWarteschlange.js';
 import { offlineSync } from './offlineSync.svelte.js';
 
@@ -721,6 +722,49 @@ describe('Ohne Netz', () => {
 		);
 		expect(abgelegt.toSorted()).toEqual(['B-1 ausleihe A-10001', 'B-2 ausleihe A-10001']);
 		expect(theke.rueckmeldung.fehler).toBe('');
+	});
+});
+
+// Eine Sperre, die ohne den Server noch aussteht, entfällt für den, der scannt
+// (leerlaufSperre.svelte.js). Dafür zählt der Scan selbst, nicht, was aus ihm wird.
+describe('Jeder Scan ist als Bedienung vermerkt', () => {
+	/** @param {() => void} scan */
+	function vermerkt(scan) {
+		localStorage.removeItem('bibliothek.aktivitaet');
+		scan();
+		return leseAktivitaet() > 0;
+	}
+	afterEach(() => {
+		uiStore.verlassenSperre = null;
+	});
+
+	it('gebucht, wartend, ohne Server und bei Ungespeichertem', async () => {
+		const theke = neueTheke();
+		const ausweis = haltendeBuchung();
+		vi.mocked(apiClient.post).mockRejectedValue(new TypeError('Failed to fetch'));
+		/** @type {Promise<unknown>} */
+		let laeuft = Promise.resolve();
+
+		expect(
+			vermerkt(() => (laeuft = scanne(theke, 'A-10001'))),
+			'der erste'
+		).toBe(true);
+		expect(
+			vermerkt(() => scanne(theke, 'B-1')),
+			'er wartet auf den ersten'
+		).toBe(true);
+		ausweis.scheitere(new TypeError('Failed to fetch'));
+		await laeuft;
+		expect(
+			vermerkt(() => (laeuft = scanne(theke, 'B-2'))),
+			'der Server ist weg'
+		).toBe(true);
+		await laeuft;
+		uiStore.verlassenSperre = () => true;
+		expect(
+			vermerkt(() => scanne(theke, 'B-3')),
+			'gebucht wird er nicht'
+		).toBe(true);
 	});
 });
 

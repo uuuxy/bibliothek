@@ -8,7 +8,7 @@
 //      keine Anfrage mehr, auch nicht nach dem Neuladen oder in einem neuen Tab. Die
 //      Anmeldung selbst läuft weiter (der 30-Minuten-Refresh hält Kiosk-Tabs über Nacht).
 //
-// Als Aktivität zählt nur echte Bedienung (AKTIVITAETS_EREIGNISSE). SSE-Pings und Poller
+// Als Aktivität zählt nur echte Bedienung (utils/leerlauf.js). SSE-Pings und Poller
 // zählen nicht — sonst wäre ein offener Tab nie inaktiv.
 //
 // Die Anmeldung gehört dem ganzen Browser. Für die Sperre zählt deshalb die Bedienung in
@@ -22,14 +22,16 @@ import { authStore, registriereStartPruefung } from './authStore.svelte.js';
 import {
 	beobachteAndereFenster,
 	fristVorbei,
+	leseAktivitaet,
 	meldeAktivitaet,
-	meldeSperre
+	meldeSperre,
+	minutenVorbei
 } from './fensterSignale.js';
-import { netzLage } from './netzLage.svelte.js';
+import { netzLage, serverErreichbar } from './netzLage.svelte.js';
 import { offlineSync } from './offlineSync.svelte.js';
 import { stelleSperrSchildAuf } from '../components/auth/sperrSchild.js';
 import { gibFokusZurueck } from '../components/ui/fokusFalle.js';
-import { AKTIVITAETS_EREIGNISSE } from '../utils/leerlauf.js';
+import { beiBedienung } from '../utils/leerlauf.js';
 import { entsperreAmServer, leseSperrzustand, sperreBisZumServer } from './sperreAmServer.js';
 import { thekeLeeren as thekeLeerenAusfuehren } from './thekeLeeren.js';
 
@@ -64,11 +66,10 @@ export class LeerlaufSperre {
 	// Das Feld, in dem beim Sperren der Fokus stand: Dort geht es nach dem Aufschließen weiter.
 	/** @type {Element | null} */
 	#fokusVorDerSperre = null;
-	#aktivitaetHandler = () => this.aktivitaet();
 	/** Beendet, was der Wächter sonst noch beobachtet. @type {(() => void)[]} */
 	#abmeldungen = [];
-	// Ohne Netz fällig geworden, als so viele Vorgänge warteten; null heißt, es steht keine Sperre aus.
-	#faelligBei = /** @type {number | null} */ (null);
+	// Seit wann eine Sperre aussteht, weil sie ohne den Server nicht wieder aufginge; 0 heißt, keine.
+	#faelligSeit = 0;
 	// Ohne `storage`-Ereignis (privates Fenster) erfährt ein gesperrtes Fenster erst beim
 	// Hinsehen, dass nebenan aufgeschlossen wurde.
 	#fokusHandler = () => void this.#folgeDemServer();
@@ -104,18 +105,19 @@ export class LeerlaufSperre {
 	#stelleScharf() {
 		if (this.#laeuft) return;
 		this.#laeuft = true;
-		for (const ev of AKTIVITAETS_EREIGNISSE) {
-			window.addEventListener(ev, this.#aktivitaetHandler, { passive: true });
-		}
 		window.addEventListener('focus', this.#fokusHandler);
 		window.addEventListener('pagehide', this.#verlassenHandler);
 		window.addEventListener('pageshow', this.#fokusHandler);
 		this.#letzteAktivitaet = Date.now();
+		// Dass nur das Programm am Server stand und wieder antwortet, meldet der Browser nicht.
+		const nachfrage = setInterval(() => this.#stehtAus && this.#sperreMitServer(), 60_000);
 		this.#abmeldungen = [
+			beiBedienung(() => this.aktivitaet()),
 			// Wer „Datenschutz & Sitzung" speichert, sendet `sitzungsfristen` über die SSE-Leitung. Sonst
 			// liefe der zweite Arbeitsplatz bis zum nächsten F5 mit den alten Werten.
 			abonniere('sitzungsfristen', () => this.ladeFristen()),
 			netzLage.beiRueckkehr(() => this.#netzZurueck()),
+			() => clearInterval(nachfrage),
 			beobachteAndereFenster({
 				beiSperre: () => this.#verdecke(true),
 				beiEntsperrt: () => void this.#folgeDemServer(),
@@ -149,9 +151,11 @@ export class LeerlaufSperre {
 		return fristVorbei(this.sperreMinuten, this.#letzteAktivitaet);
 	}
 
-	/** Vor jeder Eingabe (sperrSchild.js): Schlief der Rechner so lange, stand die Uhr der Sperre still. */
+	/** Vor jeder Eingabe (sperrSchild.js): Schlief der Rechner, standen beide Uhren still. */
 	sperreNachSchlaf() {
-		if (this.#laeuft && this.#fristVorbei()) this.sperren();
+		if (!this.#laeuft) return this.gesperrt;
+		if (this.#fristVorbei() && !this.#stehtAus) this.sperren();
+		else if (minutenVorbei(this.thekeLeerenMinuten, this.#letzteAktivitaet)) this.thekeLeeren();
 		return this.gesperrt;
 	}
 
@@ -159,16 +163,13 @@ export class LeerlaufSperre {
 	stop() {
 		if (!this.#laeuft) return;
 		this.#laeuft = false;
-		for (const ev of AKTIVITAETS_EREIGNISSE) {
-			window.removeEventListener(ev, this.#aktivitaetHandler);
-		}
 		window.removeEventListener('focus', this.#fokusHandler);
 		window.removeEventListener('pagehide', this.#verlassenHandler);
 		window.removeEventListener('pageshow', this.#fokusHandler);
 		for (const abmelden of this.#abmeldungen) abmelden();
 		this.#abmeldungen = [];
 		this.#loescheTimer();
-		this.#faelligBei = null;
+		this.#faelligSeit = 0;
 		this.#amServerGesperrt = false;
 		this.gesperrt = false;
 		this.anwendungSteht = false;
@@ -184,9 +185,13 @@ export class LeerlaufSperre {
 		if (Math.abs(jetzt - this.#letzteAktivitaet) < DROSSEL_MS) return;
 		this.#letzteAktivitaet = jetzt;
 		this.#planeTimer();
-		// Steht eine Sperre aus, hebt eine Mausbewegung sie nicht auf: Nach dem Aufwachen fehlt das Netz noch
-		// einige Sekunden. Entschieden wird in #netzZurueck.
-		if (this.#faelligBei === null) meldeAktivitaet(jetzt);
+		// Eine ausstehende Sperre hebt eine Mausbewegung nicht auf: Nach dem Aufwachen fehlt das Netz noch kurz.
+		if (!this.#stehtAus) meldeAktivitaet(jetzt);
+	}
+
+	/** Aufgehoben ist sie mit der nächsten vermerkten Bedienung, und das ist ein Scan (omniboxReihe). */
+	get #stehtAus() {
+		return this.#faelligSeit > leseAktivitaet();
 	}
 
 	/**
@@ -194,9 +199,7 @@ export class LeerlaufSperre {
 	 * dieses Fensters leert sich trotzdem nach ihrer eigenen Frist — an ihr war niemand.
 	 */
 	#fremdeAktivitaet() {
-		if (!this.#laeuft || this.gesperrt) return;
-		this.#faelligBei = null;
-		this.#planeSperre();
+		if (this.#laeuft && !this.gesperrt) this.#planeSperre();
 	}
 
 	/** Theken-Ansicht leeren — die Liste lebt in stores/thekeLeeren.js, weil das Abmelden dasselbe braucht. */
@@ -213,14 +216,24 @@ export class LeerlaufSperre {
 	 */
 	sperren() {
 		if (!this.#laeuft) return;
-		if (offlineSync.ohneNetz) {
-			this.thekeLeeren();
-			this.#loescheTimer();
-			this.#faelligBei = offlineSync.wartendeAnzahl;
-			return;
-		}
+		if (offlineSync.ohneNetz) return this.#merkeFaellig();
 		this.#verdecke(false);
 		void this.#sperreAmServer();
+	}
+
+	#merkeFaellig() {
+		this.thekeLeeren();
+		this.#faelligSeit = Date.now();
+	}
+
+	/**
+	 * Fragt vor dem Sperren, ob der Server antwortet: Der Browser meldet auch Netz, wenn nur das Programm
+	 * dort steht. Bis zur Antwort steht die Sperre aus.
+	 */
+	async #sperreMitServer() {
+		if (!this.#stehtAus) this.#merkeFaellig();
+		if (offlineSync.ohneNetz || !(await serverErreichbar())) return;
+		if (this.#stehtAus) this.sperren();
 	}
 
 	/** Der Server hat eine Anfrage mit „gesperrt" beantwortet: anderes Fenster oder Höchstdauer. */
@@ -237,6 +250,7 @@ export class LeerlaufSperre {
 	#verdecke(amServer) {
 		this.thekeLeeren();
 		this.#loescheTimer();
+		this.#faelligSeit = 0;
 		authStore.haltLiveAn();
 		if (amServer) this.#amServerGesperrt = true;
 		if (this.gesperrt) return;
@@ -265,14 +279,8 @@ export class LeerlaufSperre {
 	 * hat, arbeitet weiter. Steht sie nur in diesem Fenster, geht sie noch einmal an den Server.
 	 */
 	#netzZurueck() {
-		if (this.gesperrt) {
-			if (!this.#amServerGesperrt) void this.#sperreAmServer();
-		} else if (this.#faelligBei !== null) {
-			const gescannt = offlineSync.wartendeAnzahl > this.#faelligBei;
-			this.#faelligBei = null;
-			if (gescannt) meldeAktivitaet(this.#letzteAktivitaet);
-			else this.sperren();
-		}
+		if (this.#stehtAus) void this.#sperreMitServer();
+		else if (this.gesperrt && !this.#amServerGesperrt) void this.#sperreAmServer();
 	}
 
 	/**
@@ -283,14 +291,6 @@ export class LeerlaufSperre {
 	async entsperren(passwort) {
 		if (!passwort) {
 			this.entsperrFehler = 'Bitte Passwort eingeben';
-			return false;
-		}
-		// Gesperrt wurde noch mit Netz, verloren ging es danach. „Netzwerkfehler" sagte
-		// weder, dass Warten hilft, noch dass die gescannten Vorgänge gespeichert bleiben.
-		if (offlineSync.ohneNetz) {
-			this.entsperrFehler =
-				'Ohne Netz lässt sich das Passwort nicht prüfen, die Anmeldung läuft über den Schulserver. ' +
-				'Sobald die Verbindung zurück ist, geht es hier weiter; gescannte Vorgänge bleiben gespeichert.';
 			return false;
 		}
 		this.entsperreLaeuft = true;
@@ -358,7 +358,7 @@ export class LeerlaufSperre {
 	#planeSperre() {
 		clearTimeout(this.#timerSperre);
 		if (this.sperreMinuten > 0) {
-			this.#timerSperre = setTimeout(() => this.sperren(), this.sperreMinuten * 60_000);
+			this.#timerSperre = setTimeout(() => this.#sperreMitServer(), this.sperreMinuten * 60_000);
 		}
 	}
 

@@ -11,7 +11,9 @@ const netz = vi.hoisted(() => ({
 }));
 vi.mock('./offlineSync.svelte.js', () => ({ offlineSync: netz }));
 const rueckkehr = vi.hoisted(() => /** @type {Set<() => void>} */ (new Set()));
+const serverErreichbar = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('./netzLage.svelte.js', () => ({
+	serverErreichbar,
 	netzLage: {
 		beiRueckkehr: (/** @type {() => void} */ h) => {
 			rueckkehr.add(h);
@@ -27,6 +29,7 @@ vi.mock('../liveEvents.js', () => ({
 
 import { apiFetch } from '../apiFetch.js';
 import { trenne } from '../liveEvents.js';
+import { meldeAktivitaet } from './fensterSignale.js';
 import { LeerlaufSperre } from './leerlaufSperre.svelte.js';
 import { stelleSperrSchildAuf } from '../components/auth/sperrSchild.js';
 import { authStore } from './authStore.svelte.js';
@@ -68,6 +71,9 @@ function anderesFenster(key, newValue) {
 	window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
 }
 
+/** Was jeder Scan an der Theke nebenbei vermerkt (omniboxReihe.svelte.js, omniboxScanReihe.test.js). */
+const scanne = () => meldeAktivitaet(Date.now());
+
 /**
  * Die Sperre nach Inaktivität gilt am Server und für alle Fenster eines Browsers. Der Server
  * selbst steht in internal/auth/sperre_pg_test.go; hier steht, was das Fenster ihm sagt und glaubt.
@@ -89,6 +95,7 @@ describe('leerlaufSperre: Sperre am Server', () => {
 		netz.ohneNetz = false;
 		netz.wartendeAnzahl = 0;
 		netz.starteAbgleich = async () => {};
+		serverErreichbar.mockReset().mockResolvedValue(true);
 		uebernimm = vi.spyOn(authStore, 'uebernimmKonto').mockImplementation(() => {});
 		abgelaufen = vi.spyOn(authStore, 'sitzungAbgelaufen').mockImplementation(() => {});
 		lock = new LeerlaufSperre();
@@ -201,9 +208,14 @@ describe('leerlaufSperre: Sperre am Server', () => {
 		expect(signal(), 'kein anderes Fenster geht deshalb auf').toBe(vorher);
 	});
 
+	const OHNE_VERBINDUNG =
+		'Ohne Verbindung lässt sich das Passwort nicht prüfen, die Anmeldung läuft über den Schulserver. ' +
+		'Sobald die Verbindung zurück ist, geht es hier weiter; gescannte Vorgänge bleiben gespeichert.';
 	it.each([
 		[429, 'Zu viele Versuche, bitte kurz warten'],
-		[503, 'Anmeldedienst nicht erreichbar']
+		[503, 'Anmeldedienst nicht erreichbar'],
+		[502, OHNE_VERBINDUNG],
+		[504, OHNE_VERBINDUNG]
 	])('sagt bei %i, warum es zu bleibt: %s', async (status, grund) => {
 		serverAntwortet({ ...SPERRBAR, '/api/auth/entsperren': { status } });
 		await fristLaeuftAb();
@@ -610,6 +622,24 @@ describe('leerlaufSperre: Sperre am Server', () => {
 			expect(inDerMaske, 'Enter speicherte sonst die offene Maske').not.toHaveBeenCalled();
 		});
 
+		// Sonst ginge das Buch, das nach dem Aufwachen gescannt wird, an den Leser davor.
+		it('reicht der Schlaf nur für die Frist der Theke, ist sie vor der ersten Bedienung leer', () => {
+			lock.start();
+			schlafe(0.9);
+			taste();
+			expect(omniboxStore.aktiverLeser, 'die Frist ist noch nicht vorbei').not.toBeNull();
+			schlafe(2);
+			taste();
+			expect([lock.gesperrt, omniboxStore.aktiverLeser]).toEqual([false, null]);
+			expect(inDerMaske, 'die Eingabe selbst zählt').toHaveBeenCalledTimes(2);
+
+			lock.thekeLeerenMinuten = 0;
+			omniboxStore.aktiverLeser = { id: 's2', vorname: 'Ben' };
+			schlafe(2);
+			taste();
+			expect(omniboxStore.aktiverLeser, 'null heißt aus').not.toBeNull();
+		});
+
 		it('nach einem kurzen Schlaf und bei Arbeit im anderen Fenster nicht', () => {
 			lock.start();
 			schlafe(2);
@@ -646,8 +676,8 @@ describe('leerlaufSperre: Sperre am Server', () => {
 
 			netz.ohneNetz = false;
 			netzIstZurueck();
-			expect(lock.gesperrt).toBe(true);
 			await vi.advanceTimersByTimeAsync(10);
+			expect(lock.gesperrt).toBe(true);
 			expect(aufrufe()).toContain('/api/auth/sperren');
 		});
 
@@ -656,7 +686,7 @@ describe('leerlaufSperre: Sperre am Server', () => {
 			netz.ohneNetz = true;
 			schlafe(4);
 			taste();
-			netz.wartendeAnzahl = 1;
+			scanne();
 			netz.ohneNetz = false;
 			netzIstZurueck();
 			expect(lock.gesperrt).toBe(false);
@@ -671,6 +701,127 @@ describe('leerlaufSperre: Sperre am Server', () => {
 			omniboxStore.aktiverLeser = { id: 's2', vorname: 'Ben' };
 			await vi.advanceTimersByTimeAsync(61_000);
 			expect(omniboxStore.aktiverLeser, 'das nächste Buch ginge sonst auf seinen Namen').toBeNull();
+		});
+	});
+
+	// Steht nur das Programm am Server, meldet der Browser weiter Netz. Der Sperrbildschirm ginge dann mit
+	// keinem Passwort auf, und die Theke stünde, bis der Server wieder da ist.
+	describe('antwortet nur das Programm am Server nicht', () => {
+		const taste = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: '1' }));
+		/** @type {() => void} */
+		let schildAb;
+		beforeEach(() => {
+			schildAb = stelleSperrSchildAuf(lock);
+			lock.start();
+			serverErreichbar.mockResolvedValue(false);
+		});
+		afterEach(() => schildAb());
+		const nachDerFrist = () => vi.advanceTimersByTimeAsync(3 * 60_000 + 10);
+		/** Der Server antwortet wieder, und eine Minute vergeht. */
+		function serverIstZurueck() {
+			serverErreichbar.mockResolvedValue(true);
+			return vi.advanceTimersByTimeAsync(60_000);
+		}
+
+		it('leert sich die Theke und bleibt offen', async () => {
+			await nachDerFrist();
+			expect([lock.gesperrt, omniboxStore.aktiverLeser]).toEqual([false, null]);
+			taste();
+			expect(lock.gesperrt, 'auch die nächste Bedienung sperrt nicht').toBe(false);
+			expect(aufrufe()).not.toContain('/api/auth/sperren');
+		});
+
+		it('kommt die Sperre, sobald er wieder antwortet, auch wenn inzwischen die Maus bewegt wurde', async () => {
+			await nachDerFrist();
+			await vi.advanceTimersByTimeAsync(60_000);
+			window.dispatchEvent(new Event('pointermove'));
+			expect(lock.gesperrt).toBe(false);
+			await serverIstZurueck();
+			expect(lock.gesperrt).toBe(true);
+			expect(aufrufe()).toContain('/api/auth/sperren');
+		});
+
+		it('arbeitet weiter, wer inzwischen gescannt hat', async () => {
+			await nachDerFrist();
+			taste();
+			scanne();
+			await serverIstZurueck();
+			expect(lock.gesperrt).toBe(false);
+		});
+
+		it('bleibt ein Ausweis stehen, der inzwischen gescannt ist', async () => {
+			await nachDerFrist();
+			taste();
+			omniboxStore.aktiverLeser = { id: 's2', vorname: 'Ben' };
+			serverErreichbar.mockClear();
+			await vi.advanceTimersByTimeAsync(40_000);
+			taste();
+			await vi.advanceTimersByTimeAsync(40_000);
+			expect(serverErreichbar, 'inzwischen ist noch einmal gefragt').toHaveBeenCalled();
+			expect([lock.gesperrt, omniboxStore.aktiverLeser?.id]).toEqual([false, 's2']);
+		});
+
+		it('sperrt auch nicht, wer eine Taste drückt, während noch gefragt wird', async () => {
+			serverErreichbar.mockImplementation(async () => {
+				taste();
+				return false;
+			});
+			await nachDerFrist();
+			expect(serverErreichbar).toHaveBeenCalled();
+			expect(lock.gesperrt).toBe(false);
+		});
+
+		it('sperrt nicht, wer scannt, während noch gefragt wird', async () => {
+			serverErreichbar.mockImplementation(async () => {
+				scanne();
+				return true;
+			});
+			await nachDerFrist();
+			expect(lock.gesperrt).toBe(false);
+		});
+
+		it('sperrt nicht mehr, wer abgemeldet ist, bevor der Server antwortet', async () => {
+			serverErreichbar.mockImplementation(async () => {
+				lock.stop();
+				return true;
+			});
+			await nachDerFrist();
+			expect(lock.gesperrt).toBe(false);
+			expect(vi.getTimerCount(), 'abgemeldet läuft keine Uhr mehr').toBe(0);
+		});
+
+		it('wartet die Sperre auf den Server, auch wenn das Netz schon zurück ist', async () => {
+			netz.ohneNetz = true;
+			await nachDerFrist();
+			expect(serverErreichbar, 'ohne Netz ist die Antwort bekannt').not.toHaveBeenCalled();
+			netz.ohneNetz = false;
+			netzIstZurueck();
+			await vi.advanceTimersByTimeAsync(10);
+			expect(lock.gesperrt).toBe(false);
+			await serverIstZurueck();
+			expect(lock.gesperrt).toBe(true);
+		});
+
+		it('trifft nach dem Abmelden nicht den Nächsten', async () => {
+			await nachDerFrist();
+			lock.stop();
+			serverErreichbar.mockResolvedValue(true);
+			// Zurückgestellt läge die Uhr des Rechners vor dem Fälligwerden.
+			vi.setSystemTime(Date.now() - 60 * 60_000);
+			lock.start();
+			await vi.advanceTimersByTimeAsync(2 * 60_000);
+			expect(lock.gesperrt).toBe(false);
+		});
+
+		it('kommt nach dem Aufschließen nicht von selbst wieder', async () => {
+			serverAntwortet({ ...SPERRBAR, '/api/auth/entsperren': { status: 200, body: KONTO } });
+			await nachDerFrist();
+			await serverIstZurueck();
+			expect(lock.gesperrt).toBe(true);
+			vi.setSystemTime(Date.now() - 60 * 60_000);
+			expect(await lock.entsperren('geheim')).toBe(true);
+			await vi.advanceTimersByTimeAsync(2 * 60_000);
+			expect(lock.gesperrt).toBe(false);
 		});
 	});
 
@@ -730,6 +881,17 @@ describe('leerlaufSperre: Sperre am Server', () => {
 			expect(omniboxStore.aktiverLeser, 'an dieser Theke war über eine Minute niemand').toBeNull();
 			await vi.advanceTimersByTimeAsync(3 * 60_000 + 10);
 			expect(lock.gesperrt).toBe(true);
+		});
+
+		it('ein Scan ohne Netz im anderen Fenster hebt auch hier die fällige Sperre auf', async () => {
+			netz.ohneNetz = true;
+			lock.start();
+			await vi.advanceTimersByTimeAsync(3 * 60_000 + 10);
+			scanne();
+			anderesFenster(AKTIVITAET, String(Date.now()));
+			netz.ohneNetz = false;
+			netzIstZurueck();
+			expect(lock.gesperrt).toBe(false);
 		});
 
 		it('eigene Bedienung meldet sich den anderen Fenstern', () => {
