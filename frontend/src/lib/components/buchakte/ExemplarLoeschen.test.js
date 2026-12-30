@@ -102,23 +102,27 @@ describe('Buchakte: markierte Exemplare löschen', () => {
 	});
 
 	// Lag das Exemplar im Abholfach, wartet dessen Vormerkung wieder: Die Akte lädt neu, sonst stünde
-	// sie weiter „Abholbereit“. Nach einem Exemplar aus dem Regal bleibt die Liste stehen, wo sie war.
-	it('lädt nach dem Löschen eines Exemplars aus dem Abholfach die Akte neu', async () => {
+	// sie weiter „Abholbereit“. War es im Regal vorgemerkt, gilt die Vormerkung jetzt einem anderen.
+	// Nach einem übrigen Exemplar aus dem Regal bleibt die Liste stehen, wo sie war.
+	it.each([
+		['aus dem Abholfach', { im_abholfach: true }],
+		['das im Regal vorgemerkt war', { ist_verfuegbar: true, ist_vorgemerkt: true }]
+	])('lädt nach dem Löschen eines Exemplars %s die Akte neu', async (_, lage) => {
 		const ladeAlles = vi.fn();
 		const exemplare = [
-			{ id: 'e1', barcode_id: 'B-e1', ist_ausleihbar: true, im_bestand: true, im_abholfach: true },
+			{ id: 'e1', barcode_id: 'B-e1', ist_ausleihbar: true, im_bestand: true, ...lage },
 			{ id: 'e3', barcode_id: 'B-e3', ist_ausleihbar: true, ist_verfuegbar: true, im_bestand: true }
 		];
 		const screen = render(BuchakteExemplare, {
 			props: { exemplare, titel: { id: 't-1', title: 'Momo' }, ladeAlles }
 		});
-		const [imFach, imRegal] = screen.getAllByRole('button', { name: 'Exemplar löschen' });
+		const [fuerEinKind, uebrig] = screen.getAllByRole('button', { name: 'Exemplar löschen' });
 
-		await fireEvent.click(imRegal);
+		await fireEvent.click(uebrig);
 		await waitFor(() => expect(screen.queryByLabelText('Exemplar B-e3 auswählen')).toBeNull());
 		expect(ladeAlles).not.toHaveBeenCalled();
 
-		await fireEvent.click(imFach);
+		await fireEvent.click(fuerEinKind);
 		await waitFor(() => expect(ladeAlles).toHaveBeenCalledWith('t-1'));
 	});
 });

@@ -51,13 +51,14 @@
 	onMount(() => {
 		void laden();
 		// Gescannt wird an der Theke, oft an einem anderen Platz als dem mit dieser Liste.
-		return abonniereNeuladen('action', laden);
-	});
-
-	// Nicht jede Änderung am Bestand kommt über die Leitung: Nennt die Zahl im Menü etwas anderes als die
-	// Liste (alle 30 s, stores/hintergrundAbrufe.svelte.js), gilt die Liste nicht mehr.
-	$effect(() => {
-		if (liste && liste.length !== uiStore.zurueckzulegen) void laden();
+		const abmelden = abonniereNeuladen('action', laden);
+		// Nicht alles, was die Liste ändert, kommt über die Leitung, etwa eine Sperre oder ein neuer Standort.
+		// Der Takt ist der der Zahl im Menü (stores/hintergrundAbrufe.svelte.js).
+		const takt = setInterval(laden, 30_000);
+		return () => {
+			abmelden();
+			clearInterval(takt);
+		};
 	});
 
 	/** @param {VormerkungImRegal} v */

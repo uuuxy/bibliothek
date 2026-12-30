@@ -63,7 +63,7 @@
 
 	const nenneAbholfach = erzeugeAbholfachHinweis();
 
-	/** Der Status hat das Abholfach berührt: Die Akte lädt neu, einen Wartenden nennt das Fenster. */
+	/** Der Status hat eine Vormerkung berührt: Die Akte lädt neu, einen Wartenden nennt das Fenster. */
 	function insAbholfachLegen(/** @type {any} */ ex, /** @type {string} */ fuer) {
 		if (fuer)
 			void nenneAbholfach([{ barcode_id: ex.barcode_id, titel: titel.title, abholfach: fuer }]);
@@ -76,7 +76,8 @@
 		if (titel?.id) await ladeAlles(titel.id);
 	}
 
-	/** Lag es im Abholfach, wartet die Vormerkung wieder: Dann lädt die Akte neu. @param {any} ex */
+	/** Lag es im Abholfach oder war es im Regal vorgemerkt, gilt die Vormerkung jetzt einem anderen: Dann lädt
+	    die Akte neu. @param {any} ex */
 	async function loescheExemplar(ex) {
 		if (loescht.has(ex.id)) return;
 		const grund = await frageGrundFuerExemplare([ex.barcode_id], exemplarZahlen([ex]).bestellt);
@@ -85,7 +86,7 @@
 		try {
 			await loescheExemplarMitGrund(ex.id, grund);
 			exemplare = exemplare.filter((e) => e.id !== ex.id);
-			if (ex.im_abholfach && titel?.id) ladeAlles(titel.id);
+			if ((ex.im_abholfach || ex.ist_vorgemerkt) && titel?.id) ladeAlles(titel.id);
 			melde('Exemplar erfolgreich gelöscht', 'success');
 		} catch (e) {
 			melde(fehlertext(e), 'error');

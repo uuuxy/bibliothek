@@ -78,9 +78,13 @@ describe('Buchakte: Exemplar für einen Wartenden', () => {
 	});
 
 	// Lag das Exemplar im Abholfach, wartet dessen Vormerkung nach dem Sperren wieder: Die Akte lädt
-	// neu, sonst stünde es weiter „Im Abholfach“ und die Vormerkung „Abholbereit“.
-	it('lädt ohne Fenster neu, wenn das Exemplar im Abholfach lag', async () => {
-		const { screen, ladeAlles } = await speichereStatus({}, { im_abholfach: true });
+	// neu, sonst stünde es weiter „Im Abholfach“ und die Vormerkung „Abholbereit“. War es im Regal für
+	// ein Kind vorgemerkt, ist es jetzt ein anderes, das im Bestand sonst noch „verfügbar“ hieße.
+	it.each([
+		['im Abholfach lag', { im_abholfach: true }],
+		['im Regal vorgemerkt war', { ist_vorgemerkt: true }]
+	])('lädt ohne Fenster neu, wenn das Exemplar %s', async (_, exemplar) => {
+		const { screen, ladeAlles } = await speichereStatus({}, exemplar);
 
 		await vi.waitFor(() => expect(ladeAlles).toHaveBeenCalledWith('t-1'));
 		expect(screen.queryByRole('dialog')).toBeNull();

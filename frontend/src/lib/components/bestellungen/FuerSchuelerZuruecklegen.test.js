@@ -46,7 +46,10 @@ beforeEach(() => {
 	bei = {};
 	uiStore.zurueckzulegen = 0;
 });
-afterEach(() => (uiStore.zurueckzulegen = 0));
+afterEach(() => {
+	uiStore.zurueckzulegen = 0;
+	vi.useRealTimers();
+});
 
 describe('FuerSchuelerZuruecklegen', () => {
 	it('nennt Buch, Klasse, Kind, Signatur und Tag, ohne Nummer, Kästchen und Knopf', async () => {
@@ -112,15 +115,21 @@ describe('FuerSchuelerZuruecklegen', () => {
 		expect(uiStore.zurueckzulegen).toBe(1);
 	});
 
-	// Etwa ein Buch, das an einem anderen Platz ausgesondert wurde: Das meldet die Leitung nicht.
-	it('lädt neu, sobald die Zahl im Menü etwas anderes nennt', async () => {
+	// Etwa eine Sperre, nach der ein anderes Kind an der Reihe ist: Das meldet die Leitung nicht, und die
+	// Zahl im Menü bleibt gleich.
+	it('lädt jede halbe Minute neu, bis sie verlassen wird', async () => {
+		vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
 		vi.mocked(apiFetch).mockResolvedValue(antwort([MIA]));
-		render(FuerSchuelerZuruecklegen);
+		const { unmount } = render(FuerSchuelerZuruecklegen);
 		await waitFor(() => expect(zeilen()).toHaveLength(1));
 
-		vi.mocked(apiFetch).mockResolvedValue(antwort([]));
-		uiStore.zurueckzulegen = 0;
-		expect(await screen.findByText('Zurzeit gibt es nichts zurückzulegen')).toBeTruthy();
+		vi.mocked(apiFetch).mockResolvedValue(antwort([TOM]));
+		vi.advanceTimersByTime(30_000);
+		await waitFor(() => expect(zeilen()[0]).toContain('Tom Tal'));
+		expect(apiFetch).toHaveBeenCalledTimes(2);
+
+		unmount();
+		vi.advanceTimersByTime(60_000);
 		expect(apiFetch).toHaveBeenCalledTimes(2);
 	});
 

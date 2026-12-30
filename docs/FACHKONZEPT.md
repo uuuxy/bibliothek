@@ -219,7 +219,7 @@ drei Schichten zu reichen) und die Übernahme aus der LUSD (sie ändert Klassen,
 Vormerkungen auf einmal). Die Meldung nennt weder Namen noch Buch.
 
 - **Wer nachlädt:** die offene Leserakte (Theke und Leserdatei), die Mahnliste, die Abgängerliste und
-  „Für Schüler zurücklegen“ (§4.1), diese auch, sobald ihre Zahl im Menü etwas anderes nennt; die Mahnliste
+  „Für Schüler zurücklegen“ (§4.1), diese auch alle 30 Sekunden wie ihre Zahl im Menü; die Mahnliste
   nicht nach einer Ausleihe, sie macht nichts überfällig. Nennt die Meldung einen Leser,
   lädt nur seine Akte; trifft der Vorgang mehrere (Klasse, Plan, Mahndruck, Titel, Abholfach), jede offene,
   ebenso nach der Rückkehr eines Verlusts, deren Leser die Tür nicht kennt. Die Mahnliste lädt die
