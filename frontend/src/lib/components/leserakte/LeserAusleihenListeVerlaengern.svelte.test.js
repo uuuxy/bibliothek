@@ -12,6 +12,7 @@ import { melde } from '../../../inventur/lib/store.svelte.js';
 import { serverAntwort } from '../../serverAntwort.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import LeserAusleihenListe from './LeserAusleihenListe.svelte';
+import { richteDoppelklickSchutzEin } from '../../utils/doppelklick.js';
 
 // Ging die Antwort auf „Verlängern" verloren, verlängerte der zweite Klick noch einmal: Aus 21
 // Tagen wurden 42 (Probe in Chromium, Firefox und WebKit). Die Liste schickt die
@@ -68,6 +69,23 @@ describe('Ausleihliste: Verlängern', () => {
 
 		expect(screen.queryByRole('button', { name: 'Ausleihe verlängern' })).toBeNull();
 		expect(screen.getByText('Dauerleihe'), 'die Zeile steht da').toBeTruthy();
+	});
+
+	it('verlängert bei einem Doppelklick einmal, auch wenn die Antwort dazwischen kommt', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			serverAntwort(200, { neues_rueckgabe_datum: '2026-10-19T11:00:00Z' })
+		);
+		const schutzAus = richteDoppelklickSchutzEin(document);
+		const screen = render(LeserAusleihenListe, { ausleihen: beobachtet() });
+		const knopf = screen.getByRole('button', { name: 'Ausleihe verlängern' });
+		await fireEvent.pointerDown(knopf);
+		await fireEvent.click(knopf, { detail: 1 });
+		await waitFor(() => expect(knopf).toHaveProperty('disabled', false));
+		await fireEvent.pointerDown(knopf);
+		await fireEvent.click(knopf, { detail: 2 });
+		schutzAus();
+
+		expect(apiFetch).toHaveBeenCalledOnce();
 	});
 
 	it('schickt die gezeigte Frist mit', async () => {

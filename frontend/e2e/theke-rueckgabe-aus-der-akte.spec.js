@@ -43,3 +43,47 @@ test('„Buch zurückgeben" aus einer Akte, die das Buch noch zeigt, leiht es ni
 		raeumeAuf(s);
 	}
 });
+
+/**
+ * Nach dem ersten Klick rückt die nächste Zeile unter den Zeiger. Der zweite Klick eines Doppelklicks
+ * traf ihren Knopf, und auch das Buch, das das Kind noch hat, war zurückgegeben (utils/doppelklick.js).
+ */
+test('Ein Doppelklick auf „Buch zurückgeben“ gibt ein Buch zurück, nicht auch das nächste', async ({
+	page
+}) => {
+	test.setTimeout(60_000);
+	const s = neuerTeil();
+	const buecher = [`B-DA${s}`, `B-DB${s}`, `B-DC${s}`];
+	legeBuecherAn(s, buecher);
+	try {
+		await oeffneTheke(page);
+		const anna = await legeSchuelerAn(page, 'Anna', s);
+		for (const buch of buecher) verleihe(buch, anna.id);
+		await scanne(page, anna.nummer);
+		const knoepfe = page.getByRole('button', { name: 'Buch zurückgeben' });
+		await expect(knoepfe).toHaveCount(3);
+
+		const stelle = await knoepfe.first().boundingBox();
+		if (!stelle) throw new Error('der Knopf hat keine Stelle auf dem Bildschirm');
+		await page.mouse.move(stelle.x + stelle.width / 2, stelle.y + stelle.height / 2);
+		await page.mouse.down({ clickCount: 1 });
+		await page.mouse.up({ clickCount: 1 });
+		await expect(knoepfe, 'die Zeile ist weg, die nächste steht an ihrer Stelle').toHaveCount(2);
+		const naechste = await knoepfe.first().boundingBox();
+		expect(naechste?.y, 'der Knopf der nächsten Zeile liegt unter dem Zeiger').toBeCloseTo(
+			stelle.y,
+			0
+		);
+		await page.mouse.down({ clickCount: 2 });
+		await page.mouse.up({ clickCount: 2 });
+
+		// Ein Klick danach gilt wieder; erst seine Meldung zeigt, dass davor keine zweite Rückgabe lief.
+		await knoepfe.last().click();
+		await expect(knoepfe).toHaveCount(1);
+		const nochBeiAnna = [];
+		for (const buch of buecher) if ((await verliehenAn(buch)) !== '') nochBeiAnna.push(buch);
+		expect(nochBeiAnna, 'zwei Klicks, zwei Rückgaben, nicht drei').toHaveLength(1);
+	} finally {
+		raeumeAuf(s);
+	}
+});

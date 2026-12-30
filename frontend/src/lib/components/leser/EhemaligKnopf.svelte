@@ -69,12 +69,11 @@
 	}
 </script>
 
-<!-- Nach dem Klick kehrt der Knopf seine Wirkung um, der zweite Klick eines Doppelklicks nähme das
-     Markieren zurück: detail zählt die Klicks in Folge, die Tastatur liefert 0. -->
 <Button
 	variant="secondary"
 	class="w-full sm:w-auto"
-	onclick={(/** @type {MouseEvent} */ e) => e.detail < 2 && stelleUm(leser, !ehemalig)}
+	data-einmal
+	onclick={() => stelleUm(leser, !ehemalig)}
 	disabled={gesperrt}
 >
 	{#if ehemalig}

@@ -6,6 +6,7 @@ import { serverAntwort } from '../../serverAntwort.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { backupStatus } from '../../stores/backupStatus.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { richteDoppelklickSchutzEin } from '../../utils/doppelklick.js';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
@@ -173,6 +174,22 @@ describe('Betriebsbereitschaft: Ignorieren', () => {
 		expect(geklickt()).toEqual(['Bescheid', 'Mailversand']);
 		expect(screen.getByRole('button', { name: 'Neu prüfen' })).toHaveProperty('disabled', true);
 		antworte();
+	});
+
+	it('nimmt mit dem zweiten Klick eines Doppelklicks nicht zurück, was schon gespeichert ist', async () => {
+		alsAdmin();
+		server(serverAntwort(200, { ignoriert_seit: SEIT }));
+		const schutzAus = richteDoppelklickSchutzEin(document);
+		const screen = render(Betriebsbereitschaft);
+		const knopf = await screen.findByRole('button', { name: 'Bescheid: Ignorieren' });
+		await fireEvent.pointerDown(knopf);
+		await fireEvent.click(knopf, { detail: 1 });
+		await screen.findByText('Kein Punkt offen, 2 ignoriert');
+		await fireEvent.pointerDown(knopf);
+		await fireEvent.click(knopf, { detail: 2 });
+		schutzAus();
+
+		expect(geklickt()).toEqual(['Bescheid']);
 	});
 
 	it('nimmt während „Neu prüfen“ keinen Klick an: Die Antwort überschriebe ihn', async () => {

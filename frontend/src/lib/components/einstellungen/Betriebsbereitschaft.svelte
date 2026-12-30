@@ -82,7 +82,7 @@
 
 	/** @param {Befund} b */
 	async function schalteIgnorieren(b) {
-		// Je Bereich: Ein Doppelklick nähme sich sonst selbst zurück, der Klick auf den nächsten gilt.
+		// Je Bereich: Der Klick auf den nächsten gilt schon, während dieser speichert.
 		if (speichert.has(b.bereich)) return;
 		speichert.add(b.bereich);
 		try {
@@ -165,6 +165,7 @@
 							{const tat = $derived(b.ignoriert_seit ? 'Nicht mehr ignorieren' : 'Ignorieren')}
 							<Button
 								variant="ghost"
+								data-einmal
 								class="shrink-0 max-sm:-ml-4"
 								disabled={laedt}
 								aria-label="{b.bereich}: {tat}"

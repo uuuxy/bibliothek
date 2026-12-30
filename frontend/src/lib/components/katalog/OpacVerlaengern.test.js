@@ -3,6 +3,7 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte';
 import OpacSuche from './OpacSuche.svelte';
 import { schule } from '../../stores/schule.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { richteDoppelklickSchutzEin } from '../../utils/doppelklick.js';
 
 // Selbst verlängern in „Deine Ausleihen“, am Bauteil der ganzen Seite. Der Server ist nachgestellt; ob
 // es geht, entscheidet der echte (internal/service/verlaengerung.go).
@@ -159,6 +160,23 @@ describe('Deine Ausleihen: Verlängern', () => {
 			{ frist_bisher: FRIST },
 			'Bearer tok-mia'
 		]);
+	});
+
+	// Antwortete der Server schnell, verlängerte der zweite Klick eines Doppelklicks ein zweites Mal.
+	it('verlängert bei einem Doppelklick einmal, auch wenn die Antwort dazwischen kommt', async () => {
+		const seite = await oeffneAusleihen([ausleihe('Momo', 'moeglich')]);
+		server.verlaengern = () => antwort(ausleihe('Momo', 'moeglich', { noch_verlaengerbar: 1 }));
+		const schutzAus = richteDoppelklickSchutzEin(document);
+		const momo = /** @type {HTMLButtonElement} */ (knopf(seite, 'Momo'));
+		await fireEvent.pointerDown(momo);
+		await fireEvent.click(momo, { detail: 1 });
+		await seite.findByText(/noch 1.mal verlängerbar/);
+		expect(momo.disabled, 'der Knopf ist wieder an').toBe(false);
+		await fireEvent.pointerDown(momo);
+		await fireEvent.click(momo, { detail: 2 });
+		schutzAus();
+
+		expect(auftraege()).toHaveLength(1);
 	});
 
 	it('nimmt einen zweiten Klick vor der Antwort nicht an', async () => {

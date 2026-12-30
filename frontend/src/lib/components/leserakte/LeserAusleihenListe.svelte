@@ -112,6 +112,7 @@
 								<button
 									type="button"
 									class="icon-btn text-primary disabled:cursor-default disabled:text-on-surface/38"
+									data-einmal
 									onclick={() => verlaengere(book)}
 									disabled={verlaengertAusleihe.has(ausleiheId)}
 									data-tip="Um die Standard-Leihfrist verlängern"

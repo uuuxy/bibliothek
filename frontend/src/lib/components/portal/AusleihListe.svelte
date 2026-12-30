@@ -74,6 +74,7 @@
 			<Button
 				variant="tonal"
 				size="sm"
+				data-einmal
 				disabled={verlaengertAusleihe.has(ausleihe.ausleihe_id)}
 				onclick={() => onverlaengern?.(ausleihe)}
 				aria-label="{ausleihe.titel} verlängern"

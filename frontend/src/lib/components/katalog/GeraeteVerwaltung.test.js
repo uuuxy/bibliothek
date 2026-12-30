@@ -4,6 +4,7 @@ import GeraeteVerwaltung from './GeraeteVerwaltung.svelte';
 import { apiFetch, apiClient } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { richteDoppelklickSchutzEin } from '../../utils/doppelklick.js';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
@@ -237,6 +238,40 @@ describe('GeraeteVerwaltung: verloren und defekt', () => {
 				'success'
 			)
 		);
+	});
+});
+
+// War „Defekt melden“ schon gespeichert, traf der zweite Klick eines Doppelklicks „Wieder freigeben“.
+describe('GeraeteVerwaltung: Doppelklick auf „Defekt melden“', () => {
+	it('meldet das Gerät defekt und gibt es nicht gleich wieder frei', async () => {
+		let ausleihbar = true;
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockImplementation(
+			async () =>
+				/** @type {any} */ ({
+					ok: true,
+					json: async () => [
+						{ id: 'g1', modellname: 'Tablet 1', barcode_id: 'G-1', ist_ausleihbar: ausleihbar }
+					]
+				})
+		);
+		vi.mocked(apiClient.put).mockReset();
+		vi.mocked(apiClient.put).mockImplementation(async (_adresse, daten) => {
+			ausleihbar = /** @type {any} */ (daten).ist_ausleihbar;
+			return /** @type {any} */ ({ ok: true, json: async () => ({}) });
+		});
+		const schutzAus = richteDoppelklickSchutzEin(document);
+		const screen = render(GeraeteVerwaltung);
+		for (const [folge, name] of [/Defekt melden/, /Wieder freigeben/].entries()) {
+			const knopf = await screen.findByRole('button', { name });
+			await fireEvent.pointerDown(knopf);
+			await fireEvent.click(knopf, { detail: folge + 1 });
+		}
+		schutzAus();
+
+		expect(vi.mocked(apiClient.put).mock.calls).toEqual([
+			['/api/geraete/g1', { ist_ausleihbar: false }]
+		]);
 	});
 });
 

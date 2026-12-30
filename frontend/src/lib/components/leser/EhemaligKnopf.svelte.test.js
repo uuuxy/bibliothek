@@ -11,6 +11,7 @@ import EhemaligKnopf from './EhemaligKnopf.svelte';
 import { apiClient } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { richteDoppelklickSchutzEin } from '../../utils/doppelklick.js';
 
 const patch = vi.mocked(/** @type {any} */ (apiClient).patch);
 const meldung = () => snackbars.toasts[0];
@@ -138,10 +139,14 @@ describe('EhemaligKnopf', () => {
 	// Der Knopf kehrt seine Wirkung um: Der zweite Klick eines Doppelklicks nähme das Markieren zurück.
 	it('überhört den zweiten Klick eines Doppelklicks', async () => {
 		patch.mockResolvedValue(antwort({ ist_abgaenger: true, abgaenger_jahr: 2026 }));
+		const schutzAus = richteDoppelklickSchutzEin(document);
 		zeige();
-		await fireEvent.click(knopf('Als ehemalig markieren'), { detail: 1 });
-		await waitFor(() => expect(knopf('Wieder aktiv setzen')).toBeTruthy());
-		await fireEvent.click(knopf('Wieder aktiv setzen'), { detail: 2 });
+		for (const [folge, name] of ['Als ehemalig markieren', 'Wieder aktiv setzen'].entries()) {
+			await waitFor(() => expect(knopf(name)).toBeTruthy());
+			await fireEvent.pointerDown(knopf(name));
+			await fireEvent.click(knopf(name), { detail: folge + 1 });
+		}
+		schutzAus();
 
 		expect(patch).toHaveBeenCalledOnce();
 	});

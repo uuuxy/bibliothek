@@ -177,6 +177,7 @@
 							<Button
 								variant={g.ist_ausleihbar ? 'danger' : 'secondary'}
 								size="sm"
+								data-einmal
 								onclick={() => geraete.schalteAusleihbar(g)}
 							>
 								<Icon name="build" groesse={18} />
