@@ -1,8 +1,10 @@
 package auth
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"slices"
 	"strings"
@@ -133,6 +135,52 @@ func TestPruefeSchuelerZugang_Absage(t *testing.T) {
 		_, err := schuelerAnmeldung(t).PruefeSchuelerZugang(context.Background(), "mia.muster", testSchuelerPasswort)
 		pruefeStatus(t, err, http.StatusServiceUnavailable)
 	})
+}
+
+// Woran es liegt, wenn sich niemand anmelden kann, steht nur im Log: am Suchordner, wenn kein
+// Benutzername einen Eintrag trifft, am Verzeichnisdienst, wenn der Name fehlt. Die fehlende Klasse
+// bleibt eine Warnung, sonst stünde jede Lehrkraft unter „Fehler im Log“.
+func TestPruefeSchuelerZugang_LogNenntDieUrsache(t *testing.T) {
+	const ohneEintrag, ohneNamen, ohneKlasse = "trifft keinen Eintrag", "keinen Namen", "keine Klasse"
+	faelle := []struct {
+		name, kennung, passwort string
+		fehlt                   []string
+		want                    string
+	}{
+		{"alles da", "mia.muster", testSchuelerPasswort, nil, ""},
+		{"falsches Passwort", "mia.muster", "falsch", nil, ""},
+		{"unbekannter Benutzername", "max.muster", testSchuelerPasswort, nil, "level=INFO " + ohneEintrag},
+		{"ohne Vornamen", "mia.muster", testSchuelerPasswort, []string{"givenname"}, "level=ERROR " + ohneNamen},
+		{"ohne Nachnamen", "mia.muster", testSchuelerPasswort, []string{"sn"}, "level=ERROR " + ohneNamen},
+		{"ohne Klasse", "mia.muster", testSchuelerPasswort, []string{"streetAddress"}, "level=WARN " + ohneKlasse},
+	}
+	for _, f := range faelle {
+		t.Run(f.name, func(t *testing.T) {
+			v := verzeichnisMitSchueler()
+			for _, feld := range f.fehlt {
+				delete(v.Felder[testSchuelerDN], feld)
+			}
+			ldaptest.Starte(t, v)
+			var protokoll bytes.Buffer
+			vorher := slog.Default()
+			slog.SetDefault(slog.New(slog.NewTextHandler(&protokoll, nil)))
+			t.Cleanup(func() { slog.SetDefault(vorher) })
+
+			_, _ = schuelerAnmeldung(t).PruefeSchuelerZugang(context.Background(), f.kennung, f.passwort) //nolint:errcheck // Geprüft wird das Log, die Antwort prüfen die Tests darüber.
+
+			var got []string
+			for zeile := range strings.Lines(protokoll.String()) {
+				for _, ursache := range []string{ohneEintrag, ohneNamen, ohneKlasse} {
+					if strings.Contains(zeile, "Schülerkonto: ") && strings.Contains(zeile, ursache) {
+						got = append(got, strings.Fields(zeile)[1]+" "+ursache)
+					}
+				}
+			}
+			if strings.Join(got, ", ") != f.want {
+				t.Errorf("Log nennt %q, erwartet %q:\n%s", got, f.want, protokoll.String())
+			}
+		})
+	}
 }
 
 // Eine Absage kommt nicht vor der Mindestdauer, sonst verriete die Zeit, welchen Benutzernamen es

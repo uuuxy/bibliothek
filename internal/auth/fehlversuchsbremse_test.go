@@ -24,6 +24,22 @@ func TestFehlversuchsBremse_RaeumtAbgelaufenes(t *testing.T) {
 	}
 }
 
+// Ein beendeter Versuch hinterlässt nichts, sonst wüchse die Liste der laufenden mit jedem
+// Benutzernamen, den jemand eingibt.
+func TestFehlversuchsBremse_GibFreiHinterlaesstNichts(t *testing.T) {
+	b := newFehlversuchsBremse(3, time.Minute)
+	for versuch := range 2 {
+		if !b.belege("wer") {
+			t.Fatalf("Versuch %d: belege(…) = false, erwartet einen freien Platz", versuch+1)
+		}
+	}
+	b.gibFrei("wer")
+	b.gibFrei("wer")
+	if len(b.laufend) != 0 {
+		t.Errorf("laufend = %v, erwartet leer", b.laufend)
+	}
+}
+
 // Laufende Versuche teilen sich die Grenze mit den gezählten Fehlversuchen. Gezählt wird erst
 // nach der Antwort des Mailservers; ohne das gingen beliebig viele gleichzeitige Versuche gegen
 // ein Konto durch, bevor der erste zählt.

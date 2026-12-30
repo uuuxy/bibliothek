@@ -191,6 +191,9 @@ func TestSperre_GiltAmServerUndGehtOhneMailserverAuf(t *testing.T) {
 	if rec := sperreEntsperren(pool, a, cookie, "geheim-zwei"); rec.Code != http.StatusOK {
 		t.Fatalf("Mailserver nimmt das neue Passwort an: Status %d: %s", rec.Code, rec.Body.String())
 	}
+	if _, err := a.PruefeToken(ctx, cookie.Value); err != nil {
+		t.Fatalf("Mailserver nimmt das neue Passwort an: PruefeToken = %v, erwartet eine offene Anmeldung", err)
+	}
 	sperreSperren(t, a, cookie)
 	mailserverTot(t)
 	if rec := sperreEntsperren(pool, a, cookie, "geheim-eins"); rec.Code != http.StatusUnauthorized {
@@ -246,6 +249,22 @@ func TestSperre_BremseWeistDenSechstenVersuchAb(t *testing.T) {
 				t.Errorf("sechster Versuch: Meldung = %q, erwartet %q", meldung, MeldungZuVieleFehlversuche)
 			}
 		})
+	}
+}
+
+// Der Rumpf ist begrenzt wie bei der Anmeldung (TestAnmelden_UebergrosserRumpfWirdAbgewiesen): Ein
+// Passwort darüber erreicht den Mailserver nicht.
+func TestSperre_UebergrosserRumpfWirdAbgewiesen(t *testing.T) {
+	pool := pgPoolFuerSelbstanmeldung(t)
+	_, email := sperreKonto(t, pool)
+	a := sperreAnmeldung(t, pool, 12*time.Hour)
+	mitMiniIMAP(t, a, "OK LOGIN completed")
+	cookie := sperreAnmelden(t, pool, a, email, "geheim-eins")
+	sperreSperren(t, a, cookie)
+
+	rec := sperreEntsperren(pool, a, cookie, strings.Repeat("a", AnmeldeRumpfMaxBytes))
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("Entsperren mit übergroßem Rumpf: Status %d, erwartet 400: %s", rec.Code, rec.Body.String())
 	}
 }
 
@@ -413,6 +432,9 @@ func TestSperre_LDAPKontoSchliesstAmVerzeichnisdienstAuf(t *testing.T) {
 	}
 	if rec := sperreEntsperren(pool, a, cookie, testKontoPasswort); rec.Code != http.StatusOK {
 		t.Errorf("Entsperren: Status %d, erwartet 200: %s", rec.Code, rec.Body.String())
+	}
+	if _, err := a.PruefeToken(context.Background(), cookie.Value); err != nil {
+		t.Errorf("nach dem Entsperren: PruefeToken = %v, erwartet eine offene Anmeldung", err)
 	}
 	select {
 	case zeile := <-befehle:
