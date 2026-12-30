@@ -114,34 +114,49 @@ func TestOPACNeu_WieAmMonitor(t *testing.T) {
 		t.Errorf("ohne Bücher %+v, erwartet eine leere Liste", neu)
 	}
 
-	for i := range 12 {
+	lege := func(i int) {
 		titel := testdaten.LegeTitelMitCoverUndAlterAn(t, pool, fmt.Sprintf("Neues Buch %c", 'L'-i), "Rom", true, i)
 		testdaten.LegeExemplarAn(t, pool, titel, fmt.Sprintf("ON-%d", i), true, "")
 	}
-	rec := httptest.NewRecorder()
-	tueren.MonitorFolien()(rec, httptest.NewRequest(http.MethodGet, "/api/monitor/slides", nil))
-	var monitor struct {
-		Neu []struct {
-			Titel string `json:"titel"`
-		} `json:"neu_eingetroffen"`
-	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &monitor); err != nil {
-		t.Fatalf("Monitor = %d %s: %v", rec.Code, rec.Body.String(), err)
-	}
-	var amMonitor, imKatalog []string
-	for _, b := range monitor.Neu {
-		amMonitor = append(amMonitor, b.Titel)
-	}
-	for _, b := range ladeKatalog(t, tueren.OPACNeu(), "/api/public/opac/neu") {
-		if b.Verfuegbar != 1 || b.Gesamt != 1 {
-			t.Errorf("%s: %d von %d verfügbar, erwartet 1 von 1", b.Titel, b.Verfuegbar, b.Gesamt)
+	vergleiche := func(anzahl int) {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		tueren.MonitorFolien()(rec, httptest.NewRequest(http.MethodGet, "/api/monitor/slides", nil))
+		var monitor struct {
+			Neu []struct {
+				Titel string `json:"titel"`
+			} `json:"neu_eingetroffen"`
 		}
-		imKatalog = append(imKatalog, b.Titel)
+		if err := json.Unmarshal(rec.Body.Bytes(), &monitor); err != nil {
+			t.Fatalf("Monitor = %d %s: %v", rec.Code, rec.Body.String(), err)
+		}
+		var amMonitor, imKatalog []string
+		for _, b := range monitor.Neu {
+			amMonitor = append(amMonitor, b.Titel)
+		}
+		for _, b := range ladeKatalog(t, tueren.OPACNeu(), "/api/public/opac/neu") {
+			if b.Verfuegbar != 1 || b.Gesamt != 1 {
+				t.Errorf("%s: %d von %d verfügbar, erwartet 1 von 1", b.Titel, b.Verfuegbar, b.Gesamt)
+			}
+			imKatalog = append(imKatalog, b.Titel)
+		}
+		if len(amMonitor) != anzahl {
+			t.Fatalf("am Monitor %d Bücher, erwartet %d", len(amMonitor), anzahl)
+		}
+		if diff := cmp.Diff(amMonitor, imKatalog); diff != "" {
+			t.Errorf("Katalog gegen Monitor (-Monitor +Katalog):\n%s", diff)
+		}
 	}
-	if len(amMonitor) != 10 {
-		t.Fatalf("am Monitor %d Bücher, erwartet zehn", len(amMonitor))
+
+	// Ohne Cover kommt ein Buch nicht auf den Monitor. Sind es weniger als zehn, füllt es den Katalog nicht auf.
+	ohneCover := testdaten.LegeTitelMitCoverUndAlterAn(t, pool, "Buch ohne Cover", "Rom", false, 0)
+	testdaten.LegeExemplarAn(t, pool, ohneCover, "ON-OHNE", true, "")
+	for i := range 3 {
+		lege(i)
 	}
-	if diff := cmp.Diff(amMonitor, imKatalog); diff != "" {
-		t.Errorf("Katalog gegen Monitor (-Monitor +Katalog):\n%s", diff)
+	vergleiche(3)
+	for i := range 9 {
+		lege(3 + i)
 	}
+	vergleiche(10)
 }

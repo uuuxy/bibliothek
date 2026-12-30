@@ -88,7 +88,7 @@ describe('Ausleihliste: Verlängern', () => {
 		expect(apiFetch).toHaveBeenCalledOnce();
 	});
 
-	it('schickt die gezeigte Frist mit', async () => {
+	it('schickt die gezeigte Frist mit, an die Ausleihe und nicht an das Exemplar', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(
 			serverAntwort(200, { neues_rueckgabe_datum: '2026-10-19T11:00:00Z' })
 		);
@@ -97,7 +97,8 @@ describe('Ausleihliste: Verlängern', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Ausleihe verlängern' }));
 
 		await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(1));
-		const optionen = /** @type {any} */ (vi.mocked(apiFetch).mock.calls[0][1]);
+		const [adresse, optionen] = /** @type {any} */ (vi.mocked(apiFetch).mock.calls[0]);
+		expect(adresse).toBe('/api/ausleihen/a-1/verlaengern');
 		expect(JSON.parse(optionen.body)).toEqual({ frist_bisher: '2026-09-28T11:00:00Z' });
 	});
 

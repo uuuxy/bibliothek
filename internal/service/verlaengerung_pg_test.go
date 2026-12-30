@@ -237,6 +237,24 @@ func TestVerlaengereEigeneAusleihe_NurEigeneLaufende(t *testing.T) {
 	}
 }
 
+// Kommt das Kind in den Papierkorb, während sein Konto noch offen ist, findet das Schülerkonto nichts mehr,
+// und die Frist bleibt.
+func TestVerlaengereEigeneAusleihe_KindImPapierkorb(t *testing.T) {
+	f := legeVerlaengernFallAn(t, "2", "21")
+	frist := testdaten.FristEnde(2031, time.February, 12)
+	ausleihe := testdaten.LegeAusleiheMitFristAn(t, f.pool, f.mia, "Buch", frist)
+	f.aendere(t, `UPDATE leser SET deleted_at = now() WHERE id = $1`, f.mia)
+	if _, err := LadeEigeneAusleihen(t.Context(), f.pool, f.mia, verlaengernJetzt); !errors.Is(err, ErrNichtGefunden) {
+		t.Errorf("Ausleihen lesen = %v, erwartet ErrNichtGefunden", err)
+	}
+	if _, err := VerlaengereEigeneAusleihe(t.Context(), f.pool, f.mia, ausleihe, frist, verlaengernJetzt); !errors.Is(err, ErrNichtGefunden) {
+		t.Errorf("Verlängern = %v, erwartet ErrNichtGefunden", err)
+	}
+	if got := testdaten.LadeFrist(t, f.pool, ausleihe); !got.Equal(frist) {
+		t.Errorf("Frist %v, erwartet unverändert %v", got, frist)
+	}
+}
+
 // Bucht die Theke das Buch zurück, während das Kind verlängert, findet der Auftrag keine laufende Ausleihe
 // mehr, und die Frist bleibt. Die Rückgabe liegt vor dem letzten Vorgang des Kindes, wie eine
 // nachgebuchte: Sonst hielte schon ihr Stempel an der Leserzeile den Auftrag auf.
