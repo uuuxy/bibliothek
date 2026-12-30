@@ -300,8 +300,12 @@ type DSGVOProtokollZeile struct {
 	Details    json.RawMessage
 }
 
+// dsgvoProtokollSQL lässt in details das Konto weg, das gebucht hat, wie die Spalte bearbeiter_id
+// (Art. 15 Abs. 4 DSGVO). Nur aus einem Objekt: An einem einfachen Wert bricht der Operator ab.
 const dsgvoProtokollSQL = `
-		SELECT l.tabelle, l.aktion, l.akteur, l.timestamp, l.kontext, COALESCE(l.details, 'null'::jsonb),
+		SELECT l.tabelle, l.aktion, l.akteur, l.timestamp, l.kontext,
+		       CASE WHEN jsonb_typeof(l.details) = 'object' THEN l.details - '{bearbeiter_id,benutzer_id}'::text[]
+		            ELSE COALESCE(l.details, 'null'::jsonb) END,
 		       COALESCE(t.titel, g.modellname, ''), COALESCE(e.barcode_id, g.barcode_id, '')
 		FROM audit_log l
 		LEFT JOIN buecher_exemplare e ON l.tabelle = 'ausleihen' AND e.id = l.datensatz_id
@@ -329,23 +333,33 @@ func LadeDSGVOProtokollEintraege(ctx context.Context, q Datenbank, id string) ([
 
 // DSGVOVerwaltungZeile ist eine Zeile von LadeDSGVOVerwaltungsEintraege.
 type DSGVOVerwaltungZeile struct {
-	Aktion    string
-	Zeitpunkt time.Time
-	Details   json.RawMessage
+	Aktion     string
+	Zeitpunkt  time.Time
+	Gegenstand string
+	Barcode    string
+	Details    json.RawMessage
 }
 
 const dsgvoVerwaltungSQL = `
-		SELECT aktion, zeitstempel, COALESCE(details, '{}'::jsonb)
-		FROM audit_logs
-		WHERE details->>'schueler_id' = $1
-		ORDER BY zeitstempel DESC, id`
+		SELECT l.aktion, l.zeitstempel, COALESCE(l.details, '{}'::jsonb),
+		       COALESCE(t.titel, g.modellname, ''), COALESCE(e.barcode_id, g.barcode_id, '')
+		FROM audit_logs l
+		LEFT JOIN ausleihen a ON a.id::text = l.details->>'ausleihe_id' AND a.schueler_id = $1::uuid
+		LEFT JOIN buecher_exemplare e ON e.id = a.exemplar_id
+		LEFT JOIN buecher_titel t ON t.id = e.titel_id
+		LEFT JOIN geraete g ON g.id = a.geraet_id
+		WHERE l.details->>'schueler_id' = $1::text
+		   OR a.id IS NOT NULL
+		   OR l.details->>'bescheid_id' IN (SELECT id::text FROM schadensersatz_bescheide WHERE schueler_id = $1::uuid)
+		ORDER BY l.zeitstempel DESC, l.id`
 
 // LadeDSGVOVerwaltungsEintraege liest die Einträge des Verwaltungsprotokolls (audit_logs), die
-// den Leser über details->>'schueler_id' nennen.
+// den Leser betreffen: über details->>'schueler_id', über seine Ausleihe (Frist von Hand, überfällige
+// verlängert) oder über seinen Bescheid (übergeben).
 func LadeDSGVOVerwaltungsEintraege(ctx context.Context, q Datenbank, id string) ([]DSGVOVerwaltungZeile, error) {
 	return sammle(ctx, q, dsgvoVerwaltungSQL, func(r pgx.Rows) (DSGVOVerwaltungZeile, error) {
 		var e DSGVOVerwaltungZeile
-		return e, r.Scan(&e.Aktion, &e.Zeitpunkt, &e.Details)
+		return e, r.Scan(&e.Aktion, &e.Zeitpunkt, &e.Details, &e.Gegenstand, &e.Barcode)
 	}, id)
 }
 

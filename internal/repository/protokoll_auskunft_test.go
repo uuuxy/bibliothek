@@ -2,8 +2,8 @@ package repository
 
 import "testing"
 
-// Jeder Schlüssel, den ein Protokolleintrag neben der Kennung eines Lesers oder eines Kontos
-// trägt, ist für das Blatt der Auskunft eingeordnet: mit Bezeichnung (protokollAngaben) oder als
+// Jeder Schlüssel, den ein Protokolleintrag neben der Kennung eines Lesers, eines Kontos, einer
+// Ausleihe oder eines Bescheids trägt, ist für das Blatt der Auskunft eingeordnet: mit Bezeichnung (protokollAngaben) oder als
 // Kennung, buchendes Konto oder Merker (protokollOhneAngabe). Ohne Einordnung stünde der Schlüssel
 // mit seinem Namen auf dem Blatt, bei einer neuen Kennung samt ihrem Wert.
 //
@@ -12,9 +12,9 @@ import "testing"
 // Schlüssel verschachtelter Objekte. Dafür steht der Test am echten Weg,
 // api.TestDSGVOBlatt_ProtokollzeilenInWorten.
 func TestProtokollSchluessel_FuerDieAuskunftEingeordnet(t *testing.T) {
-	for _, merkmal := range []string{"schueler_id", "ziel_id"} {
+	for merkmal, mindestens := range map[string]int{"schueler_id": 3, "ziel_id": 3, "ausleihe_id": 3, "bescheid_id": 2} {
 		stellen := sammleStellenMit(t, merkmal)
-		if len(stellen) < 3 {
+		if len(stellen) < mindestens {
 			t.Fatalf("nur %d Maps mit %s gefunden — der Detektor sieht sie nicht mehr", len(stellen), merkmal)
 		}
 		for _, s := range stellen {

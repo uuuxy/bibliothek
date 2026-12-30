@@ -43,6 +43,8 @@ var protokollAngaben = []ProtokollAngabe{
 	{"titel", "Titel", ProtokollText},
 	{"barcode_id", "Buchnummer", ProtokollText},
 	{"ausgeliehen_am", "ausgeliehen am", ProtokollZeit},
+	{"bisherige_frist", "bisherige Frist", ProtokollZeit},
+	{"neue_frist", "neue Frist", ProtokollZeit},
 	{"vorname", "Vorname", ProtokollText},
 	{"nachname", "Nachname", ProtokollText},
 	{"schuldner", "Name", ProtokollText},

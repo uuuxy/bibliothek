@@ -60,18 +60,21 @@ var dsgvoProgrammSaetze = map[string]bool{
 // dsgvoVerwaltungsVorgaenge nennt je Aktion des Verwaltungsprotokolls (audit_logs) die Worte
 // des Blatts.
 var dsgvoVerwaltungsVorgaenge = map[string]string{
-	"DELETE_STUDENT":                   "Leserdatensatz in den Papierkorb gelegt",
-	"RESTORE_STUDENT":                  "Leserdatensatz aus dem Papierkorb zurückgeholt",
-	"PURGE_STUDENT":                    "Leserdatensatz endgültig gelöscht",
-	"LESER_GESPERRT":                   "Von Hand gesperrt",
-	"LESER_ENTSPERRT":                  "Sperre aufgehoben",
-	"LESER_EHEMALIG":                   "Als ehemalig markiert",
-	"LESER_WIEDER_AKTIV":               "Wieder aktiv gesetzt",
-	"OVERRIDE_BLOCK":                   "Ausleihe trotz eines Hinweises gebucht",
-	"LUSD_ID_NACHGETRAGEN":             "LUSD-ID nachgetragen",
-	"KOLLEGIUMSKONTO_NACHGETRAGEN":     "Zugangskonto angelegt: Schul-E-Mail in der Leserakte nachgetragen",
-	"SCHUELER_ZUSAMMENGEFUEHRT":        "Mit einem zweiten Datensatz derselben Person zusammengeführt",
-	"SCHADENSERSATZ_BESCHEID_ERSTELLT": "Schadensersatz-Bescheid erstellt",
+	"DELETE_STUDENT":                     "Leserdatensatz in den Papierkorb gelegt",
+	"RESTORE_STUDENT":                    "Leserdatensatz aus dem Papierkorb zurückgeholt",
+	"PURGE_STUDENT":                      "Leserdatensatz endgültig gelöscht",
+	"LESER_GESPERRT":                     "Von Hand gesperrt",
+	"LESER_ENTSPERRT":                    "Sperre aufgehoben",
+	"LESER_EHEMALIG":                     "Als ehemalig markiert",
+	"LESER_WIEDER_AKTIV":                 "Wieder aktiv gesetzt",
+	"OVERRIDE_BLOCK":                     "Ausleihe trotz eines Hinweises gebucht",
+	"LUSD_ID_NACHGETRAGEN":               "LUSD-ID nachgetragen",
+	"KOLLEGIUMSKONTO_NACHGETRAGEN":       "Zugangskonto angelegt: Schul-E-Mail in der Leserakte nachgetragen",
+	"SCHUELER_ZUSAMMENGEFUEHRT":          "Mit einem zweiten Datensatz derselben Person zusammengeführt",
+	"FRIST_OVERRIDE":                     "Frist von Hand gesetzt",
+	"UEBERFAELLIG_VERLAENGERT":           "Überfällige Ausleihe verlängert",
+	"SCHADENSERSATZ_BESCHEID_ERSTELLT":   "Schadensersatz-Bescheid erstellt",
+	"SCHADENSERSATZ_BESCHEID_UEBERGEBEN": "Schadensersatz-Bescheid übergeben",
 }
 
 // dsgvoVorgang schreibt einen Eintrag der Datensatz-Historie in Worten. Kennt das Blatt den
@@ -113,6 +116,14 @@ func dsgvoVerwaltungsVorgang(aktion string) string {
 	return aktion
 }
 
+// dsgvoBuchZeile nennt das Buch oder Gerät eines Eintrags; betrifft er keines, gibt es keine Zeile.
+func dsgvoBuchZeile(gegenstand, barcode string) []string {
+	if gegenstand == "" && barcode == "" {
+		return nil
+	}
+	return []string{fmt.Sprintf("%s, Barcode %s", dsgvoWertOderStrich(gegenstand), dsgvoWertOderStrich(barcode))}
+}
+
 func dsgvoProtokollAbschnitt(b *pdf.AuskunftBlatt, eintraege []ProtokollEintrag) {
 	b.ZeichneAbschnitt("8. Protokolleinträge zu diesem Datensatz: " + betrag.Ganzzahl(len(eintraege)))
 	if len(eintraege) == 0 {
@@ -124,18 +135,17 @@ func dsgvoProtokollAbschnitt(b *pdf.AuskunftBlatt, eintraege []ProtokollEintrag)
 		"(Art. 15 Abs. 4 DSGVO).")
 	for _, e := range eintraege {
 		details, rest := dsgvoDetails(e.Details)
-		zeilen := dsgvoAngabenZeilen(details, e.Tabelle == "schueler", e.Aktion)
-		if e.Gegenstand != "" || e.Barcode != "" {
-			zeilen = append([]string{fmt.Sprintf("%s, Barcode %s", dsgvoWertOderStrich(e.Gegenstand), dsgvoWertOderStrich(e.Barcode))}, zeilen...)
-		} else if e.Tabelle == "ausleihen" && (e.Aktion == "CHECKOUT" || e.Aktion == "RETURN") {
-			zeilen = append([]string{"Das Buch oder Gerät ist nicht mehr im Bestand."}, zeilen...)
+		zeilen := dsgvoBuchZeile(e.Gegenstand, e.Barcode)
+		if zeilen == nil && e.Tabelle == "ausleihen" && (e.Aktion == "CHECKOUT" || e.Aktion == "RETURN") {
+			zeilen = []string{"Das Buch oder Gerät ist nicht mehr im Bestand."}
 		}
+		zeilen = append(zeilen, dsgvoAngabenZeilen(details, e.Tabelle == "schueler", e.Aktion)...)
 		dsgvoEintrag(b, dsgvoZeit(e.Zeitpunkt)+" · "+dsgvoVorgang(e, details), append(zeilen, rest...)...)
 	}
 }
 
 // dsgvoVerwaltungAbschnitt listet die Einträge des Verwaltungsprotokolls (audit_logs), die
-// den Leser nennen.
+// den Leser, seine Ausleihe oder seinen Bescheid nennen.
 func dsgvoVerwaltungAbschnitt(b *pdf.AuskunftBlatt, eintraege []VerwaltungsEintrag) {
 	b.ZeichneAbschnitt("9. Verwaltungsprotokolle zu diesem Datensatz: " + betrag.Ganzzahl(len(eintraege)))
 	if len(eintraege) == 0 {
@@ -146,8 +156,8 @@ func dsgvoVerwaltungAbschnitt(b *pdf.AuskunftBlatt, eintraege []VerwaltungsEintr
 		"dessen IP-Adresse nennt dieses Blatt nicht (Art. 15 Abs. 4 DSGVO).")
 	for _, e := range eintraege {
 		details, rest := dsgvoDetails(e.Details)
-		dsgvoEintrag(b, dsgvoZeit(e.Zeitpunkt)+" · "+dsgvoVerwaltungsVorgang(e.Aktion),
-			append(dsgvoAngabenZeilen(details, false, e.Aktion), rest...)...)
+		zeilen := append(dsgvoBuchZeile(e.Gegenstand, e.Barcode), dsgvoAngabenZeilen(details, false, e.Aktion)...)
+		dsgvoEintrag(b, dsgvoZeit(e.Zeitpunkt)+" · "+dsgvoVerwaltungsVorgang(e.Aktion), append(zeilen, rest...)...)
 	}
 }
 

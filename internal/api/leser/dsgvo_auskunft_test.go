@@ -100,8 +100,8 @@ func TestDSGVOAuskunft_HappyPathLiefertAlleSektionen(t *testing.T) {
 			AddRow("ausleihen", "CHECKOUT", "USER", time.Now(), (*string)(nil), []byte(`{"exemplar_id":"e-1"}`), "Mathebuch 7", "B-500"))
 	mock.ExpectQuery(`FROM audit_logs`).
 		WithArgs(dsgvoTestID).
-		WillReturnRows(pgxmock.NewRows([]string{"aktion", "zeitstempel", "details"}).
-			AddRow("RESTORE_STUDENT", time.Now(), []byte(`{"schueler_id":"`+dsgvoTestID+`"}`)))
+		WillReturnRows(pgxmock.NewRows([]string{"aktion", "zeitstempel", "details", "gegenstand", "barcode"}).
+			AddRow("RESTORE_STUDENT", time.Now(), []byte(`{"schueler_id":"`+dsgvoTestID+`"}`), "", ""))
 	// Das Zugangskonto. Ein Schüler hat in der Regel keines.
 	mock.ExpectQuery(`FROM benutzer\s+WHERE leser_id = \$1`).
 		WithArgs(dsgvoTestID).

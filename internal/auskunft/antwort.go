@@ -125,13 +125,16 @@ type ProtokollEintrag struct {
 	Details json.RawMessage `json:"details"`
 }
 
-// VerwaltungsEintrag ist ein Eintrag des Verwaltungsprotokolls (audit_logs), der den Leser
-// über details->>'schueler_id' nennt, etwa DELETE_STUDENT oder LUSD_ID_NACHGETRAGEN. admin_id
-// und ip_adresse fehlen: Sie sind Daten der bearbeitenden Person, nicht des Lesers.
+// VerwaltungsEintrag ist ein Eintrag des Verwaltungsprotokolls (audit_logs), der den Leser, seine
+// Ausleihe oder seinen Bescheid nennt, etwa DELETE_STUDENT oder FRIST_OVERRIDE. admin_id und
+// ip_adresse fehlen: Sie sind Daten der bearbeitenden Person, nicht des Lesers.
 type VerwaltungsEintrag struct {
-	Aktion    string          `json:"aktion"`
-	Zeitpunkt time.Time       `json:"zeitpunkt"`
-	Details   json.RawMessage `json:"details"`
+	Aktion    string    `json:"aktion"`
+	Zeitpunkt time.Time `json:"zeitpunkt"`
+	// Gegenstand und Barcode wie bei ProtokollEintrag, wenn der Eintrag eine Ausleihe betrifft.
+	Gegenstand string          `json:"gegenstand"`
+	Barcode    string          `json:"barcode"`
+	Details    json.RawMessage `json:"details"`
 }
 
 // Bescheid ist ein Schadensersatz-Bescheid an diese Person: der Brief mit Nummer, Datum,

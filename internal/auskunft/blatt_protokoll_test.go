@@ -176,6 +176,11 @@ func TestBlatt_ProtokollzeilenInWorten(t *testing.T) {
 			{Aktion: "LUSD_ID_NACHGETRAGEN", Zeitpunkt: zeit, Details: json.RawMessage(`{"schueler_id":"` + kennung + `","lusd_id":"4711"}`)},
 			{Aktion: "LESER_EHEMALIG", Zeitpunkt: zeit, Details: json.RawMessage(`{"schueler_id":"` + kennung + `","abgaenger_jahr":2026}`)},
 			{Aktion: "LESER_WIEDER_AKTIV", Zeitpunkt: zeit, Details: json.RawMessage(`{"schueler_id":"` + kennung + `"}`)},
+			{Aktion: "FRIST_OVERRIDE", Zeitpunkt: zeit, Gegenstand: "Erdkunde 7", Barcode: "3535",
+				Details: json.RawMessage(`{"ausleihe_id":"` + kennung + `","neue_frist":"2027-01-14T23:59:59+01:00"}`)},
+			{Aktion: "UEBERFAELLIG_VERLAENGERT", Zeitpunkt: zeit, Gegenstand: "Erdkunde 8", Barcode: "3636",
+				Details: json.RawMessage(`{"ausleihe_id":"` + kennung + `","bisherige_frist":"2026-10-01T23:59:59+02:00","neue_frist":"2026-10-29T23:59:59+01:00"}`)},
+			{Aktion: "SCHADENSERSATZ_BESCHEID_UEBERGEBEN", Zeitpunkt: zeit, Details: json.RawMessage(`{"bescheid_id":"` + kennung + `"}`)},
 		},
 	}
 	roh, err := ErzeugeBlatt(a, pdf.SchuleInfo{Name: "Testschule"})
@@ -188,13 +193,16 @@ func TestBlatt_ProtokollzeilenInWorten(t *testing.T) {
 		"Forderung storniert", "Betrag: 24,50 €", "Grund: Buch im Regal gefunden",
 		"Von Hand gesperrt", "Sperrgrund: Buch seit Mai überfällig", "LUSD-ID nachgetragen", "LUSD-ID: 4711",
 		"Als ehemalig markiert", "Abgangsjahr: 2026", "Wieder aktiv gesetzt",
+		"Frist von Hand gesetzt", "Erdkunde 7, Barcode 3535", "neue Frist: 14.01.2027",
+		"Überfällige Ausleihe verlängert", "Erdkunde 8, Barcode 3636", "bisherige Frist: 01.10.2026", "neue Frist: 29.10.2026",
+		"Schadensersatz-Bescheid übergeben",
 		"Art. 15 Abs. 4 DSGVO",
 	} {
 		if !strings.Contains(blatt, soll) {
 			t.Errorf("auf dem Blatt fehlt %q", soll)
 		}
 	}
-	for _, nicht := range []string{"CHECKOUT", "RETURN", "STORNIERUNG", "LESER_GESPERRT", "LESER_EHEMALIG", "LESER_WIEDER_AKTIV", "LUSD_ID_NACHGETRAGEN", "USER", kennung, "schueler_id", "bearbeiter_id"} {
+	for _, nicht := range []string{"CHECKOUT", "RETURN", "STORNIERUNG", "LESER_GESPERRT", "LESER_EHEMALIG", "LESER_WIEDER_AKTIV", "LUSD_ID_NACHGETRAGEN", "FRIST_OVERRIDE", "UEBERFAELLIG_VERLAENGERT", "UEBERGEBEN", "USER", kennung, "schueler_id", "bearbeiter_id"} {
 		if strings.Contains(blatt, nicht) {
 			t.Errorf("auf dem Blatt steht %q", nicht)
 		}

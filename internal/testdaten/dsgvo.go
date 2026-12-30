@@ -29,6 +29,6 @@ var DSGVOLeserQuellen = []struct {
 	// Ein Paar aus „Vielleicht doppelt“, als zwei Menschen bestätigt. Die Auskunft nennt den Tag in
 	// den Stammdaten, ohne den anderen Leser; die Tilgung löscht das Paar.
 	{"leser_nicht_doppelt", "leser_id / anderer_leser_id (FK, ON DELETE CASCADE; bei Tilgung geloescht)", true},
-	{"audit_log", "datensatz_id (tabelle='schueler') bzw. details->>'schueler_id'", false},
-	{"audit_logs", "details->>'schueler_id'", false},
+	{"audit_log", "datensatz_id (tabelle='schueler') bzw. details->>'schueler_id'; dazu über seine Forderung und seinen Bescheid", false},
+	{"audit_logs", "details->>'schueler_id'; dazu ausleihe_id und bescheid_id über seine Ausleihe und seinen Bescheid", false},
 }
