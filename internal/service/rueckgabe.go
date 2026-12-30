@@ -69,13 +69,11 @@ func (e *AusleihErgebnis) nenneWartenden(exemplar *repository.Exemplar, vorname,
 }
 
 // legeFuerWartendenZurueck teilt ein Exemplar, das niemand ausgeliehen hat, dem nächsten wartenden
-// Schüler zu, der abholen darf, wie eine Rückgabe (bedieneVormerkung), und schreibt es fest. ohneLeser
-// nimmt den geöffneten Leser aus. false heißt, es ging an niemanden: Keiner wartet, oder ein anderer
-// Platz hat es verliehen, während der Scan auf die Sperre wartete.
+// Schüler zu, der abholen darf, wie eine Rückgabe (bedieneVormerkung), und schreibt es fest. Der Aufrufer
+// hat das Exemplar gesperrt und danach gesehen, dass es in keinem Abholfach liegt. ohneLeser nimmt den
+// geöffneten Leser aus. false heißt, es ging an niemanden: Keiner wartet, oder ein anderer Platz hat es
+// verliehen, während der Scan auf die Sperre wartete.
 func (d *AusleihDienst) legeFuerWartendenZurueck(ctx context.Context, tx pgx.Tx, exemplar *repository.Exemplar, erg *AusleihErgebnis, ohneLeser *string) (bool, error) {
-	if err := sperreUndPruefeExemplar(ctx, tx, exemplar.ID, true); err != nil {
-		return false, err
-	}
 	dazwischen, err := d.ausleihAbfragen.FindeOffene(ctx, exemplar.ID)
 	if err != nil || dazwischen != nil {
 		return false, err
@@ -101,7 +99,13 @@ func (d *AusleihDienst) legeFuerWartendenZurueck(ctx context.Context, tx pgx.Tx,
 // (repository.VormerkungImRegal), und es geht ins Abholfach. Liegt es dort schon, nennt die Antwort noch
 // einmal, für wen. Sonst ist der Scan ein Fehler: Ein freies Buch lässt sich nicht zurückgeben, und ginge
 // es an das angemeldete Konto, sammelte, wer Rückläufer sortiert, Bücher auf seinem eigenen Namen.
+//
+// Gesperrt wird vor dem Blick ins Abholfach: Scannen zwei Plätze dasselbe Buch zugleich, legte es der
+// zweite sonst auch für den Nächsten zurück.
 func (d *AusleihDienst) verarbeiteFreiesExemplar(ctx context.Context, tx pgx.Tx, exemplar *repository.Exemplar, erg *AusleihErgebnis) (*AusleihErgebnis, error) {
+	if err := sperreUndPruefeExemplar(ctx, tx, exemplar.ID, true); err != nil {
+		return nil, err
+	}
 	liegt, bereit, err := repository.FindeVormerkungAmExemplar(ctx, tx, exemplar.ID)
 	if err != nil {
 		return nil, err

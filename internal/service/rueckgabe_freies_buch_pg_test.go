@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -99,6 +100,60 @@ func TestFreiesBuch_GehtAnDenErstenWartenden(t *testing.T) {
 	// Ausgeliehen wird über den Ausweis: Wer Rückläufer sortiert, sammelte sonst Bücher auf seinem Namen.
 	if n := v.offeneAusleihen(t, titelID); n != 0 {
 		t.Errorf("%d Ausleihen nach Scans ohne Ausweis, erwartet keine", n)
+	}
+}
+
+// Zwei Plätze scannen dasselbe Buch im selben Augenblick: Der Erste legt es zurück, der andere findet es
+// zurückgelegt. Teilten es beide zu, läge ein Buch für zwei Kinder bereit.
+func TestFreiesBuch_ZweiPlaetzeZugleich(t *testing.T) {
+	v := newVormerkTheke(t)
+	titelID, nummern := v.titel(t, "Zugleich", "A")
+	erste, zweite := v.leser(t, "Erste", "schueler"), v.leser(t, "Zweite", "schueler")
+	v.merkeVor(t, titelID, erste, zweite)
+	exemplar, err := v.buecher.FindeExemplar(t.Context(), nummern["A"])
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	halter, err := v.pool.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Verwerfe(context.Background(), halter)
+	if _, err := repository.SperreExemplarzeile(t.Context(), halter, exemplar.ID); err != nil {
+		t.Fatal(err)
+	}
+	ergebnisse, fehler := make([]*AusleihErgebnis, 2), make([]error, 2)
+	var plaetze sync.WaitGroup
+	for i := range 2 {
+		plaetze.Go(func() {
+			buch := *exemplar
+			ergebnisse[i], fehler[i] = v.dienst.NimmZurueck(t.Context(), &buch, v.mitarbeiter)
+		})
+	}
+	warteAufWartende(t, v.pool, halter, 2)
+	if err := halter.Commit(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	plaetze.Wait()
+
+	lagSchon := 0
+	for i := range 2 {
+		if fehler[i] != nil {
+			t.Fatalf("Platz %d: %v", i+1, fehler[i])
+		}
+		if ergebnisse[i].LagSchonImAbholfach {
+			lagSchon++
+		}
+		if ergebnisse[i].VorgemerktFuer != "Vormerktheke Erste, 06C" {
+			t.Errorf("Platz %d nennt %q, erwartet die Erste", i+1, ergebnisse[i].VorgemerktFuer)
+		}
+	}
+	if lagSchon != 1 {
+		t.Errorf("%d der beiden Scans finden das Buch zurückgelegt, erwartet einer", lagSchon)
+	}
+	if a, b := v.imFach(t, titelID, erste), v.imFach(t, titelID, zweite); a != nummern["A"] || b != "" {
+		t.Errorf("im Abholfach %q für die Erste und %q für die Zweite, erwartet %s und nichts", a, b, nummern["A"])
 	}
 }
 
