@@ -51,3 +51,24 @@ func TestBetriebsbereitschaft_RechteAbweichungenWerdenGekappt(t *testing.T) {
 		t.Errorf("mehr als sechs Einträge gezeigt: %s", b.Befund)
 	}
 }
+
+// Ohne Admin-Konto geht der Alarm weiter an eingetragene Empfänger. Ob es welche gibt, ist offen, solange
+// sich die Einstellungen nicht lesen lassen.
+func TestPruefeAdminKonten_OhneAdminStimmtDieFolge(t *testing.T) {
+	const niemandVerwaltet = "Niemand kann das System verwalten"
+	for _, f := range []struct {
+		name, empfaenger string
+		unlesbar         bool
+		want             string
+	}{
+		{"kein Empfänger eingetragen", "", false, niemandVerwaltet + ", und die Kritisch-Alarme erreichen niemanden"},
+		{"nur ein Eintrag, der keine Adresse ist", "it", false, niemandVerwaltet + ", und die Kritisch-Alarme erreichen niemanden"},
+		{"Empfänger eingetragen", "it@schule.example", false, niemandVerwaltet},
+		{"Einstellungen nicht lesbar", "", true, niemandVerwaltet},
+	} {
+		b := pruefeAdminKonten(Lage{AdminKonten: []string{}, AlarmEmpfaenger: f.empfaenger, EinstellungenUnlesbar: f.unlesbar})
+		if b.Stufe != StufeKritisch || b.Folge != f.want {
+			t.Errorf("%s: %s, Folge %q, erwartet %q", f.name, b.Stufe, b.Folge, f.want)
+		}
+	}
+}

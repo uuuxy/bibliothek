@@ -19,7 +19,11 @@ func pruefeAdminKonten(l Lage) Befund {
 	case l.AdminKonten != nil && len(l.AdminKonten) == 0:
 		b.Stufe = StufeKritisch
 		b.Befund = "Kein aktives Admin-Konto vorhanden"
-		b.Folge = "Niemand kann das System verwalten, und die Kritisch-Alarme erreichen niemanden"
+		b.Folge = "Niemand kann das System verwalten"
+		// Eingetragene Alarm-Empfänger erreicht der Alarm auch ohne Admin; unlesbar ist offen, ob es welche gibt.
+		if adressen, _ := repository.LeseAlarmEmpfaenger(l.AlarmEmpfaenger); len(adressen) == 0 && !l.EinstellungenUnlesbar {
+			b.Folge += ", und die Kritisch-Alarme erreichen niemanden"
+		}
 		b.Abhilfe = "Über die Datenbank bzw. INITIAL_ADMIN_EMAIL ein Admin-Konto herstellen"
 	case l.AdminKonten == nil || l.EinstellungenUnlesbar:
 		b.Stufe = StufeWarnung
