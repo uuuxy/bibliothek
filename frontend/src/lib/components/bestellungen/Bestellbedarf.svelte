@@ -20,7 +20,7 @@
 	/**
 	 * onAddToCart kommt nur mit dem Recht create_orders (Bestellwesen); ohne stehen „hinzufügen“ und
 	 * das Menü mit „Neue Auflage bestellen …“ nicht da.
-	 * @type {{ vorschlaege: any[], onAddToCart?: (titel: any, menge: any) => void }}
+	 * @type {{ vorschlaege: any[], onAddToCart?: (titel: any, menge: any) => unknown }}
 	 */
 	let { vorschlaege, onAddToCart } = $props();
 

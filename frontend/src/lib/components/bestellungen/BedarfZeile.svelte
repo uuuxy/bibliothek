@@ -20,8 +20,18 @@
 	import Menue from '../ui/Menue.svelte';
 	import { auflagenAufschluesselung } from '../../utils/auflagenText.js';
 
-	/** @type {{ r: any, onAddToCart?: (r: any, menge: number) => void, onNeueAuflage?: (r: any) => void }} */
+	/** @type {{ r: any, onAddToCart?: (r: any, menge: number) => unknown, onNeueAuflage?: (r: any) => void }} */
 	let { r, onAddToCart, onNeueAuflage } = $props();
+
+	// Bis die Zeile im Warenkorb steht, legte ein zweiter Klick dieselbe Menge noch einmal hinein. Der
+	// Knopf bleibt dabei an: Abgeschaltet verlöre er den Fokus, den Bestellbedarf weiterreicht.
+	let unterwegs = false;
+	async function fuegeHinzu() {
+		if (unterwegs) return;
+		unterwegs = true;
+		await onAddToCart?.(r, r.fehlen);
+		unterwegs = false;
+	}
 
 	// Material 3, Menus: „Use menus in situations that need extra actions, like: Overflow menus" —
 	// „hinzufügen" bleibt die eine sichtbare Aktion der Zeile, alles Weitere steht dahinter.
@@ -68,7 +78,7 @@
 		     beginnt mit dem sichtbaren Text, der Titel dahinter unterscheidet die Zeilen. -->
 		<div class="{SPALTEN.knopf} flex justify-end">
 			{#if onAddToCart}
-				<Button variant="tonal" data-hinzufuegen onclick={() => onAddToCart(r, r.fehlen)}>
+				<Button variant="tonal" data-hinzufuegen onclick={fuegeHinzu}>
 					<Icon name="add" />
 					{r.fehlen} hinzufügen<span class="sr-only">: {r.titel}</span>
 				</Button>

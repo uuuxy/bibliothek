@@ -29,7 +29,8 @@
 			vorschlaege={bestellStore.recommendations}
 			onAddToCart={(/** @type {any} */ book, /** @type {number} */ menge) => {
 				bestellStore.resetSearch();
-				bestellStore.addToCart(book, menge);
+				void bestellStore.addToCart(book, menge);
+				return warenkorb.abgeschlossen();
 			}}
 		/>
 	</div>

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 
 const leitung = vi.hoisted(() => ({
@@ -33,6 +33,7 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 
 import { apiPost } from '../../apiFetch.js';
 import { bestellStore } from '../../stores/bestellStore.svelte.js';
+import { warenkorb } from '../../stores/warenkorb.svelte.js';
 import BestellEntwurf from './BestellEntwurf.svelte';
 
 const physik = {
@@ -70,6 +71,64 @@ describe('BestellEntwurf: ein Titel aus dem Bestellbedarf', () => {
 				expect.objectContaining({ titel_id: 'p8', menge: 1 })
 			)
 		);
+	});
+});
+
+// Der Server zählt die Menge dazu: Zwei Klicks, bevor die Zeile im Warenkorb steht, bestellten sie doppelt.
+describe('BestellEntwurf: ein zweiter Klick auf „hinzufügen“', () => {
+	const chemie = { ...physik, id: 'c9', titel: 'Chemie 9', isbn: '978-9' };
+	/** @param {string} titel */
+	const knopf = (titel) => screen.getByRole('button', { name: `1 hinzufügen: ${titel}` });
+	/** @param {any} zeile */
+	const position = (zeile) => ({ ...zeile, autor: '', menge: 1, preis: 0, mittel: 'land' });
+	/** Was unterwegs ist: Antwort und Absage je Anfrage. @type {PromiseWithResolvers<any>[]} */
+	let unterwegs;
+
+	beforeEach(() => {
+		unterwegs = [];
+		server.bedarf = [physik, chemie];
+		bestellStore.recommendations = [physik, chemie];
+		vi.mocked(apiPost).mockReset();
+		vi.mocked(apiPost).mockImplementation(() => {
+			const lauf = Promise.withResolvers();
+			unterwegs.push(lauf);
+			return lauf.promise;
+		});
+	});
+	afterEach(() => {
+		vi.mocked(apiPost).mockReset();
+		vi.mocked(apiPost).mockResolvedValue([]);
+		warenkorb.verwirf();
+	});
+
+	it('legt nichts dazu, auch wenn die Zeile wegen einer anderen noch dasteht', async () => {
+		render(BestellEntwurf);
+		await fireEvent.click(knopf('Physik 8'));
+		await fireEvent.click(knopf('Physik 8'));
+		await fireEvent.click(knopf('Chemie 9'));
+		await waitFor(() => expect(unterwegs).toHaveLength(1));
+		unterwegs[0].resolve([position(physik)]);
+		await waitFor(() => expect(unterwegs).toHaveLength(2));
+		await fireEvent.click(knopf('Physik 8'));
+		unterwegs[1].resolve([position(physik), position(chemie)]);
+
+		await waitFor(() => expect(screen.queryByRole('button', { name: /hinzufügen/ })).toBeNull());
+		expect(vi.mocked(apiPost).mock.calls.map(([, zugang]) => zugang.titel_id)).toEqual([
+			'p8',
+			'c9'
+		]);
+	});
+
+	it('gilt wieder, wenn der erste gescheitert ist', async () => {
+		render(BestellEntwurf);
+		await fireEvent.click(knopf('Physik 8'));
+		await waitFor(() => expect(unterwegs).toHaveLength(1));
+		unterwegs[0].reject(Object.assign(new Error('Server nicht erreichbar'), { handled: true }));
+
+		await waitFor(async () => {
+			await fireEvent.click(knopf('Physik 8'));
+			expect(unterwegs).toHaveLength(2);
+		});
 	});
 });
 
