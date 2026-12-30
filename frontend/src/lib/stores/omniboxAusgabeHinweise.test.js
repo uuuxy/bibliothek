@@ -212,12 +212,16 @@ describe('Theke: Hinweis am Buch', () => {
 	});
 
 	it('steht auch, wenn das Buch auf jemand anderen verbucht oder abgeschrieben war', async () => {
-		const store = neuerStore();
 		const vorbesitzer = { vorname: 'Ben', nachname: 'Test' };
-		await scanne(store, { type: 'rueckgabe', book: ENGLISCH, fremdrueckgabe: true, vorbesitzer });
-		expect(texte(store)).toEqual([SATZ]);
-		await scanne(store, { type: 'info', book: ENGLISCH, message: 'Wieder im Bestand' });
-		expect(texte(store)).toEqual([SATZ]);
+		for (const antwort of [
+			{ type: 'rueckgabe', fremdrueckgabe: true, vorbesitzer },
+			{ type: 'info', message: 'Wieder im Bestand' }
+		]) {
+			// Je Antwort ein eigener Platz: Die Zeile vom ersten Scan bliebe sonst stehen.
+			const store = neuerStore();
+			await scanne(store, { ...antwort, book: ENGLISCH });
+			expect(texte(store), antwort.type).toEqual([SATZ]);
+		}
 	});
 
 	it('nennt in der Schnellrückgabe nur das letzte Buch und geht mit ihr', async () => {

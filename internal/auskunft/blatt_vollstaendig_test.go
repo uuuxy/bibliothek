@@ -25,10 +25,12 @@ import (
 // in Berlin also schon am nächsten Tag. Ein Abschnitt, der die Zone des Servers druckt (der
 // Container läuft in UTC), nennt den Vortag und fällt auf.
 //
-// Ein Ja/Nein-Wert ist keinem Text zuzuordnen: Kippt er, muss sich das Blatt ändern.
+// Ein Ja/Nein-Wert ist keinem Prüfwert zuzuordnen: Kippt er, muss sich das Blatt ändern, und zwar in die
+// richtige Richtung (jaUndNein). „Dauerleihe“ an jeder gewöhnlichen Ausleihe wäre auch eine Änderung.
 //
 // Geprüft wird zweimal, mit und ohne die Tage, die fehlen dürfen: Ein Abschnitt, der eine Angabe nur
-// neben ihrem Tag druckt, verschweigt eine übernommene Mahnstufe ohne Tag.
+// neben ihrem Tag druckt, verschweigt eine übernommene Mahnstufe ohne Tag. Zuletzt fehlt alles, was
+// fehlen darf; das Blatt entsteht auch dann.
 func TestBlatt_DrucktJedeAngabeDerAuskunft(t *testing.T) {
 	// Ausnahmen: Pfad → Begründung. Die Angaben der Protokolleinträge (details) sind keine mehr:
 	// Das Blatt druckt jeden Schlüssel, den es nicht als Kennung des Programms oder als buchendes
@@ -74,8 +76,20 @@ func TestBlatt_DrucktJedeAngabeDerAuskunft(t *testing.T) {
 		}
 		for _, s := range w.schalter {
 			s.feld.SetBool(false)
-			wirkt[s.pfad] = wirkt[s.pfad] || drucke() != blatt
+			beiNein := drucke()
 			s.feld.SetBool(true)
+			if beiNein == blatt {
+				continue
+			}
+			wirkt[s.pfad] = true
+			worte, eigene := jaUndNein[s.pfad]
+			if !eigene {
+				worte = [2]string{"Ja", "Nein"}
+			}
+			if !stehtOefter(worte[0], blatt, beiNein) || !stehtOefter(worte[1], beiNein, blatt) {
+				t.Errorf("%s: %s steht falsch herum auf dem Blatt, oder seine Worte fehlen in jaUndNein (erwartet bei Ja %q, bei Nein %q)",
+					stand, s.pfad, worte[0], worte[1])
+			}
 		}
 	}
 	pruefe("mit allen Tagen", ausnahmen)
@@ -83,6 +97,10 @@ func TestBlatt_DrucktJedeAngabeDerAuskunft(t *testing.T) {
 		tag.SetZero()
 	}
 	pruefe("ohne Tage", ohneTag)
+	for _, z := range w.zeiger {
+		z.SetZero()
+	}
+	drucke()
 	// Ein Tag darf den Wert überdecken: „storniert am …“ steht statt „bezahlt“.
 	for _, s := range w.schalter {
 		if !wirkt[s.pfad] {
@@ -99,12 +117,28 @@ func TestBlatt_DrucktJedeAngabeDerAuskunft(t *testing.T) {
 	}
 }
 
+// jaUndNein nennt je Schalter das Wort, das bei Ja, und das, das bei Nein auf dem Blatt steht; leer heißt,
+// davon steht nichts da. Wer hier fehlt, steht als „Ja“ und „Nein“ da.
+var jaUndNein = map[string][2]string{
+	"ausleihhistorie[].ist_fremdrueckgabe":                {"gebracht", ""},
+	"ausleihhistorie[].ist_handapparat":                   {"Dauerleihe", ""},
+	"schadensfaelle[].ist_bezahlt":                        {"bezahlt", "offen"},
+	"schadensersatz_bescheide[].rueckgabe_nach_uebergabe": {"danach", ""},
+	"zugangskonto.anfragen[].erledigt":                    {"erledigt", "offen"},
+}
+
+// stehtOefter sagt, ob das Wort in a öfter steht als in b; ein leeres ist nicht gefragt.
+func stehtOefter(wort, a, b string) bool {
+	return wort == "" || strings.Count(a, wort) > strings.Count(b, wort)
+}
+
 // pruefwerte füllt die Auskunft und merkt sich, welcher Text wofür auf dem Blatt stehen muss.
 type pruefwerte struct {
 	n        int
 	erwartet []pruefwert
 	schalter []schalter
 	tage     map[string]reflect.Value // Zeiger auf Zeitpunkte: Angaben, die fehlen dürfen
+	zeiger   []reflect.Value          // alle Zeiger auf eine einzelne Angabe
 	pfade    map[string]bool
 }
 
@@ -144,6 +178,9 @@ func (w *pruefwerte) fuelle(t *testing.T, v reflect.Value, pfad string) {
 		v.Set(reflect.New(v.Type().Elem()))
 		if v.Type().Elem() == zeitTyp {
 			w.tage[pfad] = v
+		}
+		if v.Type().Elem() == zeitTyp || v.Type().Elem().Kind() != reflect.Struct {
+			w.zeiger = append(w.zeiger, v)
 		}
 		w.fuelle(t, v.Elem(), pfad)
 	case v.Kind() == reflect.Struct:
