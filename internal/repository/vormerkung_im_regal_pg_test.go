@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"bibliothek/internal/db"
 	"bibliothek/internal/testdaten"
 
 	"github.com/google/go-cmp/cmp"
@@ -167,15 +168,41 @@ func TestLadeImRegal_AeltesteZuerstUeberDieTitel(t *testing.T) {
 	}
 }
 
+// Zwei Vormerkungen mit demselben Zeitpunkt: Die Liste, die Theke und das Zurücklegen nehmen dasselbe Kind
+// zuerst. Tom hat die kleinere Kennung und steht in der Tabelle hinten, Mia vorn.
+func TestVorgemerktImRegal_GleicherZeitpunkt(t *testing.T) {
+	f := legeRegalFallAn(t, 1)
+	f.setze(t, `INSERT INTO vormerkungen (id, titel_id, schueler_id, erstellt_am) VALUES
+		('ffffffff-0000-4000-8000-000000000000', $1, $2, '2026-12-30 10:00+01'),
+		('00000000-0000-4000-8000-000000000001', $1, $3, '2026-12-30 10:00+01')`, f.titel, f.leser["Mia"], f.leser["Tom"])
+	if got := f.liste(t); got != "Tom 1" {
+		t.Errorf("LadeImRegal = %q, erwartet %q", got, "Tom 1")
+	}
+	for wer, fuerAndere := range map[string]bool{"Tom": false, "Mia": true} {
+		if got, err := IstFuerAndereVorgemerkt(t.Context(), f.pool, f.titel, f.leser[wer]); err != nil || got != fuerAndere {
+			t.Errorf("IstFuerAndereVorgemerkt(%s) = %v, %v; erwartet %v", wer, got, err, fuerAndere)
+		}
+	}
+	tx, err := f.pool.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Verwerfe(context.Background(), tx)
+	naechste, da, err := SperreNaechsteWartendeVormerkung(t.Context(), tx, f.titel, nil)
+	if err != nil || !da || naechste.Vorname != "Tom" {
+		t.Errorf("SperreNaechsteWartendeVormerkung = %+v, %v, %v; erwartet Tom", naechste, da, err)
+	}
+}
+
 // Die Zeile sagt, was zu holen ist, für wen und wo es steht. Genannt wird zuerst ein Exemplar, das an
-// seinem Platz nach der Signatur des Titels steht, nicht das im Klassenzimmer.
+// seinem Platz nach der Signatur des Titels steht, dann eins unter eigener Signatur, zuletzt das im
+// Klassenzimmer.
 func TestLadeImRegal_SagtWoEsSteht(t *testing.T) {
-	f := legeRegalFallAn(t, 2)
+	f := legeRegalFallAn(t, 3)
 	f.setze(t, `UPDATE buecher_titel SET isbn = '9783551551672', cover_url = '/uploads/covers/regal.webp' WHERE id = $1`, f.titel)
 	f.setze(t, `UPDATE buecher_exemplare SET standort = 'Raum 12' WHERE id = $1`, f.exemplare[0])
-	f.merkeVor(t, "Mia", "Tom")
-	// Das zweite steht unter einer eigenen Signatur.
 	f.setze(t, `UPDATE buecher_exemplare SET signatur = 'Eng' WHERE id = $1`, f.exemplare[1])
+	f.merkeVor(t, "Mia", "Tom", "Ben")
 
 	liste, err := f.abfragen.LadeImRegal(t.Context(), f.konto)
 	if err != nil {
@@ -183,10 +210,11 @@ func TestLadeImRegal_SagtWoEsSteht(t *testing.T) {
 	}
 	zeile := VormerkungImRegal{TitelID: f.titel, Titel: "Regalbuch", ISBN: "9783551551672",
 		CoverURL: "/uploads/covers/regal.webp", Klasse: "06B"}
-	mia, tom := zeile, zeile
-	mia.SchuelerName, mia.Signatur, mia.Verfuegbar = "Mia Test", "Eng", 2
-	tom.SchuelerName, tom.Signatur, tom.Standort, tom.Verfuegbar = "Tom Test", "Rega", "Raum 12", 1
-	if diff := cmp.Diff([]VormerkungImRegal{mia, tom}, liste,
+	mia, tom, ben := zeile, zeile, zeile
+	mia.SchuelerName, mia.Signatur, mia.Verfuegbar = "Mia Test", "Rega", 3
+	tom.SchuelerName, tom.Signatur, tom.Verfuegbar = "Tom Test", "Eng", 2
+	ben.SchuelerName, ben.Signatur, ben.Standort, ben.Verfuegbar = "Ben Test", "Rega", "Raum 12", 1
+	if diff := cmp.Diff([]VormerkungImRegal{mia, tom, ben}, liste,
 		cmpopts.IgnoreFields(VormerkungImRegal{}, "ID", "ErstelltAm")); diff != "" {
 		t.Errorf("LadeImRegal (-erwartet +ist):\n%s", diff)
 	}

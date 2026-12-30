@@ -150,6 +150,21 @@ describe('Scan während der laufenden Buchung', () => {
 		expect(theke.aktiverLeser).toBeNull();
 	});
 
+	it('geht ohne offene Akte weiter, wenn ein abgeschriebenes Buch im Stapel lag', async () => {
+		const theke = neueTheke();
+		theke.schalteSchnellrueckgabe(true);
+		const erstes = haltendeBuchung();
+		vi.mocked(apiClient.post).mockResolvedValue(RUECKGABE);
+
+		const laeuft = scanne(theke, 'B-1');
+		scanne(theke, 'B-2');
+		erstes.beantworte(antwort({ type: 'info', book: BUCH, message: 'Buch reaktiviert' }));
+		await laeuft;
+
+		expect(gebuchteNummern()).toEqual(['B-1', 'B-2']);
+		expect(theke.rueckmeldung.fehler).toBe('');
+	});
+
 	it('verwirft dieselbe Nummer, solange sie gebucht wird', async () => {
 		const theke = neueTheke();
 		theke.aktiverLeser = MIA;
@@ -296,14 +311,17 @@ describe('Die Reihe hält an, und was wartet, wird genannt', () => {
 		expect(theke.scanfeldBereit(), 'die Rückfrage behält die Tastatur').toBe(false);
 	});
 
-	it('nach einer Vormerkung, auch wenn die Rückgabe gebucht ist', async () => {
+	it.each([
+		['auch wenn die Rückgabe gebucht ist', { type: 'rueckgabe', student: MIA }],
+		['wenn das Buch aus dem Regal kam', { type: 'abholfach' }]
+	])('nach einer Vormerkung, %s', async (_, daten) => {
 		const theke = neueTheke();
 		theke.schalteSchnellrueckgabe(true);
 		const buch = haltendeBuchung();
 
 		const laeuft = scanne(theke, 'B-1');
 		scanne(theke, 'B-2');
-		buch.beantworte(antwort({ type: 'rueckgabe', book: BUCH, student: MIA, has_vormerkung: true }));
+		buch.beantworte(antwort({ book: BUCH, has_vormerkung: true, ...daten }));
 		await laeuft;
 
 		expect(theke.vormerkungHinweis).not.toBeNull();
@@ -313,7 +331,11 @@ describe('Die Reihe hält an, und was wartet, wird genannt', () => {
 
 	it.each([
 		['einer Fremdrückgabe', { type: 'rueckgabe', fremdrueckgabe: true, vorbesitzer: TOM }],
-		['der Rückkehr eines abgeschriebenen Buchs', { type: 'info', message: 'Buch reaktiviert' }]
+		['der Rückkehr eines abgeschriebenen Buchs', { type: 'info', message: 'Buch reaktiviert' }],
+		[
+			'einem Buch, das für ein anderes Kind zurückliegt',
+			{ type: 'abholfach', has_vormerkung: true }
+		]
 	])('nach %s: Ihre Hinweiszeile bleibt stehen', async (_, daten) => {
 		const theke = neueTheke();
 		theke.aktiverLeser = MIA;
