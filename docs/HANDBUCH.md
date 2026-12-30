@@ -442,7 +442,7 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   verlangt es die Arbeitshilfe), an heißt der Preis, den die Schule damals bezahlt hat.
 - **Datenverwaltung:** Der Listenimport legt Titel samt Exemplaren mit B-Nummern an, in der Reihenfolge
   der Liste und höchstens 5.000 je Titel und 200.000 je Liste; ein zweiter Klick mit derselben Datei legt
-  nichts doppelt an.
+  nichts doppelt an. Eine Zeile ohne ISBN legt er nicht an und zählt sie als fehlgeschlagen.
 - **Sicherung:** Vorgabe ist aus, weil der Server der Schule selbst gesichert wird. An heißt
   verschlüsselte Nachtsicherung mit wöchentlicher Probe; aus heißt, ältere Stände werden nach der
   Aufbewahrung gelöscht.
