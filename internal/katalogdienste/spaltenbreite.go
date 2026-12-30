@@ -15,9 +15,9 @@ const spaltenbreite = 255
 // die Breite ihrer Spalten; sonst scheiterte das Anlegen des Titels an einer von ihnen. Eine zu
 // lange Angabe bleibt draußen. Der Titel wird gekürzt: Die DNB führt bei manchem Buch den Werbetext
 // des Verlags als Zusatz zum Titel, und ohne Titel gäbe es das Buch nicht.
-func (m *MetadatenErgebnis) passeInDieSpaltenEin() {
-	m.Titel = pdfzeichen.KuerzeAufZeichen(repository.TiteltextNormalform(m.Titel), spaltenbreite)
-	for _, angabe := range []*string{&m.Untertitel, &m.Autor, &m.Verlag, &m.Reihe, &m.Sprache} {
+func (e *MetadatenErgebnis) passeInDieSpaltenEin() {
+	e.Titel = pdfzeichen.KuerzeAufZeichen(repository.TiteltextNormalform(e.Titel), spaltenbreite)
+	for _, angabe := range []*string{&e.Untertitel, &e.Autor, &e.Verlag, &e.Reihe, &e.Sprache} {
 		*angabe = repository.TiteltextNormalform(*angabe)
 		if utf8.RuneCountInString(*angabe) > spaltenbreite {
 			*angabe = ""
