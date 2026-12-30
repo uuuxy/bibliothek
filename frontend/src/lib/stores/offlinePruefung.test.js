@@ -33,3 +33,30 @@ describe('zuPruefendeFuer: das Buch kam am Netz zurück', () => {
 		expect(pruefe('rueckgabe', { aufsicht_informieren: AUFSICHT })).toEqual([aufsicht]);
 	});
 });
+
+// Am Netz ging das Buch an ein Kind, das es vorgemerkt hat, die Antwort kam nicht an: Die Theke hat den
+// Hinweis nie gezeigt.
+describe('zuPruefendeFuer: das Buch ging am Netz an einen Wartenden', () => {
+	/** @param {string} art @param {string} type */
+	const pruefe = (art, type) =>
+		zuPruefendeFuer(/** @type {any} */ ({ art, barcode: 'B-1', leser_id: 's1' }), {
+			ergebnis: 'bereits_gebucht',
+			daten: { type, has_vormerkung: true, vormerkung_user: 'Ben Zweiter, 07B' }
+		}).map((p) => p.meldung);
+	const INS_FACH = 'Vorgemerkt für Ben Zweiter, 07B: nicht ins Regal stellen, ins Abholfach legen';
+
+	it.each(['rueckgabe', 'abholfach', 'info'])('„%s“ sagt, wohin es gehört', (type) => {
+		expect(pruefe('rueckgabe', type)).toEqual([INS_FACH]);
+	});
+
+	it('wollte der Scan es ausleihen, sagt die Meldung auch, dass die Ausleihe fehlt', () => {
+		expect(pruefe('ausleihe', 'abholfach')).toEqual([
+			'ist für jemand anderen vorgemerkt, ausgeliehen ist es nicht',
+			INS_FACH
+		]);
+		expect(pruefe('ausleihe', 'info')).toEqual([
+			'war abgeschrieben und ist wieder im Umlauf, ausgeliehen ist es nicht',
+			INS_FACH
+		]);
+	});
+});

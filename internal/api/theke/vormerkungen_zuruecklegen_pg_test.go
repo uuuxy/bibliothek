@@ -82,6 +82,54 @@ func TestZuruecklegen_DerselbeScanZweimalGesendet(t *testing.T) {
 	}
 }
 
+// Am Netz geht das Buch an Ben, aus dem Regal oder als Fund eines Verlusts, und die Antwort kommt nicht an.
+// Beim Nachbuchen ist der Scan damit schon gebucht, nicht „veraltet“, und die Meldung sagt einmal, wohin das
+// Buch gehört. Wollte Anna es ausleihen, steht sie dabei: Sie hat es vielleicht mitgenommen, ohne Ausleihe.
+func TestNachbuchen_FuerEinenWartendenAmNetzIstSchonGebucht(t *testing.T) {
+	for _, f := range []struct{ art, absicht, ergebnis, davor string }{
+		{"abholfach", "rueckgabe", repository.NachbuchZurueckgegeben, ""},
+		{"abholfach", "ausleihe", repository.NachbuchNichtGebucht, ""},
+		{"info", "rueckgabe", repository.NachbuchNurReaktiviert, "Buch reaktiviert. "},
+		{"info", "ausleihe", repository.NachbuchNurReaktiviert, "Buch reaktiviert. Ausgeliehen ist es nicht. "},
+	} {
+		t.Run(f.art+" "+f.absicht, func(t *testing.T) {
+			w := baueAbholfachWelt(t)
+			w.merkeVor(t, w.ben, "")
+			if _, err := w.pool.Exec(t.Context(), `UPDATE buecher_exemplare SET ist_ausleihbar = false
+				WHERE id = $1 OR $2`, w.zweiterID, f.art == "info"); err != nil {
+				t.Fatal(err)
+			}
+			k, person := uuid.NewString(), ""
+			e := w.eintrag(k, f.absicht, nil, time.Now())
+			if f.absicht == "ausleihe" {
+				person = w.anna
+				e = w.eintrag(k, f.absicht, &w.anna, time.Now())
+			}
+			if code, r := w.onlineScan(t, k, person); code != http.StatusOK || r.Art != f.art {
+				t.Fatalf("Scan am Netz: %d %q, erwartet %q", code, r.Art, f.art)
+			}
+
+			for range 2 {
+				erg := w.nachbuchen(t, e)[0]
+				if erg.Ergebnis != nachbuchBereitsGebucht || erg.Daten == nil || erg.Daten.VorgemerktFuer != "Ben Zweiter, 07B" {
+					t.Fatalf("Nachbuchen: %+v, erwartet bereits_gebucht mit der Antwort vom Netz", erg)
+				}
+			}
+			var ergebnis, grund, ausleiher string
+			if err := w.pool.QueryRow(t.Context(), `SELECT ergebnis, grund, coalesce(ausleiher_schueler_id::text, '')
+				FROM nachbuch_meldungen WHERE idempotency_key = $1`, k).Scan(&ergebnis, &grund, &ausleiher); err != nil {
+				t.Fatalf("Meldung lesen: %v", err)
+			}
+			if want := f.davor + aufgabeAbholfach; ergebnis != f.ergebnis || grund != want || ausleiher != person {
+				t.Errorf("Meldung %q, %q, Person %q; erwartet %q, %q, %q", ergebnis, grund, ausleiher, f.ergebnis, want, person)
+			}
+			if n, _ := w.offen(t); n != 0 {
+				t.Errorf("%d offene Ausleihen, erwartet keine", n)
+			}
+		})
+	}
+}
+
 // War der Server weg, hat Anna das letzte Buch schon mitgenommen, obwohl Ben es vorgemerkt hat. Das
 // Nachbuchen schreibt es ihr zu: Es ist aus dem Haus. Ben bekommt das nächste.
 func TestNachbuchen_VerleihtDasLetzteAuchWennJemandWartet(t *testing.T) {

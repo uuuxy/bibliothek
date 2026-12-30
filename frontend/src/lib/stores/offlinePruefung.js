@@ -4,6 +4,11 @@ import { abholfachSatz, regalfreigabeSatz } from '../utils/abholfach.js';
 
 /** @type {Record<string, string>} */
 const TYPNAME = { ausleihe: 'Ausleihe', rueckgabe: 'Rückgabe' };
+/** Am Netz angenommen, aber nicht ausgeliehen. @type {Record<string, string>} */
+const OHNE_AUSLEIHE = {
+	info: 'war abgeschrieben und ist wieder im Umlauf, ausgeliehen ist es nicht',
+	abholfach: 'ist für jemand anderen vorgemerkt, ausgeliehen ist es nicht'
+};
 /** @param {string | undefined} typ */
 const nenne = (typ) => TYPNAME[typ ?? ''] ?? (typ ? `„${typ}“` : 'nichts');
 
@@ -19,8 +24,9 @@ const nenne = (typ) => TYPNAME[typ ?? ''] ?? (typ ? `„${typ}“` : 'nichts');
 //     der damals durchkam, ohne dass die Theke die Antwort noch sah. Keine Abweichung ist
 //     die Rueckgabe eines Scans mit Person: Das Buch lag schon auf ihrem Konto, und am Netz
 //     haette derselbe Scan es ebenso zurueckgenommen.
-//   - Hat der Online-Versand ein abgeschriebenes Buch nur zurückgeholt (`info`), fehlt einem Scan
-//     mit Person die Ausleihe; eine Rückgabe ist damit erledigt.
+//   - Hat der Online-Versand ein abgeschriebenes Buch nur zurückgeholt (`info`) oder eins aus dem
+//     Regal für jemand anderen zurückgelegt (`abholfach`), fehlt einem Scan mit Person die Ausleihe;
+//     eine Rückgabe ist damit erledigt.
 //   - `offeneAufgaben` sind keine Meldungen, sondern Arbeit: Das Buch gehört ins Abholfach, ein
 //     reserviertes zurück ins Regal, oder es stand auf einem Bescheid, der schon bei der
 //     Schulaufsicht liegt.
@@ -46,12 +52,9 @@ export function zuPruefendeFuer(posten, erg) {
 		const gebucht = erg.daten?.type;
 		const mitPerson = Boolean(posten.leser_id || posten.ausweis_barcode);
 		const wieAmNetz = posten.art === 'ausleihe' && gebucht === 'rueckgabe' && mitPerson;
-		if (gebucht === 'info') {
+		if (OHNE_AUSLEIHE[gebucht]) {
 			if (posten.art === 'ausleihe') {
-				pruefen.push({
-					barcode: posten.barcode,
-					meldung: 'war abgeschrieben und ist wieder im Umlauf, ausgeliehen ist es nicht'
-				});
+				pruefen.push({ barcode: posten.barcode, meldung: OHNE_AUSLEIHE[gebucht] });
 			}
 		} else if (gebucht && gebucht !== posten.art && !wieAmNetz) {
 			pruefen.push({
@@ -70,9 +73,10 @@ export function zuPruefendeFuer(posten, erg) {
 /** @param {any} erg @returns {string[]} */
 function offeneAufgaben(erg) {
 	const daten = erg.daten ?? {};
-	const zurueck = daten.type === 'rueckgabe' && daten.has_vormerkung;
+	// Eine Ausleihe hat das Buch dem mitgegeben, für den es bereitlag.
+	const wartet = daten.has_vormerkung && daten.type !== 'ausleihe';
 	return [
-		zurueck || erg.abholfach_fuer ? abholfachSatz(erg.abholfach_fuer || daten.vormerkung_user) : '',
+		wartet || erg.abholfach_fuer ? abholfachSatz(erg.abholfach_fuer || daten.vormerkung_user) : '',
 		regalfreigabeSatz(daten),
 		erg.aufsicht_informieren || daten.aufsicht_informieren || ''
 	].filter(Boolean);

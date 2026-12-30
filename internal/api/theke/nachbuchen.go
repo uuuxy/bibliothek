@@ -267,22 +267,29 @@ func (t *Tueren) meldeBereitsGebucht(ctx context.Context, e nachbuchEintrag, erg
 	d := erg.Daten
 	m := repository.NachbuchMeldungEingabe{IdempotenzSchluessel: e.Schluessel, Barcode: e.Barcode,
 		Ergebnis: repository.NachbuchZurueckgegeben, GescanntAm: e.GescanntAm.Add(uhrVersatz)}
-	aufgabe := service.AbholfachAufgabe(d.HatVormerkung, d.RegalfreigabeBarcode, d.AbholfachJetztFuer != "")
-	switch d.Art {
-	case "ausleihe":
-		m.Ergebnis = repository.NachbuchAusgeliehen
-	case "info":
-		// Die Person steht dabei: Das Buch ist bei ihr, ohne Ausleihe.
-		m.Ergebnis, aufgabe = repository.NachbuchNurReaktiviert, d.Meldung
-		if e.Absicht == service.NachbuchAbsichtAusleihe {
-			aufgabe = service.VerbindeSaetze(d.Meldung, "Ausgeliehen ist es nicht.")
-			m.AusweisText = e.AusweisBarcode
-			if e.LeserID != nil && *e.LeserID != "" {
-				m.AusleiherSchuelerID = e.LeserID
-			}
+	// Wollte der Scan ausleihen und kam das Buch nur zurück („info") oder ging an einen Wartenden
+	// („abholfach"), hat die Person es ohne Ausleihe: Sie steht dabei.
+	ausleiheFehlt := e.Absicht == service.NachbuchAbsichtAusleihe && (d.Art == "info" || d.Art == "abholfach")
+	if ausleiheFehlt {
+		m.AusweisText = e.AusweisBarcode
+		if e.LeserID != nil && *e.LeserID != "" {
+			m.AusleiherSchuelerID = e.LeserID
 		}
 	}
-	if m.Grund = service.VerbindeSaetze(aufgabe, d.AufsichtInformieren); m.Grund == "" {
+	var rueckkehr string
+	switch {
+	case d.Art == "ausleihe":
+		m.Ergebnis = repository.NachbuchAusgeliehen
+	case d.Art == "info":
+		m.Ergebnis, rueckkehr = repository.NachbuchNurReaktiviert, d.Meldung
+		if ausleiheFehlt {
+			rueckkehr = service.VerbindeSaetze(d.Meldung, "Ausgeliehen ist es nicht.")
+		}
+	case ausleiheFehlt:
+		m.Ergebnis = repository.NachbuchNichtGebucht
+	}
+	abholfach := service.AbholfachAufgabe(d.HatVormerkung, d.RegalfreigabeBarcode, d.AbholfachJetztFuer != "")
+	if m.Grund = service.VerbindeSaetze(rueckkehr, abholfach, d.AufsichtInformieren); m.Grund == "" {
 		return
 	}
 	if d.Exemplar != nil {
