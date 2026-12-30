@@ -391,6 +391,15 @@ func TestBestimmeFrist_DatenbankfehlerNimmtFesteWerte(t *testing.T) {
 	if !got.Equal(want) {
 		t.Errorf("Notfall-Default soll 21 Tage sein = %v, erwartet %v", got, want)
 	}
+
+	// Die Abschlussklasse geht auch dann mit den Sommerferien, die im Programm stehen.
+	mock.ExpectQuery("SELECT schluessel, wert FROM system_einstellungen").
+		WillReturnError(errors.New("db down"))
+	svc.jetzt = func() time.Time { return time.Date(2027, time.June, 14, 10, 0, 0, 0, schulzeit.Zone()) }
+	got, err = svc.bestimmeFrist(context.Background(), exemplar, "10R1")
+	if want = time.Date(2027, time.June, 25, 23, 59, 59, 0, schulzeit.Zone()); err != nil || !got.Equal(want) {
+		t.Errorf("Abschlussklasse bei DB-Ausfall: %v (%v), erwartet der letzte Schultag %v", got, err, want)
+	}
 }
 
 // Eine Zeile ohne Wert (etwa ein nie gesetztes ferien_leseclub_zieldatum) und eine mit leerem

@@ -39,7 +39,7 @@ func (t *Tueren) KontoauszugPDF() http.HandlerFunc {
 		idText := r.PathValue("schueler_id")
 		schuelerID, err := uuid.Parse(idText)
 		if err != nil {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, tuer.MeldungSchuelerKennungUngueltig, err)
+			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, tuer.MeldungLeserKennungUngueltig, err)
 			return
 		}
 

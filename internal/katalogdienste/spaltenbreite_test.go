@@ -4,10 +4,28 @@ import (
 	"context"
 	"io"
 	"net/http"
+	"os"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"unicode/utf8"
 )
+
+// Die Breite, auf die der Dienst kürzt, ist die der sechs Spalten.
+func TestSpaltenbreite_StehtSoImSchema(t *testing.T) {
+	schema, err := os.ReadFile("../../schema.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, ab, _ := strings.Cut(string(schema), "CREATE TABLE buecher_titel (")
+	tabelle, _, _ := strings.Cut(ab, "\n);")
+	for _, spalte := range []string{"titel", "untertitel", "autor", "verlag", "reihe", "sprache"} {
+		if !regexp.MustCompile(`(?m)^\s+` + spalte + `\s+VARCHAR\(` + strconv.Itoa(spaltenbreite) + `\)`).MatchString(tabelle) {
+			t.Errorf("buecher_titel.%s ist nicht VARCHAR(%d)", spalte, spaltenbreite)
+		}
+	}
+}
 
 // dienst antwortet als DNB oder, wenn deren Antwort leer ist, als Google Books; Cover gibt es keine.
 func dienst(dnb, google string) *MetadatenClient {

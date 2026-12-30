@@ -14,6 +14,9 @@ describe('Hinweise zu einem ausgegebenen Schulbuch', () => {
 		expect(klassenHinweisText({ klasse: '08G1', mit_buechern: 19, kinder: 28 }, 'Mathe 7')).toBe(
 			'„Mathe 7“ hat sonst niemand in der 08G1. 19 von 28 Kindern haben ihre Schulbücher schon.'
 		);
+		expect(klassenHinweisText({ klasse: '08G1', mit_buechern: 1, kinder: 2 }, 'Mathe 7')).toBe(
+			'„Mathe 7“ hat sonst niemand in der 08G1. 1 von 2 Kindern hat seine Schulbücher schon.'
+		);
 	});
 
 	it('nennt beim doppelten Buch das Kind und wie oft es das Buch hat, ohne Vornamen „Das Kind“', () => {

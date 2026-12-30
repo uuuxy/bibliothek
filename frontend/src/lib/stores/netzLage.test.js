@@ -31,7 +31,12 @@ describe('netzLage', () => {
 		await probeFertig();
 		await Promise.resolve();
 		expect(netz.offline).toBe(false);
-		expect(vi.mocked(fetch).mock.calls[0][0]).toBe('/health');
+		// Eine Antwort aus dem Speicher des Browsers sagte nichts über den Server, und ein Netz ohne Weg
+		// nach draußen antwortet gar nicht.
+		expect(fetch).toHaveBeenCalledWith(
+			'/health',
+			expect.objectContaining({ cache: 'no-store', signal: expect.any(AbortSignal) })
+		);
 	});
 
 	it('Browser meldet offline, /health antwortet nicht: offline', async () => {

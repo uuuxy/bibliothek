@@ -58,12 +58,12 @@ const CacheControlUnveraenderlich = "public, max-age=31536000"
 
 // Meldungen, die mehrere Türen wörtlich gleich ausgeben.
 const (
-	MeldungIDLeer                   = "Die Kennung fehlt"
-	MeldungEinstellungenUnlesbar    = "Einstellungen konnten nicht gelesen werden"
-	MeldungTitelNichtGefunden       = "Titel nicht gefunden"
-	MeldungSchuelerKennungUngueltig = "Die Kennung des Schülers ist ungültig"
-	MeldungAnfangKeinDatum          = "Der Anfang des Zeitraums muss ein Datum der Form JJJJ-MM-TT sein"
-	MeldungEndeKeinDatum            = "Das Ende des Zeitraums muss ein Datum der Form JJJJ-MM-TT sein"
+	MeldungIDLeer                = "Die Kennung fehlt"
+	MeldungEinstellungenUnlesbar = "Einstellungen konnten nicht gelesen werden"
+	MeldungTitelNichtGefunden    = "Titel nicht gefunden"
+	MeldungLeserKennungUngueltig = "Die Kennung des Lesers ist ungültig"
+	MeldungAnfangKeinDatum       = "Der Anfang des Zeitraums muss ein Datum der Form JJJJ-MM-TT sein"
+	MeldungEndeKeinDatum         = "Das Ende des Zeitraums muss ein Datum der Form JJJJ-MM-TT sein"
 )
 
 // MeldungFristSteht antwortet auf ein Verlängern, wenn am Server schon eine andere Frist steht als die,
