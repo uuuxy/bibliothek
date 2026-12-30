@@ -1859,9 +1859,11 @@ nicht verdeckt, und ohne Netz sperrt auch der Inaktivitäts-Wächter nicht (aufg
 am Server, und der ist dann nicht erreichbar). Dasselbe gilt, wenn nur das Programm am Server oder
 seine Datenbank steht: Der Browser meldet dann weiter Netz, deshalb fragt der Wächter vor dem Sperren
 den Server (`/health`) und ohne Antwort jede Minute noch einmal. Fällt der Server erst aus, wenn schon
-gesperrt ist, bleibt es dabei, bis er zurück ist; der Sperrbildschirm sagt es. Geleert wird die Theke
-weiter. War die Sperre fällig, wenn die Verbindung zurückkommt, überträgt der Rechner erst die
-Warteschlange und sperrt dann. Wer seither an der Theke gescannt hat, wird nicht gesperrt.
+gesperrt ist, bleibt es dabei, bis er zurück ist; der Sperrbildschirm sagt es. Dasselbe gilt für einen
+Rechner, der über die Frist hinaus schlief: Seine erste Eingabe sperrt sofort, auf eine Antwort des
+Servers kann sie nicht warten. Geleert wird die Theke weiter. War die Sperre fällig, wenn die Verbindung
+zurückkommt, überträgt der Rechner erst die Warteschlange und sperrt dann. Wer seither an der Theke
+gescannt hat, wird nicht gesperrt.
 
 Die Warteschlange teilen sich alle Fenster des Browsers: Jedes zeigt, was wartet, auch nach dem
 Neuladen auf der Anmeldeseite, fragt vor dem Schließen nach und schickt es vor seinem nächsten Scan
