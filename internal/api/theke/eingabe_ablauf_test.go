@@ -92,9 +92,13 @@ func TestAusleiheAnDerTheke(t *testing.T) {
 			AddRow("max_ausleihen_schueler", testdaten.ZeigerAuf("5")).
 			AddRow("standard_ausleihfrist_tage", testdaten.ZeigerAuf("14")))
 	// Liegt das Exemplar für jemanden bereit?
-	mock.ExpectQuery("SELECT v.schueler_id, s.vorname, s.nachname FROM vormerkungen v JOIN schueler s ON v.schueler_id = s.id WHERE v.bereitgestellt_exemplar_id = \\$1 AND v.status = 'abholbereit' AND v.bereitgestellt_bis > CURRENT_TIMESTAMP").
+	mock.ExpectQuery("SELECT v.schueler_id, s.vorname, s.nachname, COALESCE\\(s.klasse, ''\\) FROM vormerkungen v JOIN schueler s ON v.schueler_id = s.id WHERE v.bereitgestellt_exemplar_id = \\$1 AND v.status = 'abholbereit' AND v.bereitgestellt_bis > CURRENT_TIMESTAMP").
 		WithArgs(exemplar.ID).
-		WillReturnRows(pgxmock.NewRows([]string{"schueler_id", "vorname", "nachname"}))
+		WillReturnRows(pgxmock.NewRows([]string{"schueler_id", "vorname", "nachname", "klasse"}))
+	// Warten vor dem Leser andere auf die letzten Exemplare des Titels?
+	mock.ExpectQuery("FROM vormerkungen v JOIN schueler s ON s.id = v.schueler_id LEFT JOIN vormerkungen eigene").
+		WithArgs(exemplar.TitelID, studentID).
+		WillReturnRows(pgxmock.NewRows([]string{"fuer_andere"}).AddRow(false))
 
 	// Die Ausleihe (AusleihAbfragen.LegeAn).
 	mock.ExpectQuery("INSERT INTO ausleihen").

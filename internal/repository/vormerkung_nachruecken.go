@@ -42,7 +42,7 @@ func bedieneNaechstenWartenden(ctx context.Context, db SpurenDatenbank, exemplar
 			SELECT v.id FROM vormerkungen v JOIN schueler s ON v.schueler_id = s.id
 			WHERE v.titel_id = $2 AND v.status = 'wartend'
 			  AND `+sqlWartenderDarfAbholen+`
-			ORDER BY v.erstellt_am ASC LIMIT 1
+			ORDER BY v.erstellt_am, v.id LIMIT 1
 			FOR UPDATE OF v SKIP LOCKED
 		)
 		AND EXISTS (

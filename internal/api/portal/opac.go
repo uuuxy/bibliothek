@@ -35,9 +35,12 @@ type OPACTitel struct {
 	Sprache    string `json:"sprache,omitempty"` // fehlt am nur deutschen Buch
 	Verfuegbar int    `json:"verfuegbar"`        // Exemplare, die gerade ausleihbar sind
 	Gesamt     int    `json:"gesamt"`            // alle Exemplare
-	// Vormerkbar: Keins ist frei, aber auf eins lässt sich warten. Sind alle gesperrt, wartete ein
-	// Schüler vergeblich.
+	// Vormerkbar: Ein Schüler kann es sich zurücklegen lassen oder darauf warten. Sind alle gesperrt,
+	// wartete er vergeblich.
 	Vormerkbar bool `json:"vormerkbar"`
+	// Vorgemerkt: Keins ist verfügbar, obwohl keins verliehen ist. Was da ist, liegt für andere
+	// zurück.
+	Vorgemerkt bool `json:"vorgemerkt"`
 	// ZurueckBis ist der Tag (JJJJ-MM-TT), bis zu dem das nächste Exemplar zurück sein soll. Er fehlt,
 	// solange eins frei ist, und wenn der Tag vorbei ist.
 	ZurueckBis string `json:"zurueck_bis,omitempty"`
@@ -49,7 +52,8 @@ func opacTitelAus(t repository.KatalogTreffer) OPACTitel {
 		ID: t.ID, Titel: t.Titel, Autor: t.Autor, ISBN: t.ISBN, CoverURL: t.CoverURL,
 		Reihe: t.Reihe, Sprache: t.Sprache,
 		Verfuegbar: t.Verfuegbar, Gesamt: t.Gesamt,
-		Vormerkbar: t.Verfuegbar == 0 && t.Erwartbar > 0,
+		Vormerkbar: t.Erwartbar > 0,
+		Vorgemerkt: t.Verfuegbar == 0 && t.Verliehen == 0 && t.Erwartbar > t.ImZulauf,
 	}
 	if t.Verfuegbar == 0 && t.ZurueckBis != nil {
 		titel.ZurueckBis = t.ZurueckBis.In(schulzeit.Zone()).Format(time.DateOnly)

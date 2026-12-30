@@ -72,6 +72,8 @@ func TestEingabeVerarbeiten_RundrufBeiAusleiheUndRueckgabe(t *testing.T) {
 		{"einem gescannten Ausweis", &service.OmniboxErgebnis{Art: "student"}},
 		{"einem Hinweis ohne Buchung", &service.OmniboxErgebnis{Art: "info", Exemplar: buch}},
 		{"der Auskunft zu einem Gerät", &service.OmniboxErgebnis{Art: "geraet_check", Geraet: geraet}},
+		{"dem zweiten Scan eines Buchs, das schon im Abholfach liegt",
+			&service.OmniboxErgebnis{Art: "abholfach", Exemplar: buch, HatVormerkung: true, LagSchonImAbholfach: true}},
 	} {
 		if rundrufe := rundrufeNach(scan(f.ergebnis)); len(rundrufe) != 0 {
 			t.Errorf("nach %s: Rundrufe %q — erwartet keinen", f.name, rundrufe)
@@ -96,6 +98,8 @@ func TestEingabeVerarbeiten_RundrufBeiAusleiheUndRueckgabe(t *testing.T) {
 			&service.OmniboxErgebnis{Art: "ausleihe", Exemplar: buch, Leser: leser, AbholfachJetztFuer: "Ben, 8G2"}},
 		{"der Rückkehr eines gesperrten Buchs für einen Wartenden",
 			&service.OmniboxErgebnis{Art: "info", Exemplar: buch, HatVormerkung: true}},
+		{"dem Zurücklegen eines Buchs aus dem Regal",
+			&service.OmniboxErgebnis{Art: "abholfach", Exemplar: buch, HatVormerkung: true}},
 	} {
 		if rundrufe := rundrufeNach(scan(f.ergebnis)); len(rundrufe) != 1 ||
 			!strings.Contains(rundrufe[0], `"event":"aenderung"`) || strings.Contains(rundrufe[0], "student_id") {

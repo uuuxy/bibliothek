@@ -207,8 +207,6 @@ func TestSchuelerkonto_AnmeldenSehenVormerkenLoeschen(t *testing.T) {
 		t.Errorf("Vormerkungen = %v, erwartet „Bei Tom“", vormerkungen)
 	}
 
-	frei := testdaten.LegeTitelAn(t, f.pool, "Steht im Regal")
-	testdaten.LegeExemplarAn(t, f.pool, frei, "SK-FREI", true, "")
 	lernmittel := testdaten.LegeLernmittelAn(t, f.pool, "Schulbuch 7")
 	for _, fall := range []struct {
 		name, titelID string
@@ -217,7 +215,6 @@ func TestSchuelerkonto_AnmeldenSehenVormerkenLoeschen(t *testing.T) {
 	}{
 		{"zweimal", fremdes, http.StatusConflict, "Dieses Buch hast du schon vorgemerkt"},
 		{"selbst ausgeliehen", eigenes, http.StatusConflict, "Dieses Buch hast du schon ausgeliehen"},
-		{"steht im Regal", frei, http.StatusConflict, "Das Buch ist wieder da. Du kannst es in der Bibliothek ausleihen."},
 		{"nicht im Katalog", lernmittel, http.StatusNotFound, "Dieses Buch steht nicht mehr im Katalog"},
 	} {
 		rec := merkeVor(fall.titelID)
@@ -319,30 +316,34 @@ func TestSchuelerkonto_Verlaengern(t *testing.T) {
 	}
 }
 
-// Die Seite bietet „Vormerken“ genau dort an, wo die Tür es annimmt: wenn kein Exemplar frei ist und
-// auf eins zu warten ist. Sind alle gesperrt, wartete das Kind vergeblich.
+// Die Seite bietet „Vormerken“ genau dort an, wo die Tür es annimmt: wenn ein Exemplar im Regal steht
+// oder auf eins zu warten ist. Sind alle gesperrt, wartete das Kind vergeblich. „Vorgemerkt“ heißt ein
+// Buch, das niemand ausgeliehen hat und das doch für andere zurückliegt.
 func TestSchuelerkonto_VormerkbarIstWasDieTuerAnnimmt(t *testing.T) {
 	f := legeSchuelerkontoFallAn(t)
 	tom := testdaten.LegeSchuelerAn(t, f.pool, "SK-TOM", "Tom", "07A")
 	token := f.meldeAn(t)
 	const frei, verliehen, gesperrt, bestellt = "frei", "verliehen", "gesperrt", "bestellt"
-	const abholfach, ausgesondert = "im Abholfach", "ausgesondert"
+	const abholfach, ausgesondert, fuerTom = "im Abholfach", "ausgesondert", "für Tom zurückzulegen"
 	const vergeblich = "Dieses Buch ist zurzeit nicht ausleihbar"
 	for i, fall := range []struct {
-		exemplare  []string
-		vormerkbar bool
-		meldung    string
+		exemplare              []string
+		vormerkbar, vorgemerkt bool
+		meldung                string
 	}{
-		{[]string{frei}, false, "Das Buch ist wieder da. Du kannst es in der Bibliothek ausleihen."},
-		{[]string{frei, verliehen}, false, "Das Buch ist wieder da. Du kannst es in der Bibliothek ausleihen."},
-		{[]string{verliehen}, true, ""},
-		{[]string{abholfach}, true, ""},
-		{[]string{gesperrt}, false, vergeblich},
-		{[]string{gesperrt, verliehen}, true, ""},
-		{[]string{gesperrt, bestellt}, true, ""},
-		{[]string{gesperrt, ausgesondert}, false, vergeblich},
+		{[]string{frei}, true, false, ""},
+		{[]string{frei, verliehen}, true, false, ""},
+		{[]string{verliehen}, true, false, ""},
+		{[]string{abholfach}, true, true, ""},
+		{[]string{fuerTom}, true, true, ""},
+		{[]string{fuerTom, frei}, true, false, ""},
+		{[]string{fuerTom, verliehen}, true, false, ""},
+		{[]string{gesperrt}, false, false, vergeblich},
+		{[]string{gesperrt, verliehen}, true, false, ""},
+		{[]string{gesperrt, bestellt}, true, false, ""},
+		{[]string{gesperrt, ausgesondert}, false, false, vergeblich},
 		// Verliehen gesperrt: Bei der Rückgabe geht es nicht ins Abholfach.
-		{[]string{verliehen + " und " + gesperrt}, false, vergeblich},
+		{[]string{verliehen + " und " + gesperrt}, false, false, vergeblich},
 	} {
 		t.Run(strings.Join(fall.exemplare, " + "), func(t *testing.T) {
 			name := fmt.Sprintf("Wartebuch%d", i)
@@ -371,9 +372,15 @@ func TestSchuelerkonto_VormerkbarIstWasDieTuerAnnimmt(t *testing.T) {
 						t.Fatalf("ins Abholfach legen: %v", err)
 					}
 				}
+				if stand == fuerTom {
+					if _, err := f.pool.Exec(t.Context(), `INSERT INTO vormerkungen (titel_id, schueler_id) VALUES ($1, $2)`, titel, tom); err != nil {
+						t.Fatalf("für Tom vormerken: %v", err)
+					}
+				}
 			}
 			var treffer []struct {
 				Vormerkbar bool `json:"vormerkbar"`
+				Vorgemerkt bool `json:"vorgemerkt"`
 			}
 			rec := f.rufe(http.MethodGet, "/api/public/opac/suche?q="+name, "", "")
 			if err := json.Unmarshal(rec.Body.Bytes(), &treffer); err != nil || len(treffer) != 1 {
@@ -382,10 +389,17 @@ func TestSchuelerkonto_VormerkbarIstWasDieTuerAnnimmt(t *testing.T) {
 			if treffer[0].Vormerkbar != fall.vormerkbar {
 				t.Errorf("vormerkbar = %v, erwartet %v", treffer[0].Vormerkbar, fall.vormerkbar)
 			}
+			if treffer[0].Vorgemerkt != fall.vorgemerkt {
+				t.Errorf("vorgemerkt = %v, erwartet %v", treffer[0].Vorgemerkt, fall.vorgemerkt)
+			}
 			rec = f.rufe(http.MethodPost, schuelerVormerkenPfad, `{"titel_id":"`+titel+`"}`, token)
 			if fall.vormerkbar {
 				if rec.Code != http.StatusCreated {
 					t.Errorf("Vormerken = %d %s, erwartet 201", rec.Code, rec.Body.String())
+				}
+				// Sonst stünde Mia beim sechsten Fall an ihrer Höchstzahl.
+				if _, err := f.pool.Exec(t.Context(), `DELETE FROM vormerkungen WHERE schueler_id = $1`, f.mia); err != nil {
+					t.Fatalf("Vormerkung wieder löschen: %v", err)
 				}
 				return
 			}

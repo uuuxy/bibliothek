@@ -170,6 +170,8 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	// internal/db/rechte_vorgabe.go). Der Einzelfall am Rückgabe-Scan („reserviert für X") bleibt: Den Namen braucht
 	// die Theke, um das Buch für die richtige Person beiseitezulegen.
 	mux.Handle("GET /api/vormerkungen", s.verlangeRecht("manage_vormerkungen")(s.theke().Vormerkungen(vormerkungsAbfragen)))
+	mux.Handle("GET /api/vormerkungen/zuruecklegen", s.verlangeRecht("manage_vormerkungen")(s.theke().VormerkungenZuruecklegen(vormerkungsAbfragen)))
+	mux.Handle("GET /api/vormerkungen/zuruecklegen/anzahl", s.verlangeRecht("manage_vormerkungen")(s.theke().VormerkungenZuruecklegenAnzahl(vormerkungsAbfragen)))
 	mux.Handle("POST /api/vormerkungen", s.verlangeRecht("manage_vormerkungen")(s.theke().VormerkungAnlegen(vormerkungsAbfragen)))
 	mux.Handle("DELETE /api/vormerkungen/{id}", s.verlangeRecht("manage_vormerkungen")(s.theke().VormerkungLoeschen(vormerkungsAbfragen)))
 

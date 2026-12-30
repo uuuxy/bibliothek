@@ -38,7 +38,6 @@ func TestVormerkungLegeAn_SperrtSelbstAusgeliehenenTitel_PG(t *testing.T) {
 	ex2 := legeSignaturMitExemplarenAn(t, pool, "Vorm2", 1)
 	titel2 := titelIDVonExemplar(t, pool, ex2[0])
 	frisch := legeSchuelerAn(t, pool, "V-3", "Zoe", "7a")
-	sperreExemplare(t, pool, ex[0], ex2[0])
 
 	// (1) Solange die Eigen-Ausleihe offen ist, darf keine Vormerkung auf denselben Titel entstehen.
 	if _, err := repo.LegeAn(ctx, titelID, "", schueler); !errors.Is(err, ErrTitelBereitsAusgeliehen) {
@@ -230,7 +229,6 @@ func TestVormerkungLegeAn_ZweiteIstKonflikt_PG(t *testing.T) {
 	ex := legeSignaturMitExemplarenAn(t, pool, "VormDup", 1)
 	titelID := titelIDVonExemplar(t, pool, ex[0])
 	schueler := legeSchuelerAn(t, pool, "V-DUP", "Ida", "7a")
-	sperreExemplare(t, pool, ex[0])
 	repo := NewVormerkungsAbfragen(pool)
 
 	if _, err := repo.LegeAn(ctx, titelID, "", schueler); err != nil {
@@ -251,19 +249,9 @@ func TestVormerkungLegeAn_ZweiteIstKonflikt_PG(t *testing.T) {
 	}
 }
 
-// sperreExemplare nimmt Exemplare aus „verfügbar“: Vorgemerkt wird nur ohne freies Exemplar
-// (ErrVormerkungExemplarFrei), und die Tests, die es rufen, prüfen andere Regeln.
-func sperreExemplare(t *testing.T, pool *pgxpool.Pool, ids ...string) {
-	t.Helper()
-	if _, err := pool.Exec(context.Background(),
-		`UPDATE buecher_exemplare SET ist_ausleihbar = false WHERE id = ANY($1)`, ids); err != nil {
-		t.Fatalf("Exemplare sperren: %v", err)
-	}
-}
-
-// Vorgemerkt wird nur, wenn kein Exemplar frei ist (FACHKONZEPT 4.1): Steht eins im Regal,
-// lehnt LegeAn ab. Ist es verliehen oder erst bestellt, kommt der Schüler auf die Warteliste.
-func TestVormerkungLegeAn_NurOhneFreiesExemplar(t *testing.T) {
+// Vormerken lässt sich, was im Regal steht (dann legt die Bibliothek es zurück), was verliehen ist
+// und was erst bestellt ist (FACHKONZEPT 4.1).
+func TestVormerkungLegeAn_ImRegalVerliehenOderBestellt(t *testing.T) {
 	pool := pgTestPool(t)
 	resetInventurDaten(t, pool)
 	ctx := context.Background()
@@ -272,13 +260,12 @@ func TestVormerkungLegeAn_NurOhneFreiesExemplar(t *testing.T) {
 	anderer := legeSchuelerAn(t, pool, "V-FREI-2", "Ben", "7a")
 	bearbeiter := legeBearbeiterAn(t, pool)
 
-	ex := legeSignaturMitExemplarenAn(t, pool, "Frei", 1)
-	titelID := titelIDVonExemplar(t, pool, ex[0])
-	if _, err := repo.LegeAn(ctx, titelID, "", schueler); !errors.Is(err, ErrVormerkungExemplarFrei) {
-		t.Fatalf("Titel mit freiem Exemplar: %v, erwartet ErrVormerkungExemplarFrei", err)
+	ex := legeSignaturMitExemplarenAn(t, pool, "Frei", 2)
+	if _, err := repo.LegeAn(ctx, titelIDVonExemplar(t, pool, ex[0]), "", schueler); err != nil {
+		t.Fatalf("Titel mit freiem Exemplar: %v", err)
 	}
-	legeAusleiheAn(t, pool, ex[0], anderer, bearbeiter)
-	if _, err := repo.LegeAn(ctx, titelID, "", schueler); err != nil {
+	legeAusleiheAn(t, pool, ex[1], anderer, bearbeiter)
+	if _, err := repo.LegeAn(ctx, titelIDVonExemplar(t, pool, ex[1]), "", schueler); err != nil {
 		t.Fatalf("Titel mit verliehenem Exemplar: %v", err)
 	}
 

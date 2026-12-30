@@ -22,16 +22,18 @@ func TestLegeEigeneAn_GrenzeUndKatalog(t *testing.T) {
 	repo := NewVormerkungsAbfragen(pool)
 	mia := legeSchuelerAn(t, pool, "SK-1", "Mia", "7a")
 	tom := legeSchuelerAn(t, pool, "SK-1B", "Tom", "7b")
-	exemplare := legeSignaturMitExemplarenAn(t, pool, "Eigene", 6)
+	exemplare := legeSignaturMitExemplarenAn(t, pool, "Eigene", 5)
 	var titel []string
 	for _, ex := range exemplare {
 		titel = append(titel, titelIDVonExemplar(t, pool, ex))
 	}
-	frei, lernmittel, gesperrt := titel[3], titel[4], titel[5]
-	for _, ex := range []string{exemplare[0], exemplare[1], exemplare[2], exemplare[4]} {
+	verliehen, zweites, imRegal, lernmittel, gesperrt := titel[0], titel[1], titel[2], titel[3], titel[4]
+	for _, ex := range []string{exemplare[0], exemplare[1], exemplare[3]} {
 		testdaten.LegeAusleiheVorZweiTagenAn(t, pool, ex, tom)
 	}
-	sperreExemplare(t, pool, exemplare[5])
+	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET ist_ausleihbar = false WHERE id = $1`, exemplare[4]); err != nil {
+		t.Fatalf("Exemplar sperren: %v", err)
+	}
 	if _, err := pool.Exec(ctx, `UPDATE buecher_titel SET ist_lernmittel = true WHERE id = $1`, lernmittel); err != nil {
 		t.Fatalf("Titel zum Lernmittel machen: %v", err)
 	}
@@ -46,16 +48,15 @@ func TestLegeEigeneAn_GrenzeUndKatalog(t *testing.T) {
 	}
 	merke(lernmittel, ErrTitelNichtGefunden)
 	merke("00000000-0000-4000-8000-000000000001", ErrTitelNichtGefunden)
-	merke(frei, ErrVormerkungExemplarFrei)
 	merke(gesperrt, ErrTitelNichtAusleihbar)
-	erste := merke(titel[0], nil)
-	merke(titel[0], ErrVormerkungBereitsVorhanden)
-	merke(titel[1], nil)
-	merke(titel[2], ErrZuVieleVormerkungen)
+	erste := merke(imRegal, nil)
+	merke(imRegal, ErrVormerkungBereitsVorhanden)
+	merke(verliehen, nil)
+	merke(zweites, ErrZuVieleVormerkungen)
 	if _, err := repo.LoescheEigene(ctx, erste, mia); err != nil {
 		t.Fatalf("LoescheEigene: %v", err)
 	}
-	merke(titel[2], nil)
+	merke(zweites, nil)
 }
 
 // Tippt ein Schüler an zwei Geräten zugleich, zählt die zweite Vormerkung die erste mit.

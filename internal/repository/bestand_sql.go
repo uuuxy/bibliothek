@@ -10,7 +10,8 @@ package repository
 //
 //   - gesamt:     im Bestand, nicht ausgesondert, nicht mehr im Zulauf
 //     (bestellstatus IS NULL — ein bestelltes Buch steht noch nicht im Regal).
-//   - verfuegbar: davon die ausleihbaren, die gerade niemand hat.
+//   - verfuegbar: davon die ausleihbaren, die gerade niemand hat und die für niemanden
+//     zurückgelegt sind.
 //   - im Zulauf:  bestellt, noch nicht eingetroffen. Ohne diese dritte Zahl sagte die
 //     Trefferliste über einen Titel, dessen Exemplare alle unterwegs sind, „Keine
 //     Exemplare" — und schickte den Kollegen ins Regal.
@@ -29,10 +30,17 @@ const (
 
 	// SQLBestandVerfuegbar zählt davon die, die jemand sofort mitnehmen könnte.
 	SQLBestandVerfuegbar = `(SELECT count(*) FROM buecher_exemplare e
-		WHERE e.titel_id = b.id AND e.ist_ausgesondert = false AND e.ist_ausleihbar = true
-		  AND NOT EXISTS (SELECT 1 FROM ausleihen a
-		                  WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL)
-		  AND ` + sqlExemplarNichtImAbholfach + `)`
+		WHERE e.titel_id = b.id AND ` + sqlExemplarVerfuegbar + `)`
+
+	// sqlExemplarVerfuegbar gilt für ein Exemplar, das jeder mitnehmen könnte: Es steht im Regal und ist
+	// für niemanden zurückgelegt. Das Exemplar ist als `e` gebunden.
+	sqlExemplarVerfuegbar = sqlExemplarImRegal + ` AND ` + sqlExemplarNichtVorgemerkt
+
+	// sqlExemplarImRegal gilt für ein Exemplar, das im Regal steht und verliehen werden darf, auch wenn
+	// eine Vormerkung darauf wartet. Das Exemplar ist als `e` gebunden.
+	sqlExemplarImRegal = `e.ist_ausgesondert = false AND e.ist_ausleihbar = true
+		AND NOT EXISTS (SELECT 1 FROM ausleihen a WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL)
+		AND ` + sqlExemplarNichtImAbholfach
 
 	// sqlExemplarNichtImAbholfach schließt ein Exemplar aus, das für eine Vormerkung im Abholfach
 	// liegt, solange die Abholfrist läuft: dieselbe Bedingung, mit der die Theke es einem anderen
@@ -42,13 +50,17 @@ const (
 		WHERE v.status = 'abholbereit' AND v.bereitgestellt_bis > CURRENT_TIMESTAMP
 		  AND v.bereitgestellt_exemplar_id IS NOT NULL)`
 
+	// sqlExemplarNichtVorgemerkt schließt die Exemplare aus, die im Regal auf einen wartenden Schüler
+	// warten (sqlVorgemerktImRegal); NOT IN aus demselben Grund wie beim Abholfach.
+	sqlExemplarNichtVorgemerkt = `e.id NOT IN (SELECT vm.exemplar_id FROM (` + sqlVorgemerktImRegal + `) vm)`
+
 	// sqlFilterVerfuegbar zählt wie SQLBestandVerfuegbar in Abfragen, die die Exemplare als `e`
 	// und die offene Ausleihe als `a` joinen (Katalogliste, Suche, Klassensätze, Lernmittel).
 	sqlFilterVerfuegbar = `COUNT(e.id) FILTER (WHERE e.ist_ausleihbar = true AND e.ist_ausgesondert = false
-		AND a.id IS NULL AND ` + sqlExemplarNichtImAbholfach + `)`
+		AND a.id IS NULL AND ` + sqlExemplarNichtImAbholfach + ` AND ` + sqlExemplarNichtVorgemerkt + `)`
 
 	// sqlFilterVerliehen zählt in denselben Abfragen die verliehenen. Kein freies Exemplar heißt
-	// nicht verliehen: Die übrigen können gesperrt sein oder im Abholfach liegen.
+	// nicht verliehen: Die übrigen können gesperrt, vorgemerkt oder im Abholfach sein.
 	sqlFilterVerliehen = `COUNT(e.id) FILTER (WHERE e.ist_ausgesondert = false AND a.id IS NOT NULL)`
 
 	// sqlExemplarErwartbar gilt für ein Exemplar, auf das sich warten lässt: ausleihbar, auch wenn es

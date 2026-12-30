@@ -218,8 +218,9 @@ etwas geändert hat; ohne zu zählen melden der kleinere Bestand (genau zu zähl
 drei Schichten zu reichen) und die Übernahme aus der LUSD (sie ändert Klassen, Namen, Fristen und
 Vormerkungen auf einmal). Die Meldung nennt weder Namen noch Buch.
 
-- **Wer nachlädt:** die offene Leserakte (Theke und Leserdatei), die Mahnliste und die Abgängerliste;
-  die Mahnliste nicht nach einer Ausleihe, sie macht nichts überfällig. Nennt die Meldung einen Leser,
+- **Wer nachlädt:** die offene Leserakte (Theke und Leserdatei), die Mahnliste, die Abgängerliste und
+  „Für Schüler zurücklegen“ (§4.1), diese auch, sobald ihre Zahl im Menü etwas anderes nennt; die Mahnliste
+  nicht nach einer Ausleihe, sie macht nichts überfällig. Nennt die Meldung einen Leser,
   lädt nur seine Akte; trifft der Vorgang mehrere (Klasse, Plan, Mahndruck, Titel, Abholfach), jede offene,
   ebenso nach der Rückkehr eines Verlusts, deren Leser die Tür nicht kennt. Die Mahnliste lädt die
   Forderungen und Bescheide des Reiters „Schadensersatz“ mit.
@@ -256,11 +257,15 @@ Das Mahnwesen kennt eine Frage: Welche offenen Bücher von Schülern sind über 
 
 ## 4. Vormerkungen und Klassensatz-Reservierungen
 
-Das System verwaltet den Mangel an verfügbaren Büchern durch zwei Konzepte:
+Ein Schüler lässt sich ein einzelnes Buch zurücklegen, eine Lehrkraft stellt sich für ihre Klasse an:
 
 ### 4.1. Einzel-Vormerkungen
 
-- Ein Schüler kann ein Buch vormerken, wenn kein Exemplar mehr frei ist; steht eins verfügbar im Regal, lehnt die Tür mit 409 ab („ausleihen statt vormerken“, `ErrVormerkungExemplarFrei`). Ein bestelltes oder ganz verliehenes Buch lässt sich vormerken. Vorgemerkt wird an der Theke oder vom Schüler selbst im Schülerkonto des Katalogs (§16.4). Vormerken können nur Schüler (entschieden am 24.09.2026): Die Oberfläche bietet zum Vormerken nur Schüler an, und die Tür lehnt einen Kollegen mit 409 ab (`ErrVormerkungNurFuerSchueler`). Ebenso einen Ehemaligen und einen Leser im Papierkorb (`ErrVormerkungNurFuerAktive`): Die Oberfläche sucht unter den aktiven Schülern, und wer geht, holt nichts ab (siehe unten).
+- **Vormerken heißt zurücklegen lassen** (entschieden): Es geht auch, wenn das Buch im Regal steht. Vorgemerkt wird in der Buchakte oder vom Schüler selbst im Schülerkonto des Katalogs (§16.4). Vormerken können nur Schüler (entschieden am 24.09.2026): Die Oberfläche bietet zum Vormerken nur Schüler an, und die Tür lehnt einen Kollegen mit 409 ab (`ErrVormerkungNurFuerSchueler`). Ebenso einen Ehemaligen und einen Leser im Papierkorb (`ErrVormerkungNurFuerAktive`): Die Oberfläche sucht unter den aktiven Schülern, und wer geht, holt nichts ab (siehe unten).
+- **Steht das Buch im Regal,** gehört ab dem Vormerken eins davon dem Schüler: „Verfügbar“ zählt überall eins weniger, und unter Bestellungen → Reservierungen steht es in der Liste „Für Schüler zurücklegen“ (Recht `manage_vormerkungen`, älteste Vormerkung zuerst; gefiltert nach „Zuständig für“, §12.2). Jemand holt das Buch und scannt es an der Theke ohne offene Akte. Damit liegt es im Abholfach wie nach einer Rückgabe, und die Zeile ist weg.
+- **Zurückgelegt wird irgendein Exemplar** (entschieden): Am Regal sieht niemand nach einer Nummer. Die Liste nennt Klasse, Name, Signatur und wie viele Exemplare im Regal stehen, keine Nummer; zugeordnet wird mit dem Scan. Warten mehrere, bekommt es, wer zuerst vorgemerkt hat, und das Fenster nennt ihn.
+- **Eine Zuordnung für alle Stellen** (`repository.sqlVorgemerktImRegal`): Die wartenden Schüler, die abholen dürfen, bekommen der Reihe nach je ein Exemplar aus dem Regal. Verfügbar ist, was übrig bleibt; wer keins abbekommt, wartet auf das nächste, das zurückkommt. Katalog, Suche, Buchakte, die Liste, ihre Zahl im Menü und das Verlängern (§16.4) lesen diese Zuordnung.
+- **Das letzte gibt die Theke niemand anderem:** Warten vor dem Leser der offenen Akte mindestens so viele Schüler, wie Exemplare im Regal stehen, leiht der Scan nicht aus. Das Buch geht ins Abholfach des Ersten, und die Theke zeigt „Achtung! Vorgemerkt!“ (`verarbeiteFreiesAmLeser`). Bleibt die Liste liegen, verliert der Schüler das Buch also nicht. Das Nachbuchen fragt das nicht: Das Buch ist schon aus dem Haus, und der Wartende bekommt das nächste.
 - **Rückgabe-Match:** Wird ein Exemplar dieses Titels zurückgegeben, prüft das System, ob eine Vormerkung vorliegt. Ebenso, wenn es ohne Rückgabe in den Bestand kommt: im Wareneingang, beim Scan eines gesperrten, bestellten oder verlorenen Buchs an der Theke, mit „Verfügbar“ in der Buchakte und mit „Gefunden“ im Fehlbestandsbericht (`repository.bedieneWartendenMitEingang`). Die Theke zeigt dann dasselbe Fenster „Achtung! Vorgemerkt!“ wie bei der Rückgabe, die übrigen Stellen das Fenster „Ins Abholfach legen“ (`ui/AbholfachDialog`). Das Nachbuchen teilt nichts zu: Es bucht, was der Scan ohne Netz getan hat, und an der Theke sah niemand einen Hinweis. Neue Exemplare aus der Bestandskorrektur der Buchmaske („Aktueller Bestand“) gehen ins Regal und bedienen keinen Wartenden: Beim Speichern klebt noch auf keinem ein Etikett (`etikett_gedruckt` bleibt falsch), das Fenster nennte eine Nummer, die auf keinem Buch steht, und der Weg ist selten; der Wartende bekommt das nächste zurückgegebene Buch.
 - **Abholbereitschaft:** Das Buch wird nicht freigegeben, sondern direkt dem wartenden Schüler zugeteilt (Status `abholbereit`). Es landet physisch im Bereitstellungsregal.
 - **Abholfrist** (entschieden am 28.09.2026): Das Buch liegt drei Tage bereit, gerechnet ab der Zuteilung — bei der Rückgabe oder wenn der Nächste nachrückt. Fällt das Ende auf ein Wochenende, einen Feiertag oder in die Ferien, gilt wie bei der Leihfrist der nächste Schultag, bis Tagesende (`repository.BestimmeAbholfrist`, §2.1). Kommt ein Buch kurz vor den Ferien zurück, liegt es also bis nach den Ferien bereit. Eine Einstellung dafür gibt es nicht. Danach verfällt die Vormerkung gleich nach Mitternacht beim Lauf zur vollen Stunde (lief der Server da nicht, bei seinem Start), und das Buch geht an den Nächsten in der Warteschlange (`LasseAbgelaufeneVerfallen`).
@@ -297,8 +302,8 @@ Das System verwaltet den Mangel an verfügbaren Büchern durch zwei Konzepte:
   steht „N bestellt" neben dem Bestand. Zur Tür gehört der Filter nach Schlagwort
   (`?schlagwort_id=`, Liste über `…/katalog/filter`, §13); gibt es mehr als 50 Treffer, sagt
   das Portal über den Kopf `X-Treffer-Gesamt` „50 von 312 Treffern. Ein Suchwort grenzt ein.“
-- Die Bibliothek arbeitet die Schlange unter Bestellungen → Klassensatz-Reservierungen
-  ab: je Zeile vorn das Cover, betont die Klasse, Anfragende(r) mit Namen und was der Zeile
+- Die Bibliothek arbeitet die Schlange unter Bestellungen → Reservierungen im Abschnitt
+  „Klassensätze“ ab, unter den Büchern für Schüler (§4.1): je Zeile vorn das Cover, betont die Klasse, Anfragende(r) mit Namen und was der Zeile
   im Regal bleibt: der verfügbare Bestand abzüglich der offenen Reservierungen desselben
   Titels davor („N verfügbar“, mit Reservierungen davor „N frei nach 11t4“, rot, wenn es nicht
   reicht). Portal, Liste und Druckblatt rechnen dafür an einer Stelle
@@ -315,6 +320,7 @@ Das System verwaltet den Mangel an verfügbaren Büchern durch zwei Konzepte:
   steht oben kein „Liste drucken“.
   Liste, Zahl im Menü und Bereitstellen gelten nur für den Bestand, für den das Konto zuständig
   ist (§12.2, „Zuständig für“); einen Eintrag außerhalb lehnt der Server mit 403 und Grund ab.
+  Die Zahl am Reiter zählt beide Abschnitte zusammen, die am Menüpunkt dazu die Meldungen (§4.4).
   Die Schlange im Portal (`…/klassensatz/offen`) zeigt der Lehrkraft weiter alle.
 - **Die Abschluss-Notiz hat zwei Rückwege neben der Bereit-Mail** (scheitert die Mail oder
   fehlt die Adresse, bliebe die Zusage sonst unsichtbar): Die Theke zeigt „Zuletzt bereitgestellt“ (die jüngsten zehn,
@@ -371,7 +377,7 @@ Bewusst schlank, kein Ticketsystem (entschieden am 18.08.2026):
   gemeldet, trägt die Meldung außer dem Text den Titel (`lehrer_anliegen.titel_id`). Gibt es ihn beim
   Absenden oder später nicht mehr, bleibt die Meldung mit ihrem Text.
 - **Vorn in der Zeile steht das Buch, nicht die Klasse** (`ui/BuchZeile`): in den Meldungen, den
-  Klassensatz-Reservierungen (§4.2) und den eigenen Listen des Portals das Cover, ohne Buch ein Symbol im
+  Büchern für Schüler (§4.1), den Klassensätzen (§4.2) und den eigenen Listen des Portals das Cover, ohne Buch ein Symbol im
   selben Platz. Gesucht wird das Buch, im Regal wie beim Büchertausch; welche Klasse es will, steht
   betont am Anfang der zweiten Zeile. Was eine Lehrkraft meldet, bricht um und wird nicht gekürzt: Es
   steht nur in dieser Liste.
@@ -917,7 +923,7 @@ Häkchen ändert. Zusammen bleibt, was getrennt nichts schützt:
    **Das Soll wird abgeleitet, nicht abgeschrieben:** Migration 122 erzeugt die Zeilen aus den Admin-Zeilen und setzt die Ausnahmen auf `false`; eine abgeschriebene Liste liefe beim nächsten neuen Recht auseinander, und niemand merkte es (Gate `internal/db/rolle_leitung_test.go`, [ARCHITEKTUR.md](ARCHITEKTUR.md) A12).
 
    **Warum ausgerechnet `manage_users` fehlt:** Mit dem Recht ändert man die E-Mail-Adresse eines Kontos, und die Anmeldung erkennt eine Person allein an ihrer E-Mail. Die Rechtevergabe wäre damit der Weg in jedes Konto der Anlage. Der Admin kann das Recht erteilen; ein Admin-KONTO bleibt der Leitung auch dann verschlossen (`internal/api/benutzer/admin_schutz.go`).
-3. **Mitarbeiter (`mitarbeiter`):** Das Personal für das Tagesgeschäft. Hat Zugriff auf die Scanner-Omnibox, Buchkatalog, Mahnwesen und Leserdatei, darf aber keine Systemeinstellungen ändern. Ab Werk ohne den LMF-Plan samt den LMF-Aktionen (`edit_lmf_plan`), ohne die Pflege unter _Systematik & Schlagworte_ (`edit_systematik`, `edit_keywords`), ohne Listenimport und Export (`import_export_books`, `export_books`) und ohne „Mein Portal“ (`create_reservations`); das gibt der Admin unter Benutzer & Rechte (entschieden). So sieht ein Mitarbeiter das Menü _System_ nicht, solange er weder „LUSD-Import“ noch „Lieferanten verwalten“ hat; beide hat er ab Werk. Wer Bücher pflegt, ändert damit nicht von selbst die Termine der Schule, die Ordnung des Bestands oder viele Titel auf einmal. Klassensatz-Reservierungen bereitstellen (`handle_requests`) und Meldungen der Lehrkräfte abhaken (`handle_reports`) darf er ab Werk, auch ohne „Bestellungen verwalten“: Wer der Lehrkraft die Bereit-Mail schickt, bestellt deshalb nicht bei Händlern (entschieden). Jede der beiden Listen hängt an ihrem eigenen Recht, nicht an „Bestellungen anzeigen“: Wer nur eine abarbeitet, sieht unter _Bestellungen_ nur diesen Reiter und keine Bestellungen mit Preisen und Lieferanten.
+3. **Mitarbeiter (`mitarbeiter`):** Das Personal für das Tagesgeschäft. Hat Zugriff auf die Scanner-Omnibox, Buchkatalog, Mahnwesen und Leserdatei, darf aber keine Systemeinstellungen ändern. Ab Werk ohne den LMF-Plan samt den LMF-Aktionen (`edit_lmf_plan`), ohne die Pflege unter _Systematik & Schlagworte_ (`edit_systematik`, `edit_keywords`), ohne Listenimport und Export (`import_export_books`, `export_books`) und ohne „Mein Portal“ (`create_reservations`); das gibt der Admin unter Benutzer & Rechte (entschieden). So sieht ein Mitarbeiter das Menü _System_ nicht, solange er weder „LUSD-Import“ noch „Lieferanten verwalten“ hat; beide hat er ab Werk. Wer Bücher pflegt, ändert damit nicht von selbst die Termine der Schule, die Ordnung des Bestands oder viele Titel auf einmal. Klassensatz-Reservierungen bereitstellen (`handle_requests`) und Meldungen der Lehrkräfte abhaken (`handle_reports`) darf er ab Werk, auch ohne „Bestellungen verwalten“: Wer der Lehrkraft die Bereit-Mail schickt, bestellt deshalb nicht bei Händlern (entschieden). Jede der Listen dort hängt an ihrem eigenen Recht, nicht an „Bestellungen anzeigen“: die Bücher für Schüler an `manage_vormerkungen`, die Klassensätze an `handle_requests`, die Meldungen an `handle_reports`. Wer nur eine abarbeitet, sieht unter _Bestellungen_ nur diese und keine Bestellungen mit Preisen und Lieferanten.
 4. **Helfer (`helfer`):** siehe unten.
 5. **Kollegium (`kollegium`) — der Grundzustand, keine vergebene Rolle:** Zugang zu „Mein Portal“ mit fünf Reitern: _Reservieren & Melden_ (suchen, Klassensatz reservieren, ein Problem melden; darunter die eigenen Reservierungen und Meldungen, §4.2 und §4.4), _Deine Ausleihen_ (was auf die angemeldete Person gerade ausgeliehen ist, Bücher und Geräte, dieselbe Liste wie in ihrer Leserakte, nur zum Lesen; gleiche Titel vom selben Tag in einer Zeile, ohne Rückgabedatum, weil Ausleihen an das Kollegium keine Frist haben), _Klassensätze_ (welche Klasse hat welche Bücher — Handliste `class_books` plus live aus den Ausleihen abgeleitet: mehr als die Hälfte der Klasse und mindestens `KlassensatzMindestLeser` Kinder halten dasselbe Lernmittel (`ist_lernmittel`); `LadeKlassensatzGruppen`, Quelle `hand`/`ausleihe`, nie gespeichert), _LMF-Plan_ (Rückgabe- und Ausgabetermine je Klasse, §2.3) und _Schulbücher_ (Suche über Titel, ISBN, Autor und Fach; Filter Jahrgang und Schulzweig; je Fach eine aufklappbare Zeile mit Exemplaren, Titeln und Verliehenen; Export je Fach als **PDF** mit Coverbildern, Jahrgang, Schulzweig und Zähldatum; nur Titel mit `ist_lernmittel`; Portal-Routen `/api/portal/lernmittel[/export]`). Erteilt ist ein einziges Recht, `create_reservations`: Suche (Katalog des Kollegiums, §4.2), Reservierung, Anliegen und die eigenen Ausleihen laufen über `create_reservations`; die Klassensatz-Sicht hängt an einer eigenen Portal-Route (`/api/portal/klassensaetze`), für die die Anmeldung genügt — bewusst kein `view_books`, das der Rolle den ganzen Medienkatalog öffnen würde. Nichts davon zeigt Daten anderer Personen: Wessen Ausleihen _Deine Ausleihen_ zeigt, sagt allein die Anmeldung.
 
@@ -939,15 +945,15 @@ Häkchen ändert. Zusammen bleibt, was getrennt nichts schützt:
 sagt, was jemand darf; das Konto sagt, für welchen Bestand. So trennt auch Googles Admin-Konsole
 die Rolle von ihrer Zuweisung („so they can perform management tasks for an organizational unit“,
 support.google.com/a/answer/6129577). Drei Kästchen im Dialog „Benutzer bearbeiten“ unter
-„Sieht Klassensatz-Reservierungen und Meldungen für“: Bibliotheksbücher, Lernmittel bis
+„Sieht Reservierungen und Meldungen für“: Bibliotheksbücher, Lernmittel bis
 Jahrgang 10, Lernmittel der Oberstufe (`benutzer.zustaendig`, Migration 200). Ab Werk sind alle
 drei an, damit niemand beschnitten wird; jede Schule teilt selbst ein. Eines bleibt mindestens
 an: Ohne Bereich sendet der Dialog nicht und sagt es unter den Kästchen, und der Server lehnt
 eine leere Liste ab. Den Bereich eines Eintrags bestimmt der Titel, nicht der Standort: kein Lernmittel ist
 Bibliotheksbuch, ein Lernmittel ab Jahrgang 11 (`lmfLetzterJahrgangMittelstufe`) Oberstufe, eines
 bis Jahrgang 10 Lernmittel bis 10. Ein Lernmittel ohne Jahrgang oder über beide Stufen und eine
-Meldung ohne Titel sehen alle Konten. Es filtert die Klassensatz-Reservierungen und Meldungen der
-Bibliothek samt ihrer Zahl im Menü (§4.2, §4.4; `repository/zustaendig.go`).
+Meldung ohne Titel sehen alle Konten. Es filtert unter _Bestellungen_ die Bücher für Schüler, die
+Klassensätze und die Meldungen samt ihrer Zahl im Menü (§4.1, §4.2, §4.4; `repository/zustaendig.go`).
 
 **Lehnt der Server eine Angabe des Kontos ab, steht sein Satz an ihrem Feld**: eine ungültige
 oder vergebene E-Mail, ein Vor- oder Nachname nur aus Leerzeichen, eine vergebene Ausweisnummer
@@ -1629,21 +1635,23 @@ Adressen stehen unter _Einstellungen → Erreichbarkeit & Alarme_ zum Kopieren.
 ### 16.1 Katalog (OPAC) — `/katalog`
 
 Für Schülerinnen, Schüler und Kollegium, mit eingeschaltetem Schülerkonto nur für Schüler nach der
-Anmeldung (§16.4): Suche nach Titel, Autor, ISBN, Schlagwort, Reihe oder
-Fremdsprache (die eine Titelsuche des Programms, `repository.sqlTitelTrifft`; ein Verweis findet sein Schlagwort, §13;
+Anmeldung (§16.4): Suche nach Titel, Autor, ISBN, Schlagwort, Reihe oder Fremdsprache (die eine
+Titelsuche des Programms, `repository.sqlTitelTrifft`; ein Verweis findet sein Schlagwort, §13;
 `internal/api/portal/opac.go`), Trefferkarte mit Cover, Reihe, Sprache (nur am Buch, das nicht rein
-deutsch ist) und „N von M verfügbar"; am Cover steht „Verfügbar“, „Ausgeliehen“ oder, wenn alle Exemplare gesperrt
-sind, „Nicht ausleihbar“. Gezählt werden nur ausleihbare, nicht ausgesonderte Exemplare ohne offene
-Ausleihe, die nicht für eine Vormerkung im Abholfach liegen, solange die Abholfrist läuft; so
-zählen Katalog, Suche, Klassensätze und Lernmittel (`repository.SQLBestandVerfuegbar`,
-`sqlFilterVerfuegbar`), mit derselben Bedingung, mit der die Theke das Exemplar einem anderen
-verweigert. Die Buchakte nennt ein solches Exemplar „Im Abholfach“ statt „Verfügbar“. Welche Titel überhaupt erscheinen, regelt die **gemeinsame Sichtbarkeitsregel der
-öffentlichen Seiten** (`repository.OeffentlichSichtbar`, für Katalog und Monitor
-dieselbe): kein Lernmittel (`buecher_titel.ist_lernmittel`) und
-mindestens ein Exemplar im Haus (nicht
-ausgesondert, nicht nur bestellt). Maximal 50 Treffer; der Kopf `X-Treffer-Gesamt` nennt, wie
-viele es insgesamt sind, und die Seite sagt dann „50 von N Treffern. Ein Suchwort grenzt
-ein.“ statt „50 Treffer“.
+deutsch ist) und „N von M verfügbar"; am Cover steht „Verfügbar“, „Ausgeliehen“, „Vorgemerkt“, wenn
+alles, was da ist, für andere zurückliegt, oder, wenn alle Exemplare gesperrt sind, „Nicht ausleihbar“.
+Gezählt werden nur ausleihbare, nicht ausgesonderte Exemplare ohne offene Ausleihe, die weder für eine
+Vormerkung im Abholfach liegen, solange die Abholfrist läuft, noch im Regal für einen Schüler
+zurückzulegen sind (§4.1); so zählen Katalog, Suche, Klassensätze und Lernmittel
+(`repository.SQLBestandVerfuegbar`, `sqlFilterVerfuegbar`), mit denselben Bedingungen, mit denen die
+Theke das Exemplar einem anderen verweigert. Die Buchakte nennt ein Exemplar im Abholfach „Im Abholfach“
+statt „Verfügbar“. Was aus dem Regal zurückzulegen ist, nennt ihr Kopf als Zahl („2 vorgemerkt“); am
+Exemplar steht „Vorgemerkt“ erst, wenn keins mehr übrig ist, denn vorher ist es irgendeins. Welche Titel
+überhaupt erscheinen, regelt die **gemeinsame Sichtbarkeitsregel der öffentlichen Seiten**
+(`repository.OeffentlichSichtbar`, für Katalog und Monitor dieselbe): kein Lernmittel
+(`buecher_titel.ist_lernmittel`) und mindestens ein Exemplar im Haus (nicht ausgesondert, nicht nur
+bestellt). Maximal 50 Treffer; der Kopf `X-Treffer-Gesamt` nennt, wie viele es insgesamt sind, und die
+Seite sagt dann „50 von N Treffern. Ein Suchwort grenzt ein.“ statt „50 Treffer“.
 Das Suchfeld ist scannertauglich (Enter löst die Suche aus). Nach einem Update steht mit der
 nächsten Suche über dem Suchfeld der Hinweis „Neu laden", wie in der Verwaltung (§16.2).
 „Mein Portal“ sucht mit derselben Abfrage über eine eigene Tür hinter der Anmeldung, die
@@ -1765,8 +1773,8 @@ merken selbst vor. Es ist keine eigene Seite: Neben „Bücher suchen“ steht d
   einmal, unter der Sperre der Leserzeile (`service.VerlaengereEigeneAusleihe`), und rechnet wie die
   Theke ab der bisherigen Frist (§2.1). Es geht nicht:
   - beim Schulbuch und beim Gerät,
-  - wenn ein anderer Schüler den Titel vorgemerkt hat, der ihn auch abholen dürfte („ein anderes Kind
-    wartet darauf“),
+  - wenn ein anderer Schüler auf den Titel wartet, der ihn auch abholen dürfte und für den keins im Regal
+    steht („ein anderes Kind wartet darauf“),
   - wenn die Frist vorbei ist: Das Verlängern begänne das Mahnen neu, das entscheidet die Theke,
   - wenn es oft genug war („schon 2-mal verlängert“); jede Verlängerung zählt, auch eine an der Theke,
     und eine übernommene Ausleihe beginnt bei 0,
@@ -1774,9 +1782,9 @@ merken selbst vor. Es ist keine eigene Seite: Neben „Bücher suchen“ steht d
     Theke verlängerbar“: Der Katalog nennt keine Sperre,
   - für Abgänger über den letzten Schultag vor den Sommerferien hinaus („länger geht es vor den Ferien
     nicht“).
-- **Vormerken:** „Vormerken“ steht unter einem Titel, von dem kein Exemplar frei ist, auf den sich aber
-  warten lässt: Eins ist verliehen, liegt im Abholfach oder ist bestellt
-  (`repository.sqlExemplarErwartbar`). Sind alle gesperrt, wartete das Kind vergeblich. Es gelten die
+- **Vormerken:** „Vormerken“ steht unter jedem Titel, den die Bibliothek zurücklegen oder auf den das Kind
+  warten kann: Eins steht im Regal, ist verliehen, liegt im Abholfach oder ist bestellt
+  (`repository.sqlExemplarErwartbar`). Sind alle gesperrt, wartete es vergeblich. Es gelten die
   Regeln der Theke (§4.1), dazu drei: Der Titel steht im Katalog (kein Lernmittel, §16.1), auf ein
   Exemplar lässt sich warten, und mehr Vormerkungen, als ein Schüler Bücher ausleihen darf (Einstellung
   „Max. Ausleihen“), hat niemand; die an der Theke angelegten zählen mit

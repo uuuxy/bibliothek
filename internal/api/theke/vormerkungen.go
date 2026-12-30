@@ -7,6 +7,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
+	"bibliothek/internal/auth"
 	"bibliothek/internal/pkg/httpresp"
 	"bibliothek/internal/repository"
 )
@@ -27,8 +28,7 @@ type vormerkungsListe interface {
 // vormerkungsAnlage legt eine Vormerkung an und liefert ihre Kennung
 // (repository.VormerkungsAbfragen). Ein fachlicher Konflikt kommt als
 // repository.ErrVormerkungBereitsVorhanden, repository.ErrTitelBereitsAusgeliehen,
-// repository.ErrVormerkungNurFuerSchueler, repository.ErrVormerkungNurFuerAktive oder
-// repository.ErrVormerkungExemplarFrei zurück.
+// repository.ErrVormerkungNurFuerSchueler oder repository.ErrVormerkungNurFuerAktive zurück.
 type vormerkungsAnlage interface {
 	LegeAn(ctx context.Context, titelID, notiz, schuelerID string) (string, error)
 }
@@ -66,6 +66,41 @@ func (t *Tueren) Vormerkungen(vormerkungsAbfragen vormerkungsListe) http.Handler
 	})
 }
 
+// VormerkungenZuruecklegen liefert die Vormerkungen, für die die Bibliothek ein Buch aus dem Regal holt,
+// aus den Bereichen des angemeldeten Kontos (GET /api/vormerkungen/zuruecklegen). Mit dem Scan an der
+// Theke liegt das Buch im Abholfach, und die Zeile ist weg.
+func (t *Tueren) VormerkungenZuruecklegen(vormerkungsAbfragen *repository.VormerkungsAbfragen) http.HandlerFunc {
+	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
+		claims, ok := auth.ClaimsAusKontext(r.Context())
+		if !ok {
+			return apierrors.Unauthorized(auth.MeldungNichtAngemeldet, nil)
+		}
+		liste, err := vormerkungsAbfragen.LadeImRegal(r.Context(), claims.KontoID)
+		if err != nil {
+			return apierrors.Internal("Fehler beim Abrufen der Vormerkungen", err)
+		}
+		tuer.AntworteJSON(w, http.StatusOK, liste)
+		return nil
+	})
+}
+
+// VormerkungenZuruecklegenAnzahl zählt sie für die Zahl am Menüpunkt
+// (GET /api/vormerkungen/zuruecklegen/anzahl).
+func (t *Tueren) VormerkungenZuruecklegenAnzahl(vormerkungsAbfragen *repository.VormerkungsAbfragen) http.HandlerFunc {
+	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
+		claims, ok := auth.ClaimsAusKontext(r.Context())
+		if !ok {
+			return apierrors.Unauthorized(auth.MeldungNichtAngemeldet, nil)
+		}
+		anzahl, err := vormerkungsAbfragen.ZaehleImRegal(r.Context(), claims.KontoID)
+		if err != nil {
+			return apierrors.Internal("Fehler beim Zählen der Vormerkungen", err)
+		}
+		tuer.AntworteJSON(w, http.StatusOK, map[string]int{"anzahl": anzahl})
+		return nil
+	})
+}
+
 // VormerkungAnlegen legt eine Vormerkung an (POST /api/vormerkungen).
 func (t *Tueren) VormerkungAnlegen(vormerkungsAbfragen vormerkungsAnlage) http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
@@ -81,13 +116,12 @@ func (t *Tueren) VormerkungAnlegen(vormerkungsAbfragen vormerkungsAnlage) http.H
 			if errors.Is(err, repository.ErrTitelNichtGefunden) {
 				return apierrors.NotFound(tuer.MeldungTitelNichtGefunden, err)
 			}
-			// Fünf fachliche Konflikte (409), kein Serverfehler: Der Schüler hat den Titel
+			// Vier fachliche Konflikte (409), kein Serverfehler: Der Schüler hat den Titel
 			// bereits selbst ausgeliehen und darf ihn nicht zusätzlich vormerken, er steht
-			// längst auf der Liste (UNIQUE(titel_id, schueler_id)), die Id gehört keinem
-			// Schüler oder einem Ehemaligen, und die Warteschlange würde sie nie bedienen —
-			// oder ein Exemplar ist frei. Jedes Mal soll die Theke den Satz lesen, der die
-			// Lage beschreibt, statt einer Störungsmeldung, nach der unklar bleibt, ob die
-			// erste Vormerkung noch gilt.
+			// längst auf der Liste (UNIQUE(titel_id, schueler_id)), oder die Id gehört keinem
+			// Schüler oder einem Ehemaligen, und die Warteschlange würde sie nie bedienen.
+			// Jedes Mal soll die Theke den Satz lesen, der die Lage beschreibt, statt einer
+			// Störungsmeldung, nach der unklar bleibt, ob die erste Vormerkung noch gilt.
 			if meldung, ok := vormerkungsKonflikt(err); ok {
 				return apierrors.Conflict(meldung, err)
 			}
@@ -140,8 +174,6 @@ func vormerkungsKonflikt(err error) (meldung string, ok bool) {
 		return "Vormerken lässt sich nur für Schüler", true
 	case errors.Is(err, repository.ErrVormerkungNurFuerAktive):
 		return "Für Ehemalige und Leser im Papierkorb lässt sich nichts vormerken", true
-	case errors.Is(err, repository.ErrVormerkungExemplarFrei):
-		return "Ein Exemplar steht frei im Regal, bitte ausleihen statt vormerken", true
 	}
 	return "", false
 }

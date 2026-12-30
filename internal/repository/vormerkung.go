@@ -35,12 +35,6 @@ var ErrVormerkungNurFuerSchueler = errors.New("vormerkung nur für schüler")
 // ein Suchtreffer von vor dem Abgang käme sonst aber durch. Die Tür antwortet mit 409.
 var ErrVormerkungNurFuerAktive = errors.New("vormerkung nur für aktive schüler")
 
-// ErrVormerkungExemplarFrei meldet eine Vormerkung auf einen Titel, von dem ein Exemplar frei ist
-// (FACHKONZEPT 4.1: vormerken, wenn kein Exemplar mehr frei ist). Bedient wird eine Vormerkung
-// erst bei einer Rückgabe; mit einem Buch im Regal wartete der Schüler, bis jemand ein anderes
-// zurückbringt. Die Tür antwortet mit 409.
-var ErrVormerkungExemplarFrei = errors.New("ein exemplar des titels ist frei")
-
 // Vormerkung ist die Vormerkung eines Schülers auf einen Titel.
 type Vormerkung struct {
 	ID        string `json:"id"`
@@ -194,13 +188,10 @@ func (a *VormerkungsAbfragen) LadeListe(ctx context.Context, titelID, schuelerID
 	return vormerkungen, nil
 }
 
-// LegeAn legt eine Vormerkung an. Mit schuelerID prüft es erst den Schüler
-// (pruefeSchuelerFuerVormerkung); eine Vormerkung ohne Schüler ist davon nicht betroffen. Fehlt der
-// Titel, weil ihn ein anderer Platz inzwischen gelöscht hat, ist das ErrTitelNichtGefunden.
-//
-// Geprüft wird unter den Sperren von Schüler, Titel und Exemplaren: Eine Rückgabe im selben
-// Augenblick sähe die Vormerkung sonst nicht, und der Schüler wartete auf ein Buch, das im Regal
-// steht.
+// LegeAn legt eine Vormerkung an, auch wenn ein Exemplar im Regal steht: Es ist dann für den Schüler
+// zurückzulegen (LadeImRegal). Mit schuelerID prüft es erst den Schüler (pruefeSchuelerFuerVormerkung);
+// eine Vormerkung ohne Schüler ist davon nicht betroffen. Fehlt der Titel, weil ihn ein anderer Platz
+// inzwischen gelöscht hat, ist das ErrTitelNichtGefunden.
 func (a *VormerkungsAbfragen) LegeAn(ctx context.Context, titelID, notiz, schuelerID string) (string, error) {
 	tx, err := a.db.Begin(ctx)
 	if err != nil {
@@ -222,7 +213,7 @@ func schreibeVormerkung(ctx context.Context, tx pgx.Tx, titelID, notiz, schueler
 			return "", err
 		}
 	}
-	if err := pruefeTitelFuerVormerkung(ctx, tx, titelID); err != nil {
+	if err := sperreTitelFuerVormerkung(ctx, tx, titelID); err != nil {
 		return "", err
 	}
 
@@ -243,31 +234,15 @@ func schreibeVormerkung(ctx context.Context, tx pgx.Tx, titelID, notiz, schueler
 	return id, err
 }
 
-// pruefeTitelFuerVormerkung lehnt einen Titel ab, den es nicht gibt (ErrTitelNichtGefunden) oder
-// von dem ein Exemplar frei ist (ErrVormerkungExemplarFrei). Frei heißt verfügbar wie im Katalog:
-// im Bestand, ausleihbar, nicht verliehen, nicht im Abholfach. Ein bestelltes oder ganz
-// verliehenes Buch lässt sich vormerken. Erst der Titel, dann die Exemplare: wie beim Löschen.
-func pruefeTitelFuerVormerkung(ctx context.Context, tx pgx.Tx, titelID string) error {
+// sperreTitelFuerVormerkung hält den Titel bis zum Ende der Transaktion fest, damit ihn kein anderer Platz
+// löscht; einen, den es nicht gibt, meldet es als ErrTitelNichtGefunden.
+func sperreTitelFuerVormerkung(ctx context.Context, tx pgx.Tx, titelID string) error {
 	var gefunden string
 	err := tx.QueryRow(ctx, `SELECT id::text FROM buecher_titel WHERE id = $1 FOR KEY SHARE`, titelID).Scan(&gefunden)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ErrTitelNichtGefunden
 	}
-	if err != nil {
-		return err
-	}
-	if err := sperreExemplareDerTitel(ctx, tx, []string{titelID}); err != nil {
-		return err
-	}
-	var frei int
-	if err := tx.QueryRow(ctx, `SELECT `+SQLBestandVerfuegbar+` FROM buecher_titel b WHERE b.id = $1`,
-		titelID).Scan(&frei); err != nil {
-		return err
-	}
-	if frei > 0 {
-		return ErrVormerkungExemplarFrei
-	}
-	return nil
+	return err
 }
 
 // pruefeSchuelerFuerVormerkung lehnt ab, für wen nicht vorgemerkt wird: eine Kennung, die keinem

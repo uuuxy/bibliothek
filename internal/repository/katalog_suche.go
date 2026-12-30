@@ -17,6 +17,7 @@ type KatalogTreffer struct {
 	// Sprache ist leer, wenn das Buch nur deutsch ist oder die Sprache unbekannt.
 	Sprache                      string
 	Verfuegbar, Gesamt, ImZulauf int
+	Verliehen                    int
 	// Erwartbar zählt die Exemplare, auf die sich warten lässt (sqlExemplarErwartbar).
 	Erwartbar int
 	// ZurueckBis ist der nächste Rückgabetag eines verliehenen Exemplars (sqlFilterZurueckBis).
@@ -87,6 +88,7 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 		       `+sqlFilterVerfuegbar+` AS verfuegbar,
 		       COUNT(e.id) FILTER (WHERE %s) AS gesamt,
 		       %s AS im_zulauf,
+		       `+sqlFilterVerliehen+` AS verliehen,
 		       COUNT(e.id) FILTER (WHERE `+sqlExemplarErwartbar+`) AS erwartbar,
 		       `+sqlFilterZurueckBis+` AS zurueck_bis,
 		       count(*) OVER () AS treffer
@@ -108,7 +110,7 @@ func FindeImKatalog(ctx context.Context, q Datenbank, s KatalogSuche) ([]Katalog
 	for rows.Next() {
 		var t KatalogTreffer
 		if err := rows.Scan(&t.ID, &t.Titel, &t.Autor, &t.ISBN, &t.CoverURL, &t.Reihe, &t.Sprache,
-			&t.Verfuegbar, &t.Gesamt, &t.ImZulauf, &t.Erwartbar, &t.ZurueckBis, &gesamt); err != nil {
+			&t.Verfuegbar, &t.Gesamt, &t.ImZulauf, &t.Verliehen, &t.Erwartbar, &t.ZurueckBis, &gesamt); err != nil {
 			return nil, 0, fmt.Errorf("katalogtreffer lesen: %w", err)
 		}
 		treffer = append(treffer, t)

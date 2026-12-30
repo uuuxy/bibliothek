@@ -210,7 +210,8 @@ type eigeneVormerkungAnfrage struct {
 }
 
 // EigeneVormerkungAnlegen merkt einen Titel für den angemeldeten Schüler vor, höchstens so viele,
-// wie er Bücher ausleihen darf (POST /api/public/schuelerkonto/vormerkungen).
+// wie er Bücher ausleihen darf (POST /api/public/schuelerkonto/vormerkungen). Steht das Buch im Regal,
+// legt die Bibliothek es für ihn zurück (repository.VormerkungImRegal).
 func (t *Tueren) EigeneVormerkungAnlegen() http.HandlerFunc {
 	return mitSchueler(func(w http.ResponseWriter, r *http.Request, schueler repository.AktiverSchueler) error {
 		var anfrage eigeneVormerkungAnfrage
@@ -247,8 +248,6 @@ func meldungVormerkenAbgelehnt(err error) string {
 		return "Dieses Buch hast du schon ausgeliehen"
 	case errors.Is(err, repository.ErrVormerkungBereitsVorhanden):
 		return "Dieses Buch hast du schon vorgemerkt"
-	case errors.Is(err, repository.ErrVormerkungExemplarFrei):
-		return "Das Buch ist wieder da. Du kannst es in der Bibliothek ausleihen."
 	case errors.Is(err, repository.ErrTitelNichtAusleihbar):
 		return "Dieses Buch ist zurzeit nicht ausleihbar"
 	case errors.Is(err, repository.ErrZuVieleVormerkungen):

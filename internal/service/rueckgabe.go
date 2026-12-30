@@ -44,11 +44,6 @@ func (d *AusleihDienst) bedieneVormerkung(ctx context.Context, tx pgx.Tx, exempl
 		return nil // niemand wartet — der Normalfall
 	}
 
-	schuelerName := wartende.Vorname + " " + wartende.Nachname
-	if wartende.Klasse != "" {
-		schuelerName += ", " + wartende.Klasse
-	}
-
 	// Das Buch liegt bis zum Ende der Abholfrist bereit, gerechnet ab der Uhr des Dienstes wie
 	// beim Nachrücken in der Warteschlange (repository.BestimmeAbholfrist).
 	frist, err := repository.BestimmeAbholfrist(ctx, tx, d.heute())
@@ -59,15 +54,76 @@ func (d *AusleihDienst) bedieneVormerkung(ctx context.Context, tx pgx.Tx, exempl
 		return fmt.Errorf("vormerkung %s auf 'abholbereit' setzen: %w", wartende.ID, err)
 	}
 
-	erg.HatVormerkung = true
-	erg.VormerkungTitel = exemplar.Titel
-	erg.VorgemerktFuer = schuelerName
+	erg.nenneWartenden(exemplar, wartende.Vorname, wartende.Nachname, wartende.Klasse)
 	return nil
 }
 
+// nenneWartenden trägt ein, für wen das Exemplar im Abholfach liegt.
+func (e *AusleihErgebnis) nenneWartenden(exemplar *repository.Exemplar, vorname, nachname, klasse string) {
+	e.HatVormerkung = true
+	e.VormerkungTitel = exemplar.Titel
+	e.VorgemerktFuer = vorname + " " + nachname
+	if klasse != "" {
+		e.VorgemerktFuer += ", " + klasse
+	}
+}
+
+// legeFuerWartendenZurueck teilt ein Exemplar, das niemand ausgeliehen hat, dem nächsten wartenden
+// Schüler zu, der abholen darf, wie eine Rückgabe (bedieneVormerkung), und schreibt es fest. ohneLeser
+// nimmt den geöffneten Leser aus. false heißt, es ging an niemanden: Keiner wartet, oder ein anderer
+// Platz hat es verliehen, während der Scan auf die Sperre wartete.
+func (d *AusleihDienst) legeFuerWartendenZurueck(ctx context.Context, tx pgx.Tx, exemplar *repository.Exemplar, erg *AusleihErgebnis, ohneLeser *string) (bool, error) {
+	if err := sperreUndPruefeExemplar(ctx, tx, exemplar.ID, true); err != nil {
+		return false, err
+	}
+	dazwischen, err := d.ausleihAbfragen.FindeOffene(ctx, exemplar.ID)
+	if err != nil || dazwischen != nil {
+		return false, err
+	}
+	if err := d.bedieneVormerkung(ctx, tx, exemplar, erg, ohneLeser); err != nil || !erg.HatVormerkung {
+		return false, err
+	}
+	// Das Buch verlässt das Regal. Ohne den Stempel suchte eine laufende Inventur es dort
+	// (docs/invarianten.md, Abschnitt 1).
+	if err := repository.StempleBewegungZum(ctx, tx, exemplar.ID, nil); err != nil {
+		return false, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return false, err
+	}
+	erg.Art = "abholfach"
+	erg.Exemplar = exemplar
+	return true, nil
+}
+
+// verarbeiteFreiesExemplar beantwortet den Scan eines Buchs, das niemand ausgeliehen hat, ohne
+// geöffneten Leser. Wartet ein Schüler darauf, hat die Theke es für ihn aus dem Regal geholt
+// (repository.VormerkungImRegal), und es geht ins Abholfach. Liegt es dort schon, nennt die Antwort noch
+// einmal, für wen. Sonst ist der Scan ein Fehler: Ein freies Buch lässt sich nicht zurückgeben, und ginge
+// es an das angemeldete Konto, sammelte, wer Rückläufer sortiert, Bücher auf seinem eigenen Namen.
+func (d *AusleihDienst) verarbeiteFreiesExemplar(ctx context.Context, tx pgx.Tx, exemplar *repository.Exemplar, erg *AusleihErgebnis) (*AusleihErgebnis, error) {
+	liegt, bereit, err := repository.FindeVormerkungAmExemplar(ctx, tx, exemplar.ID)
+	if err != nil {
+		return nil, err
+	}
+	if bereit {
+		erg.nenneWartenden(exemplar, liegt.Vorname, liegt.Nachname, liegt.Klasse)
+		erg.Art, erg.Exemplar, erg.LagSchonImAbholfach = "abholfach", exemplar, true
+		return erg, nil
+	}
+	zurueckgelegt, err := d.legeFuerWartendenZurueck(ctx, tx, exemplar, erg, nil)
+	if err != nil {
+		return nil, err
+	}
+	if !zurueckgelegt {
+		return nil, meldung(ErrUngueltigerZustand, "Dieses Buchexemplar ist aktuell nicht ausgeliehen")
+	}
+	return erg, nil
+}
+
 // NimmZurueck bucht die Rückgabe eines Exemplars, das ohne geöffneten Leser gescannt wurde. Ein
-// freies Exemplar ist hier ein Fehler: Ausgeliehen wird über den Ausweis, nicht dadurch, dass ein
-// angemeldetes Konto ein Buch scannt.
+// freies Exemplar beantwortet verarbeiteFreiesExemplar; ausgeliehen wird über den Ausweis, nicht
+// dadurch, dass ein angemeldetes Konto ein Buch scannt.
 func (d *AusleihDienst) NimmZurueck(
 	ctx context.Context,
 	exemplar *repository.Exemplar,
@@ -86,10 +142,8 @@ func (d *AusleihDienst) NimmZurueck(
 		return nil, err
 	}
 
-	// Ein freies Buch lässt sich nicht zurückgeben. An das angemeldete Konto geht es auch
-	// nicht: Wer Rückläufer sortiert, sammelte sonst Bücher auf seinem eigenen Namen.
 	if offeneAusleihe == nil {
-		return nil, meldung(ErrUngueltigerZustand, "Dieses Buchexemplar ist aktuell nicht ausgeliehen")
+		return d.verarbeiteFreiesExemplar(ctx, tx, exemplar, erg)
 	}
 
 	return d.verarbeiteRueckgabe(ctx, tx, exemplar, offeneAusleihe, bearbeiterID, erg)

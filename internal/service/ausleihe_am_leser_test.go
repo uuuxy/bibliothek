@@ -299,8 +299,8 @@ func TestVormerkungKonflikt_FremdeReservierungBlockiert(t *testing.T) {
 	tx := beginneTx(t, mock)
 
 	mock.ExpectQuery(vormerkungAbfrage).WithArgs("copy1").
-		WillReturnRows(pgxmock.NewRows([]string{"schueler_id", "vorname", "nachname"}).
-			AddRow("s2", "Erika", "Musterfrau"))
+		WillReturnRows(pgxmock.NewRows([]string{"schueler_id", "vorname", "nachname", "klasse"}).
+			AddRow("s2", "Erika", "Musterfrau", "7a"))
 
 	err := svc.pruefeVormerkungKonflikt(context.Background(), tx, "copy1", schuelerVorgang("s1"), true)
 
@@ -315,8 +315,8 @@ func TestVormerkungKonflikt_EigeneReservierungErlaubt(t *testing.T) {
 	tx := beginneTx(t, mock)
 
 	mock.ExpectQuery(vormerkungAbfrage).WithArgs("copy1").
-		WillReturnRows(pgxmock.NewRows([]string{"schueler_id", "vorname", "nachname"}).
-			AddRow("s1", "Max", "Mustermann"))
+		WillReturnRows(pgxmock.NewRows([]string{"schueler_id", "vorname", "nachname", "klasse"}).
+			AddRow("s1", "Max", "Mustermann", "7a"))
 
 	err := svc.pruefeVormerkungKonflikt(context.Background(), tx, "copy1", schuelerVorgang("s1"), true)
 

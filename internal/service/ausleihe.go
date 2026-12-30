@@ -10,7 +10,8 @@ import (
 
 // AusleihErgebnis ist das Ergebnis einer Ausleihe oder Rückgabe eines Buchs.
 type AusleihErgebnis struct {
-	// Art ist "ausleihe" oder "rueckgabe".
+	// Art ist "ausleihe", "rueckgabe" oder "abholfach": Das Buch war nicht verliehen und liegt jetzt
+	// für einen wartenden Schüler bereit.
 	Art string
 	// Exemplar ist das gebuchte Exemplar.
 	Exemplar *repository.Exemplar
@@ -25,9 +26,11 @@ type AusleihErgebnis struct {
 	Fremdrueckgabe bool
 	// Vorbesitzer ist bei einer Fremdrückgabe der Leser, der das Buch ausgeliehen hatte.
 	Vorbesitzer *repository.Leser
-	// HatVormerkung sagt, dass das zurückgegebene Buch jetzt für einen wartenden Schüler
-	// bereitliegt.
+	// HatVormerkung sagt, dass das gescannte Buch jetzt für einen wartenden Schüler bereitliegt.
 	HatVormerkung bool
+	// LagSchonImAbholfach heißt, der Scan hat nichts geändert: Das Buch lag schon für VorgemerktFuer
+	// bereit.
+	LagSchonImAbholfach bool
 	// VormerkungTitel ist der Titel des vorgemerkten Buchs.
 	VormerkungTitel string
 	// VorgemerktFuer nennt Name und Klasse des Schülers, für den das Buch bereitliegt.

@@ -97,7 +97,7 @@ verliert (Q2 vor Q4).
 | Mitarbeiter                        | Tagesgeschäft an der Theke ohne Systemwissen                      | Omnibox; Fehler sagen auf Deutsch die nächste Handlung                                     |
 | Helfer (Eltern, Hilfskräfte)       | Ausleihe, Rückgabe, Auskunft zum Bestand                          | Drei Rechte (`perform_actions`, `view_books`, `view_stock_books`); die Akte hängt an `view_students` |
 | Kollegium                          | Selbst anmelden, Klassensätze reservieren, LMF-Termine, Meldungen, eigene Ausleihen | Selbstanmeldung mit Freischaltung durch die Bibliothek; Portal am Recht `create_reservations` |
-| Schüler                            | Sehen, ob ein Buch da ist oder wann es zurück sein soll, ohne Konto; mit dem Schülerkonto nach der Anmeldung, dazu ihre Ausleihen, die sie selbst verlängern | Öffentlicher Katalog und Monitor ohne Personendaten; Schülerkonto im Katalog, ab Werk aus (A31) |
+| Schüler                            | Sehen, ob ein Buch da ist oder wann es zurück sein soll, ohne Konto; mit dem Schülerkonto nach der Anmeldung, dazu ihre Ausleihen verlängern und sich Bücher zurücklegen lassen | Öffentlicher Katalog und Monitor ohne Personendaten; Schülerkonto im Katalog, ab Werk aus (A31) |
 | Sekretariat                        | Schülerdaten ohne Doppelerfassung; Versetzung und Abgang          | LUSD-Import mit Zuordnung, Umbenennung und Karenz ([LUSD.md](LUSD.md))                     |
 | Datenschutzbeauftragte(r)          | Fristen, Rechtsgrundlagen, Verzeichnis, Auskunft                  | PII-Matrix mit Gate, Löschroutinen, Entwürfe unter `docs/datenschutz/`                     |
 | Schulträger                        | Zugangs- und Abgangsbuch, Bestandsnachweis, getrennte Töpfe       | Bestandsbücher mit Druckblatt, Mittelherkunft an der Bestellung ([FACHKONZEPT.md](FACHKONZEPT.md) §7) |
@@ -979,6 +979,11 @@ Rückgabe wird gebucht
 Läuft die Abholfrist ab, räumt der Lauf zur vollen Stunde gleich nach Mitternacht ab, nach einem
 Ausfall der Start; bis dahin geht das Exemplar an niemand anderen (`FindeVormerkungAmExemplar`, mit
 PG-Test).
+
+Ein vorgemerktes Buch aus dem Regal nimmt denselben Weg ins Abholfach (`legeFuerWartendenZurueck`): mit
+dem Scan ohne offene Akte, weil es niemand ausgeliehen hat (`verarbeiteFreiesExemplar`), und mit dem Scan
+bei offener Akte, wenn für diesen Leser keins übrig ist (`verarbeiteFreiesAmLeser`). Wie viele übrig sind,
+sagt eine Zuordnung (`repository.sqlVorgemerktImRegal`, [FACHKONZEPT.md](FACHKONZEPT.md) §4.1).
 
 ---
 
@@ -2716,7 +2721,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Standort               | Wo ein Exemplar abweichend steht                                            | `buecher_exemplare.standort`                            |
 | Systematik             | Im Menü Signaturen und Fächer; in der bisherigen Bibliothekssoftware die Gruppen, aus denen die Signatur entsteht; im Code die Fächer, auch „Sachgruppe“ | `components/systematik/Systematik.svelte`, `internal/api/katalog/systematik.go` |
 | Theke                  | Der Arbeitsplatz mit Scanner; im Code und in der Adresse „kiosk“            | `components/omnibox/Omnibox.svelte`, `stores/thekeLeeren.js`                     |
-| Vormerkung             | Reservierung durch einen Leser, rückt nach                                  | `vormerkungen`, `internal/repository/vormerkung_nachruecken.go`                                          |
+| Vormerkung             | Ein Schüler lässt sich ein Buch zurücklegen oder wartet auf das nächste     | `vormerkungen`, `internal/repository/vormerkung_nachruecken.go`                                          |
 | Zugangsbuch            | Eingegangene Bücher je Halbjahr mit Lieferant                               | `internal/api/katalog/bestandsbuch.go`                  |
 
 ---

@@ -8,8 +8,8 @@ import (
 
 // OmniboxErgebnis ist die Antwort der Omnibox auf einen Scan oder eine Suche.
 type OmniboxErgebnis struct {
-	// Art ist "student", "ausleihe", "rueckgabe", "search_results", "info" oder beim Gerät
-	// "geraet_check". Ein gescannter Ausweis liefert immer "student", auch für einen Kollegen;
+	// Art ist "student", "ausleihe", "rueckgabe", "abholfach", "search_results", "info" oder beim
+	// Gerät "geraet_check". Ein gescannter Ausweis liefert immer "student", auch für einen Kollegen;
 	// ob er Schüler oder Kollege ist, steht als Art am Leser.
 	Art string
 	// Meldung ist ein Satz für die Theke, etwa nach der Rückkehr eines abgeschriebenen Buchs.
@@ -31,9 +31,10 @@ type OmniboxErgebnis struct {
 	Vorbesitzer *repository.Leser
 	// Treffer sind die Titel einer Suche.
 	Treffer []repository.Titel
-	// HatVormerkung sagt, dass das zurückgegebene Buch jetzt für einen wartenden Schüler
-	// bereitliegt.
+	// HatVormerkung sagt, dass das gescannte Buch jetzt für einen wartenden Schüler bereitliegt.
 	HatVormerkung bool
+	// LagSchonImAbholfach heißt, der Scan hat nichts geändert (AusleihErgebnis).
+	LagSchonImAbholfach bool
 	// VormerkungTitel ist der Titel des vorgemerkten Buchs.
 	VormerkungTitel string
 	// VorgemerktFuer nennt Name und Klasse des Schülers, für den das Buch bereitliegt.
@@ -100,6 +101,7 @@ func (d *OmniboxDienst) uebernimmAusleihErgebnis(ausleihErg *AusleihErgebnis, er
 	erg.Fremdrueckgabe = ausleihErg.Fremdrueckgabe
 	erg.Vorbesitzer = ausleihErg.Vorbesitzer
 	erg.HatVormerkung = ausleihErg.HatVormerkung
+	erg.LagSchonImAbholfach = ausleihErg.LagSchonImAbholfach
 	erg.VormerkungTitel = ausleihErg.VormerkungTitel
 	erg.VorgemerktFuer = ausleihErg.VorgemerktFuer
 	erg.RegalfreigabeBarcode = ausleihErg.RegalfreigabeBarcode

@@ -115,9 +115,30 @@ func (d *AusleihDienst) pruefeVormerkungKonflikt(ctx context.Context, tx pgx.Tx,
 	return nil
 }
 
-// BucheAmLeser leiht ein freies Exemplar dem geöffneten Leser aus. Ist es verliehen, ist der
-// Scan eine Rückgabe: beim Leser selbst eine gewöhnliche, bei jemand anderem eine
-// Fremdrückgabe; ausleihen kann es dann erst der nächste Scan.
+// verarbeiteFreiesAmLeser leiht ein freies Exemplar dem geöffneten Leser aus. Warten vor ihm so viele
+// Schüler auf den Titel, wie Exemplare im Regal stehen, bekommt er es nicht: Es geht ins Abholfach des
+// Ersten von ihnen, wie nach einer Rückgabe.
+func (d *AusleihDienst) verarbeiteFreiesAmLeser(ctx context.Context, tx pgx.Tx, exemplar *repository.Exemplar, vorgang *ausleihVorgang, bearbeiterID string, erg *AusleihErgebnis) (*AusleihErgebnis, error) {
+	fuerAndere, err := repository.IstFuerAndereVorgemerkt(ctx, tx, exemplar.TitelID, vorgang.leserID)
+	if err != nil {
+		return nil, err
+	}
+	if fuerAndere {
+		zurueckgelegt, err := d.legeFuerWartendenZurueck(ctx, tx, exemplar, erg, &vorgang.leserID)
+		if err != nil {
+			return nil, err
+		}
+		if zurueckgelegt {
+			return erg, nil
+		}
+	}
+	return d.verarbeiteAusleihe(ctx, tx, exemplar, vorgang, bearbeiterID, erg)
+}
+
+// BucheAmLeser leiht ein freies Exemplar dem geöffneten Leser aus, außer es ist für einen anderen
+// zurückzulegen (verarbeiteFreiesAmLeser). Ist es verliehen, ist der Scan eine Rückgabe: beim Leser
+// selbst eine gewöhnliche, bei jemand anderem eine Fremdrückgabe; ausleihen kann es dann erst der
+// nächste Scan.
 func (d *AusleihDienst) BucheAmLeser(
 	ctx context.Context,
 	exemplar *repository.Exemplar,
@@ -187,7 +208,7 @@ func (d *AusleihDienst) BucheAmLeser(
 	}
 
 	if offeneAusleihe == nil {
-		return d.verarbeiteAusleihe(ctx, tx, exemplar, vorgang, bearbeiterID, erg)
+		return d.verarbeiteFreiesAmLeser(ctx, tx, exemplar, vorgang, bearbeiterID, erg)
 	}
 	if istEigene {
 		return d.verarbeiteEigeneRueckgabe(ctx, tx, exemplar, vorgang, offeneAusleihe, bearbeiterID, erg)

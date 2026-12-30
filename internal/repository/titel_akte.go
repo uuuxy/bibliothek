@@ -7,7 +7,9 @@ import (
 
 // TitelExemplar ist ein Exemplar in der Akte seines Titels. ImBestand heißt weder ausgesondert
 // noch bestellt (SQLExemplarImBestand), IstVerfuegbar heißt nicht verliehen, ImAbholfach liegt
-// für eine Vormerkung zurück, solange die Abholfrist läuft (sqlExemplarNichtImAbholfach). Eigentum und
+// für eine Vormerkung zurück, solange die Abholfrist läuft (sqlExemplarNichtImAbholfach).
+// IstVorgemerkt tragen so viele Exemplare, wie aus dem Regal zurückzulegen sind; welches es wird,
+// entscheidet erst der Scan (sqlVorgemerktImRegal). Eigentum und
 // seine Herkunft folgen der einen Regel (ExemplarTopfSQL, exemplarTopfHerkunftSQL);
 // AltsoftwareEigentumsvermerk ist der Wortlaut aus der bisherigen Bibliothekssoftware, wenn es einen gab. LMFBarcode ist die
 // Nummer eines alten LMF-Etiketts, leer ohne.
@@ -22,6 +24,7 @@ type TitelExemplar struct {
 	ZustandAbwertungProzent     int
 	IstVerfuegbar               bool
 	ImAbholfach                 bool
+	IstVorgemerkt               bool
 	Eigentum                    string
 	EigentumHerkunft            string
 	AltsoftwareEigentumsvermerk string
@@ -42,6 +45,7 @@ func LadeExemplareDesTitels(ctx context.Context, db Datenbank, titelID string) (
 		       coalesce(e.zustand_abwertung_prozent, 0),
 		       NOT EXISTS (SELECT 1 FROM ausleihen a WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL) AS ist_verfuegbar,
 		       NOT (` + sqlExemplarNichtImAbholfach + `) AS im_abholfach,
+		       NOT (` + sqlExemplarNichtVorgemerkt + `) AS ist_vorgemerkt,
 		       ` + ExemplarTopfSQL + `, ` + exemplarTopfHerkunftSQL + `,
 		       coalesce(e.erweiterte_eigenschaften->>'altsoftware_eigentumsvermerk', ''),
 		       coalesce(e.standort, ''), coalesce(e.hinweis, ''), coalesce(e.signatur, '')
@@ -62,7 +66,7 @@ func LadeExemplareDesTitels(ctx context.Context, db Datenbank, titelID string) (
 		var e TitelExemplar
 		if err := rows.Scan(&e.ID, &e.BarcodeID, &e.LMFBarcode, &e.ZustandNotiz, &e.IstAusleihbar,
 			&e.IstAusgesondert, &e.ImBestand, &e.ZustandAbwertungProzent, &e.IstVerfuegbar, &e.ImAbholfach,
-			&e.Eigentum, &e.EigentumHerkunft, &e.AltsoftwareEigentumsvermerk, &e.Standort, &e.Hinweis, &e.Signatur); err != nil {
+			&e.IstVorgemerkt, &e.Eigentum, &e.EigentumHerkunft, &e.AltsoftwareEigentumsvermerk, &e.Standort, &e.Hinweis, &e.Signatur); err != nil {
 			return nil, err
 		}
 		exemplare = append(exemplare, e)

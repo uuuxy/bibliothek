@@ -265,6 +265,13 @@ func baueKanarienWelt(t *testing.T, pool *pgxpool.Pool, a *auth.Anmeldung) kanar
 		w.zweitTitelID, w.schuelerID); err != nil {
 		t.Fatalf("Vormerkung am zweiten Titel anlegen: %v", err)
 	}
+	// Von ihm steht eins im Regal, und der Zugvogel wartet darauf: Er steht auf der Liste zum
+	// Zurücklegen. Der Kanarienvogel fehlt dort, er ist gesperrt.
+	testdaten.LegeExemplarAn(t, pool, w.zweitTitelID, "BUCHBC-GATE-ZWEIT", true, "")
+	if _, err := pool.Exec(ctx, `INSERT INTO vormerkungen (titel_id, schueler_id) VALUES ($1, $2)`,
+		w.zweitTitelID, w.abgaengerID); err != nil {
+		t.Fatalf("Vormerkung des Zugvogels anlegen: %v", err)
+	}
 
 	// Eintrag im Protokoll über den echten Schreiber: /api/audit darf ihn nicht ausbreiten,
 	// die Theken-Auskunft muss ihn (Stufe 2) zeigen.
@@ -278,6 +285,7 @@ func baueKanarienWelt(t *testing.T, pool *pgxpool.Pool, a *auth.Anmeldung) kanar
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM audit_log WHERE datensatz_id = $1`, w.exemplarID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM lmf_plaene WHERE erster_tag = DATE '2099-06-28'`)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM vormerkungen WHERE titel_id IN ($1, $2)`, w.titelID, w.zweitTitelID)
+		pgtest.RaeumeAuf(t, pool, `DELETE FROM buecher_exemplare WHERE titel_id = $1`, w.zweitTitelID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM buecher_titel WHERE id = $1`, w.zweitTitelID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM schadensfaelle WHERE id = $1 OR bescheid_id = $2`, w.schadensfallID, w.bescheidID)
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM ausleihen WHERE exemplar_id IN (SELECT id FROM buecher_exemplare WHERE titel_id = $1)`, w.titelID)
@@ -404,6 +412,8 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		"GET /api/exemplare/etiketten-offen/anzahl":          {URL: "/api/exemplare/etiketten-offen/anzahl"},
 		"GET /api/exemplare/standorte":                       {URL: "/api/exemplare/standorte"},
 		"GET /api/vormerkungen":                              {URL: "/api/vormerkungen?titel_id=" + w.titelID, Positiv: []string{"Pruefkanari"}},
+		"GET /api/vormerkungen/zuruecklegen":                 {URL: "/api/vormerkungen/zuruecklegen", Positiv: []string{"Zugvogel"}},
+		"GET /api/vormerkungen/zuruecklegen/anzahl":          {URL: "/api/vormerkungen/zuruecklegen/anzahl"},
 		"GET /api/reservierungen/klassensatz":                {URL: "/api/reservierungen/klassensatz"},
 		"GET /api/reservierungen/klassensatz/anzahl":         {URL: "/api/reservierungen/klassensatz/anzahl"},
 		"GET /api/reservierungen/klassensatz/offen":          {URL: "/api/reservierungen/klassensatz/offen"},

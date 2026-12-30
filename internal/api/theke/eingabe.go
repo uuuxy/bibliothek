@@ -264,10 +264,13 @@ func (t *Tueren) verarbeiteEingabe(w http.ResponseWriter, r *http.Request, omnib
 	// Nach Ausleihe und Rückgabe erfahren es die übrigen Arbeitsplätze über die Live-Leitung, einmal
 	// je Akte. War das Buch verloren, kann eine Forderung storniert sein; legt der Scan einem Wartenden
 	// ein Buch ins Abholfach, ändert sich auch dessen Akte. Wessen, weiß hier niemand: Dann lädt die
-	// Meldung ohne Leser jede offene Akte, die des Lesers eingeschlossen.
-	if ergebnis.ForderungGeaendert || ergebnis.HatVormerkung || ergebnis.AbholfachJetztFuer != "" {
+	// Meldung ohne Leser jede offene Akte, die des Lesers eingeschlossen. Lag das Buch schon im
+	// Abholfach, hat der Scan nichts geändert.
+	switch {
+	case ergebnis.LagSchonImAbholfach:
+	case ergebnis.ForderungGeaendert || ergebnis.HatVormerkung || ergebnis.AbholfachJetztFuer != "":
 		t.MeldeAusleihAenderung("")
-	} else {
+	default:
 		t.sendeThekenEreignis(*antwort)
 	}
 	// „info“ heißt, der Scan hat ein gesperrtes Exemplar zurückgeholt: Ein bestelltes ist damit

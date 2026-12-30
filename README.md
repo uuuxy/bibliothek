@@ -24,8 +24,8 @@ Menüpunkt zum Ordner und nennt die Stelle für häufige Änderungen.
 - **Mahnwesen** — Mahnstufe steigt ausschließlich beim PDF-Druck (dem physischen
   Verwaltungsakt), nie beim Mailversand. Mahnlisten gehen an die Klassenleitung, nie an
   Schüler.
-- **Vormerkungen und Klassensatz-Reservierungen**, inklusive eines eigenen Portals fürs
-  Kollegium.
+- **Vormerkungen und Klassensatz-Reservierungen** — Schüler lassen sich Bücher zurücklegen, auch
+  aus dem Regal; Lehrkräfte reservieren in einem eigenen Portal.
 - **Inventur** — sitzungsgebunden, damit parallele Zählungen sich nicht überschreiben.
 - **Bestellwesen** — Bedarfsvorschläge aus dem Bestand, Bestellmail samt Barcodebogen,
   Wareneingang, und für Händler, die selbst etikettieren, ein Bestätigungslink.
@@ -40,7 +40,7 @@ Menüpunkt zum Ordner und nennt die Stelle für häufige Änderungen.
   Titeldaten, nie Ausleiher.
 - **Schülerkonto im Katalog** (ab Werk aus) — der Katalog beginnt dann mit der Anmeldung:
   Schüler nehmen die Zugangsdaten vom Schulportal, suchen, sehen ihre Ausleihen mit Frist,
-  verlängern sie selbst und merken verliehene Bücher vor.
+  verlängern sie selbst und merken Bücher vor.
 - **Kollegium** — eigenes Portal, Selbstanmeldung mit dem Schul-Postfach, Klassensatz-
   Reservierungen, Meldungen an die Bibliothek und die eigenen Ausleihen. Das ist der Grundzustand
   jeder Lehrkraft und keine vergebene Rolle; Rollen (Leitung, Mitarbeiter, Helfer, Admin)

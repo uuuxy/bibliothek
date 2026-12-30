@@ -97,7 +97,7 @@ func TestFindeVormerkungAmExemplar_NurAbholbereitInDerFrist(t *testing.T) {
 	if err != nil || !da {
 		t.Fatalf("bereitliegendes Exemplar: bereit=%v, Fehler %v", da, err)
 	}
-	if soll := (AbholfachVormerkung{LeserID: schueler, Vorname: "Vorname der Reservierung", Nachname: "Nachname der Reservierung"}); ist != soll {
+	if soll := (AbholfachVormerkung{LeserID: schueler, Vorname: "Vorname der Reservierung", Nachname: "Nachname der Reservierung", Klasse: "06C"}); ist != soll {
 		t.Errorf("Reservierung %+v, erwartet %+v", ist, soll)
 	}
 	for name, id := range map[string]string{"Abholfrist abgelaufen": abgelaufen, "Vormerkung wartend": wartend, "ohne Vormerkung": frei} {

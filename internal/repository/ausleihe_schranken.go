@@ -28,19 +28,20 @@ type AbholfachVormerkung struct {
 	LeserID  string
 	Vorname  string
 	Nachname string
+	Klasse   string
 }
 
 // FindeVormerkungAmExemplar liefert, für wen das Exemplar im Abholfach liegt, solange die
 // Abholfrist läuft. bereit ist false, wenn es für niemanden bereitliegt.
 func FindeVormerkungAmExemplar(ctx context.Context, q Datenbank, exemplarID string) (vormerkung AbholfachVormerkung, bereit bool, err error) {
 	err = q.QueryRow(ctx, `
-		SELECT v.schueler_id, s.vorname, s.nachname
+		SELECT v.schueler_id, s.vorname, s.nachname, COALESCE(s.klasse, '')
 		FROM vormerkungen v
 		JOIN schueler s ON v.schueler_id = s.id
 		WHERE v.bereitgestellt_exemplar_id = $1
 		  AND v.status = 'abholbereit'
 		  AND v.bereitgestellt_bis > CURRENT_TIMESTAMP
-	`, exemplarID).Scan(&vormerkung.LeserID, &vormerkung.Vorname, &vormerkung.Nachname)
+	`, exemplarID).Scan(&vormerkung.LeserID, &vormerkung.Vorname, &vormerkung.Nachname, &vormerkung.Klasse)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return vormerkung, false, nil
 	}

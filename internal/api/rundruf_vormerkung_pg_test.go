@@ -24,7 +24,7 @@ func TestVormerkung_AnlegenUndLoeschenGehenAnAlleArbeitsplaetze(t *testing.T) {
 	anna := testdaten.LegeSchuelerAn(t, pool, "VR-ANNA", "Anna", "8G2")
 	ben := testdaten.LegeSchuelerAn(t, pool, "VR-BEN", "Ben", "8G2")
 	cleo := testdaten.LegeSchuelerAn(t, pool, "VR-CLEO", "Cleo", "8G2")
-	// Vormerken lässt sich nur, solange kein Exemplar frei im Regal steht: Cleo hat das einzige.
+	// Das einzige Exemplar hat Cleo.
 	verliehen := testdaten.LegeTitelAn(t, pool, "Deutsch")
 	if _, err := pool.Exec(t.Context(), `
 		INSERT INTO ausleihen (exemplar_id, schueler_id, ausgeliehen_am, rueckgabe_frist)

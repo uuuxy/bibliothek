@@ -29,8 +29,8 @@ type ausleihBuchung interface {
 	// leiht es ihm aus, sein eigenes nimmt es zurück. Steht das Exemplar auf jemand anderem,
 	// nimmt es das Exemplar nur dort zurück; ausleihen kann es erst der nächste Scan.
 	BucheAmLeser(ctx context.Context, exemplar *repository.Exemplar, aktiverLeserID *string, bearbeiterID string, uebergehen bool) (*AusleihErgebnis, error)
-	// NimmZurueck bucht die Rückgabe eines Exemplars, das ohne geöffneten Leser gescannt wurde;
-	// ein freies Exemplar ist ein Fehler.
+	// NimmZurueck bucht die Rückgabe eines Exemplars, das ohne geöffneten Leser gescannt wurde. Ein
+	// freies legt es für einen wartenden Schüler zurück; wartet keiner, ist es ein Fehler.
 	NimmZurueck(ctx context.Context, exemplar *repository.Exemplar, bearbeiterID string) (*AusleihErgebnis, error)
 }
 
@@ -276,8 +276,8 @@ func (d *OmniboxDienst) verarbeiteSuche(ctx context.Context, text string, erg *O
 	return nil
 }
 
-// verarbeiteExemplar bucht den Scan eines Buchs: ohne geöffneten Leser die Rückgabe, mit ihm
-// die Buchung am Leser.
+// verarbeiteExemplar bucht den Scan eines Buchs: ohne geöffneten Leser die Rückgabe oder das
+// Zurücklegen, mit ihm die Buchung am Leser.
 func (d *OmniboxDienst) verarbeiteExemplar(ctx context.Context, eingabe OmniboxEingabe, erg *OmniboxErgebnis) error {
 	exemplar, err := d.katalogAbfragen.FindeExemplar(ctx, eingabe.Text)
 	if err != nil {

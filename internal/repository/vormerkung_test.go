@@ -8,18 +8,11 @@ import (
 	"github.com/pashagolub/pgxmock/v6"
 )
 
-// erwarteTitelOhneFreiesExemplar erwartet die Prüfung von titel-1: Zeile halten, Exemplare
-// sperren, freie zählen.
-func erwarteTitelOhneFreiesExemplar(mock pgxmock.PgxPoolIface) {
+// erwarteSperreDesTitels erwartet, dass LegeAn die Zeile von titel-1 hält.
+func erwarteSperreDesTitels(mock pgxmock.PgxPoolIface) {
 	mock.ExpectQuery("FROM buecher_titel WHERE id").
 		WithArgs("titel-1").
 		WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow("titel-1"))
-	mock.ExpectExec("FROM buecher_exemplare e").
-		WithArgs([]string{"titel-1"}).
-		WillReturnResult(pgxmock.NewResult("SELECT", 1))
-	mock.ExpectQuery("FROM buecher_titel b").
-		WithArgs("titel-1").
-		WillReturnRows(pgxmock.NewRows([]string{"count"}).AddRow(0))
 }
 
 // Hat der Schüler ein Exemplar des Titels selbst ausgeliehen, merkt er ihn nicht zusätzlich
@@ -72,7 +65,7 @@ func TestVormerkungLegeAn_ErlaubtWennNichtAusgeliehen(t *testing.T) {
 	mock.ExpectQuery("FROM ausleihen a").
 		WithArgs("titel-1", "schueler-1").
 		WillReturnRows(pgxmock.NewRows([]string{"exists"}).AddRow(false))
-	erwarteTitelOhneFreiesExemplar(mock)
+	erwarteSperreDesTitels(mock)
 	mock.ExpectQuery("INSERT INTO vormerkungen").
 		WithArgs("titel-1", "Notiz", "schueler-1").
 		WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow("vorm-1"))
@@ -90,7 +83,7 @@ func TestVormerkungLegeAn_ErlaubtWennNichtAusgeliehen(t *testing.T) {
 	}
 }
 
-// Ohne Schüler gibt es keine Prüfung auf eine eigene Ausleihe, nur die auf ein freies Exemplar.
+// Ohne Schüler gibt es keine Prüfung auf eine eigene Ausleihe; der Titel muss da sein.
 func TestVormerkungLegeAn_OhneSchuelerKeinePruefung(t *testing.T) {
 	mock, err := pgxmock.NewPool()
 	if err != nil {
@@ -100,9 +93,9 @@ func TestVormerkungLegeAn_OhneSchuelerKeinePruefung(t *testing.T) {
 
 	repo := NewVormerkungsAbfragen(mock)
 
-	// Keine Prüfung mit EXISTS erwartet; vor dem INSERT nur, ob ein Exemplar frei ist.
+	// Keine Prüfung mit EXISTS erwartet; vor dem INSERT nur die Zeile des Titels.
 	mock.ExpectBegin()
-	erwarteTitelOhneFreiesExemplar(mock)
+	erwarteSperreDesTitels(mock)
 	mock.ExpectQuery("INSERT INTO vormerkungen").
 		WithArgs("titel-1", "", "").
 		WillReturnRows(pgxmock.NewRows([]string{"id"}).AddRow("vorm-2"))

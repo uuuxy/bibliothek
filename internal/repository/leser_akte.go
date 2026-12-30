@@ -41,7 +41,8 @@ type LaufendeAusleihe struct {
 	GesuchtSeit *time.Time `json:"gesucht_seit,omitempty"`
 	// Verlaengerungen und AndererWartet entscheiden mit, ob ein Schüler selbst verlängern kann
 	// (service.LadeEigeneAusleihen): wie oft die Ausleihe schon verlängert wurde, und ob ein anderer
-	// Schüler auf den Titel wartet, der ihn abholen darf. Die Akte zeigt beides nicht.
+	// Schüler auf den Titel wartet, der ihn abholen darf und für den keins im Regal steht. Die Akte
+	// zeigt beides nicht.
 	Verlaengerungen int  `json:"-"`
 	AndererWartet   bool `json:"-"`
 }
@@ -97,7 +98,8 @@ func LadeLaufendeAusleihen(ctx context.Context, q Datenbank, leserID string) ([]
 			a.verlaengerungen,
 			EXISTS (SELECT 1 FROM vormerkungen v JOIN schueler s ON s.id = v.schueler_id
 				WHERE v.titel_id = e.titel_id AND v.status = 'wartend' AND v.schueler_id <> a.schueler_id
-				  AND ` + sqlWartenderDarfAbholen + `)
+				  AND ` + sqlWartenderDarfAbholen + `
+				  AND v.id NOT IN (SELECT vm.vormerkung_id FROM (` + sqlVorgemerktImRegal + `) vm))
 		FROM ausleihen a
 		LEFT JOIN buecher_exemplare e ON a.exemplar_id = e.id
 		LEFT JOIN buecher_titel t ON e.titel_id = t.id

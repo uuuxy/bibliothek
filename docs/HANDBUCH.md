@@ -24,8 +24,8 @@ verweisen die §-Angaben hin.
   Schulportal auf; Lehrkräfte suchen in _Mein Portal_. Unter „Deine Ausleihen“ sehen Schüler ihre
   Bücher mit dem Tag der Rückgabe und verlängern sie selbst, so oft und um so viele Tage, wie es dort
   unter dem Schalter steht. Jede Verlängerung zählt, auch eine an der Theke; nicht verlängern lässt sich,
-  worauf ein anderes Kind wartet, was überfällig ist, ein Schulbuch und ein Gerät. Was ganz verliehen ist, merken sie in der Suche vor, höchstens so
-  viele Bücher, wie _Max. Ausleihen_ erlaubt. An der Theke ist es eine Vormerkung wie jede andere. Eine
+  worauf ein anderes Kind wartet, was überfällig ist, ein Schulbuch und ein Gerät. In der Suche merken sie
+  Bücher vor, auch wenn noch welche im Regal stehen, höchstens so viele, wie _Max. Ausleihen_ erlaubt. Eine
   Nachricht bekommt das Kind nicht; „Abholbereit bis“ steht unter „Deine Ausleihen“. Löscht es die
   Vormerkung, erfährt die Theke das nicht. Lässt der Server den Katalog nur im Schulnetz zu, geht auch
   das Schülerkonto nur dort. (§16.4)
@@ -425,10 +425,10 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   laut Rechnung und verschickt die Bestellmail. _Lieferungen einbuchen_ („Einbuchen“ im Wareneingang)
   und _Lieferanten verwalten_ sind eigene Rechte; wer nur das Paket auspackt, bucht ein, ohne bei
   Händlern zu bestellen.
-- **Klassensätze und Meldungen ohne die Bestellungen:** Die Liste der Klassensatz-Reservierungen hängt
-  an _Klassensätze bereitstellen_, die der Meldungen an _Meldungen erledigen_. Wer nur eines der beiden
-  hat, sieht unter _Bestellungen_ nur diesen Reiter; wer nur _Bestellungen anzeigen_ hat, sieht sie
-  nicht.
+- **Reservierungen und Meldungen ohne die Bestellungen:** _Für Schüler zurücklegen_ hängt an
+  _Vormerkungen verwalten_, die Liste der Klassensätze an _Klassensätze bereitstellen_, die der Meldungen
+  an _Meldungen erledigen_. Wer nur eines davon hat, sieht unter _Bestellungen_ nur diese Liste; wer nur
+  _Bestellungen anzeigen_ hat, sieht keine.
 - Die LDAP-Kennung eines Admin-Kontos ändert nur ein Admin, das eigene Anmeldeverfahren nur eine andere
   Person mit Administratorrechten.
 - Verlässt jemand die Schule, wird die Person in der _Leserdatei_ als ehemalig markiert; damit ist ihr

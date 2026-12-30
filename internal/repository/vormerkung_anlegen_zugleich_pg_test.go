@@ -12,10 +12,10 @@ import (
 )
 
 // Vormerken an einem Platz, während ein anderer dasselbe Buch, denselben Schüler oder denselben
-// Titel gerade ändert: LegeAn wartet auf den anderen und entscheidet nach dessen Stand.
+// Titel gerade ändert.
 
 // merkeVorWaehrend lässt andere offen, ruft LegeAn und schreibt andere erst fest, wenn LegeAn
-// wartet. Es liefert, was LegeAn danach sagt.
+// wartet. Es liefert, was LegeAn nach dessen Stand sagt.
 func merkeVorWaehrend(t *testing.T, pool *pgxpool.Pool, andere pgx.Tx, titelID, schuelerID string) error {
 	t.Helper()
 	ctx := context.Background()
@@ -31,9 +31,9 @@ func merkeVorWaehrend(t *testing.T, pool *pgxpool.Pool, andere pgx.Tx, titelID, 
 	return <-fertig
 }
 
-// Kommt das letzte Exemplar im selben Augenblick zurück, steht es frei im Regal, und niemand
-// wartet darauf: Die Rückgabe sieht die Vormerkung nicht, die noch nicht festgeschrieben ist.
-func TestVormerkungLegeAn_WartetAufDieRueckgabe(t *testing.T) {
+// Kommt das letzte Exemplar im selben Augenblick zurück, sieht die Rückgabe die neue Vormerkung nicht,
+// und das Buch geht ins Regal. Verloren ist sie nicht: Es steht danach auf der Liste zum Zurücklegen.
+func TestVormerkungLegeAn_WaehrendDerRueckgabe(t *testing.T) {
 	pool := pgTestPool(t)
 	resetInventurDaten(t, pool)
 	ctx := context.Background()
@@ -52,8 +52,24 @@ func TestVormerkungLegeAn_WartetAufDieRueckgabe(t *testing.T) {
 		t.Fatalf("Exemplar sperren: %v", err)
 	}
 
-	if err := merkeVorWaehrend(t, pool, theke, titel, wartender); !errors.Is(err, ErrVormerkungExemplarFrei) {
-		t.Errorf("LegeAn = %v, erwartet ErrVormerkungExemplarFrei", err)
+	if _, wartet, err := SperreNaechsteWartendeVormerkung(ctx, theke, titel, nil); err != nil || wartet {
+		t.Fatalf("vor der Vormerkung wartet jemand: %v, %v", wartet, err)
+	}
+	abfragen := NewVormerkungsAbfragen(pool)
+	id, err := abfragen.LegeAn(ctx, titel, "", wartender)
+	if err != nil {
+		t.Fatalf("LegeAn: %v", err)
+	}
+	if err := theke.Commit(ctx); err != nil {
+		t.Fatalf("Rückgabe festschreiben: %v", err)
+	}
+
+	liste, err := abfragen.LadeImRegal(ctx, bearbeiter)
+	if err != nil {
+		t.Fatalf("LadeImRegal: %v", err)
+	}
+	if len(liste) != 1 || liste[0].ID != id {
+		t.Errorf("LadeImRegal = %+v, erwartet die Vormerkung %s", liste, id)
 	}
 }
 
@@ -65,7 +81,6 @@ func TestVormerkungLegeAn_WartetAufDenAbgang(t *testing.T) {
 	ctx := context.Background()
 	exemplar := legeSignaturMitExemplarenAn(t, pool, "Zugleich", 1)[0]
 	titel := titelIDVonExemplar(t, pool, exemplar)
-	sperreExemplare(t, pool, exemplar)
 	schueler := legeSchuelerAn(t, pool, "VZ-3", "Mia", "7a")
 
 	abgleich := beginne(t, pool)

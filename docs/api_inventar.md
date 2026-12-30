@@ -1,6 +1,6 @@
 # API-Inventar (generiert)
 
-> Generiert von `scripts/api_inventar.sh` am 2026-12-29. Nicht von Hand editieren.
+> Generiert von `scripts/api_inventar.sh` am 2026-12-30. Nicht von Hand editieren.
 
 ## Go-Routen ohne Frontend-Aufrufer
 
@@ -19,7 +19,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (257)
+## Alle registrierten Routen (259)
 
 - `/`
 - `/favicon.ico`
@@ -164,6 +164,8 @@
 - `GET /api/statistiken`
 - `GET /api/systematics`
 - `GET /api/vormerkungen`
+- `GET /api/vormerkungen/zuruecklegen`
+- `GET /api/vormerkungen/zuruecklegen/anzahl`
 - `GET /api/warenkorb`
 - `GET /events`
 - `GET /health`

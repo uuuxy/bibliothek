@@ -360,8 +360,10 @@ func (d *AusleihDienst) baueNachbuchVorgang(ctx context.Context, tx pgx.Tx, l *n
 }
 
 // pruefeNachbuchSchranken prüft dieselben Schranken wie der Scan am Netz (Sperren,
-// Ausleihlimit, fremde Vormerkung); gezählt wird in der Transaktion des Eintrags. Übergehen
-// gibt es beim Nachbuchen nicht, weil niemand daneben steht.
+// Ausleihlimit, Exemplar im Abholfach eines anderen); gezählt wird in der Transaktion des Eintrags.
+// Übergehen gibt es beim Nachbuchen nicht, weil niemand daneben steht. Ob vor dem Leser andere auf den
+// Titel warten (verarbeiteFreiesAmLeser), fragt es nicht: Das Buch ist schon aus dem Haus, und der
+// Wartende bekommt das nächste.
 func (d *AusleihDienst) pruefeNachbuchSchranken(ctx context.Context, q pgx.Tx, l *nachbuchLage, vorgang *ausleihVorgang) error {
 	if _, err := pruefeAusleihSperren(ctx, q, l.leser, l.exemplar.IstLernmittel, false); err != nil {
 		return err

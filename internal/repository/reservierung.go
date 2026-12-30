@@ -32,9 +32,9 @@ type Reservierung struct {
 	ErledigtNotiz string `json:"erledigt_notiz,omitempty"`
 	ErledigtAm    string `json:"erledigt_am,omitempty"`
 	ErstelltAm    string `json:"erstellt_am"`
-	// Verfuegbar ist der ausleihbare Bestand des Titels, gezählt wie im Katalog (ausleihbar,
-	// nicht ausgesondert, keine offene Ausleihe): Die Bibliothek sieht beim Erledigen, ob der
-	// Satz vollständig ist, ohne am Regal zu zählen.
+	// Verfuegbar ist der ausleihbare Bestand des Titels, gezählt wie im Katalog
+	// (sqlExemplarVerfuegbar): Die Bibliothek sieht beim Erledigen, ob der Satz vollständig ist,
+	// ohne am Regal zu zählen.
 	Verfuegbar int `json:"verfuegbar"`
 }
 
@@ -118,8 +118,6 @@ func (a *ReservierungsAbfragen) LegeAn(ctx context.Context, titelID, klasse stri
 // Reihenfolge der Warteschlange (die älteste zuerst), dahinter die erledigten, die zuletzt
 // bereitgestellte zuerst; alte ohne Zeitpunkt des Bereitstellens stehen am Ende.
 func (a *ReservierungsAbfragen) LadeAlle(ctx context.Context, kontoID string) ([]Reservierung, error) {
-	// Verfuegbar zählt wie der Katalog: ausleihbar, nicht ausgesondert, keine offene Ausleihe.
-	//
 	// Die Zählung steht als LATERAL-Join und nicht in der SELECT-Liste: So kann Postgres sie je
 	// Titel zwischenspeichern (Memoize), und mehrere Reservierungen desselben Titels zählen
 	// einmal. Gemessen an 2.000 Reservierungen über 252 Titel: 17 ms statt 98 ms, 252 statt
@@ -136,11 +134,7 @@ func (a *ReservierungsAbfragen) LadeAlle(ctx context.Context, kontoID string) ([
 		LEFT JOIN benutzer b ON r.angefordert_von = b.id
 		CROSS JOIN LATERAL (
 		       SELECT COUNT(*) AS verfuegbar FROM buecher_exemplare e
-		       WHERE e.titel_id = r.titel_id
-		         AND e.ist_ausleihbar = true AND e.ist_ausgesondert = false
-		         AND NOT EXISTS (SELECT 1 FROM ausleihen a
-		                         WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL)
-		         AND `+sqlExemplarNichtImAbholfach+`
+		       WHERE e.titel_id = r.titel_id AND `+sqlExemplarVerfuegbar+`
 		) v
 		WHERE `+sqlKontoSiehtTitel("t", "$1")+`
 		ORDER BY r.erledigt ASC,

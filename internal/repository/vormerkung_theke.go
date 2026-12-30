@@ -62,7 +62,7 @@ func SperreNaechsteWartendeVormerkung(ctx context.Context, tx pgx.Tx, titelID st
 		WHERE v.titel_id = $1 AND v.status = 'wartend'
 		  AND `+sqlWartenderDarfAbholen+`
 		  AND ($2::uuid IS NULL OR v.schueler_id <> $2::uuid)
-		ORDER BY v.erstellt_am ASC LIMIT 1
+		ORDER BY v.erstellt_am, v.id LIMIT 1
 		FOR UPDATE OF v SKIP LOCKED
 	`, titelID, ohneLeser).Scan(&wartende.ID, &wartende.Vorname, &wartende.Nachname, &wartende.Klasse)
 	if errors.Is(err, pgx.ErrNoRows) {

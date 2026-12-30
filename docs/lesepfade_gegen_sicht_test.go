@@ -43,6 +43,7 @@ var lesepfadeGeprueft = map[string]struct {
 	// Theke, Mahnwesen und Bescheide.
 	"internal/repository/ausleihe_schranken.go":      {1, "Abholfach-Prüfung vor einer Ausleihe liest Vormerkungen, und die gibt es nur für Schüler (Tür: VormerkungsAbfragen.LegeAn, TestVormerkungLegeAn_NurFuerSchueler)"},
 	"internal/repository/vormerkung_theke.go":        {1, "Warteschlange bei der Rückgabe — Vormerkungen gibt es nur für Schüler (Tür: VormerkungsAbfragen.LegeAn)"},
+	"internal/repository/vormerkung_im_regal.go":     {3, "Für wen ein Buch aus dem Regal zurückzulegen ist — Vormerkungen gibt es nur für Schüler (Tür: VormerkungsAbfragen.LegeAn)"},
 	"internal/repository/vormerkung.go":              {2, "LegeAn prüft gegen die Sicht, DASS es ein Schüler ist; die Liste zeigt deshalb nur Schüler oder Vormerkungen ohne Person"},
 	"internal/repository/leser_akte.go":              {1, "Wartet ein anderer Schüler auf das Buch? — Vormerkungen gibt es nur für Schüler (Tür: VormerkungsAbfragen.LegeAn)"},
 	"internal/repository/schuelerkonto.go":           {2, "Das Schülerkonto im Katalog gibt es nur für Schüler; das Kollegium sieht seine Ausleihen in „Mein Portal“"},

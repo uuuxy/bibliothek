@@ -18,7 +18,6 @@ func TestVormerkungLegeAn_NurFuerSchueler(t *testing.T) {
 
 	ex := legeSignaturMitExemplarenAn(t, pool, "NurSchueler", 1)
 	titelID := titelIDVonExemplar(t, pool, ex[0])
-	sperreExemplare(t, pool, ex[0])
 	kollege := legeKollegenAn(t, pool, "A-VM-K1", "Kim")
 	schueler := legeSchuelerAn(t, pool, "VM-S1", "Mia", "7a")
 	repo := NewVormerkungsAbfragen(pool)
@@ -59,7 +58,6 @@ func TestVormerkungLegeAn_NurFuerAktive(t *testing.T) {
 
 	ex := legeSignaturMitExemplarenAn(t, pool, "NurAktive", 1)
 	titelID := titelIDVonExemplar(t, pool, ex[0])
-	sperreExemplare(t, pool, ex[0])
 	repo := NewVormerkungsAbfragen(pool)
 	for _, fall := range []struct{ name, barcode, setze string }{
 		{"Ehemaliger", "VM-A1", `ist_abgaenger = true, ist_gesperrt = true, block_reason = 'Abgang'`},
