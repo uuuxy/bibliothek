@@ -134,6 +134,8 @@ services:
       # Leer = Selbstanmeldung aus. Muss hier stehen: Compose reicht ohne env_file
       # ausschliesslich die aufgefuehrten Variablen durch (siehe Backup-Block unten).
       - SELBSTANMELDUNG_DOMAIN=${SELBSTANMELDUNG_DOMAIN:-}
+      # Nur zum Vorführen: true zeigt die Schüleransicht mit einem erfundenen Kind (siehe .env.example).
+      - SCHUELERANSICHT=${SCHUELERANSICHT:-}
       # Keine Vorgabe: Die Adresse des ersten Admins gehört in die .env des Servers. Gelesen wird
       # sie nur bei leerer Tabelle benutzer, und dann bricht der Start ohne sie ab.
       - INITIAL_ADMIN_EMAIL=${INITIAL_ADMIN_EMAIL:-}

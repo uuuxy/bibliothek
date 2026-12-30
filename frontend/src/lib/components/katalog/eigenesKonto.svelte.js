@@ -16,11 +16,10 @@ export const ABMELDEN_NACH_MS = 5 * 60 * 1000;
  * vormerken, eine Vormerkung löschen. Das Token steht nur im Speicher dieser Seite; wer sie neu lädt
  * oder schließt, ist abgemeldet.
  *
- * @typedef {{ id: string, titel_id: string, titel: string, isbn?: string, cover_url?: string,
- *   erstellt_am: string, status: string, bereitgestellt_bis?: string }} EigeneVormerkung
- * @typedef {import('../portal/AusleihListe.svelte').Ausleihe} Ausleihe
- * @typedef {{ name: string, klasse: string, vormerkungen: EigeneVormerkung[], ausleihen: Ausleihe[] }} Schuelerkonto
- * @typedef {{ id: string, titel: string, isbn?: string, cover_url?: string }} Buch
+ * @typedef {import('./schuelerkontoAnfragen.js').EigeneVormerkung} EigeneVormerkung
+ * @typedef {import('./schuelerkontoAnfragen.js').Ausleihe} Ausleihe
+ * @typedef {import('./schuelerkontoAnfragen.js').Schuelerkonto} Schuelerkonto
+ * @typedef {import('./schuelerkontoAnfragen.js').Buch} Buch
  */
 export function erzeugeEigenesKonto() {
 	let token = '';
@@ -59,7 +58,7 @@ export function erzeugeEigenesKonto() {
 		for (const { id } of snackbars.toasts) snackbars.removeToast(id);
 	}
 
-	/** @param {string} pfad @param {{ method?: string, daten?: object }} [anfrage] */
+	/** @param {string} pfad @param {import('./schuelerkontoAnfragen.js').Anfrage} [anfrage] */
 	async function rufe(pfad, anfrage) {
 		const gesendet = token;
 		const res = await frageSchuelerkonto(gesendet, pfad, anfrage);
@@ -117,7 +116,8 @@ export function erzeugeEigenesKonto() {
 		const gegangen = () => meiner !== besuch;
 		const { name } = konto;
 		try {
-			const res = await rufe('/vormerkungen', { method: 'POST', daten: { titel_id: buch.id } });
+			const daten = { titel_id: buch.id };
+			const res = await rufe('/vormerkungen', { method: 'POST', daten, buch });
 			const grund = res.ok ? '' : await leseApiFehler(res);
 			if (gegangen()) return;
 			if (res.status === 401) {

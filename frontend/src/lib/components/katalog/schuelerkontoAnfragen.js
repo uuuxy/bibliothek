@@ -1,20 +1,37 @@
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
+import { erzeugeBeispielkonto, istSchueleransicht } from './beispielkonto.js';
+
+/**
+ * @typedef {{ id: string, titel: string, isbn?: string, cover_url?: string }} Buch
+ * @typedef {{ id: string, titel_id: string, titel: string, isbn?: string, cover_url?: string,
+ *   erstellt_am: string, status: string, bereitgestellt_bis?: string }} EigeneVormerkung
+ * @typedef {import('../portal/AusleihListe.svelte').Ausleihe} Ausleihe
+ * @typedef {{ name: string, klasse: string, vormerkungen: EigeneVormerkung[], ausleihen: Ausleihe[] }} Schuelerkonto
+ * @typedef {{ method?: string, daten?: object, buch?: Buch }} Anfrage buch ist beim Vormerken das ganze
+ *   Buch: Zum Server geht nur seine Kennung, das Beispielkonto hat sonst keinen Titel
+ */
 
 const PFAD = '/api/public/schuelerkonto';
 
+/** In der Schüleransicht antwortet das erfundene Konto; an den Server geht dann nichts. */
+const beispielkonto = erzeugeBeispielkonto();
+
 /**
  * Eine Anfrage an das Schülerkonto; der Schüler weist sich mit seinem Token aus.
- * @param {string} token @param {string} pfad @param {{ method?: string, daten?: object }} [anfrage]
+ * @param {string} token @param {string} pfad @param {Anfrage} [anfrage]
  */
-export const frageSchuelerkonto = (token, pfad, { method = 'GET', daten } = {}) =>
-	apiFetch(PFAD + pfad, {
-		method,
-		headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-		body: daten && JSON.stringify(daten)
-	});
+export const frageSchuelerkonto = (token, pfad, { method = 'GET', daten, buch } = {}) =>
+	istSchueleransicht()
+		? beispielkonto.frage(pfad, method, buch)
+		: apiFetch(PFAD + pfad, {
+				method,
+				headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+				body: daten && JSON.stringify(daten)
+			});
 
 /** Meldet einen Schüler an und liefert sein Token. @param {string} benutzername @param {string} passwort */
 export async function holeToken(benutzername, passwort) {
+	if (istSchueleransicht()) return 'beispiel';
 	const res = await apiFetch(`${PFAD}/anmelden`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },

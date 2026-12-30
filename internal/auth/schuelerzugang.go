@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -44,6 +45,16 @@ const schuelerImLog = "Schülerkonto"
 // Schülerkonto.
 func IstLDAPEingerichtet() bool {
 	return leseLDAPKonfig().istEingerichtet()
+}
+
+// schueleransichtVariable öffnet auf einem Server zum Vorführen die Schüleransicht.
+const schueleransichtVariable = "SCHUELERANSICHT"
+
+// IstSchueleransichtOffen sagt, ob dieser Server die Schüleransicht zeigt: „Deine Ausleihen“ eines
+// erfundenen Kindes, ohne Anmeldung. Die Antworten gibt der Browser selbst
+// (frontend/src/lib/components/katalog/beispielkonto.js); eine Tür öffnet der Server dafür nicht.
+func IstSchueleransichtOffen() bool {
+	return strings.TrimSpace(os.Getenv(schueleransichtVariable)) == "true"
 }
 
 // PruefeSchuelerZugang prüft Benutzername und Passwort am Verzeichnisdienst und liefert, wen er

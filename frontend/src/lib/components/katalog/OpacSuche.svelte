@@ -12,19 +12,29 @@
 	import OpacAusleihen from './OpacAusleihen.svelte';
 	import OpacNeu from './OpacNeu.svelte';
 	import OpacTreffer from './OpacTreffer.svelte';
+	import { istSchueleransicht } from './beispielkonto.js';
 	import { ABMELDEN_NACH_MS, erzeugeEigenesKonto } from './eigenesKonto.svelte.js';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { schule } from '../../stores/schule.svelte.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import { nachLeerlauf } from '../../utils/leerlauf.js';
 
-	onMount(() => void schule.lade());
-
 	const eigenes = erzeugeEigenesKonto();
-	$effect(() => {
-		if (eigenes.konto || eigenes.offen) return nachLeerlauf(ABMELDEN_NACH_MS, eigenes.beende);
+	// Zum Vorführen öffnet die Seite gleich „Deine Ausleihen“ des erfundenen Kindes.
+	const ansicht = $derived(istSchueleransicht());
+	onMount(async () => {
+		await schule.lade();
+		if (!ansicht) return;
+		await eigenes.anmelden('', '');
+		eigenes.zeige(true);
 	});
-	const onvormerken = $derived(schule.schuelerkonto ? eigenes.merkeVor : undefined);
+	$effect(() => {
+		// Beim Vorführen steht niemand angemeldet da, und die Seite bleibt, solange jemand erzählt.
+		if (ansicht || !(eigenes.konto || eigenes.offen)) return;
+		return nachLeerlauf(ABMELDEN_NACH_MS, eigenes.beende);
+	});
+	const mitKonto = $derived(ansicht || schule.schuelerkonto);
+	const onvormerken = $derived(mitKonto ? eigenes.merkeVor : undefined);
 
 	let suche = $state('');
 	/** @type {any[]} */
@@ -105,12 +115,14 @@
 				<p class="text-sm text-on-surface-variant">Öffentlicher Medienkatalog</p>
 			</div>
 		</div>
-		{#if schule.name && !schule.schuelerkonto}
+		{#if ansicht}
+			<StatusChip text="Beispiel mit erfundenen Daten" />
+		{:else if schule.name && !mitKonto}
 			<StatusChip icon="verified_user" text="DSGVO-konform · Keine Namen sichtbar" />
 		{/if}
 	</header>
 
-	{#if schule.schuelerkonto}
+	{#if mitKonto}
 		<div class="w-full max-w-4xl mx-auto px-6 pt-6 relative z-10">
 			<NeueFassung />
 			<Reiter
@@ -137,8 +149,8 @@
 	{:else}
 		<div
 			id="panel-suche"
-			role={schule.schuelerkonto ? 'tabpanel' : undefined}
-			aria-labelledby={schule.schuelerkonto ? 'tab-suche' : undefined}
+			role={mitKonto ? 'tabpanel' : undefined}
+			aria-labelledby={mitKonto ? 'tab-suche' : undefined}
 			class="flex flex-1 flex-col"
 		>
 			<!-- Search bar: mittig wie die ganze Seite; die Pille selbst ist höchstens 720 px breit. -->
@@ -147,7 +159,7 @@
 			>
 				<!-- Der Hinweis nach einem Update steht über dem Inhalt wie in der Anwendung; zwischen
 				     Suchfeld und Treffern trennte er die beiden. -->
-				{#if !schule.schuelerkonto}<NeueFassung />{/if}
+				{#if !mitKonto}<NeueFassung />{/if}
 				<!-- Der Katalog steht als Terminal im Raum: Ohne Fokus beim Betreten tippt der erste
 				     Anschlag ins Leere, und ein Scan geht verloren, ohne dass es jemand sieht. -->
 				<Suchpille

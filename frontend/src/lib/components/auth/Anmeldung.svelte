@@ -23,6 +23,7 @@
 	// Ohne Antwort bleibt das Feld bei der vollen Adresse.
 	let domain = $state('');
 	let ldap = $state(false);
+	let schueleransicht = $state(false);
 	async function ladeDomain() {
 		try {
 			// Weist die Anfragebremse ab, geht sie still noch einmal; sonst bliebe das Feld bei der
@@ -32,6 +33,7 @@
 			const wert = await res.json();
 			domain = typeof wert?.domain === 'string' ? wert.domain : '';
 			ldap = wert?.ldap === true;
+			schueleransicht = wert?.schueleransicht === true;
 		} catch {
 			domain = '';
 		}
@@ -132,6 +134,9 @@
 			<p role="status" class="text-body-small-emphasized text-error text-center">
 				{authStore.abmeldeHinweis}
 			</p>
+		{/if}
+		{#if schueleransicht}
+			<Button variant="ghost" href="/katalog?schueleransicht">Schüleransicht</Button>
 		{/if}
 	</form>
 </main>

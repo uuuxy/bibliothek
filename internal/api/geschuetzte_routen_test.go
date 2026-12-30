@@ -24,7 +24,7 @@ func TestAlleRoutenSindGeschuetzt(t *testing.T) {
 		"/api/public/opac/suche": "öffentlicher Katalog (Titel, Verfügbarkeit und Rückgabetag, keine PII)",
 		"/api/public/opac/neu":   "öffentlicher Katalog, solange niemand sucht (wie /api/public/opac/suche)",
 		"/api/monitor/slides":    "öffentlicher Bibliotheks-Monitor (nur Buchdaten)",
-		"/api/public/schule":     "Name und Anschrift der Schule für Katalog und Monitor, und ob es das Schülerkonto gibt",
+		"/api/public/schule":     "Name und Anschrift der Schule für Katalog und Monitor, und ob es Schülerkonto und Schüleransicht gibt",
 		"/api/images/cover":      "öffentlicher Cover-Proxy (SSRF-Host-Allowlist in internal/api/katalog/cover.go)",
 		"/api/csrf-token":        "CSRF-Bootstrap-Endpunkt",
 		// Bestätigungs-Link an den Lieferanten. Keine Anmeldung, aber auch kein offener

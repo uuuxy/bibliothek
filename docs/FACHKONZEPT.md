@@ -1736,6 +1736,12 @@ Es ist keine eigene Seite: Neben „Bücher suchen“ steht der Reiter „Deine 
   fünf Minuten nichts eingibt. Nach „Zurück“ steht deshalb kein Konto da. Nach den fünf Minuten geht
   auch die offene Anmeldung zu, mit allem, was darin steht, und das gewählte Buch ist vergessen. Die
   Meldung nach dem Vormerken nennt den Namen („Vorgemerkt für Mia Muster“).
+- **Schüleransicht zum Vorführen:** Auf einem Server mit `SCHUELERANSICHT=true`
+  ([DEPLOYMENT.md](DEPLOYMENT.md)), ab Werk aus, steht unter der Anmeldung der Knopf „Schüleransicht“
+  (`/katalog?schueleransicht`). Er öffnet „Deine Ausleihen“ ohne Anmeldung, mit einem erfundenen Kind;
+  der Kopf trägt „Beispiel mit erfundenen Daten“. Verlängern und Vormerken gehen, aber es antwortet der
+  Browser (`frontend/src/lib/components/katalog/beispielkonto.js`): Zum Server geht nur die Suche des
+  offenen Katalogs, und neu geladen ist alles wie am Anfang. Eine Tür am Server hat die Ansicht nicht.
 
 ---
 

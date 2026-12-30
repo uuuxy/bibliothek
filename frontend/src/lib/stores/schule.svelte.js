@@ -14,6 +14,8 @@ export class Schule {
 	anschrift = $state('');
 	/** Der Katalog zeigt den Schülern auch ihre Ausleihen (Einstellungen). */
 	schuelerkonto = $state(false);
+	/** Der Server ist zum Vorführen da und zeigt die Schüleransicht (katalog/beispielkonto.js). */
+	schueleransicht = $state(false);
 	#ort = $state('');
 
 	async lade() {
@@ -23,11 +25,12 @@ export class Schule {
 				this.#ohneAntwort();
 				return;
 			}
-			const { name, strasse, plz, ort, schuelerkonto } = await res.json();
+			const { name, strasse, plz, ort, schuelerkonto, schueleransicht } = await res.json();
 			this.name = name || OHNE_NAMEN;
 			this.anschrift = strasse && ort ? `${strasse} · ${plz} ${ort}` : '';
 			this.#ort = ort;
 			this.schuelerkonto = schuelerkonto === true;
+			this.schueleransicht = schueleransicht === true;
 		} catch {
 			this.#ohneAntwort();
 		}

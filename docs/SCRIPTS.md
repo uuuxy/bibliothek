@@ -577,10 +577,12 @@ desselben Projekts, und ein neues meldet OK, ohne etwas geprüft zu haben.
 | `e2e_altlasten.sql`               | Entfernt den Bestands-Bodensatz der E2E-Suite (Titel, die mit `E2E ` oder `E2E-` beginnen, deren Exemplare und Ausleihen). Ohne Schalter nur Vorschau; zum Löschen `-v ausfuehren=ja`.                                                                                                                                                                                                   | **Löscht Daten.** Vorher Backup. Ohne Schalter nur Vorschau; zum Löschen `-v ausfuehren=ja` an den psql-Aufruf hängen. Die letzte Ausgabezeile sagt, was passiert ist.                                                                                                                        |
 
 **Die Übersicht der Schüler vorführen:** Im Katalog sehen Schüler unter „Deine Ausleihen“ ihre Bücher
-mit dem Tag der Rückgabe und merken vor ([FACHKONZEPT.md](FACHKONZEPT.md) §16.4). Der Demo-Datensatz
-allein reicht dafür nicht: Die Instanz braucht einen Verzeichnisdienst (`LDAP_*`,
-[DEPLOYMENT.md](DEPLOYMENT.md)) mit einem Eintrag, der heißt wie ein Schüler der Leserdatei (`givenName`,
-`sn`, dazu die Klasse in `streetAddress`), und den Schalter „Schülerkonto im Katalog“.
+mit dem Tag der Rückgabe und merken vor ([FACHKONZEPT.md](FACHKONZEPT.md) §16.4). Zum Zeigen genügt
+`SCHUELERANSICHT=true` ([DEPLOYMENT.md](DEPLOYMENT.md)): Der Knopf „Schüleransicht“ unter der Anmeldung
+öffnet die Seite mit einem erfundenen Kind. Cover haben dessen Bücher, soweit der Katalog sie findet. Für
+die echte Anmeldung braucht die Instanz einen Verzeichnisdienst (`LDAP_*`) mit einem Eintrag, der heißt wie
+ein Schüler der Leserdatei (`givenName`, `sn`, dazu die Klasse in `streetAddress`), und den Schalter
+„Schülerkonto im Katalog“.
 
 **Warum der Bestand von Hand aufgeräumt wird, Lieferanten aber automatisch:** Der globale
 Teardown der E2E-Suite (`frontend/e2e/global-teardown.js`) räumt nach jedem Lauf
