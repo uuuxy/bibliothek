@@ -1,6 +1,6 @@
 # Pflegekonzept und Wartungshandbuch
 
-Stand: 14.12.2026 (Entwurf)
+Stand: 30.12.2026 (Entwurf)
 
 Dieses Dokument beantwortet zwei Fragen. Für die Schule und den Schulträger: Wer betreibt und
 pflegt das Programm, wie kommt eine Änderung auf den Server, und was geschieht, wenn die Pflege
@@ -527,7 +527,8 @@ Auf Papier bei der Schule, nicht im Repository:
 - Namen und Erreichbarkeit von Schulleitung und Datenschutzbeauftragtem — für eine Datenpanne
   ([Datenschutz-Nachweis](datenschutz/nachweis.md), Abschnitt 8)
 - Zugang zum Server (Adresse, Konto) und Programmverzeichnis
-- Ort der Kopie von `APP_ENCRYPTION_KEY` und `BACKUP_ENCRYPTION_KEY` außerhalb des Servers
+- Ort der Kopie von `APP_ENCRYPTION_KEY` und `BACKUP_ENCRYPTION_KEY` außerhalb des Servers: ein
+  Passwortmanager und Papier im verschlossenen Umschlag im Tresor der Schule, nie per E-Mail
 - Ort der Quelldokumente (7.1)
 - Zugang zum Repository mit Schreibrecht, falls die Pflege übergeben wird
 

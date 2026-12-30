@@ -1,6 +1,6 @@
 # Abnahme-Checkliste: Admin-Flows mit echten Daten
 
-> Stand: 2026-12-27. Für die Abnahme mit dem Sekretariat.
+> Stand: 2026-12-30. Für die Abnahme mit dem Sekretariat.
 > Alle vier Flows sind technisch fertig und durch automatische Tests (Go, Vitest, E2E)
 > abgesichert — die Abnahme prüft nur noch, ob die **echten Daten** (Spaltenformat der
 > LUSD-Exportdatei, reale Klassenbezeichnungen, gewachsener Buchbestand) so aussehen wie
@@ -21,7 +21,8 @@
 **Vorbereitung:** Individuellen Bericht der LUSD als **XLSX** (oder CSV) bereitlegen —
 Pflichtspalten Vorname, Nachname, Klasse; **Geburtsdatum**, **Schuleintritt**
 (`Schueler_Eintritt_AktuelleSchule`) und **Klassenleitung** (`Klassen_Klassenleitung`) mit
-exportieren (Spaltenliste: [LUSD.md](LUSD.md) §1).
+exportieren (Spaltenliste: [LUSD.md](LUSD.md) §1). Einstellungen → Betriebsbereitschaft ansehen: Steht
+bei „Selbstanmeldung Kollegium“ eine Warnung, trägt der Import keine Klassenleitung ein.
 Eine Schüler-ID enthält kein LUSD-Bericht — das ist bekannt und vorgesehen.
 
 **Zuordnungsstufe zuerst lesen.** Der Import erkennt aus der Datei selbst, worüber er
@@ -178,7 +179,6 @@ und die Hilfe sichtbar sind.
 
 ## Nach der Abnahme
 
-- [ ] Ergebnis (bestanden / Auffälligkeiten) in [OFFEN.md](OFFEN.md) vermerken: Punkt 7.7
-      anpassen, jede Auffälligkeit als eigenen Punkt eintragen.
+- [ ] Jede Auffälligkeit als eigenen Punkt in [OFFEN.md](OFFEN.md) eintragen.
 - [ ] Bei Parser-Auffälligkeiten mit der echten LUSD-Datei: die Datei (anonymisiert!)
       als Testfixture sichern, damit die automatischen Tests das echte Format abdecken.

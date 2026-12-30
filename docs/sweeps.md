@@ -714,7 +714,8 @@ geschrieben.
     `ausweis-druckseite`), sonst ist er hier rot, ohne dass etwas fehlt.
 13. **Dateien aus dem echten Programm:** CSV aus Excel in jedem Format durch alle Türen bis in die
     Datenbank, am Stand davor rot. Excel für Mac schreibt anders als das, was eine Tabelle über Excel sagt:
-    In jeder Form Macintosh, nur eine mit CR als Zeilentrenner.
+    In jeder Form Macintosh, nur eine mit CR als Zeilentrenner. Dateien aus Excel für Windows hat noch
+    kein Lauf gesehen.
 14. **Der Aufbau der Schule:** die ganze Suite hinter dem Block aus `update_caddy.sh`, mit TLS und HTTP/2.
 15. **Update aus dem letzten Release:** Eine Datenbank, wie das letzte Release sie anlegt, mit Demo-Daten und
     je einer Zeile für das, was die neuen Migrationen ändern; darüber die neue Fassung, mit dem Ordner der

@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 29.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 30.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -2383,7 +2383,7 @@ Deploy ist ein geordneter Abriss von höchstens 10 s.
 
 ## 11. Risiken und technische Schulden
 
-Stand: 21.12.2026
+Stand: 30.12.2026
 
 Kein Arbeitsplan: Was zu tun ist, steht nur in [OFFEN.md](OFFEN.md). Hier stehen Risiken aus der
 Bauweise und in 11.5 bekannte Grenzen. Bewertet nach Auswirkung und Sichtbarkeit; ein Risiko,
@@ -2456,7 +2456,8 @@ der gefährlichste Fall ist abgesichert, jede künftige Rechteänderung muss ihn
 Auswirkung sehr hoch · Sichtbarkeit hoch. Gegenmittel sind Teil der Architektur: Gates,
 Selbstprüfung, Begründungen im Code, Rückweg beim Deploy, Werkzeuge im Image. Eine Vertretung ist
 für zwei Handgriffe vorgesehen, Update und Wiederherstellung ([PFLEGEKONZEPT.md](PFLEGEKONZEPT.md));
-offen sind das Blatt mit den Schlüsseln und die Probe ([OFFEN.md](OFFEN.md) 9.9 und 7.4).
+wo die Schlüssel liegen, nennt das Blatt bei der Schule (dort 7.3), offen ist die Probe
+([OFFEN.md](OFFEN.md) 7.4).
 
 #### R8 — Offsite-Backup ist optional und standardmäßig aus
 
@@ -2508,10 +2509,8 @@ ein falscher Treffer bleibt möglich, wo der gekürzte Wert existiert und der vo
 
 ### 11.4 Was am Schulserver noch aussteht
 
-Der Echtbetrieb beginnt am Schulserver mit leerer Datenbank und der Übernahme aus der bisherigen Bibliothekssoftware. Die
-Übernahme ist mit der Sicherung von 2010 erprobt, mit der der Schule noch nicht; was an Ausweisen,
-offenen Ausleihen, Standorten und Salden mitkommt, zeigt erst die Generalprobe. Datenschutz-Nachweis
-und Pflegekonzept sind Entwürfe. Schritte: [OFFEN.md](OFFEN.md), Etappe 1.
+Die Schule arbeitet mit dem Bestand aus der bisherigen Bibliothekssoftware. Datenschutz-Nachweis und
+Pflegekonzept sind Entwürfe. Was noch zu tun ist: [OFFEN.md](OFFEN.md).
 
 ---
 
@@ -2525,9 +2524,9 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 - **Klassensätze** zählen nur Ausleihen auf die Ausweise der Kinder, nicht einen Stapel auf dem
   Ausweis der Lehrkraft; dafür gibt es die Handliste (FACHKONZEPT 4.3).
 - **Kurze Nummer alter Etiketten aus der bisherigen Bibliothekssoftware:** Die Theke findet nur die EAN-13; die kurze Nummer
-  steht ungelesen als `altsoftware_exemplarnr`. Entschieden wird nach der Generalprobe
-  ([OFFEN.md](OFFEN.md) 7.2). Der Nummernbereich der Buch-Etiketten nimmt sie schon, zurückgerechnet
-  aus der EAN-13 wie ein Scan.
+  steht ungelesen als `altsoftware_exemplarnr`. Anlass: Jemand tippt sie an der Theke ab, weil der
+  Strichcode nicht mehr lesbar ist. Der Nummernbereich der Buch-Etiketten nimmt sie schon,
+  zurückgerechnet aus der EAN-13 wie ein Scan.
 - **Vormerkungen und Schadensfälle an Kollegen** sehen die Lesepfade der Sicht `schueler` nicht;
   am Testserver gab es keine. Auf einer anderen Anlage vorher zählen:
 
@@ -2551,7 +2550,7 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 - **Zwei Rückgaben über Kreuz** können sich am Rückgabe-Trigger verklemmen (R2), bei Schülern wie
   beim Kollegium, denn jede Ausleihe sperrt die Leserzeile; der Scan wird wiederholt. Abhilfe wäre
   der Stempel in einer eigenen Tabelle.
-- **Ein Altausweis ohne Vorsilbe** ist ohne Netz „unklar“ ([OFFEN.md](OFFEN.md) 7.2).
+- **Ein Altausweis ohne Vorsilbe** ist ohne Netz „unklar“ (A13).
 - **Schreibweise der Nummern:** Der Server schlägt exakt nach, die Theke vereinheitlicht vorher
   (`normalisiereScan`). Anlass: ein zweiter Aufrufer mit rohen Nummern.
 - **Antwortet der Server nicht,** wartet jeder eingereihte Scan seine 10 s ab.

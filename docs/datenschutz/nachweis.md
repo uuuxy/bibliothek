@@ -1,6 +1,6 @@
 # Datenschutz-Nachweis
 
-Stand: 29.12.2026 (Entwurf)
+Stand: 30.12.2026 (Entwurf)
 
 Eine Übersicht zum Weitergeben an Schulleitung, schulischen Datenschutzbeauftragten und
 Schulträger: was das Programm mit Personendaten tut, woran sich jede Zusage prüfen lässt, was
@@ -114,9 +114,10 @@ Kurzfassung; vollständig im Anhang des [Verzeichnisses](vvt_entwurf.md) und im
 - **Zugang:** Anmeldung über das Schul-Postfach; nach fünf Fehlversuchen ist die Anmeldung eines
   Kontos von derselben Netzadresse aus 15 Minuten gesperrt. Eine Anmeldung gilt höchstens 10
   Stunden nach der letzten Passworteingabe, danach fragt der Sperrbildschirm wieder danach. Die
-  Theke leert sich nach 5 Minuten ohne Bedienung, nach 15 Minuten kommt der Sperrbildschirm
-  (beides einstellbar); er sperrt die Anmeldung am Server, Neuladen öffnet sie nicht. War das
-  Programm so lange geschlossen, fragt es beim Öffnen nach dem Passwort. Ein deaktiviertes oder herabgestuftes Konto verliert seine Rechte bei der
+  Theke leert sich nach 5 Minuten ohne Bedienung, nach 15 Minuten kommt der Sperrbildschirm. Das
+  sind die Vorgaben; die Schule stellt beides selbst ein (Einstellungen → Datenschutz & Sitzung).
+  Der Sperrbildschirm sperrt die Anmeldung am Server, Neuladen öffnet sie nicht. War das Programm
+  so lange geschlossen, fragt es beim Öffnen nach dem Passwort. Ein deaktiviertes oder herabgestuftes Konto verliert seine Rechte bei der
   nächsten Anfrage, nicht erst mit dem Ablauf der Sitzung.
 - **Verschlüsselung:** Fotos und das Passwort des Mailversands liegen verschlüsselt in der
   Datenbank, die Sicherungen verschlüsselt auf der Platte; unverschlüsselt bleibt eine

@@ -185,6 +185,10 @@ stehen im Druck-Center unter „Fehlende Etiketten", mit `-barcodes neu` alle. B
 Etikett klebt, liefert ein Buch mit doppeltem Etikett am Scanner die Nummer des Exemplars,
 das die Nummer behalten hat.
 
+**Etiketten einer anderen Anlage:** Eine neue Datenbank zählt ab `B-10001`. Klebt an einem Buch ein
+Etikett, das der Testserver gedruckt hat, bekommt später ein zweites Buch dieselbe Nummer. Dann vor dem
+nächsten Druck `barcode_seq` über die höchste dieser Nummern setzen: `SELECT setval('barcode_seq', …);`
+
 Trägt die Tabelle `FremdBarcode` der bisherigen Bibliothekssoftware für ein Exemplar ein Ersatzetikett, gewinnt das
 gegen die EAN-13 des Etiketts, auch wenn sich diese aus fehlender oder unlesbarer
 Exemplarnummer gar nicht bilden ließe. Dasselbe gilt für Schülerausweise: `fremdlesernummer.csv`
