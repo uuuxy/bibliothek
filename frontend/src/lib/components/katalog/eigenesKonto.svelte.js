@@ -31,8 +31,6 @@ export function erzeugeEigenesKonto() {
 	const merktVor = new SvelteSet();
 	/** Welcher Reiter offen ist: „Deine Ausleihen“ oder „Bücher suchen“. */
 	let offen = $state(false);
-	/** Das Buch, bei dem die Anmeldung abgelaufen war; nach der neuen wird es vorgemerkt. @type {Buch | null} */
-	let vorhaben = $state.raw(null);
 	/** Zählt jede Anmeldung und jedes Verlassen: Eine Antwort von davor gilt dem Nächsten nicht. */
 	let besuch = 0;
 	/** Zählt die Abrufe des Kontos: Es gilt der jüngste, auch wenn der davor später antwortet. */
@@ -42,7 +40,6 @@ export function erzeugeEigenesKonto() {
 		token = '';
 		konto = null;
 		fehler = '';
-		vorhaben = null;
 		merktVor.clear();
 		// Eine offene Rückfrage („Vormerkung löschen?“) stünde sonst vor dem Nächsten.
 		bestaetigungStore.antworten(false);
@@ -102,14 +99,11 @@ export function erzeugeEigenesKonto() {
 		} finally {
 			if (meiner === besuch) laeuft = false;
 		}
-		if (konto && vorhaben) await merkeVor(vorhaben);
 	}
 
 	/** Merkt das Buch vor. @param {Buch} buch */
 	async function merkeVor(buch) {
-		if (!konto) return;
-		vorhaben = null;
-		if (merktVor.has(buch.id)) return;
+		if (!konto || merktVor.has(buch.id)) return;
 		merktVor.add(buch.id);
 		const meiner = besuch;
 		const gegangen = () => meiner !== besuch;
@@ -118,15 +112,9 @@ export function erzeugeEigenesKonto() {
 			const daten = { titel_id: buch.id };
 			const res = await rufe('/vormerkungen', { method: 'POST', daten, buch });
 			const grund = res.ok ? '' : await leseApiFehler(res);
-			if (gegangen()) return;
-			if (res.status === 401) {
-				// Abgelaufen, nicht abgemeldet: Nach der neuen Anmeldung geht es mit dem Buch weiter.
-				if (fehler) {
-					vorhaben = buch;
-					offen = true;
-				}
-				return;
-			}
+			// Abgelaufen: Das steht schon an der Anmeldung. Auf sie wartet das Buch nicht, es stünde sonst
+			// auf dem Namen des Nächsten am Rechner.
+			if (gegangen() || res.status === 401) return;
 			if (!res.ok) throw new Error(grund);
 			// Mit Namen: Am Rechner für alle steht vielleicht noch das Kind davor angemeldet.
 			melde(`Vorgemerkt für ${name}`, 'success');
@@ -177,10 +165,6 @@ export function erzeugeEigenesKonto() {
 		/** Die Kennungen der Bücher, die gerade vorgemerkt werden. */
 		get merktVor() {
 			return merktVor;
-		},
-		/** Das Buch, das nach der Anmeldung vorgemerkt wird. */
-		get vorhaben() {
-			return vorhaben;
 		},
 		get offen() {
 			return offen;

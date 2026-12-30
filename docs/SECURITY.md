@@ -291,10 +291,10 @@ Fällen.
   `internal/auth/schuelerzugang_test.go`). Es liegt nur im Speicher der Seite: Nach dem Abmelden, dem
   Neuladen oder Verlassen der Seite und nach fünf Minuten ohne Eingabe ist es weg, nach einer Stunde
   ungültig.
-- **Rechner für alle:** Der Nächste findet nichts vom Vorigen. „Zurück“ zeigt kein Konto und keine
-  Meldung mit Namen, auch wenn jemand ging, bevor die Anmeldung beantwortet war. Nach fünf Minuten sind
-  auch halb ausgefüllte Felder leer, und ein Buch, bei dem die Anmeldung ablief, ist vergessen (Gate
-  `frontend/src/lib/components/katalog/OpacSchuelerkonto.test.js`). Ein Passwort zu speichern bietet der
+- **Rechner für alle:** Der Nächste findet nichts vom Vorigen. „Zurück“ zeigt kein Konto, keine halb
+  ausgefüllte Anmeldung und keine Meldung mit Namen, auch wenn jemand ging, bevor die Anmeldung beantwortet
+  war; dasselbe gilt nach fünf Minuten ohne Eingabe. Ein Buch, bei dem die Anmeldung ablief, wartet nicht
+  auf die nächste (Gate `frontend/src/lib/components/katalog/OpacSchuelerkonto.test.js`). Ein Passwort zu speichern bietet der
   Browser an, nicht die Seite; an solchen Rechnern gehört das in seinen Einstellungen ausgeschaltet.
 - **Die Anmeldung schützt das Konto, nicht die Suche:** Der Katalog beginnt damit, aber
   `/api/public/opac/suche` und `/neu` beantwortet der Server weiter jedem. Sie nennen weder Namen noch

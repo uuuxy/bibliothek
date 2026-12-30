@@ -1736,8 +1736,9 @@ merken selbst vor. Es ist keine eigene Seite: Neben „Bücher suchen“ steht d
   Katalog ohne Anmeldung.
 - **Anmeldung** mit Benutzername und Passwort des Schulportals am Verzeichnisdienst der Schule, auf derselben
   Seite wie beim Personal (`components/auth/AnmeldeKarte.svelte`). Das Programm legt dafür kein Konto an
-  und speichert weder Passwort noch Zeitpunkt. Läuft sie nach einer Stunde beim Vormerken ab, nennt die neue
-  das Buch („… um „Tschick“ vorzumerken“) und merkt es danach vor, ohne zweiten Klick.
+  und speichert weder Passwort noch Zeitpunkt. Läuft sie nach einer Stunde beim Vormerken ab, klickt das Kind
+  nach der neuen noch einmal auf „Vormerken“: Wartete das Buch auf sie, stünde es auf dem Namen des Nächsten
+  am Rechner.
 - **Zuordnung über Name und Klasse:** Eine gemeinsame Kennung haben Verzeichnisdienst und Leserdatei
   nicht, ein Geburtsdatum liefert er nicht. Unter den aktiven Schülern mit dem Nachnamen muss genau
   einer passen (`service.FindeSchuelerkonto`). Die Vornamen sind gleich, oder eine Seite lässt weitere
@@ -1785,10 +1786,9 @@ merken selbst vor. Es ist keine eigene Seite: Neben „Bücher suchen“ steht d
 - **Keine Nachricht an das Kind:** „Abholbereit bis …“ steht unter „Deine Ausleihen“ und am Treffer der
   Suche.
 - **Rechner für alle:** Abgemeldet ist, wer auf „Abmelden“ klickt, die Seite verlässt oder neu lädt oder
-  fünf Minuten nichts eingibt. Der Nächste beginnt mit der Anmeldung und danach mit einer leeren Suche.
-  Nach den fünf Minuten sind auch halb ausgefüllte Felder leer, und ein Buch, bei dem die Anmeldung
-  ablief, ist vergessen. Oben und in der Meldung nach dem Vormerken steht der Name („Vorgemerkt für Mia
-  Muster“).
+  fünf Minuten nichts eingibt. Der Nächste beginnt mit einer leeren Anmeldung, auch wenn ihre Felder halb
+  ausgefüllt waren, und danach mit einer leeren Suche. Oben und in der Meldung nach dem Vormerken steht der
+  Name („Vorgemerkt für Mia Muster“).
 - **Schüleransicht zum Vorführen:** Auf einem Server mit `SCHUELERANSICHT=true`
   ([DEPLOYMENT.md](DEPLOYMENT.md)), ab Werk aus, beginnt der Katalog immer mit der Anmeldung. Darunter
   steht ein Demo-Zugang (Benutzername demo, Passwort demo), mit dem Satz, dass er im normalen Programm

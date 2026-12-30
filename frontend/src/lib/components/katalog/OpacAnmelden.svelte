@@ -26,21 +26,17 @@
 
 	/** @param {string} id */
 	const fokussiere = (id) => document.getElementById(id)?.focus();
-	// Wie bei Google („Anmeldung – Weiter zu Gmail“) sagt die Zeile, was die Anmeldung auslöst: Am
-	// Rechner für alle hat das Buch vielleicht jemand anders gewählt.
-	const untertitel = $derived(
-		eigenes.vorhaben
-			? `Mit deinen Zugangsdaten vom Schulportal, um „${eigenes.vorhaben.titel}“ vorzumerken`
-			: 'Zum Katalog mit deinen Zugangsdaten vom Schulportal'
-	);
 	onMount(() => fokussiere('konto-benutzername'));
 
-	// Was jemand stehen lässt, gilt dem Nächsten am Rechner nicht.
+	/** Was jemand stehen lässt, gilt dem Nächsten am Rechner nicht. */
+	function leere() {
+		benutzername = passwort = '';
+		verlangt = gescannt = false;
+	}
 	$effect(() => {
-		if (benutzername || passwort || eigenes.fehler || eigenes.vorhaben) {
+		if (benutzername || passwort || verlangt || gescannt || eigenes.fehler) {
 			return nachLeerlauf(ABMELDEN_NACH_MS, () => {
-				benutzername = passwort = '';
-				verlangt = false;
+				leere();
 				eigenes.beende();
 			});
 		}
@@ -59,8 +55,11 @@
 	}
 </script>
 
+<!-- Der Zurück-Knopf holt die verlassene Seite so wieder, wie sie war, samt dem getippten Passwort. -->
+<svelte:window onpagehide={leere} />
+
 <AnmeldeKarte
-	{untertitel}
+	untertitel="Zum Katalog mit deinen Zugangsdaten vom Schulportal"
 	bind:name={benutzername}
 	bind:passwort
 	namensfeld={{

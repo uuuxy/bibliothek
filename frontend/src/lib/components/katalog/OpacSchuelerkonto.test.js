@@ -252,19 +252,27 @@ describe('Katalog mit Schülerkonto: Anmeldung', () => {
 		expect(seite.getByLabelText('Benutzername')).toHaveProperty('value', 'mia.muster');
 	});
 
+	/** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
+	const schickeLeerAb = (seite) => fireEvent.click(seite.getByRole('button', { name: 'Anmelden' }));
+
 	it('sagt am leeren Feld, was fehlt, und fragt den Server nicht', async () => {
 		const seite = await oeffneKatalog();
-		await fireEvent.click(seite.getByRole('button', { name: 'Anmelden' }));
+		await schickeLeerAb(seite);
 
 		expect(seite.getByText('Bitte deinen Benutzernamen eintragen')).toBeTruthy();
 		expect(anfragen('POST', `${KONTO}/anmelden`)).toHaveLength(0);
 	});
 
-	it('nimmt einen gescannten Ausweis nicht als Anmeldung und sagt, was gilt', async () => {
-		const seite = await oeffneKatalog();
+	/** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
+	async function scanneAusweis(seite) {
 		const feld = seite.getByLabelText('Benutzername');
 		for (const key of ['A', '-', '1', '0', '4', '7', '1', '1', 'Enter'])
 			await fireEvent.keyDown(feld, { key });
+	}
+
+	it('nimmt einen gescannten Ausweis nicht als Anmeldung und sagt, was gilt', async () => {
+		const seite = await oeffneKatalog();
+		await scanneAusweis(seite);
 
 		expect(seite.getByRole('alert').textContent?.trim()).toBe(
 			'Scan erkannt: Bitte Benutzername und Passwort eintippen'
@@ -282,17 +290,32 @@ describe('Katalog mit Schülerkonto: Anmeldung', () => {
 		expect(seite.getAllByText(hinweis)).toHaveLength(1);
 	});
 
-	it('leert nach fünf Minuten, was jemand halb ausgefüllt stehen lässt', async () => {
+	it.each([
+		['fünf Minuten nichts tut', () => vi.advanceTimersByTimeAsync(ABMELDEN_NACH_MS)],
+		['die Seite verlässt', verlasseSeite]
+	])('leert die halb ausgefüllte Anmeldung, wenn jemand %s', async (_, gehe) => {
 		const seite = await oeffneKatalog();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		await meldeAn(seite, 'falsch');
 		await seite.findByRole('alert');
 		await fireEvent.input(seite.getByLabelText('Passwort'), { target: { value: 'geheim' } });
-		await vi.advanceTimersByTimeAsync(ABMELDEN_NACH_MS);
+		await gehe();
 
 		expect(seite.queryByRole('alert')).toBeNull();
 		expect(seite.getByLabelText('Benutzername')).toHaveProperty('value', '');
 		expect(seite.getByLabelText('Passwort')).toHaveProperty('value', '');
+	});
+
+	it.each([
+		['Scan erkannt: Bitte Benutzername und Passwort eintippen', scanneAusweis],
+		['Bitte deinen Benutzernamen eintragen', schickeLeerAb]
+	])('lässt „%s“ keine fünf Minuten für den Nächsten stehen', async (hinweis, loeseAus) => {
+		const seite = await oeffneKatalog();
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		await loeseAus(seite);
+		expect(seite.getByText(hinweis)).toBeTruthy();
+		await vi.advanceTimersByTimeAsync(ABMELDEN_NACH_MS);
+		expect(seite.queryByText(hinweis)).toBeNull();
 	});
 
 	it.each([
@@ -309,14 +332,6 @@ describe('Katalog mit Schülerkonto: Anmeldung', () => {
 		expect(seite.queryByRole('searchbox')).toBeNull();
 		expect(seite.queryByRole('alert')).toBeNull();
 		await kommeHinein(seite);
-	});
-
-	it('nimmt beim Verlassen der Seite die Absage weg: Der Nächste findet eine frische Anmeldung', async () => {
-		const seite = await oeffneKatalog();
-		await meldeAn(seite, 'falsch');
-		await seite.findByRole('alert');
-		await verlasseSeite();
-		expect(seite.queryByRole('alert')).toBeNull();
 	});
 
 	it('lässt die Anmeldung des Nächsten laufen, wenn die Antwort an den Vorigen kommt', async () => {
@@ -363,6 +378,16 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 			expect(seite.getByRole('searchbox')).toHaveProperty('value', '');
 		}
 	);
+
+	it('fragt nach dem Abmelden nicht mehr nach dem zuletzt getippten Wort', async () => {
+		const seite = await oeffneKatalog();
+		await kommeHinein(seite);
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		await fireEvent.input(seite.getByRole('searchbox'), { target: { value: 'Buch' } });
+		await meldeAb(seite);
+		await vi.advanceTimersByTimeAsync(1000);
+		expect(anfragen('GET', '/api/public/opac/suche')).toHaveLength(0);
+	});
 
 	it('meldet beim Verlassen der Seite ab: Der Zurück-Knopf zeigt nicht das Kind davor', async () => {
 		server.vormerkungen = [
@@ -520,41 +545,21 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		expect(knopf('Momo')).toHaveProperty('disabled', false);
 	});
 
-	/** Klickt auf „Vormerken“, wenn die Anmeldung am Server abgelaufen ist. @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
-	async function merkeAbgelaufenVor(seite) {
+	it('verlangt nach abgelaufener Anmeldung eine neue und merkt danach nichts von selbst vor', async () => {
+		const seite = await oeffneKatalog();
 		await oeffneSuche(seite);
 		server.tokenGilt = false;
 		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
 		expect((await seite.findByRole('alert')).textContent?.trim()).toBe(
 			'Du bist abgemeldet. Melde dich bitte neu an.'
 		);
+
+		// Vielleicht meldet sich jetzt schon der Nächste an.
 		server.tokenGilt = true;
-	}
-
-	it('verlangt nach abgelaufener Anmeldung eine neue, merkt dann vor und zeigt es', async () => {
-		const seite = await oeffneKatalog();
-		await merkeAbgelaufenVor(seite);
-		await seite.findByText('Mit deinen Zugangsdaten vom Schulportal, um „Tschick“ vorzumerken');
-
-		await meldeAn(seite);
-		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
-		expect(offenerReiter(seite)).toBe('Deine Ausleihen');
-		await waitFor(() => expect(zeilen(seite)[0]).toBe('T Tschick Wartet seit: 01.12.2026'));
-	});
-
-	it.each([
-		['geht', verlasseSeite],
-		['fünf Minuten nichts tut', () => vi.advanceTimersByTimeAsync(ABMELDEN_NACH_MS)]
-	])('vergisst das Buch, wenn das Kind nach abgelaufener Anmeldung %s', async (_, gehe) => {
-		const seite = await oeffneKatalog();
-		vi.useFakeTimers({ shouldAdvanceTime: true });
-		await merkeAbgelaufenVor(seite);
-		await gehe();
-		expect(seite.getByText('Zum Katalog mit deinen Zugangsdaten vom Schulportal')).toBeTruthy();
-
 		await kommeHinein(seite);
 		expect(offenerReiter(seite)).toBe('Bücher suchen');
 		expect(anfragen('POST'), 'nur der abgelaufene Versuch').toHaveLength(1);
+		expect(meldung(), 'dass sie abgelaufen ist, stand schon an der Anmeldung').toBeUndefined();
 	});
 
 	it.each([

@@ -4,6 +4,7 @@
 	 * für ein angemeldetes Kind, „Deine Ausleihen“. Mit dem Abmelden verschwindet das Bauteil samt
 	 * Suchwort und Treffern; der Nächste am Rechner beginnt von vorn.
 	 */
+	import { onDestroy } from 'svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Suchpille from '../ui/Suchpille.svelte';
@@ -35,6 +36,7 @@
 	let gesamt = $state(0);
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	let debounce;
+	onDestroy(() => clearTimeout(debounce));
 
 	// Jede Suche zählt lauf hoch; eine Antwort, die nach einer neueren eintrifft, verwirft sich.
 	// Sonst überschriebe die langsame Suche nach „Ma" die Treffer für „Mathematik 7".
