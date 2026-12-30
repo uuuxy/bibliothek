@@ -101,6 +101,32 @@ describe('Ausleihliste: Verlängern', () => {
 		expect(JSON.parse(optionen.body)).toEqual({ frist_bisher: '2026-09-28T11:00:00Z' });
 	});
 
+	it('sagt es, wenn der Server nicht zu erreichen ist, und lässt es noch einmal versuchen', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		vi.mocked(apiFetch).mockRejectedValue(new TypeError('Failed to fetch'));
+		const screen = render(LeserAusleihenListe, { ausleihen: beobachtet() });
+		const knopf = screen.getByRole('button', { name: 'Ausleihe verlängern' });
+
+		await fireEvent.click(knopf);
+
+		await waitFor(() =>
+			expect(melde).toHaveBeenCalledWith('Netzwerkfehler bei der Verlängerung', 'error')
+		);
+		expect(knopf).toHaveProperty('disabled', false);
+		expect(screen.getByText('28.09.2026'), 'die Frist bleibt').toBeTruthy();
+	});
+
+	it('nennt den Grund, wenn die Frist stehen bleibt, und lässt sie in der Zeile', async () => {
+		const grund = 'Nicht verlängert: Abschlussklassen geben spätestens vor den Sommerferien zurück';
+		vi.mocked(apiFetch).mockResolvedValue(serverAntwort(409, { error: grund }));
+		const screen = render(LeserAusleihenListe, { ausleihen: beobachtet() });
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Ausleihe verlängern' }));
+
+		await waitFor(() => expect(melde).toHaveBeenCalledWith(grund, 'info'));
+		expect(screen.getByText('28.09.2026')).toBeTruthy();
+	});
+
 	it('zeigt nach 409 die jetzige Frist in der Zeile und nennt sie', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(
 			serverAntwort(409, {

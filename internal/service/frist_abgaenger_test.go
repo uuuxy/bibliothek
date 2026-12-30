@@ -49,7 +49,7 @@ func TestAbgaengerFrist(t *testing.T) {
 }
 
 // Verlängert wird ab dem späteren von alter Frist und jetzt. Der Abgänger endet am letzten Schultag vor
-// den Sommerferien, außer beim Schulbuch; eine Frist, die schon dahinter liegt, wird nicht kürzer.
+// den Sommerferien, außer beim Schulbuch; eine Frist, die schon dort oder dahinter liegt, bleibt stehen.
 func TestVerlaengerteFrist(t *testing.T) {
 	kalender := lmfplan.FerientabelleAus(sommerferien2031)
 	jetzt := time.Date(2031, time.June, 23, 10, 0, 0, 0, schulzeit.Zone())
@@ -59,16 +59,20 @@ func TestVerlaengerteFrist(t *testing.T) {
 		alt          time.Time
 		tage         int
 		erwartet     time.Time
+		laenger      bool
 	}{
-		{"vor dem Ablauf", "5a", false, fristEnde2031(time.June, 25), 7, fristEnde2031(time.July, 2)},
-		{"nach dem Ablauf", "5a", false, fristEnde2031(time.June, 2), 7, fristEnde2031(time.June, 30)},
-		{"in die Ferien", "5a", false, fristEnde2031(time.June, 25), 21, fristEnde2031(time.August, 18)},
-		{"Abgänger in die Ferien", "10R1", false, fristEnde2031(time.June, 25), 21, fristEnde2031(time.July, 4)},
-		{"Schulbuch eines Abgängers", "10R1", true, fristEnde2031(time.June, 25), 21, fristEnde2031(time.August, 18)},
-		{"Abgänger mit einer Frist hinter den Ferien", "10R1", false, fristEnde2031(time.September, 1), 21, fristEnde2031(time.September, 1)},
+		{"vor dem Ablauf", "5a", false, fristEnde2031(time.June, 25), 7, fristEnde2031(time.July, 2), true},
+		{"nach dem Ablauf", "5a", false, fristEnde2031(time.June, 2), 7, fristEnde2031(time.June, 30), true},
+		{"in die Ferien", "5a", false, fristEnde2031(time.June, 25), 21, fristEnde2031(time.August, 18), true},
+		{"Abgänger in die Ferien", "10R1", false, fristEnde2031(time.June, 25), 21, fristEnde2031(time.July, 4), true},
+		{"Schulbuch eines Abgängers", "10R1", true, fristEnde2031(time.June, 25), 21, fristEnde2031(time.August, 18), true},
+		{"Abgänger am letzten Schultag", "10R1", false, fristEnde2031(time.July, 4), 21, fristEnde2031(time.July, 4), false},
+		{"Abgänger am letzten Schultag, Frist am Morgen", "10R1", false, fristEnde2031(time.July, 4).Add(-15 * time.Hour), 21, fristEnde2031(time.July, 4).Add(-15 * time.Hour), false},
+		{"Abgänger mit einer Frist hinter den Ferien", "10R1", false, fristEnde2031(time.September, 1), 21, fristEnde2031(time.September, 1), false},
 	} {
-		if got := VerlaengerteFrist(f.alt, jetzt, f.tage, f.klasse, f.lernmittel, kalender); !got.Equal(f.erwartet) {
-			t.Errorf("%s: %v, erwartet %v", f.name, got, f.erwartet)
+		got, laenger := VerlaengerteFrist(f.alt, jetzt, f.tage, f.klasse, f.lernmittel, kalender)
+		if !got.Equal(f.erwartet) || laenger != f.laenger {
+			t.Errorf("%s: %v (länger: %t), erwartet %v (länger: %t)", f.name, got, laenger, f.erwartet, f.laenger)
 		}
 	}
 }

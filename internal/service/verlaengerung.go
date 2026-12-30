@@ -18,21 +18,21 @@ import (
 // dem späteren von alter Frist und jetzt. Wer vor dem Ablauf verlängert, verliert die übrigen Tage
 // nicht, und eine überfällige Ausleihe bekommt keine Frist in der Vergangenheit. Ein Abgänger
 // verlängert außer beim Schulbuch nicht über den letzten Schultag vor den Sommerferien hinaus
-// (abgaengerFrist); kürzer als bisher wird die Frist dadurch nicht.
-func VerlaengerteFrist(alteFrist, jetzt time.Time, tage int, klasse string, lernmittel bool, kalender lmfplan.Ferientabelle) time.Time {
+// (abgaengerFrist); kürzer als bisher wird die Frist dadurch nicht. laenger ist false, wenn sie
+// deshalb auf ihrem Tag stehen bleibt: Dann gibt es nichts zu verlängern und nichts zu zählen.
+func VerlaengerteFrist(alteFrist, jetzt time.Time, tage int, klasse string, lernmittel bool, kalender lmfplan.Ferientabelle) (neueFrist time.Time, laenger bool) {
 	basis := jetzt
 	if alteFrist.After(basis) {
 		basis = alteFrist
 	}
-	neueFrist := kalender.Tagesfrist(basis, tage)
-	if lernmittel {
-		return neueFrist
+	neueFrist = kalender.Tagesfrist(basis, tage)
+	if !lernmittel {
+		neueFrist = abgaengerFrist(neueFrist, klasse, kalender, jetzt)
 	}
-	neueFrist = abgaengerFrist(neueFrist, klasse, kalender, jetzt)
-	if neueFrist.Before(alteFrist) {
-		return alteFrist
+	if !schulzeit.TagesEnde(neueFrist).After(schulzeit.TagesEnde(alteFrist)) {
+		return alteFrist, false
 	}
-	return neueFrist
+	return neueFrist, true
 }
 
 // Verlaengerbarkeit sagt, ob ein Schüler eine Ausleihe im Schülerkonto selbst verlängern kann, und
@@ -198,11 +198,11 @@ func beurteileVerlaengern(l repository.LaufendeAusleihe, schueler *repository.Le
 	case a.NochVerlaengerbar == 0:
 		a.Verlaengerbarkeit = VerlaengernHoechstzahl
 	default:
-		a.Verlaengerbarkeit = VerlaengernMoeglich
-		a.neueFrist = VerlaengerteFrist(l.RueckgabeFrist, jetzt, einst.FristVerlaengerungTage, schueler.Klasse, false,
+		a.Verlaengerbarkeit = VerlaengernSchuljahrEnde
+		neueFrist, laenger := VerlaengerteFrist(l.RueckgabeFrist, jetzt, einst.FristVerlaengerungTage, schueler.Klasse, false,
 			lmfplan.FerientabelleAus(einst.Sommerferien))
-		if !schulzeit.TagesEnde(a.neueFrist).After(schulzeit.TagesEnde(l.RueckgabeFrist)) {
-			a.Verlaengerbarkeit = VerlaengernSchuljahrEnde
+		if laenger {
+			a.Verlaengerbarkeit, a.neueFrist = VerlaengernMoeglich, neueFrist
 		}
 	}
 	return a

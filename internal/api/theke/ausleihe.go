@@ -23,6 +23,10 @@ import (
 // zurückgegeben ist; beides sieht die Theke gleich.
 const meldungAusleiheNichtGefunden = "Ausleihe nicht gefunden oder schon zurückgegeben"
 
+// meldungFristSchonVorDenFerien antwortet auf die Verlängerung eines Abgängers, dessen Frist schon am
+// letzten Schultag vor den Sommerferien endet.
+const meldungFristSchonVorDenFerien = "Nicht verlängert: Abschlussklassen geben spätestens vor den Sommerferien zurück"
+
 // verlaengerungsAnfrage nennt freiwillig die Frist, die die Oberfläche beim Klick zeigte.
 type verlaengerungsAnfrage struct {
 	FristBisher string `json:"frist_bisher"` // wie faellig_am; leer: verlängert ohne Abgleich
@@ -101,9 +105,8 @@ func (t *Tueren) verlaengereAusleihe(w http.ResponseWriter, r *http.Request, ein
 		return
 	}
 	jetzt := t.Jetzt()
-	neueFrist, err := ladeVerlaengerteFrist(ctx, tx, ausleiheID, alteFrist, jetzt, tage, lmfplan.FerientabelleAus(sommerferien))
-	if err != nil {
-		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("einzel-verlängerung: %w", err))
+	neueFrist, ok := ladeVerlaengerteFrist(ctx, w, tx, ausleiheID, alteFrist, jetzt, tage, lmfplan.FerientabelleAus(sommerferien))
+	if !ok {
 		return
 	}
 
@@ -141,17 +144,23 @@ func (t *Tueren) protokolliereUeberfaelligVerlaengert(ctx context.Context, ausle
 }
 
 // ladeVerlaengerteFrist rechnet die neue Frist (service.VerlaengerteFrist), beim Gerät mit den Tagen
-// der Geräte wie bei seiner Ausleihe.
-func ladeVerlaengerteFrist(ctx context.Context, tx pgx.Tx, ausleiheID string, alteFrist, jetzt time.Time, tage verlaengerungsTage, kalender lmfplan.Ferientabelle) (time.Time, error) {
+// der Geräte wie bei seiner Ausleihe. Bleibt die Frist stehen, lehnt sie ab: „Verlängert bis …“ wäre
+// falsch. ok=false: Die Fehlerantwort ist geschrieben.
+func ladeVerlaengerteFrist(ctx context.Context, w http.ResponseWriter, tx pgx.Tx, ausleiheID string, alteFrist, jetzt time.Time, tage verlaengerungsTage, kalender lmfplan.Ferientabelle) (neueFrist time.Time, ok bool) {
 	klasse, lernmittel, geraet, err := repository.LadeFristRegelDerAusleihe(ctx, tx, ausleiheID)
 	if err != nil {
-		return time.Time{}, err
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("einzel-verlängerung: %w", err))
+		return time.Time{}, false
 	}
 	n := tage.buch
 	if geraet {
 		n = tage.geraet
 	}
-	return service.VerlaengerteFrist(alteFrist, jetzt, n, klasse, lernmittel, kalender), nil
+	neueFrist, laenger := service.VerlaengerteFrist(alteFrist, jetzt, n, klasse, lernmittel, kalender)
+	if !laenger {
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, meldungFristSchonVorDenFerien, nil)
+	}
+	return neueFrist, laenger
 }
 
 // leseGezeigteFrist liest die Frist, die die Oberfläche beim Klick zeigte; nil ohne Angabe.

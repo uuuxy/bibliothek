@@ -332,12 +332,28 @@ func TestAusleiheVerlaengern_AbgaengerNichtUeberDieSommerferien(t *testing.T) {
 			Sommerferien:  `[{"jahr":2031,"von":"2031-07-07","bis":"2031-08-15"}]`,
 		},
 	}))
-	rec := httptest.NewRecorder()
-	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/ausleihen/"+ausleihe+"/verlaengern", nil))
-	if rec.Code != http.StatusOK {
+	verlaengere := func() *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/ausleihen/"+ausleihe+"/verlaengern", nil))
+		return rec
+	}
+	if rec := verlaengere(); rec.Code != http.StatusOK {
 		t.Fatalf("Verlängerung: Status %d: %s", rec.Code, rec.Body.String())
 	}
 	pruefeFrist(t, testdaten.LadeFrist(t, pool, ausleihe), testdaten.FristEnde(2031, time.July, 4))
+
+	// Länger geht es nicht: Die Theke sagt es, statt „Verlängert bis 04.07.2031“ zu melden und mitzuzählen.
+	if rec := verlaengere(); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "Sommerferien") {
+		t.Errorf("Zweite Verlängerung: Status %d: %s; erwartet 409 mit den Sommerferien als Grund", rec.Code, rec.Body.String())
+	}
+	pruefeFrist(t, testdaten.LadeFrist(t, pool, ausleihe), testdaten.FristEnde(2031, time.July, 4))
+	var gezaehlt int
+	if err := pool.QueryRow(t.Context(), `SELECT verlaengerungen FROM ausleihen WHERE id = $1`, ausleihe).Scan(&gezaehlt); err != nil {
+		t.Fatal(err)
+	}
+	if gezaehlt != 1 {
+		t.Errorf("verlaengerungen = %d, erwartet 1", gezaehlt)
+	}
 }
 
 // Ein Gerät verlängert um die Leihfrist der Geräte, wie bei seiner Ausleihe (service.geraeteFrist),
