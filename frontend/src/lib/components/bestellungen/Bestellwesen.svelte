@@ -15,6 +15,7 @@
 	import BestelllinkHinweis from './BestelllinkHinweis.svelte';
 	import Reiter from '../ui/Reiter.svelte';
 	import FuerSchuelerZuruecklegen from './FuerSchuelerZuruecklegen.svelte';
+	import ZurueckInsRegal from './ZurueckInsRegal.svelte';
 	import KlassensatzReservierungen from './KlassensatzReservierungen.svelte';
 	import AnliegenListe from './AnliegenListe.svelte';
 	import { resthoehe } from '../../actions/resthoehe.js';
@@ -39,7 +40,8 @@
 		BESTELLWESEN_REITER.filter((r) => darfSehen(r, authStore.currentUser)).map((r) => ({
 			...r,
 			anzahl: /** @type {Record<string, number>} */ ({
-				reservierungen: uiStore.zurueckzulegen + uiStore.pendingReservierungen,
+				reservierungen:
+					uiStore.zurueckzulegen + uiStore.zurueckzustellen + uiStore.pendingReservierungen,
 				anliegen: uiStore.offeneAnliegen
 			})[r.id]
 		}))
@@ -168,7 +170,8 @@
 
 	{#if aktiv === 'reservierungen'}
 		<div class="space-y-8">
-			{#if hatRecht(authStore.currentUser, 'manage_vormerkungen')}<FuerSchuelerZuruecklegen />{/if}
+			{#if hatRecht(authStore.currentUser, 'manage_vormerkungen')}<FuerSchuelerZuruecklegen
+				/><ZurueckInsRegal />{/if}
 			{#if hatRecht(authStore.currentUser, 'handle_requests')}<KlassensatzReservierungen />{/if}
 		</div>
 	{/if}

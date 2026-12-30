@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/svelte';
+import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
@@ -122,26 +122,44 @@ describe('Bestellwesen: die Reiter folgen den Rechten', () => {
 		}
 	});
 
-	// Beide Listen stehen auf einem Reiter; ohne ihr Recht antwortete die Tür mit 403.
+	// Die Listen stehen auf einem Reiter; ohne ihr Recht antwortete die Tür mit 403.
 	it.each([
-		[['manage_vormerkungen'], ['Für Schüler zurücklegen'], ['/api/vormerkungen/zuruecklegen']],
+		[
+			['manage_vormerkungen'],
+			['Für Schüler zurücklegen', 'Zurück ins Regal'],
+			['/api/vormerkungen/zuruecklegen', '/api/vormerkungen/nicht-abgeholt']
+		],
 		[['handle_requests'], ['Klassensätze'], ['/api/reservierungen/klassensatz']],
 		[
 			['manage_vormerkungen', 'handle_requests'],
-			['Für Schüler zurücklegen', 'Klassensätze'],
-			['/api/vormerkungen/zuruecklegen', '/api/reservierungen/klassensatz']
+			['Für Schüler zurücklegen', 'Zurück ins Regal', 'Klassensätze'],
+			[
+				'/api/vormerkungen/zuruecklegen',
+				'/api/vormerkungen/nicht-abgeholt',
+				'/api/reservierungen/klassensatz'
+			]
 		]
 	])('„Reservierungen“ zeigt mit %j: %j', async (permissions, abschnitte, adressen) => {
 		const sonst = vi.mocked(apiFetch).getMockImplementation();
 		vi.mocked(apiFetch).mockImplementation(
-			async () => /** @type {any} */ ({ ok: true, json: async () => [] })
+			async (adresse) =>
+				/** @type {any} */ ({
+					ok: true,
+					json: async () =>
+						String(adresse).endsWith('nicht-abgeholt')
+							? [{ id: 'e1', barcode_id: 'B-1', titel: 'Momo' }]
+							: []
+				})
 		);
 		try {
 			vi.mocked(apiFetch).mockClear();
 			seiteMit(permissions);
 			await screen.findByRole('tab', { name: /^Reservierungen/ });
-			const ueberschriften = screen.getAllByRole('heading', { level: 2 });
-			expect(ueberschriften.map((h) => h.textContent)).toEqual(abschnitte);
+			await waitFor(() =>
+				expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(
+					abschnitte
+				)
+			);
 			expect(vi.mocked(apiFetch).mock.calls.map(([adresse]) => adresse)).toEqual(adressen);
 		} finally {
 			vi.mocked(apiFetch).mockImplementation(/** @type {any} */ (sonst));

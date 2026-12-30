@@ -25,8 +25,13 @@ class Fensterbreite extends EventTarget {
 // Unter „Bestellungen“ liegt Arbeit in zwei Reitern; die Zahl nennt sie zusammen, auch dem, der gerade
 // nichts bestellen will.
 describe('Seitenleiste: die Zahl an „Bestellungen“', () => {
-	it('zählt Bücher für Schüler, Klassensätze und Meldungen zusammen', () => {
-		Object.assign(uiStore, { zurueckzulegen: 1, pendingReservierungen: 2, offeneAnliegen: 4 });
+	it('zählt Bücher für Schüler, nicht abgeholte, Klassensätze und Meldungen zusammen', () => {
+		Object.assign(uiStore, {
+			zurueckzulegen: 1,
+			zurueckzustellen: 8,
+			pendingReservierungen: 2,
+			offeneAnliegen: 4
+		});
 		uiStore.sidebarWahl = false;
 		authStore.currentUser = {
 			vorname: 'Kim',
@@ -36,9 +41,14 @@ describe('Seitenleiste: die Zahl an „Bestellungen“', () => {
 		};
 		try {
 			const eintrag = render(Seitenleiste).getByTitle('Bestellungen');
-			expect(eintrag.textContent?.replace(/\s+/g, ' ').trim()).toMatch(/^Bestellungen 7/);
+			expect(eintrag.textContent?.replace(/\s+/g, ' ').trim()).toMatch(/^Bestellungen 15/);
 		} finally {
-			Object.assign(uiStore, { zurueckzulegen: 0, pendingReservierungen: 0, offeneAnliegen: 0 });
+			Object.assign(uiStore, {
+				zurueckzulegen: 0,
+				zurueckzustellen: 0,
+				pendingReservierungen: 0,
+				offeneAnliegen: 0
+			});
 			uiStore.sidebarWahl = null;
 			authStore.currentUser = null;
 		}

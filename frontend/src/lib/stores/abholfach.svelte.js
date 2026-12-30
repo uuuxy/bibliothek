@@ -1,8 +1,9 @@
 /**
  * Exemplare, die ins Abholfach gehören, weil jemand auf sie wartet: nach dem Einbuchen, nach
- * „Verfügbar“ in der Buchakte, nach „Gefunden“ im Fehlbestandsbericht und unter „Meldungen“. Sie stehen hier und nicht in
- * der Ansicht, weil die Antwort des Servers auch kommt, wenn die Ansicht inzwischen zu ist, und weil
- * die nächste Antwort die vorige nicht verdrängen darf. Der Dialog (ui/AbholfachDialog) hängt wie die
+ * „Verfügbar“ in der Buchakte, nach „Gefunden“ im Fehlbestandsbericht und unter „Meldungen“, nach „Im
+ * Regal“ an einem nicht abgeholten Buch. Sie stehen hier und nicht in der Ansicht, weil die Antwort des
+ * Servers auch kommt, wenn die Ansicht inzwischen zu ist, und weil die nächste Antwort die vorige nicht
+ * verdrängen darf. Der Dialog (ui/AbholfachDialog) hängt wie die
  * Rückfrage einmal in App.svelte.
  */
 

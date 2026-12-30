@@ -27,11 +27,14 @@ export function starteHintergrundAbrufe(user) {
 			nachbuchMeldungen.init()
 		);
 	}
-	// Drei Zahlen speisen das Badge an „Bestellungen", jede mit dem Recht ihrer Route.
+	// Vier Zahlen speisen das Badge an „Bestellungen", jede mit dem Recht ihrer Route.
 	if (hatRecht(user, 'manage_vormerkungen')) {
 		// GET /api/vormerkungen/zuruecklegen/anzahl
 		uiStore.fetchZurueckzulegen();
 		timer.push(setInterval(() => uiStore.fetchZurueckzulegen(), 30_000));
+		// GET /api/vormerkungen/nicht-abgeholt/anzahl
+		uiStore.fetchZurueckzustellen();
+		timer.push(setInterval(() => uiStore.fetchZurueckzustellen(), 30_000));
 	}
 	if (hatRecht(user, 'handle_requests')) {
 		// GET /api/reservierungen/klassensatz/anzahl
@@ -56,6 +59,7 @@ export function starteHintergrundAbrufe(user) {
 		// Die Zahlen an der Seitenleiste gehören der Anmeldung, die sie abgerufen hat: Ein Konto
 		// ohne das Recht sähe sonst die des vorigen.
 		uiStore.zurueckzulegen = 0;
+		uiStore.zurueckzustellen = 0;
 		uiStore.pendingReservierungen = 0;
 		uiStore.offeneAnliegen = 0;
 		uiStore.offeneEtiketten = 0;

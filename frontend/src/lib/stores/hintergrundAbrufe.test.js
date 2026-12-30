@@ -10,10 +10,12 @@ const ruheNachbuchen = vi.fn();
 vi.mock('./offlineSync.svelte.js', () => ({ offlineSync: { init: vi.fn(() => ruheNachbuchen) } }));
 const uiStore = {
 	zurueckzulegen: 0,
+	zurueckzustellen: 0,
 	pendingReservierungen: 0,
 	offeneAnliegen: 0,
 	offeneEtiketten: 0,
 	fetchZurueckzulegen: vi.fn(),
+	fetchZurueckzustellen: vi.fn(),
 	fetchPendingReservierungen: vi.fn(),
 	fetchOffeneAnliegen: vi.fn(),
 	fetchOffeneEtiketten: vi.fn()
@@ -46,7 +48,7 @@ describe('Hintergrund-Abrufe', () => {
 	// sammelt keinen 403.
 	it.each([
 		[['view_orders', 'edit_books'], []],
-		[['manage_vormerkungen'], ['fetchZurueckzulegen']],
+		[['manage_vormerkungen'], ['fetchZurueckzulegen', 'fetchZurueckzustellen']],
 		[['handle_requests'], ['fetchPendingReservierungen']],
 		[['handle_reports'], ['fetchOffeneAnliegen']],
 		[['edit_copies'], ['fetchOffeneEtiketten']]
@@ -54,6 +56,7 @@ describe('Hintergrund-Abrufe', () => {
 		starteHintergrundAbrufe({ rolle: 'mitarbeiter', permissions })();
 		const zahlen = /** @type {const} */ ([
 			'fetchZurueckzulegen',
+			'fetchZurueckzustellen',
 			'fetchPendingReservierungen',
 			'fetchOffeneAnliegen',
 			'fetchOffeneEtiketten'
@@ -68,6 +71,7 @@ describe('Hintergrund-Abrufe', () => {
 		});
 		Object.assign(uiStore, {
 			zurueckzulegen: 4,
+			zurueckzustellen: 5,
 			pendingReservierungen: 3,
 			offeneAnliegen: 2,
 			offeneEtiketten: 7
@@ -75,6 +79,7 @@ describe('Hintergrund-Abrufe', () => {
 		aufraeumen();
 		expect(uiStore).toMatchObject({
 			zurueckzulegen: 0,
+			zurueckzustellen: 0,
 			pendingReservierungen: 0,
 			offeneAnliegen: 0,
 			offeneEtiketten: 0

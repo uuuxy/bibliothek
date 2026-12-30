@@ -87,6 +87,8 @@ class UIStore {
 	pendingReservierungen = $state(0);
 	/** Vorgemerkte Bücher im Regal (Reiter „Reservierungen“): Jemand legt sie für die Schüler zurück. */
 	zurueckzulegen = $state(0);
+	/** Nicht abgeholte Bücher im Abholfach (derselbe Reiter): Jemand stellt sie zurück ins Regal. */
+	zurueckzustellen = $state(0);
 	/**
 	 * Exemplare ohne gedrucktes Etikett. Liegt hier und nicht im Bestellwesen, weil die
 	 * Zahl die SEITENLEISTE speist: Die Arbeit wartet im Druck-Center, also gehoert der
@@ -144,7 +146,7 @@ class UIStore {
 	/**
 	 * Holt eine Zahl der Seitenleiste. Ein fehlender Zähler hält die Navigation nicht auf: Ohne
 	 * Antwort bleibt die letzte Zahl stehen.
-	 * @param {'pendingReservierungen' | 'zurueckzulegen' | 'offeneAnliegen' | 'offeneEtiketten'} feld
+	 * @param {'pendingReservierungen' | 'zurueckzulegen' | 'zurueckzustellen' | 'offeneAnliegen' | 'offeneEtiketten'} feld
 	 * @param {string} adresse
 	 */
 	async #holeZahl(feld, adresse) {
@@ -162,6 +164,10 @@ class UIStore {
 
 	fetchZurueckzulegen() {
 		return this.#holeZahl('zurueckzulegen', '/api/vormerkungen/zuruecklegen/anzahl');
+	}
+
+	fetchZurueckzustellen() {
+		return this.#holeZahl('zurueckzustellen', '/api/vormerkungen/nicht-abgeholt/anzahl');
 	}
 
 	fetchOffeneAnliegen() {

@@ -2,12 +2,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../apiFetch.js', () => ({ apiFetch: vi.fn() }));
 
-// Vier Zahlen, vier Türen: Käme eine von der falschen oder ins falsche Feld, zählte das Menü
+// Fünf Zahlen, fünf Türen: Käme eine von der falschen oder ins falsche Feld, zählte das Menü
 // etwas anderes als die Seite dahinter.
 describe('uiStore: die Zahlen der Seitenleiste', () => {
 	it.each(
 		/** @type {const} */ ([
 			['fetchZurueckzulegen', '/api/vormerkungen/zuruecklegen/anzahl', 'zurueckzulegen'],
+			['fetchZurueckzustellen', '/api/vormerkungen/nicht-abgeholt/anzahl', 'zurueckzustellen'],
 			[
 				'fetchPendingReservierungen',
 				'/api/reservierungen/klassensatz/anzahl',
@@ -22,6 +23,7 @@ describe('uiStore: die Zahlen der Seitenleiste', () => {
 		const { uiStore: store } = await import('./uiStore.svelte.js');
 		const zahlen = () => ({
 			zurueckzulegen: store.zurueckzulegen,
+			zurueckzustellen: store.zurueckzustellen,
 			pendingReservierungen: store.pendingReservierungen,
 			offeneAnliegen: store.offeneAnliegen,
 			offeneEtiketten: store.offeneEtiketten

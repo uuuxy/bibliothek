@@ -134,3 +134,72 @@ test('Das letzte Buch gibt die Theke niemand anderem als dem, der es vorgemerkt 
 	await fenster.getByRole('button', { name: 'Verstanden' }).click();
 	await expect(page.getByText('nicht auf Ben gebucht')).toBeVisible();
 });
+
+test('Nicht abgeholt: auf der Liste, bis jemand es zurückstellt, scannt oder vormerkt', async ({
+	page
+}) => {
+	const { s, titel, titelId, mia, ben, buch } = legeAn(3);
+	seedSQL(`
+		INSERT INTO vormerkungen (titel_id, schueler_id, status, bereitgestellt_exemplar_id, bereitgestellt_bis)
+		SELECT '${titelId}', l.id, 'abholbereit', e.id, now() + interval '2 days'
+		FROM (VALUES ('${mia}', '${buch(1)}'), ('${ben}', '${buch(2)}')) v (ausweis, nummer)
+		JOIN leser l ON l.barcode_id = v.ausweis JOIN buecher_exemplare e ON e.barcode_id = v.nummer;
+	`);
+	const zeile = page.locator('li').filter({ hasText: titel });
+	const ueberschrift = page.getByRole('heading', { name: 'Zurück ins Regal' });
+	const oeffneListe = async () => {
+		await menuepunkt(page, 'Bestellungen').click();
+		await page.getByRole('tab', { name: /^Reservierungen/ }).click();
+		await expect(page.getByRole('heading', { name: 'Für Schüler zurücklegen' })).toBeVisible();
+	};
+	const merkeBenVor = () =>
+		seedSQL(`INSERT INTO vormerkungen (titel_id, schueler_id, status, bereitgestellt_exemplar_id, bereitgestellt_bis)
+			SELECT '${titelId}', l.id, 'abholbereit', e.id, now() + interval '2 days'
+			FROM leser l, buecher_exemplare e WHERE l.barcode_id = '${ben}' AND e.barcode_id = '${buch(1)}';`);
+	await uiLogin(page);
+
+	// Beide wollen ihr Buch nicht mehr: Die Bücher liegen noch im Abholfach.
+	await gehZu(page, `/medienkatalog/buch/${titelId}`);
+	await page.getByRole('tab', { name: /^Vormerkungen/ }).click();
+	for (const uebrig of [1, 0]) {
+		await page.getByRole('button', { name: 'Vormerkung löschen' }).first().click();
+		await expect(page.getByRole('button', { name: 'Vormerkung löschen' })).toHaveCount(uebrig);
+	}
+
+	await oeffneListe();
+	await expect(ueberschrift).toBeVisible();
+	await expect(zeile).toHaveCount(2);
+	await expect(zeile.first()).toContainText('Signatur E2E ZL');
+	await expect(zeile.first(), 'weder Nummer noch Name').not.toContainText(/B-ZL|Zurueck/);
+
+	// Das eine stellt jemand zurück und hakt es ab.
+	await zeile.first().getByRole('button', { name: 'Im Regal' }).click();
+	await expect(zeile).toHaveCount(1);
+
+	// Das andere scannt jemand an der Theke, statt es abzuhaken.
+	const liegtNoch = () =>
+		querySQL(`SELECT coalesce(string_agg(barcode_id, ','), '') FROM buecher_exemplare
+			WHERE titel_id = '${titelId}' AND abholfach_freigegeben_am = letzte_bewegung_am;`);
+	const letztes = liegtNoch();
+	expect([buch(1), buch(2)]).toContain(letztes);
+	await anDieTheke(page);
+	await scanneWieScanner(page, letztes);
+	await expect(page.getByText('erfolgreich zurückgegeben')).toBeVisible();
+	expect(liegtNoch()).toBe('');
+	await oeffneListe();
+	await expect(page.getByRole('status', { name: 'Vormerkungen laden' })).toHaveCount(0);
+	await expect(zeile).toHaveCount(0);
+
+	// Merkt ein anderes Kind es vor, während die Liste offen ist, nennt der Klick das Kind.
+	seedSQL(`UPDATE buecher_exemplare SET letzte_bewegung_am = now(), abholfach_freigegeben_am = now()
+		WHERE barcode_id = '${buch(1)}';`);
+	await page.reload();
+	await expect(zeile).toHaveCount(1);
+	merkeBenVor();
+	await zeile.getByRole('button', { name: 'Im Regal' }).click();
+	const fenster = page.getByRole('dialog', { name: 'Ins Abholfach legen' });
+	await expect(fenster).toContainText(`für Ben Zurueck${s}, 07B`);
+	await fenster.getByRole('button', { name: 'Verstanden' }).click();
+	await expect(zeile).toHaveCount(0);
+	expect(imAbholfach(titelId)).toBe(buch(1));
+});

@@ -39,7 +39,10 @@ const antwort = (koerper, status = 200) =>
 	/** @type {any} */ ({ ok: status < 400, status, json: async () => koerper });
 const zeilen = () =>
 	screen.queryAllByRole('listitem').map((z) => z.textContent?.replace(/\s+/g, ' ').trim());
-const satz = () => screen.queryByText(/^Hol das Buch aus dem Regal und scanne es an der Theke/);
+const satz = () =>
+	screen.queryByText(
+		'Hol das Buch aus dem Regal und scanne es an der Theke ohne offene Akte, dann liegt es für das Kind bereit'
+	);
 
 beforeEach(() => {
 	vi.clearAllMocks();

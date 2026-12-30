@@ -8,8 +8,8 @@ export const BESTELLWESEN_REITER = [
 	{ id: 'bestellungen', label: 'Bestellungen', permissions: ['view_orders'] },
 	{ id: 'wareneingang', label: 'Wareneingang', permissions: ['view_orders'] },
 	{ id: 'historie', label: 'Bestellhistorie', permissions: ['view_orders'] },
-	// GET /api/vormerkungen/zuruecklegen, GET /api/reservierungen/klassensatz: Jede der beiden Listen
-	// erscheint nur mit ihrem Recht.
+	// GET /api/vormerkungen/zuruecklegen und /nicht-abgeholt, GET /api/reservierungen/klassensatz: Jede
+	// Liste erscheint nur mit ihrem Recht.
 	{
 		id: 'reservierungen',
 		label: 'Reservierungen',

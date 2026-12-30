@@ -44,7 +44,12 @@
 	 */
 	function wartendeArbeit(id) {
 		if (id === 'orders')
-			return uiStore.zurueckzulegen + uiStore.pendingReservierungen + uiStore.offeneAnliegen;
+			return (
+				uiStore.zurueckzulegen +
+				uiStore.zurueckzustellen +
+				uiStore.pendingReservierungen +
+				uiStore.offeneAnliegen
+			);
 		if (id === 'druck-center') return uiStore.offeneEtiketten;
 		return 0;
 	}
