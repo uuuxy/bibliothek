@@ -65,7 +65,9 @@ export function stelleSperrSchildAuf(sperre) {
 		const ziel = e.target;
 		if (ziel instanceof Element && ziel.closest(SPERRBILDSCHIRM)) return;
 		// Nicht am Sperrbildschirm: Das Ereignis erreicht niemanden. Was der Browser selbst
-		// damit tut (Tab, Neuladen), bleibt.
+		// damit tut (Tab, Neuladen), bleibt. Nur der Klick, den er aus einem Antippen macht, träfe, was beim
+		// Loslassen unter dem Finger liegt: Sperrte erst das Antippen, wäre das etwa „Abmelden“.
+		if (e.type === 'touchend') e.preventDefault();
 		e.stopImmediatePropagation();
 	}
 	/** @param {Event} e */
@@ -76,7 +78,8 @@ export function stelleSperrSchildAuf(sperre) {
 	}
 	const wurzel = document.documentElement;
 	for (const name of ABGESCHIRMT) {
-		window.addEventListener(name, ausserhalb, { capture: true, passive: name !== 'keydown' });
+		const passive = name !== 'keydown' && name !== 'touchend';
+		window.addEventListener(name, ausserhalb, { capture: true, passive });
 		wurzel.addEventListener(name, nachDemSperrbildschirm, { passive: true });
 	}
 	return () => {

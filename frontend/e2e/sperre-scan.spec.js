@@ -103,6 +103,41 @@ test('Nach dem Schlaf des Rechners sperrt der erste Scan und tut sonst nichts', 
 	expect([versuche, gebucht]).toEqual([['/api/auth/entsperren'], []]);
 });
 
+test.describe('mit dem Finger', () => {
+	test.use({ hasTouch: true });
+
+	// Beim Loslassen klickt der Browser, was dann unter dem Finger liegt: Das war „Abmelden“ am Sperrbildschirm.
+	test('Nach dem Schlaf des Rechners sperrt das erste Antippen und meldet nicht ab', async ({
+		page
+	}) => {
+		await page.clock.install();
+		const fristen = page.waitForResponse(
+			(r) => new URL(r.url()).pathname === '/api/einstellungen/sitzung'
+		);
+		await uiLogin(page);
+		await fristen;
+		const sperre = page.getByTestId('sperrbildschirm');
+		// Von Hand getippt: Zweimal Antippen binnen 300 ms gilt als Doppelklick (utils/doppelklick.js).
+		const schliesseAuf = async () => {
+			await expect(page.locator('#sperre-passwort')).toBeFocused();
+			await page.keyboard.type(ADMIN_PASSWORD, { delay: 90 });
+			await sperre.getByRole('button', { name: 'Entsperren' }).tap();
+			await expect(sperre).toHaveCount(0);
+		};
+		await page.clock.fastForward('15:10');
+		const abmelden = sperre.getByRole('button', { name: 'Abmelden und als andere Person' });
+		const knopf = await abmelden.boundingBox();
+		if (!knopf) throw new Error('„Abmelden“ fehlt am Sperrbildschirm');
+		await schliesseAuf();
+
+		await page.clock.setSystemTime(Date.now() + 60 * 60_000);
+		await page.touchscreen.tap(knopf.x + knopf.width / 2, knopf.y + knopf.height / 2);
+		await expect(sperre).toBeVisible();
+		await schliesseAuf();
+		await expect(page.getByRole('button', { name: 'Abmelden', exact: true })).toBeVisible();
+	});
+});
+
 // Nach fünf Minuten leert sich die Theke. Schlief der Rechner so lange, stand auch diese Uhr still, und das
 // nächste Buch ginge an den Leser davor.
 test('Schlief der Rechner sieben Minuten, geht das nächste Buch nicht an den Leser davor', async ({

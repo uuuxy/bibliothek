@@ -97,6 +97,28 @@ describe('sperrSchild', () => {
 		expect(anwendung.dokument).not.toHaveBeenCalled();
 	});
 
+	// Beim Loslassen klickt der Browser, was dann unter dem Finger liegt. Sperrte erst das Antippen, war das
+	// „Abmelden“ am Sperrbildschirm.
+	it('gesperrt klickt ein Antippen nichts, das außerhalb des Sperrbildschirms begann', () => {
+		const klicktNichts = (/** @type {EventTarget} */ ziel) => {
+			const e = new Event('touchend', { bubbles: true, cancelable: true });
+			ziel.dispatchEvent(e);
+			return e.defaultPrevented;
+		};
+		expect(klicktNichts(band), 'ohne Sperre').toBe(false);
+		gesperrt = true;
+		expect(klicktNichts(band)).toBe(true);
+		expect(klicktNichts(passwort), 'am Sperrbildschirm').toBe(false);
+	});
+
+	it('abgebaut hält er nichts mehr fern', () => {
+		gesperrt = true;
+		abbauen();
+		loese(band, 'keydown');
+		expect(anwendung.fensterFang).toHaveBeenCalledTimes(1);
+		expect(anwendung.fenster).toHaveBeenCalledTimes(1);
+	});
+
 	describe('nach dem Schlaf des Rechners', () => {
 		beforeEach(() => {
 			verschlafen = true;
