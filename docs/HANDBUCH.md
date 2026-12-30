@@ -440,8 +440,9 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
 - **Lieferanten:** Es gibt höchstens einen Hauptlieferanten.
 - **Schadensersatz:** _Immer mit dem Einkaufspreis rechnen_ aus heißt der heutige Listenpreis (so
   verlangt es die Arbeitshilfe), an heißt der Preis, den die Schule damals bezahlt hat.
-- **Datenverwaltung:** Der Listenimport legt Titel samt Exemplaren mit B-Nummern an, höchstens 5.000
-  je Titel und 200.000 je Liste; ein zweiter Klick mit derselben Datei legt nichts doppelt an.
+- **Datenverwaltung:** Der Listenimport legt Titel samt Exemplaren mit B-Nummern an, in der Reihenfolge
+  der Liste und höchstens 5.000 je Titel und 200.000 je Liste; ein zweiter Klick mit derselben Datei legt
+  nichts doppelt an.
 - **Sicherung:** Vorgabe ist aus, weil der Server der Schule selbst gesichert wird. An heißt
   verschlüsselte Nachtsicherung mit wöchentlicher Probe; aus heißt, ältere Stände werden nach der
   Aufbewahrung gelöscht.

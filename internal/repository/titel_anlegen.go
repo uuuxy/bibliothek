@@ -313,8 +313,8 @@ func (a *TitelAbfragen) SchreibeTitelStapel(ctx context.Context, eintraege []Kat
 // Mechanik wie gleicheBestandAb, aber additiv je Zeile). Die Nummern kommen aus barcode_seq, der
 // einen Quelle aller Exemplarnummern.
 //
-// Gezogen wird die Summe aller Stückzahlen, zugeordnet über die Zeilennummer. Eine ISBN, die
-// keinen Titel findet, lässt ihre Nummern ungenutzt: Eine Lücke im Nummernkreis ist harmlos,
+// Gezogen wird die Summe aller Stückzahlen, zugeordnet in der Reihenfolge der Zeilen. Eine ISBN,
+// die keinen Titel findet, lässt ihre Nummern ungenutzt: Eine Lücke im Nummernkreis ist harmlos,
 // eine doppelt vergebene Nummer nicht (internal/repository/barcode_vergabe.go).
 func (a *TitelAbfragen) legeImportExemplareAn(ctx context.Context, q Datenbank, isbns []string, stueck []int32) error {
 	gesamt := 0
@@ -332,8 +332,8 @@ func (a *TitelAbfragen) legeImportExemplareAn(ctx context.Context, q Datenbank, 
 	}
 	_, err = q.Exec(ctx, `
 		WITH ziel AS (
-			SELECT t.id AS titel_id, row_number() OVER () AS nr
-			FROM UNNEST($1::text[], $2::int[]) AS u(isbn, stueck)
+			SELECT t.id AS titel_id, row_number() OVER (ORDER BY u.zeile) AS nr
+			FROM UNNEST($1::text[], $2::int[]) WITH ORDINALITY AS u(isbn, stueck, zeile)
 			-- Normalform beider Seiten: der neue Titel steht schon normalisiert in der Tabelle,
 			-- die Importzeile kommt roh; der Bestand kann noch anders geschrieben sein.
 			JOIN buecher_titel t ON `+sqlTitelTraegtISBN("t", "u.isbn")+`

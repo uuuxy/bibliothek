@@ -70,13 +70,20 @@ func TestListenimport_BeideLaengenDerISBNSindEinTitel(t *testing.T) {
 
 		importiert, gescheitert, err := tueren.speichereImportierteTitel(ctx, []repository.KatalogTitel{
 			{ISBN: dreizehn, Titel: "Advanced Organic Chemistry", Bestand: 2},
-			{ISBN: zehn, Titel: "Advanced Organic Chemistry", Bestand: 3},
+			{ISBN: zehn, Titel: "Organic Chemistry, 2. Zeile", Bestand: 3},
 		}, 0, nil)
 		if err != nil || importiert != 2 || gescheitert != 0 {
 			t.Fatalf("Listenimport: %d importiert, %d gescheitert, %v", importiert, gescheitert, err)
 		}
 		if titel, exemplare := stand(dreizehn); titel != 1 || exemplare != 5 {
 			t.Errorf("nach dem Listenimport: %d Titel mit %d Exemplaren, erwartet 1 Titel mit 5", titel, exemplare)
+		}
+		var titel string
+		if err := pool.QueryRow(ctx, `SELECT titel FROM buecher_titel WHERE isbn = ANY($1)`, []string{zehn, dreizehn}).Scan(&titel); err != nil {
+			t.Fatal(err)
+		}
+		if titel != "Advanced Organic Chemistry" {
+			t.Errorf("Titel = %q, erwartet den der ersten Zeile", titel)
 		}
 	})
 

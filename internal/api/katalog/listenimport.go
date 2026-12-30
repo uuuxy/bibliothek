@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -142,15 +143,14 @@ func (t *Tueren) verarbeiteImportZeilen(ctx context.Context, datenZeilen [][]str
 	var wg sync.WaitGroup
 	begrenzung := make(chan struct{}, 10)
 
-	var zuSchreiben []repository.KatalogTitel
-	var titelSperre sync.Mutex
+	// Ein Platz je Zeile, gleich welche Nachfrage zuerst zurückkommt: Die Nummern der Exemplare
+	// laufen so wie die Liste, und von zwei Zeilen zu einem Buch gilt die erste.
+	eintraege := make([]repository.KatalogTitel, len(datenZeilen))
 
-	for _, zeile := range datenZeilen {
+	for i, zeile := range datenZeilen {
 		wg.Add(1)
-		// Semaphore vor dem Start der Goroutine belegen, damit die Schleife blockiert und
-		// nicht für jede Zeile sofort eine Goroutine erzeugt. Bei großen Importen (z. B. 20k
-		// Zeilen) entstünden sonst zehntausende gleichzeitig lebende Goroutinen, die alle nur
-		// auf einen Semaphor-Slot warten — unnötiger Speicher- und Scheduler-Druck.
+		// Semaphore vor dem Start der Goroutine belegen, damit die Schleife blockiert: Bei 20.000
+		// Zeilen entstünden sonst zehntausende Goroutinen zugleich, die nur auf einen Platz warten.
 		begrenzung <- struct{}{}
 		go func(zeile []string) {
 			defer wg.Done()
@@ -170,15 +170,14 @@ func (t *Tueren) verarbeiteImportZeilen(ctx context.Context, datenZeilen [][]str
 				}
 				fehlerSperre.Unlock()
 			} else if eintrag != nil {
-				titelSperre.Lock()
-				zuSchreiben = append(zuSchreiben, *eintrag)
-				titelSperre.Unlock()
+				eintraege[i] = *eintrag
 			}
 		}(zeile)
 	}
 	wg.Wait()
 
-	return zuSchreiben, gescheitert, ersterFehler
+	// Leer geblieben ist der Platz einer Zeile ohne ISBN und einer gescheiterten.
+	return slices.DeleteFunc(eintraege, func(e repository.KatalogTitel) bool { return e.ISBN == "" }), gescheitert, ersterFehler
 }
 
 // bereiteImportZeilenVor prüft die Datei, ermittelt die Spaltenzuordnung und liefert die
