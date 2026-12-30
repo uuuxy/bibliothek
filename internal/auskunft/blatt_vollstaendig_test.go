@@ -25,44 +25,76 @@ import (
 // in Berlin also schon am nächsten Tag. Ein Abschnitt, der die Zone des Servers druckt (der
 // Container läuft in UTC), nennt den Vortag und fällt auf.
 //
-// Blindheit: Ja/Nein-Werte prüft es nicht; „Ja" steht zu oft auf dem Blatt, um einem Feld
-// zugeordnet zu werden.
+// Ein Ja/Nein-Wert ist keinem Text zuzuordnen: Kippt er, muss sich das Blatt ändern.
+//
+// Geprüft wird zweimal, mit und ohne die Tage, die fehlen dürfen: Ein Abschnitt, der eine Angabe nur
+// neben ihrem Tag druckt, verschweigt eine übernommene Mahnstufe ohne Tag.
 func TestBlatt_DrucktJedeAngabeDerAuskunft(t *testing.T) {
 	// Ausnahmen: Pfad → Begründung. Die Angaben der Protokolleinträge (details) sind keine mehr:
 	// Das Blatt druckt jeden Schlüssel, den es nicht als Kennung des Programms oder als buchendes
 	// Konto führt (internal/repository/protokoll_auskunft.go) — auch einen, den es nicht kennt, wie den
 	// Prüfwert hier.
 	ausnahmen := map[string]string{}
+	ohneTag := map[string]string{
+		"ausleihhistorie[].gesucht_grund":    "die Notiz einer Suche, und die trägt immer ihren Tag",
+		"schadensfaelle[].stornierungsgrund": "der Grund eines Stornos, und das trägt immer seinen Tag",
+	}
 
 	var a Antwort
-	w := &pruefwerte{pfade: map[string]bool{}}
+	w := &pruefwerte{pfade: map[string]bool{}, tage: map[string]reflect.Value{}}
 	w.fuelle(t, reflect.ValueOf(&a).Elem(), "")
 	// Selbstprobe: Läuft die Reflexion künftig leer, soll die Prüfung auffallen.
-	if len(w.erwartet) < 50 {
-		t.Fatalf("Nicht-leer-Garantie: nur %d Angaben in der Auskunft gefunden", len(w.erwartet))
+	if len(w.erwartet) < 50 || len(w.schalter) < 5 || len(w.tage) < 10 {
+		t.Fatalf("Nicht-leer-Garantie: nur %d Angaben, %d Ja/Nein-Werte und %d Tage in der Auskunft gefunden",
+			len(w.erwartet), len(w.schalter), len(w.tage))
 	}
 
-	roh, err := ErzeugeBlatt(a, pdf.SchuleInfo{Name: "Testschule", Ort: "Frankfurt"})
-	if err != nil {
-		t.Fatalf("ErzeugeBlatt: %v", err)
-	}
-	blatt := strings.Join(pdftest.Texte(t, roh), "\n")
-	if !strings.Contains(blatt, "Stammdaten") {
-		t.Fatal("Nicht-leer-Garantie: der Leser findet nicht einmal die Überschrift „Stammdaten“")
-	}
-
-	for _, e := range w.erwartet {
-		if _, ok := ausnahmen[e.pfad]; ok {
-			continue
+	drucke := func() string {
+		roh, err := ErzeugeBlatt(a, pdf.SchuleInfo{Name: "Testschule", Ort: "Frankfurt"})
+		if err != nil {
+			t.Fatalf("ErzeugeBlatt: %v", err)
 		}
-		if !strings.Contains(blatt, e.text) {
-			t.Errorf("%s steht in der abgerufenen Auskunft, aber nicht auf dem Blatt (Prüfwert %q) — "+
-				"drucken (internal/auskunft/blatt.go) oder hier begründet ausnehmen", e.pfad, e.text)
+		return strings.Join(pdftest.Texte(t, roh), "\n")
+	}
+	wirkt := map[string]bool{}
+	pruefe := func(stand string, ausnahmen map[string]string) {
+		blatt := drucke()
+		if !strings.Contains(blatt, "Stammdaten") {
+			t.Fatal("Nicht-leer-Garantie: der Leser findet nicht einmal die Überschrift „Stammdaten“")
+		}
+		for _, e := range w.erwartet {
+			_, ausgenommen := ausnahmen[e.pfad]
+			if tag, istTag := w.tage[e.pfad]; ausgenommen || istTag && tag.IsNil() {
+				continue
+			}
+			if !strings.Contains(blatt, e.text) {
+				t.Errorf("%s: %s steht in der abgerufenen Auskunft, aber nicht auf dem Blatt (Prüfwert %q) — "+
+					"drucken (internal/auskunft/blatt.go) oder hier begründet ausnehmen", stand, e.pfad, e.text)
+			}
+		}
+		for _, s := range w.schalter {
+			s.feld.SetBool(false)
+			wirkt[s.pfad] = wirkt[s.pfad] || drucke() != blatt
+			s.feld.SetBool(true)
 		}
 	}
-	for pfad := range ausnahmen {
-		if !w.pfade[pfad] {
-			t.Errorf("Ausnahme %q nennt keine Angabe der Auskunft mehr — Eintrag entfernen", pfad)
+	pruefe("mit allen Tagen", ausnahmen)
+	for _, tag := range w.tage {
+		tag.SetZero()
+	}
+	pruefe("ohne Tage", ohneTag)
+	// Ein Tag darf den Wert überdecken: „storniert am …“ steht statt „bezahlt“.
+	for _, s := range w.schalter {
+		if !wirkt[s.pfad] {
+			t.Errorf("%s steht in der abgerufenen Auskunft, ändert auf dem Blatt aber nichts — "+
+				"drucken (internal/auskunft/blatt.go)", s.pfad)
+		}
+	}
+	for _, liste := range []map[string]string{ausnahmen, ohneTag} {
+		for pfad := range liste {
+			if !w.pfade[pfad] {
+				t.Errorf("Ausnahme %q nennt keine Angabe der Auskunft mehr — Eintrag entfernen", pfad)
+			}
 		}
 	}
 }
@@ -71,10 +103,17 @@ func TestBlatt_DrucktJedeAngabeDerAuskunft(t *testing.T) {
 type pruefwerte struct {
 	n        int
 	erwartet []pruefwert
+	schalter []schalter
+	tage     map[string]reflect.Value // Zeiger auf Zeitpunkte: Angaben, die fehlen dürfen
 	pfade    map[string]bool
 }
 
 type pruefwert struct{ pfad, text string }
+
+type schalter struct {
+	pfad string
+	feld reflect.Value
+}
 
 var (
 	zeitTyp     = reflect.TypeOf(time.Time{})
@@ -103,6 +142,9 @@ func (w *pruefwerte) fuelle(t *testing.T, v reflect.Value, pfad string) {
 		w.merke(pfad, wort)
 	case v.Kind() == reflect.Pointer:
 		v.Set(reflect.New(v.Type().Elem()))
+		if v.Type().Elem() == zeitTyp {
+			w.tage[pfad] = v
+		}
 		w.fuelle(t, v.Elem(), pfad)
 	case v.Kind() == reflect.Struct:
 		for i := 0; i < v.NumField(); i++ {
@@ -122,7 +164,9 @@ func (w *pruefwerte) fuelle(t *testing.T, v reflect.Value, pfad string) {
 		v.SetInt(int64(700 + w.n))
 		w.merke(pfad, fmt.Sprint(700+w.n))
 	case v.Kind() == reflect.Bool:
-		v.SetBool(true) // Blindheit, siehe oben
+		v.SetBool(true)
+		w.pfade[pfad] = true
+		w.schalter = append(w.schalter, schalter{pfad, v})
 	default:
 		t.Fatalf("%s: den Typ %s kennt die Prüfung nicht — in fuelle ergänzen", pfad, v.Type())
 	}

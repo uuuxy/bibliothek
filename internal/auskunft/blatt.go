@@ -1,7 +1,10 @@
 package auskunft
 
 import (
+	"encoding/json"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 	"time"
 
@@ -51,7 +54,11 @@ func dsgvoStammdatenAbschnitt(b *pdf.AuskunftBlatt, st *Stammdaten) {
 	dsgvoZeile(b, "Klasse", st.Klasse)
 	dsgvoZeile(b, "Geburtsdatum", dsgvoTagOderStrich(st.Geburtsdatum))
 	dsgvoZeile(b, "Schuleintritt", dsgvoTagOderStrich(st.SchulEintrittAm))
-	dsgvoZeile(b, "Abgangsjahr", fmt.Sprint(st.AbgaengerJahr))
+	abgangsjahr := "–"
+	if st.AbgaengerJahr != 0 {
+		abgangsjahr = fmt.Sprint(st.AbgaengerJahr)
+	}
+	dsgvoZeile(b, "Abgangsjahr", abgangsjahr)
 	dsgvoZeile(b, "Ehemalig seit", dsgvoZeitOderStrich(st.AbgaengerSeit))
 	dsgvoZeile(b, "Letzter abgeschlossener Vorgang", dsgvoZeitOderStrich(st.LetzterVorgangAm))
 	dsgvoZeile(b, "LUSD-ID", dsgvoTextOderStrich(st.LUSDID))
@@ -126,9 +133,21 @@ func dsgvoSchadensAbschnitt(b *pdf.AuskunftBlatt, schaeden []Schadensfall) {
 				status += " (Grund: " + *f.Stornierungsgrund + ")"
 			}
 		}
-		dsgvoEintrag(b, f.Beschreibung, fmt.Sprintf("Betrag: %s · Status: %s · gemeldet: %s",
-			dsgvoBetrag(f.Betrag), status, dsgvoDatum(f.ErstelltAm)))
+		dsgvoEintrag(b, f.Beschreibung,
+			fmt.Sprintf("%s · Barcode: %s · %s", f.Gegenstand, dsgvoWertOderStrich(f.Barcode), dsgvoSchadensart(f.Art)),
+			fmt.Sprintf("Betrag: %s · Status: %s · gemeldet: %s", dsgvoBetrag(f.Betrag), status, dsgvoDatum(f.ErstelltAm)))
 	}
+}
+
+// dsgvoSchadensart schreibt die Fallgruppe aus. Ein unbekannter Wert bleibt stehen.
+func dsgvoSchadensart(art string) string {
+	switch repository.SchadensArt(art) {
+	case repository.SchadensArtNichtZurueck:
+		return "nicht zurückgegeben"
+	case repository.SchadensArtBeschaedigt:
+		return "beschädigt"
+	}
+	return art
 }
 
 func dsgvoVormerkAbschnitt(b *pdf.AuskunftBlatt, vormerkungen []Vormerkung) {
@@ -138,14 +157,18 @@ func dsgvoVormerkAbschnitt(b *pdf.AuskunftBlatt, vormerkungen []Vormerkung) {
 		return
 	}
 	for _, v := range vormerkungen {
-		dsgvoEintrag(b, v.Titel, fmt.Sprintf("Status: %s · erstellt: %s%s",
-			v.Status, dsgvoDatum(v.ErstelltAm), dsgvoNotiz(v.Notiz)))
+		bereit := ""
+		if v.BereitgestelltBis != nil {
+			bereit = " · liegt bereit bis: " + dsgvoDatum(*v.BereitgestelltBis)
+		}
+		dsgvoEintrag(b, v.Titel, fmt.Sprintf("Status: %s · erstellt: %s%s%s",
+			v.Status, dsgvoDatum(v.ErstelltAm), bereit, dsgvoNotiz(v.Notiz)))
 	}
 }
 
 // dsgvoBescheidAbschnitt nennt die Schadensersatz-Bescheide, die an diese Person gerichtet
 // waren. Die Positionen stehen als Schadensfälle in Abschnitt 4; hier steht der Brief selbst
-// mit Nummer, Frist, Summe und Zustand.
+// mit Nummer, Empfänger, Frist, Summe und Zustand.
 func dsgvoBescheidAbschnitt(b *pdf.AuskunftBlatt, bescheide []Bescheid) {
 	b.ZeichneAbschnitt("6. Schadensersatz-Bescheide: " + betrag.Ganzzahl(len(bescheide)))
 	if len(bescheide) == 0 {
@@ -153,10 +176,42 @@ func dsgvoBescheidAbschnitt(b *pdf.AuskunftBlatt, bescheide []Bescheid) {
 		return
 	}
 	for _, brief := range bescheide {
-		dsgvoEintrag(b, "Bescheid "+brief.Referenznummer, fmt.Sprintf("vom %s · Frist: %s · Betrag: %s · Status: %s",
-			dsgvoDatum(brief.BriefDatum), dsgvoDatum(brief.FristBis),
-			dsgvoBetrag(brief.Gesamtbetrag), brief.Status))
+		uebergeben := dsgvoDatumOderStrich(brief.UebergebenAm)
+		if brief.RueckgabeNachUebergabe {
+			uebergeben += " · danach kam ein Buch zurück"
+		}
+		dsgvoEintrag(b, "Bescheid "+brief.Referenznummer,
+			fmt.Sprintf("vom %s · Frist: %s · Betrag: %s · Status: %s",
+				dsgvoDatum(brief.BriefDatum), dsgvoDatum(brief.FristBis),
+				dsgvoBetrag(brief.Gesamtbetrag), strings.ReplaceAll(brief.Status, "uebergeben", "übergeben")),
+			"Empfänger: "+dsgvoEmpfaenger(brief.Empfaenger),
+			fmt.Sprintf("übergeben: %s · erledigt: %s · zuletzt gedruckt: %s",
+				uebergeben, dsgvoDatumOderStrich(brief.ErledigtAm), dsgvoDatumOderStrich(brief.LetzterDruckAm)))
 	}
+}
+
+// dsgvoEmpfaenger schreibt Name und Anschrift eines Briefs wie auf dem Umschlag. Jede andere Angabe
+// steht mit ihrem Namen dahinter, damit keine still fehlt.
+func dsgvoEmpfaenger(roh json.RawMessage) string {
+	var angaben map[string]string
+	if err := json.Unmarshal(roh, &angaben); err != nil {
+		return dsgvoWertOderStrich(string(roh))
+	}
+	var anschrift []string
+	for _, zeile := range []string{
+		angaben["an_zeile"] + " " + angaben["name"], angaben["strasse"], angaben["plz"] + " " + angaben["ort"],
+	} {
+		if zeile = strings.TrimSpace(zeile); zeile != "" {
+			anschrift = append(anschrift, zeile)
+		}
+	}
+	text := dsgvoWertOderStrich(strings.Join(anschrift, ", "))
+	for _, name := range slices.Sorted(maps.Keys(angaben)) {
+		if !slices.Contains([]string{"an_zeile", "name", "strasse", "plz", "ort"}, name) {
+			text += " · " + name + ": " + strings.TrimSuffix(angaben[name], ",")
+		}
+	}
+	return text
 }
 
 // dsgvoNachbuchAbschnitt nennt die Nachbuch-Meldungen, in denen die Person steht: Die Theke
@@ -178,9 +233,13 @@ func dsgvoNachbuchAbschnitt(b *pdf.AuskunftBlatt, meldungen []NachbuchMeldung) {
 		if m.QuittiertAm != nil {
 			bearbeitet = "bearbeitet am " + dsgvoDatum(*m.QuittiertAm)
 		}
-		dsgvoEintrag(b, ergebnis, fmt.Sprintf("Buch: %s · gescannt: %s · beteiligt als %s%s · %s",
+		ausweis := ""
+		if m.Ausweis != nil && *m.Ausweis != "" {
+			ausweis = " · Ausweis: " + *m.Ausweis
+		}
+		dsgvoEintrag(b, ergebnis, fmt.Sprintf("Buch: %s · gescannt: %s · beteiligt als %s%s%s · %s",
 			dsgvoWertOderStrich(m.Barcode), dsgvoZeit(m.GescanntAm),
-			dsgvoNachbuchRolle(m.Rolle), grund, bearbeitet))
+			dsgvoNachbuchRolle(m.Rolle), ausweis, grund, bearbeitet))
 	}
 }
 
@@ -256,6 +315,14 @@ func dsgvoZeitOderStrich(t *time.Time) string {
 		return "–"
 	}
 	return dsgvoZeit(*t)
+}
+
+// dsgvoDatumOderStrich liefert den Tag oder einen Strich.
+func dsgvoDatumOderStrich(t *time.Time) string {
+	if t == nil {
+		return "–"
+	}
+	return dsgvoDatum(*t)
 }
 
 func dsgvoJaNein(b bool) string {

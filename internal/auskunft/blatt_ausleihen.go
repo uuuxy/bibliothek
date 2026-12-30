@@ -25,27 +25,39 @@ func dsgvoAusleihAbschnitt(b *pdf.AuskunftBlatt, ausleihen []Ausleihe) {
 		return
 	}
 	for _, a := range ausleihen {
-		rueck := "offen"
-		if a.RueckgabeAm != nil {
-			rueck = dsgvoDatum(*a.RueckgabeAm)
-		}
-		zeilen := []string{fmt.Sprintf("Barcode: %s · ausgeliehen: %s · Frist: %s · zurückgegeben: %s",
-			dsgvoWertOderStrich(a.Barcode), dsgvoDatum(a.AusgeliehenAm),
-			dsgvoDatum(a.RueckgabeFrist), rueck)}
-		if a.Verlaengerungen > 0 {
-			zeilen = append(zeilen, "verlängert: "+betrag.Ganzzahl(a.Verlaengerungen)+"-mal")
-		}
-		if a.LetztesMahndatum != nil {
-			zeilen = append(zeilen, fmt.Sprintf("Mahnstufe: %s · letzte Mahnung: %s", betrag.Ganzzahl(a.Mahnstufe), dsgvoDatum(*a.LetztesMahndatum)))
-		}
-		if a.GesuchtSeit != nil {
-			notiz := ""
-			if a.GesuchtGrund != nil {
-				notiz = *a.GesuchtGrund
-			}
-			zeilen = append(zeilen, fmt.Sprintf("gesucht seit: %s · Notiz: %s",
-				dsgvoDatum(*a.GesuchtSeit), dsgvoWertOderStrich(notiz)))
-		}
-		dsgvoEintrag(b, a.Gegenstand, zeilen...)
+		dsgvoEintrag(b, a.Gegenstand, dsgvoAusleihZeilen(a)...)
 	}
+}
+
+func dsgvoAusleihZeilen(a Ausleihe) []string {
+	frist := dsgvoDatum(a.RueckgabeFrist)
+	if a.IstHandapparat {
+		frist += " · Dauerleihe"
+	}
+	rueck := "offen"
+	if a.RueckgabeAm != nil {
+		rueck = dsgvoDatum(*a.RueckgabeAm)
+	}
+	if a.IstFremdrueckgabe {
+		rueck += " · von jemand anderem gebracht"
+	}
+	zeilen := []string{fmt.Sprintf("Barcode: %s · ausgeliehen: %s · Frist: %s · zurückgegeben: %s",
+		dsgvoWertOderStrich(a.Barcode), dsgvoDatum(a.AusgeliehenAm), frist, rueck)}
+	if a.Verlaengerungen > 0 {
+		zeilen = append(zeilen, "verlängert: "+betrag.Ganzzahl(a.Verlaengerungen)+"-mal")
+	}
+	// Eine übernommene Mahnstufe trägt keinen Tag.
+	if a.Mahnstufe > 0 || a.LetztesMahndatum != nil {
+		zeilen = append(zeilen, fmt.Sprintf("Mahnstufe: %s · letzte Mahnung: %s",
+			betrag.Ganzzahl(a.Mahnstufe), dsgvoDatumOderStrich(a.LetztesMahndatum)))
+	}
+	if a.GesuchtSeit != nil {
+		notiz := ""
+		if a.GesuchtGrund != nil {
+			notiz = *a.GesuchtGrund
+		}
+		zeilen = append(zeilen, fmt.Sprintf("gesucht seit: %s · Notiz: %s",
+			dsgvoDatum(*a.GesuchtSeit), dsgvoWertOderStrich(notiz)))
+	}
+	return zeilen
 }

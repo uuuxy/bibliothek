@@ -16,7 +16,7 @@ import (
 )
 
 // DSGVOStammdatenZeile ist die Leserzeile, wie die Auskunft sie liest; die Felder in der
-// Reihenfolge von DSGVOStammdatenSQL.
+// Reihenfolge von dsgvoStammdatenSQL.
 type DSGVOStammdatenZeile struct {
 	ID                 string
 	BarcodeID          string
@@ -51,15 +51,14 @@ type DSGVOStammdatenZeile struct {
 	NichtDoppeltAm     []time.Time
 }
 
-// DSGVOStammdatenSQL ist die eine Spaltenliste der Auskunft. Sie ist sichtbar, damit das
-// Spalten-Gate sie gegen information_schema.columns halten kann
-// (internal/repository/dsgvo_spalten_gate_pg_test.go).
+// Das Spalten-Gate (dsgvo_spalten_gate_pg_test.go) hält jede Abfrage hier gegen die Spalten ihrer
+// Tabelle in der Datenbank.
 //
 // Anschrift und Kontakt sind in der Datenbank nullbar und werden in Texte gelesen; ohne
 // COALESCE scheiterte das Lesen bei jedem Leser ohne Adresse. Gelesen wird die Tabelle leser,
 // nicht die Sicht schueler: Über die Sicht endete die Auskunft für einen Kollegen mit „nicht
 // gefunden".
-const DSGVOStammdatenSQL = `
+const dsgvoStammdatenSQL = `
 		SELECT id, COALESCE(barcode_id, '') AS barcode_id, vorname, nachname,
 		       COALESCE(klasse, '') AS klasse, geburtsdatum::text,
 		       COALESCE(abgaenger_jahr, 0) AS abgaenger_jahr,
@@ -82,7 +81,7 @@ const DSGVOStammdatenSQL = `
 // LadeDSGVOStammdaten liest die Leserzeile. Ohne Zeile: nil, kein Fehler.
 func LadeDSGVOStammdaten(ctx context.Context, q Datenbank, id string) (*DSGVOStammdatenZeile, error) {
 	var st DSGVOStammdatenZeile
-	err := q.QueryRow(ctx, DSGVOStammdatenSQL, id).Scan(
+	err := q.QueryRow(ctx, dsgvoStammdatenSQL, id).Scan(
 		&st.ID, &st.BarcodeID, &st.Vorname, &st.Nachname, &st.Klasse, &st.Geburtsdatum,
 		&st.AbgaengerJahr, &st.IstGesperrt, &st.IstAbgaenger, &st.LUSDID,
 		&st.Strasse, &st.Hausnummer, &st.Plz, &st.Ort, &st.ElternEmail, &st.Telefon, &st.Bemerkung, &st.Altdaten,
@@ -101,13 +100,13 @@ func LadeDSGVOStammdaten(ctx context.Context, q Datenbank, id string) (*DSGVOSta
 	return &st, nil
 }
 
+const dsgvoFotoSQL = `SELECT aktualisiert_am FROM schueler_fotos WHERE schueler_id = $1`
+
 // LadeDSGVOFotoStand nennt, wann das Ausweisfoto zuletzt gespeichert wurde. Ohne Foto: nil,
 // kein Fehler.
 func LadeDSGVOFotoStand(ctx context.Context, q Datenbank, id string) (*time.Time, error) {
 	var aktualisiert time.Time
-	err := q.QueryRow(ctx,
-		`SELECT aktualisiert_am FROM schueler_fotos WHERE schueler_id = $1`, id,
-	).Scan(&aktualisiert)
+	err := q.QueryRow(ctx, dsgvoFotoSQL, id).Scan(&aktualisiert)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -119,26 +118,24 @@ func LadeDSGVOFotoStand(ctx context.Context, q Datenbank, id string) (*time.Time
 
 // DSGVOAusleiheZeile ist eine Zeile von LadeDSGVOAusleihen.
 type DSGVOAusleiheZeile struct {
-	Gegenstand       string
-	Barcode          string
-	AusgeliehenAm    time.Time
-	RueckgabeFrist   time.Time
-	RueckgabeAm      *time.Time
-	IstHandapparat   bool
-	Verlaengerungen  int
-	Mahnstufe        int
-	LetztesMahndatum *time.Time
-	GesuchtSeit      *time.Time
-	GesuchtGrund     *string
+	Gegenstand        string
+	Barcode           string
+	AusgeliehenAm     time.Time
+	RueckgabeFrist    time.Time
+	RueckgabeAm       *time.Time
+	IstFremdrueckgabe bool
+	IstHandapparat    bool
+	Verlaengerungen   int
+	Mahnstufe         int
+	LetztesMahndatum  *time.Time
+	GesuchtSeit       *time.Time
+	GesuchtGrund      *string
 }
 
-// LadeDSGVOAusleihen liest die Ausleihen des Lesers, die jüngste zuerst. Die Notiz einer Suche
-// steht hier, weil ihr Protokolleintrag mit seiner eigenen Frist früher fallen kann als sie.
-func LadeDSGVOAusleihen(ctx context.Context, q Datenbank, id string) ([]DSGVOAusleiheZeile, error) {
-	return sammle(ctx, q, `
+const dsgvoAusleihenSQL = `
 		SELECT COALESCE(t.titel, g.modellname, 'Unbekannt') AS gegenstand,
 		       COALESCE(e.barcode_id, g.barcode_id, '') AS barcode,
-		       a.ausgeliehen_am, a.rueckgabe_frist, a.rueckgabe_am, a.ist_handapparat,
+		       a.ausgeliehen_am, a.rueckgabe_frist, a.rueckgabe_am, a.ist_fremdrueckgabe, a.ist_handapparat,
 		       a.verlaengerungen, a.mahnstufe, a.letztes_mahndatum,
 		       a.gesucht_seit, a.gesucht_grund
 		FROM ausleihen a
@@ -146,15 +143,24 @@ func LadeDSGVOAusleihen(ctx context.Context, q Datenbank, id string) ([]DSGVOAus
 		LEFT JOIN buecher_titel t ON t.id = e.titel_id
 		LEFT JOIN geraete g ON g.id = a.geraet_id
 		WHERE a.schueler_id = $1
-		ORDER BY a.ausgeliehen_am DESC, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, a.id`, func(r pgx.Rows) (DSGVOAusleiheZeile, error) {
+		ORDER BY a.ausgeliehen_am DESC, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, a.id`
+
+// LadeDSGVOAusleihen liest die Ausleihen des Lesers, die jüngste zuerst. Die Notiz einer Suche
+// steht hier, weil ihr Protokolleintrag mit seiner eigenen Frist früher fallen kann als sie.
+func LadeDSGVOAusleihen(ctx context.Context, q Datenbank, id string) ([]DSGVOAusleiheZeile, error) {
+	return sammle(ctx, q, dsgvoAusleihenSQL, func(r pgx.Rows) (DSGVOAusleiheZeile, error) {
 		var a DSGVOAusleiheZeile
-		return a, r.Scan(&a.Gegenstand, &a.Barcode, &a.AusgeliehenAm, &a.RueckgabeFrist, &a.RueckgabeAm, &a.IstHandapparat,
+		return a, r.Scan(&a.Gegenstand, &a.Barcode, &a.AusgeliehenAm, &a.RueckgabeFrist, &a.RueckgabeAm,
+			&a.IstFremdrueckgabe, &a.IstHandapparat,
 			&a.Verlaengerungen, &a.Mahnstufe, &a.LetztesMahndatum, &a.GesuchtSeit, &a.GesuchtGrund)
 	}, id)
 }
 
 // DSGVOSchadensfallZeile ist eine Zeile von LadeDSGVOSchadensfaelle.
 type DSGVOSchadensfallZeile struct {
+	Gegenstand        string
+	Barcode           string
+	Art               string
 	Beschreibung      string
 	Betrag            string
 	IstBezahlt        bool
@@ -163,42 +169,53 @@ type DSGVOSchadensfallZeile struct {
 	Stornierungsgrund *string
 }
 
+const dsgvoSchadensfaelleSQL = `
+		SELECT COALESCE(t.titel, g.modellname, 'Unbekannt') AS gegenstand,
+		       COALESCE(e.barcode_id, g.barcode_id, '') AS barcode, s.art,
+		       s.beschreibung, s.betrag::text, s.ist_bezahlt, s.erstellt_am, s.storniert_am, s.stornierungsgrund
+		FROM schadensfaelle s
+		LEFT JOIN buecher_exemplare e ON e.id = s.exemplar_id
+		LEFT JOIN buecher_titel t ON t.id = e.titel_id
+		LEFT JOIN geraete g ON g.id = s.geraet_id
+		WHERE s.schueler_id = $1
+		ORDER BY s.erstellt_am DESC, s.id`
+
 // LadeDSGVOSchadensfaelle liest die Schadens- und Verlustfälle des Lesers.
 func LadeDSGVOSchadensfaelle(ctx context.Context, q Datenbank, id string) ([]DSGVOSchadensfallZeile, error) {
-	return sammle(ctx, q, `
-		SELECT beschreibung, betrag::text, ist_bezahlt, erstellt_am, storniert_am, stornierungsgrund
-		FROM schadensfaelle
-		WHERE schueler_id = $1
-		ORDER BY erstellt_am DESC, id`, func(r pgx.Rows) (DSGVOSchadensfallZeile, error) {
+	return sammle(ctx, q, dsgvoSchadensfaelleSQL, func(r pgx.Rows) (DSGVOSchadensfallZeile, error) {
 		var f DSGVOSchadensfallZeile
-		return f, r.Scan(&f.Beschreibung, &f.Betrag, &f.IstBezahlt, &f.ErstelltAm, &f.StorniertAm, &f.Stornierungsgrund)
+		return f, r.Scan(&f.Gegenstand, &f.Barcode, &f.Art, &f.Beschreibung, &f.Betrag, &f.IstBezahlt, &f.ErstelltAm, &f.StorniertAm, &f.Stornierungsgrund)
 	}, id)
 }
 
 // DSGVOVormerkungZeile ist eine Zeile von LadeDSGVOVormerkungen.
 type DSGVOVormerkungZeile struct {
-	Titel      string
-	Status     string
-	Notiz      *string
-	ErstelltAm time.Time
+	Titel             string
+	Status            string
+	Notiz             *string
+	ErstelltAm        time.Time
+	BereitgestelltBis *time.Time
 }
 
-// LadeDSGVOVormerkungen liest die Vormerkungen des Lesers.
-func LadeDSGVOVormerkungen(ctx context.Context, q Datenbank, id string) ([]DSGVOVormerkungZeile, error) {
-	return sammle(ctx, q, `
-		SELECT t.titel, v.status, v.notiz, v.erstellt_am
+const dsgvoVormerkungenSQL = `
+		SELECT t.titel, v.status, v.notiz, v.erstellt_am, v.bereitgestellt_bis
 		FROM vormerkungen v
 		JOIN buecher_titel t ON t.id = v.titel_id
 		WHERE v.schueler_id = $1
-		ORDER BY v.erstellt_am DESC`, func(r pgx.Rows) (DSGVOVormerkungZeile, error) {
+		ORDER BY v.erstellt_am DESC`
+
+// LadeDSGVOVormerkungen liest die Vormerkungen des Lesers.
+func LadeDSGVOVormerkungen(ctx context.Context, q Datenbank, id string) ([]DSGVOVormerkungZeile, error) {
+	return sammle(ctx, q, dsgvoVormerkungenSQL, func(r pgx.Rows) (DSGVOVormerkungZeile, error) {
 		var v DSGVOVormerkungZeile
-		return v, r.Scan(&v.Titel, &v.Status, &v.Notiz, &v.ErstelltAm)
+		return v, r.Scan(&v.Titel, &v.Status, &v.Notiz, &v.ErstelltAm, &v.BereitgestelltBis)
 	}, id)
 }
 
 // DSGVONachbuchZeile ist eine Zeile von LadeDSGVONachbuchMeldungen.
 type DSGVONachbuchZeile struct {
 	Rolle       string
+	Ausweis     *string
 	Barcode     string
 	Ergebnis    string
 	Grund       *string
@@ -206,41 +223,55 @@ type DSGVONachbuchZeile struct {
 	QuittiertAm *time.Time
 }
 
+// Der gescannte Ausweis gehört dem Ausleiher: An einer Meldung, in der die Person nur Vorbesitzer ist,
+// wäre er die Nummer eines anderen.
+const dsgvoNachbuchSQL = `
+		SELECT CASE WHEN ausleiher_schueler_id = $1 THEN 'ausleiher' ELSE 'vorbesitzer' END,
+		       CASE WHEN ausleiher_schueler_id = $1 THEN ausweis_text END,
+		       barcode, ergebnis, grund, gescannt_am, quittiert_am
+		FROM nachbuch_meldungen
+		WHERE ausleiher_schueler_id = $1 OR vorbesitzer_schueler_id = $1
+		ORDER BY gescannt_am DESC`
+
 // LadeDSGVONachbuchMeldungen liest die Nachbuch-Meldungen, in denen die Person als Ausleiher
 // oder Vorbesitzer steht. Nach der Tilgung findet die Abfrage nichts mehr: Beide
 // Personenspalten sind dann NULL.
 func LadeDSGVONachbuchMeldungen(ctx context.Context, q Datenbank, id string) ([]DSGVONachbuchZeile, error) {
-	return sammle(ctx, q, `
-		SELECT CASE WHEN ausleiher_schueler_id = $1 THEN 'ausleiher' ELSE 'vorbesitzer' END,
-		       barcode, ergebnis, grund, gescannt_am, quittiert_am
-		FROM nachbuch_meldungen
-		WHERE ausleiher_schueler_id = $1 OR vorbesitzer_schueler_id = $1
-		ORDER BY gescannt_am DESC`, func(r pgx.Rows) (DSGVONachbuchZeile, error) {
+	return sammle(ctx, q, dsgvoNachbuchSQL, func(r pgx.Rows) (DSGVONachbuchZeile, error) {
 		var m DSGVONachbuchZeile
-		return m, r.Scan(&m.Rolle, &m.Barcode, &m.Ergebnis, &m.Grund, &m.GescanntAm, &m.QuittiertAm)
+		return m, r.Scan(&m.Rolle, &m.Ausweis, &m.Barcode, &m.Ergebnis, &m.Grund, &m.GescanntAm, &m.QuittiertAm)
 	}, id)
 }
 
 // DSGVOBescheidZeile ist eine Zeile von LadeDSGVOBescheide.
 type DSGVOBescheidZeile struct {
-	Referenznummer string
-	BriefDatum     time.Time
-	FristBis       time.Time
-	Gesamtbetrag   string
-	Status         string
+	Referenznummer         string
+	Empfaenger             json.RawMessage
+	BriefDatum             time.Time
+	FristBis               time.Time
+	Gesamtbetrag           string
+	Status                 string
+	UebergebenAm           *time.Time
+	RueckgabeNachUebergabe bool
+	ErledigtAm             *time.Time
+	LetzterDruckAm         *time.Time
 }
+
+const dsgvoBescheideSQL = `
+		SELECT b.referenznummer, b.empfaenger_snapshot, b.brief_datum, b.frist_bis, b.gesamtbetrag::text, ` + bescheidStatus + `,
+		       b.uebergeben_am, b.rueckgabe_nach_uebergabe, b.erledigt_am, b.letzter_druck_am
+		FROM schadensersatz_bescheide b
+		WHERE b.schueler_id = $1
+		ORDER BY b.brief_datum DESC, b.erstellt_am DESC, b.id`
 
 // LadeDSGVOBescheide liest die Schadensersatz-Bescheide des Lesers. Nach der Anonymisierung
 // findet die Abfrage nichts mehr: schueler_id ist dann NULL, der Brief bleibt als Beleg ohne
 // Person.
 func LadeDSGVOBescheide(ctx context.Context, q Datenbank, id string) ([]DSGVOBescheidZeile, error) {
-	return sammle(ctx, q, `
-		SELECT b.referenznummer, b.brief_datum, b.frist_bis, b.gesamtbetrag::text, `+bescheidStatus+`
-		FROM schadensersatz_bescheide b
-		WHERE b.schueler_id = $1
-		ORDER BY b.brief_datum DESC, b.erstellt_am DESC, b.id`, func(r pgx.Rows) (DSGVOBescheidZeile, error) {
+	return sammle(ctx, q, dsgvoBescheideSQL, func(r pgx.Rows) (DSGVOBescheidZeile, error) {
 		var b DSGVOBescheidZeile
-		return b, r.Scan(&b.Referenznummer, &b.BriefDatum, &b.FristBis, &b.Gesamtbetrag, &b.Status)
+		return b, r.Scan(&b.Referenznummer, &b.Empfaenger, &b.BriefDatum, &b.FristBis, &b.Gesamtbetrag, &b.Status,
+			&b.UebergebenAm, &b.RueckgabeNachUebergabe, &b.ErledigtAm, &b.LetzterDruckAm)
 	}, id)
 }
 
@@ -256,13 +287,7 @@ type DSGVOProtokollZeile struct {
 	Details    json.RawMessage
 }
 
-// LadeDSGVOProtokollEintraege liest jeden Eintrag der Datensatz-Historie, der den Leser nennt: die
-// Einträge an seiner Leserzeile (datensatz_id) und die jeder anderen Tabelle, die seine Kennung
-// in details tragen — Ausleihe und Rückgabe (datensatz_id ist dort das Exemplar oder Gerät), die
-// Stornierung einer Forderung, die Spur einer Ausleihe, Forderung oder Vormerkung, deren Titel
-// gelöscht wurde. Den Löscheintrag eines Zugangskontos liest LadeDSGVOFruehereZugangskonten.
-func LadeDSGVOProtokollEintraege(ctx context.Context, q Datenbank, id string) ([]DSGVOProtokollZeile, error) {
-	return sammle(ctx, q, `
+const dsgvoProtokollSQL = `
 		SELECT l.tabelle, l.aktion, l.akteur, l.timestamp, l.kontext, COALESCE(l.details, 'null'::jsonb),
 		       COALESCE(t.titel, g.modellname, ''), COALESCE(e.barcode_id, g.barcode_id, '')
 		FROM audit_log l
@@ -271,7 +296,15 @@ func LadeDSGVOProtokollEintraege(ctx context.Context, q Datenbank, id string) ([
 		LEFT JOIN geraete g ON l.tabelle = 'ausleihen' AND g.id = l.datensatz_id
 		WHERE (l.tabelle = 'schueler' AND l.datensatz_id = $1::uuid)
 		   OR (l.tabelle <> 'benutzer' AND l.details->>'schueler_id' = $1::text)
-		ORDER BY `+sqlProtokollJuengsteZuerst, func(r pgx.Rows) (DSGVOProtokollZeile, error) {
+		ORDER BY ` + sqlProtokollJuengsteZuerst
+
+// LadeDSGVOProtokollEintraege liest jeden Eintrag der Datensatz-Historie, der den Leser nennt: die
+// Einträge an seiner Leserzeile (datensatz_id) und die jeder anderen Tabelle, die seine Kennung
+// in details tragen — Ausleihe und Rückgabe (datensatz_id ist dort das Exemplar oder Gerät), die
+// Stornierung einer Forderung, die Spur einer Ausleihe, Forderung oder Vormerkung, deren Titel
+// gelöscht wurde. Den Löscheintrag eines Zugangskontos liest LadeDSGVOFruehereZugangskonten.
+func LadeDSGVOProtokollEintraege(ctx context.Context, q Datenbank, id string) ([]DSGVOProtokollZeile, error) {
+	return sammle(ctx, q, dsgvoProtokollSQL, func(r pgx.Rows) (DSGVOProtokollZeile, error) {
 		var e DSGVOProtokollZeile
 		return e, r.Scan(&e.Tabelle, &e.Aktion, &e.Akteur, &e.Zeitpunkt, &e.Kontext, &e.Details, &e.Gegenstand, &e.Barcode)
 	}, id)
@@ -284,14 +317,16 @@ type DSGVOVerwaltungZeile struct {
 	Details   json.RawMessage
 }
 
-// LadeDSGVOVerwaltungsEintraege liest die Einträge des Verwaltungsprotokolls (audit_logs), die
-// den Leser über details->>'schueler_id' nennen.
-func LadeDSGVOVerwaltungsEintraege(ctx context.Context, q Datenbank, id string) ([]DSGVOVerwaltungZeile, error) {
-	return sammle(ctx, q, `
+const dsgvoVerwaltungSQL = `
 		SELECT aktion, zeitstempel, COALESCE(details, '{}'::jsonb)
 		FROM audit_logs
 		WHERE details->>'schueler_id' = $1
-		ORDER BY zeitstempel DESC, id`, func(r pgx.Rows) (DSGVOVerwaltungZeile, error) {
+		ORDER BY zeitstempel DESC, id`
+
+// LadeDSGVOVerwaltungsEintraege liest die Einträge des Verwaltungsprotokolls (audit_logs), die
+// den Leser über details->>'schueler_id' nennen.
+func LadeDSGVOVerwaltungsEintraege(ctx context.Context, q Datenbank, id string) ([]DSGVOVerwaltungZeile, error) {
+	return sammle(ctx, q, dsgvoVerwaltungSQL, func(r pgx.Rows) (DSGVOVerwaltungZeile, error) {
 		var e DSGVOVerwaltungZeile
 		return e, r.Scan(&e.Aktion, &e.Zeitpunkt, &e.Details)
 	}, id)

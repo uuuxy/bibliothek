@@ -9,7 +9,7 @@ import (
 )
 
 // Das dritte Glied der Kette von der Spalte in leser über das Feld in Stammdaten zur Zeile
-// auf dem Blatt. Das erste hält TestDSGVOAuskunft_KenntJedeLeserSpalte in repository, das zweite der
+// auf dem Blatt. Das erste hält TestDSGVOAuskunft_KenntJedeSpalte in repository, das zweite der
 // Compiler. Der Abschnitt der Stammdaten zählt seine Zeilen von Hand auf: Ohne diese Prüfung
 // fehlt ein neues Feld auf dem Blatt, und die gedruckte Auskunft ist kürzer als die abgerufene.
 //

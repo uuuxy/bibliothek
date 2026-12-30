@@ -13,7 +13,7 @@ import (
 
 // Stammdaten sind alle im Leserdatensatz gespeicherten Stammdaten, auch der Zeitpunkt des
 // Löschens und der Sperrgrund: Die Auskunft nennt alles, was gespeichert ist
-// (TestDSGVOAuskunft_KenntJedeLeserSpalte in repository hält jede Spalte von leser dagegen). Die Felder
+// (TestDSGVOAuskunft_KenntJedeSpalte in repository hält jede Spalte dagegen). Die Felder
 // stehen in der Reihenfolge von repository.DSGVOStammdatenZeile, sonst greift die Typumwandlung
 // der Tür nicht.
 type Stammdaten struct {
@@ -69,21 +69,26 @@ type Foto struct {
 
 // Ausleihe ist ein Eintrag der vollständigen Ausleihhistorie.
 type Ausleihe struct {
-	Gegenstand       string     `json:"gegenstand"`
-	Barcode          string     `json:"barcode"`
-	AusgeliehenAm    time.Time  `json:"ausgeliehen_am"`
-	RueckgabeFrist   time.Time  `json:"rueckgabe_frist"`
-	RueckgabeAm      *time.Time `json:"rueckgabe_am"`
-	IstHandapparat   bool       `json:"ist_handapparat"`
-	Verlaengerungen  int        `json:"verlaengerungen"`
-	Mahnstufe        int        `json:"mahnstufe"`
-	LetztesMahndatum *time.Time `json:"letztes_mahndatum"`
-	GesuchtSeit      *time.Time `json:"gesucht_seit"`
-	GesuchtGrund     *string    `json:"gesucht_grund"`
+	Gegenstand     string     `json:"gegenstand"`
+	Barcode        string     `json:"barcode"`
+	AusgeliehenAm  time.Time  `json:"ausgeliehen_am"`
+	RueckgabeFrist time.Time  `json:"rueckgabe_frist"`
+	RueckgabeAm    *time.Time `json:"rueckgabe_am"`
+	// IstFremdrueckgabe: Jemand anderes hat es zurückgebracht.
+	IstFremdrueckgabe bool       `json:"ist_fremdrueckgabe"`
+	IstHandapparat    bool       `json:"ist_handapparat"`
+	Verlaengerungen   int        `json:"verlaengerungen"`
+	Mahnstufe         int        `json:"mahnstufe"`
+	LetztesMahndatum  *time.Time `json:"letztes_mahndatum"`
+	GesuchtSeit       *time.Time `json:"gesucht_seit"`
+	GesuchtGrund      *string    `json:"gesucht_grund"`
 }
 
 // Schadensfall ist ein gemeldeter Schadens- oder Verlustfall des Lesers.
 type Schadensfall struct {
+	Gegenstand        string     `json:"gegenstand"`
+	Barcode           string     `json:"barcode"`
+	Art               string     `json:"art"` // nicht_zurueckgegeben | beschaedigt
 	Beschreibung      string     `json:"beschreibung"`
 	Betrag            string     `json:"betrag_eur"`
 	IstBezahlt        bool       `json:"ist_bezahlt"`
@@ -98,6 +103,8 @@ type Vormerkung struct {
 	Status     string    `json:"status"`
 	Notiz      *string   `json:"notiz"`
 	ErstelltAm time.Time `json:"erstellt_am"`
+	// BereitgestelltBis: So lange liegt das Buch für die Person bereit.
+	BereitgestelltBis *time.Time `json:"bereitgestellt_bis"`
 }
 
 // ProtokollEintrag ist ein Eintrag der Datensatz-Historie (audit_log), der den Leser nennt.
@@ -130,11 +137,17 @@ type VerwaltungsEintrag struct {
 // Bescheid ist ein Schadensersatz-Bescheid an diese Person: der Brief mit Nummer, Datum,
 // Frist, Summe und Zustand. Seine Positionen stehen als Schadensfälle in der Auskunft.
 type Bescheid struct {
-	Referenznummer string    `json:"referenznummer"`
-	BriefDatum     time.Time `json:"brief_datum"`
-	FristBis       time.Time `json:"frist_bis"`
-	Gesamtbetrag   string    `json:"gesamtbetrag"`
-	Status         string    `json:"status"`
+	Referenznummer string `json:"referenznummer"`
+	// Empfaenger sind Anrede, Name und Anschrift, wie sie auf dem Brief standen.
+	Empfaenger             json.RawMessage `json:"empfaenger"`
+	BriefDatum             time.Time       `json:"brief_datum"`
+	FristBis               time.Time       `json:"frist_bis"`
+	Gesamtbetrag           string          `json:"gesamtbetrag"`
+	Status                 string          `json:"status"`
+	UebergebenAm           *time.Time      `json:"uebergeben_am"`
+	RueckgabeNachUebergabe bool            `json:"rueckgabe_nach_uebergabe"`
+	ErledigtAm             *time.Time      `json:"erledigt_am"`
+	LetzterDruckAm         *time.Time      `json:"letzter_druck_am"`
 }
 
 // Verarbeitungsangaben sind die Pflichtangaben nach Art. 15 Abs. 1 DSGVO: Zwecke
@@ -181,7 +194,8 @@ type Antwort struct {
 // NachbuchMeldung ist eine Nachbuch-Meldung der Theke, in der die Person als Ausleiher
 // oder Vorbesitzer steht.
 type NachbuchMeldung struct {
-	Rolle       string     `json:"rolle"` // ausleiher | vorbesitzer
+	Rolle       string     `json:"rolle"`   // ausleiher | vorbesitzer
+	Ausweis     *string    `json:"ausweis"` // der gescannte, nur als Ausleiher
 	Barcode     string     `json:"barcode"`
 	Ergebnis    string     `json:"ergebnis"`
 	Grund       *string    `json:"grund"`

@@ -71,7 +71,7 @@ type DSGVOKontoEreignis struct {
 }
 
 // dsgvoKontoSQL ist die eine Spaltenliste des Kontos in der Auskunft. Das Spalten-Gate
-// (dsgvo_konto_spalten_pg_test.go) hält sie gegen jede Spalte von benutzer.
+// (dsgvo_spalten_gate_pg_test.go) hält sie gegen jede Spalte von benutzer.
 const dsgvoKontoSQL = `
 	SELECT id, email, vorname, nachname, rolle::text, aktiv, mit_abgang_deaktiviert, zugang_beantragt_am,
 	       erstellt_am, aktualisiert_am, anmeldeverfahren, coalesce(ldap_kennung, ''), zustaendig

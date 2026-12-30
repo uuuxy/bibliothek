@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"slices"
+	"strings"
 	"testing"
 
 	"bibliothek/internal/pdf"
@@ -52,5 +53,47 @@ func TestBlatt_TageAusDerDatenbankStehenDeutsch(t *testing.T) {
 		if stelle < 0 || texte[stelle+1] != tag {
 			t.Errorf("%s steht nicht als %s auf dem Blatt: %q", feld, tag, texte)
 		}
+	}
+}
+
+// Der Empfänger eines Briefs steht wie auf dem Umschlag, ohne Lücken, wo etwas fehlt; geleert von der
+// Tilgung bleibt ein Strich.
+func TestDSGVOEmpfaenger_WieAufDemUmschlag(t *testing.T) {
+	for gespeichert, erwartet := range map[string]string{
+		`{"anrede":"Sehr geehrte Erziehungsberechtigte,","an_zeile":"An die Erziehungsberechtigten von","name":"Mia Muster","strasse":"Weg 1","plz":"12345","ort":"Musterstadt"}`: "An die Erziehungsberechtigten von Mia Muster, Weg 1, 12345 Musterstadt · anrede: Sehr geehrte Erziehungsberechtigte",
+		`{"an_zeile":"","name":"Mia Muster","strasse":"","plz":"","ort":"Musterstadt"}`:                                                                                           "Mia Muster, Musterstadt",
+		`{}`: "–",
+	} {
+		if got := dsgvoEmpfaenger(json.RawMessage(gespeichert)); got != erwartet {
+			t.Errorf("%s: %q, erwartet %q", gespeichert, got, erwartet)
+		}
+	}
+}
+
+// Was es zu einer Ausleihe nicht gibt, steht nicht auf dem Blatt: keine „Mahnstufe: 0“ und kein
+// „verlängert: 0-mal“. Eine übernommene Mahnstufe hat keinen Tag und steht trotzdem da.
+func TestDSGVOAusleihZeilen_NurWasEsGibt(t *testing.T) {
+	if zeilen := dsgvoAusleihZeilen(Ausleihe{}); len(zeilen) != 1 {
+		t.Errorf("gewöhnliche Ausleihe: %q, erwartet eine Zeile", zeilen)
+	}
+	zeilen := dsgvoAusleihZeilen(Ausleihe{Mahnstufe: 2})
+	if len(zeilen) != 2 || zeilen[1] != "Mahnstufe: 2 · letzte Mahnung: –" {
+		t.Errorf("übernommene Mahnstufe: %q", zeilen)
+	}
+}
+
+// Ein Wort der Datenbank steht in der Schreibweise des Programms auf dem Blatt, und ein unbekanntes
+// Abgangsjahr als Strich, nicht als Jahr 0.
+func TestBlatt_StatusMitUmlautUndUnbekanntesAbgangsjahr(t *testing.T) {
+	roh, err := ErzeugeBlatt(Antwort{Bescheide: []Bescheid{{Status: "uebergeben"}}}, pdf.SchuleInfo{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	texte := pdftest.TexteInReihenfolge(t, roh)
+	if i := slices.Index(texte, "Abgangsjahr"); i < 0 || texte[i+1] != "–" {
+		t.Errorf("unbekanntes Abgangsjahr: %q, erwartet ein Strich", texte)
+	}
+	if !slices.ContainsFunc(texte, func(z string) bool { return strings.Contains(z, "Status: übergeben") }) {
+		t.Errorf("„Status: übergeben“ fehlt: %q", texte)
 	}
 }

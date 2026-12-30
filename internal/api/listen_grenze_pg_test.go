@@ -50,7 +50,7 @@ var listenGrenze = map[string]string{
 		"internal/lusd/doppelt.go; TestFindeDoppelte_SicherZuerstUndBegrenzt)",
 	"GET /api/schueler/{id}/dsgvo-auskunft $.stammdaten.nicht_doppelt_bestaetigt_am": "keine Obergrenze, mit Absicht: " +
 		"Die Auskunft nach Art. 15 DSGVO ist vollständig; die Tage, an denen ein Paar mit dem einen Leser „Nicht doppelt“ " +
-		"bekam (repository.DSGVOStammdatenSQL)",
+		"bekam (dsgvoStammdatenSQL in repository)",
 
 	"GET /api/books $": "Kappung bei 50000 Titeln mit Warnung im Log (titelListeGrenze, " +
 		"internal/repository/titel_liste.go)",

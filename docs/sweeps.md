@@ -382,7 +382,8 @@ steht im Kopfkommentar der Datei.
 | `internal/repository/schema_gegenrichtung_pg_test.go` | Bewusst kein Urteil: Ein CASCADE in der Liste, dessen Folge niemand behandelt, bleibt grün; 96 nullbare Spalten ausgenommen. |
 | `internal/repository/schema_gegenrichtung_sperren_pg_test.go` | Kein Urteil, ob ein Schreiber die Ablehnung behandelt; Primärschlüssel und Teilindizes ohne Eindeutigkeit nicht; einen zweiten Fremdschlüssel auf demselben Spaltenpaar mit derselben Regel nicht. Nach einem Wechsel der Hauptversion kann Postgres Bedingungen anders ausschreiben, dann ist der Bestand neu einzutragen. |
 | `internal/repository/schema_paritaet_test.go` | Nur `AendereTitel`/`buecher_titel`; parst `schema.sql`, nicht die laufende DB. |
-| `internal/repository/dsgvo_spalten_gate_pg_test.go` | Wort-Vorkommen ≠ Selektion (eine Spalte nur im WHERE zählt als abgedeckt); nur `schueler`. |
+| `internal/repository/dsgvo_spalten_gate_pg_test.go` | Ob die Begründung einer Ausnahme noch stimmt; eine Spalte, die nur in einem Ausdruck der Spaltenliste vorkommt (`CASE`), zählt als gelesen; Angaben in Freitext und JSON. |
+| `internal/auskunft/blatt_vollstaendig_test.go` | Nur dass jede Angabe auf dem Blatt steht, nicht mit welcher Beschriftung; eine Angabe, die nur bei einem bestimmten Wert einer anderen verschwindet, prüft es allein für fehlende Tage. |
 | `internal/auskunft/blatt_felder_ratsche_test.go` | Nur dass ein Feld gedruckt wird, nicht was und mit welcher Beschriftung; liest den Quelltext, nicht das PDF. |
 | `internal/api/leser/dsgvo_paar_rundreise_pg_test.go` | Nur gesäte Kanarienwerte; Referenzen ohne Fremdschlüssel (JSON-Details, Freitext). |
 | `internal/jobs/dsgvo_spuren_paarung_pg_test.go` | Eine Spur, die beide Pfade vergessen. |

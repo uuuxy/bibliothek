@@ -78,24 +78,25 @@ func TestDSGVOAuskunftPDF_Erfolg(t *testing.T) {
 		WillReturnRows(pgxmock.NewRows([]string{"aktualisiert_am"}).AddRow(fotoZeit))
 	mock.ExpectQuery(`FROM ausleihen a`).
 		WithArgs(dsgvoTestID).
-		WillReturnRows(pgxmock.NewRows([]string{"gegenstand", "barcode", "ausgeliehen_am", "rueckgabe_frist", "rueckgabe_am", "ist_handapparat",
+		WillReturnRows(pgxmock.NewRows([]string{"gegenstand", "barcode", "ausgeliehen_am", "rueckgabe_frist", "rueckgabe_am", "ist_fremdrueckgabe", "ist_handapparat",
 			"verlaengerungen", "mahnstufe", "letztes_mahndatum", "gesucht_seit", "gesucht_grund"}).
-			AddRow("Mathe 7", "B-100", time.Now(), time.Now().Add(14*24*time.Hour), (*time.Time)(nil), false,
+			AddRow("Mathe 7", "B-100", time.Now(), time.Now().Add(14*24*time.Hour), (*time.Time)(nil), false, false,
 				0, 0, (*time.Time)(nil), (*time.Time)(nil), (*string)(nil)))
 	mock.ExpectQuery(`FROM schadensfaelle`).
 		WithArgs(dsgvoTestID).
-		WillReturnRows(pgxmock.NewRows([]string{"beschreibung", "betrag", "ist_bezahlt", "erstellt_am", "storniert_am", "stornierungsgrund"}).
-			AddRow("Wasserschaden", "12.50", true, time.Now(), (*time.Time)(nil), (*string)(nil)))
+		WillReturnRows(pgxmock.NewRows([]string{"gegenstand", "barcode", "art", "beschreibung", "betrag", "ist_bezahlt", "erstellt_am", "storniert_am", "stornierungsgrund"}).
+			AddRow("Mathe 7", "B-100", "beschaedigt", "Wasserschaden", "12.50", true, time.Now(), (*time.Time)(nil), (*string)(nil)))
 	mock.ExpectQuery(`FROM vormerkungen v`).
 		WithArgs(dsgvoTestID).
-		WillReturnRows(pgxmock.NewRows([]string{"titel", "status", "notiz", "erstellt_am"}).
-			AddRow("Faust I", "offen", (*string)(nil), time.Now()))
+		WillReturnRows(pgxmock.NewRows([]string{"titel", "status", "notiz", "erstellt_am", "bereitgestellt_bis"}).
+			AddRow("Faust I", "offen", (*string)(nil), time.Now(), (*time.Time)(nil)))
 	mock.ExpectQuery(`FROM schadensersatz_bescheide`).
 		WithArgs(dsgvoTestID).
-		WillReturnRows(pgxmock.NewRows([]string{"referenznummer", "brief_datum", "frist_bis", "gesamtbetrag", "status"}))
+		WillReturnRows(pgxmock.NewRows([]string{"referenznummer", "empfaenger_snapshot", "brief_datum", "frist_bis", "gesamtbetrag", "status",
+			"uebergeben_am", "rueckgabe_nach_uebergabe", "erledigt_am", "letzter_druck_am"}))
 	mock.ExpectQuery(`FROM nachbuch_meldungen`).
 		WithArgs(dsgvoTestID).
-		WillReturnRows(pgxmock.NewRows([]string{"rolle", "barcode", "ergebnis", "grund", "gescannt_am", "quittiert_am"}))
+		WillReturnRows(pgxmock.NewRows([]string{"rolle", "ausweis", "barcode", "ergebnis", "grund", "gescannt_am", "quittiert_am"}))
 	mock.ExpectQuery(`FROM audit_log`).
 		WithArgs(dsgvoTestID).
 		WillReturnRows(pgxmock.NewRows([]string{"tabelle", "aktion", "akteur", "timestamp", "kontext", "details", "gegenstand", "barcode"}).
