@@ -40,11 +40,17 @@ function stelleSuche(abruf, name = 'Testschule', neu = async () => antwort(0, 0)
 
 /** @param {any} screen @param {string} text */
 async function suche(screen, text) {
+	// Erst die Antwort über die Schule öffnet den Katalog.
+	await vi.advanceTimersByTimeAsync(0);
 	await fireEvent.input(screen.getByRole('searchbox', { name: 'Im Medienkatalog suchen' }), {
 		target: { value: text }
 	});
 	await vi.advanceTimersByTimeAsync(400);
 }
+
+afterEach(() => {
+	schule.name = '';
+});
 
 describe('OpacSuche: Zahl der Treffer', () => {
 	afterEach(() => {
@@ -277,7 +283,6 @@ describe('OpacSuche: „Keine Titel gefunden“', () => {
 describe('OpacSuche: Name der Schule', () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
-		schule.name = '';
 	});
 
 	it.each([

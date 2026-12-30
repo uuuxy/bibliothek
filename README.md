@@ -38,9 +38,9 @@ Menüpunkt zum Ordner und nennt die Stelle für häufige Änderungen.
   zurück sein soll, Bibliotheks-Monitor (`/monitor`) als Endlos-Slideshow für den
   Bildschirm im Flur (Buch des Monats, Neuzugänge, Beliebt diese Woche). Beide liefern nur
   Titeldaten, nie Ausleiher.
-- **Schülerkonto im Katalog** (ab Werk aus) — Schüler melden sich mit den Zugangsdaten vom
-  Schulportal an, sehen ihre Ausleihen mit Frist, verlängern sie selbst und merken verliehene
-  Bücher vor.
+- **Schülerkonto im Katalog** (ab Werk aus) — der Katalog beginnt dann mit der Anmeldung:
+  Schüler nehmen die Zugangsdaten vom Schulportal, suchen, sehen ihre Ausleihen mit Frist,
+  verlängern sie selbst und merken verliehene Bücher vor.
 - **Kollegium** — eigenes Portal, Selbstanmeldung mit dem Schul-Postfach, Klassensatz-
   Reservierungen, Meldungen an die Bibliothek und die eigenen Ausleihen. Das ist der Grundzustand
   jeder Lehrkraft und keine vergebene Rolle; Rollen (Leitung, Mitarbeiter, Helfer, Admin)

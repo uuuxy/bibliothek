@@ -20,7 +20,8 @@ verweisen die §-Angaben hin.
   Ausleihe. Je Titel stehen Cover und „N von M verfügbar“, dazu „Zurück bis“ mit dem Tag der nächsten
   Rückgabe, wenn keins frei ist. Vor der Suche stehen dort die Bücher der Monitorfolie _Neu eingetroffen_.
 - **Schülerkonto** im Katalog, wenn es unter _Einstellungen → Ausleihe & Fristen_ eingeschaltet ist:
-  Unter „Deine Ausleihen“ sehen Schüler nach der Anmeldung mit den Zugangsdaten vom Schulportal ihre
+  Der Katalog beginnt dann mit der Anmeldung und geht nur mit den Zugangsdaten eines Schülers vom
+  Schulportal auf; Lehrkräfte suchen in _Mein Portal_. Unter „Deine Ausleihen“ sehen Schüler ihre
   Bücher mit dem Tag der Rückgabe und verlängern sie selbst, so oft und um so viele Tage, wie es dort
   unter dem Schalter steht. Jede Verlängerung zählt, auch eine an der Theke; nicht verlängern lässt sich,
   worauf ein anderes Kind wartet, was überfällig ist, ein Schulbuch und ein Gerät. Was ganz verliehen ist, merken sie in der Suche vor, höchstens so

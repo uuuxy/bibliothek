@@ -61,12 +61,17 @@ afterEach(() => {
 async function oeffneAusleihen(ausleihen) {
 	server.ausleihen = ausleihen;
 	const seite = render(OpacSuche);
+	await seite.findByLabelText('Benutzername');
+	await meldeAn(seite);
 	await fireEvent.click(await seite.findByRole('tab', { name: 'Deine Ausleihen' }));
+	return seite;
+}
+
+/** @param {import('@testing-library/svelte').RenderResult<any>} seite */
+async function meldeAn(seite) {
 	await fireEvent.input(seite.getByLabelText('Benutzername'), { target: { value: 'mia' } });
 	await fireEvent.input(seite.getByLabelText('Passwort'), { target: { value: 'geheim' } });
 	await fireEvent.click(seite.getByRole('button', { name: 'Anmelden' }));
-	await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
-	return seite;
 }
 
 /** Die Zeilen ohne den Buchstaben des fehlenden Covers, mit gewöhnlichen Leer- und Bindestrichen.
@@ -207,13 +212,15 @@ describe('Deine Ausleihen: Verlängern', () => {
 		expect(snackbars.toasts.map((t) => [t.message, t.type])).toEqual([[grund, 'info']]);
 	});
 
-	it('verlangt nach abgelaufener Anmeldung eine neue', async () => {
+	it('verlangt nach abgelaufener Anmeldung eine neue und zeigt danach wieder die Liste', async () => {
 		const seite = await oeffneAusleihen([ausleihe('Momo', 'moeglich')]);
 		server.verlaengern = () => antwort({ error: 'Nicht angemeldet. Bitte neu anmelden.' }, 401);
 		await fireEvent.click(/** @type {HTMLElement} */ (knopf(seite, 'Momo')));
-		expect((await seite.findByRole('alert')).textContent).toBe(
+		expect((await seite.findByRole('alert')).textContent?.trim()).toBe(
 			'Du bist abgemeldet. Melde dich bitte neu an.'
 		);
 		expect(seite.queryByText('Momo')).toBeNull();
+		await meldeAn(seite);
+		await seite.findByText('Momo');
 	});
 });

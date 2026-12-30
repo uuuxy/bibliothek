@@ -292,10 +292,13 @@ Fällen.
   Neuladen oder Verlassen der Seite und nach fünf Minuten ohne Eingabe ist es weg, nach einer Stunde
   ungültig.
 - **Rechner für alle:** Der Nächste findet nichts vom Vorigen. „Zurück“ zeigt kein Konto und keine
-  Meldung mit Namen, auch wenn jemand ging, bevor die Anmeldung beantwortet war. Nach fünf Minuten geht
-  auch eine offene Anmeldung zu, und das Buch, für das sie aufging, ist vergessen (Gate
+  Meldung mit Namen, auch wenn jemand ging, bevor die Anmeldung beantwortet war. Nach fünf Minuten sind
+  auch halb ausgefüllte Felder leer, und ein Buch, bei dem die Anmeldung ablief, ist vergessen (Gate
   `frontend/src/lib/components/katalog/OpacSchuelerkonto.test.js`). Ein Passwort zu speichern bietet der
   Browser an, nicht die Seite; an solchen Rechnern gehört das in seinen Einstellungen ausgeschaltet.
+- **Die Anmeldung schützt das Konto, nicht die Suche:** Der Katalog beginnt damit, aber
+  `/api/public/opac/suche` und `/neu` beantwortet der Server weiter jedem. Sie nennen weder Namen noch
+  Schulbücher.
 - **Nur Eigenes:** Wer der Schüler ist, sagt das Token, keine Angabe der Anfrage; eine fremde Ausleihe
   oder Vormerkung findet die Tür nicht (404). Die Antwort trägt Name, Klasse, Titel, Fristen und ob sich
   verlängern lässt, sonst nichts (Gate `internal/api/portal/schuelerkonto_pg_test.go`). Hält eine Sperre
@@ -309,7 +312,8 @@ Fällen.
   Benutzernamens, danach prüft das Programm am Verzeichnisdienst kein Passwort mehr; einer, der nach
   mehr Fehlversuchen sperrt, sperrt so niemanden wegen des Katalogs.
   Dazu je Adresse höchstens 50 (`internal/api/anmelde_bremse.go`), gezählt getrennt vom Personal: Eine
-  Klasse, die sich vertippt, hält die Theke nicht auf. Die Absage kommt frühestens nach drei Sekunden und
+  Klasse, die sich vertippt, hält die Theke nicht auf. Ist die Zahl erreicht, kommt von dieser Adresse bis
+  zum Ende der 15 Minuten niemand mehr in den Katalog, denn er beginnt mit der Anmeldung. Die Absage kommt frühestens nach drei Sekunden und
   lautet immer gleich, ob es den Benutzernamen gibt oder nicht. **Grenze:** Ist der Eintrag nach fünf
   Fehlversuchen zu, antwortet die Bremse auch auf eine andere Schreibweise des Benutzernamens sofort mit
   „Zu viele fehlgeschlagene Anmeldungen“; so ließe sich herausfinden, ob es ihn gibt. Dafür liest ein

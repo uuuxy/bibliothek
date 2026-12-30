@@ -78,22 +78,24 @@ const katalog = async ({ b, h, scale }, vormerkungen, danach = vormerkungen) => 
 	await p.route('**/api/public/schule', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, json: { ...(await a.json()), schuelerkonto: true } }); });
 	await p.route('**/api/public/schuelerkonto', (r) => r.fulfill({ json: konto }));
 	await p.route('**/api/public/schuelerkonto/anmelden', (r) => r.fulfill({ json: { token: 'aufnahme' } }));
-	await p.route('**/api/public/schuelerkonto/vormerkungen', (r) => { konto.vormerkungen = danach; return r.fulfill({ status: 201, json: { id: 'v1' } }); });
+	await p.route('**/api/public/schuelerkonto/vormerkungen', (r) => { const { titel_id } = r.request().postDataJSON(); konto.vormerkungen = danach.map((v) => ({ ...v, titel_id })); return r.fulfill({ status: 201, json: { id: 'v1' } }); });
 	await p.route('**/api/public/schuelerkonto/ausleihen/a1/verlaengern', (r) => r.fulfill({ json: { ...konto.ausleihen[0], rueckgabe_frist: tag(27), verlaengerungen: 1, noch_verlaengerbar: 1 } }));
 	await geh(p, '/katalog', 1200); return p;
 };
 const wartet = { id: 'v1', titel_id: 't1', status: 'wartend', erstellt_am: tag(0), ...buch('Sternenfahrt', 'stern') };
 const eintragen = async (p) => { await p.getByLabel('Benutzername').fill('mia.sommer'); await p.getByLabel('Passwort', { exact: true }).fill('geheim'); await ruhe(p, 300); };
+// Der erste Schritt beider Strecken: Der Katalog beginnt mit der Anmeldung.
+const melde = async (p, s) => { await s.stand(1, p.locator('main form'), 'Benutzername und Passwort'); await eintragen(p); const a = p.getByRole('button', { name: 'Anmelden', exact: true }); await s.stand(1, a, 'Anmelden'); await a.click(); await ruhe(p, 1200); };
 await t('schuelerkonto', async () => {
 	const p = await katalog({ b: 760, h: 900, scale: 2 }, [{ id: 'v2', titel_id: 't2', status: 'abholbereit', erstellt_am: tag(-9), bereitgestellt_bis: tag(3), ...buch('Die Insel der Vögel', 'insel') }, wartet]);
-	await reiter(p, 'Deine Ausleihen'); await eintragen(p); await knopf(p, 'Anmelden', 1200);
+	await eintragen(p); await knopf(p, 'Anmelden', 1200); await reiter(p, 'Deine Ausleihen');
 	// Die Überschriften so breit wie ihr Wort: Die Zahl steht dann neben dem Wort statt am rechten Rand bei „Abmelden“.
-	await p.evaluate(() => document.querySelectorAll('main h3').forEach((h) => (h.style.width = 'fit-content')));
+	await p.evaluate(() => document.querySelectorAll('main h2').forEach((h) => (h.style.width = 'fit-content')));
 	await karte(p, 'schuelerkonto', { raum: p.locator('main'), bis: p.locator('main li').last(), rand: 40, ecken: { 'Deine Ausleihen': 'daneben', Abmelden: 'unten', Vorgemerkt: 'daneben', Ausgeliehen: 'daneben' } }); await frei(p);
 });
 await t('selbstverlaengern', async () => {
-	const p = await katalog({ b: 1000, h: 760, scale: 1.5 }, []); const s = strecke(p, 'selbstverlaengern', { links: 0 }); const r = p.getByRole('tab', { name: 'Deine Ausleihen' }); await s.stand(1, r, 'Deine Ausleihen'); await r.click(); await ruhe(p, 700); await s.stand(1, p.locator('main form'), 'Benutzername und Passwort'); await eintragen(p);
-	const a = p.getByRole('button', { name: 'Anmelden', exact: true }); await s.stand(1, a, 'Anmelden'); await a.click(); await ruhe(p, 1200); const v = p.getByRole('button', { name: 'Kommissar Blau ermittelt verlängern' }); await s.stand(2, v, 'Verlängern'); await v.click(); await ruhe(p, 900);
+	const p = await katalog({ b: 1000, h: 760, scale: 1.5 }, []); const s = strecke(p, 'selbstverlaengern', { links: 0 }); await melde(p, s);
+	const r = p.getByRole('tab', { name: 'Deine Ausleihen' }); await s.stand(2, r, 'Deine Ausleihen'); await r.click(); await ruhe(p, 700); const v = p.getByRole('button', { name: 'Kommissar Blau ermittelt verlängern' }); await s.stand(2, v, 'Verlängern'); await v.click(); await ruhe(p, 900);
 	console.log('  Meldung:', await meldung(p)); await s.ende('Das Buch bleibt drei Wochen länger. In der Zeile steht der neue Tag.'); await frei(p);
 });
 // Von „Sternenfahrt“ ist nichts mehr da: Der Katalog nennt den Rückgabetag und bietet das Vormerken an.
@@ -105,8 +107,8 @@ await t('opac', async () => {
 });
 await t('selbstvormerken', async () => {
 	verleiheSternenfahrt();
-	const p = await katalog({ b: 1000, h: 760, scale: 1.5 }, [], [wartet]); const s = strecke(p, 'selbstvormerken', { links: 0 }); const f = p.getByRole('searchbox').first(); await s.stand(1, p.locator('div:has(> input[type=search])').first(), 'Buch suchen'); await f.fill('Sternenfahrt'); await ruhe(p, 1500);
-	const v = p.getByRole('button', { name: 'Sternenfahrt vormerken' }); await s.stand(2, v, 'Vormerken'); await v.click(); await ruhe(p, 900); await s.stand(3, p.locator('main form'), 'Benutzername und Passwort'); await eintragen(p); const a = p.getByRole('button', { name: 'Anmelden', exact: true }); await s.stand(3, a, 'Anmelden'); await a.click(); await ruhe(p, 1500);
-	console.log('  Meldung:', await meldung(p)); await s.ende('Das Buch ist vorgemerkt und steht unter „Deine Ausleihen“.'); await frei(p);
+	const p = await katalog({ b: 1000, h: 760, scale: 1.5 }, [], [wartet]); const s = strecke(p, 'selbstvormerken', { links: 0 }); await melde(p, s); const f = p.getByRole('searchbox').first(); await s.stand(2, p.locator('div:has(> input[type=search])').first(), 'Buch suchen'); await f.fill('Sternenfahrt'); await ruhe(p, 1500);
+	const v = p.getByRole('button', { name: 'Sternenfahrt vormerken' }); await s.stand(3, v, 'Vormerken'); await v.click(); await ruhe(p, 1500);
+	console.log('  Meldung:', await meldung(p)); await s.ende('Das Buch ist vorgemerkt. Es steht auch unter „Deine Ausleihen“.'); await frei(p);
 });
 await browser.close();

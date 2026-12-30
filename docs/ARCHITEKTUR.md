@@ -56,7 +56,7 @@ der Grund meist als Randbedingung in Kapitel 2 oder in [Kapitel 9](#9-architektu
 | F3  | Bis zu acht Stationen gleichzeitig, ohne Doppelbuchung und ohne Phantom-Erfolg                       | `migrations/033_unique_active_loan.sql`, `internal/sse/`                       |
 | F4  | Mahnstufe steigt nur beim PDF-Druck; Listen gehen an die Klassenleitung                              | `internal/api/mahnwesen/mahnbriefe.go`                                         |
 | F5  | Schülerdaten unter DSGVO: Fristen, Karenz, Anonymisierung, verschlüsselte Fotos, Auskunft, Protokoll | `internal/jobs/cron_dsgvo*.go`, `internal/crypto`, [SECURITY.md](SECURITY.md) |
-| F6  | Öffentliche Seiten (`/katalog`, `/monitor`) mit Titeldaten und dem Tag der Rückgabe, nie Personendaten; im Katalog das Schülerkonto hinter einer eigenen Anmeldung (A31) | `internal/api/portal/opac.go`, `internal/api/portal/monitor.go`, `internal/api/portal/schuelerkonto.go` |
+| F6  | Öffentliche Seiten (`/katalog`, `/monitor`) mit Titeldaten und dem Tag der Rückgabe, nie Personendaten; mit dem Schülerkonto beginnt der Katalog mit einer eigenen Anmeldung (A31) | `internal/api/portal/opac.go`, `internal/api/portal/monitor.go`, `internal/api/portal/schuelerkonto.go` |
 | F7  | „Mein Portal“ mit Selbstanmeldung, Klassensatz-Reservierung, Meldungen und den eigenen Ausleihen     | `internal/auth/selbstanmeldung.go`, `frontend/src/lib/components/portal/KollegiumPortal.svelte` |
 | F8  | Übernahme des Altbestands aus der bisherigen Bibliothekssoftware, verlustfrei und nachweisbar                                       | `internal/altsoftware`, `internal/altsoftwareexcel`, `internal/uebernahme`, `cmd/altsoftware-altbestand`, `cmd/altsoftware-paket` |
 | F9  | Bestellwesen bis zum Wareneingang, mit Bestätigungslink für Händler                                  | `internal/api/bestellung/bestellbestaetigung*.go`                              |
@@ -97,7 +97,7 @@ verliert (Q2 vor Q4).
 | Mitarbeiter                        | Tagesgeschäft an der Theke ohne Systemwissen                      | Omnibox; Fehler sagen auf Deutsch die nächste Handlung                                     |
 | Helfer (Eltern, Hilfskräfte)       | Ausleihe, Rückgabe, Auskunft zum Bestand                          | Drei Rechte (`perform_actions`, `view_books`, `view_stock_books`); die Akte hängt an `view_students` |
 | Kollegium                          | Selbst anmelden, Klassensätze reservieren, LMF-Termine, Meldungen, eigene Ausleihen | Selbstanmeldung mit Freischaltung durch die Bibliothek; Portal am Recht `create_reservations` |
-| Schüler und Eltern                 | Sehen, ob ein Buch da ist oder wann es zurück sein soll, ohne Konto; Schüler dazu ihre Ausleihen, die sie selbst verlängern | Öffentlicher Katalog und Monitor ohne Personendaten; Schülerkonto im Katalog, ab Werk aus (A31) |
+| Schüler und Eltern                 | Sehen, ob ein Buch da ist oder wann es zurück sein soll, ohne Konto; mit dem Schülerkonto Schüler nach der Anmeldung, dazu ihre Ausleihen, die sie selbst verlängern | Öffentlicher Katalog und Monitor ohne Personendaten; Schülerkonto im Katalog, ab Werk aus (A31) |
 | Sekretariat                        | Schülerdaten ohne Doppelerfassung; Versetzung und Abgang          | LUSD-Import mit Zuordnung, Umbenennung und Karenz ([LUSD.md](LUSD.md))                     |
 | Datenschutzbeauftragte(r)          | Fristen, Rechtsgrundlagen, Verzeichnis, Auskunft                  | PII-Matrix mit Gate, Löschroutinen, Entwürfe unter `docs/datenschutz/`                     |
 | Schulträger                        | Zugangs- und Abgangsbuch, Bestandsnachweis, getrennte Töpfe       | Bestandsbücher mit Druckblatt, Mittelherkunft an der Bestellung ([FACHKONZEPT.md](FACHKONZEPT.md) §7) |
@@ -232,7 +232,7 @@ graph TB
     HELF -->|Ausleihe/Rückgabe, Katalog lesen| SYS
     KOLL -->|Klassensatz-Reservierung, LMF-Plan, Anliegen| SYS
     SEK -->|LUSD-Bericht (Schülerdaten)| SYS
-    SCH -->|Katalog /katalog, ohne Anmeldung| SYS
+    SCH -->|Katalog /katalog, mit Schülerkonto nach Anmeldung| SYS
     SYS -->|Slideshow /monitor| MON
     SYS -->|Bestellmail + Barcodebogen| HAENDL
     HAENDL -->|Bestätigungslink /bestellung/token| SYS
@@ -2263,6 +2263,9 @@ andere.
   Browser nähme deren Sperre nach Inaktivität sonst auch im Katalog jeden Klick weg, und wer dort sucht,
   hielte sie auf. Die Frist läuft dort im Stillen weiter (`stores/offeneAnmeldung.js`, SECURITY.md); beides
   hält `frontend/e2e/opac-suche.spec.js` fest.
+- Der Katalog beginnt mit der Anmeldung, damit es für Schüler einen Weg gibt; ein Schutz ist sie nicht.
+  Die Suche dahinter (`/api/public/opac/*`) beantwortet der Server weiter jedem, denn sie nennt weder Namen
+  noch Schulbücher, und ohne Schülerkonto ist der Katalog für alle offen (`OpacSuche.svelte`).
 - Eine Kennung des Verzeichnisdienstes führt die Leserdatei nicht; anders als in A30 geht die Eingabe
   deshalb gleich an den Server. Dafür zählt die Bremse ohne Adresse, je Benutzername und je gefundenem
   Eintrag, denn mancher Verzeichnisdienst findet ihn unter mehreren Schreibweisen: Nach fünf

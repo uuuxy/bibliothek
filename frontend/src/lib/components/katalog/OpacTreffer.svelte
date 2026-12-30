@@ -6,8 +6,8 @@
 	 * @prop {any[]} ergebnisse
 	 * @prop {number} gesamt - alle Treffer; der Katalog zeigt höchstens 50
 	 * @prop {ReturnType<typeof import('./eigenesKonto.svelte.js').erzeugeEigenesKonto>} eigenes
-	 * @prop {(buch: any) => void} [onvormerken] - gibt es das Schülerkonto, lässt sich vormerken, was
-	 *   gerade verliehen ist
+	 * @prop {(buch: any) => void} [onvormerken] - ein angemeldetes Kind merkt vor, was gerade
+	 *   verliehen ist
 	 * @prop {string} [ueberschrift] - statt der Zahl der Treffer
 	 */
 	import BuchCover from '../ui/BuchCover.svelte';

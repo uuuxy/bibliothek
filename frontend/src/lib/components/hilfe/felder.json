@@ -2903,49 +2903,49 @@
 		"bild": {
 			"name": "k-schuelerkonto",
 			"b": 760,
-			"h": 648
+			"h": 596
 		},
 		"stellen": {
-			"Deine Ausleihen": {
-				"x": 18.73,
-				"y": 16.14,
-				"b": 13.47,
-				"h": 4.94,
-				"ecke": "daneben"
-			},
 			"Abmelden": {
 				"x": 83.89,
-				"y": 24.94,
+				"y": 3.65,
 				"b": 12.95,
-				"h": 5.56,
+				"h": 6.05,
 				"ecke": "unten"
+			},
+			"Deine Ausleihen": {
+				"x": 18.73,
+				"y": 17.55,
+				"b": 13.47,
+				"h": 5.37,
+				"ecke": "daneben"
 			},
 			"Vorgemerkt": {
 				"x": 3.16,
-				"y": 32.97,
+				"y": 27.12,
 				"b": 11.25,
-				"h": 3.71,
+				"h": 4.03,
 				"ecke": "daneben"
 			},
 			"Vormerkung löschen": {
 				"x": 92.63,
-				"y": 40.39,
+				"y": 35.18,
 				"b": 4.21,
-				"h": 4.94,
+				"h": 5.37,
 				"ecke": "unten"
 			},
 			"Ausgeliehen": {
 				"x": 3.16,
-				"y": 65.25,
+				"y": 62.22,
 				"b": 11.85,
-				"h": 3.71,
+				"h": 4.03,
 				"ecke": "daneben"
 			},
 			"Verlängern": {
 				"x": 84.31,
-				"y": 72.66,
+				"y": 70.28,
 				"b": 12.54,
-				"h": 4.94,
+				"h": 5.37,
 				"ecke": "rechts"
 			}
 		}

@@ -3,6 +3,7 @@ import { render, fireEvent, waitFor, within } from '@testing-library/svelte';
 import OpacSuche from './OpacSuche.svelte';
 import { ABMELDEN_NACH_MS } from './eigenesKonto.svelte.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
+import { programmstand } from '../../stores/programmstand.svelte.js';
 import { schule } from '../../stores/schule.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 
@@ -27,7 +28,7 @@ const TREFFER = [
 const antwort = (daten, status = 200) =>
 	new Response(JSON.stringify(daten), { status, headers: { 'X-Treffer-Gesamt': '2' } });
 
-/** @type {{ konto: boolean, treffer: any[], vormerkungen: any[], ausleihen: any[], tokenGilt: boolean, anmelden: () => Response | null, laden: () => Response | null, vormerken: () => Response | null }} */
+/** @type {{ konto: boolean, treffer: any[], vormerkungen: any[], ausleihen: any[], tokenGilt: boolean, schule: () => Response | null, anmelden: () => Response | null, laden: () => Response | null, vormerken: () => Response | null }} */
 let server;
 /** @type {ReturnType<typeof vi.fn>} */
 let abruf;
@@ -43,19 +44,17 @@ beforeEach(() => {
 			{ ausleihe_id: 'a2', titel: 'Tablet 3', ist_geraet: true, rueckgabe_frist: '2099-05-04' }
 		],
 		tokenGilt: true,
+		schule: () => null,
 		anmelden: () => null,
 		laden: () => null,
 		vormerken: () => null
 	};
 	abruf = vi.fn(async (/** @type {string} */ url, /** @type {any} */ optionen = {}) => {
 		if (url === '/api/public/schule')
-			return antwort({
-				name: 'Testschule',
-				strasse: '',
-				plz: '',
-				ort: '',
-				schuelerkonto: server.konto
-			});
+			return (
+				server.schule() ??
+				antwort({ name: 'Testschule', strasse: '', plz: '', ort: '', schuelerkonto: server.konto })
+			);
 		if (url === '/api/public/opac/neu') return antwort([]);
 		if (url.startsWith('/api/public/opac/suche')) return antwort(server.treffer);
 		if (url === `${KONTO}/anmelden`) {
@@ -91,6 +90,8 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 	schule.name = '';
 	schule.schuelerkonto = false;
+	programmstand.eigener = '';
+	programmstand.server = '';
 	snackbars.toasts = [];
 	bestaetigungStore.antworten(false);
 });
@@ -111,7 +112,7 @@ const anfragen = (methode, pfad = `${KONTO}/vormerkungen`) =>
 
 async function oeffneKatalog() {
 	const seite = render(OpacSuche);
-	await seite.findByRole('tab', { name: 'Deine Ausleihen' });
+	await seite.findByLabelText('Benutzername');
 	return seite;
 }
 
@@ -130,17 +131,31 @@ async function meldeAn(seite, passwort = 'geheim') {
 	await fireEvent.click(seite.getByRole('button', { name: 'Anmelden' }));
 }
 
-/** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
-async function oeffneAusleihen(seite) {
-	await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
+/** Meldet Mia an; danach steht sie im Kopf. @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
+async function kommeHinein(seite) {
 	await meldeAn(seite);
-	await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
+	await seite.findByText('Mia Muster, Klasse 07A');
+}
+
+/** Meldet Mia an und sucht. @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
+async function oeffneSuche(seite) {
+	await kommeHinein(seite);
+	await suche(seite);
+}
+
+/** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite @param {string} name */
+const waehle = (seite, name) => fireEvent.click(seite.getByRole('tab', { name }));
+
+/** Meldet Mia an und öffnet ihre Ausleihen. @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
+async function oeffneAusleihen(seite) {
+	await kommeHinein(seite);
+	await waehle(seite, 'Deine Ausleihen');
 }
 
 /** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
 const offenerReiter = (seite) => seite.getByRole('tab', { selected: true }).textContent?.trim();
 
-/** Lässt den Server an dieser Tür erst antworten, wenn der Rückgabewert gerufen wird. @param {'anmelden' | 'laden' | 'vormerken'} tuer */
+/** Lässt den Server an dieser Tür erst antworten, wenn der Rückgabewert gerufen wird. @param {'schule' | 'anmelden' | 'laden' | 'vormerken'} tuer */
 function haltAuf(tuer) {
 	/** @type {(r: Response) => void} */
 	let antworte = () => {};
@@ -155,10 +170,7 @@ function haltAuf(tuer) {
 const verlasseSeite = () => fireEvent(window, new Event('pagehide'));
 
 /** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
-async function meldeAb(seite) {
-	await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
-	await fireEvent.click(seite.getByRole('button', { name: 'Abmelden' }));
-}
+const meldeAb = (seite) => fireEvent.click(seite.getByRole('button', { name: 'Abmelden' }));
 
 /**
  * Merkt „Tschick“ vor und meldet sich ab, bevor der Server antwortet.
@@ -166,9 +178,7 @@ async function meldeAb(seite) {
  * @param {() => Promise<unknown>} [davor] was bis zur Antwort noch geschieht
  */
 async function meldeVorDerAntwortAb(seite, spaet, davor) {
-	await suche(seite);
-	await oeffneAusleihen(seite);
-	await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+	await oeffneSuche(seite);
 	const antworte = haltAuf('vormerken');
 	await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
 	await meldeAb(seite);
@@ -181,57 +191,68 @@ const zeilen = (seite) =>
 	seite.getAllByRole('listitem').map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
 
 describe('Katalog ohne Schülerkonto', () => {
-	it('bleibt, wie er ist: keine Reiter, kein „Vormerken“, der Hinweis zum Datenschutz', async () => {
+	it('bleibt offen: keine Anmeldung, keine Reiter, kein „Vormerken“, der Hinweis zum Datenschutz', async () => {
 		server.konto = false;
 		const seite = render(OpacSuche);
 		await seite.findByText('Testschule');
 		await suche(seite);
 
+		expect(seite.queryByLabelText('Benutzername')).toBeNull();
 		expect(seite.queryByRole('tab')).toBeNull();
 		expect(seite.queryByRole('button', { name: /vormerken/i })).toBeNull();
+		expect(seite.getByText('Öffentlicher Medienkatalog')).toBeTruthy();
 		expect(seite.getByText('DSGVO-konform · Keine Namen sichtbar')).toBeTruthy();
+	});
+
+	it('bleibt offen, wenn der Server nicht sagt, ob es das Schülerkonto gibt', async () => {
+		server.schule = () => antwort({ error: 'Gestört' }, 500);
+		const seite = render(OpacSuche);
+		await seite.findByText('Schulbibliothek');
+		await suche(seite);
 	});
 });
 
-describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
-	it('zeigt nach der Anmeldung die Bücher mit dem Tag der Rückgabe', async () => {
-		const seite = await oeffneKatalog();
-		expect(seite.queryByText(/Keine Namen sichtbar/)).toBeNull();
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
-		expect(document.activeElement).toBe(seite.getByLabelText('Benutzername'));
-		await meldeAn(seite);
+describe('Katalog mit Schülerkonto: Anmeldung', () => {
+	it('beginnt damit: Vorher ist vom Katalog nichts zu sehen und nichts geholt', async () => {
+		const antworte = haltAuf('schule');
+		const seite = render(OpacSuche);
+		const leer = () => ['searchbox', 'tab'].every((rolle) => !seite.queryByRole(rolle));
+		expect(seite.getByRole('progressbar', { name: 'Katalog lädt' })).toBeTruthy();
+		expect(seite.queryByLabelText('Benutzername')).toBeNull();
+		expect(leer()).toBe(true);
 
-		const kopf = await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
-		expect(document.activeElement).toBe(kopf);
-		expect(zeilen(seite)).toEqual([
-			'K Krabat Zurück bis 03.02.2020 Überfällig',
-			'Tablet 3 Zurück bis 04.05.2099'
-		]);
-		expect(seite.queryByText('Vorgemerkt')).toBeNull();
+		await antworte(antwort({ name: 'Testschule', schuelerkonto: true }));
+		expect(document.activeElement).toBe(seite.getByLabelText('Benutzername'));
+		expect(seite.getByText('Zum Katalog mit deinen Zugangsdaten vom Schulportal')).toBeTruthy();
+		expect(seite.queryByText(/demo/i), 'der Demo-Zugang steht nur beim Vorführen da').toBeNull();
+		expect(leer()).toBe(true);
+		expect(anfragen('GET', '/api/public/opac')).toHaveLength(0);
+	});
+
+	it('öffnet die Suche mit dem Cursor im Feld und nennt im Kopf, wer angemeldet ist', async () => {
+		const seite = await oeffneKatalog();
+		await kommeHinein(seite);
+
+		expect(offenerReiter(seite)).toBe('Bücher suchen');
+		expect(document.activeElement).toBe(seite.getByRole('searchbox'));
+		expect(seite.getByText('Medienkatalog')).toBeTruthy();
+		expect(seite.queryByText(/Keine Namen sichtbar/)).toBeNull();
 		expect(seite.queryByText(/Demo/), 'nur beim erfundenen Kind').toBeNull();
 	});
 
 	it('nennt ein falsches Passwort und leert nur das Passwortfeld', async () => {
 		const seite = await oeffneKatalog();
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
 		await meldeAn(seite, 'falsch');
 
-		expect((await seite.findByRole('alert')).textContent).toBe(
+		expect((await seite.findByRole('alert')).textContent?.trim()).toBe(
 			'Benutzername oder Passwort stimmt nicht'
 		);
-		expect(/** @type {HTMLInputElement} */ (seite.getByLabelText('Passwort')).value).toBe('');
-		expect(/** @type {HTMLInputElement} */ (seite.getByLabelText('Benutzername')).value).toBe(
-			'mia.muster'
-		);
-		// Der Nächste am Rechner findet ein leeres Feld und keine Absage.
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
-		expect(seite.queryByRole('alert')).toBeNull();
+		expect(seite.getByLabelText('Passwort')).toHaveProperty('value', '');
+		expect(seite.getByLabelText('Benutzername')).toHaveProperty('value', 'mia.muster');
 	});
 
 	it('sagt am leeren Feld, was fehlt, und fragt den Server nicht', async () => {
 		const seite = await oeffneKatalog();
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
 		await fireEvent.click(seite.getByRole('button', { name: 'Anmelden' }));
 
 		expect(seite.getByText('Bitte deinen Benutzernamen eintragen')).toBeTruthy();
@@ -240,29 +261,107 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 
 	it('nimmt einen gescannten Ausweis nicht als Anmeldung und sagt, was gilt', async () => {
 		const seite = await oeffneKatalog();
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
 		const feld = seite.getByLabelText('Benutzername');
 		for (const key of ['A', '-', '1', '0', '4', '7', '1', '1', 'Enter'])
 			await fireEvent.keyDown(feld, { key });
 
-		expect(seite.getByRole('alert').textContent).toBe(
+		expect(seite.getByRole('alert').textContent?.trim()).toBe(
 			'Scan erkannt: Bitte Benutzername und Passwort eintippen'
 		);
-		await meldeAn(seite);
-		await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
+		await kommeHinein(seite);
 	});
 
-	it('zeigt nach „Abmelden“ nichts mehr und lässt die Suche stehen', async () => {
+	it('sagt vor und nach der Anmeldung, dass eine neue Fassung eingespielt ist', async () => {
+		programmstand.eigener = 'alt';
+		programmstand.server = 'neu';
+		const hinweis = 'Eine neue Fassung des Programms ist eingespielt';
 		const seite = await oeffneKatalog();
-		await suche(seite);
-		await oeffneAusleihen(seite);
-		await fireEvent.click(seite.getByRole('button', { name: 'Abmelden' }));
-
-		expect(seite.queryByText('Krabat')).toBeNull();
-		expect(seite.getByLabelText('Benutzername')).toBeTruthy();
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
-		expect(seite.getByRole('heading', { name: 'Tschick' })).toBeTruthy();
+		expect(seite.getAllByText(hinweis)).toHaveLength(1);
+		await kommeHinein(seite);
+		expect(seite.getAllByText(hinweis)).toHaveLength(1);
 	});
+
+	it('leert nach fünf Minuten, was jemand halb ausgefüllt stehen lässt', async () => {
+		const seite = await oeffneKatalog();
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		await meldeAn(seite, 'falsch');
+		await seite.findByRole('alert');
+		await fireEvent.input(seite.getByLabelText('Passwort'), { target: { value: 'geheim' } });
+		await vi.advanceTimersByTimeAsync(ABMELDEN_NACH_MS);
+
+		expect(seite.queryByRole('alert')).toBeNull();
+		expect(seite.getByLabelText('Benutzername')).toHaveProperty('value', '');
+		expect(seite.getByLabelText('Passwort')).toHaveProperty('value', '');
+	});
+
+	it.each([
+		['Anmeldung', antwort({ token: 'tok-mia' })],
+		['Absage', antwort({ error: 'Benutzername oder Passwort stimmt nicht' }, 401)]
+	])('verwirft eine %s, die erst nach dem Verlassen der Seite kommt', async (_, spaet) => {
+		const seite = await oeffneKatalog();
+		const antworte = haltAuf('anmelden');
+		await meldeAn(seite);
+		await verlasseSeite();
+		expect(seite.getByRole('button', { name: 'Anmelden' })).toHaveProperty('disabled', false);
+		await antworte(spaet);
+
+		expect(seite.queryByRole('searchbox')).toBeNull();
+		expect(seite.queryByRole('alert')).toBeNull();
+		await kommeHinein(seite);
+	});
+
+	it('nimmt beim Verlassen der Seite die Absage weg: Der Nächste findet eine frische Anmeldung', async () => {
+		const seite = await oeffneKatalog();
+		await meldeAn(seite, 'falsch');
+		await seite.findByRole('alert');
+		await verlasseSeite();
+		expect(seite.queryByRole('alert')).toBeNull();
+	});
+
+	it('lässt die Anmeldung des Nächsten laufen, wenn die Antwort an den Vorigen kommt', async () => {
+		const seite = await oeffneKatalog();
+		const antworteDemVorigen = haltAuf('anmelden');
+		await meldeAn(seite);
+		expect(seite.getByRole('button', { name: 'Anmelden …' })).toHaveProperty('disabled', true);
+		await verlasseSeite();
+		const antworte = haltAuf('anmelden');
+		await meldeAn(seite);
+		await antworteDemVorigen(antwort({ token: 'tok-mia' }));
+
+		expect(seite.queryByRole('searchbox')).toBeNull();
+		expect(seite.queryByRole('button', { name: 'Anmelden' })).toBeNull();
+		await antworte(antwort({ token: 'tok-mia' }));
+		await seite.findByText('Mia Muster, Klasse 07A');
+	});
+});
+
+describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
+	it('zeigt die Bücher mit dem Tag der Rückgabe', async () => {
+		const seite = await oeffneKatalog();
+		await oeffneAusleihen(seite);
+		expect(zeilen(seite)).toEqual([
+			'K Krabat Zurück bis 03.02.2020 Überfällig',
+			'Tablet 3 Zurück bis 04.05.2099'
+		]);
+		expect(seite.queryByText('Vorgemerkt')).toBeNull();
+	});
+
+	it.each(['Bücher suchen', 'Deine Ausleihen'])(
+		'„Abmelden“ führt aus „%s“ zur Anmeldung; der Nächste beginnt mit der leeren Suche',
+		async (reiter) => {
+			const seite = await oeffneKatalog();
+			await oeffneSuche(seite);
+			await waehle(seite, reiter);
+			await meldeAb(seite);
+
+			for (const text of ['Mia Muster, Klasse 07A', 'Krabat', 'Tschick'])
+				expect(seite.queryByText(text)).toBeNull();
+			expect(document.activeElement).toBe(seite.getByLabelText('Benutzername'));
+			await kommeHinein(seite);
+			expect(offenerReiter(seite)).toBe('Bücher suchen');
+			expect(seite.getByRole('searchbox')).toHaveProperty('value', '');
+		}
+	);
 
 	it('meldet beim Verlassen der Seite ab: Der Zurück-Knopf zeigt nicht das Kind davor', async () => {
 		server.vormerkungen = [
@@ -272,48 +371,12 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		await oeffneAusleihen(seite);
 		await fireEvent.click(seite.getByRole('button', { name: 'Vormerkung löschen' }));
 		await waitFor(() => expect(bestaetigungStore.anfrage).toBeTruthy());
-		await fireEvent(window, new Event('pagehide'));
+		await verlasseSeite();
 
 		expect(seite.queryByText('Krabat')).toBeNull();
-		expect(offenerReiter(seite)).toBe('Bücher suchen');
+		expect(seite.getByLabelText('Benutzername')).toBeTruthy();
 		expect(bestaetigungStore.anfrage).toBeNull();
 		expect(anfragen('DELETE')).toHaveLength(0);
-	});
-
-	it.each([
-		['Anmeldung', antwort({ token: 'tok-mia' })],
-		['Absage', antwort({ error: 'Benutzername oder Passwort stimmt nicht' }, 401)]
-	])('verwirft eine %s, die erst nach dem Verlassen der Seite kommt', async (_, spaet) => {
-		const seite = await oeffneKatalog();
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
-		const antworte = haltAuf('anmelden');
-		await meldeAn(seite);
-		await fireEvent(window, new Event('pagehide'));
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
-		expect(seite.getByRole('button', { name: 'Anmelden' })).toHaveProperty('disabled', false);
-		await antworte(spaet);
-
-		expect(seite.queryByText('Krabat')).toBeNull();
-		expect(seite.queryByRole('alert')).toBeNull();
-		await meldeAn(seite);
-		await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
-	});
-
-	it('lässt die Anmeldung des Nächsten laufen, wenn die Antwort an den Vorigen kommt', async () => {
-		const seite = await oeffneKatalog();
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
-		const antworteDemVorigen = haltAuf('anmelden');
-		await meldeAn(seite);
-		await fireEvent(window, new Event('pagehide'));
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
-		const antworte = haltAuf('anmelden');
-		await meldeAn(seite);
-		await antworteDemVorigen(antwort({ token: 'tok-mia' }));
-
-		expect(seite.queryByText('Krabat')).toBeNull();
-		expect(seite.queryByRole('button', { name: 'Anmelden' })).toBeNull();
-		await antworte(antwort({ token: 'tok-mia' }));
-		await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
 	});
 
 	it.each([
@@ -323,16 +386,13 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		'nimmt das Vormerken des Nächsten an, bevor der Server dem Vorigen geantwortet hat (%s)',
 		async (_, gehe) => {
 			const seite = await oeffneKatalog();
-			await suche(seite);
-			await oeffneAusleihen(seite);
-			await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+			await oeffneSuche(seite);
 			const antworteDemVorigen = haltAuf('vormerken');
 			const knopf = () => seite.getByRole('button', { name: 'Tschick vormerken' });
 			await fireEvent.click(knopf());
 			await gehe(seite);
 
-			await oeffneAusleihen(seite);
-			await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+			await oeffneSuche(seite);
 			const antworte = haltAuf('vormerken');
 			await fireEvent.click(knopf());
 			expect(anfragen('POST')).toHaveLength(2);
@@ -344,124 +404,53 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		}
 	);
 
-	it.each([
-		[
-			'nach dem Schließen der Anmeldung',
-			async (/** @type {any} */ seite, /** @type {() => Promise<void>} */ sageAb) => {
-				await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
-				await sageAb();
-			}
-		],
-		[
-			'vor dem Verlassen der Seite',
-			async (/** @type {any} */ seite, /** @type {() => Promise<void>} */ sageAb) => {
-				await sageAb();
-				await seite.findByRole('alert');
-				await verlasseSeite();
-			}
-		]
-	])('zeigt beim nächsten „Vormerken“ keine Absage, die %s kam', async (_, gehe) => {
-		const seite = await oeffneKatalog();
-		await suche(seite);
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
-		const antworte = haltAuf('anmelden');
-		await meldeAn(seite, 'falsch');
-		const absage = antwort({ error: 'Benutzername oder Passwort stimmt nicht' }, 401);
-		await gehe(seite, () => antworte(absage));
-
-		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
-		expect(seite.getByLabelText('Passwort')).toBeTruthy();
-		expect(seite.queryByRole('alert')).toBeNull();
-	});
-
-	it.each([
-		['angenommen', () => antwort({ token: 'tok-mia' })],
-		['abgelehnt', () => antwort({ error: 'Benutzername oder Passwort stimmt nicht' }, 401)]
-	])(
-		'bricht die Anmeldung ab, wer sie verlässt: Dem Nächsten gilt ihre Antwort nicht (%s)',
-		async (_, spaet) => {
-			const seite = await oeffneKatalog();
-			await suche(seite);
-			await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
-			const antworte = haltAuf('anmelden');
-			await meldeAn(seite);
-			await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
-
-			await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
-			await antworte(spaet());
-			expect(server.vormerkungen).toEqual([]);
-			expect(seite.queryByRole('alert')).toBeNull();
-			await meldeAn(seite);
-			await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
-		}
-	);
-
 	it('nimmt beim Verlassen der Seite die Meldung mit dem Namen weg, auch eine verspätete', async () => {
 		const seite = await oeffneKatalog();
-		await oeffneAusleihen(seite);
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
-		await suche(seite);
+		await oeffneSuche(seite);
 		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
 		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
-		await fireEvent(window, new Event('pagehide'));
+		await verlasseSeite();
 		expect(meldung()).toBeUndefined();
 
 		server.vormerkungen = [];
-		await oeffneAusleihen(seite);
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+		await oeffneSuche(seite);
 		const antworte = haltAuf('vormerken');
 		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
-		await fireEvent(window, new Event('pagehide'));
+		await verlasseSeite();
 		await antworte(antwort({}, 201));
 		expect(meldung()).toBeUndefined();
 	});
 
 	it('sagt dem Nächsten nichts, wenn die neue Liste des Vorigen erst nach dem Verlassen scheitert', async () => {
 		const seite = await oeffneKatalog();
-		await suche(seite);
-		await oeffneAusleihen(seite);
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+		await oeffneSuche(seite);
 		const antworte = haltAuf('laden');
 		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
 		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
-		await fireEvent(window, new Event('pagehide'));
+		await verlasseSeite();
 		await antworte(antwort({ error: 'Nicht erreichbar' }, 503));
 		expect(meldung()).toBeUndefined();
 	});
 
-	it('meldet nach fünf Minuten ohne Bedienung ab, auch von der Suche aus', async () => {
-		const seite = await oeffneKatalog();
-		vi.useFakeTimers({ shouldAdvanceTime: true });
-		await oeffneAusleihen(seite);
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
-		vi.advanceTimersByTime(ABMELDEN_NACH_MS);
+	it.each(['Bücher suchen', 'Deine Ausleihen'])(
+		'meldet nach fünf Minuten ohne Bedienung ab, auch von „%s“ aus',
+		async (reiter) => {
+			const seite = await oeffneKatalog();
+			vi.useFakeTimers({ shouldAdvanceTime: true });
+			await kommeHinein(seite);
+			await waehle(seite, reiter);
+			await vi.advanceTimersByTimeAsync(ABMELDEN_NACH_MS);
 
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
-		expect(seite.queryByText('Krabat')).toBeNull();
-		expect(seite.getByLabelText('Benutzername')).toBeTruthy();
-	});
-
-	it('schließt nach fünf Minuten auch die offene Anmeldung, mit Eingabe und gewähltem Buch', async () => {
-		const seite = await oeffneKatalog();
-		await suche(seite);
-		vi.useFakeTimers({ shouldAdvanceTime: true });
-		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
-		await fireEvent.input(seite.getByLabelText('Passwort'), { target: { value: 'geheim' } });
-		await vi.advanceTimersByTimeAsync(ABMELDEN_NACH_MS);
-
-		expect(offenerReiter(seite)).toBe('Bücher suchen');
-		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
-		expect(seite.getByLabelText('Passwort')).toHaveProperty('value', '');
-		await meldeAn(seite);
-		await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
-		expect(anfragen('POST')).toHaveLength(0);
-	});
+			expect(seite.queryByText('Mia Muster, Klasse 07A')).toBeNull();
+			expect(seite.getByLabelText('Benutzername')).toBeTruthy();
+		}
+	);
 });
 
 describe('Katalog mit Schülerkonto: Vormerken', () => {
 	it('nennt ein Buch, dessen Exemplare alle gesperrt sind, nicht „Ausgeliehen“', async () => {
 		const seite = await oeffneKatalog();
-		await suche(seite);
+		await oeffneSuche(seite);
 		const stand = (/** @type {string} */ titel) =>
 			seite.getByRole('heading', { name: titel }).parentElement?.parentElement?.textContent;
 
@@ -473,44 +462,28 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 
 	it('bietet es nur an, wo kein Exemplar frei ist', async () => {
 		const seite = await oeffneKatalog();
-		await suche(seite);
+		await oeffneSuche(seite);
 		expect(seite.getAllByRole('button', { name: /vormerken/ }).map((k) => k.ariaLabel)).toEqual([
 			'Tschick vormerken'
 		]);
 	});
 
-	it('führt ohne Anmeldung erst dorthin und merkt danach vor', async () => {
+	it('merkt mit einem Klick vor und nennt es am Treffer', async () => {
 		const seite = await oeffneKatalog();
-		await suche(seite);
+		await oeffneSuche(seite);
 		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
-		expect(anfragen('POST')).toHaveLength(0);
-		expect(
-			seite.getByText('Mit deinen Zugangsdaten vom Schulportal, um „Tschick“ vorzumerken')
-		).toBeTruthy();
-		await meldeAn(seite);
 
 		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
-		await waitFor(() => expect(zeilen(seite)[0]).toBe('T Tschick Wartet seit: 01.12.2026'));
-		expect(anfragen('POST')).toHaveLength(1);
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+		await seite.findByText('Vorgemerkt');
 		expect(seite.queryByRole('button', { name: /vormerken/ })).toBeNull();
-		expect(seite.getByText('Vorgemerkt')).toBeTruthy();
-	});
-
-	it('vergisst das Buch, wenn jemand die Anmeldung wieder verlässt', async () => {
-		const seite = await oeffneKatalog();
-		await suche(seite);
-		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
-		await oeffneAusleihen(seite);
-		expect(anfragen('POST')).toHaveLength(0);
+		await waehle(seite, 'Deine Ausleihen');
+		expect(zeilen(seite)[0]).toBe('T Tschick Wartet seit: 01.12.2026');
+		expect(anfragen('POST')).toHaveLength(1);
 	});
 
 	it('bleibt angemeldet auf der Suche, auch wenn der Server ablehnt', async () => {
 		const seite = await oeffneKatalog();
-		await suche(seite);
-		await oeffneAusleihen(seite);
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+		await oeffneSuche(seite);
 		const grund = 'Das Buch ist wieder da. Du kannst es in der Bibliothek ausleihen.';
 		server.vormerken = () => antwort({ error: grund }, 409);
 		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
@@ -523,9 +496,7 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 	it('nimmt den Klick auf das nächste Buch an, bevor das erste vorgemerkt ist', async () => {
 		server.treffer = TREFFER.map((t) => ({ ...t, vormerkbar: true }));
 		const seite = await oeffneKatalog();
-		await suche(seite);
-		await oeffneAusleihen(seite);
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+		await oeffneSuche(seite);
 		const knopf = (/** @type {string} */ titel) =>
 			seite.queryByRole('button', { name: `${titel} vormerken` });
 		const klicke = (/** @type {string} */ titel) =>
@@ -548,20 +519,41 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		expect(knopf('Momo')).toHaveProperty('disabled', false);
 	});
 
-	it('verlangt nach abgelaufener Anmeldung eine neue und merkt dann vor', async () => {
-		const seite = await oeffneKatalog();
-		await suche(seite);
-		await oeffneAusleihen(seite);
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+	/** Klickt auf „Vormerken“, wenn die Anmeldung am Server abgelaufen ist. @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
+	async function merkeAbgelaufenVor(seite) {
+		await oeffneSuche(seite);
 		server.tokenGilt = false;
 		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
-		expect((await seite.findByRole('alert')).textContent).toBe(
+		expect((await seite.findByRole('alert')).textContent?.trim()).toBe(
 			'Du bist abgemeldet. Melde dich bitte neu an.'
 		);
-
 		server.tokenGilt = true;
+	}
+
+	it('verlangt nach abgelaufener Anmeldung eine neue, merkt dann vor und zeigt es', async () => {
+		const seite = await oeffneKatalog();
+		await merkeAbgelaufenVor(seite);
+		await seite.findByText('Mit deinen Zugangsdaten vom Schulportal, um „Tschick“ vorzumerken');
+
 		await meldeAn(seite);
 		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
+		expect(offenerReiter(seite)).toBe('Deine Ausleihen');
+		await waitFor(() => expect(zeilen(seite)[0]).toBe('T Tschick Wartet seit: 01.12.2026'));
+	});
+
+	it.each([
+		['geht', verlasseSeite],
+		['fünf Minuten nichts tut', () => vi.advanceTimersByTimeAsync(ABMELDEN_NACH_MS)]
+	])('vergisst das Buch, wenn das Kind nach abgelaufener Anmeldung %s', async (_, gehe) => {
+		const seite = await oeffneKatalog();
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		await merkeAbgelaufenVor(seite);
+		await gehe();
+		expect(seite.getByText('Zum Katalog mit deinen Zugangsdaten vom Schulportal')).toBeTruthy();
+
+		await kommeHinein(seite);
+		expect(offenerReiter(seite)).toBe('Bücher suchen');
+		expect(anfragen('POST'), 'nur der abgelaufene Versuch').toHaveLength(1);
 	});
 
 	it.each([
@@ -580,8 +572,7 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 					await seite.findByRole('alert');
 				}
 			);
-			await meldeAn(seite);
-			await seite.findByRole('heading', { name: 'Mia Muster, Klasse 07A' });
+			await kommeHinein(seite);
 			expect(anfragen('POST')).toHaveLength(1);
 		}
 	);
@@ -605,9 +596,7 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 			}
 		];
 		const seite = await oeffneKatalog();
-		await suche(seite);
-		await oeffneAusleihen(seite);
-		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
+		await oeffneSuche(seite);
 
 		expect(seite.getByText('Abholbereit bis: 22.12.2026')).toBeTruthy();
 		expect(seite.queryByRole('button', { name: 'Tschick vormerken' })).toBeNull();
@@ -640,10 +629,12 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		await waitFor(() => expect(bestaetigungStore.anfrage).toBeNull());
 		expect(anfragen('DELETE')).toHaveLength(0);
 
+		within(zeile).getByRole('button', { name: 'Vormerkung löschen' }).focus();
 		await loesche();
 		bestaetigungStore.antworten(true);
 		await waitFor(() => expect(meldung()).toBe('Vormerkung gelöscht'));
 		expect(anfragen('DELETE').map(([url]) => url)).toEqual([`${KONTO}/vormerkungen/v1`]);
 		expect(seite.queryByText('Tschick')).toBeNull();
+		expect(document.activeElement, 'der Fokus bleibt auf der Seite').not.toBe(document.body);
 	});
 });

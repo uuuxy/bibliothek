@@ -49,7 +49,7 @@
 			pfad: '/katalog',
 			name: 'Katalog (OPAC)',
 			wer: daten.schuelerkonto_aktiv
-				? 'für Schüler, Eltern und Kollegium; unter „Deine Ausleihen“ melden sich Schüler an'
+				? 'für Schüler, mit den Zugangsdaten vom Schulportal'
 				: 'für Schüler, Eltern und Kollegium, ohne Anmeldung'
 		},
 		{

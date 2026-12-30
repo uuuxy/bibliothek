@@ -1,24 +1,25 @@
 # Schülerkonto | schuelerkonto | person
-> Schüler sehen im Katalog ihre eigenen Bücher, verlängern sie und merken selbst vor
+> Schüler melden sich im Katalog an, sehen ihre eigenen Bücher, verlängern sie und merken selbst vor
 ## Eigene Bücher ansehen | Katalog › Deine Ausleihen | -
-~ Schülerkonto, Schüler, Übersicht, eigene Ausleihen ansehen, Schulportal, Anmeldung, zu Hause, zuhause
-> Auch Schüler haben eine Übersicht: Im Katalog sehen sie, was sie ausgeliehen haben und bis wann.
+~ Schülerkonto, Schüler, Übersicht, eigene Ausleihen ansehen, Schulportal, Anmeldung, anmelden, einloggen, Katalog, zu Hause, zuhause
+> Der Katalog beginnt mit der Anmeldung. Danach sucht ein Kind darin und sieht, was es ausgeliehen hat und bis wann.
 @ karte schuelerkonto
 @ kopf Das sieht ein Kind
-- Deine Ausleihen: Hier meldet es sich mit Benutzername und Passwort vom Schulportal an.
-- Abmelden: Abgemeldet ist auch, wer die Seite schließt, neu lädt oder fünf Minuten nichts eingibt.
+- Abmelden: Daneben steht, wer angemeldet ist. Abgemeldet ist auch, wer die Seite schließt, neu lädt oder fünf Minuten nichts eingibt.
+- Deine Ausleihen: Die eigenen Bücher. Unter „Bücher suchen“ geht es zurück zur Suche.
 - Vorgemerkt: Bücher, auf die es wartet. Bei „Abholbereit bis“ liegt das Buch im Abholfach.
 - Vormerkung löschen: Der Papierkorb an der Zeile.
 - Ausgeliehen: Was es hat und bis wann. Die nächste Rückgabe steht oben.
 - Verlängern: Steht an jedem Buch, das länger bleiben darf. Sonst steht dort der Grund.
-* Das Schülerkonto geht auch von zu Hause.
-* Die Schule schaltet es ein unter Einstellungen › Ausleihe & Fristen.
+* Es gelten Benutzername und Passwort vom Schulportal, auch zu Hause.
+* Nur Schüler kommen hinein. Lehrkräfte suchen in „Mein Portal“.
+* Die Schule schaltet das Schülerkonto ein unter Einstellungen › Ausleihe & Fristen. Ist es aus, öffnet der Katalog für alle ohne Anmeldung.
 ## Ein Buch selbst verlängern | Katalog › Deine Ausleihen | -
 ~ Schülerkonto, Schüler, Kind, Verlängerung, Frist, länger behalten, wie oft, wie lange
 > Ein Kind verlängert im Katalog selbst, so oft und um so viele Tage, wie die Schule es einstellt.
 @ klick selbstverlaengern
-1. Das Kind öffnet „Deine Ausleihen“ und meldet sich mit Benutzername und Passwort vom Schulportal an.
-2. Es klickt am Buch auf „Verlängern“. Der Tag in der Zeile ändert sich.
+1. Das Kind meldet sich im Katalog mit Benutzername und Passwort vom Schulportal an.
+2. Es öffnet „Deine Ausleihen“ und klickt am Buch auf „Verlängern“. Der Tag in der Zeile ändert sich.
 * Ab Werk sind es zweimal 21 Tage. Ändern lässt es sich unter Einstellungen › Ausleihe & Fristen. Bei 0 fehlt der Knopf, und nur die Theke verlängert.
 * Wartet ein anderes Kind auf das Buch, geht es nicht. Auch nicht, wenn es schon überfällig ist.
 * Schulbücher und Geräte verlängert nur die Theke. Ist das Kind gesperrt, steht auch nur „nur an der Theke verlängerbar“ da, nicht der Grund.
@@ -28,14 +29,15 @@
 ~ Schülerkonto, Schüler, Vormerkung, reservieren, Reservierung
 > Ist ein Buch verliehen, merkt ein Kind es im Katalog selbst vor.
 @ klick selbstvormerken
-1. Das Kind sucht im Katalog das Buch.
-2. Es klickt darunter auf „Vormerken“. Der Knopf steht nur da, wenn kein Exemplar frei ist.
-3. Es meldet sich mit Benutzername und Passwort vom Schulportal an.
+1. Das Kind meldet sich im Katalog mit Benutzername und Passwort vom Schulportal an.
+2. Es sucht das Buch.
+3. Es klickt darunter auf „Vormerken“. Der Knopf steht nur da, wenn kein Exemplar frei ist.
 * Ein Kind kann höchstens so viele Bücher vormerken, wie es ausleihen darf.
 * Kommt das Buch zurück, meldet es die Theke wie jede Vormerkung. Das Kind sieht dann „Abholbereit bis“.
-## Ein Kind kommt nicht hinein | Katalog › Deine Ausleihen | -
+## Ein Kind kommt nicht hinein | Katalog | -
 ~ Schülerkonto, Schüler, Anmeldung geht nicht, Passwort, einschalten
 > Was die Meldung heißt und was dann hilft.
-! „Deine Ausleihen“ fehlt: Die Schule schaltet es ein unter Einstellungen › Ausleihe & Fristen.
-! Wir finden dich nicht eindeutig in der Leserdatei: Das Kind fehlt in der Leserdatei, Name oder Klasse stehen dort anders als im Schulportal, oder zwei Kinder haben denselben Namen. Sieh in der Leserdatei nach.
+! Der Katalog öffnet ohne Anmeldung, und „Deine Ausleihen“ fehlt: Das Schülerkonto ist aus. Die Schule schaltet es ein unter Einstellungen › Ausleihe & Fristen.
+! Wir finden dich nicht eindeutig in der Leserdatei: Das Kind fehlt in der Leserdatei, Name oder Klasse stehen dort anders als im Schulportal, oder zwei Kinder haben denselben Namen. Sieh in der Leserdatei nach. Auch eine Lehrkraft liest das, für sie gibt es „Mein Portal“.
 ! Benutzername oder Passwort stimmt nicht: Es gelten die Zugangsdaten vom Schulportal. Die Bibliothek kann sie nicht ändern. Stimmen sie, hilft es oft, sich einmal an einem Schulrechner anzumelden.
+! Zu viele fehlgeschlagene Anmeldungen: Nach fünf falschen Versuchen wartet das Kind 15 Minuten. Kommen aus demselben Netz 50 falsche Versuche zusammen, warten dort alle.

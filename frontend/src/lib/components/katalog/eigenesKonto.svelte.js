@@ -29,16 +29,16 @@ export function erzeugeEigenesKonto() {
 	let fehler = $state('');
 	/** Die Bücher, die gerade vorgemerkt werden: je Buch, denn der Klick auf das nächste gilt schon. */
 	const merktVor = new SvelteSet();
-	/** Ob „Deine Ausleihen“ offen ist, angemeldet oder nicht. */
+	/** Welcher Reiter offen ist: „Deine Ausleihen“ oder „Bücher suchen“. */
 	let offen = $state(false);
-	/** Das Buch, für das sich jemand erst anmeldet. @type {Buch | null} */
+	/** Das Buch, bei dem die Anmeldung abgelaufen war; nach der neuen wird es vorgemerkt. @type {Buch | null} */
 	let vorhaben = $state.raw(null);
 	/** Zählt jede Anmeldung und jedes Verlassen: Eine Antwort von davor gilt dem Nächsten nicht. */
 	let besuch = 0;
 	/** Zählt die Abrufe des Kontos: Es gilt der jüngste, auch wenn der davor später antwortet. */
 	let abruf = 0;
 
-	function abmelden() {
+	function vergiss() {
 		token = '';
 		konto = null;
 		fehler = '';
@@ -48,11 +48,16 @@ export function erzeugeEigenesKonto() {
 		bestaetigungStore.antworten(false);
 	}
 
-	/** Auch die offene Anmeldung geht zu: Was dort steht, gilt dem Nächsten am Rechner nicht. */
+	/** Der Nächste beginnt wieder bei „Bücher suchen“. */
+	function abmelden() {
+		vergiss();
+		offen = false;
+	}
+
+	/** Meldet ab und bricht eine laufende Anmeldung ab: Ihre späte Antwort gälte dem Nächsten am Rechner. */
 	function beende() {
 		besuch++;
 		abmelden();
-		offen = false;
 		laeuft = false;
 		// „Vorgemerkt für …“ nennt den Namen.
 		for (const { id } of snackbars.toasts) snackbars.removeToast(id);
@@ -63,7 +68,7 @@ export function erzeugeEigenesKonto() {
 		const gesendet = token;
 		const res = await frage(gesendet, pfad, anfrage);
 		if (res.status === 401 && token === gesendet) {
-			abmelden();
+			vergiss();
 			fehler = 'Du bist abgemeldet. Melde dich bitte neu an.';
 		}
 		return res;
@@ -100,15 +105,9 @@ export function erzeugeEigenesKonto() {
 		if (konto && vorhaben) await merkeVor(vorhaben);
 	}
 
-	/** @param {Buch} buch */
-	function verlangeAnmeldung(buch) {
-		vorhaben = buch;
-		offen = true;
-	}
-
-	/** Merkt das Buch vor; wer nicht angemeldet ist, meldet sich erst an. @param {Buch} buch */
+	/** Merkt das Buch vor. @param {Buch} buch */
 	async function merkeVor(buch) {
-		if (!konto) return verlangeAnmeldung(buch);
+		if (!konto) return;
 		vorhaben = null;
 		if (merktVor.has(buch.id)) return;
 		merktVor.add(buch.id);
@@ -122,7 +121,10 @@ export function erzeugeEigenesKonto() {
 			if (gegangen()) return;
 			if (res.status === 401) {
 				// Abgelaufen, nicht abgemeldet: Nach der neuen Anmeldung geht es mit dem Buch weiter.
-				if (fehler) verlangeAnmeldung(buch);
+				if (fehler) {
+					vorhaben = buch;
+					offen = true;
+				}
 				return;
 			}
 			if (!res.ok) throw new Error(grund);
@@ -183,12 +185,9 @@ export function erzeugeEigenesKonto() {
 		get offen() {
 			return offen;
 		},
-		/** Wer die Anmeldung verlässt, bricht sie ab: Ihre späte Antwort gälte dem Nächsten. @param {boolean} ja */
+		/** @param {boolean} ja */
 		zeige(ja) {
-			if (laeuft && !ja) return beende();
 			offen = ja;
-			vorhaben = null;
-			fehler = '';
 		},
 		anmelden,
 		abmelden,

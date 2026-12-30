@@ -6,6 +6,8 @@ import { schule } from '../../stores/schule.svelte.js';
 
 // „Neu eingetroffen“, womit der Katalog öffnet, am Bauteil der ganzen Seite.
 
+const KONTO = '/api/public/schuelerkonto';
+
 /** @param {string} titel @param {object} [mehr] */
 const buch = (titel, mehr) => ({
 	id: titel,
@@ -23,6 +25,7 @@ const antwort = (daten, status = 200) => new Response(JSON.stringify(daten), { s
 let server;
 
 beforeEach(() => {
+	document.cookie = 'csrf_token=probe';
 	vi.useFakeTimers();
 	server = {
 		konto: false,
@@ -34,6 +37,9 @@ beforeEach(() => {
 		vi.fn(async (/** @type {string} */ url) => {
 			if (url === '/api/public/opac/neu') return server.neu();
 			if (url.startsWith('/api/public/opac/suche')) return server.suche();
+			if (url === `${KONTO}/anmelden`) return antwort({ token: 'tok-mia' });
+			if (url === KONTO)
+				return antwort({ name: 'Mia Muster', klasse: '07A', ausleihen: [], vormerkungen: [] });
 			return antwort({ name: 'Testschule', schuelerkonto: server.konto });
 		})
 	);
@@ -126,14 +132,21 @@ describe('Katalog, solange niemand sucht', () => {
 		expect(abrufe(), 'nach dem Verlassen fragt niemand mehr').toHaveLength(vorher);
 	});
 
-	it.each([
-		['bietet mit Schülerkonto das Vormerken an', true, 1],
-		['bietet ohne Schülerkonto kein Vormerken an', false, 0]
-	])('%s', async (_, konto, knoepfe) => {
-		server.konto = konto;
+	it('bietet das Vormerken erst nach der Anmeldung am Schülerkonto an', async () => {
 		server.neu = () => antwort([buch('Momo', { verfuegbar: 0, vormerkbar: true })]);
+		const offen = await oeffne();
+		expect(ueberschriften(offen)).toEqual(['Neu eingetroffen', 'Momo']);
+		expect(offen.queryByRole('button', { name: 'Momo vormerken' })).toBeNull();
+		offen.unmount();
+
+		server.konto = true;
 		const seite = await oeffne();
-		expect(seite.queryAllByRole('button', { name: 'Momo vormerken' })).toHaveLength(knoepfe);
+		for (const feld of ['Benutzername', 'Passwort'])
+			await fireEvent.input(seite.getByLabelText(feld), { target: { value: 'mia' } });
+		await fireEvent.click(seite.getByRole('button', { name: 'Anmelden' }));
+		await warte();
+		expect(ueberschriften(seite)).toEqual(['Neu eingetroffen', 'Momo']);
+		expect(seite.getByRole('button', { name: 'Momo vormerken' })).toBeTruthy();
 	});
 
 	it('nennt am verliehenen Buch den Tag, an dem es zurück sein soll', async () => {

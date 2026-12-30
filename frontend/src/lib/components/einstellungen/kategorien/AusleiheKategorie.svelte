@@ -112,11 +112,13 @@
 			Abgänger leihen. Das ist spätestens am letzten Schultag vor den Sommerferien fällig.
 		</p>
 		<p>
-			Mit dem Schülerkonto steht im Katalog neben der Suche „Deine Ausleihen“. Wer sich dort mit den
-			Zugangsdaten vom Schulportal anmeldet, sieht die eigenen Bücher mit dem Tag der Rückgabe und
-			merkt vor, was gerade verliehen ist, höchstens so viele Bücher, wie „Max. Ausleihen“ erlaubt.
-			Kommt eins zurück, liegt es wie jede Vormerkung im Abholfach. Die Leserakte findet das
-			Programm über Name und Klasse; passt keine eindeutig, bittet es in die Bibliothek.
+			Mit dem Schülerkonto beginnt der Katalog mit der Anmeldung. Wer dort die Zugangsdaten vom
+			Schulportal eingibt, sucht, sieht unter „Deine Ausleihen“ die eigenen Bücher mit dem Tag der
+			Rückgabe und merkt vor, was gerade verliehen ist, höchstens so viele Bücher, wie „Max.
+			Ausleihen“ erlaubt. Kommt eins zurück, liegt es wie jede Vormerkung im Abholfach. Die
+			Leserakte findet das Programm über Name und Klasse; passt keine eindeutig, bittet es in die
+			Bibliothek. Eltern und Lehrkräfte kommen dann nicht mehr in den Katalog; Lehrkräfte suchen in
+			„Mein Portal“.
 		</p>
 		<p>
 			Ihre Bücher verlängern Schüler dort selbst, so oft und um so viele Tage, wie hier eingetragen,

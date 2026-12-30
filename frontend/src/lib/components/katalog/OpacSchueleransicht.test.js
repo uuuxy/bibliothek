@@ -59,13 +59,13 @@ const inTagen = (tage) => {
 	tag.setDate(tag.getDate() + tage);
 	return formatDatum(tag);
 };
-const MIA = { name: 'Mia Muster, Klasse 6b' };
+const MIA = 'Mia Muster, Klasse 6b';
 
 const HINWEIS = 'Nur zur Demo, im normalen Programm nicht zu sehen';
 
 async function oeffneAnmeldung() {
 	const seite = render(OpacSuche);
-	await fireEvent.click(await seite.findByRole('tab', { name: 'Deine Ausleihen' }));
+	await seite.findByLabelText('Benutzername');
 	return seite;
 }
 
@@ -80,7 +80,8 @@ async function meldeAn(seite, zugang = 'demo') {
 async function oeffneAnsicht() {
 	const seite = await oeffneAnmeldung();
 	await meldeAn(seite);
-	await seite.findByRole('heading', MIA);
+	await seite.findByText(MIA);
+	await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
 	return seite;
 }
 
@@ -93,14 +94,15 @@ const zeile = (seite, titel) =>
 		.trim();
 
 describe('Schüleransicht', () => {
-	it('nennt unter der Anmeldung den Demo-Zugang; er öffnet die Seite eines erfundenen Kindes', async () => {
+	it('nennt unter der Anmeldung den Demo-Zugang; er öffnet, auch groß geschrieben, die Seite eines erfundenen Kindes', async () => {
 		const seite = await oeffneAnmeldung();
 		expect(seite.getByText('Benutzername demo, Passwort demo')).toBeTruthy();
 		expect(seite.getByText(HINWEIS)).toBeTruthy();
 		expect(seite.queryByText('Demo mit erfundenen Daten')).toBeNull();
-		await meldeAn(seite);
-		await seite.findByRole('heading', MIA);
+		await meldeAn(seite, 'Demo');
+		await seite.findByText(MIA);
 		expect(seite.getByText('Demo mit erfundenen Daten')).toBeTruthy();
+		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
 		expect(zeile(seite, 'Der Herr der Ringe')).toContain(`Wartet seit: ${inTagen(-4)}`);
 		expect(zeile(seite, 'Gregs Tagebuch')).toContain(`Zurück bis ${inTagen(9)}`);
 		expect(zeile(seite, 'Die Wilden Hühner')).toContain(`Zurück bis ${inTagen(16)}`);
@@ -146,23 +148,15 @@ describe('Schüleransicht', () => {
 		}
 		await fireEvent.click(seite.getByRole('button', { name: 'Abmelden' }));
 		await meldeAn(seite);
-		await seite.findByRole('heading', MIA);
+		await fireEvent.click(await seite.findByRole('tab', { name: 'Deine Ausleihen' }));
+		expect(zeile(seite, 'Gregs Tagebuch')).toBeTruthy();
 		expect(seite.queryByRole('heading', { name: 'Vorgemerkt' }), 'sie bleiben weg').toBeNull();
-	});
-
-	it('merkt das Buch vor, für das sich jemand mit dem Demo-Zugang anmeldet, auch groß geschrieben', async () => {
-		const seite = render(OpacSuche);
-		await seite.findByRole('tab', { name: 'Deine Ausleihen' });
-		await fireEvent.input(seite.getByRole('searchbox'), { target: { value: 'Tschick' } });
-		await fireEvent.click(await seite.findByRole('button', { name: 'Tschick vormerken' }));
-		await meldeAn(seite, 'Demo');
-		await vi.waitFor(() => expect(zeile(seite, 'Tschick')).toContain('Wartet seit'));
 	});
 
 	it('nimmt nach dem Abmelden den Hinweis aus dem Kopf und zeigt wieder die Anmeldung', async () => {
 		const seite = await oeffneAnsicht();
 		await fireEvent.click(seite.getByRole('button', { name: 'Abmelden' }));
-		expect(seite.getByText('Mit deinen Zugangsdaten vom Schulportal')).toBeTruthy();
+		expect(seite.getByText('Zum Katalog mit deinen Zugangsdaten vom Schulportal')).toBeTruthy();
 		expect(seite.queryByText('Demo mit erfundenen Daten')).toBeNull();
 	});
 
@@ -180,7 +174,7 @@ describe('An den Server geht die Anmeldung', () => {
 		await seite.findByRole('alert');
 		const anmeldungen = abruf.mock.calls.filter(([url]) => url.endsWith('/anmelden'));
 		expect(anmeldungen).toHaveLength(1);
-		expect(seite.queryByRole('heading', MIA)).toBeNull();
+		expect(seite.queryByText(MIA)).toBeNull();
 	};
 
 	it('an einer Schule, auch mit „demo“; vom Demo-Zugang steht dort nichts', async () => {

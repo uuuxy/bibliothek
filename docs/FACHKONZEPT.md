@@ -1623,12 +1623,13 @@ Drei Adressen sind bewusst **vor** dem Login-Zweig eingehängt (`App.svelte`): S
 dass jemand angemeldet ist, und sie liefern Titeldaten, am verliehenen Buch dazu den Tag der Rückgabe — nie
 Ausleiher, nie Namen, nie Klassen (Nachweis: `docs/PII_MATRIX.de.md`, Zeilen zu `/api/public/opac/suche`,
 `/api/public/opac/neu`, `/api/monitor/slides`, `/api/public/bestellung/*`). Eigene Angaben zeigt nur das Schülerkonto im
-Katalog, nach einer Anmeldung (§16.4). Keine der drei Seiten hat einen Menüpunkt; ihre
+Katalog; ist es eingeschaltet, beginnt er mit der Anmeldung (§16.4). Keine der drei Seiten hat einen Menüpunkt; ihre
 Adressen stehen unter _Einstellungen → Erreichbarkeit & Alarme_ zum Kopieren.
 
 ### 16.1 Katalog (OPAC) — `/katalog`
 
-Für Schülerinnen, Schüler, Eltern und Kollegium: Suche nach Titel, Autor, ISBN, Schlagwort, Reihe oder
+Für Schülerinnen, Schüler, Eltern und Kollegium, mit eingeschaltetem Schülerkonto nur für Schüler nach der
+Anmeldung (§16.4): Suche nach Titel, Autor, ISBN, Schlagwort, Reihe oder
 Fremdsprache (die eine Titelsuche des Programms, `repository.sqlTitelTrifft`; ein Verweis findet sein Schlagwort, §13;
 `internal/api/portal/opac.go`), Trefferkarte mit Cover, Reihe, Sprache (nur am Buch, das nicht rein
 deutsch ist) und „N von M verfügbar"; am Cover steht „Verfügbar“, „Ausgeliehen“ oder, wenn alle Exemplare gesperrt
@@ -1720,19 +1721,23 @@ Etiketten und bestätigt; der Token steht im Pfad und wird deshalb nie protokoll
 
 ### 16.4 Schülerkonto — „Deine Ausleihen“ im Katalog
 
-Schüler sehen im Katalog ihre Ausleihen mit dem Tag der Rückgabe, verlängern sie und merken selbst vor.
-Es ist keine eigene Seite: Neben „Bücher suchen“ steht der Reiter „Deine Ausleihen“
+Schüler melden sich im Katalog an, sehen ihre Ausleihen mit dem Tag der Rückgabe, verlängern sie und
+merken selbst vor. Es ist keine eigene Seite: Neben „Bücher suchen“ steht der Reiter „Deine Ausleihen“
 (`frontend/src/lib/components/katalog/`, `internal/api/portal/schuelerkonto.go`).
 
 - **Einschalten:** _Einstellungen → Ausleihe & Fristen → Schülerkonto im Katalog_
   (`schuelerkonto_aktiv`), ab Werk aus. Ohne Verzeichnisdienst (`LDAP_URL`) ist der Schalter
-  verschlossen und das Schülerkonto aus. Dann zeigt der Katalog keine Reiter, und die Türen antworten
-  404.
-- **Suchen braucht keine Anmeldung.** Sie kommt erst mit „Deine Ausleihen“ oder „Vormerken“; das
-  gewählte Buch ist danach vorgemerkt, ohne zweiten Klick. Die Anmeldung nennt es („… um „Tschick“
-  vorzumerken“).
-- **Anmeldung** mit Benutzername und Passwort des Schulportals am Verzeichnisdienst der Schule. Das
-  Programm legt dafür kein Konto an und speichert weder Passwort noch Zeitpunkt.
+  verschlossen und das Schülerkonto aus. Dann ist der Katalog für alle offen und zeigt keine Reiter, und
+  die Türen antworten 404.
+- **Der Katalog beginnt mit der Anmeldung.** Vorher steht dort nichts, auch keine Suche; danach geht alles
+  ohne neue Abfrage. Das ist ein Weg für alle: Erst suchen und sich zum Vormerken doch anmelden, wären zwei.
+  Der Preis: Wer sein Passwort nicht weiß, sucht hier nicht, und Eltern und Kollegium kommen nicht hinein.
+  Lehrkräfte suchen in „Mein Portal“ (§4.2). Sagt der Server nicht, ob es das Schülerkonto gibt, öffnet der
+  Katalog ohne Anmeldung.
+- **Anmeldung** mit Benutzername und Passwort des Schulportals am Verzeichnisdienst der Schule, auf derselben
+  Seite wie beim Personal (`components/auth/AnmeldeKarte.svelte`). Das Programm legt dafür kein Konto an
+  und speichert weder Passwort noch Zeitpunkt. Läuft sie nach einer Stunde beim Vormerken ab, nennt die neue
+  das Buch („… um „Tschick“ vorzumerken“) und merkt es danach vor, ohne zweiten Klick.
 - **Zuordnung über Name und Klasse:** Eine gemeinsame Kennung haben Verzeichnisdienst und Leserdatei
   nicht, ein Geburtsdatum liefert er nicht. Unter den aktiven Schülern mit dem Nachnamen muss genau
   einer passen (`service.FindeSchuelerkonto`). Die Vornamen sind gleich, oder eine Seite lässt weitere
@@ -1780,13 +1785,14 @@ Es ist keine eigene Seite: Neben „Bücher suchen“ steht der Reiter „Deine 
 - **Keine Nachricht an das Kind:** „Abholbereit bis …“ steht unter „Deine Ausleihen“ und am Treffer der
   Suche.
 - **Rechner für alle:** Abgemeldet ist, wer auf „Abmelden“ klickt, die Seite verlässt oder neu lädt oder
-  fünf Minuten nichts eingibt. Nach „Zurück“ steht deshalb kein Konto da. Nach den fünf Minuten geht
-  auch die offene Anmeldung zu, mit allem, was darin steht, und das gewählte Buch ist vergessen. Die
-  Meldung nach dem Vormerken nennt den Namen („Vorgemerkt für Mia Muster“).
+  fünf Minuten nichts eingibt. Der Nächste beginnt mit der Anmeldung und danach mit einer leeren Suche.
+  Nach den fünf Minuten sind auch halb ausgefüllte Felder leer, und ein Buch, bei dem die Anmeldung
+  ablief, ist vergessen. Oben und in der Meldung nach dem Vormerken steht der Name („Vorgemerkt für Mia
+  Muster“).
 - **Schüleransicht zum Vorführen:** Auf einem Server mit `SCHUELERANSICHT=true`
-  ([DEPLOYMENT.md](DEPLOYMENT.md)), ab Werk aus, steht unter der Anmeldung der Schüler ein Demo-Zugang
-  (Benutzername demo, Passwort demo), mit dem Satz, dass er im normalen Programm nicht zu sehen ist. Er
-  öffnet „Deine Ausleihen“ eines erfundenen Kindes; der Kopf trägt „Demo mit erfundenen Daten“.
+  ([DEPLOYMENT.md](DEPLOYMENT.md)), ab Werk aus, beginnt der Katalog immer mit der Anmeldung. Darunter
+  steht ein Demo-Zugang (Benutzername demo, Passwort demo), mit dem Satz, dass er im normalen Programm
+  nicht zu sehen ist. Er öffnet den Katalog als erfundenes Kind; der Kopf trägt „Demo mit erfundenen Daten“.
   Verlängern und Vormerken gehen, aber es antwortet der Browser, auch auf die Anmeldung
   (`frontend/src/lib/components/katalog/beispielkonto.js`): Zum Server geht nur die Suche des offenen
   Katalogs, und neu geladen ist alles wie am Anfang. Jeder andere Zugang geht wie sonst an den

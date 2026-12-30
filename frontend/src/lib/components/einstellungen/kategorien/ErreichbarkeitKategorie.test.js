@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/svelte';
 import ErreichbarkeitKategorie from './ErreichbarkeitKategorie.svelte';
 
-// Am Katalog steht, wer ihn wie benutzt. Mit dem Schülerkonto wäre „ohne Anmeldung“ nur die halbe Auskunft.
+// Am Katalog steht, wer ihn wie benutzt: Mit dem Schülerkonto beginnt er mit der Anmeldung.
 describe('ErreichbarkeitKategorie, öffentliche Seiten', () => {
 	const beimKatalog = (/** @type {Record<string, any>} */ daten) =>
 		render(ErreichbarkeitKategorie, { daten })
@@ -11,7 +11,7 @@ describe('ErreichbarkeitKategorie, öffentliche Seiten', () => {
 
 	it('nennt die Anmeldung der Schüler, sobald das Schülerkonto an ist', () => {
 		expect(beimKatalog({ schuelerkonto_aktiv: true })).toBe(
-			'für Schüler, Eltern und Kollegium; unter „Deine Ausleihen“ melden sich Schüler an'
+			'für Schüler, mit den Zugangsdaten vom Schulportal'
 		);
 	});
 

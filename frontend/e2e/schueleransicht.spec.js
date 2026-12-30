@@ -27,14 +27,19 @@ test('Schüleransicht: Der Demo-Zugang im Schüler-Login öffnet die Seite eines
 
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/katalog');
-	await page.getByRole('tab', { name: 'Deine Ausleihen' }).click();
 	await expect(page.getByText('Benutzername demo, Passwort demo')).toBeInViewport({ ratio: 1 });
 	await expect(page.getByText('im normalen Programm nicht zu sehen')).toBeInViewport({ ratio: 1 });
+	// Vor der Anmeldung ist vom Katalog nichts zu sehen.
+	await expect(page.getByLabel('Benutzername')).toBeFocused();
+	await expect(page.getByRole('searchbox')).toHaveCount(0);
+	await expect(page.getByRole('tab')).toHaveCount(0);
 	await page.getByLabel('Benutzername').fill('demo');
 	await page.getByLabel('Passwort').fill('demo');
 	await page.getByRole('button', { name: 'Anmelden' }).click();
-	await expect(page.getByRole('heading', { name: 'Mia Muster, Klasse 6b' })).toBeVisible();
-	await expect(page.getByText('Demo mit erfundenen Daten')).toBeInViewport({ ratio: 1 });
+	await expect(page.getByRole('searchbox')).toBeFocused();
+	for (const text of ['Mia Muster, Klasse 6b', 'Demo mit erfundenen Daten'])
+		await expect(page.getByText(text)).toBeInViewport({ ratio: 1 });
+	await page.getByRole('tab', { name: 'Deine Ausleihen' }).click();
 
 	const tagebuch = page.getByRole('listitem').filter({ hasText: 'Gregs Tagebuch' });
 	await expect(tagebuch).toContainText(/noch\s2.mal/);
@@ -43,7 +48,7 @@ test('Schüleransicht: Der Demo-Zugang im Schüler-Login öffnet die Seite eines
 
 	// Neu geladen ist abgemeldet, wie im Schülerkonto. Nichts davon stand je am Server.
 	await page.reload();
-	await expect(page.getByRole('tab', { name: 'Bücher suchen', selected: true })).toBeVisible();
+	await expect(page.getByLabel('Benutzername')).toHaveValue('');
 	await expect(page.getByText('Demo mit erfundenen Daten')).toHaveCount(0);
 	expect(amServer).toEqual([]);
 });
@@ -59,5 +64,6 @@ test('Schüleransicht: Ohne den Schalter am Server steht nirgends etwas von eine
 	await page.goto('/katalog');
 	expect(await (await schule).json()).toMatchObject({ schueleransicht: false });
 	await expect(page.getByText('DSGVO-konform')).toBeVisible();
+	await expect(page.getByRole('searchbox')).toBeVisible();
 	await expect(page.getByRole('tab')).toHaveCount(0);
 });

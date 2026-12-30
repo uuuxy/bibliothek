@@ -184,12 +184,10 @@ test('OPAC: Am Handy stehen zwei Bücher nebeneinander, und jeder Text steht gan
 		})
 	);
 	await page.goto('/katalog');
-	await page.getByRole('tab', { name: 'Deine Ausleihen' }).click();
 	await page.getByLabel('Benutzername').fill('probe');
 	await page.getByLabel('Passwort', { exact: true }).fill('probe');
 	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
-	await expect(page.getByRole('heading', { name: 'Probe Kind' })).toBeVisible();
-	await page.getByRole('tab', { name: 'Bücher suchen' }).click();
+	await expect(page.getByText('Probe Kind, Klasse 07A')).toBeInViewport({ ratio: 1 });
 	await page.getByPlaceholder('Titel, Autor oder ISBN eingeben …').fill(`Handyautorin ${s}`);
 	await expect(page.getByText('3 Treffer', { exact: true })).toBeVisible();
 	await expect(page.getByText('Abholbereit bis: 04.03.2099')).toBeVisible();
@@ -269,7 +267,7 @@ test('OPAC: LMF-Schulbücher bleiben aus dem öffentlichen Katalog heraus', asyn
 
 // Die Anmeldung des Personals im selben Browser geht den Katalog nichts an: Ihre Sperre nach
 // Inaktivität nähme sonst auch hier jeden Klick weg, und niemand sähe, warum.
-test('OPAC: „Deine Ausleihen“ geht auch auf, wenn das Personal im selben Browser gesperrt ist', async ({
+test('OPAC: Die Schüler-Anmeldung geht auch auf, wenn das Personal im selben Browser gesperrt ist', async ({
 	page
 }) => {
 	await uiLogin(page);
@@ -286,8 +284,9 @@ test('OPAC: „Deine Ausleihen“ geht auch auf, wenn das Personal im selben Bro
 		});
 	});
 	await page.goto('/katalog');
-	await page.getByRole('tab', { name: 'Deine Ausleihen' }).click();
-	await expect(page.getByLabel('Benutzername')).toBeVisible();
+	await page.getByLabel('Benutzername').fill('probe');
+	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await expect(page.getByText('Bitte dein Passwort eintragen')).toBeVisible();
 });
 
 // Die Uhr der Anwendung endet mit ihrer Seite. Ohne die der öffentlichen Seite öffnete „Zurück“ sie
