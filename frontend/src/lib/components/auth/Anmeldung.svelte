@@ -1,10 +1,6 @@
 <script>
 	import { authStore } from '../../stores/authStore.svelte.js';
-	import Ladekreis from '../ui/Ladekreis.svelte';
-	import Button from '../ui/Button.svelte';
-	import Feld from '../ui/Feld.svelte';
-	import logoUrl from '../../../assets/logo.png';
-	import { scanSchutz } from '../../utils/scanErkennung.js';
+	import AnmeldeKarte from './AnmeldeKarte.svelte';
 	import { holeTrotzBremse } from '../../utils/anfrageBremse.js';
 
 	// Ein Scan im Passwortfeld ginge als Anmeldeversuch zum Server und zählte als Fehlversuch.
@@ -76,62 +72,32 @@
 	});
 </script>
 
-<main class="min-h-screen flex items-center justify-center p-6 bg-surface">
-	<form
-		onsubmit={absenden}
-		{@attach scanSchutz(beiScan)}
-		class="w-full max-w-md p-8 rounded-3xl bg-surface-container-lowest shadow-level1 flex flex-col items-center space-y-6 animate-fade-in no-print"
-	>
-		<img src={logoUrl} alt="Bibliosys" class="w-24 h-24 object-contain" />
-		<div class="text-center space-y-1.5">
-			<h2 class="text-title-medium text-on-surface">Anmelden</h2>
-			<p class="text-sm text-on-surface-variant">
-				{ldap ? 'Mit den Zugangsdaten deiner Schule' : 'Mit den Zugangsdaten deiner Schul-E-Mail'}
-			</p>
-		</div>
-		<!-- Die Beschriftung steht über dem Feld wie in jeder Maske: Ein Platzhalter verschwände beim
-		     Tippen, und M3 verlangt „Label text should always be visible". -->
-		<div class="w-full space-y-4">
-			<Feld
-				id="login-email"
-				{etikett}
-				type={freiesFeld ? 'text' : 'email'}
-				autocomplete={freiesFeld ? 'username' : 'email'}
-				autocapitalize="none"
-				spellcheck="false"
-				bind:value={authStore.loginEmail}
-				ungueltig={emailFehlt}
-				hint={emailHinweis}
-			/>
-			<Feld
-				id="login-password"
-				etikett="Passwort"
-				type="password"
-				autocomplete="current-password"
-				bind:value={authStore.loginPassword}
-				ungueltig={passwortFehlt}
-				hint={passwortFehlt ? 'Bitte dein Passwort eintragen' : ''}
-			/>
-		</div>
-		<Button type="submit" size="lg" disabled={authStore.isLoggingIn} class="w-full sm:w-auto">
-			{#if authStore.isLoggingIn}
-				<Ladekreis size="sm" farbe="aktuell" />
-				Anmelden …
-			{:else}
-				Anmelden
-			{/if}
-		</Button>
-		{#if authStore.loginError}
-			<p role="alert" class="text-body-small-emphasized text-error animate-slide-up">
-				{authStore.loginError}
-			</p>
-		{/if}
-		{#if authStore.abmeldeHinweis}
-			<!-- Bleibt stehen bis zur nächsten Anmeldung: Ein Toast wäre nach Sekunden weg, und
-			     der Hinweis gilt, solange die Sitzung am Server noch nicht gesperrt ist. -->
-			<p role="status" class="text-body-small-emphasized text-error text-center">
-				{authStore.abmeldeHinweis}
-			</p>
-		{/if}
-	</form>
-</main>
+<AnmeldeKarte
+	untertitel={ldap
+		? 'Mit den Zugangsdaten deiner Schule'
+		: 'Mit den Zugangsdaten deiner Schul-E-Mail'}
+	bind:name={authStore.loginEmail}
+	bind:passwort={authStore.loginPassword}
+	namensfeld={{
+		id: 'login-email',
+		etikett,
+		type: freiesFeld ? 'text' : 'email',
+		autocomplete: freiesFeld ? 'username' : 'email',
+		ungueltig: emailFehlt,
+		hint: emailHinweis
+	}}
+	passwortId="login-password"
+	{passwortFehlt}
+	laeuft={authStore.isLoggingIn}
+	fehler={authStore.loginError}
+	onsubmit={absenden}
+	onscan={beiScan}
+>
+	{#if authStore.abmeldeHinweis}
+		<!-- Bleibt stehen bis zur nächsten Anmeldung: Ein Toast wäre nach Sekunden weg, und
+		     der Hinweis gilt, solange die Sitzung am Server noch nicht gesperrt ist. -->
+		<p role="status" class="text-body-small-emphasized text-error text-center">
+			{authStore.abmeldeHinweis}
+		</p>
+	{/if}
+</AnmeldeKarte>
