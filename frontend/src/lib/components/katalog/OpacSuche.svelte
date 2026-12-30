@@ -106,7 +106,7 @@
 				<p class="text-sm text-on-surface-variant">Öffentlicher Medienkatalog</p>
 			</div>
 		</div>
-		{#if eigenes.istDemo}
+		{#if eigenes.konto?.demo}
 			<StatusChip text="Demo mit erfundenen Daten" />
 		{:else if schule.name && !mitKonto}
 			<StatusChip icon="verified_user" text="DSGVO-konform · Keine Namen sichtbar" />

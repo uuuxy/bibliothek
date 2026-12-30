@@ -6,7 +6,8 @@ import { erzeugeBeispielkonto, istDemoZugang } from './beispielkonto.js';
  * @typedef {{ id: string, titel_id: string, titel: string, isbn?: string, cover_url?: string,
  *   erstellt_am: string, status: string, bereitgestellt_bis?: string }} EigeneVormerkung
  * @typedef {import('../portal/AusleihListe.svelte').Ausleihe} Ausleihe
- * @typedef {{ name: string, klasse: string, vormerkungen: EigeneVormerkung[], ausleihen: Ausleihe[] }} Schuelerkonto
+ * @typedef {{ name: string, klasse: string, vormerkungen: EigeneVormerkung[], ausleihen: Ausleihe[],
+ *   demo?: boolean }} Schuelerkonto demo steht nur am Konto des erfundenen Kindes
  * @typedef {{ method?: string, daten?: object, buch?: Buch }} Anfrage buch ist beim Vormerken das ganze
  *   Buch: Zum Server geht nur seine Kennung, das Beispielkonto hat sonst keinen Titel
  */
@@ -14,7 +15,7 @@ import { erzeugeBeispielkonto, istDemoZugang } from './beispielkonto.js';
 const PFAD = '/api/public/schuelerkonto';
 
 /** Weist den Demo-Zugang aus; ein Token des Servers sieht anders aus. */
-export const DEMO_TOKEN = 'demo';
+const DEMO_TOKEN = 'demo';
 
 /**
  * Die Anfragen einer geöffneten Seite an das Schülerkonto. Dem Demo-Zugang antwortet das erfundene

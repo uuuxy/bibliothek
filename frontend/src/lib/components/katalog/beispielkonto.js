@@ -95,6 +95,7 @@ async function legeAn() {
 		noch_verlaengerbar: VERLAENGERUNGEN
 	};
 	return {
+		demo: true,
 		name: 'Mia Muster',
 		klasse: '6b',
 		ausleihen: [
