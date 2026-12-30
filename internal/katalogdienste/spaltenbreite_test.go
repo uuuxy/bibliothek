@@ -49,6 +49,7 @@ func TestSucheNachISBN_PasstInDieSpalten(t *testing.T) {
 	// Mit zwei Leerzeichen in Folge; die Datenbank speichert eins.
 	genau, genauRoh := strings.Repeat("ü", spaltenbreite-2)+" ü", strings.Repeat("ü", spaltenbreite-2)+"  ü"
 	werbung := strings.Repeat("Übung ", 50) + "Mathematik Klasse 7"
+	// Die Reihe heißt unten anders als der Verlag; eine gleichnamige lässt schon der Leser der DNB weg.
 
 	faelle := []struct {
 		name, dnb, google string
@@ -62,14 +63,14 @@ func TestSucheNachISBN_PasstInDieSpalten(t *testing.T) {
 		{
 			name: "die übrigen Angaben zu lang",
 			dnb: dnbAntwort(feld("100", "a", zuLang), feld("245", "a", "Wolkenkind"), feld("264", "b", zuLang),
-				feld("490", "a", zuLang)),
+				feld("490", "a", strings.Repeat("ö", spaltenbreite+1))),
 			erwartet: MetadatenErgebnis{Titel: "Wolkenkind"},
 		},
 		{
 			name: "genau so breit wie die Spalte",
 			dnb: dnbAntwort(feld("100", "a", genauRoh), feld("245", "a", genauRoh), feld("264", "b", genauRoh),
-				feld("490", "a", genauRoh)),
-			erwartet: MetadatenErgebnis{Titel: genau, Autor: genau, Verlag: genau, Reihe: genau},
+				feld("490", "a", strings.ReplaceAll(genauRoh, "ü", "ö"))),
+			erwartet: MetadatenErgebnis{Titel: genau, Autor: genau, Verlag: genau, Reihe: strings.ReplaceAll(genau, "ü", "ö")},
 		},
 		{
 			name:     "langer Untertitel von Google",
