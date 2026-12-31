@@ -108,7 +108,7 @@ func pruefeNachbuchMeldungenOffen(l Lage) Befund {
 		b.Stufe = StufeWarnung
 		b.Befund = betrag.Ganzzahl(n) + " Nachbuch-Meldungen sind seit mehr als zwei Wochen nicht quittiert"
 		b.Folge = "Ein umgebuchtes oder abgewiesenes Buch aus dem Offline-Betrieb hat niemand angesehen; die Beteiligten stehen mit Namen darin, ohne Frist"
-		b.Abhilfe = "Theke → Meldungen: jede Zeile prüfen und quittieren. Quittierte Meldungen löscht das System nach der Lesehistorie-Frist von selbst."
+		b.Abhilfe = "Im Hinweis am oberen Rand auf „Meldungen“ klicken, jede Zeile prüfen und auf „Erledigt“ klicken. Erledigte Meldungen löscht das System nach der Lesehistorie-Frist von selbst."
 		return b
 	}
 	b.Stufe = StufeOK

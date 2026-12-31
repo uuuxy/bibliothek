@@ -11,6 +11,7 @@
 - Reserviertes Buch im Regal: Steht unter Anfragen › Reservierungen, bis es jemand zurücklegt. Auch ohne das gibt die Theke das letzte Exemplar niemand anderem. {manage_vormerkungen}
 - Nicht abgeholtes Buch: Steht unter Anfragen › Reservierungen bei „Zurück ins Regal“, bis es jemand zurückstellt. Reserviert es vorher ein anderes Kind, bleibt es gleich für dieses Kind im Abholfach. {manage_vormerkungen}
 - Verlorenes Buch: Scannst du es, ist es wieder im Bestand, und eine unbezahlte Forderung ist storniert.
+- Gesuchtes Buch: Scannt es jemand an der Theke, ist die Meldung dazu unter Anfragen › Meldungen weg. {handle_reports}
 - Ersatzbetrag: Das Programm rechnet ihn aus dem Preis und bei Schulbüchern auch aus dem Alter. Du kannst ihn ändern. {report_damage}
 - Hinweis am Buch: Trägt ein Buch einen Hinweis, zum Beispiel „1 CD hinten im Buch“, zeigt ihn die Theke beim Ausleihen und bei der Rückgabe.
 - Warnzeile bei Schulbüchern: Hat das Kind das Buch schon, hat es sonst niemand in der Klasse oder ist es eine andere Auflage, blitzt die Theke orange. Ausgeliehen ist es trotzdem.
@@ -49,7 +50,6 @@
 - Bestellbedarf: Das Programm rechnet aus den Ausleihen, welche Schulbücher fürs nächste Schuljahr fehlen. Ein neues Lehrwerk steht erst nach seiner ersten Ausgabe da. Eine Reserve ist nicht eingerechnet. {view_orders}
 - Topf und Lieferant: Beim Bestellen schlägt das Programm den Topf nach der Art des Buchs vor und wählt den Hauptlieferanten. Du kannst beides ändern. {create_orders}
 - Bestätigung vom Händler: Bestätigt er über den Link in der Mail, steht die Bestellung auf „Bestätigt“. {view_orders}
-- Gesuchtes Buch: Scannt es jemand an der Theke, verschwindet die Meldung dazu. {handle_reports}
 - LMF-Plan: Das Programm schlägt die Reihenfolge der Klassen vor und verteilt sie auf Tage und Stunden. Wochenenden, Feiertage und freigehaltene Tage lässt es aus. {edit_lmf_plan}
 - LMF-Plan nach dem LUSD-Import: Neue Klassen kommen dazu, leere fallen heraus, solange der erste Termin frühestens morgen ist. {edit_lmf_plan}
 - Rückgabedatum beim Büchertausch: Mit dem Veröffentlichen gilt der Termin der Klasse als Rückgabedatum ihrer Schulbücher. {edit_lmf_plan}
