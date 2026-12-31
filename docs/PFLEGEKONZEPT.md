@@ -1,6 +1,6 @@
 # Pflegekonzept und Wartungshandbuch
 
-Stand: 30.12.2026 (Entwurf)
+Stand: 31.12.2026 (Entwurf)
 
 Dieses Dokument beantwortet zwei Fragen. Für die Schule und den Schulträger: Wer betreibt und
 pflegt das Programm, wie kommt eine Änderung auf den Server, und was geschieht, wenn die Pflege
@@ -227,8 +227,16 @@ Für die Entwicklung und für jeden, der sie übernimmt.
   Bau-Stufe. Abhilfe: `npm update` mit genau den gemeldeten Paketnamen; das ändert nur
   `package-lock.json`. Verlangt die neue Fassung ein Paket, das in `package.json` unter
   `overrides` steht, kommt dessen Name mit in den Befehl: Sonst lässt npm es auf der alten Fassung
-  und meldet nichts. Die Sammel-PRs von Dependabot heben direkte Pakete; ein gemeldetes Paket
-  aus dem Unterbaum ist darin nicht unbedingt enthalten.
+  und meldet nichts. Erlaubt das hereinziehende Paket die heile Fassung nicht (Dependabot: „cannot
+  update to the required version“), wird sie unter `overrides` gesetzt, nur für dieses Paket, so
+  `glob` für `workbox-build`; danach die gebaute Oberfläche vorher und nachher Byte für Byte
+  vergleichen. Abweichen darf dabei nur die Reihenfolge der Dateiliste in `sw.js`: Der Browser hält
+  dieselben Dateien vor. Welche Fassung heil ist, sagt die Liste im Repository des Pakets
+  (`gh api repos/isaacs/node-glob/security-advisories`): Sie nennt auch Hinweise, die GitHub noch
+  nicht verteilt hat. `glob` trägt `minimatch` fest eingebaut, und `npm audit` sieht diese Kopie
+  nicht; ihre Fassung steht in der `package-lock.json` von `isaacs/node-glob` unter dem Git-Tag der
+  Fassung. Die Sammel-PRs von Dependabot heben direkte Pakete; ein gemeldetes Paket aus dem
+  Unterbaum ist darin nicht unbedingt enthalten.
 - **Die Sicherheitsprüfung ist rot, am Stand hat sich nichts geändert (Go-Bibliothek).** Der
   Job „Docker – Trivy image scan" meldet Schwachstellen in einer Bibliothek, etwa
   `xuri/excelize`; govulncheck und Dependabot melden dabei nicht unbedingt etwas. Gibt es keine
