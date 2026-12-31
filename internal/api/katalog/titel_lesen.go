@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"unicode/utf8"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
@@ -24,7 +25,7 @@ func (t *Tueren) TitelListe() http.HandlerFunc {
 		fach := strings.TrimSpace(anfrageParameter.Get("subject"))
 
 		suchbegriff := strings.TrimSpace(strings.ToLower(anfrageParameter.Get("q")))
-		if len(suchbegriff) > 200 {
+		if utf8.RuneCountInString(suchbegriff) > 200 {
 			apierrors.AntworteFehlerMitMeldung(antwort, http.StatusBadRequest, "Der Suchbegriff ist zu lang, höchstens 200 Zeichen", nil)
 			return
 		}

@@ -235,6 +235,39 @@ func TestNormalisiereKlassenname(t *testing.T) {
 	}
 }
 
+// Ein Umlaut ist ein Zeichen, auch wenn er zwei Bytes belegt: Die Meldung nennt Zeichen.
+func TestLeseZielKlassen(t *testing.T) {
+	zwanzig := strings.Repeat("Ä", 20)
+	faelle := []struct {
+		name     string
+		namen    []string
+		erwartet []string
+		meldung  string
+	}{
+		{name: "ohne leere Namen, in der Schreibweise des Bestands", namen: []string{" 5a ", "", "  ", "10 B"}, erwartet: []string{"05a", "10B"}},
+		{name: "20 Umlaute", namen: []string{zwanzig}, erwartet: []string{zwanzig}},
+		{name: "21 Zeichen hinter einem gültigen Namen", namen: []string{"5A", zwanzig + "Ä"}, meldung: "Der Name einer Klasse hat höchstens 20 Zeichen"},
+		{name: "nur leere Namen", namen: []string{" ", ""}, meldung: "Bitte mindestens eine Klasse angeben"},
+		{name: "keine Namen", meldung: "Bitte mindestens eine Klasse angeben"},
+	}
+
+	for _, f := range faelle {
+		t.Run(f.name, func(t *testing.T) {
+			klassen, err := leseZielKlassen(f.namen)
+			meldung := ""
+			if err != nil {
+				meldung = err.Error()
+			}
+			if meldung != f.meldung {
+				t.Errorf("leseZielKlassen(%q): Meldung %q, erwartet %q", f.namen, meldung, f.meldung)
+			}
+			if diff := cmp.Diff(f.erwartet, klassen); diff != "" {
+				t.Errorf("leseZielKlassen(%q) weicht ab (-erwartet +ist):\n%s", f.namen, diff)
+			}
+		})
+	}
+}
+
 func TestKlassensatzGruppeLoeschen(t *testing.T) {
 	mock, err := pgxmock.NewPool()
 	if err != nil {

@@ -194,6 +194,18 @@ func TestTitelListe(t *testing.T) {
 			expectedBody:   `{"error":"Der Suchbegriff ist zu lang, höchstens 200 Zeichen"}`,
 		},
 		{
+			// Ein Umlaut ist ein Zeichen, auch wenn er zwei Bytes belegt.
+			name:    "Success - 200 Umlaute",
+			adresse: "/api/books?q=" + strings.Repeat("ä", 200),
+			setupMock: func(m pgxmock.PgxPoolIface) {
+				m.ExpectQuery("(?s)SELECT.*").
+					WithArgs("", 50000, strings.Repeat("ä", 200)).
+					WillReturnRows(pgxmock.NewRows([]string{"id"}))
+			},
+			expectedStatus: http.StatusOK,
+			expectedBody:   `[]`,
+		},
+		{
 			// Die Liste kennt keinen Filter nach Klasse mehr: Der Parameter wird nicht gelesen,
 			// auch kein unlesbarer Wert.
 			name:    "Success - gradeLevel wird nicht mehr gelesen",

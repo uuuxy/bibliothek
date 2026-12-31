@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"unicode/utf8"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
@@ -51,25 +52,10 @@ func (t *Tueren) aendereKlassensaetze(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var zielKlassen []string
-	for _, name := range eingabe.Klassen {
-		bereinigt := strings.TrimSpace(name)
-		if bereinigt != "" {
-			zielKlassen = append(zielKlassen, normalisiereKlassenname(bereinigt))
-		}
-	}
-
-	if len(zielKlassen) == 0 {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Bitte mindestens eine Klasse angeben", nil)
+	zielKlassen, err := leseZielKlassen(eingabe.Klassen)
+	if err != nil {
+		apierrors.AntworteFehler(w, http.StatusBadRequest, err)
 		return
-	}
-
-	// Klassennamen-Länge begrenzen (max. 20 Zeichen Schutz gegen Missbrauch)
-	for _, cn := range zielKlassen {
-		if len(cn) > 20 {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Der Name einer Klasse hat höchstens 20 Zeichen", nil)
-			return
-		}
 	}
 
 	// Umbenennen lässt sich sicher nur eine einzelne Klasse.
@@ -79,7 +65,7 @@ func (t *Tueren) aendereKlassensaetze(w http.ResponseWriter, r *http.Request) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Eine der Kennungen ist ungültig", nil)
 		return
 	}
-	err := t.titelAbfragen().AendereKlassensaetze(r.Context(), alterName, zielKlassen, eingabe.TitelIDs)
+	err = t.titelAbfragen().AendereKlassensaetze(r.Context(), alterName, zielKlassen, eingabe.TitelIDs)
 	if err != nil {
 		antworteKlassensatzFehler(w, "klassenbücher konnten nicht aktualisiert werden", fmt.Errorf("klassenbücher aktualisieren: %w", err))
 		return
@@ -117,6 +103,26 @@ func (t *Tueren) KlassensatzGruppeLoeschen() http.HandlerFunc {
 	}
 }
 
+// leseZielKlassen liest die Klassen einer Anfrage, für beide Türen, die ihnen Titel zuordnen: ohne
+// leere Namen und in der Schreibweise des Bestands. Die Länge zählt Zeichen, nicht Bytes, sonst
+// wäre ein Name mit Umlauten früher zu lang, als die Meldung sagt.
+func leseZielKlassen(namen []string) ([]string, error) {
+	var klassen []string
+	for _, name := range namen {
+		klasse := normalisiereKlassenname(strings.TrimSpace(name))
+		if utf8.RuneCountInString(klasse) > 20 {
+			return nil, apierrors.BadRequest("Der Name einer Klasse hat höchstens 20 Zeichen", nil)
+		}
+		if klasse != "" {
+			klassen = append(klassen, klasse)
+		}
+	}
+	if len(klassen) == 0 {
+		return nil, apierrors.BadRequest("Bitte mindestens eine Klasse angeben", nil)
+	}
+	return klassen, nil
+}
+
 func normalisiereKlassenname(name string) string {
 	name = strings.ReplaceAll(name, " ", "")
 	if len(name) > 0 && name[0] >= '1' && name[0] <= '9' {
@@ -146,31 +152,17 @@ func (t *Tueren) ordneKlassensaetzeZu(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var zielKlassen []string
-	for _, name := range eingabe.Klassen {
-		bereinigt := strings.TrimSpace(name)
-		if bereinigt != "" {
-			zielKlassen = append(zielKlassen, normalisiereKlassenname(bereinigt))
-		}
-	}
-
-	if len(zielKlassen) == 0 {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Bitte mindestens eine Klasse angeben", nil)
+	zielKlassen, err := leseZielKlassen(eingabe.Klassen)
+	if err != nil {
+		apierrors.AntworteFehler(w, http.StatusBadRequest, err)
 		return
-	}
-
-	for _, cn := range zielKlassen {
-		if len(cn) > 20 {
-			apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Der Name einer Klasse hat höchstens 20 Zeichen", nil)
-			return
-		}
 	}
 
 	if !alleUUIDs(eingabe.TitelIDs) {
 		apierrors.AntworteFehlerMitMeldung(w, http.StatusBadRequest, "Eine der Kennungen ist ungültig", nil)
 		return
 	}
-	err := t.titelAbfragen().OrdneTitelKlassenZu(r.Context(), zielKlassen, eingabe.TitelIDs)
+	err = t.titelAbfragen().OrdneTitelKlassenZu(r.Context(), zielKlassen, eingabe.TitelIDs)
 	if err != nil {
 		antworteKlassensatzFehler(w, "bücher konnten nicht hinzugefügt werden", fmt.Errorf("bücher der klasse hinzufügen: %w", err))
 		return
