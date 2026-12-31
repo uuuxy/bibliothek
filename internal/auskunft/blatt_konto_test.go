@@ -1,9 +1,12 @@
 package auskunft
 
 import (
+	"strings"
 	"testing"
 	"time"
 
+	"bibliothek/internal/pdf"
+	"bibliothek/internal/pdftest"
 	"bibliothek/internal/repository"
 
 	"github.com/google/go-cmp/cmp"
@@ -38,5 +41,29 @@ func TestDSGVOVorgaengeJeTag(t *testing.T) {
 	}
 	if diff := cmp.Diff(want, dsgvoVorgaengeJeTag(vorgaenge), cmp.AllowUnexported(dsgvoVorgangsZeile{})); diff != "" {
 		t.Errorf("dsgvoVorgaengeJeTag: Zeilen weichen ab (-erwartet +ist):\n%s", diff)
+	}
+}
+
+// Eine Lehrkraft reserviert Klassensätze, einzelne Bücher nur ein Schüler. Beides zählt das Blatt getrennt,
+// und keine Überschrift sagt „Reservierungen: 0“, während weiter unten welche stehen.
+func TestBlatt_KlassensaetzeSindKeineReserviertenBuecher(t *testing.T) {
+	a := Antwort{Zugangskonto: &repository.DSGVOZugangskonto{
+		Anfragen: []repository.DSGVOAnfrage{{Art: "klassensatz", Titel: "Momo", Klasse: "06B", Anzahl: 28}},
+	}}
+	roh, err := ErzeugeBlatt(a, pdf.SchuleInfo{Name: "Testschule"})
+	if err != nil {
+		t.Fatalf("ErzeugeBlatt: %v", err)
+	}
+	blatt := strings.Join(pdftest.Texte(t, roh), "\n")
+	for _, zeile := range []string{
+		"5. Reservierte Bücher: 0",
+		"Wünsche, Meldungen und Klassensatz-Reservierungen im Kollegiums-Portal: 1",
+	} {
+		if !strings.Contains(blatt, zeile) {
+			t.Errorf("auf dem Blatt fehlt %q", zeile)
+		}
+	}
+	if strings.Contains(blatt, " Reservierungen: ") {
+		t.Error("eine Überschrift sagt „Reservierungen“, ohne zu sagen, welche")
 	}
 }

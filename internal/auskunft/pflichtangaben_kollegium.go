@@ -52,7 +52,7 @@ func dsgvoVerarbeitungsangabenKollegium(f FristWerte) Verarbeitungsangaben {
 		},
 		Rechtsgrundlage: "Zugangskonto, Protokolle und Anfragen: Art. 6 Abs. 1 lit. e DSGVO i. V. m. § 83 HSchG; für Beschäftigte § 23 HDSIG zur Datenverarbeitung im Beschäftigungsverhältnis. " +
 			"Eigene Ausleihen: dieselben Grundlagen wie bei der Ausleihe an Schülerinnen und Schüler. Maßgeblich ist das Verzeichnis von Verarbeitungstätigkeiten der Schule.",
-		Empfaenger: "Keine Übermittlung an Dritte. Das Bibliothekspersonal der Schule sieht die eigenen Ausleihen sowie Wünsche, Meldungen und Reservierungen mit dem Namen der anfragenden Person; " +
+		Empfaenger: "Keine Übermittlung an Dritte. Das Bibliothekspersonal der Schule sieht die eigenen Ausleihen sowie Wünsche, Meldungen und Klassensatz-Reservierungen mit dem Namen der anfragenden Person; " +
 			"die Liste der Zugangskonten und die Protokolle sehen nur Personen, denen die Schule deren Verwaltung übertragen hat. Helfer an der Theke sehen vom Leserdatensatz nur Name, Art, Ausweisnummer, Sperrstatus und ob die Person ehemalig ist. " + dsgvoThekeRueckgabe,
 		Speicherdauer: "Ausleihvorgänge bleiben der Person zugeordnet: Schülerbücherei " + nachRueckgabe(f.LesehistorieTage) + ", Lernmittel " + nachRueckgabe(f.LernmittelTage) + "; danach automatisch getrennt. " +
 			"Bearbeitende Person einer Ausleihe nach 14 Tagen entfernt. Erledigte Wünsche, Meldungen und Klassensatz-Reservierungen: " + anliegen + ". " +

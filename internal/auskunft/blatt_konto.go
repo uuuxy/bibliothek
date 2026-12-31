@@ -33,7 +33,7 @@ func dsgvoKontoAbschnitt(b *pdf.AuskunftBlatt, k *repository.DSGVOZugangskonto) 
 	dsgvoZeile(b, "Zuletzt geändert", dsgvoZeit(k.AktualisiertAm))
 	dsgvoZeile(b, "Klassenleitung", strings.Join(k.Klassenleitungen, ", "))
 
-	b.ZeichneUnterabschnitt("Wünsche, Meldungen und Reservierungen im Kollegiums-Portal: " + betrag.Ganzzahl(len(k.Anfragen)))
+	b.ZeichneUnterabschnitt("Wünsche, Meldungen und Klassensatz-Reservierungen im Kollegiums-Portal: " + betrag.Ganzzahl(len(k.Anfragen)))
 	if len(k.Anfragen) == 0 {
 		dsgvoLeer(b)
 	}

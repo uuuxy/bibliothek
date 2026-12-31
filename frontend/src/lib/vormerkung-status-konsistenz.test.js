@@ -27,7 +27,9 @@ const schema = readFileSync(join(repoRoot, 'schema.sql'), 'utf8');
 const uiQuellen = [readFileSync(join(libDir, 'utils', 'vormerkungStand.js'), 'utf8')];
 const anzeigen = [
 	join('components', 'leserakte', 'LeserVormerkungenKarte.svelte'),
-	join('components', 'buchakte', 'BuchakteVormerkungen.svelte')
+	join('components', 'buchakte', 'BuchakteVormerkungen.svelte'),
+	join('components', 'katalog', 'OpacAusleihen.svelte'),
+	join('components', 'katalog', 'OpacTreffer.svelte')
 ];
 
 /** Liest die erlaubten Statuswerte aus chk_vormerkung_status. */

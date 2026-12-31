@@ -110,9 +110,9 @@
 				{/if}
 
 				<LeserakteReiter
+					leser={st.akte}
 					aktiv={st.aktiverReiter}
 					onwahl={(id) => (st.aktiverReiter = id)}
-					ausleihen={st.akte.entliehene_buecher?.length ?? 0}
 					gebuehren={offen.anzahl}
 				/>
 

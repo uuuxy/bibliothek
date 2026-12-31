@@ -81,6 +81,7 @@
 ~ geliehene Bücher, was hat der Schüler, was hat das Kind
 > Alle geliehenen Bücher mit Nummer und Rückgabe, darunter die Reservierungen.
 * Schüler sehen ihre Bücher und Reservierungen auch selbst, im Katalog unter „Deine Ausleihen“, wenn die Schule es eingeschaltet hat.
+* Bei Lehrkräften heißt der Reiter „Ausleihen“. Was sie für ihre Klassen reservieren, steht unter „Anfragen“ im Reiter „Klassensätze“.
 @ karte akteausleihen
 - Ausleihe verlängern: Um die übliche Leihfrist. {extend_loans}
 - Rückgabedatum ändern: Der Stift neben dem Datum. {extend_loans}
