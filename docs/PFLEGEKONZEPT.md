@@ -337,6 +337,12 @@ Für die Entwicklung und für jeden, der sie übernimmt.
   Bauteil einen benannten Knopf bekommen hat.** `getByLabel` und `getByRole` mit `name`
   vergleichen ohne `exact` eine Teilzeichenkette, Groß- und Kleinschreibung gleich: „Ende“ trifft
   auch „Kalender öffnen“, „OK“ jeden Tag des Oktobers. Abhilfe: `exact: true` an der Stelle.
+- **Ein Browser-Test mit gestellter Uhr (`page.clock`) ist in der CI selten rot, am Arbeitsplatz grün.**
+  `waitForResponse` endet mit dem Kopf der Antwort. Spult der Test dann vor, springt die Uhr, bevor die
+  Seite den Inhalt gelesen hat. Er wartet deshalb auf `finished()` der Antwort (`fristenGelesen` in
+  `e2e/sperre-scan.spec.js`) oder auf das, was danach zu sehen ist (`wechsleBis` in
+  `e2e/monitor-slideshow.spec.js`). Nachstellen lässt es sich mit einem Server, der den Inhalt ein paar
+  Millisekunden nach dem Kopf schickt.
 - **Ein Browser-Test, der die Lage eines Elements vor und nach einer Eingabe vergleicht, ist rot
   um wenige Pixel senkrecht.** `fill` rollt ein Feld am Fensterrand ins Bild; gemessen wurde
   davor. Abhilfe: vor der ersten Messung `scrollIntoViewIfNeeded()`.

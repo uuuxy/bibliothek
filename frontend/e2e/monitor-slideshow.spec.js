@@ -28,6 +28,19 @@ function folien(stand) {
 	};
 }
 
+/**
+ * Wechselt die Folie, bis der nachgeladene Stand da ist: Liest die Seite die Antwort erst nach dem
+ * Vorspulen, gilt er einen Wechsel später. Die Regel selbst prüft monitorTakt.test.js.
+ * @param {import('@playwright/test').Page} page
+ * @param {() => Promise<void>} istDa
+ */
+async function wechsleBis(page, istDa) {
+	await expect(async () => {
+		await page.clock.fastForward('00:15');
+		await istDa();
+	}).toPass({ timeout: 10_000 });
+}
+
 test('Monitor: ohne Login, holt sich nach gescheitertem Start die Daten und lädt alle fünf Minuten nach', async ({
 	page
 }) => {
@@ -64,8 +77,9 @@ test('Monitor: ohne Login, holt sich nach gescheitertem Start die Daten und läd
 	await page.clock.fastForward('05:00');
 	await dritterAbruf;
 	expect(abrufe, 'Nachladen im Fünf-Minuten-Takt').toBe(3);
-	await page.clock.fastForward('00:15');
-	await expect(page.getByText('Zweiter Stand').first()).toBeVisible();
+	await wechsleBis(page, () =>
+		expect(page.getByText('Zweiter Stand').first()).toBeVisible({ timeout: 1000 })
+	);
 });
 
 // Rotiert der Monitor überhaupt von selbst? Der frühere Smoke-Test konnte auch das
@@ -160,8 +174,9 @@ test('Monitor: Am Tag des LMF-Plans steht die Folie „Heute" vorn, in Fernsehgr
 	const abruf = page.waitForResponse('**/api/monitor/slides');
 	await page.clock.fastForward('04:00');
 	await abruf;
-	await page.clock.fastForward('00:15');
-	await expect(page.getByRole('button', { name: /anzeigen$/ })).toHaveCount(3);
+	await wechsleBis(page, () =>
+		expect(page.getByRole('button', { name: /anzeigen$/ })).toHaveCount(3, { timeout: 1000 })
+	);
 	await expect(page.getByRole('button', { name: /^Heute/ })).toHaveCount(0);
 	for (let i = 0; i < 3; i++) {
 		await expect(folie).not.toHaveText(/^Heute/);

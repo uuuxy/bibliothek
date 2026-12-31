@@ -36,16 +36,24 @@ async function tippe(page, ...nummern) {
 	}
 }
 
+/**
+ * Wartet nach Anmeldung und Entsperren auf die Fristen der Sperre: Mit ihnen beginnt die Uhr von vorn. Springt
+ * sie, solange nur der Kopf der Antwort da ist und nicht ihr Inhalt, wird die Sperre nicht fällig.
+ * @param {import('@playwright/test').Page} page
+ */
+async function fristenGelesen(page) {
+	const antwort = await page.waitForResponse(
+		(r) => new URL(r.url()).pathname === '/api/einstellungen/sitzung'
+	);
+	await antwort.finished();
+}
+
 test('Sperrbildschirm: ein Scan geht nicht als Passwort zum Server und drückt keinen Knopf', async ({
 	page
 }) => {
 	const versuche = zaehlePost(page, '/api/auth/entsperren');
 	await page.clock.install();
-	// Die Fristen kommen nach der Anmeldung vom Server und stellen die Uhr neu; erst danach
-	// läuft die Viertelstunde, die hier vorgespult wird.
-	const fristen = page.waitForResponse(
-		(r) => new URL(r.url()).pathname === '/api/einstellungen/sitzung'
-	);
+	const fristen = fristenGelesen(page);
 	await uiLogin(page);
 	await fristen;
 	await expect(page.getByPlaceholder(/scannen/i).first()).toBeVisible();
@@ -111,9 +119,7 @@ test.describe('mit dem Finger', () => {
 		page
 	}) => {
 		await page.clock.install();
-		const fristen = page.waitForResponse(
-			(r) => new URL(r.url()).pathname === '/api/einstellungen/sitzung'
-		);
+		const fristen = fristenGelesen(page);
 		await uiLogin(page);
 		await fristen;
 		const sperre = page.getByTestId('sperrbildschirm');
@@ -205,10 +211,7 @@ test('Antwortet der Server nicht, bleibt die Theke offen und sperrt erst, wenn e
 		await expect.poll(() => verliehenAn(erstes)).toBe(leser.id);
 		await page.locator('#sperre-passwort').focus();
 		await page.keyboard.type(ADMIN_PASSWORD, { delay: 90 });
-		// Mit der Antwort auf die Fristen beginnt die Uhr der Sperre von vorn; vorgespult wird erst danach.
-		const fristen = page.waitForResponse(
-			(r) => new URL(r.url()).pathname === '/api/einstellungen/sitzung'
-		);
+		const fristen = fristenGelesen(page);
 		await page.keyboard.press('Enter');
 		await fristen;
 		await expect(sperre).toHaveCount(0);
