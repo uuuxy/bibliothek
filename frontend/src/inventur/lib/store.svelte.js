@@ -69,8 +69,12 @@ export function beginneKatalogVorn() {
 	leereAuswahl();
 }
 
-/** Suchwort, Sicht und geöffneter Titel der Titel-Verwaltung; sie bleiben bis zum Abmelden. */
+/**
+ * Suchwort, Sicht und geöffneter Titel der Titel-Verwaltung; sie bleiben bis zum Abmelden. Holte die
+ * Theke einen Ausweis aus der Buchakte nicht ab, öffnete er sonst beim nächsten Konto seine Akte.
+ */
 export function vergissGesuchtes() {
+	appState.triggerStudentScan = '';
 	appState.searchQuery = '';
 	appState.bestandsAnsicht = 'mit';
 	appState.selectedBook = null;

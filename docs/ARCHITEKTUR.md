@@ -1909,6 +1909,10 @@ Der Hook vor dem Push sagt, was er übersprungen hat (Skip-Bilanz). Die Landkart
 
 *Oberfläche und Browser*
 
+- **Gegenprobe am Rückbau in Vitest:** Wer eine Datei über ein Vite-Plugin austauscht, statt sie zu
+  ändern, braucht `--fsModuleCache=false`. Sonst liefert `node_modules/.vitest-cache` die alte Fassung,
+  jeder Rückbau bleibt grün, und die ausgetauschte Fassung bleibt dort liegen. Zuerst ein Lauf ohne
+  Rückbau: Er muss grün sein.
 - Messende Browser-Tests warten auf die Daten (`frontend/e2e/messhilfe.js`); `networkidle` tritt
   nie ein, weil die Live-Leitung offen bleibt. `gehZu` wartet, bis das Gerüst der Seite steht, und
   belegt, dass die Seite blieb.

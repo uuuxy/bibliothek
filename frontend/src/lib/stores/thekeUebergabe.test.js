@@ -25,6 +25,21 @@ import { buecherstapel } from './buecherstapel.svelte.js';
 import { druckWarteschlange } from './druckWarteschlange.svelte.js';
 import { etikettenStore } from './etiketten.svelte.js';
 
+/** appState als gewöhnliches Objekt. @returns {Record<string, any>} */
+const stand = () => JSON.parse(JSON.stringify(appState));
+// So beginnt das Programm: gelesen, bevor ein Test etwas ändert.
+const ANFANG = stand();
+
+/**
+ * Derselbe Aufbau, jeder Wert ein anderer: 50 wird 51, '' wird '1', null und false werden 1.
+ * @param {any} wert
+ * @returns {any}
+ */
+const verstelle = (wert) =>
+	wert && typeof wert === 'object'
+		? Object.fromEntries(Object.entries(wert).map(([name, w]) => [name, verstelle(w)]))
+		: wert + 1;
+
 // Der Bedienerwechsel an der Theke.
 //
 // Die Omnibox-Stores sind Modul-Singletons: Sie überleben das Abmelden. Bis zum
@@ -55,7 +70,7 @@ describe('Theken-Übergabe', () => {
 
 	// Die Speicher hinter Mahnwesen und Medienkatalog überleben das Abmelden wie die der Theke. Hinter
 	// dem Inaktivitäts-Wächter arbeitet dieselbe Person weiter, dort bleiben sie.
-	it('Abmelden leert auch Mahnliste, Bescheide, Abgänger, Medienkatalog, Systematik, Berichte und Bestellungen', async () => {
+	it('Abmelden leert auch Mahnliste, Bescheide, Titelliste, Auswahl und Bücherstapel', async () => {
 		const kind = { schueler_id: 's1', name: 'Mia Muster', klasse: '05A', medien: [] };
 		vi.stubGlobal(
 			'fetch',
@@ -78,68 +93,35 @@ describe('Theken-Übergabe', () => {
 		await bescheideStore.lade();
 		const titel = erstelleTitelListe(() => 'mit');
 		await titel.lade();
-		appState.katalogReiter = 'admin';
-		appState.systematikReiter = 'faecher';
-		appState.systematikSignatur = 'Kri';
-		appState.berichteReiter = 'statistiken';
-		appState.statistikAuswahl.medientyp = 'lmf';
-		const gesucht = {
-			katalogSuche: 'Wetter',
-			systematikSuche: 'Krimi',
-			abgaengerFilter: { suche: 'Mia', klasse: '10a' },
-			mahnlisteGezeigt: 150,
-			anfragenReiter: 'meldungen',
-			bestellReiter: 'historie',
-			bestellhistorie: { topf: 'land', geoeffnet: 'o1', stand: 900 }
-		};
-		Object.assign(appState, gesucht);
-		appState.rennerFilter.suche = 'Momo';
 		schalteAuswahlUm(buch, 'Wetter');
 		await buecherstapel.scanne('B-1');
-		const offen = { searchQuery: 'Wetter', bestandsAnsicht: 'ohne', activeBookId: 'b1' };
-		const maskeAus = { reiter: 'catalog', ausAkte: true, akte: 'b1' };
-		Object.assign(appState, offen, { selectedBook: buch, bookToEdit: buch, maskeAus });
 
 		leerlaufSperre.thekeLeeren();
-		expect(appState).toMatchObject({ ...offen, selectedBook: buch, bookToEdit: buch, maskeAus });
-		expect(appState).toMatchObject({ ...gesucht, rennerFilter: { suche: 'Momo' } });
 		expect(namen()).toHaveLength(3);
-		expect([appState.katalogReiter, istGewaehlt(buch)]).toEqual(['admin', true]);
+		expect(istGewaehlt(buch)).toBe(true);
 		expect(buecherstapel.buecher).toHaveLength(1);
 		expect(titel.buecher).toHaveLength(1);
-		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual(['faecher', 'Kri']);
-		expect([appState.berichteReiter, appState.statistikAuswahl.medientyp]).toEqual([
-			'statistiken',
-			'lmf'
-		]);
 
 		authStore.handleLogout();
 		expect(namen()).toEqual([]);
-		expect(appState.katalogReiter).toBe('catalog');
 		expect([titel.buecher, titel.sichtLaedt]).toEqual([[], true]);
-		expect([appState.systematikReiter, appState.systematikSignatur]).toEqual(['signaturen', '']);
-		expect([appState.berichteReiter, appState.statistikAuswahl.medientyp]).toEqual([
-			'zugangsbuch',
-			''
-		]);
 		expect(istGewaehlt(buch)).toBe(false);
 		expect([buecherstapel.buecher, buecherstapel.auswahl.anzahl]).toEqual([[], 0]);
-		expect(appState.rennerFilter.suche).toBe('');
-		expect(appState).toMatchObject({
-			searchQuery: '',
-			katalogSuche: '',
-			systematikSuche: '',
-			abgaengerFilter: { suche: '', klasse: '' },
-			mahnlisteGezeigt: 50,
-			anfragenReiter: 'vormerkungen',
-			bestellReiter: 'bestellungen',
-			bestellhistorie: { topf: '', geoeffnet: null, stand: 0 },
-			bestandsAnsicht: 'mit',
-			activeBookId: null,
-			selectedBook: null,
-			bookToEdit: null,
-			maskeAus: null
-		});
+	});
+
+	// Geprüft wird, was im Speicher steht, nicht eine Aufzählung hier: Ein neues Feld, das beim
+	// Abmelden stehen bleibt, zeigte dem nächsten Konto sonst Suchwort oder Akte des vorigen.
+	it('Abmelden stellt jedes Feld von appState auf den Anfang, der Inaktivitäts-Wächter nicht', () => {
+		const verstellt = verstelle(ANFANG);
+		for (const feld of Object.keys(appState))
+			expect(verstellt[feld], `${feld} lässt sich hier nicht verstellen`).not.toEqual(ANFANG[feld]);
+		Object.assign(appState, verstellt);
+
+		leerlaufSperre.thekeLeeren();
+		expect(stand()).toEqual(verstellt);
+
+		authStore.handleLogout();
+		expect(stand()).toEqual(ANFANG);
 	});
 
 	// Beide liegen in App.svelte außerhalb der Anwendung. Über „Abmelden“ am Sperrbildschirm stünde die
