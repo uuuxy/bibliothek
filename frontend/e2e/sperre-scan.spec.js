@@ -205,7 +205,12 @@ test('Antwortet der Server nicht, bleibt die Theke offen und sperrt erst, wenn e
 		await expect.poll(() => verliehenAn(erstes)).toBe(leser.id);
 		await page.locator('#sperre-passwort').focus();
 		await page.keyboard.type(ADMIN_PASSWORD, { delay: 90 });
+		// Mit der Antwort auf die Fristen beginnt die Uhr der Sperre von vorn; vorgespult wird erst danach.
+		const fristen = page.waitForResponse(
+			(r) => new URL(r.url()).pathname === '/api/einstellungen/sitzung'
+		);
 		await page.keyboard.press('Enter');
+		await fristen;
 		await expect(sperre).toHaveCount(0);
 
 		// Wer inzwischen scannt, arbeitet weiter, auch wenn der Server zurückkommt.
