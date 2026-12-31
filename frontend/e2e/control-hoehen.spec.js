@@ -120,6 +120,7 @@ const MESSEN = () =>
 		}));
 
 test('Alle Eingabefelder stehen auf der 36-px-Grundlinie', async ({ page }) => {
+	test.setTimeout(300_000);
 	const anfragen = beobachteDatenanfragen(page);
 	const zaehle = async () => (await page.evaluate(MESSEN)).length;
 	await uiLogin(page);

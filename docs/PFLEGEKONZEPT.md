@@ -343,6 +343,12 @@ Für die Entwicklung und für jeden, der sie übernimmt.
   `e2e/helpers.js`) oder auf das, was danach zu sehen ist (`spuleBis` in
   `e2e/monitor-slideshow.spec.js`). Nachstellen lässt es sich mit einem Server, der den Inhalt ein paar
   Millisekunden nach dem Kopf schickt.
+- **Ein Browser-Test ohne gestellte Uhr ist in der CI selten rot, am Arbeitsplatz grün.** Er macht weiter,
+  bevor die Antwort auf der Seite steht: Er sieht die Buchung in der Datenbank und scannt dieselbe Nummer
+  noch einmal, oder er misst eine Seite, die noch leer ist. Abhilfe: auf das warten, was mit der Antwort
+  zu sehen ist. Nachstellen lässt es sich mit einem Vermittler vor dem Backend, der jede Antwort unter
+  `/api/` um 250 ms zurückhält: Ein Lauf der ganzen Suite zeigt so auf einmal, was die CI sonst einzeln
+  meldet. Ein Test, der alle Seiten abläuft, trägt eine eigene Zeitgrenze (`test.setTimeout`).
 - **Ein Browser-Test, der die Lage eines Elements vor und nach einer Eingabe vergleicht, ist rot
   um wenige Pixel senkrecht.** `fill` rollt ein Feld am Fensterrand ins Bild; gemessen wurde
   davor. Abhilfe: vor der ersten Messung `scrollIntoViewIfNeeded()`.

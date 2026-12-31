@@ -120,6 +120,8 @@ test('Am Handy stehen zwei Bücher nebeneinander, mit ganzer Signatur, und nicht
 		.locator('[data-kachel]')
 		.filter({ has: page.getByRole('heading', { level: 2, name: /^E2E-Raster / }) });
 	await expect(karten).toHaveCount(3);
+	// Mit ISBN steht der Platzhalter erst da, wenn die Suche nach einem Bild beantwortet ist.
+	await expect(karten.locator('[data-platzhalter]')).toHaveCount(3);
 	const signatur = karten.locator('[data-chip]').getByText('LMF Deu 7 / Bie');
 
 	for (const breite of [360, 390]) {

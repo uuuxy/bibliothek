@@ -1910,7 +1910,8 @@ Der Hook vor dem Push sagt, was er übersprungen hat (Skip-Bilanz). Die Landkart
 *Oberfläche und Browser*
 
 - Messende Browser-Tests warten auf die Daten (`frontend/e2e/messhilfe.js`); `networkidle` tritt
-  nie ein, weil die Live-Leitung offen bleibt. `gehZu` belegt, dass die Seite blieb.
+  nie ein, weil die Live-Leitung offen bleibt. `gehZu` wartet, bis das Gerüst der Seite steht, und
+  belegt, dass die Seite blieb.
 - Scanfelder werden getippt (`page.keyboard.type`, Enter), nicht gefüllt
   (`frontend/e2e/kiosk-scannerfokus.spec.js`).
 - Eine Spec räumt ab, was sie anlegt (`raeumtNachJedemFallAuf`); am Arbeitsplatz füllen Reste

@@ -531,6 +531,8 @@ const UMLEITUNGEN = {
 export async function gehZu(page, pfad) {
 	const { expect } = await import('@playwright/test');
 	await page.goto(pfad);
+	// Solange die Anwendung ihre Anmeldung prüft, steht jede Adresse, und die Seite ist leer.
+	await page.locator('main').first().waitFor();
 	await expect(
 		page,
 		`„${pfad}" hat nicht gehalten — die Anwendung ist woandershin gesprungen. ` +

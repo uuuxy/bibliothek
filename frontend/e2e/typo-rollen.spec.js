@@ -122,6 +122,7 @@ test.afterEach(() => {
 test('Lesetext liegt auf der M3-Skala (td 14, th 14, Knopf 14, h2/h3 16, Gewicht <= 700)', async ({
 	page
 }) => {
+	test.setTimeout(300_000);
 	const anfragen = beobachteDatenanfragen(page);
 	const zaehle = async () => (await page.evaluate(MESSE_TYPO)).geprueft;
 	await uiLogin(page);

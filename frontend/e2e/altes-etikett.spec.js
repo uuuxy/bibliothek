@@ -82,13 +82,17 @@ test.describe.serial('Ein altes Etikett, von dem nur die gedruckte Nummer zu les
 		await expect(page.getByRole('row', { name: new RegExp(TITEL) })).toContainText(NUMMER);
 		await expect(page.getByText(STRICHCODE)).toHaveCount(0);
 
-		// Mit der Maus gewählt: zurückgegeben. Der nächste Scan landet ohne Klick im Feld.
+		// Mit der Maus gewählt: zurückgegeben. Der nächste Scan landet ohne Klick im Feld. Vor ihm muss die
+		// Antwort dastehen, gebucht ist früher: Bis dahin fällt dieselbe Nummer als Doppelscan weg.
+		const steht = (/** @type {string} */ text) => expect(page.getByText(text)).toBeVisible();
 		await tippeVonHand(page, NUMMER);
 		await buch.click();
-		await expect.poll(buchungen).toBe('1/1');
+		await steht(`„${TITEL}“ erfolgreich zurückgegeben`);
+		expect(buchungen()).toBe('1/1');
 		await expect(feld).toBeFocused();
 		await scanneWieScanner(page, STRICHCODE);
-		await expect.poll(buchungen).toBe('2/1');
+		await steht(`„${TITEL}“ ausgeliehen an Ada`);
+		expect(buchungen()).toBe('2/1');
 		await scanneWieScanner(page, STRICHCODE);
 		await expect.poll(buchungen).toBe('2/2');
 	});

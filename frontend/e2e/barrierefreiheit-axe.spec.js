@@ -96,7 +96,7 @@ function farben(n) {
 async function zurRuhe(page) {
 	// Kein networkidle (SSE hält die Leitung offen): Es reicht, dass das Gerüst steht
 	// und ein Frame gerendert wurde.
-	await page.locator('body').waitFor();
+	await page.locator('main').first().waitFor();
 	await page.waitForTimeout(400);
 }
 

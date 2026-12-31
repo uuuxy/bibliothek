@@ -61,7 +61,7 @@
 // Wer dieses Gate erweitert, erweitert die Öffnerliste — nicht die Regel.
 import { test, expect } from '@playwright/test';
 import { pfadJeBildschirm } from '../src/lib/routenTabelle.js';
-import { uiLogin } from './helpers.js';
+import { uiLogin, gehZu } from './helpers.js';
 
 /** Die Pfade der Routen-Tabelle — eine handgepflegte Liste veraltet still. */
 function routen() {
@@ -152,7 +152,7 @@ test.describe('Material 3: Bauform', () => {
 		/** @type {string[]} */
 		const meldungen = [];
 		for (const pfad of routen()) {
-			await page.goto(pfad);
+			await gehZu(page, pfad);
 			await page.waitForTimeout(600);
 			await zurRuhe(page);
 			const funde = await page.evaluate(FUNDE);
