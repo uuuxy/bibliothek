@@ -2660,7 +2660,7 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   zeigt dort hinein) und `frontend/src/lib/components/admin/` (Einstellungen).
 - **Abweichungen von Googles Regelwerk für Go:** Hilfsfunktionen in `cmd/server/`
   beenden das Programm an 13 Stellen selbst (`os.Exit`), statt den Fehler an `main` zu geben
-  (Best Practices, „Program initialization errors“); 47 Funktionen des Programms (ohne `cmd/` und
+  (Best Practices, „Program initialization errors“); 72 Funktionen des Programms (ohne `cmd/` und
   Prüfhilfen) haben sechs oder sieben Parameter; keine `Example…`.
 
 #### Bewusst nicht entschieden
