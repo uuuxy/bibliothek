@@ -73,7 +73,7 @@ await t('portalausleihen', async () => {
 const tag = (n) => new Date(Date.now() + n * 864e5).toISOString();
 const buch = (titel, bild) => ({ titel, cover_url: `/uploads/muster-${bild}.png` });
 const katalog = async ({ b, h, scale }, vormerkungen, danach = vormerkungen) => {
-	const konto = { name: 'Mia Sommer', klasse: '07A', vormerkungen, ausleihen: [{ ausleihe_id: 'a1', ist_geraet: false, rueckgabe_frist: tag(6), verlaengerbarkeit: 'moeglich', verlaengerungen: 0, noch_verlaengerbar: 2, ...buch('Kommissar Blau ermittelt', 'blau') }, { ausleihe_id: 'a2', ist_geraet: false, rueckgabe_frist: tag(17), verlaengerbarkeit: 'hoechstzahl', verlaengerungen: 2, noch_verlaengerbar: 0, ...buch('Der Wald im Winter', 'wald') }] };
+	const konto = { name: 'Mia Sommer', klasse: '07A', vormerkungen, ausleihen: [{ ausleihe_id: 'a1', barcode_id: 'B-40019', ist_geraet: false, rueckgabe_frist: tag(6), verlaengerbarkeit: 'moeglich', verlaengerungen: 0, noch_verlaengerbar: 2, ...buch('Kommissar Blau ermittelt', 'blau') }, { ausleihe_id: 'a2', barcode_id: 'B-40008', ist_geraet: false, rueckgabe_frist: tag(17), verlaengerbarkeit: 'hoechstzahl', verlaengerungen: 2, noch_verlaengerbar: 0, ...buch('Der Wald im Winter', 'wald') }] };
 	const c = await browser.newContext({ baseURL: BASIS, viewport: { width: b, height: h }, locale: 'de-DE', deviceScaleFactor: scale, serviceWorkers: 'block' }); const p = await c.newPage(); p.setDefaultTimeout(7000);
 	await p.route('**/api/public/schule', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, json: { ...(await a.json()), schuelerkonto: true } }); });
 	await p.route('**/api/public/schuelerkonto', (r) => r.fulfill({ json: konto }));

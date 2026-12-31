@@ -17,6 +17,7 @@ const antwort = (daten, status = 200) => new Response(JSON.stringify(daten), { s
 /** @param {string} titel @param {string} [verlaengerbarkeit] @param {object} [mehr] */
 const ausleihe = (titel, verlaengerbarkeit, mehr) => ({
 	ausleihe_id: `a-${titel}`,
+	barcode_id: `B-${titel}`,
 	titel,
 	ist_geraet: false,
 	rueckgabe_frist: FRIST,
@@ -100,33 +101,32 @@ describe('Deine Ausleihen: Verlängern', () => {
 			ausleihe('Einstellung 0')
 		]);
 		expect(zeilen(seite)).toEqual([
-			'Momo Zurück bis 13.01.2027 · noch 2-mal verlängerbar Verlängern',
-			'Krabat Zurück bis 13.01.2027 · ein anderes Kind wartet darauf',
-			'Ronja Zurück bis 13.01.2027 · schon 3-mal verlängert',
-			'Mathe Zurück bis 13.01.2027 · Schulbuch',
-			'Atlas Zurück bis 13.01.2027 · nur an der Theke verlängerbar',
-			'Emil Zurück bis 13.01.2027 · länger geht es vor den Ferien nicht',
-			'Pippi Zurück bis 03.02.2020 Überfällig',
-			'Einstellung 0 Zurück bis 13.01.2027'
+			'Momo Barcode B-Momo · Zurück bis 13.01.2027 · noch 2-mal verlängerbar Verlängern',
+			'Krabat Barcode B-Krabat · Zurück bis 13.01.2027 · ein anderes Kind wartet darauf',
+			'Ronja Barcode B-Ronja · Zurück bis 13.01.2027 · schon 3-mal verlängert',
+			'Mathe Barcode B-Mathe · Zurück bis 13.01.2027 · Schulbuch',
+			'Atlas Barcode B-Atlas · Zurück bis 13.01.2027 · nur an der Theke verlängerbar',
+			'Emil Barcode B-Emil · Zurück bis 13.01.2027 · länger geht es vor den Ferien nicht',
+			'Pippi Barcode B-Pippi · Zurück bis 03.02.2020 Überfällig',
+			'Einstellung 0 Barcode B-Einstellung 0 · Zurück bis 13.01.2027'
 		]);
 		expect(seite.getAllByRole('button', { name: /verlängern$/ })).toHaveLength(1);
-		// Ohne die geschützten Zeichen bräche die Zeile am Handy nach „noch 2-“ um.
+		// Ohne die geschützten Zeichen bräche die Zeile am Handy nach „Barcode“ oder „noch 2-“ um.
 		const [momo, , ronja] = seite.getAllByRole('listitem');
+		expect(momo.textContent).toContain('Barcode\u00a0B-Momo');
 		expect(momo.textContent).toContain('noch\u00a02\u2011mal\u00a0verlängerbar');
 		expect(ronja.textContent).toContain('schon\u00a03\u2011mal\u00a0verlängert');
 	});
 
-	it('fasst gleiche Titel zusammen, nur nicht, was sich verlängern lässt', async () => {
-		const zwei = (/** @type {string} */ titel, /** @type {string} */ stand) =>
-			['1', '2'].map((n) => ausleihe(titel, stand, { ausleihe_id: `a-${titel}-${n}` }));
-		const seite = await oeffneAusleihen([
-			...zwei('Momo', 'moeglich'),
-			...zwei('Mathe', 'schulbuch')
-		]);
+	it('zeigt zwei gleiche Bücher in zwei Zeilen, jedes mit seinem Barcode', async () => {
+		const seite = await oeffneAusleihen(
+			['B-00001', 'B-00002'].map((nr) =>
+				ausleihe('Mathe', 'schulbuch', { ausleihe_id: `a-${nr}`, barcode_id: nr })
+			)
+		);
 		expect(zeilen(seite)).toEqual([
-			'Momo Zurück bis 13.01.2027 · noch 2-mal verlängerbar Verlängern',
-			'Momo Zurück bis 13.01.2027 · noch 2-mal verlängerbar Verlängern',
-			'Mathe 2 Stück · Zurück bis 13.01.2027 · Schulbuch'
+			'Mathe Barcode B-00001 · Zurück bis 13.01.2027 · Schulbuch',
+			'Mathe Barcode B-00002 · Zurück bis 13.01.2027 · Schulbuch'
 		]);
 	});
 
@@ -149,8 +149,8 @@ describe('Deine Ausleihen: Verlängern', () => {
 		await waitFor(() => expect(knopf(seite, 'Momo')).toBeNull());
 
 		expect(zeilen(seite)).toEqual([
-			'Momo Zurück bis 03.02.2027 · schon 1-mal verlängert',
-			'Krabat Zurück bis 13.01.2027 · noch 2-mal verlängerbar Verlängern'
+			'Momo Barcode B-Momo · Zurück bis 03.02.2027 · schon 1-mal verlängert',
+			'Krabat Barcode B-Krabat · Zurück bis 13.01.2027 · noch 2-mal verlängerbar Verlängern'
 		]);
 		expect(snackbars.toasts.map((t) => t.message)).toEqual(['Verlängert bis 03.02.2027']);
 		const [url, optionen] = auftraege()[0];

@@ -16,8 +16,8 @@ import (
 
 // Die Türen des Schülerkontos im Katalog (/katalog, „Deine Ausleihen“). Ein Schüler sieht dort,
 // was er ausgeliehen und vorgemerkt hat, verlängert und merkt selbst vor. Seine Antworten tragen nur,
-// was er über sich braucht: keine Nummer eines Exemplars, keine Notiz der Bibliothek, keine Sperre
-// und keine Forderung.
+// was er über sich braucht: keine Notiz der Bibliothek, keine Sperre und keine Forderung. Den Barcode
+// nennt nur die Ausleihe, damit er das Buch vor sich wiedererkennt; eine Vormerkung hat kein Exemplar.
 
 // meldungSchuelerUnbekannt antwortet einem Schüler, dessen Passwort stimmt, zu dem die Leserdatei
 // aber keinen eindeutigen Leser hat.
@@ -78,6 +78,7 @@ type schuelerkontoAntwort struct {
 // schuelerAusleihe ist ein Buch oder Gerät, das der Schüler hat.
 type schuelerAusleihe struct {
 	AusleiheID     string    `json:"ausleihe_id"`
+	BarcodeID      string    `json:"barcode_id"`
 	Titel          string    `json:"titel"`
 	ISBN           string    `json:"isbn,omitempty"`
 	CoverURL       string    `json:"cover_url,omitempty"`
@@ -92,7 +93,7 @@ type schuelerAusleihe struct {
 
 func schuelerAusleiheAus(a service.EigeneAusleihe) schuelerAusleihe {
 	return schuelerAusleihe{
-		AusleiheID: a.AusleiheID, Titel: a.Titel, ISBN: a.ISBN, CoverURL: a.CoverURL,
+		AusleiheID: a.AusleiheID, BarcodeID: a.BarcodeID, Titel: a.Titel, ISBN: a.ISBN, CoverURL: a.CoverURL,
 		IstGeraet: a.IstGeraet, RueckgabeFrist: a.RueckgabeFrist,
 		Verlaengerbarkeit: a.Verlaengerbarkeit, Verlaengerungen: a.Verlaengerungen, NochVerlaengerbar: a.NochVerlaengerbar,
 	}

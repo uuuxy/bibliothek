@@ -12,6 +12,7 @@ let nummer = 0;
 /** @param {Record<string, any>} felder */
 const ausleihe = (felder) => ({
 	ausleihe_id: `a${nummer++}`,
+	barcode_id: `B-${nummer}`,
 	titel: 'Tschick',
 	isbn: '9783120000001',
 	cover_url: '/uploads/covers/tschick.webp',
@@ -46,8 +47,8 @@ describe('PortalAusleihen', () => {
 		expect(apiFetch).toHaveBeenCalledWith('/api/ausleihen/eigene');
 	});
 
-	// Ein Klassensatz kommt als 28 Ausleihen, jede mit ihrer Uhrzeit und womöglich mit einem anderen
-	// Buch dazwischen.
+	// Ein Klassensatz kommt als 28 Ausleihen, jede mit ihrer Uhrzeit und ihrem Barcode und womöglich
+	// mit einem anderen Buch dazwischen.
 	it('fasst gleiche Titel vom selben Tag zusammen, nicht über Tage oder Auflagen hinweg', async () => {
 		serverLiefert([
 			ausleihe({ ausgeliehen_am: '2026-12-01T09:15:00+01:00' }),

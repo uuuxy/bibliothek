@@ -40,8 +40,20 @@ beforeEach(() => {
 		treffer: TREFFER,
 		vormerkungen: [],
 		ausleihen: [
-			{ ausleihe_id: 'a1', titel: 'Krabat', ist_geraet: false, rueckgabe_frist: '2020-02-03' },
-			{ ausleihe_id: 'a2', titel: 'Tablet 3', ist_geraet: true, rueckgabe_frist: '2099-05-04' }
+			{
+				ausleihe_id: 'a1',
+				barcode_id: 'B-00012',
+				titel: 'Krabat',
+				ist_geraet: false,
+				rueckgabe_frist: '2020-02-03'
+			},
+			{
+				ausleihe_id: 'a2',
+				barcode_id: 'G-00003',
+				titel: 'Tablet 3',
+				ist_geraet: true,
+				rueckgabe_frist: '2099-05-04'
+			}
 		],
 		tokenGilt: true,
 		schule: () => null,
@@ -381,12 +393,12 @@ describe('Katalog mit Schülerkonto: Anmeldung', () => {
 });
 
 describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
-	it('zeigt die Bücher mit dem Tag der Rückgabe', async () => {
+	it('zeigt die Bücher mit Barcode und dem Tag der Rückgabe', async () => {
 		const seite = await oeffneKatalog();
 		await oeffneAusleihen(seite);
 		expect(zeilen(seite)).toEqual([
-			'K Krabat Zurück bis 03.02.2020 Überfällig',
-			'Tablet 3 Zurück bis 04.05.2099'
+			'K Krabat Barcode B-00012 · Zurück bis 03.02.2020 Überfällig',
+			'Tablet 3 Barcode G-00003 · Zurück bis 04.05.2099'
 		]);
 		expect(seite.queryByText('Reserviert')).toBeNull();
 	});

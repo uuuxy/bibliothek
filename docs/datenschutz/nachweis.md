@@ -62,8 +62,8 @@ Ist von einem Titel kein Exemplar frei, nennt der Katalog den Tag der nächsten 
 Buch hat.
 
 Schaltet die Schule das Schülerkonto ein (ab Werk aus), sehen Schüler im Katalog sich selbst: Name,
-Klasse, laufende Ausleihen mit Frist und der Zahl ihrer Verlängerungen, eigene Vormerkungen. Eine Sperre
-nennt es nicht. Sie melden sich mit den Zugangsdaten vom
+Klasse, laufende Ausleihen mit Barcode, Frist und der Zahl ihrer Verlängerungen, eigene Vormerkungen. Eine
+Sperre nennt es nicht. Sie melden sich mit den Zugangsdaten vom
 Schulportal am Verzeichnisdienst der Schule an; das Programm prüft dort Benutzername und Passwort, liest
 Name und Klasse und speichert nichts davon. Passt beides nicht zu genau einem Schüler, bleibt das Konto zu.
 Eine Lücke bleibt: Fehlt ein Kind in der Leserdatei und steht dort ein anderes mit demselben Namen in

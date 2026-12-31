@@ -3,14 +3,15 @@
 	 * @component AusleihListe
 	 * Was auf eine Person ausgeliehen ist: „Deine Ausleihen“ im Portal des Kollegiums und im
 	 * Schülerkonto des Katalogs. Gleiche Titel vom selben Tag stehen in einer Zeile, ein Klassensatz
-	 * wären sonst 28 gleiche; was sich verlängern lässt, steht für sich.
+	 * wären sonst 28 gleiche; im Schülerkonto steht jedes Buch für sich, mit seinem Barcode.
 	 *
-	 * @typedef {{ ausleihe_id: string, titel: string, isbn?: string, cover_url?: string,
-	 *   ist_geraet: boolean, ausgeliehen_am?: string, rueckgabe_frist?: string,
+	 * @typedef {{ ausleihe_id: string, barcode_id?: string, titel: string, isbn?: string,
+	 *   cover_url?: string, ist_geraet: boolean, ausgeliehen_am?: string, rueckgabe_frist?: string,
 	 *   verlaengerbarkeit?: string, verlaengerungen?: number, noch_verlaengerbar?: number }} Ausleihe
 	 * @prop {Ausleihe[]} ausleihen
-	 * @prop {boolean} [mitFrist] - nennt den Tag der Rückgabe statt des Tags der Ausleihe; ohne, weil
-	 *   Ausleihen an das Kollegium keine Frist haben
+	 * @prop {boolean} [mitFrist] - nennt den Barcode und den Tag der Rückgabe statt des Tags der
+	 *   Ausleihe; ohne, weil Ausleihen an das Kollegium keine Frist haben und sich sonst kein
+	 *   Klassensatz zusammenfassen ließe
 	 * @prop {(a: Ausleihe) => void} [onverlaengern] - im Schülerkonto: Der Knopf steht, wo der Server das
 	 *   Verlängern erlaubt, sonst der Grund
 	 */
@@ -25,7 +26,8 @@
 	let { ausleihen, mitFrist = false, onverlaengern = undefined } = $props();
 
 	/** Zu service.Verlaengerbarkeit; überfällig nennt schon der Chip. Geschützte Zeichen halten die
-	 * Zahl am Handy bei ihrem Wort. @type {Record<string, (a: Ausleihe) => string>} */
+	 * Zahl am Handy bei ihrem Wort, auch beim Barcode.
+	 * @type {Record<string, (a: Ausleihe) => string>} */
 	const VERLAENGERN = {
 		moeglich: (a) => `noch\u00a0${a.noch_verlaengerbar}\u2011mal\u00a0verlängerbar`,
 		anderer_wartet: () => 'ein anderes Kind wartet darauf',
@@ -41,7 +43,8 @@
 	const angabeZu = (a) => {
 		if (!mitFrist) return `seit ${formatDatum(a.ausgeliehen_am)}`;
 		const verlaengern = VERLAENGERN[a.verlaengerbarkeit ?? '']?.(a);
-		return `Zurück bis ${formatDatum(a.rueckgabe_frist)}${verlaengern ? ` · ${verlaengern}` : ''}`;
+		const zurueck = `Zurück bis ${formatDatum(a.rueckgabe_frist)}`;
+		return [`Barcode\u00a0${a.barcode_id}`, zurueck, verlaengern].filter(Boolean).join(' · ');
 	};
 
 	const zeilen = $derived.by(() => {
@@ -51,7 +54,6 @@
 			const angabe = angabeZu(ausleihe);
 			const gleiche = liste.find(
 				(z) =>
-					!laesstSichVerlaengern(ausleihe) &&
 					z.angabe === angabe &&
 					z.ausleihe.titel === ausleihe.titel &&
 					z.ausleihe.isbn === ausleihe.isbn &&

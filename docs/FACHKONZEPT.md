@@ -1774,9 +1774,10 @@ merken selbst vor. Es ist keine eigene Seite: Neben „Bücher suchen“ steht d
   Namensvetters, öffnet sich dessen Konto; ohne Geburtsdatum lässt sich das nicht erkennen. Als
   derselbe Name zählt dabei, was der Import gleichsetzt („Müller“ und „Mueller“, aber auch „Michael“
   und „Michal“).
-- **Sichtbar** sind Name, Klasse, die laufenden Ausleihen mit Frist und der Zahl ihrer Verlängerungen und
-  die eigenen Vormerkungen. Keine Forderung, keine Sperre, keine Bemerkung, keine Nummer eines Exemplars,
-  nichts Zurückgegebenes.
+- **Sichtbar** sind Name, Klasse, die laufenden Ausleihen mit Barcode, Frist und der Zahl ihrer
+  Verlängerungen und die eigenen Vormerkungen. Am Barcode erkennt das Kind, welches Buch gemeint ist; zwei
+  gleiche stehen deshalb in zwei Zeilen. An einer Vormerkung steht keiner: Zurückgelegt wird irgendein
+  Exemplar (§4.1). Keine Forderung, keine Sperre, keine Bemerkung, nichts Zurückgegebenes.
 - **Verlängern:** „Verlängern“ steht an der Zeile, wenn es geht, dazu „noch 2-mal verlängerbar“; sonst
   steht dort der Grund. Wie oft und um wie viele Tage, stellt die Schule ein (_Einstellungen → Ausleihe &
   Fristen_: `max_verlaengerungen_schueler`, Vorgabe 2, höchstens 20; `frist_verlaengerung_tage`, Vorgabe

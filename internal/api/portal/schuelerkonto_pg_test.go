@@ -106,7 +106,7 @@ func (f schuelerkontoFall) legeVerliehenAn(t *testing.T, titel, leserID string, 
 
 // kontoZeilen liest aus der Antwort, was die Seite in welcher Reihenfolge zeigt. Ein Feld, das hier
 // nicht steht, macht den Test rot: Die Antwort erscheint an Rechnern, die viele benutzen, und trägt
-// weder die Nummer eines Exemplars noch die Notiz der Bibliothek.
+// weder die Notiz der Bibliothek noch bei einer Vormerkung die Nummer eines Exemplars.
 func kontoZeilen(t *testing.T, rec *httptest.ResponseRecorder) (name, klasse string, ausleihen, vormerkungen []string) {
 	t.Helper()
 	type bild struct {
@@ -119,6 +119,7 @@ func kontoZeilen(t *testing.T, rec *httptest.ResponseRecorder) (name, klasse str
 		Ausleihen []struct {
 			bild
 			AusleiheID     string    `json:"ausleihe_id"`
+			BarcodeID      string    `json:"barcode_id"`
 			Titel          string    `json:"titel"`
 			IstGeraet      bool      `json:"ist_geraet"`
 			RueckgabeFrist time.Time `json:"rueckgabe_frist"`
@@ -143,7 +144,7 @@ func kontoZeilen(t *testing.T, rec *httptest.ResponseRecorder) (name, klasse str
 		t.Fatalf("Schülerkonto = %d, %v", rec.Code, err)
 	}
 	for _, a := range konto.Ausleihen {
-		ausleihen = append(ausleihen, a.Titel)
+		ausleihen = append(ausleihen, a.Titel+" "+a.BarcodeID)
 	}
 	for _, v := range konto.Vormerkungen {
 		vormerkungen = append(vormerkungen, v.Titel+" "+v.Status)
@@ -186,7 +187,7 @@ func TestSchuelerkonto_AnmeldenSehenVormerkenLoeschen(t *testing.T) {
 	if name != "Mia Muster" || klasse != "07A" {
 		t.Errorf("angemeldet ist %q, Klasse %q, erwartet Mia Muster, 07A", name, klasse)
 	}
-	if diff := cmp.Diff([]string{"Bald fällig", "Dazwischen fällig", "Später fällig"}, ausleihen); diff != "" {
+	if diff := cmp.Diff([]string{"Bald fällig BC-Bald fällig", "Dazwischen fällig BC-Dazwischen fällig", "Später fällig BC-Später fällig"}, ausleihen); diff != "" {
 		t.Errorf("Ausleihen (-erwartet +ist):\n%s", diff)
 	}
 	if len(vormerkungen) != 0 {
@@ -248,6 +249,7 @@ func TestSchuelerkonto_Verlaengern(t *testing.T) {
 	rec := verlaengere(ausleihe, inZehnTagen)
 	type zeile struct {
 		AusleiheID        string    `json:"ausleihe_id"`
+		BarcodeID         string    `json:"barcode_id"`
 		RueckgabeFrist    time.Time `json:"rueckgabe_frist"`
 		Verlaengerbarkeit string    `json:"verlaengerbarkeit"`
 		Verlaengerungen   int       `json:"verlaengerungen"`
@@ -262,7 +264,7 @@ func TestSchuelerkonto_Verlaengern(t *testing.T) {
 		t.Errorf("Frist in der Antwort %v, gespeichert %v, erwartet beide mindestens 21 Tage nach %v", got.RueckgabeFrist, neueFrist, inZehnTagen)
 	}
 	got.RueckgabeFrist = time.Time{}
-	if diff := cmp.Diff(zeile{AusleiheID: ausleihe, Verlaengerbarkeit: "moeglich", Verlaengerungen: 1, NochVerlaengerbar: 1}, got); diff != "" {
+	if diff := cmp.Diff(zeile{AusleiheID: ausleihe, BarcodeID: "BC-Verlängerbar", Verlaengerbarkeit: "moeglich", Verlaengerungen: 1, NochVerlaengerbar: 1}, got); diff != "" {
 		t.Errorf("Antwort (-erwartet +ist):\n%s", diff)
 	}
 

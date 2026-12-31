@@ -104,7 +104,7 @@ describe('Schüleransicht', () => {
 		expect(seite.getByText('Demo mit erfundenen Daten')).toBeTruthy();
 		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
 		expect(zeile(seite, 'Der Herr der Ringe')).toContain(`Wartet seit: ${inTagen(-4)}`);
-		expect(zeile(seite, 'Gregs Tagebuch')).toContain(`Zurück bis ${inTagen(9)}`);
+		expect(zeile(seite, 'Gregs Tagebuch')).toContain(`Barcode B-00412 · Zurück bis ${inTagen(9)}`);
 		expect(zeile(seite, 'Die Wilden Hühner')).toContain(`Zurück bis ${inTagen(16)}`);
 		expect(zeile(seite, 'Mathematik 6')).toMatch(/Zurück bis 23\.06\.\d{4} · Schulbuch$/);
 		const bilder = [...seite.container.querySelectorAll('li img')];

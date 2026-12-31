@@ -59,13 +59,14 @@ async function buch(titel, isbn) {
 }
 
 /**
- * @param {Buch} buch @param {string} rueckgabe_frist @param {Partial<Ausleihe>} verlaengern
- * @returns {Ausleihe}
+ * @param {Buch} buch @param {string} barcode_id @param {string} rueckgabe_frist
+ * @param {Partial<Ausleihe>} verlaengern @returns {Ausleihe}
  */
-const ausleihe = ({ id, ...angaben }, rueckgabe_frist, verlaengern) => ({
+const ausleihe = ({ id, ...angaben }, barcode_id, rueckgabe_frist, verlaengern) => ({
 	...angaben,
 	...verlaengern,
 	ausleihe_id: id,
+	barcode_id,
 	ist_geraet: false,
 	rueckgabe_frist
 });
@@ -99,9 +100,9 @@ async function legeAn() {
 		name: 'Mia Muster',
 		klasse: '6b',
 		ausleihen: [
-			ausleihe(tagebuch, inTagen(9), moeglich),
-			ausleihe(huehner, inTagen(16), moeglich),
-			ausleihe(mathematik, schuljahrEnde(), { verlaengerbarkeit: 'schulbuch' })
+			ausleihe(tagebuch, 'B-00412', inTagen(9), moeglich),
+			ausleihe(huehner, 'B-00877', inTagen(16), moeglich),
+			ausleihe(mathematik, 'B-01530', schuljahrEnde(), { verlaengerbarkeit: 'schulbuch' })
 		],
 		vormerkungen: [vormerkung(ringe, inTagen(-4))]
 	};

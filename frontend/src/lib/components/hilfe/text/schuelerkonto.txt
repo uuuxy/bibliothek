@@ -9,7 +9,7 @@
 - Deine Ausleihen: Die eigenen Bücher. Unter „Bücher suchen“ geht es zurück zur Suche.
 - Reserviert: Bücher, die es sich zurücklegen lässt. Bei „Abholbereit bis“ liegt das Buch im Abholfach.
 - Reservierung löschen: Der Papierkorb an der Zeile.
-- Ausgeliehen: Was es hat und bis wann. Die nächste Rückgabe steht oben.
+- Ausgeliehen: Was es hat, mit dem Barcode auf dem Buch und dem Tag der Rückgabe. Die nächste Rückgabe steht oben.
 - Verlängern: Steht an jedem Buch, das länger bleiben darf. Sonst steht dort der Grund.
 * Es gelten Benutzername und Passwort vom Schulportal, auch zu Hause.
 * Nur Schüler kommen hinein. Lehrkräfte suchen in „Mein Portal“.

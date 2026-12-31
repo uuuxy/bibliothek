@@ -22,8 +22,8 @@ verweisen die §-Angaben hin.
 - **Schülerkonto** im Katalog, wenn es unter _Einstellungen → Ausleihe & Fristen_ eingeschaltet ist:
   Der Katalog beginnt dann mit der Anmeldung und geht nur mit den Zugangsdaten eines Schülers vom
   Schulportal auf; Lehrkräfte suchen in _Mein Portal_. Unter „Deine Ausleihen“ sehen Schüler ihre
-  Bücher mit dem Tag der Rückgabe und verlängern sie selbst, so oft und um so viele Tage, wie es dort
-  unter dem Schalter steht. Jede Verlängerung zählt, auch eine an der Theke; nicht verlängern lässt sich,
+  Bücher mit Barcode und dem Tag der Rückgabe und verlängern sie selbst, so oft und um so viele Tage, wie es
+  dort unter dem Schalter steht. Jede Verlängerung zählt, auch eine an der Theke; nicht verlängern lässt sich,
   worauf ein anderes Kind wartet und wovon keins im Regal steht, was überfällig ist, ein Schulbuch und ein
   Gerät. In der Suche reservieren sie Bücher, auch wenn noch welche im Regal stehen, höchstens so viele, wie
   _Max. Ausleihen_ erlaubt. Eine Nachricht bekommt das Kind nicht; „Abholbereit bis“ steht unter „Deine
