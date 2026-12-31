@@ -108,15 +108,15 @@ func TestAnfrageBremse_ProgrammdateienSindAusgenommen(t *testing.T) {
 // Die Passbilder zählen nicht: Die Schülerdatei zeigt je Zeile eins, und der Browser schickt alle
 // in derselben Sekunde los. Ein abgewiesenes Bild holt er nicht noch einmal, es bliebe leer.
 func TestAnfrageBremse_PassbilderSindAusgenommen(t *testing.T) {
-	if got := schickeNAnfragen(t, "/api/schueler/B98763127715/photo", 40); got != 0 {
+	if got := schickeNAnfragen(t, "/api/schueler/B12345678901/photo", 40); got != 0 {
 		t.Fatalf("GET Passbild: %d Anfragen mit 429, erwartet 0 (Passbilder sind von der Bremse ausgenommen)", got)
 	}
 	// Gegenproben: Hochladen, die Akte und Pfade, die nur ähnlich aussehen, bleiben gebremst.
 	gebremst := []struct{ methode, pfad string }{
 		{http.MethodPost, "/api/schueler/0b6f3c2e-8a1d-4e5f-9c7b-2d4a6e8f0a1b/photo"},
-		{http.MethodGet, "/api/schueler/B98763127715"},
+		{http.MethodGet, "/api/schueler/B12345678901"},
 		{http.MethodGet, "/api/schueler//photo"},
-		{http.MethodGet, "/api/schueler/deleted/B98763127715/photo"},
+		{http.MethodGet, "/api/schueler/deleted/B12345678901/photo"},
 	}
 	for _, g := range gebremst {
 		if got := schickeNAnfragenMit(t, g.methode, g.pfad, 40); got == 0 {
