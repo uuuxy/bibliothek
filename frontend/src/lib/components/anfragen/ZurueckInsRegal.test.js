@@ -162,6 +162,21 @@ describe('ZurueckInsRegal', () => {
 		);
 	});
 
+	// Wer mehrere Bücher zurückgestellt hat, hakt sie zügig nacheinander ab.
+	it('nimmt den Klick auf das nächste Buch an, bevor das erste gespeichert ist', async () => {
+		vi.mocked(apiFetch).mockImplementation(async (_adresse, optionen) =>
+			optionen?.method === 'POST' ? new Promise(() => {}) : antwort([TOR, MOMO])
+		);
+		render(ZurueckInsRegal);
+		await waitFor(() => expect(zeilen()).toHaveLength(2));
+		await fireEvent.click(knopf('Das schwarze Tor'));
+		await fireEvent.click(knopf('Momo'));
+		expect(abrufe().filter((a) => a.startsWith('POST'))).toEqual([
+			'POST /api/vormerkungen/nicht-abgeholt/e1/zurueckgestellt',
+			'POST /api/vormerkungen/nicht-abgeholt/e2/zurueckgestellt'
+		]);
+	});
+
 	it('zieht nach, wenn das Buch an der Theke gescannt oder vorgemerkt wird', async () => {
 		server([TOR]);
 		render(ZurueckInsRegal);

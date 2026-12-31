@@ -2,6 +2,7 @@
      Jemand stellt sie zurück und hakt sie ab. Gibt es keine, steht hier nichts. Für wen das Buch dort
      lag, nennt die Liste nicht: Zum Zurückstellen braucht es niemand. -->
 <script>
+	import { SvelteSet } from 'svelte/reactivity';
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
@@ -17,13 +18,13 @@
 	/** @type {ReturnType<typeof erzeugeAbholfachListe<NichtAbgeholtesExemplar>>} */
 	const buecher = erzeugeAbholfachListe('/api/vormerkungen/nicht-abgeholt', 'zurueckzustellen');
 	const nenneAbholfach = erzeugeAbholfachHinweis();
-	/** Das Buch, das gerade abgehakt wird. */
-	let laeuft = $state('');
+	/** Bücher, deren Abhaken läuft: Das nächste lässt sich schon vor der Antwort abhaken. */
+	const laeuft = new SvelteSet();
 
 	/** @param {NichtAbgeholtesExemplar} e */
 	async function stelleZurueck(e) {
-		if (laeuft) return;
-		laeuft = e.id;
+		if (laeuft.has(e.id)) return;
+		laeuft.add(e.id);
 		try {
 			const res = await apiFetch(`/api/vormerkungen/nicht-abgeholt/${e.id}/zurueckgestellt`, {
 				method: 'POST'
@@ -36,7 +37,7 @@
 		} catch (err) {
 			snackbars.addToast(fehlertext(err), 'error');
 		} finally {
-			laeuft = '';
+			laeuft.delete(e.id);
 		}
 	}
 </script>
@@ -63,7 +64,7 @@
 						neben={platzTeile(e).filter(Boolean).join(' · ')}
 					>
 						{#snippet aktion()}
-							<Button variant="tonal" onclick={() => stelleZurueck(e)} disabled={laeuft === e.id}>
+							<Button variant="tonal" onclick={() => stelleZurueck(e)} disabled={laeuft.has(e.id)}>
 								<Icon name="check" />
 								Im Regal
 							</Button>
