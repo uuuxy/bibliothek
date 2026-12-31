@@ -12,6 +12,28 @@ import {
 // Öffentlicher Medienkatalog (/katalog): die einzige komplett anonyme Route.
 // Muss OHNE Login erreichbar sein und darf keine Ausleiher-Daten leaken (DSGVO).
 
+/**
+ * Einen Verzeichnisdienst hat der Stack nicht: Das angemeldete Kind ist nachgestellt.
+ * @param {import('@playwright/test').Page} page
+ * @param {object[]} vormerkungen
+ */
+async function meldeKindAn(page, vormerkungen) {
+	const konto = '**/api/public/schuelerkonto';
+	await page.route('**/api/public/schule', async (route) => {
+		const antwort = await route.fetch();
+		const json = { ...(await antwort.json()), schuelerkonto: true };
+		await route.fulfill({ response: antwort, json });
+	});
+	await page.route(`${konto}/anmelden`, (route) => route.fulfill({ json: { token: 'probe' } }));
+	await page.route(konto, (route) =>
+		route.fulfill({ json: { name: 'Probe Kind', klasse: '07A', ausleihen: [], vormerkungen } })
+	);
+	await page.goto('/katalog');
+	await page.getByLabel('Benutzername').fill('probe');
+	await page.getByLabel('Passwort', { exact: true }).fill('probe');
+	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+}
+
 test('OPAC: öffentliche Suche ohne Login zeigt Verfügbarkeit, leakt keine Personendaten', async ({
 	page
 }) => {
@@ -155,38 +177,16 @@ test('OPAC: Am Handy stehen zwei Bücher nebeneinander, und jeder Text steht gan
 	await page.goto('/katalog');
 	await expect(page.getByText('DSGVO-konform')).toBeInViewport({ ratio: 1 });
 
-	// Einen Verzeichnisdienst hat der Stack nicht: Das Kind, für das ein Buch bereitliegt, ist
-	// nachgestellt.
-	const konto = '**/api/public/schuelerkonto';
-	await page.route('**/api/public/schule', async (route) => {
-		const antwort = await route.fetch();
-		const json = { ...(await antwort.json()), schuelerkonto: true };
-		await route.fulfill({ response: antwort, json });
-	});
-	await page.route(`${konto}/anmelden`, (route) => route.fulfill({ json: { token: 'probe' } }));
-	await page.route(konto, (route) =>
-		route.fulfill({
-			json: {
-				name: 'Probe Kind',
-				klasse: '07A',
-				ausleihen: [],
-				vormerkungen: [
-					{
-						id: 'v1',
-						titel_id: abholbereit,
-						titel: `Opac Abholbereit ${s}`,
-						erstellt_am: '2026-01-02T08:00:00Z',
-						status: 'abholbereit',
-						bereitgestellt_bis: '2099-03-04T12:00:00Z'
-					}
-				]
-			}
-		})
-	);
-	await page.goto('/katalog');
-	await page.getByLabel('Benutzername').fill('probe');
-	await page.getByLabel('Passwort', { exact: true }).fill('probe');
-	await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+	await meldeKindAn(page, [
+		{
+			id: 'v1',
+			titel_id: abholbereit,
+			titel: `Opac Abholbereit ${s}`,
+			erstellt_am: '2026-01-02T08:00:00Z',
+			status: 'abholbereit',
+			bereitgestellt_bis: '2099-03-04T12:00:00Z'
+		}
+	]);
 	await expect(page.getByText('Probe Kind, Klasse 07A')).toBeInViewport({ ratio: 1 });
 	await page.getByPlaceholder('Titel, Autor oder ISBN eingeben …').fill(`Handyautorin ${s}`);
 	await expect(page.getByText('3 Treffer', { exact: true })).toBeVisible();
@@ -201,7 +201,7 @@ test('OPAC: Am Handy stehen zwei Bücher nebeneinander, und jeder Text steht gan
 		expect(await lageDerKacheln(cover), `Cover bei ${breite} px`).toEqual(zwei);
 		const gekuerzt = await kacheln.evaluateAll((liste) =>
 			liste.flatMap((k) =>
-				[...k.querySelectorAll('h3, h3 ~ p')]
+				[...k.querySelectorAll('h3, h3 ~ p, h3 ~ div p')]
 					.filter((el) => el.scrollHeight > el.clientHeight + 1)
 					.map((el) => el.textContent)
 			)
@@ -223,6 +223,69 @@ test('OPAC: Am Handy stehen zwei Bücher nebeneinander, und jeder Text steht gan
 	// Schmaler, etwa bei vergrößerter Anzeige, steht wieder ein Buch je Reihe.
 	await page.setViewportSize({ width: 340, height: 844 });
 	await expect.poll(() => lageDerKacheln(kacheln)).toEqual({ spalten: 1, ragtHeraus: [] });
+});
+
+// Die Angaben über dem Bestand haben je Buch verschieden viele Zeilen. Der Chip am vorgemerkten Buch
+// steht dort, wo sonst der Knopf steht.
+test('OPAC: „Vormerken“ und der Bestand stehen in einer Reihe auf einer Höhe', async ({ page }) => {
+	const s = uniqueSuffix();
+	const vorgemerkt = querySQL(`
+        WITH t AS (
+            INSERT INTO buecher_titel (titel, autor, reihe, sprache) VALUES
+                ('Höhe A: Ein Titel, der zwei Zeilen braucht', 'Höhenautorin ${s}', 'Opacreihe', 'türkisch'),
+                ('Höhe B', 'Höhenautorin ${s}', NULL, NULL),
+                ('Höhe C', 'Höhenautorin ${s}', NULL, NULL),
+                ('Höhe D', 'Höhenautorin ${s}', NULL, NULL)
+            RETURNING id, titel
+        ), e AS (
+            INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
+            SELECT id, 'OPACK-' || left(id::text, 8) || '-${s}', titel <> 'Höhe D' FROM t
+            RETURNING id, titel_id
+        ), l AS (
+            INSERT INTO leser (barcode_id, vorname, nachname, klasse, abgaenger_jahr, art)
+            VALUES ('OPACH-${s}', 'Opacvorname', 'Opacnachname ${s}', '07A', 2099, 'schueler')
+            RETURNING id
+        ), a AS (
+            INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist)
+            SELECT e.id, l.id, '2099-03-04 22:59:59+00'
+            FROM l, e JOIN t ON t.id = e.titel_id AND t.titel = 'Höhe B'
+        )
+        SELECT id FROM t WHERE titel = 'Höhe C';
+    `);
+	await meldeKindAn(page, [
+		{ id: 'v1', titel_id: vorgemerkt, titel: 'C', erstellt_am: '2026-01-02T08:00:00Z' }
+	]);
+	await page.getByPlaceholder('Titel, Autor oder ISBN eingeben …').fill(`Höhenautorin ${s}`);
+	await expect(page.getByText('4 Treffer', { exact: true })).toBeVisible();
+
+	const lage = await page.locator('div:has(> [data-chip-oben])').evaluateAll((liste) =>
+		liste.map((k) => {
+			/** @param {RegExp} text */
+			const mitte = (text) => {
+				const el = [...k.querySelectorAll('p, button, [data-chip]')].find((e) =>
+					text.test(e.textContent?.trim() ?? '')
+				);
+				const r = el?.getBoundingClientRect();
+				return r ? Math.round(r.top + r.height / 2) : null;
+			};
+			return {
+				buch: /Höhe (.)/.exec(k.querySelector('h3')?.textContent ?? '')?.[1],
+				kachel: Math.round(k.getBoundingClientRect().top),
+				bestand: mitte(/verfügbar$/),
+				vormerken: mitte(/^(Vormerken|Vorgemerkt)$/)
+			};
+		})
+	);
+	const zahl = expect.any(Number);
+	expect(lage[0]).toEqual({ buch: 'A', kachel: zahl, bestand: zahl, vormerken: zahl });
+	const [{ kachel, bestand, vormerken }] = lage;
+	expect(lage.slice(1)).toEqual([
+		// Verliehen: „Zurück bis …“ steht zwischen Bestand und Knopf, der Knopf bleibt in der Reihe.
+		{ buch: 'B', kachel, bestand: zahl, vormerken },
+		{ buch: 'C', kachel, bestand, vormerken },
+		// Nicht ausleihbar: kein Knopf, der Bestand steht trotzdem in der Zeile der anderen.
+		{ buch: 'D', kachel, bestand, vormerken: null }
+	]);
 });
 
 // Schulbücher der Lernmittelfreiheit werden klassensatzweise zugeteilt, nicht

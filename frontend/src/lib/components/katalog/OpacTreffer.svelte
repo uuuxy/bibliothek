@@ -70,7 +70,7 @@
 					<StatusChip text={standText(book)} punkt={book.verfuegbar > 0 ? 'erfolg' : 'aus'} />
 				</div>
 			</div>
-			<div class="flex flex-col gap-1 text-sm text-on-surface-variant">
+			<div class="flex grow flex-col gap-1 text-sm text-on-surface-variant">
 				<h3
 					class="text-title-medium leading-snug wrap-break-word text-on-surface sm:line-clamp-2"
 					data-tip={book.titel}
@@ -87,34 +87,38 @@
 				{#if book.sprache}
 					<p class="sm:line-clamp-1">Sprache: {book.sprache}</p>
 				{/if}
-				<p>{book.verfuegbar} von {book.gesamt} verfügbar</p>
-				<!-- Nur der Tag: Wer das Buch hat, steht nicht da. -->
-				{#if book.zurueck_bis}
-					<p>Zurück bis {formatDatum(book.zurueck_bis)}</p>
-				{/if}
-				{#if vorgemerkt}
-					<div class="mt-2">
-						{#if vorgemerkt.status === 'abholbereit'}
-							<StatusChip ton="erfolg" text={vormerkungStand(vorgemerkt)} umbrechen />
-						{:else}
-							<StatusChip ton="warten" text="Vorgemerkt" />
-						{/if}
-					</div>
-				{:else if onvormerken && book.vormerkbar}
-					<Button
-						variant="tonal"
-						size="sm"
-						class="mt-2 self-start"
-						disabled={eigenes.merktVor.has(book.id)}
-						onclick={() => onvormerken(book)}
-						aria-label="{book.titel} vormerken"
-					>
-						{#if eigenes.merktVor.has(book.id)}
-							<Ladekreis size="sm" farbe="aktuell" />
-						{/if}
-						Vormerken
-					</Button>
-				{/if}
+				<!-- Unten in der Kachel: So steht der Knopf in einer Reihe auf einer Höhe, auch wenn die
+				     Angaben darüber verschieden viele Zeilen haben. -->
+				<div class="mt-auto flex flex-col gap-1">
+					<p>{book.verfuegbar} von {book.gesamt} verfügbar</p>
+					<!-- Nur der Tag: Wer das Buch hat, steht nicht da. -->
+					{#if book.zurueck_bis}
+						<p>Zurück bis {formatDatum(book.zurueck_bis)}</p>
+					{/if}
+					{#if onvormerken}
+						<!-- So hoch wie der Knopf, auch wenn der Chip oder nichts darin steht. -->
+						<div class="mt-2 flex min-h-8 items-center">
+							{#if vorgemerkt?.status === 'abholbereit'}
+								<StatusChip ton="erfolg" text={vormerkungStand(vorgemerkt)} umbrechen />
+							{:else if vorgemerkt}
+								<StatusChip ton="warten" text="Vorgemerkt" />
+							{:else if book.vormerkbar}
+								<Button
+									variant="tonal"
+									size="sm"
+									disabled={eigenes.merktVor.has(book.id)}
+									onclick={() => onvormerken(book)}
+									aria-label="{book.titel} vormerken"
+								>
+									{#if eigenes.merktVor.has(book.id)}
+										<Ladekreis size="sm" farbe="aktuell" />
+									{/if}
+									Vormerken
+								</Button>
+							{/if}
+						</div>
+					{/if}
+				</div>
 			</div>
 		</div>
 	{/each}
