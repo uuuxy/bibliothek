@@ -387,3 +387,23 @@ func TestLegeAn_BuchWirdGeradeZurueckgestellt(t *testing.T) {
 	}
 	f.verlangeNichtAbgeholt(t, "zurückgestellt")
 }
+
+// Kommt ein Buch in den Bestand, während ein anderer Platz den einzigen Wartenden bedient, geht es ins
+// Regal. Auf „Zurück ins Regal“ steht es nicht: Im Abholfach lag es nie.
+func TestHoleExemplarZurueck_DenWartendenBedientGeradeEinAnderer(t *testing.T) {
+	f := legeRegalFallAn(t, 1)
+	f.setze(t, `UPDATE buecher_exemplare SET ist_ausleihbar = false WHERE id = $1`, f.exemplare[0])
+	f.merkeVor(t, "Ben")
+	bedient := halteOffen(t, f.pool, func(tx pgx.Tx) error {
+		_, err := tx.Exec(t.Context(), `SELECT FROM vormerkungen FOR UPDATE`)
+		return err
+	})
+	befund, err := HoleExemplarZurueck(t.Context(), f.pool, f.exemplare[0], f.konto)
+	if err != nil || befund.AbholfachFuer != "" {
+		t.Fatalf("HoleExemplarZurueck = %+v, %v; erwartet niemanden im Abholfach", befund, err)
+	}
+	if err := bedient.Rollback(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	f.verlangeNichtAbgeholt(t, "eingegangen")
+}

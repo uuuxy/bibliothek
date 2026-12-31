@@ -76,8 +76,14 @@ func RueckeNachMitExemplar(ctx context.Context, db SpurenDatenbank, exemplarID, 
 // (HoleExemplarZurueck, AendereExemplarStatus). fuer nennt ihn mit Klasse; leer heißt: Niemand
 // wartet, und das Exemplar gehört ins Regal.
 func bedieneWartendenMitEingang(ctx context.Context, db SpurenDatenbank, exemplarID, titelID string, jetzt time.Time) (fuer string, err error) {
-	fuer, _, err = bedieneWartendenMitNamen(ctx, db, exemplarID, titelID, jetzt)
-	return fuer, err
+	fuer, wartet, err := bedieneWartendenMitNamen(ctx, db, exemplarID, titelID, jetzt)
+	if err != nil || fuer != "" || !wartet {
+		return fuer, err
+	}
+	// Den Wartenden bedient gerade ein anderer Platz. Der Stempel davor (stempleFreigabe) sagt, das Exemplar
+	// liege noch im Abholfach; dort war es nie.
+	_, err = NimmAusDemAbholfach(ctx, db, exemplarID)
+	return "", err
 }
 
 // bedieneWartendenMitNamen fragt, ob jemand auf den Titel wartet, teilt ihm dann das Exemplar zu

@@ -86,8 +86,8 @@ func (a *VormerkungsAbfragen) StelleZurueckInsRegal(ctx context.Context, exempla
 // NimmAusDemAbholfach nimmt ein nicht abgeholtes Exemplar aus dem Abholfach, das der Rufer gesperrt hat.
 // false heißt, es liegt nicht als solches dort. Es geht jetzt ins Regal, eine Bewegung (docs/invarianten.md
 // 1): Ohne den Stempel suchte eine laufende Inventur es dort, auch wenn das Regal schon gezählt ist.
-func NimmAusDemAbholfach(ctx context.Context, tx pgx.Tx, exemplarID string) (bool, error) {
-	tag, err := tx.Exec(ctx, `UPDATE buecher_exemplare e
+func NimmAusDemAbholfach(ctx context.Context, db SpurenDatenbank, exemplarID string) (bool, error) {
+	tag, err := db.Exec(ctx, `UPDATE buecher_exemplare e
 		SET abholfach_freigegeben_am = NULL, letzte_bewegung_am = `+sqlStempelJetzt+`
 		WHERE e.id = $1 AND `+sqlExemplarNochImAbholfach, exemplarID)
 	if err != nil {
