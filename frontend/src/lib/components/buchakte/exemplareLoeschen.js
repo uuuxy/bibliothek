@@ -22,7 +22,8 @@ function folgeDesLoeschens(anzahl, bestellt) {
 	if (anzahl === 1) return 'Es kommt mit diesem Grund ins Abgangsbuch';
 	const satz = 'Sie kommen mit diesem Grund ins Abgangsbuch';
 	if (bestellt === 0) return satz;
-	return `${satz}, außer ${bestellt === 1 ? 'dem bestellten' : `den ${bestellt} bestellten`}`;
+	const ausgenommen = bestellt === 1 ? 'dem bestellten' : `den ${bestellt} bestellten`;
+	return `${satz}, außer ${ausgenommen}`;
 }
 
 /**

@@ -208,6 +208,7 @@ describe('Katalog ohne Schülerkonto', () => {
 		server.schule = () => antwort({ error: 'Gestört' }, 500);
 		const seite = render(OpacSuche);
 		await seite.findByText('Schulbibliothek');
+		expect(seite.queryByLabelText('Benutzername')).toBeNull();
 		await suche(seite);
 	});
 });
@@ -273,7 +274,7 @@ describe('Katalog mit Schülerkonto: Anmeldung', () => {
 	it('nimmt den Benutzernamen auch mit dem Leerzeichen, das die Handy-Tastatur anhängt', async () => {
 		const seite = await oeffneKatalog();
 		await meldeAn(seite, 'geheim', 'mia.muster ');
-		await seite.findByText('Mia Muster, Klasse 07A');
+		expect(await seite.findByText('Mia Muster, Klasse 07A')).toBeTruthy();
 	});
 
 	/** @param {Awaited<ReturnType<typeof oeffneKatalog>>} seite */
