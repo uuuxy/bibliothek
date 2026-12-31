@@ -328,6 +328,8 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
 
 - Was während der Inventur an der Theke war oder neu dazukam, erwartet der Abschluss nicht. Ist ein
   verliehenes Buch im Regal reserviert, sagt der Scan „ins Abholfach legen“.
+- Wie an der Theke zählt ein Scan auch nach einem Klick neben das Feld. Trifft er die Rückfrage vor dem
+  Abschluss, bleibt sie offen, und eine Meldung sagt, dass das Buch nicht gezählt ist.
 - _Verwerfen_ bucht nichts; der Bereich gilt dann nicht als geprüft (§6).
 - Laufen zwei Inventuren zugleich, etwa für die Jahrgänge 5 und 6, reicht für ein Buch, das zu beiden
   gehört, ein Scan in einer von ihnen; die zuerst abgeschlossene lässt sich deshalb erst löschen, wenn

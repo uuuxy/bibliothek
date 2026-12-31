@@ -209,6 +209,47 @@ test.describe('Handscanner: der Fokus steht woanders', () => {
 		await scanne(4, 'auf dem Schalter „Dunkles Design"');
 	});
 
+	// Nach einer getippten Suche bleiben Text und Trefferliste stehen. Wer dann scannt, meint das Buch in der
+	// Hand, wo auch immer der Fokus steht; der Text ist seit dem Enter markiert, der Scan ersetzt ihn.
+	for (const [weg, nimmDenFokus] of [
+		[
+			'nach einem Klick daneben',
+			(/** @type {import('@playwright/test').Page} */ page) =>
+				page.getByText('Konto-Status').click()
+		],
+		[
+			'nach einem abgebrochenen Klick auf einen Treffer',
+			async (/** @type {import('@playwright/test').Page} */ page) => {
+				await page.locator('#omnibox-dropdown').getByRole('option').first().hover();
+				await page.mouse.down();
+				await page.getByText('Konto-Status').hover();
+				await page.mouse.up();
+			}
+		]
+	]) {
+		test(`der Scan wird verbucht, solange die Trefferliste noch offen ist: ${weg}`, async ({
+			page
+		}) => {
+			const suffix = await thekeMitLeser(page);
+			await page.locator('#omnibox-input').click();
+			await page.keyboard.type('E2E-Reiter', { delay: 90 });
+			await page.keyboard.press('Enter');
+			const liste = page.locator('#omnibox-dropdown');
+			await expect(liste).toBeVisible();
+
+			await nimmDenFokus(page);
+			expect(await fokus(page)).not.toBe('omnibox-input');
+			await expect(liste).toBeVisible();
+			await page.keyboard.type(`B-Reiter1-${suffix}`, { delay: 5 });
+			await page.keyboard.press('Enter');
+
+			await expect
+				.poll(() => verbucht(suffix, 1), { message: 'Der Scan ging neben der Liste verloren' })
+				.toBe('1');
+			await expect(liste).toHaveCount(0);
+		});
+	}
+
 	// Die Gegenrichtung: Ein offener Dialog liegt über dem Scanfeld und behält seine Eingabe.
 	// Buchte der Scan dahinter, entstünde eine Ausleihe, während jemand einen Storno begründet.
 	test('ein offener Dialog der Akte behält die Tastatur', async ({ page }) => {

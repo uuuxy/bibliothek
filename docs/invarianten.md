@@ -417,7 +417,10 @@ veraltet ist. Die Bugklassen dazu stehen in [sweeps.md](sweeps.md).
   das Gegenteil: was beim Verlassen zurück auf Anfang muss.
 - **16 · Eingabeweg.** Ein Handscanner ist eine Tastatur und tippt in das, was den Fokus hat.
   Ein Feld, in das gescannt wird, hat nach dem Öffnen den Fokus und hört auf Enter
-  (`frontend/e2e/buch-anlegen-handscanner.spec.js`); das Enter eines Scans drückt in den
+  (`frontend/e2e/buch-anlegen-handscanner.spec.js`). Wo nacheinander gescannt wird
+  (Theke, Bücherstapel, Inventur), holt sich das Scanfeld das Zeichen auch dann, wenn der Fokus daneben
+  steht, sonst ginge der Scan still verloren (`frontend/e2e/kiosk-scannerfokus.spec.js`,
+  `frontend/src/lib/components/inventur/Inventur.scan.test.js`); das Enter eines Scans drückt in den
   Rückfragen der Theke keinen Knopf (`frontend/src/lib/components/omnibox/scanOhneFokus.js`,
   `frontend/e2e/theke-scan-reihe.spec.js`) und schließt den Hinweis „Ins Abholfach legen“ in keiner
   Ansicht (`frontend/src/lib/components/ui/AbholfachDialog.theke.test.js`), und im Passwortfeld gilt

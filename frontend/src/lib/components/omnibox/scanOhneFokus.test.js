@@ -51,12 +51,13 @@ describe('nimmtTastenAn', () => {
 			expect(nimmtTastenAn(element(html)), html).toBe(true);
 	});
 
-	it('Knöpfe, Reiter, Kästchen und die leere Seite tippen nichts', () => {
+	it('Knöpfe, Reiter, Kästchen, Treffer der Theke und die leere Seite tippen nichts', () => {
 		for (const html of [
 			'<button data-ziel></button>',
 			'<button role="tab" data-ziel></button>',
 			'<input type="checkbox" data-ziel />',
-			'<main tabindex="-1" data-ziel></main>'
+			'<main tabindex="-1" data-ziel></main>',
+			'<div id="omnibox-dropdown" role="listbox"><div role="option" tabindex="-1" data-ziel></div></div>'
 		])
 			expect(nimmtTastenAn(element(html)), html).toBe(false);
 		expect(nimmtTastenAn(null)).toBe(false);
@@ -124,6 +125,15 @@ describe('tasteInsScanfeld', () => {
 		knopf.focus();
 		tasteInsScanfeld(taste('B'), bereit);
 		expect(document.activeElement).toBe(knopf);
+	});
+
+	it('holt ihn bei offener Trefferliste: Sie gehört zum Scanfeld', () => {
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<div id="omnibox-dropdown" role="listbox"></div>'
+		);
+		tasteInsScanfeld(taste('B'), bereit);
+		expect(document.activeElement).toBe(feld);
 	});
 
 	it('lässt Enter und Kürzel beim Knopf', () => {

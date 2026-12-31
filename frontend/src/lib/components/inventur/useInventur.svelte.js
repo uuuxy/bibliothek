@@ -2,6 +2,7 @@ import { scanne, deuteScanErgebnis } from './inventurApi.js';
 import { useFehlbestand } from './useFehlbestand.svelte.js';
 import { useFruehereInventuren } from './useFruehereInventuren.svelte.js';
 import { useInventurlauf } from './useInventurlauf.svelte.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 import { spieleErfolgston, spieleFehlerton } from '../../utils/audio.js';
 import { erzeugeScanReihe } from '../../utils/scanReihe.svelte.js';
 import { useInventurAbschluss } from './useInventurAbschluss.svelte.js';
@@ -54,6 +55,14 @@ export function useInventur() {
 		if (!barcode) return;
 		barcodeEingabe = '';
 		return reihe.reiheEin(barcode, focusInput);
+	}
+
+	// Der Scan traf die Rückfrage vor dem Abschluss. Der Scanner piept trotzdem, und das Buch gälte
+	// unbemerkt als Verlust.
+	function scanInsFenster() {
+		spieleFehlerton();
+		const grund = 'Das Buch ist nicht gezählt: Erst das Fenster schließen, dann scannen';
+		snackbars.addToast(grund, 'error');
 	}
 
 	// Zurück zum Startschirm; ein Fehlbestand bleibt stehen. Beide Listen kommen neu vom Server, die
@@ -172,6 +181,7 @@ export function useInventur() {
 		setzeLaufFort: lauf.setzeLaufFort,
 		verwerfeLauf,
 		verarbeiteScan,
+		scanInsFenster,
 		abschliessenNachRueckfrage: abschluss.abschliessenNachRueckfrage,
 		zurueckZurUebersicht
 	});

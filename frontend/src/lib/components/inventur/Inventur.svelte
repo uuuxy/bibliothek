@@ -8,6 +8,7 @@
 	import { erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
+	import { holeScansInsFeld } from '../omnibox/scanOhneFokus.js';
 	import InventurStartDialog from './InventurStartDialog.svelte';
 	import Button from '../ui/Button.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
@@ -37,11 +38,14 @@
 	// Ein gefundenes Buch, auf das jemand wartet, gehört ins Abholfach (wie nach dem Wareneingang).
 	const nenneAbholfach = erzeugeAbholfachHinweis();
 
+	const focusInput = () => barcodeInputEl?.focus();
+
 	$effect(() => {
-		if (ablauf.status === 'active' && barcodeInputEl && !ablauf.scanLaeuft) {
-			barcodeInputEl.focus();
-		}
+		if (ablauf.status === 'active' && !ablauf.scanLaeuft) focusInput();
 	});
+
+	// Wie an der Theke: Nach einem Klick neben das Feld geht der nächste Scan trotzdem hinein.
+	$effect(() => holeScansInsFeld('inventur-scan', ablauf.scanInsFenster));
 
 	onMount(async () => {
 		await ablauf.ladeOffeneLaeufe();
@@ -50,10 +54,6 @@
 		await ablauf.ladeFaecher();
 		await ablauf.frueher.lade();
 	});
-
-	function focusInput() {
-		if (barcodeInputEl) barcodeInputEl.focus();
-	}
 
 	// Gefunden sind die erwarteten Exemplare, die nicht mehr fehlen; ein verliehenes oder gesperrtes
 	// Buch im Regal zählt nicht, der Abschluss erwartet es nicht. Der Anteil für Zahl und Balken.

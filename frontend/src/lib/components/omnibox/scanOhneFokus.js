@@ -1,10 +1,17 @@
 // An der Theke tippt ein Handscanner blind in das Element, das den Fokus hat. Steht der Fokus
 // nach einem Klick auf einem Reiter, einem Knopf oder nirgends, bekommt das Scanfeld das Zeichen
 // — eine Regel für die ganze Seite statt eines Rückrufs je Knopf. Steht er in einer Rückfrage,
-// drückt das Enter des Scans dort keinen Knopf. Der Bücherstapel im Medienkatalog nimmt dieselbe Regel
-// für sein Feld: Dort steht der Fokus nach einem Klick auf einem Kästchen.
+// drückt das Enter des Scans dort keinen Knopf. Bücherstapel und Inventur nehmen dieselbe Regel für
+// ihr Feld (holeScansInsFeld).
 
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
+import { leerlaufSperre } from '../../stores/leerlaufSperre.svelte.js';
 import { erzeugeScanErkennung, erzeugeScanSchutz } from '../../utils/scanErkennung.js';
+
+// Menüs und Auswahllisten springen beim Tippen zum passenden Eintrag. Die Trefferliste der Theke gehört
+// dagegen zum Scanfeld und bleibt nach einer Suche offen: Ein Klick daneben oder der Fokus auf einem
+// Treffer darf den nächsten Scan nicht still verschlucken.
+const AUSWAHLLISTE = '[role="listbox"]:not(#omnibox-dropdown)';
 
 // Elemente, die Getipptes selbst entgegennehmen. Kästchen und Knöpfe sind <input>, tippen aber
 // nichts.
@@ -15,7 +22,7 @@ const NIMMT_TASTEN_AN = [
 	'[contenteditable=""]',
 	'[contenteditable="true"]',
 	'[role="combobox"]',
-	'[role="listbox"]',
+	AUSWAHLLISTE,
 	'[role="menu"]',
 	'[role="textbox"]',
 	'[role="searchbox"]',
@@ -23,8 +30,7 @@ const NIMMT_TASTEN_AN = [
 	'[role="spinbutton"]'
 ].join(', ');
 
-// Ein offenes Menü oder eine offene Auswahlliste springt beim Tippen zum passenden Eintrag.
-const AUSWAHL_OFFEN = '[role="menu"], [role="listbox"]';
+const AUSWAHL_OFFEN = `[role="menu"], ${AUSWAHLLISTE}`;
 
 /**
  * Ein Zeichen, wie es Scanner und Tastatur tippen. Leertaste, Steuertasten und Kürzel mit
@@ -88,4 +94,30 @@ export function thekenTasten(theke) {
 		theke.vomScanner = erkennung.taste(e);
 		if (!haeltAn(e)) tasteInsScanfeld(e, theke.scanfeldBereit);
 	};
+}
+
+/**
+ * Dasselbe für eine andere Seite, auf der man nacheinander scannt, als Inhalt eines $effect: Ein Scan
+ * geht ins Feld, wo auch immer der Fokus steht, und in einem offenen Fenster drückt er keinen Knopf.
+ * Ist das Feld nicht da, gilt beides nicht. Den Scan am Sperrbildschirm beantwortet die Sperre, auch
+ * wenn dahinter ein Fenster offen steht.
+ * @param {string} scanfeld die Kennung des Felds
+ * @param {() => void} scanInsFenster sagt, dass der Scan nicht zählt
+ * @param {() => boolean} [eigenesFenster] ob außer der Rückfrage des Hauses eins offen ist
+ * @returns {() => void} beendet das Zuhören
+ */
+export function holeScansInsFeld(scanfeld, scanInsFenster, eigenesFenster = () => false) {
+	const haeltAn = erzeugeScanSchutz(
+		() =>
+			!!document.getElementById(scanfeld) &&
+			!leerlaufSperre.gesperrt &&
+			(!!bestaetigungStore.anfrage || eigenesFenster()),
+		scanInsFenster
+	);
+	/** @param {KeyboardEvent} e */
+	const beiTaste = (e) => {
+		if (!haeltAn(e)) tasteInsScanfeld(e, () => true, scanfeld);
+	};
+	window.addEventListener('keydown', beiTaste, true);
+	return () => window.removeEventListener('keydown', beiTaste, true);
 }

@@ -93,6 +93,56 @@ test('Inventur: Scans während einer laufenden Anfrage werden gezählt', async (
 	}
 });
 
+// Nach einem Klick neben das Feld steht der Fokus nirgends. Verpuffte der nächste Scan, stünde das Buch
+// beim Abschluss als Verlust da, obwohl es jemand in der Hand hatte.
+test('Inventur: Ein Scan nach einem Klick neben das Feld wird gezählt', async ({ page }) => {
+	await uiLogin(page);
+	const suffix = uniqueSuffix();
+	const barcodes = [`B-INVK-${suffix}`];
+
+	try {
+		const feld = await starteInventur(page, suffix, barcodes);
+		await page.getByText('Aktueller Fortschritt').click();
+		await expect(feld).not.toBeFocused();
+		await scanneWieScanner(page, barcodes[0]);
+
+		await expect
+			.poll(() => erfasst(barcodes), { message: 'der Scan ging neben dem Feld verloren' })
+			.toBe('1');
+	} finally {
+		raeumeAuf(suffix, barcodes);
+	}
+});
+
+// Die Rückfrage nennt die fehlenden Bücher; wer daraufhin eins findet, scannt es, solange sie noch offen
+// steht. Das Enter des Scans drückte dort „Abbrechen“, und niemand sagte, dass das Buch nicht zählt.
+test('Inventur: Ein Scan in die Rückfrage vor dem Abschluss meldet sich', async ({ page }) => {
+	await uiLogin(page);
+	const suffix = uniqueSuffix();
+	const barcodes = ['A', 'B'].map((b) => `B-INVF${b}-${suffix}`);
+
+	try {
+		const feld = await starteInventur(page, suffix, barcodes);
+		await scanneWieScanner(page, barcodes[0]);
+		await expect.poll(() => erfasst(barcodes)).toBe('1');
+		await page.getByRole('button', { name: 'Inventur abschließen' }).click();
+		const frage = page.getByRole('dialog', { name: 'Inventur abschließen?' });
+		await expect(frage).toBeVisible();
+
+		await scanneWieScanner(page, barcodes[1]);
+		await expect(page.getByText(/^Das Buch ist nicht gezählt: /)).toBeVisible();
+		await expect(frage).toBeVisible();
+		expect(erfasst(barcodes)).toBe('1');
+
+		await frage.getByRole('button', { name: 'Abbrechen' }).click();
+		await expect(feld).toBeFocused();
+		await scanneWieScanner(page, barcodes[1]);
+		await expect.poll(() => erfasst(barcodes)).toBe('2');
+	} finally {
+		raeumeAuf(suffix, barcodes);
+	}
+});
+
 // Ein Handscanner mit amerikanischer Tastatur tippt an einem Rechner mit deutscher den
 // Bindestrich als ß (FACHKONZEPT §1). Die Inventur zählt das Exemplar unter der Nummer, die
 // die Theke nachschlägt; sonst sonderte der Abschluss ein Buch aus, das im Regal steht.
