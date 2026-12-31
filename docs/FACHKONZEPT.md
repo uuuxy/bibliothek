@@ -77,6 +77,9 @@ geschickt hat; die Theke erkennt den Scanner am Abstand der Tasten (`omniboxEing
   Verlags nennt die Theke eine ISBN.
 - **Getippter Text ist eine Suche:** Er bleibt mit seinen Treffern stehen. Zeigt die Liste zu einem
   Namen genau einen Leser und kein Buch, lädt Enter ihn; passt nichts, sagt es eine Meldung.
+- **Scan über getipptem Text:** Enter markiert den Text, der nächste Scan ersetzt ihn. Ohne Enter hängt sich
+  der Scan an und ist gescheitert, das Feld ist danach leer. Die Theke schneidet das Getippte nicht ab:
+  Stockt ein Scanner mitten in der Nummer, sieht ihr Anfang genauso aus, und zum Server ginge nur der Rest.
 - **Eine getippte Nummer** geht erst zum Server und gilt erst danach als Suche: Sie kann zufällig in
   einem fremden Ausweis stehen, und Enter öffnete sonst dessen Konto, statt das Buch zu buchen. Auch
   danach lädt Enter nur den Leser, dessen ganze Ausweisnummer sie ist, mit oder ohne die Buchstaben
