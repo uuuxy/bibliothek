@@ -26,3 +26,15 @@ describe('ScanRueckmeldung wird vorgelesen', () => {
 		expect(screen.getByRole('status').textContent).toContain('Steht in einer anderen Signatur');
 	});
 });
+
+describe('ScanRueckmeldung nennt die Nummer, die auf dem Buch steht', () => {
+	it.each([
+		['das alte Etikett eines Buchs', true, '7688700012351', '76887'],
+		['ein altes Etikett, das mit 978 beginnt', true, '9783100012357', '97831'],
+		['ein altes Etikett ohne Buch dazu', false, '9152400012358', '91524'],
+		['die ISBN vom Verlag', false, '9783100012357', '9783100012357']
+	])('%s', (_name, success, barcode, genannt) => {
+		render(ScanRueckmeldung, { scan: { success, warnings: [], title: 'Buch', barcode } });
+		expect(screen.getByText(`Barcode: ${genannt}`)).toBeTruthy();
+	});
+});

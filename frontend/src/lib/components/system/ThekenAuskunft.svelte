@@ -6,6 +6,7 @@
 	// audit_details, ab Werk nur Admin.
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { normalisiereScan } from '../../utils/scanEinordnen.js';
+	import { gescannteNummer } from '../../utils/altsoftwareEtikett.js';
 	import Tabelle from '../ui/Tabelle.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import Button from '../ui/Button.svelte';
@@ -89,8 +90,10 @@
 			<div
 				class="rounded-xl border border-dashed border-outline-variant p-8 text-center text-sm text-on-surface-variant"
 			>
-				Zum Barcode <span class="font-mono text-body-medium-emphasized">{auskunft.barcode}</span> gibt
-				es weder ein Exemplar noch eine Spur im Protokoll. Er war nie vergeben oder liegt vor der Aufbewahrungsfrist.
+				Zum Barcode <span class="font-mono text-body-medium-emphasized">
+					{gescannteNummer(auskunft.barcode)}
+				</span> gibt es weder ein Exemplar noch eine Spur im Protokoll. Er war nie vergeben oder liegt
+				vor der Aufbewahrungsfrist.
 			</div>
 		{:else}
 			<div class="space-y-2">

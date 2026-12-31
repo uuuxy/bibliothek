@@ -14,6 +14,8 @@ type ProtokollWertArt int
 const (
 	// ProtokollText ist ein Text oder eine Zahl ohne eigene Form.
 	ProtokollText ProtokollWertArt = iota
+	// ProtokollBuchnummer ist der Barcode eines Buchs.
+	ProtokollBuchnummer
 	// ProtokollZeit ist ein Tag oder ein Zeitpunkt.
 	ProtokollZeit
 	// ProtokollBetrag ist ein Betrag in Euro.
@@ -41,7 +43,7 @@ type ProtokollAngabe struct {
 // Person, dann Beträge und Gründe, zuletzt Zeiten und Zahlen.
 var protokollAngaben = []ProtokollAngabe{
 	{"titel", "Titel", ProtokollText},
-	{"barcode_id", "Buchnummer", ProtokollText},
+	{"barcode_id", "Buchnummer", ProtokollBuchnummer},
 	{"ausgeliehen_am", "ausgeliehen am", ProtokollZeit},
 	{"bisherige_frist", "bisherige Frist", ProtokollZeit},
 	{"neue_frist", "neue Frist", ProtokollZeit},
@@ -165,7 +167,7 @@ func ProtokollAngabeZu(schluessel string, amLeser bool, aktion string) (Protokol
 		return a, false
 	}
 	if amLeser && schluessel == "barcode_id" {
-		a.Bezeichnung = "Ausweisnummer"
+		a.Bezeichnung, a.Art = "Ausweisnummer", ProtokollText
 	}
 	if bezeichnung, eigen := protokollBezeichnungJeAktion[aktion][schluessel]; eigen {
 		a.Bezeichnung = bezeichnung

@@ -11,6 +11,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
@@ -18,7 +19,7 @@ import (
 
 // exemplarNummerMuster ist eine Exemplarnummer mit Vorsatz wie B-00100 oder ohne wie eine
 // Mediennummer aus der bisherigen Bibliothekssoftware. Mehr als zwölf Ziffern hat nur der Strichcode eines Etiketts aus der bisherigen Bibliothekssoftware;
-// ihn rechnet service.DekodiereAltsoftwareEtikett auf die Nummer zurück.
+// ihn rechnet altetikett.Dekodiere auf die Nummer zurück.
 var exemplarNummerMuster = regexp.MustCompile(`^([A-Z]+-)?([0-9]{1,12})$`)
 
 // EtikettenAuswahl liefert die Exemplare für einen Druck über ein ganzes Fach (?fach=) oder einen
@@ -74,13 +75,13 @@ func (t *Tueren) ladeAuswahl(r *http.Request) ([]repository.EtikettExemplar, err
 // Buch immer im Bereich. Diese Etiketten tragen keinen Vorsatz.
 func (t *Tueren) ladeBereich(ctx context.Context, bereich repository.ExemplarNummernBereich) ([]repository.EtikettExemplar, error) {
 	if bereich.Vorsatz == "" {
-		strichcodes, err := repository.LadeAltsoftwareEtikettenImBestand(ctx, t.DB.Pool)
+		strichcodes, err := repository.LadeAltsoftwareEtiketten(ctx, t.DB.Pool)
 		if err != nil {
 			return nil, err
 		}
 		bereich.Aufgedruckt = map[string]int64{}
 		for _, strichcode := range strichcodes {
-			nummer, ok := service.DekodiereAltsoftwareEtikett(strichcode)
+			nummer, ok := altetikett.Dekodiere(strichcode)
 			if !ok {
 				continue
 			}
@@ -131,8 +132,8 @@ func (t *Tueren) leseGrenze(ctx context.Context, text string) (vorsatz string, z
 	if treffer != nil {
 		wert = treffer.Barcode
 		// Ohne ein Exemplar, das den Strichcode trägt, rechnet nichts zurück: Eine ISBN, deren
-		// vorletzte Ziffer eine 8 ist, sähe wie ein solches Etikett aus (service.DekodiereAltsoftwareEtikett).
-		if nummer, istEtikett := service.DekodiereAltsoftwareEtikett(wert); istEtikett {
+		// vorletzte Ziffer eine 8 ist, sähe wie ein solches Etikett aus (altetikett.Dekodiere).
+		if nummer, istEtikett := altetikett.Dekodiere(wert); istEtikett {
 			wert = nummer
 		}
 	}

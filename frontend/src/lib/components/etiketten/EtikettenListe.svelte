@@ -31,6 +31,7 @@
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import TabelleSortierKopf, { naechsteSortierung } from '../ui/TabelleSortierKopf.svelte';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 	import Tabelle from '../ui/Tabelle.svelte';
 	import { formatDatum } from '../../utils/format.js';
 	/** @type {{
@@ -105,7 +106,7 @@
 				<tr aria-selected={markiert}>
 					<td>
 						<Kaestchen
-							aria-label="{e.barcode_id} von „{e.titel}“ auswählen"
+							aria-label="{aufgedruckteNummer(e.barcode_id)} von „{e.titel}“ auswählen"
 							checked={markiert}
 							onchange={() => onumschalten(e.barcode_id)}
 						/>
@@ -129,7 +130,7 @@
 						{/if}
 					</td>
 					<td class="font-mono whitespace-nowrap">
-						{e.barcode_id}
+						{aufgedruckteNummer(e.barcode_id)}
 					</td>
 					<td class="hidden text-right whitespace-nowrap tabular-nums @sm:table-cell">
 						{datum(e.zugang_am)}

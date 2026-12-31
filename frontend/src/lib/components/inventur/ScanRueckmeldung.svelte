@@ -14,6 +14,7 @@
 -->
 <script>
 	import Icon from '../ui/Icon.svelte';
+	import { aufgedruckteNummer, gescannteNummer } from '../../utils/altsoftwareEtikett.js';
 
 	/** @type {{ scan: { success: boolean, warnings: string[], title: string, barcode: string } }} */
 	let { scan } = $props();
@@ -42,6 +43,7 @@
 	const ton = $derived(
 		!scan.success ? TOENE.abgelehnt : scan.warnings.length > 0 ? TOENE.hinweis : TOENE.ok
 	);
+	const nummer = $derived((scan.success ? aufgedruckteNummer : gescannteNummer)(scan.barcode));
 </script>
 
 <div role={scan.success ? 'status' : 'alert'} class="rounded-2xl p-6 {ton.flaeche}">
@@ -52,7 +54,7 @@
 
 		<div class="flex-1">
 			<h4 class="text-lg">{scan.title}</h4>
-			<p class="text-sm font-medium mt-1">Barcode: {scan.barcode}</p>
+			<p class="text-sm font-medium mt-1">Barcode: {nummer}</p>
 
 			{#if scan.warnings.length > 0}
 				<ul class="mt-3 space-y-1">

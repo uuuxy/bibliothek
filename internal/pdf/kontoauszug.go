@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/schulzeit"
 
@@ -106,7 +107,7 @@ func zeichneKontoauszugBuecher(p *gofpdf.Fpdf, tr func(string) string, buecher [
 		if !buch.Dauerleihe && buch.GesuchtSeit == nil {
 			mitFrist++
 		}
-		zellen := textZellen(buch.Titel, buch.Barcode, buch.Ausleihdatum.In(schulzeit.Zone()).Format(datumsformat), rueckgabe)
+		zellen := textZellen(buch.Titel, altetikett.Aufdruck(buch.Barcode), buch.Ausleihdatum.In(schulzeit.Zone()).Format(datumsformat), rueckgabe)
 		zellen[len(zellen)-1].Warnung = ueberfaellig
 		t.zeichneZeile(p, tr, zellen...)
 	}

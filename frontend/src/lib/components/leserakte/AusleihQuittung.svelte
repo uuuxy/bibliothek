@@ -7,6 +7,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import { schule } from '../../stores/schule.svelte.js';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 	import { istUeberfaellig } from '../../utils/ueberfaellig.js';
 	import { formatDatum } from '../../utils/format.js';
 
@@ -61,7 +62,7 @@
 							{buch.titel}
 							{#if buch.autor}<small>{buch.autor}</small>{/if}
 						</td>
-						<td>{buch.barcode_id || '–'}</td>
+						<td>{aufgedruckteNummer(buch.barcode_id) || '–'}</td>
 						<td>{tag(buch.ausgeliehen_am)}</td>
 						<td class={frist.ueberfaellig ? 'faellig text-error' : ''}>{frist.text}</td>
 					</tr>

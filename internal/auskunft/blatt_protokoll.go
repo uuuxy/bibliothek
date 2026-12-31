@@ -121,7 +121,7 @@ func dsgvoBuchZeile(gegenstand, barcode string) []string {
 	if gegenstand == "" && barcode == "" {
 		return nil
 	}
-	return []string{fmt.Sprintf("%s, Barcode %s", dsgvoWertOderStrich(gegenstand), dsgvoWertOderStrich(barcode))}
+	return []string{fmt.Sprintf("%s, Barcode %s", dsgvoWertOderStrich(gegenstand), dsgvoNummer(barcode))}
 }
 
 func dsgvoProtokollAbschnitt(b *pdf.AuskunftBlatt, eintraege []ProtokollEintrag) {
@@ -261,6 +261,8 @@ func dsgvoWertNachArt(art repository.ProtokollWertArt, wert any) (string, bool) 
 	switch w := wert.(type) {
 	case string:
 		switch art {
+		case repository.ProtokollBuchnummer:
+			return dsgvoNummer(w), true
 		case repository.ProtokollZeit:
 			return dsgvoProtokollZeit(w), true
 		case repository.ProtokollBetrag:

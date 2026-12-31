@@ -646,6 +646,20 @@ describe('offlineSync: der Wortlaut der Meldung', () => {
 		expect(meldungen).toEqual([[`${kopf}„B-1“: ${text} ${HAND}`, 'error']]);
 	});
 
+	it('nennt von alten Etiketten die Nummer, die darauf gedruckt ist', async () => {
+		const meldungen = await meldungenNach(ausleihe('7688700012351', 'schueler-7'), {
+			ergebnis: 'ausgeliehen',
+			daten: { type: 'ausleihe', regalfreigabe_barcode: '9152400012358' }
+		});
+
+		expect(meldungen).toEqual([
+			[
+				`Offline-Scan „76887“: Reserviertes Exemplar 91524 zurück ins Regal räumen. ${HAND}`,
+				'error'
+			]
+		]);
+	});
+
 	it('sagt nach einer abgewiesenen Ausleihe, für wen das Buch ins Abholfach gehört', async () => {
 		const meldungen = await meldungenNach(ausleihe('B-1', 'schueler-7'), {
 			ergebnis: 'nicht_gebucht',

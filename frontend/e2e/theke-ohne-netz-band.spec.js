@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ADMIN_PASSWORD, seedSQL, uiLogin } from './helpers.js';
+import { ADMIN_PASSWORD, altsoftwareEtikett, seedSQL, uiLogin } from './helpers.js';
 import {
 	OHNE_NETZ,
 	legeBuecherAn,
@@ -26,18 +26,6 @@ import {
 /** Eine Zahl, wie sie als nackte Exemplarnummer im Altbestand steht: sieben Ziffern. */
 function nackteNummer() {
 	return String(1_000_000 + Math.floor(Math.random() * 8_999_999));
-}
-
-/**
- * Was der Strichcode eines Etiketts aus der bisherigen Bibliothekssoftware liefert: die Nummer, auf acht Stellen mit Nullen,
- * eine Bibliotheksnummer, die Stellenzahl und die Prüfziffer der EAN-13.
- * @param {string} nummer
- */
-function altsoftwareEtikett(nummer) {
-	const ohnePruefziffer = `${nummer.padEnd(8, '0')}123${nummer.length}`;
-	let summe = 0;
-	for (const [i, z] of [...ohnePruefziffer].entries()) summe += Number(z) * (i % 2 === 1 ? 3 : 1);
-	return ohnePruefziffer + ((10 - (summe % 10)) % 10);
 }
 
 /**

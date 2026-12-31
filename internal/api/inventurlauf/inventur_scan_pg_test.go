@@ -264,6 +264,40 @@ func TestScanVerbuchen_Fehlerfaelle(t *testing.T) {
 	}
 }
 
+// Auf einem Buch aus der bisherigen Bibliothekssoftware steht die kurze Nummer. Getippt zählt sie das Buch
+// wie sein Scan, und eine Ablehnung nennt sie.
+func TestScanVerbuchen_NummerVomAltenEtikett(t *testing.T) {
+	pool := pgtest.Pool(t)
+	ctx := context.Background()
+	if _, err := pool.Exec(ctx, `TRUNCATE inventur_sessions RESTART IDENTITY CASCADE`); err != nil {
+		t.Fatalf("Sessions leeren: %v", err)
+	}
+	testdaten.LeereBestandsdaten(t, pool)
+	getippt := testdaten.LegeExemplarMitSignaturAn(t, pool, "INV-Alt", "7688700012351")
+	gescannt := testdaten.LegeExemplarMitSignaturAn(t, pool, "INV-Alt", "1984000012340")
+	weg := testdaten.LegeExemplarMitSignaturAn(t, pool, "INV-Alt", "9152400012358")
+	if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET ist_ausgesondert = true, aussonderung_grund = 'AUSSORTIERT' WHERE id = $1`, weg); err != nil {
+		t.Fatalf("Exemplar aussondern: %v", err)
+	}
+	lauf, err := repository.NewInventurAbfragen(pool).LegeLaufAn(ctx, "global", repository.InventurBereich{}, "Komplette Bibliothek", "")
+	if err != nil {
+		t.Fatalf("Lauf anlegen: %v", err)
+	}
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+
+	for nummer, exemplar := range map[string]string{"76887": getippt, "1984000012340": gescannt} {
+		if rec := inventurScan(t, srv, lauf.ID, nummer); rec.Code != http.StatusOK || erfasstFuer(t, pool, lauf.ID, exemplar) != 1 {
+			t.Errorf("%s: Status %d, %d-mal erfasst, erwartet 200 und einmal: %s", nummer, rec.Code, erfasstFuer(t, pool, lauf.ID, exemplar), rec.Body.String())
+		}
+	}
+	if rec := inventurScan(t, srv, lauf.ID, "9152400012358"); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "Das Exemplar 91524 ist bereits ausgesondert") {
+		t.Errorf("ausgesondertes Buch: Status %d, erwartet 409 mit der kurzen Nummer: %s", rec.Code, rec.Body.String())
+	}
+	if rec := inventurScan(t, srv, lauf.ID, "768870"); rec.Code != http.StatusNotFound {
+		t.Errorf("768870 trägt kein Buch: Status %d, erwartet 404: %s", rec.Code, rec.Body.String())
+	}
+}
+
 // TestScanVerbuchen_ZweiterScanZaehltEinmal: Die Antwort nennt den Stand des Laufs, erwartet und
 // fehlend, auch eine 0. Ein zweiter Scan desselben Buchs ändert ihn nicht, ein gesperrtes Buch im
 // Regal auch nicht: Der Abschluss erwartet es nicht. Die Oberfläche zählte jede Antwort mit; die

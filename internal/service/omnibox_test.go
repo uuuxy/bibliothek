@@ -125,10 +125,16 @@ func TestNewOmniboxDienst(t *testing.T) {
 	}
 }
 
-// katalogAttrappe erfüllt von katalogErmittlung nur FindeExemplar.
+// katalogAttrappe erfüllt von katalogErmittlung nur FindeExemplar, dazu aufdruckSuche; aufdrucke nennt
+// zu einer gedruckten Nummer die Strichcodes.
 type katalogAttrappe struct {
 	katalogErmittlung
 	findeExemplar func(ctx context.Context, barcode string) (*repository.Exemplar, error)
+	aufdrucke     map[string][]string
+}
+
+func (m *katalogAttrappe) FindeStrichcodesMitAufdruck(_ context.Context, nummer string) ([]string, error) {
+	return m.aufdrucke[nummer], nil
 }
 
 func (m *katalogAttrappe) FindeExemplar(ctx context.Context, barcode string) (*repository.Exemplar, error) {

@@ -6,6 +6,7 @@
 import { erzeugeAuswahl } from '../../inventur/lib/components/admin/bestandstabelleAuswahl.svelte.js';
 import { erkenneExemplar, satzZumExemplar } from '../../inventur/lib/exemplarImKatalog.svelte.js';
 import { melde } from '../../inventur/lib/store.svelte.js';
+import { gescannteNummer } from '../utils/altsoftwareEtikett.js';
 import { spieleErfolgston, spieleFehlerton } from '../utils/audio.js';
 import { fehlertext } from '../utils/fehlertext.js';
 import { normalisiereScan } from '../utils/scanEinordnen.js';
@@ -50,7 +51,7 @@ function erzeugeBuecherstapel() {
 				: satzZurUnbekanntenNummer(nummer);
 		} catch (e) {
 			if (meiner !== stapelNr) return;
-			grund = `„${nummer}“ ist nicht im Stapel: ${fehlertext(e)}`;
+			grund = `„${gescannteNummer(nummer)}“ ist nicht im Stapel: ${fehlertext(e)}`;
 		}
 		lehneAb(grund);
 	}

@@ -40,6 +40,18 @@ type exemplarErkennung interface {
 	FindeExemplar(ctx context.Context, barcode string) (*repository.Exemplar, error)
 }
 
+// aufdruckSuche liefert die Barcodes zu einer Nummer, die auf einem Etikett aus der bisherigen
+// Bibliothekssoftware gedruckt ist (repository.KatalogAbfragen).
+type aufdruckSuche interface {
+	FindeStrichcodesMitAufdruck(ctx context.Context, nummer string) ([]string, error)
+}
+
+// nummernErkennung findet das Exemplar zu einem Scan und zu einer getippten Nummer.
+type nummernErkennung interface {
+	exemplarErkennung
+	aufdruckSuche
+}
+
 // katalogErmittlung findet zu einer Eingabe der Theke das Exemplar oder die Titel.
 type katalogErmittlung interface {
 	exemplarErkennung

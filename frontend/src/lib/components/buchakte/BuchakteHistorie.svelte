@@ -1,5 +1,6 @@
 <script>
 	import SuchZustand from '../ui/SuchZustand.svelte';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 	import { formatDatum, formatZahl } from '../../utils/format.js';
 	/** @type {{ verlauf: any[] }} */
 	let { verlauf } = $props();
@@ -34,7 +35,7 @@
 								{/if}
 							</p>
 							<p class="text-xs text-on-surface-variant font-mono">
-								Exemplar: {h.exemplar_barcode}
+								Exemplar: {aufgedruckteNummer(h.exemplar_barcode)}
 							</p>
 						</div>
 					</div>

@@ -5,6 +5,7 @@ import (
 	"math"
 	"slices"
 
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/pkg/coverdatei"
 	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/strichcode"
@@ -287,7 +288,8 @@ func (t tabelle) zeichneGruppe(p *gofpdf.Fpdf, tr func(string) string, text stri
 	zeichneTrennlinie(p, farbeOutlineVariant, 0.15, p.GetY())
 }
 
-// zeichneStrichcode setzt eine Nummer als Bild und darunter als Ziffern in die Mitte ihrer Spalte.
+// zeichneStrichcode setzt eine Nummer als Bild und darunter die Ziffern, die auf dem Buch gedruckt sind
+// (altetikett.Aufdruck), in die Mitte ihrer Spalte.
 func zeichneStrichcode(p *gofpdf.Fpdf, tr func(string) string, nummer string, x, y, breite float64) {
 	if nummer == "" {
 		return
@@ -300,5 +302,5 @@ func zeichneStrichcode(p *gofpdf.Fpdf, tr func(string) string, nummer string, x,
 	}
 	p.SetFont(pdfzeichen.SchriftFest, "", 7)
 	p.SetXY(x, y+11.5)
-	p.CellFormat(breite, 4, tr(nummer), "", 0, "C", false, 0, "")
+	p.CellFormat(breite, 4, tr(altetikett.Aufdruck(nummer)), "", 0, "C", false, 0, "")
 }

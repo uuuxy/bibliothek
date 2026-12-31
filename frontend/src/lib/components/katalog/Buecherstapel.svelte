@@ -21,6 +21,7 @@
 	import { buecherstapel as stapel } from '../../stores/buecherstapel.svelte.js';
 	import { leerlaufSperre } from '../../stores/leerlaufSperre.svelte.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 	import { anzahlText } from '../../utils/format.js';
 	import { erzeugeScanSchutz } from '../../utils/scanErkennung.js';
 	import { kuerzelDesBuchs } from '../../utils/signaturen.js';
@@ -147,7 +148,7 @@
 						<tr aria-selected={gewaehlt}>
 							<td>
 								<Kaestchen
-									aria-label="Exemplar {buch.barcode} auswählen"
+									aria-label="Exemplar {aufgedruckteNummer(buch.barcode)} auswählen"
 									checked={gewaehlt}
 									onchange={() => auswahl.umschalten(buch.id)}
 								/>
@@ -166,7 +167,7 @@
 								<div class="text-body-medium-emphasized">{buch.titel}</div>
 								<div class="text-on-surface-variant">{buch.autor}</div>
 							</td>
-							<td class="whitespace-nowrap">{buch.barcode}</td>
+							<td class="whitespace-nowrap">{aufgedruckteNummer(buch.barcode)}</td>
 							<td>{@render angabe(buch.signatur)}</td>
 							<td>{@render angabe(buch.standort)}</td>
 						</tr>

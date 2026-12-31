@@ -1,4 +1,4 @@
-package service
+package altetikett
 
 import (
 	"encoding/json"
@@ -10,7 +10,7 @@ import (
 // Zwei Rückrechnungen eines Etiketts aus der bisherigen Bibliothekssoftware, eine Wahrheit.
 //
 // Online rechnet der Server ein 13-stelliges Etikett aus der bisherigen Bibliothekssoftware auf die Exemplarnummer zurück
-// (DekodiereAltsoftwareEtikett). Ohne Netz muss der Theken-Rechner dasselbe tun
+// (Dekodiere). Ohne Netz muss der Theken-Rechner dasselbe tun
 // (frontend/src/lib/utils/altsoftwareEtikett.js) und die Nummer dann in der Barcode-Liste nachschlagen:
 // Die Liste führt nur die Nummern, und auf dem Server tragen die meisten Exemplare die
 // nackte Nummer. Rechneten die beiden Seiten verschieden, gälte ein Buch offline als unklar,
@@ -19,16 +19,17 @@ import (
 // Beide Seiten lesen dieselben Fälle. Dieser Test prüft die Go-Seite und dass der Vitest die
 // Datei wirklich einliest; der Vitest prüft die JavaScript-Seite.
 func TestAltsoftwareEtikett_GoUndJavaScriptTeilenDiePrueffaelle(t *testing.T) {
-	const faelleDatei = "../../frontend/src/lib/utils/altsoftwareEtikett.faelle.json"
+	const faelleDatei = "../../../frontend/src/lib/utils/altsoftwareEtikett.faelle.json"
 	roh, err := os.ReadFile(faelleDatei)
 	if err != nil {
 		t.Fatalf("Prüffälle lesen: %v", err)
 	}
 	var pruefung struct {
 		Faelle []struct {
-			Scan   string  `json:"scan"`
-			Nummer *string `json:"nummer"`
-			Fall   string  `json:"fall"`
+			Scan     string  `json:"scan"`
+			Nummer   *string `json:"nummer"`
+			Aufdruck string  `json:"aufdruck"`
+			Fall     string  `json:"fall"`
 		} `json:"faelle"`
 	}
 	if err := json.Unmarshal(roh, &pruefung); err != nil {
@@ -36,7 +37,10 @@ func TestAltsoftwareEtikett_GoUndJavaScriptTeilenDiePrueffaelle(t *testing.T) {
 	}
 	gueltig, ungueltig := 0, 0
 	for _, f := range pruefung.Faelle {
-		nummer, ok := DekodiereAltsoftwareEtikett(f.Scan)
+		if got := Aufdruck(f.Scan); got != f.Aufdruck {
+			t.Errorf("%s: zu %q ist %q gedruckt, erwartet %q", f.Fall, f.Scan, got, f.Aufdruck)
+		}
+		nummer, ok := Dekodiere(f.Scan)
 		if f.Nummer == nil {
 			ungueltig++
 			if ok {
@@ -53,7 +57,7 @@ func TestAltsoftwareEtikett_GoUndJavaScriptTeilenDiePrueffaelle(t *testing.T) {
 		t.Fatalf("%d gültige und %d ungültige Fälle — zu wenige, um beide Seiten zu binden", gueltig, ungueltig)
 	}
 
-	vitest, err := os.ReadFile("../../frontend/src/lib/utils/altsoftwareEtikett.test.js")
+	vitest, err := os.ReadFile("../../../frontend/src/lib/utils/altsoftwareEtikett.test.js")
 	if err != nil {
 		t.Fatalf("Vitest lesen: %v", err)
 	}

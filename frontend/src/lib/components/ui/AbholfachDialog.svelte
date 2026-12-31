@@ -20,6 +20,7 @@
 	import { omniboxStore } from '../../stores/omnibox.svelte.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 	import { erzeugeScanSchutz } from '../../utils/scanErkennung.js';
 
 	const exemplare = $derived(abholfachStore.exemplare);
@@ -56,7 +57,9 @@
 				{#each exemplare as e, i (i)}
 					<li class="py-2">
 						<p class="text-base text-on-surface">{e.titel}</p>
-						<p class="text-sm text-on-surface-variant">{e.barcode_id} · für {e.abholfach}</p>
+						<p class="text-sm text-on-surface-variant">
+							{aufgedruckteNummer(e.barcode_id)} · für {e.abholfach}
+						</p>
 					</li>
 				{/each}
 			</ul>

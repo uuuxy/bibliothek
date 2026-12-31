@@ -44,9 +44,9 @@ afterEach(() => {
 /**
  * Was der Server kennt: Antworten auf Nummern und die Treffer der Suche. Die Titelsuche hinter
  * /api/action kennt keine Leser.
- * @param {{ nummern?: Record<string, any>, leser?: any[], buecher?: any[] }} [bestand]
+ * @param {{ nummern?: Record<string, any>, leser?: any[], buecher?: any[], exemplare?: any[] }} [bestand]
  */
-function server({ nummern = {}, leser = [], buecher = [] } = {}) {
+function server({ nummern = {}, leser = [], buecher = [], exemplare = [] } = {}) {
 	const mitLesern = Object.fromEntries(
 		leser.map((l) => [`leser:${l.id}`, { type: 'student', student: l }])
 	);
@@ -56,7 +56,7 @@ function server({ nummern = {}, leser = [], buecher = [] } = {}) {
 		return serverAntwort(200, bekannt ?? { type: 'search_results', search_results: buecher });
 	});
 	vi.mocked(apiFetch).mockImplementation(async () =>
-		serverAntwort(200, { students: leser, books: buecher })
+		serverAntwort(200, { students: leser, books: buecher, exemplare })
 	);
 }
 
@@ -418,6 +418,119 @@ describe('Theke: eine getippte Nummer', () => {
 
 		erwarteFehler('Nummer „52220“ wurde nicht gefunden');
 		expect(theke.eingabe).toBe('');
+		expect(theke.suche.trefferlisteOffen).toBe(false);
+	});
+});
+
+// Auf dem Etikett aus der bisherigen Bibliothekssoftware steht 76887, sein Strichcode ist
+// 7688700012351. Getippt nennt die Liste das Buch, gebucht wird erst mit der Wahl: „1984“ kann auch
+// ein Titel sein. Der Scan bucht wie bisher sofort.
+describe('Theke: die gedruckte Nummer eines alten Etiketts', () => {
+	const STRICHCODE = '7688700012351';
+	const BUCH = { id: 'e-1', barcode: STRICHCODE, titel: 'Momo', autor: 'Michael Ende' };
+	const AUSLEIHE = { type: 'ausleihe', student: MIA, book: { titel: 'Momo' } };
+
+	beforeEach(() => {
+		server({ nummern: { [STRICHCODE]: AUSLEIHE }, exemplare: [BUCH] });
+		theke.aktiverLeser = MIA;
+	});
+
+	it.each([
+		['wenn die Liste schon da ist', true],
+		['wenn Enter schneller ist als die Suche', false]
+	])('zeigt das Buch und bucht auch beim zweiten Enter nichts, %s', async (_name, wartet) => {
+		theke.eingabe = '76887';
+		theke.suche.verarbeiteEingabe();
+		if (wartet) await vi.advanceTimersByTimeAsync(150);
+
+		await enter();
+		await enter();
+
+		expect(gesendet()).toEqual(['76887', '76887']);
+		expect(theke.suche.trefferlisteOffen).toBe(true);
+		expect(theke.suche.trefferAnzahl).toBe(1);
+		expect(theke.suche.markierterTreffer, 'das nächste Enter nähme den Treffer').toBe(-1);
+		expect(theke.eingabe).toBe('76887');
+		expect(theke.rueckmeldung.fehler).toBe('');
+		expect(spieleFehlerton).not.toHaveBeenCalled();
+		expect(snackbars.addToast).not.toHaveBeenCalled();
+	});
+
+	it('bucht das gewählte Buch wie der Scan seines Etiketts und lädt die Akte neu', async () => {
+		const ladeAkteNeu = vi.fn();
+		await tippe('76887');
+
+		theke.suche.waehleTreffer(0, vi.fn(), ladeAkteNeu);
+		expect(theke.suche.trefferlisteOffen, 'offen bis zur Antwort des Servers').toBe(false);
+		await vi.advanceTimersByTimeAsync(0);
+		const gewaehlt = vi.mocked(apiClient.post).mock.lastCall;
+
+		expect(theke.eingabe).toBe('');
+		expect(theke.suche.trefferlisteOffen).toBe(false);
+		expect(ladeAkteNeu).toHaveBeenCalledTimes(1);
+		expect(spieleErfolgston).toHaveBeenCalledTimes(1);
+
+		await scanne(STRICHCODE);
+		const gescannt = vi.mocked(apiClient.post).mock.lastCall;
+		const ohneKennung = (/** @type {any} */ aufruf) => ({ ...aufruf?.[1], idempotency_key: '' });
+		expect(ohneKennung(gewaehlt)).toEqual(ohneKennung(gescannt));
+		expect(ohneKennung(gewaehlt)).toMatchObject({ query: STRICHCODE });
+	});
+
+	it('zählt Leser und Titel hinter dem Buch weiter', async () => {
+		server({ leser: [{ ...TOM, barcode_id: 'A-768871' }], buecher: [MOMO], exemplare: [BUCH] });
+		const oeffneTitel = vi.fn();
+
+		await tippe('76887');
+		theke.suche.waehleTreffer(2, oeffneTitel);
+		expect(oeffneTitel).toHaveBeenCalledWith(MOMO);
+
+		await tippe('76887');
+		theke.suche.waehleTreffer(1, oeffneTitel);
+		await vi.advanceTimersByTimeAsync(0);
+		expect(gesendet()).toEqual(['leser:l-2']);
+	});
+
+	it('öffnet weiter den Leser, dessen ganze Ausweisnummer sie ist', async () => {
+		theke.aktiverLeser = null;
+		server({ leser: [{ ...TOM, barcode_id: 'A-76887' }], exemplare: [BUCH] });
+		await tippe('76887');
+
+		await enter();
+
+		expect(gesendet()).toEqual(['76887', 'leser:l-2']);
+		expect(theke.aktiverLeser).toMatchObject({ id: 'l-2' });
+	});
+
+	it('der Balken nennt sie auch, wenn der Server den Scan nicht bucht', async () => {
+		vi.mocked(apiClient.post).mockImplementation(async () =>
+			serverAntwort(500, { error: 'Interner Serverfehler' })
+		);
+
+		await Promise.all([scanne(STRICHCODE), scanne('9152400012358')]);
+
+		expect(theke.rueckmeldung.fehler).toBe(
+			'Fehler bei „76887“: Interner Serverfehler · ' +
+				'Gescannt und NICHT gebucht, bitte erneut scannen: „91524“'
+		);
+	});
+
+	it('eine ISBN vom Verlag nennt der Balken ganz', async () => {
+		vi.mocked(apiClient.post).mockImplementation(async () =>
+			serverAntwort(500, { error: 'Interner Serverfehler' })
+		);
+
+		await Promise.all([scanne('9783100012357'), scanne('9783100012357'), scanne(STRICHCODE)]);
+
+		expect(theke.rueckmeldung.fehler).toMatch(/^Fehler bei „9783100012357“/);
+		expect(theke.rueckmeldung.fehler).not.toContain('„97831“');
+	});
+
+	it('ein Scan der bloßen Nummer sucht nicht, er scheitert mit Ton und Grund', async () => {
+		await scanne('76887');
+
+		erwarteFehler('Nummer „76887“ wurde nicht gefunden');
+		expect(apiFetch).not.toHaveBeenCalled();
 		expect(theke.suche.trefferlisteOffen).toBe(false);
 	});
 });

@@ -3,8 +3,10 @@ package repository
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/pkg/betrag"
 
 	"github.com/jackc/pgx/v5"
@@ -135,4 +137,31 @@ func (a *KatalogAbfragen) FindeExemplar(ctx context.Context, barcode string) (*E
 		return nil, err
 	}
 	return bc, nil
+}
+
+// FindeStrichcodesMitAufdruck liefert die Barcodes der Exemplare, auf deren Etikett aus der bisherigen
+// Bibliothekssoftware diese Nummer gedruckt ist. Mehrere tragen sie nur, wenn der Bestand aus zwei
+// Bibliotheken stammt.
+func (a *KatalogAbfragen) FindeStrichcodesMitAufdruck(ctx context.Context, nummer string) ([]string, error) {
+	von, bis, ok := altetikett.Bereich(nummer)
+	if !ok {
+		return nil, nil
+	}
+	rows, err := a.db.Query(ctx, `SELECT barcode_id FROM buecher_exemplare
+		WHERE barcode_id BETWEEN $1 AND $2 ORDER BY barcode_id`, von, bis)
+	if err != nil {
+		return nil, err
+	}
+	strichcodes, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return nil, err
+	}
+	return slices.DeleteFunc(strichcodes, func(s string) bool { return altetikett.Aufdruck(s) != nummer }), nil
+}
+
+// sqlNachGedruckterNummer ordnet Bücher und Geräte nach der Nummer, die auf ihnen steht. Der Strichcode eines
+// Etiketts aus der bisherigen Bibliothekssoftware füllt sie rechts mit Nullen auf und nennt an der zwölften
+// Stelle ihre Länge; nach dem Strichcode allein stünde 45210 vor 8123.
+func sqlNachGedruckterNummer(barcode string) string {
+	return `CASE WHEN ` + barcode + ` ~ '^[0-9]{11}[1-8][0-9]$' THEN substr(` + barcode + `, 12, 1) ELSE '9' END, ` + barcode
 }

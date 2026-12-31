@@ -94,6 +94,12 @@ export function erzeugeOmniboxEingabe({
 			// die Liste zu einem anderen.
 			const leser = gesucht ? gemeinterLeser(q, suche.suchTreffer) : null;
 			if (leser) return buche({ ...auftrag, q: `leser:${leser.id}` });
+			// Die Nummer eines alten Etiketts: Die Liste nennt das Buch, und gebucht wird erst, wenn es
+			// jemand wählt.
+			if (gesucht && suche.suchTreffer.exemplare.length > 0) {
+				wartet = '';
+				return false;
+			}
 			// Nur ein Text behält seine Liste: Über einer Nummer verdeckte sie die Meldung.
 			if (!nummer) {
 				wartet = '';

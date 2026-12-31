@@ -280,7 +280,8 @@ func TestThekenAuskunftZeigtGetilgtenBezug(t *testing.T) {
 
 // Ein altes Etikett trägt im Strichcode nicht die Nummer des Bestands: die bisherige Bibliothekssoftware eine EAN-13 um
 // die Mediennummer, ein Code-39-Etikett ein angehängtes Prüfzeichen. Die Auskunft löst beide
-// auf wie die Theke (service.ExemplarKandidaten).
+// auf wie die Theke (service.ExemplarKandidaten) und findet auch die Nummer, die auf dem Etikett gedruckt
+// ist, solange das Buch da ist und danach im Protokoll.
 func TestThekenAuskunftLiestAlteAufdrucke(t *testing.T) {
 	pool := pgtest.Pool(t)
 	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
@@ -313,6 +314,32 @@ func TestThekenAuskunftLiestAlteAufdrucke(t *testing.T) {
 			t.Fatalf("Mediennummer setzen: %v", err)
 		}
 		frage(t, w, altsoftwareEtikett(nummer))
+	})
+
+	t.Run("die Nummer, die darauf gedruckt ist", func(t *testing.T) {
+		w := baueThekenWelt(t, pool)
+		ctx := context.Background()
+		nummer := strconv.FormatInt(10000+time.Now().UnixNano()%90000, 10)
+		// Mehr Strichcodes im selben Bereich, als die Antwort nennt; ihre Stellenzahl 0 trägt kein altes Etikett.
+		if _, err := pool.Exec(ctx, `INSERT INTO buecher_exemplare (titel_id, barcode_id)
+			SELECT $1, $2 || '000' || lpad(g::text, 3, '0') || '00' FROM generate_series(1, 25) g`, w.titelID, nummer); err != nil {
+			t.Fatalf("weitere Exemplare anlegen: %v", err)
+		}
+		if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET barcode_id = $1 WHERE id = $2`, altsoftwareEtikett(nummer), w.exemplarID); err != nil {
+			t.Fatalf("Strichcode setzen: %v", err)
+		}
+		// Der Strichcode zu 123450 liegt im selben Bereich wie der zu 12345; gemeint ist dieses Buch nicht.
+		if _, err := pool.Exec(ctx, `INSERT INTO buecher_exemplare (titel_id, barcode_id) VALUES ($1, $2)`, w.titelID, altsoftwareEtikett(nummer+"0")); err != nil {
+			t.Fatalf("zweites Exemplar anlegen: %v", err)
+		}
+		frage(t, w, nummer)
+		if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET ist_ausleihbar = false, ist_ausgesondert = true, aussonderung_grund = 'VERLUST' WHERE id = $1`, w.exemplarID); err != nil {
+			t.Fatalf("als Verlust buchen: %v", err)
+		}
+		if _, err := repository.NewInventurAbfragen(pool).LoescheVerlusteEndgueltig(ctx, []string{w.exemplarID}, w.adminID); err != nil {
+			t.Fatalf("endgültig löschen: %v", err)
+		}
+		frage(t, w, nummer)
 	})
 }
 
@@ -358,6 +385,27 @@ func TestThekenAuskunftOhneTreffer(t *testing.T) {
 	t.Cleanup(func() {
 		pgtest.RaeumeAuf(t, pool, `DELETE FROM audit_logs WHERE details->>'barcode' = 'NIE-VERGEBEN-4711'`)
 	})
+}
+
+// Nach dem endgültigen Löschen ist eine Nummer frei: Auch zu einer, die oft neu vergeben und wieder gelöscht
+// wurde, bleibt die Antwort kurz.
+func TestThekenAuskunft_NenntHoechstensZwanzigExemplare(t *testing.T) {
+	pool := pgtest.Pool(t)
+	srv := &Tueren{Basis: &tuer.Basis{DB: &db.Verbindung{Pool: pool}}}
+	w := baueThekenWelt(t, pool)
+	const barcode = "OFT-GELOESCHT-4711"
+	if _, err := pool.Exec(context.Background(), `
+		INSERT INTO audit_log (tabelle, aktion, datensatz_id, akteur, details)
+		SELECT 'buecher_exemplare', 'DELETE', gen_random_uuid(), 'SYSTEM', jsonb_build_object('barcode_id', $1::text) FROM generate_series(1, 25)`, barcode); err != nil {
+		t.Fatalf("gelöschte Exemplare anlegen: %v", err)
+	}
+	t.Cleanup(func() {
+		pgtest.RaeumeAuf(t, pool, `DELETE FROM audit_log WHERE details->>'barcode_id' = $1`, barcode)
+		pgtest.RaeumeAuf(t, pool, `DELETE FROM audit_logs WHERE details->>'barcode' = $1`, barcode)
+	})
+	if n := len(rufeThekenAuskunft(t, srv, w.adminID, barcode).Exemplare); n != 20 {
+		t.Errorf("%d Exemplare, erwartet 20", n)
+	}
 }
 
 // Ohne Barcode gibt es keine Suche — 400, bevor irgendetwas die Datenbank berührt

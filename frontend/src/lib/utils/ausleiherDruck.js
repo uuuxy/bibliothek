@@ -2,6 +2,7 @@
 // Die Ausleiher eines Titels als Liste für den Druck. Das Blatt nennt alle, nicht nur die mit
 // überschrittener Frist; die Mahnliste steht im Mahnwesen.
 
+import { aufgedruckteNummer } from './altsoftwareEtikett.js';
 import { anzahlText, formatDatum, verbindeAngaben } from './format.js';
 import { istUeberfaellig } from './ueberfaellig.js';
 
@@ -37,7 +38,7 @@ export function baueAusleiherListe(ausleiher, buch, { klasse, name }, jetzt = ne
 				zellen: [
 					[b.schueler_name, b.schueler_nachname].filter(Boolean).join(' '),
 					b.klasse || '–',
-					b.exemplar_barcode ?? '',
+					aufgedruckteNummer(b.exemplar_barcode),
 					formatDatum(b.ausgeliehen_am),
 					frist + suche
 				],

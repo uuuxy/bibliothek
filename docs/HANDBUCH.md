@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-12-29. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
+Stand: 2026-12-31. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
 Blatt mit den Schritten, den Meldungen und dem Recht, das sie verlangt. Sie öffnet beim Kapitel der
 Seite, von der man kommt, und zeigt jedem die Blätter zu dem, was er darf. Gebucht wird dort nichts,
 auch ein Scan nicht; zurück führt ein Klick auf den vorigen Menüpunkt, das Konto an der Theke ist dann
@@ -73,6 +73,9 @@ _Ausleihe (Theke)_.
   steht rot unter dem Scanfeld, bis es noch einmal gescannt ist, ein anderer Ausweis kommt oder die
   Akte schließt (auch mit Escape). Ist der Scan davor gescheitert, stehen dort auch seine Nummer
   und der Grund; gebucht ist er nicht.
+- **Die Nummer eines alten Etiketts eintippen:** Die Theke zeigt das Buch in der Trefferliste und bucht
+  es erst mit dem Klick darauf, denn dieselbe Zahl kann auch ein Titel sein oder in einem Ausweis stehen.
+  Der Scan bucht sofort. Ohne Netz findet sie die getippte Nummer nicht. (§1)
 - Nach einem unbekannten Ausweis ist das Konto davor noch geöffnet.
 - Die **Schnellrückgabe** endet auch, wenn sich die Theke von selbst leert.
 - Die Warnzeile zu einer anderen Auflage kommt nur bei zusammengefassten Auflagen (§18.6).
@@ -375,8 +378,8 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
 
 Die Protokolle werden 24 Monate aufbewahrt (einstellbar). Die **Theken-Auskunft** (Recht
 `audit_details`, ab Werk Admin und Leitung) findet ein Buch auch, wenn man sein altes Etikett
-scannt, und nennt dann auch die Ausleihen aus der bisherigen Bibliothekssoftware. Die kurze Nummer,
-die auf dem alten Etikett steht, findet sie nicht. Nach einer DSGVO-Tilgung nennt sie keine Person mehr. (§10)
+scannt oder die Nummer darauf abtippt, und nennt dann auch die Ausleihen aus der bisherigen
+Bibliothekssoftware. Nach einer DSGVO-Tilgung nennt sie keine Person mehr. (§10)
 
 ---
 

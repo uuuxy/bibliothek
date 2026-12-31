@@ -2,6 +2,8 @@
      die gewählte Meldung bucht. Eine eigene Datei, weil der Dialog mit der Wahl „gesucht“ über
      200 Zeilen wüchse; entschieden wird am Server, hier steht nur der Text. -->
 <script>
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
+
 	/** ohneBetrag: 0 € eingetragen, dann entsteht keine Forderung (repository.SchadensAbfragen.Melde).
 	 * @type {{ ausleihe: { titel: string, barcode_id: string }, art: string, geraet: boolean, ohneForderung: boolean, ohneBetrag?: boolean }} */
 	let { ausleihe, art, geraet, ohneForderung, ohneBetrag = false } = $props();
@@ -10,7 +12,7 @@
 
 <p class="text-sm text-on-surface-variant mb-4">
 	Für <strong>{ausleihe.titel}</strong>, {geraet ? 'Gerät' : 'Exemplar'}
-	{ausleihe.barcode_id}.
+	{aufgedruckteNummer(ausleihe.barcode_id)}.
 	{#if art === 'gesucht'}
 		Die Ausleihe bleibt bestehen. Unter „Meldungen“ steht das Buch als gesucht, bis es zurückgebucht
 		oder als verloren gemeldet ist; solange wird es nicht gemahnt.

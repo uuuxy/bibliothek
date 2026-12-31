@@ -4,13 +4,20 @@ import { baueFehlbestandListe } from './fehlbestandDruck.js';
 const ATLAS = { titel: 'Diercke Weltatlas', barcode_id: '3' };
 
 describe('baueFehlbestandListe', () => {
-	it('nennt je Exemplar Signatur, Titel, Autor und Barcode, daneben ein Kästchen', () => {
+	it('nennt je Exemplar Signatur, Titel, Autor und die Nummer auf dem Buch, daneben ein Kästchen', () => {
 		const liste = baueFehlbestandListe(
-			[{ signatur: 'Ma 7.1', titel: 'Mathe 7', autor: 'Griesel, Heinz', barcode_id: '10004200' }],
+			[
+				{
+					signatur: 'Ma 7.1',
+					titel: 'Mathe 7',
+					autor: 'Griesel, Heinz',
+					barcode_id: '7688700012351'
+				}
+			],
 			{ label: 'Lehrbuchsammlung', gebucht: 1 }
 		);
 		expect(liste.titel).toBe('Fehlbestand');
-		expect(liste.zeilen).toEqual([{ zellen: ['Ma 7.1', 'Mathe 7', 'Griesel, Heinz', '10004200'] }]);
+		expect(liste.zeilen).toEqual([{ zellen: ['Ma 7.1', 'Mathe 7', 'Griesel, Heinz', '76887'] }]);
 		expect(liste.spalten.at(-1)).toEqual({ kopf: 'Gefunden', art: 'kaestchen' });
 	});
 

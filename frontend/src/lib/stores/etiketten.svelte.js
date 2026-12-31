@@ -9,7 +9,7 @@ import { snackbars } from './snackbars.svelte.js';
 import { erzeugeKlassenBuecher } from './klassenBuecher.svelte.js';
 import { fehlertext } from '../utils/fehlertext.js';
 import { normalisiereScan } from '../utils/scanEinordnen.js';
-import { exemplarZumScan, nummernDes } from '../components/etiketten/exemplarNummern.js';
+import { exemplarZumScan, traegtText } from '../components/etiketten/exemplarNummern.js';
 
 function erzeugeEtikettenStore() {
 	let suche = $state('');
@@ -39,7 +39,7 @@ function erzeugeEtikettenStore() {
 	let sichtbareExemplare = $derived.by(() => {
 		const text = exemplarSuche.trim().toLowerCase();
 		if (!text) return vorhandeneExemplare;
-		return vorhandeneExemplare.filter((c) => nummernDes(c).some((n) => n.includes(text)));
+		return vorhandeneExemplare.filter((c) => traegtText(c, text));
 	});
 	let auswahl = $derived({
 		gewaehlt: vorhandeneExemplare.filter((c) => c.checked).length,

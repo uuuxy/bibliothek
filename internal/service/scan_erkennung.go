@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/pkg/code39"
 	"bibliothek/internal/repository"
 )
@@ -31,10 +32,14 @@ type ExemplarTreffer struct {
 	ImBestand bool `json:"im_bestand"`
 }
 
-// ErkenneExemplar löst einen Wert zu einem Exemplar auf (findeExemplarZumScan); nil, wenn
-// keines ihn trägt.
-func ErkenneExemplar(ctx context.Context, katalogAbfragen exemplarErkennung, text string) (*ExemplarTreffer, error) {
-	exemplar, err := findeExemplarZumScan(ctx, katalogAbfragen, text)
+// ErkenneExemplar löst einen gescannten oder getippten Wert zu einem Exemplar auf
+// (KandidatenZurNummer); nil, wenn keines ihn trägt.
+func ErkenneExemplar(ctx context.Context, katalogAbfragen nummernErkennung, text string) (*ExemplarTreffer, error) {
+	kandidaten, err := KandidatenZurNummer(ctx, katalogAbfragen, text)
+	if err != nil {
+		return nil, fmt.Errorf("exemplar auflösen: %w", err)
+	}
+	exemplar, err := findeErstes(ctx, katalogAbfragen, kandidaten)
 	if err != nil {
 		return nil, fmt.Errorf("exemplar auflösen: %w", err)
 	}
@@ -53,7 +58,11 @@ func ErkenneExemplar(ctx context.Context, katalogAbfragen exemplarErkennung, tex
 // findeExemplarZumScan liefert das Exemplar zum ersten der ExemplarKandidaten, der eines trägt;
 // FindeExemplar liest je Wert auch ein altes LMF-Etikett. nil, wenn keiner eines trägt.
 func findeExemplarZumScan(ctx context.Context, katalogAbfragen exemplarErkennung, text string) (*repository.Exemplar, error) {
-	for _, kandidat := range ExemplarKandidaten(text) {
+	return findeErstes(ctx, katalogAbfragen, ExemplarKandidaten(text))
+}
+
+func findeErstes(ctx context.Context, katalogAbfragen exemplarErkennung, kandidaten []string) (*repository.Exemplar, error) {
+	for _, kandidat := range kandidaten {
 		exemplar, err := katalogAbfragen.FindeExemplar(ctx, kandidat)
 		if err != nil || exemplar != nil {
 			return exemplar, err
@@ -69,11 +78,26 @@ func findeExemplarZumScan(ctx context.Context, katalogAbfragen exemplarErkennung
 // alte Aufdruck überall gilt.
 func ExemplarKandidaten(text string) []string {
 	kandidaten := []string{text}
-	if nummer, istEtikett := DekodiereAltsoftwareEtikett(text); istEtikett {
+	if nummer, istEtikett := altetikett.Dekodiere(text); istEtikett {
 		kandidaten = append(kandidaten, nummer)
 	}
 	if kern, hatPruefzeichen := code39.OhnePruefzeichen(text); hatPruefzeichen {
 		kandidaten = append(kandidaten, kern)
 	}
 	return kandidaten
+}
+
+// KandidatenZurNummer sind die ExemplarKandidaten und als letzter der Barcode des Exemplars, auf dessen
+// altem Etikett der Text gedruckt ist; tragen ihn mehrere, bleibt er weg. Nur für Türen, an denen eine
+// Nummer immer ein Buch meint: An der Theke kann „1984“ ein Titel sein, dort wählt ein Mensch.
+func KandidatenZurNummer(ctx context.Context, katalogAbfragen aufdruckSuche, text string) ([]string, error) {
+	kandidaten := ExemplarKandidaten(text)
+	strichcodes, err := katalogAbfragen.FindeStrichcodesMitAufdruck(ctx, text)
+	if err != nil {
+		return nil, err
+	}
+	if len(strichcodes) == 1 {
+		kandidaten = append(kandidaten, strichcodes[0])
+	}
+	return kandidaten, nil
 }

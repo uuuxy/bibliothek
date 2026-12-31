@@ -36,13 +36,13 @@ func TestBarcodeText(t *testing.T) {
 		{"Nummern aus der bisherigen Bibliothekssoftware ohne Vorsilbe", []string{"012347", "012345", "012346"}, "012345 – 012347"},
 		{"Etiketten der bisherigen Bibliothekssoftware nach ihrer Exemplarnummer",
 			[]string{etikett("76889", "0123"), etikett("76887", "0123"), etikett("76888", "0123")},
-			etikett("76887", "0123") + "\u00a0–\u00a0" + etikett("76889", "0123")},
+			"76887\u00a0–\u00a076889"},
 		{"Etikett mit anderer Bibliotheksnummer folgt nicht",
 			[]string{etikett("76887", "0123"), etikett("76888", "0124"), etikett("76889", "0123")},
-			etikett("76887", "0123") + ", " + etikett("76889", "0123") + ", " + etikett("76888", "0124")},
+			"76887, 76889, 76888"},
 		{"Etiketten über eine Stelle mehr hinweg",
 			[]string{etikett("100000", "0123"), etikett("99998", "0123"), etikett("99999", "0123")},
-			etikett("99998", "0123") + "\u00a0–\u00a0" + etikett("100000", "0123")},
+			"99998\u00a0–\u00a0100000"},
 	} {
 		if got := barcodeText(f.barcodes); got != f.want {
 			t.Errorf("%s: barcodeText(%q) = %q, erwartet %q", f.name, f.barcodes, got, f.want)

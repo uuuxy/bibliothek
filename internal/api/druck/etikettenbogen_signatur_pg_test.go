@@ -104,6 +104,15 @@ func TestEtikettenbogen_SignaturEtikett(t *testing.T) {
 		}
 	})
 
+	// Gesucht wird das Buch nach der Meldung im Regal: Sie nennt die Nummer, die darauf steht.
+	t.Run("die Meldung nennt von einem alten Etikett die gedruckte Nummer", func(t *testing.T) {
+		testdaten.LegeExemplarAn(t, pool, ohneSignatur, "7688700012351", true, "")
+		rec := drucke(`{"BarcodeID": "7688700012351", "Titel": "Die Brüder Löwenherz", "Autor": ""}`)
+		if body := rec.Body.String(); rec.Code != http.StatusBadRequest || !strings.Contains(body, " 76887") || strings.Contains(body, "00012351") {
+			t.Errorf("Status %d, erwartet 400 und die Nummer 76887: %s", rec.Code, body)
+		}
+	})
+
 	auftrag := func(felder, items string) *httptest.ResponseRecorder {
 		payload := `{"formatId": "herma_4610", "startPosition": 1, ` + felder + `, "items": [` + items + `]}`
 		rec := httptest.NewRecorder()

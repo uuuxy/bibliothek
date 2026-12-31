@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"bibliothek/internal/db"
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/pkg/code39"
 	"bibliothek/internal/repository"
 )
@@ -168,10 +169,10 @@ func (d *OmniboxDienst) verarbeiteOhneVorsilbe(ctx context.Context, eingabe Omni
 	}
 
 	// Buchetikett aus der bisherigen Bibliothekssoftware: Der Strichcode liefert eine EAN-13, im System steht die
-	// kurze Mediennummer (siehe DekodiereAltsoftwareEtikett). Erst rückrechnen, dann
+	// kurze Mediennummer (siehe altetikett.Dekodiere). Erst rückrechnen, dann
 	// erneut nachschlagen — nur ein existierendes Exemplar löst eine Aktion aus,
 	// alles andere fällt unverändert zur Ausweis-/Volltextstufe durch.
-	if nummer, istEtikett := DekodiereAltsoftwareEtikett(eingabe.Text); istEtikett {
+	if nummer, istEtikett := altetikett.Dekodiere(eingabe.Text); istEtikett {
 		dekodiert, dekodiertErr := d.katalogAbfragen.FindeExemplar(ctx, nummer)
 		if dekodiertErr != nil {
 			return fmt.Errorf("datenbankfehler bei Etikett-Auflösung: %w", dekodiertErr)

@@ -1,6 +1,6 @@
 // Was die Theke tut und sagt, wenn kein Buch und kein Ausweis die Nummer trägt.
 
-import { dekodiereAltsoftwareEtikett } from './altsoftwareEtikett.js';
+import { aufgedruckteNummer } from './altsoftwareEtikett.js';
 import { verbindeSaetze } from './format.js';
 import { isbnFormen } from './isbnFormen.js';
 
@@ -54,5 +54,5 @@ export function satzZurUnbekanntenNummer(nummer) {
 			'Scanne das Etikett der Bibliothek'
 		);
 	}
-	return `Nummer „${dekodiereAltsoftwareEtikett(nummer) ?? nummer}“ wurde nicht gefunden`;
+	return `Nummer „${aufgedruckteNummer(nummer)}“ wurde nicht gefunden`;
 }

@@ -3,6 +3,7 @@
 // gesuchten Bücher, darunter ältere Wünsche unter eigener Überschrift, je mit einem Kästchen zum
 // Abhaken. Welche Meldungen das Konto sieht, entscheidet der Server.
 
+import { aufgedruckteNummer } from './altsoftwareEtikett.js';
 import { formatDatum, verbindeAngaben } from './format.js';
 import { werUndWann } from './zettelDruck.js';
 import { istKollegium } from '../components/leser/leserArt.js';
@@ -13,7 +14,7 @@ import { istKollegium } from '../components/leser/leserArt.js';
  */
 export function gesuchtNeben(a) {
 	const wer = istKollegium({ art: a.leser_art }) ? 'Ausleiher' : 'Schüler';
-	return `Exemplar ${a.barcode_id ?? ''} · laut ${wer} zurückgegeben, gesucht seit ${formatDatum(a.erstellt_am)}`;
+	return `Exemplar ${aufgedruckteNummer(a.barcode_id)} · laut ${wer} zurückgegeben, gesucht seit ${formatDatum(a.erstellt_am)}`;
 }
 
 /**

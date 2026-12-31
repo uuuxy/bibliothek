@@ -15,15 +15,19 @@ import (
 
 // GET /api/buecher/exemplare/erkennen findet das Exemplar zu einer Nummer, damit die Suche im
 // Medienkatalog seinen Titel zeigt: über den Barcode, über das Etikett von der bisherigen Bibliothekssoftware (der Scanner
-// liest bei 245678 den EAN-13 2456780012364) und über ein altes LMF-Etikett. Eine Nummer ohne
-// Exemplar ist ein leerer Treffer und kein Fehler; ein Ausweis mit dieser Nummer kommt nicht
-// heraus, die Tür hängt an view_books.
+// liest bei 245678 den EAN-13 2456780012364), über die Nummer, die darauf gedruckt ist, und über ein
+// altes LMF-Etikett. Eine Nummer ohne Exemplar ist ein leerer Treffer und kein Fehler; ein Ausweis mit
+// dieser Nummer kommt nicht heraus, die Tür hängt an view_books.
 func TestExemplarErkennen_FindetExemplarUeberBarcodeUndEtikett(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
 
 	altsoftwareTitel := testdaten.LegeTitelMitSignaturAn(t, pool, "Erkennen Band aus der bisherigen Bibliothekssoftware", "ERK 1")
 	altsoftwareExemplar := testdaten.LegeExemplarAn(t, pool, altsoftwareTitel, "245678", true, "")
+	mitStrichcode := testdaten.LegeExemplarAn(t, pool, altsoftwareTitel, "7688700012351", true, "")
+	for _, barcode := range []string{"1984000012340", "1984000045645"} {
+		testdaten.LegeExemplarAn(t, pool, altsoftwareTitel, barcode, true, "")
+	}
 	lmfTitel := testdaten.LegeTitelMitSignaturAn(t, pool, "Erkennen Lernmittel", "ERK 2")
 	lmfExemplar := testdaten.LegeExemplarAn(t, pool, lmfTitel, "B-ERK-LMF", true, "")
 	if _, err := pool.Exec(t.Context(), `UPDATE buecher_exemplare SET lmf_barcode = 'LMF-9783060158423-001' WHERE id = $1`, lmfExemplar); err != nil {
@@ -58,6 +62,8 @@ func TestExemplarErkennen_FindetExemplarUeberBarcodeUndEtikett(t *testing.T) {
 	}{
 		{"Barcode, wie er gespeichert ist", "245678", altsoftwareExemplar, altsoftwareTitel},
 		{"Etikett von der bisherigen Bibliothekssoftware, wie der Scanner es liest", "2456780012364", altsoftwareExemplar, altsoftwareTitel},
+		{"Etikett, dessen ganzer Strichcode gespeichert ist", "7688700012351", mitStrichcode, altsoftwareTitel},
+		{"die Nummer, die darauf gedruckt ist", "76887", mitStrichcode, altsoftwareTitel},
 		{"altes LMF-Etikett", "LMF-9783060158423-001", lmfExemplar, lmfTitel},
 		{"Leerzeichen um die Nummer", " 245678 ", altsoftwareExemplar, altsoftwareTitel},
 	}
@@ -79,7 +85,8 @@ func TestExemplarErkennen_FindetExemplarUeberBarcodeUndEtikett(t *testing.T) {
 		t.Errorf("Exemplar im Bestand: Antwort %s, erwartet ohne ausgesondert", body)
 	}
 
-	for _, ohne := range []string{"999999", "S-ERK-1"} {
+	// 1984 ist auf zwei Etiketten gedruckt: Welches Buch gemeint ist, weiß das Programm nicht.
+	for _, ohne := range []string{"999999", "S-ERK-1", "1984", "768870"} {
 		if code, body, antwort := rufe(ohne); code != http.StatusOK || antwort.Treffer != nil {
 			t.Errorf("%q: HTTP %d, Antwort %s; erwartet 200 mit leerem Treffer", ohne, code, body)
 		}

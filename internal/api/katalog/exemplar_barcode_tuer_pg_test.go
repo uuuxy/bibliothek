@@ -16,7 +16,9 @@ import (
 
 // Den Barcode eines Exemplars ändern, über die Tür: Ein leerer oder schon vergebener Barcode,
 // eine LMF-Nummer in jeder Schreibweise und ein unbekanntes Exemplar werden abgelehnt und ändern
-// nichts; danach ersetzt die Nummer vom Etikett den Platzhalter.
+// nichts; danach ersetzt die Nummer vom Etikett den Platzhalter. Vergeben ist auch die Nummer, die auf
+// dem Etikett eines Buchs aus der bisherigen Bibliothekssoftware gedruckt ist; für das Buch selbst
+// getippt, lässt sie seinen Strichcode, wie er ist.
 func TestExemplarBarcodeSetzen_UeberDieTuer(t *testing.T) {
 	pool := pgtest.Pool(t)
 	testdaten.LeereBestandsdaten(t, pool)
@@ -25,6 +27,7 @@ func TestExemplarBarcodeSetzen_UeberDieTuer(t *testing.T) {
 	titel := testdaten.LegeTitelAn(t, pool, "Barcode-Tuer")
 	platzhalter := testdaten.LegeExemplarAn(t, pool, titel, "AUTO-TUER-1", true, "")
 	testdaten.LegeExemplarAn(t, pool, titel, "TUER-BELEGT", true, "")
+	mitEtikett := testdaten.LegeExemplarAn(t, pool, titel, "7688700012351", true, "")
 	barcodeVon := func(id string) string {
 		t.Helper()
 		var barcode string
@@ -51,6 +54,9 @@ func TestExemplarBarcodeSetzen_UeberDieTuer(t *testing.T) {
 	}{
 		{"leerer Barcode", platzhalter, `{"barcode":""}`, http.StatusBadRequest, "Der Barcode darf nicht leer sein"},
 		{"vergebener Barcode", platzhalter, `{"barcode":"TUER-BELEGT"}`, http.StatusConflict, "Diesen Barcode trägt bereits ein anderes Exemplar"},
+		{"Nummer auf einem alten Etikett", platzhalter, `{"barcode":"76887"}`, http.StatusConflict, "Diesen Barcode trägt bereits ein anderes Exemplar"},
+		{"sie an einem unbekannten Exemplar", "00000000-0000-0000-0000-00000000dead", `{"barcode":"76887"}`, http.StatusNotFound, "error"},
+		{"sie an ihrem eigenen Buch", mitEtikett, `{"barcode":"76887"}`, http.StatusOK, ""},
 		{"LMF-Nummer", platzhalter, `{"barcode":"LMF-9783060158423-001"}`, http.StatusBadRequest, "Eine LMF-Nummer kann kein Barcode eines Buchs mehr sein"},
 		{"LMF-Nummer klein", platzhalter, `{"barcode":"lmf-9783060158423-001"}`, http.StatusBadRequest, "Interne ID generieren"},
 		{"unbekanntes Exemplar", "00000000-0000-0000-0000-00000000dead", `{"barcode":"TUER-NEU"}`, http.StatusNotFound, "error"},
@@ -65,6 +71,9 @@ func TestExemplarBarcodeSetzen_UeberDieTuer(t *testing.T) {
 	}
 	if got := barcodeVon(platzhalter); got != "AUTO-TUER-1" {
 		t.Fatalf("eine Ablehnung hat den Barcode geändert: %q", got)
+	}
+	if got := barcodeVon(mitEtikett); got != "7688700012351" {
+		t.Errorf("die getippte Nummer hat den Strichcode des Etiketts ersetzt: %q", got)
 	}
 
 	if rec := setze(platzhalter, `{"barcode":"TUER-NEU"}`); rec.Code != http.StatusOK {

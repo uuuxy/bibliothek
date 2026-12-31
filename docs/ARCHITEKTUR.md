@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 30.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 31.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -2398,7 +2398,7 @@ Deploy ist ein geordneter Abriss von höchstens 10 s.
 
 ## 11. Risiken und technische Schulden
 
-Stand: 30.12.2026
+Stand: 31.12.2026
 
 Kein Arbeitsplan: Was zu tun ist, steht nur in [OFFEN.md](OFFEN.md). Hier stehen Risiken aus der
 Bauweise und in 11.5 bekannte Grenzen. Bewertet nach Auswirkung und Sichtbarkeit; ein Risiko,
@@ -2538,10 +2538,10 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 
 - **Klassensätze** zählen nur Ausleihen auf die Ausweise der Kinder, nicht einen Stapel auf dem
   Ausweis der Lehrkraft; dafür gibt es die Handliste (FACHKONZEPT 4.3).
-- **Kurze Nummer alter Etiketten aus der bisherigen Bibliothekssoftware:** Die Theke findet nur die EAN-13; die kurze Nummer
-  steht ungelesen als `altsoftware_exemplarnr`. Anlass: Jemand tippt sie an der Theke ab, weil der
-  Strichcode nicht mehr lesbar ist. Der Nummernbereich der Buch-Etiketten nimmt sie schon,
-  zurückgerechnet aus der EAN-13 wie ein Scan.
+- **Gedruckte Nummer alter Etiketten** (FACHKONZEPT 1): Ohne Netz findet die Theke sie nicht, die
+  Buchliste des Rechners führt nur Strichcodes; und der Medienkatalog fragt erst ab drei Zeichen nach
+  einem Exemplar. Anlass: Jemand tippt sie in einem Netzausfall ab, oder ein Buch trägt eine ein- oder
+  zweistellige.
 - **Vormerkungen und Schadensfälle an Kollegen** sehen die Lesepfade der Sicht `schueler` nicht;
   am Testserver gab es keine. Auf einer anderen Anlage vorher zählen:
 

@@ -17,6 +17,7 @@
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { fokusAuffangen } from '../ui/fokusAuffangen.svelte.js';
 	import { nachbuchMeldungen as m } from '../../stores/nachbuchMeldungen.svelte.js';
+	import { aufgedruckteNummer, gescannteNummer } from '../../utils/altsoftwareEtikett.js';
 	import { formatZeitpunkt as zeit } from '../../utils/format.js';
 
 	/** @type {HTMLElement | undefined} */
@@ -97,10 +98,12 @@
 				</thead>
 				<tbody>
 					{#each m.liste as z (z.id)}
+						<!-- Ohne Titel ist das Buch unbekannt, der Scan kann eine ISBN vom Verlag sein. -->
+						{const nummer = $derived((z.titel ? aufgedruckteNummer : gescannteNummer)(z.barcode))}
 						<tr>
 							<td class="whitespace-nowrap tabular-nums">{zeit(z.gescannt_am)}</td>
 							<td>
-								<span class="font-mono">{z.barcode}</span>
+								<span class="font-mono">{nummer}</span>
 								{#if z.titel}<span class="block text-on-surface-variant">{z.titel}</span>{/if}
 							</td>
 							<td>

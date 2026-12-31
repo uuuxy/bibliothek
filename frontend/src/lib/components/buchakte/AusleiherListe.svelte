@@ -12,6 +12,7 @@
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
 	import { istUeberfaellig } from '../../utils/ueberfaellig.js';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 
 	/**
 	 * @type {{
@@ -68,7 +69,7 @@
 							{/if}
 						</div>
 						<p class="text-xs text-on-surface-variant font-mono mt-0.5">
-							Exemplar: {b.exemplar_barcode}
+							Exemplar: {aufgedruckteNummer(b.exemplar_barcode)}
 						</p>
 					</div>
 				</div>

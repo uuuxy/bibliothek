@@ -1,5 +1,6 @@
 import { dequeueOfflineAction } from './offlineWarteschlange.js';
 import { melde } from '../../inventur/lib/store.svelte.js';
+import { aufgedruckteNummer } from '../utils/altsoftwareEtikett.js';
 import { verbindeSaetze } from '../utils/format.js';
 import { zuPruefendeFuer } from './offlinePruefung.js';
 
@@ -72,7 +73,7 @@ export async function verarbeiteNachbuchErgebnisse(antwort, batchItems) {
 /** @param {{ barcode: string, meldung: string }[]} pruefen */
 export function meldeZuPruefende(pruefen) {
 	if (pruefen.length === 0) return;
-	const liste = pruefen.map((p) => `„${p.barcode}“: ${p.meldung}`).join('; ');
+	const liste = pruefen.map((p) => `„${aufgedruckteNummer(p.barcode)}“: ${p.meldung}`).join('; ');
 	const n = pruefen.length;
 	const satz = n === 1 ? `Offline-Scan ${liste}` : `${n} Offline-Scans brauchen Prüfung: ${liste}`;
 	melde(verbindeSaetze(satz, 'Bitte von Hand prüfen'), 'error');

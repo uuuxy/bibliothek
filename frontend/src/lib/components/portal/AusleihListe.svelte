@@ -16,6 +16,7 @@
 	 *   Verlängern erlaubt, sonst der Grund
 	 */
 	import { formatDatum } from '../../utils/format.js';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 	import { istUeberfaellig } from '../../utils/ueberfaellig.js';
 	import { verlaengertAusleihe } from '../../utils/ausleiheVerlaengern.js';
 	import BuchZeile from '../ui/BuchZeile.svelte';
@@ -44,7 +45,9 @@
 		if (!mitFrist) return `seit ${formatDatum(a.ausgeliehen_am)}`;
 		const verlaengern = VERLAENGERN[a.verlaengerbarkeit ?? '']?.(a);
 		const zurueck = `Zurück bis ${formatDatum(a.rueckgabe_frist)}`;
-		return [`Barcode\u00a0${a.barcode_id}`, zurueck, verlaengern].filter(Boolean).join(' · ');
+		return [`Barcode\u00a0${aufgedruckteNummer(a.barcode_id)}`, zurueck, verlaengern]
+			.filter(Boolean)
+			.join(' · ');
 	};
 
 	const zeilen = $derived.by(() => {

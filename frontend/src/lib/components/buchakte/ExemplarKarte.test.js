@@ -49,6 +49,26 @@ describe('Exemplarkarte: Zustand', () => {
 	});
 });
 
+// Auf einem alten Etikett steht nur die kurze Nummer. Karte, Kästchen und das Feld hinter dem
+// Stift nennen sie, damit die Karte zu dem Buch in der Hand passt.
+describe('Exemplarkarte: Nummer eines alten Etiketts', () => {
+	it('nennt überall die gedruckte Nummer', async () => {
+		const k = render(ExemplarKarte, {
+			ex: { id: 'e1', barcode_id: '7688700012351', ist_ausleihbar: true, ist_verfuegbar: true },
+			gewaehlt: false,
+			darfBearbeiten: true,
+			onToggleSelect: vi.fn(),
+			onDelete: vi.fn()
+		});
+
+		expect(k.getByText('76887')).toBeTruthy();
+		expect(k.getByRole('checkbox', { name: 'Exemplar 76887 auswählen' })).toBeTruthy();
+
+		await fireEvent.click(k.getByRole('button', { name: 'Barcode zuweisen oder ändern' }));
+		expect(/** @type {HTMLInputElement} */ (k.getByRole('textbox')).value).toBe('76887');
+	});
+});
+
 // Ein Helfer darf den Bestand lesen. Stift und Papierkorb brächten ihm nur eine Ablehnung des Servers.
 describe('Exemplarkarte: Knöpfe nach Rechten', () => {
 	const ex = { id: 'e1', barcode_id: 'B-1', ist_ausleihbar: true, ist_verfuegbar: true };

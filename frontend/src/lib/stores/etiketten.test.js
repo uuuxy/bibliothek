@@ -414,6 +414,38 @@ describe('etikettenStore: alle, keine und einzelne Exemplare wählen', () => {
 		expect(aufDemBogen()).toEqual(['B-20001']);
 	});
 
+	// Die Liste zeigt 76887, nicht den Strichcode 7688700012351. Dessen Ende 0001235 nennt die
+	// Bibliothek und steht in jedem übernommenen Buch.
+	it('sucht und nimmt ein übernommenes Buch unter der Nummer, die darauf gedruckt ist', async () => {
+		apiFetchMock.mockResolvedValueOnce(exemplare(['7688700012351', '9152400012358', 'B-12399']));
+		await etikettenStore.waehleTitel({ id: 't8', titel: 'Titel', autor: '' });
+		etikettenStore.setzeSichtbare(false);
+		const sichtbar = (/** @type {string} */ text) => {
+			etikettenStore.exemplarSuche = text;
+			return etikettenStore.sichtbareExemplare.map((c) => c.barcode_id);
+		};
+		expect(sichtbar('688')).toEqual(['7688700012351']);
+		expect(sichtbar('123')).toEqual(['B-12399']);
+		// Mehr als sechs Ziffern stehen auf keinem alten Etikett: Sie meinen den Strichcode.
+		expect(sichtbar('9152400')).toEqual(['9152400012358']);
+		expect(sichtbar('915240001')).toEqual(['9152400012358']);
+
+		etikettenStore.exemplarSuche = '76887';
+		expect(etikettenStore.uebernimmNummer()).toBe(true);
+		expect(aufDemBogen()).toEqual(['7688700012351']);
+	});
+
+	it('rät nicht, wenn zwei Bücher dieselbe gedruckte Nummer tragen', async () => {
+		apiFetchMock.mockResolvedValueOnce(exemplare(['7688700012351', '7688700045656']));
+		await etikettenStore.waehleTitel({ id: 't9', titel: 'Titel', autor: '' });
+		etikettenStore.setzeSichtbare(false);
+		etikettenStore.exemplarSuche = '76887';
+
+		expect(etikettenStore.uebernimmNummer()).toBe(false);
+		expect(etikettenStore.sichtbareExemplare).toHaveLength(2);
+		expect(aufDemBogen()).toEqual([]);
+	});
+
 	it('nimmt nichts, wenn die Nummer nicht zu diesem Titel gehört oder nur ein Teil getippt ist', () => {
 		etikettenStore.setzeSichtbare(false);
 		for (const eingabe of ['B-9', 'B-', '1', 'A-1', '']) {

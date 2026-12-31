@@ -19,14 +19,14 @@ vi.mock('../../../inventur/lib/store.svelte.js', () => ({ melde: vi.fn() }));
 const book = { id: 't-1', title: 'Seydlitz Geographie', author: 'Anna Autorin' };
 
 /** Zeigt ein Exemplar mit dieser Nummer und liefert den Etikett-Knopf der Karte (oder null). */
-function etikettKnopf(nummer = 'B-10001') {
+function etikettKnopf(nummer = 'B-10001', gedruckt = nummer) {
 	const exemplare = [
 		{ id: 'ex-1', barcode_id: nummer, ist_ausleihbar: true, ist_verfuegbar: true }
 	];
 	const screen = render(BuchakteExemplare, {
 		props: { exemplare, titel: book, ladeAlles: () => {} }
 	});
-	return screen.queryByRole('button', { name: `Etikett für ${nummer} im Druck-Center drucken` });
+	return screen.queryByRole('button', { name: `Etikett für ${gedruckt} im Druck-Center drucken` });
 }
 
 beforeEach(() => {
@@ -59,10 +59,16 @@ describe('Etikett aus der Buchakte', () => {
 
 	// Ein Buch aus der bisherigen Bibliothekssoftware trägt die 13 Ziffern seines alten Etiketts als Nummer. Bis zum
 	// 30.09.2026 gab es den Knopf nur bei „B-", also für keines dieser Bücher.
-	it('bietet den Knopf auch bei einem Buch aus der bisherigen Bibliothekssoftware an', () => {
+	it('bietet den Knopf auch bei einem Buch aus der bisherigen Bibliothekssoftware an', async () => {
 		authStore.currentUser = { rolle: 'mitarbeiter', permissions: ['edit_copies', 'view_books'] };
 
-		expect(etikettKnopf('7688700012351')).not.toBeNull();
+		const knopf = etikettKnopf('7688700012351', '76887');
+		expect(knopf, 'der Knopf nennt nicht die Nummer, die auf dem Buch steht').not.toBeNull();
+
+		await fireEvent.click(/** @type {HTMLElement} */ (knopf));
+		expect(druckWarteschlange.copies?.[0].barcode_id, 'der Druck braucht den Strichcode').toBe(
+			'7688700012351'
+		);
 	});
 
 	it.each(['AUTO-7', 'SYS-100001'])(

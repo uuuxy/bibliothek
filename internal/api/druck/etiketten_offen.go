@@ -3,9 +3,11 @@ package druck
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
 )
@@ -33,9 +35,25 @@ type ExemplarOhneEtikett struct {
 
 // etikettenSuche liest ?q= für Liste und Zähler: den Text in der Form, in der Titeltexte gespeichert
 // sind (repository.TiteltextNormalform), und was er als Scan eines Buchs bedeutet, wie an der Theke.
-func etikettenSuche(r *http.Request) repository.EtikettenSuche {
+// Getippte Ziffern vergleicht sie mit der Nummer, die auf einem alten Etikett gedruckt ist: Im Strichcode
+// steht dahinter die Bibliotheksnummer, die sonst jedes übernommene Buch träfe.
+func (t *Tueren) etikettenSuche(r *http.Request) (repository.EtikettenSuche, error) {
 	text := repository.TiteltextNormalform(r.URL.Query().Get("q"))
-	return repository.EtikettenSuche{Text: text, Nummern: service.ExemplarKandidaten(text)}
+	suche := repository.EtikettenSuche{Text: text, Nummern: service.ExemplarKandidaten(text)}
+	if _, _, istAufdruck := altetikett.Bereich(text); !istAufdruck {
+		return suche, nil
+	}
+	suche.NurAufdruck = true
+	strichcodes, err := repository.LadeAltsoftwareEtiketten(r.Context(), t.DB.Pool)
+	if err != nil {
+		return suche, err
+	}
+	for _, strichcode := range strichcodes {
+		if strings.Contains(altetikett.Aufdruck(strichcode), text) {
+			suche.Nummern = append(suche.Nummern, strichcode)
+		}
+	}
+	return suche, nil
 }
 
 // EtikettenOffen listet die Exemplare, deren Etikett nicht als gedruckt vermerkt ist, die
@@ -47,8 +65,12 @@ func etikettenSuche(r *http.Request) repository.EtikettenSuche {
 // Vermerk, aber kein Etikett.
 func (t *Tueren) EtikettenOffen() http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
+		suche, err := t.etikettenSuche(r)
+		if err != nil {
+			return apierrors.Internal("Fehler beim Laden der offenen Etiketten", err)
+		}
 		zeilen, err := repository.LadeEtikettenExemplare(r.Context(), t.DB.Pool,
-			r.URL.Query().Get("status"), etikettenSuche(r), etikettenOffenLimit)
+			r.URL.Query().Get("status"), suche, etikettenOffenLimit)
 		if err != nil {
 			if errors.Is(err, repository.ErrZeileUnlesbar) {
 				return apierrors.Internal("Fehler beim Lesen der offenen Etiketten", err)
@@ -76,8 +98,12 @@ func (t *Tueren) EtikettenOffen() http.HandlerFunc {
 // Exemplare es über die gezeigten hinaus gibt.
 func (t *Tueren) EtikettenOffenAnzahl() http.HandlerFunc {
 	return apierrors.MitFehlerantwort(func(w http.ResponseWriter, r *http.Request) error {
+		suche, err := t.etikettenSuche(r)
+		if err != nil {
+			return apierrors.Internal("Fehler beim Zählen der offenen Etiketten", err)
+		}
 		anzahl, err := repository.ZaehleEtikettenExemplare(r.Context(), t.DB.Pool,
-			r.URL.Query().Get("status"), etikettenSuche(r))
+			r.URL.Query().Get("status"), suche)
 		if err != nil {
 			return apierrors.Internal("Fehler beim Zählen der offenen Etiketten", err)
 		}

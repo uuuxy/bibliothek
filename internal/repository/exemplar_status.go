@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/jackc/pgx/v5"
 
@@ -11,8 +12,21 @@ import (
 	"bibliothek/internal/pkg/schulzeit"
 )
 
-// SetzeExemplarBarcode ändert die Barcode-Zuordnung eines Exemplars.
+// errAufdruckVergeben meldet eine Nummer, die auf dem alten Etikett eines anderen Exemplars gedruckt ist.
+var errAufdruckVergeben = errors.New("nummer steht auf dem etikett eines anderen exemplars")
+
+// SetzeExemplarBarcode ändert die Barcode-Zuordnung eines Exemplars. Eine Nummer, die auf einem Etikett aus
+// der bisherigen Bibliothekssoftware gedruckt ist, gehört dessen Buch: Dort bleibt der Barcode, wie er ist,
+// und ein anderes Exemplar bekommt sie nicht. Sonst führten Scannen und Tippen desselben Etiketts zu zwei
+// Büchern.
 func (a *KatalogAbfragen) SetzeExemplarBarcode(ctx context.Context, id string, barcode string) error {
+	strichcodes, err := a.FindeStrichcodesMitAufdruck(ctx, barcode)
+	if err != nil {
+		return err
+	}
+	if len(strichcodes) > 0 {
+		return a.pruefeAufdruckAmExemplar(ctx, id, strichcodes)
+	}
 	query := `
 		UPDATE buecher_exemplare
 		SET barcode_id = $1, aktualisiert_am = CURRENT_TIMESTAMP
@@ -24,6 +38,21 @@ func (a *KatalogAbfragen) SetzeExemplarBarcode(ctx context.Context, id string, b
 	}
 	if tag.RowsAffected() == 0 {
 		return ErrExemplarNichtGefunden
+	}
+	return nil
+}
+
+// pruefeAufdruckAmExemplar liefert nil, wenn das Exemplar selbst einen der Strichcodes trägt.
+func (a *KatalogAbfragen) pruefeAufdruckAmExemplar(ctx context.Context, id string, strichcodes []string) error {
+	var barcode string
+	err := a.db.QueryRow(ctx, `SELECT barcode_id FROM buecher_exemplare WHERE id = $1`, id).Scan(&barcode)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+		return ErrExemplarNichtGefunden
+	case err != nil:
+		return err
+	case !slices.Contains(strichcodes, barcode):
+		return errAufdruckVergeben
 	}
 	return nil
 }

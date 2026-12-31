@@ -24,6 +24,21 @@ const zeile = {
 	gescannt_am: '2026-10-26T10:00:00Z'
 };
 
+describe('Meldungen aus dem Nachbuchen: die Nummer', () => {
+	// Ohne Titel ist das Buch unbekannt, und dann kann der Scan auch die ISBN vom Verlag sein.
+	it.each([
+		['die gedruckte Nummer eines alten Etiketts', '7688700012351', 'Momo', '76887'],
+		['auch, wenn sie mit 978 beginnt', '9783100012357', 'Momo', '97831'],
+		['eine unbekannte ISBN ganz', '9783100012357', '', '9783100012357']
+	])('nennt %s', async (_, barcode, titel, genannt) => {
+		nachbuchMeldungen._zuruecksetzen();
+		fetchMock.mockReset().mockResolvedValueOnce(serverAntwort(200, [{ ...zeile, barcode, titel }]));
+		render(NachbuchMeldungen);
+		nachbuchMeldungen.oeffne();
+		expect(await screen.findByText(genannt)).toBeTruthy();
+	});
+});
+
 describe('Meldungen aus dem Nachbuchen: die Liste kommt nicht', () => {
 	beforeEach(() => {
 		nachbuchMeldungen._zuruecksetzen();

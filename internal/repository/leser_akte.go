@@ -105,8 +105,7 @@ func LadeLaufendeAusleihen(ctx context.Context, q Datenbank, leserID string) ([]
 		LEFT JOIN buecher_titel t ON e.titel_id = t.id
 		LEFT JOIN geraete g ON a.geraet_id = g.id
 		WHERE a.schueler_id = $1 AND a.rueckgabe_am IS NULL
-		ORDER BY a.ausgeliehen_am DESC, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, COALESCE(e.barcode_id, g.barcode_id)
-	`
+		ORDER BY a.ausgeliehen_am DESC, COALESCE(t.titel, g.modellname, '') COLLATE deutsch, ` + sqlNachGedruckterNummer("COALESCE(e.barcode_id, g.barcode_id)")
 	rows, err := q.Query(ctx, query, leserID)
 	if err != nil {
 		return nil, err

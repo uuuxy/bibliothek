@@ -23,6 +23,7 @@
 	} from '../ui/TabelleSortierKopf.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 
 	/** @type {{ eintraege: any[], gefundenLaeuft: Set<string>, ongefunden: (exemplarId: string) => void }} */
 	let { eintraege, gefundenLaeuft, ongefunden } = $props();
@@ -78,7 +79,7 @@
 							<span class="block text-sm text-on-surface-variant">{e.autor}</span>
 						{/if}
 					</td>
-					<td class="font-mono whitespace-nowrap">{e.barcode_id}</td>
+					<td class="font-mono whitespace-nowrap">{aufgedruckteNummer(e.barcode_id)}</td>
 					<td class="text-center no-print">
 						{#if istGefunden}
 							<StatusChip ton="erfolg" text="Gefunden" />

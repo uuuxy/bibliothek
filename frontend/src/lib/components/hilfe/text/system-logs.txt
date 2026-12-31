@@ -11,6 +11,6 @@
 ## Theken-Auskunft | System-Logs › Theken-Auskunft | audit_details
 ~ wem gehörte das Buch, gelöschtes Buch
 @ klick auskunft
-1. Scanne oder tipp unter „Wem gehörte dieses Buch?“ den Buch-Barcode.
+1. Scanne unter „Wem gehörte dieses Buch?“ das Etikett, oder tipp die Nummer ab, die darauf steht.
 2. Klick auf „Nachschlagen“.
 * Zeigt, was noch über das Buch bekannt ist, auch wenn es gelöscht ist. Jeder Abruf wird protokolliert.

@@ -24,6 +24,19 @@ describe('Ausleihliste: Gerät', () => {
 		expect(screen.getByRole('button', { name: 'Gerät zurückgeben' })).toBeTruthy();
 	});
 
+	it('nennt am Buch die gedruckte Nummer des alten Etiketts, am Gerät dessen Barcode', () => {
+		const screen = render(LeserAusleihenListe, {
+			ausleihen: [
+				{ ...zeile(false), barcode_id: '7688700012351' },
+				{ ...zeile(true), id: 'x-2' }
+			],
+			...aktionen
+		});
+		expect(screen.getByRole('cell', { name: '76887' })).toBeTruthy();
+		expect(screen.getByRole('cell', { name: 'G-1' })).toBeTruthy();
+		expect(screen.getByText('Der Zauberberg').getAttribute('data-tip')).toMatch(/ · 76887$/);
+	});
+
 	it('behält am Buch beide Aktionen', () => {
 		const screen = render(LeserAusleihenListe, { ausleihen: [zeile(false)], ...aktionen });
 		expect(screen.getByRole('button', { name: 'Verlust oder Schaden melden' })).toBeTruthy();

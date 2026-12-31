@@ -22,6 +22,12 @@ vi.mock('../utils/audio.js', () => ({
 	spieleFehlerton: vi.fn()
 }));
 vi.mock('../../inventur/lib/store.svelte.js', () => ({ melde: vi.fn() }));
+vi.mock('./buchBarcodes.svelte.js', () => ({
+	buchBarcodes: {
+		istBuch: (/** @type {string} */ nummer) => nummer === '7688700012351',
+		bereitstellen: vi.fn()
+	}
+}));
 
 import { enqueueOfflineAction, ladeWarteschlange } from './offlineWarteschlange.js';
 import { omniboxStore } from './omnibox.svelte.js';
@@ -59,9 +65,9 @@ describe('Warteschlange nicht erreichbar', () => {
 	});
 
 	it('die Theke meldet „NICHT gespeichert" mit Fehlerton, kein Erfolg', async () => {
-		omniboxStore.eingabe = 'B-10234';
+		omniboxStore.eingabe = '7688700012351';
 		await omniboxStore.fuehreAktionAus(new Event('submit'));
-		expect(omniboxStore.rueckmeldung.fehler).toMatch(/NICHT gespeichert/);
+		expect(omniboxStore.rueckmeldung.fehler).toMatch(/NICHT gespeichert: „76887“/);
 		expect(spieleFehlerton).toHaveBeenCalled();
 		expect(spieleErfolgston).not.toHaveBeenCalled();
 		const erfolgsToast = snackbars.toasts.find((t) => /gespeichert\.$/.test(t.message));

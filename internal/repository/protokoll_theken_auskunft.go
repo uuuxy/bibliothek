@@ -8,6 +8,8 @@ package repository
 import (
 	"context"
 	"time"
+
+	"bibliothek/internal/pkg/altetikett"
 )
 
 // ThekenExemplarZeile ist ein Exemplar, das ein Barcode heute oder früher bezeichnete. Status
@@ -16,6 +18,7 @@ import (
 // Zeile in buecher_exemplare nicht mehr, nur ihre Spur im Protokoll.
 type ThekenExemplarZeile struct {
 	ExemplarID string
+	Barcode    string
 	Titel      string
 	Status     string
 }
@@ -45,25 +48,39 @@ type ThekenEreignisZeile struct {
 // mehrfach treffen: Nach dem endgültigen Löschen ist die Nummer frei und kann an einem neuen
 // Exemplar kleben.
 func FindeThekenExemplare(ctx context.Context, db Datenbank, barcode string) ([]ThekenExemplarZeile, error) {
+	return findeThekenExemplareImBereich(ctx, db, barcode, barcode, func(string) bool { return true })
+}
+
+// FindeThekenExemplareMitAufdruck nennt die Exemplare, auf deren Etikett aus der bisherigen
+// Bibliothekssoftware diese Nummer gedruckt ist, auch die gelöschten.
+func FindeThekenExemplareMitAufdruck(ctx context.Context, db Datenbank, nummer string) ([]ThekenExemplarZeile, error) {
+	von, bis, ok := altetikett.Bereich(nummer)
+	if !ok {
+		return nil, nil
+	}
+	return findeThekenExemplareImBereich(ctx, db, von, bis, func(barcode string) bool { return altetikett.Aufdruck(barcode) == nummer })
+}
+
+// findeThekenExemplareImBereich nennt höchstens zwanzig Exemplare zwischen von und bis, deren Barcode passt.
+func findeThekenExemplareImBereich(ctx context.Context, db Datenbank, von, bis string, passt func(barcode string) bool) ([]ThekenExemplarZeile, error) {
 	const q = `
-		SELECT e.id::text, t.titel,
+		SELECT e.id::text, e.barcode_id, t.titel,
 		       CASE WHEN e.ist_ausgesondert THEN 'ausgesondert'
 		            WHEN NOT (` + SQLExemplarImBestand + `) THEN 'bestellt' ELSE 'im_bestand' END
 		FROM buecher_exemplare e
 		JOIN buecher_titel t ON t.id = e.titel_id
-		WHERE e.barcode_id = $1 OR e.lmf_barcode = $1
+		WHERE e.barcode_id BETWEEN $1 AND $2 OR e.lmf_barcode BETWEEN $1 AND $2
 		UNION ALL
 		SELECT * FROM (
 			SELECT DISTINCT ON (l.datensatz_id)
-			       l.datensatz_id::text, COALESCE(l.details->>'titel', ''), 'geloescht'
+			       l.datensatz_id::text, COALESCE(l.details->>'barcode_id', ''), COALESCE(l.details->>'titel', ''), 'geloescht'
 			FROM audit_log l
 			WHERE l.tabelle = 'buecher_exemplare'
-			  AND (l.details->>'barcode_id' = $1 OR l.details->>'lmf_barcode' = $1)
+			  AND (l.details->>'barcode_id' BETWEEN $1 AND $2 OR l.details->>'lmf_barcode' BETWEEN $1 AND $2)
 			  AND NOT EXISTS (SELECT 1 FROM buecher_exemplare e2 WHERE e2.id = l.datensatz_id)
 			ORDER BY l.datensatz_id, l.timestamp DESC
-		) geloeschte
-		LIMIT 20`
-	rows, err := db.Query(ctx, q, barcode)
+		) geloeschte`
+	rows, err := db.Query(ctx, q, von, bis)
 	if err != nil {
 		return nil, err
 	}
@@ -72,10 +89,12 @@ func FindeThekenExemplare(ctx context.Context, db Datenbank, barcode string) ([]
 	zeilen := []ThekenExemplarZeile{}
 	for rows.Next() {
 		var z ThekenExemplarZeile
-		if err := rows.Scan(&z.ExemplarID, &z.Titel, &z.Status); err != nil {
+		if err := rows.Scan(&z.ExemplarID, &z.Barcode, &z.Titel, &z.Status); err != nil {
 			return nil, err
 		}
-		zeilen = append(zeilen, z)
+		if passt(z.Barcode) && len(zeilen) < 20 {
+			zeilen = append(zeilen, z)
+		}
 	}
 	return zeilen, rows.Err()
 }

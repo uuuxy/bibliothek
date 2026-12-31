@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
 
@@ -280,9 +281,9 @@ func AbholfachAufgabe(hatVormerkung bool, regalfreigabeBarcode string, bleibtImF
 	case regalfreigabeBarcode == "":
 		return ""
 	case bleibtImFach:
-		return "Das reservierte Exemplar " + regalfreigabeBarcode + " bleibt im Abholfach, jetzt für den Nächsten in der Warteschlange."
+		return "Das reservierte Exemplar " + altetikett.Aufdruck(regalfreigabeBarcode) + " bleibt im Abholfach, jetzt für den Nächsten in der Warteschlange."
 	}
-	return "Das reservierte Exemplar " + regalfreigabeBarcode + " muss zurück ins Regal."
+	return "Das reservierte Exemplar " + altetikett.Aufdruck(regalfreigabeBarcode) + " muss zurück ins Regal."
 }
 
 // meldeNachbuchung hält fest, was bei einer gebuchten Wirkung anders lief als beim Scan oder noch zu tun

@@ -2,16 +2,10 @@
 // das Fehlerbanner samt der Nummern, die eine Reihe nicht gebucht hat. Nur der Omnibox-Store lädt
 // diese Datei (frontend-hygiene-omnibox-teile.test.js), damit jeder Test, der ihre Zeitgeber
 // startet, über ihn geht (frontend-hygiene-thekenzeitgeber.test.js).
-import { ohnePruefzeichen } from '../utils/code39Pruefzeichen.js';
+import { gescannteNummer } from '../utils/altsoftwareEtikett.js';
+import { gleicherAusweis } from '../utils/code39Pruefzeichen.js';
 import { spieleFehlerton } from '../utils/audio.js';
 import { fehlertext } from '../utils/fehlertext.js';
-
-// Derselbe Ausweis, auch wenn eine alte Karte in Code 39 ihr Prüfzeichen mitliefert: Unter der
-// Karte und am Konto steht die Nummer ohne, und der Server findet sie auch so. Ein Konto ohne
-// Ausweisnummer hat keinen gleichen: Sonst stünde „kein Prüfzeichen“ (null) für dieselbe Nummer.
-/** @param {string} a @param {string | null | undefined} b */
-const gleicherAusweis = (a, b) =>
-	!!b && (a === b || ohnePruefzeichen(a) === b || ohnePruefzeichen(b) === a);
 
 export function erzeugeOmniboxRueckmeldung() {
 	let randLeuchten = $state('');
@@ -84,7 +78,7 @@ export function erzeugeOmniboxRueckmeldung() {
 
 	function zeichneBanner() {
 		if (nichtGebucht.length === 0) grund = '';
-		const nummern = nichtGebucht.map((nummer) => `„${nummer}“`).join(', ');
+		const nummern = nichtGebucht.map((nummer) => `„${gescannteNummer(nummer)}“`).join(', ');
 		const rest = nummern ? `Gescannt und NICHT gebucht, bitte erneut scannen: ${nummern}` : '';
 		fehler = [bannerMeldung, grund, rest].filter(Boolean).join(' · ');
 	}
@@ -164,7 +158,8 @@ export function erzeugeOmniboxRueckmeldung() {
 	function nenneNichtGebucht(nummern, gescheitert = '') {
 		if (bannerMeldung) {
 			stoppeBannerUhr();
-			const wer = bannerMeldung.includes(gescheitert) ? '' : ` bei „${gescheitert}“`;
+			const nummer = gescannteNummer(gescheitert);
+			const wer = bannerMeldung.includes(nummer) ? '' : ` bei „${nummer}“`;
 			grund = bannerMeldung.replace(/^Fehler/, (fehlerwort) => fehlerwort + wer);
 			bannerMeldung = '';
 		}

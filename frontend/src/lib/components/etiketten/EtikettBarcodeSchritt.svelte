@@ -11,6 +11,7 @@
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 	import Suchfeld from '../ui/Suchfeld.svelte';
 	import { formatZahl } from '../../utils/format.js';
 
@@ -98,7 +99,7 @@
 							class="m3-state flex cursor-pointer items-center gap-3 rounded-lg p-1.5 text-sm text-on-surface"
 						>
 							<Kaestchen bind:checked={copy.checked} />
-							<span class="text-body-medium-emphasized">{copy.barcode_id}</span>
+							<span class="text-body-medium-emphasized">{aufgedruckteNummer(copy.barcode_id)}</span>
 							<!-- Ohne Notiz steht ein Wort für den Zustand; ein bestelltes Exemplar ist
 							     noch nicht eingetroffen und heißt wie in der Buchakte „Bestellt". -->
 							<span class="text-label-small text-on-surface-variant font-sans">

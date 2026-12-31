@@ -399,16 +399,19 @@ func TestBucheNach_ZweiParalleleAufrufeEinExemplar(t *testing.T) {
 func TestBucheNach_UnbekanntesBuchUndUnbekannterAusweis(t *testing.T) {
 	w := nbAufbau(t)
 	ctx := context.Background()
-	e := w.eintrag(NachbuchAbsichtAusleihe, &w.anna, time.Now())
-	e.Barcode = "B-GIBT-ES-NICHT"
-	erg, err := w.dienst.BucheNach(ctx, e)
-	if err != nil || erg.Ergebnis != repository.NachbuchNichtGebucht {
-		t.Fatalf("unbekanntes Buch: %v %+v", err, erg)
+	// Gedruckt steht auf dem ersten Etikett 76887; das zweite ist eine ISBN vom Verlag und bleibt ganz.
+	for barcode, genannt := range map[string]string{"7688700012351": "76887", "9783100012357": "9783100012357"} {
+		e := w.eintrag(NachbuchAbsichtAusleihe, &w.anna, time.Now())
+		e.Barcode = barcode
+		erg, err := w.dienst.BucheNach(ctx, e)
+		if err != nil || erg.Ergebnis != repository.NachbuchNichtGebucht || erg.Grund != "Buch unbekannt: "+genannt {
+			t.Fatalf("unbekanntes Buch %s: %v %+v", barcode, err, erg)
+		}
 	}
 	ausweis := "S-UNBEKANNT-" + uuid.NewString()[:8]
-	e = w.eintrag(NachbuchAbsichtAusleihe, nil, time.Now())
+	e := w.eintrag(NachbuchAbsichtAusleihe, nil, time.Now())
 	e.AusweisBarcode = &ausweis
-	erg, err = w.dienst.BucheNach(ctx, e)
+	erg, err := w.dienst.BucheNach(ctx, e)
 	if err != nil || erg.Ergebnis != repository.NachbuchNichtGebucht {
 		t.Fatalf("unbekannter Ausweis: %v %+v", err, erg)
 	}

@@ -6,6 +6,7 @@
 	} from '../../../../lib/components/buchakte/exemplareLoeschen.js';
 	import { melde } from '$lib/store.svelte.js';
 	import { anzahlText } from '../../../../lib/utils/format.js';
+	import { aufgedruckteNummer } from '../../../../lib/utils/altsoftwareEtikett.js';
 	import { ladeBestandNach } from '../../buch_speichern.js';
 	import { onMount } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
@@ -139,7 +140,7 @@
 								<span
 									class="rounded-md px-2 py-0.5 font-mono text-label-medium whitespace-nowrap bg-primary-container text-on-primary-container"
 								>
-									{ex.barcode_id}
+									{aufgedruckteNummer(ex.barcode_id)}
 								</span>
 								<StatusChip {...exemplarStatus(ex, alleVorgemerkt)} />
 								{#if ex.zustand_notiz}

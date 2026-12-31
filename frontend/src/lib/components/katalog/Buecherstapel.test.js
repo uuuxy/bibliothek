@@ -210,9 +210,22 @@ describe('Bücherstapel: scannen', () => {
 	it('nennt ohne Antwort die Nummer, die fehlt, und nimmt die nächste auf', async () => {
 		render(Buecherstapel);
 		vi.mocked(apiFetch).mockRejectedValueOnce(new Error('Der Server antwortet nicht'));
-		await scanne('B-40004', 'B-40007');
+		await scanne('7688700012351', 'B-40007');
 		await waitFor(() => expect(nummern()).toEqual(['B-40007']));
-		expect(meldungen()).toEqual(['„B-40004“ ist nicht im Stapel: Der Server antwortet nicht']);
+		expect(meldungen(), 'genannt wird die Nummer auf dem alten Etikett').toEqual([
+			'„76887“ ist nicht im Stapel: Der Server antwortet nicht'
+		]);
+	});
+
+	it('nennt eine ISBN vom Verlag ganz', async () => {
+		render(Buecherstapel);
+		vi.mocked(apiFetch).mockRejectedValueOnce(new Error('Der Server antwortet nicht'));
+		await scanne('9783100012357');
+		await waitFor(() =>
+			expect(meldungen()).toEqual([
+				'„9783100012357“ ist nicht im Stapel: Der Server antwortet nicht'
+			])
+		);
 	});
 });
 

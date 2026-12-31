@@ -66,7 +66,7 @@ describe('AusleihQuittung', () => {
 			}
 		});
 		const text = container.textContent ?? '';
-		expect(text).toContain('2567890012363');
+		expect(text, 'die Nummer, die auf dem Buch steht').toContain('Kästner25678904.09.2026');
 		expect(text).toContain('04.09.2026');
 		expect(text).toContain('24.09.2026');
 		expect(text).not.toContain('Keine Angabe');

@@ -134,7 +134,7 @@ func dsgvoSchadensAbschnitt(b *pdf.AuskunftBlatt, schaeden []Schadensfall) {
 			}
 		}
 		dsgvoEintrag(b, f.Beschreibung,
-			fmt.Sprintf("%s · Barcode: %s · %s", f.Gegenstand, dsgvoWertOderStrich(f.Barcode), dsgvoSchadensart(f.Art)),
+			fmt.Sprintf("%s · Barcode: %s · %s", f.Gegenstand, dsgvoNummer(f.Barcode), dsgvoSchadensart(f.Art)),
 			fmt.Sprintf("Betrag: %s · Status: %s · gemeldet: %s", dsgvoBetrag(f.Betrag), status, dsgvoDatum(f.ErstelltAm)))
 	}
 }
@@ -238,7 +238,7 @@ func dsgvoNachbuchAbschnitt(b *pdf.AuskunftBlatt, meldungen []NachbuchMeldung) {
 			ausweis = " · Ausweis: " + *m.Ausweis
 		}
 		dsgvoEintrag(b, ergebnis, fmt.Sprintf("Buch: %s · gescannt: %s · beteiligt als %s%s%s · %s",
-			dsgvoWertOderStrich(m.Barcode), dsgvoZeit(m.GescanntAm),
+			dsgvoNummer(m.Barcode), dsgvoZeit(m.GescanntAm),
 			dsgvoNachbuchRolle(m.Rolle), ausweis, grund, bearbeitet))
 	}
 }

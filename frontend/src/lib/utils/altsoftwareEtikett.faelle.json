@@ -1,31 +1,155 @@
 {
-	"hinweis": "Gemeinsame Prüffälle für die Rückrechnung eines Etiketts aus der bisherigen Bibliothekssoftware auf die Exemplarnummer. Gelesen von internal/service/altsoftware_etikett_zwilling_test.go (Server) und frontend/src/lib/utils/altsoftwareEtikett.test.js (Theke). nummer null heißt: kein Etikett aus der bisherigen Bibliothekssoftware.",
+	"hinweis": "Gemeinsame Prüffälle für die Rückrechnung eines Etiketts aus der bisherigen Bibliothekssoftware. Gelesen von internal/pkg/altetikett/altetikett_zwilling_test.go (Server) und frontend/src/lib/utils/altsoftwareEtikett.test.js (Theke). nummer ist die Exemplarnummer im Strichcode, null heißt: kein solches Etikett. aufdruck ist, was Bildschirm und Papier nennen.",
 	"faelle": [
-		{ "scan": "7688700012351", "nummer": "76887", "fall": "Aufdruck 76887" },
-		{ "scan": "2345670012365", "nummer": "234567", "fall": "Aufdruck 234567" },
+		{
+			"scan": "7688700012351",
+			"nummer": "76887",
+			"aufdruck": "76887",
+			"fall": "Aufdruck 76887"
+		},
+		{
+			"scan": "2345670012365",
+			"nummer": "234567",
+			"aufdruck": "234567",
+			"fall": "Aufdruck 234567"
+		},
 		{
 			"scan": "7688700012368",
 			"nummer": "768870",
+			"aufdruck": "768870",
 			"fall": "Stellenzahl 6: dieselben Ziffern, andere Nummer"
 		},
-		{ "scan": "1234567012377", "nummer": "1234567", "fall": "sieben Stellen" },
-		{ "scan": "1234567812380", "nummer": "12345678", "fall": "acht Stellen, keine Polsterung" },
-		{ "scan": "7000000012310", "nummer": "7", "fall": "eine Stelle" },
+		{
+			"scan": "1234567012377",
+			"nummer": "1234567",
+			"aufdruck": "1234567012377",
+			"fall": "sieben Stellen: gefunden wird die Nummer, genannt der Strichcode"
+		},
+		{
+			"scan": "1234567812380",
+			"nummer": "12345678",
+			"aufdruck": "1234567812380",
+			"fall": "acht Stellen, keine Polsterung: genannt wird der Strichcode"
+		},
+		{
+			"scan": "7000000012310",
+			"nummer": "7",
+			"aufdruck": "7",
+			"fall": "eine Stelle"
+		},
 		{
 			"scan": "7688700045656",
 			"nummer": "76887",
+			"aufdruck": "76887",
 			"fall": "andere Bibliotheksnummer wird nicht geprüft"
 		},
-		{ "scan": "0688700012358", "nummer": null, "fall": "führende Null" },
-		{ "scan": "7688710012358", "nummer": null, "fall": "Polsterung verletzt" },
-		{ "scan": "1234567812397", "nummer": null, "fall": "Stellenzahl 9" },
-		{ "scan": "1234567812304", "nummer": null, "fall": "Stellenzahl 0" },
-		{ "scan": "7688700012352", "nummer": null, "fall": "falsche Prüfziffer" },
-		{ "scan": "9783161484100", "nummer": null, "fall": "Verlags-ISBN" },
-		{ "scan": "768870001235", "nummer": null, "fall": "zwölf Stellen" },
-		{ "scan": "76887000123510", "nummer": null, "fall": "vierzehn Stellen" },
-		{ "scan": "B-76887", "nummer": null, "fall": "Buch-Barcode mit Vorsilbe" },
-		{ "scan": "768870001235A", "nummer": null, "fall": "Buchstabe" },
-		{ "scan": "", "nummer": null, "fall": "leer" }
+		{
+			"scan": "0688700012358",
+			"nummer": null,
+			"aufdruck": "0688700012358",
+			"fall": "führende Null"
+		},
+		{
+			"scan": "7688710012358",
+			"nummer": null,
+			"aufdruck": "7688710012358",
+			"fall": "Polsterung verletzt"
+		},
+		{
+			"scan": "1234567812397",
+			"nummer": null,
+			"aufdruck": "1234567812397",
+			"fall": "Stellenzahl 9"
+		},
+		{
+			"scan": "1234567812304",
+			"nummer": null,
+			"aufdruck": "1234567812304",
+			"fall": "Stellenzahl 0"
+		},
+		{
+			"scan": "7688700012352",
+			"nummer": null,
+			"aufdruck": "7688700012352",
+			"fall": "falsche Prüfziffer"
+		},
+		{
+			"scan": "9783161484100",
+			"nummer": null,
+			"aufdruck": "9783161484100",
+			"fall": "Verlags-ISBN"
+		},
+		{
+			"scan": "9783161484186",
+			"nummer": "97831614",
+			"aufdruck": "9783161484186",
+			"fall": "Verlags-ISBN mit einer 8 an der vorletzten Stelle: steht ganz auf dem Buch"
+		},
+		{
+			"scan": "9783507082175",
+			"nummer": "9783507",
+			"aufdruck": "9783507082175",
+			"fall": "Verlags-ISBN mit einer 7 an der vorletzten Stelle: steht ganz auf dem Buch"
+		},
+		{
+			"scan": "9798765432181",
+			"nummer": "97987654",
+			"aufdruck": "9798765432181",
+			"fall": "ISBN mit 979 und einer 8 an der vorletzten Stelle"
+		},
+		{
+			"scan": "4012345999884",
+			"nummer": "40123459",
+			"aufdruck": "4012345999884",
+			"fall": "EAN vom Hersteller einer DVD oder eines Spiels: steht ganz auf der Packung"
+		},
+		{
+			"scan": "4012345099874",
+			"nummer": "4012345",
+			"aufdruck": "4012345099874",
+			"fall": "EAN vom Hersteller mit einer 7 an der vorletzten Stelle"
+		},
+		{
+			"scan": "9780000012333",
+			"nummer": "978",
+			"aufdruck": "978",
+			"fall": "die Nummer 978 ist kein Anfang einer ISBN"
+		},
+		{
+			"scan": "9783100012357",
+			"nummer": "97831",
+			"aufdruck": "97831",
+			"fall": "eine Nummer im Bestand kann mit 978 beginnen"
+		},
+		{
+			"scan": "768870001235",
+			"nummer": null,
+			"aufdruck": "768870001235",
+			"fall": "zwölf Stellen"
+		},
+		{
+			"scan": "76887000123510",
+			"nummer": null,
+			"aufdruck": "76887000123510",
+			"fall": "vierzehn Stellen"
+		},
+		{
+			"scan": "B-76887",
+			"nummer": null,
+			"aufdruck": "B-76887",
+			"fall": "Buch-Barcode mit Vorsilbe"
+		},
+		{
+			"scan": "768870001235A",
+			"nummer": null,
+			"aufdruck": "768870001235A",
+			"fall": "Buchstabe"
+		},
+		{
+			"scan": "",
+			"nummer": null,
+			"aufdruck": "",
+			"fall": "leer"
+		}
 	]
 }

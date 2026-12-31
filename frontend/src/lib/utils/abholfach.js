@@ -1,3 +1,5 @@
+import { aufgedruckteNummer } from './altsoftwareEtikett.js';
+
 /**
  * Wohin ein zurückgegebenes Buch gehört, auf das jemand wartet. Wie der Hinweis der Inventur
  * (internal/api/inventurlauf/inventur_rueckgabe.go).
@@ -18,5 +20,5 @@ export function regalfreigabeSatz(daten) {
 	const wohin = daten.abholfach_jetzt_fuer
 		? `bleibt im Abholfach, jetzt für ${daten.abholfach_jetzt_fuer}`
 		: 'zurück ins Regal räumen';
-	return `Reserviertes Exemplar ${daten.regalfreigabe_barcode} ${wohin}`;
+	return `Reserviertes Exemplar ${aufgedruckteNummer(daten.regalfreigabe_barcode)} ${wohin}`;
 }

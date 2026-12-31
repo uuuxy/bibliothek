@@ -37,6 +37,9 @@ type EtikettExemplar struct {
 type EtikettenSuche struct {
 	Text    string
 	Nummern []string
+	// NurAufdruck gilt für Ziffern, die auf einem alten Etikett gedruckt sein können: Der Text trifft dann
+	// keinen Teil eines dreizehnstelligen Strichcodes, die passenden stehen in Nummern.
+	NurAufdruck bool
 }
 
 // etikettenSuchBedingung filtert Liste und Zähler nach „Titel oder Barcode“: den Titel mit der
@@ -45,8 +48,12 @@ type EtikettenSuche struct {
 func etikettenSuchBedingung(suche EtikettenSuche, start int) (string, []any) {
 	trifft, args := sqlTitelTrifft("t", suche.Text, start+1)
 	muster, nummern := `'%' || `+sqlLikeMuster("$1")+` || '%'`, `ANY($`+strconv.Itoa(start)+`::text[])`
+	ohneStrichcodes := ""
+	if suche.NurAufdruck {
+		ohneStrichcodes = ` AND e.barcode_id !~ '^[0-9]{13}$'`
+	}
 	return `($1 = '' OR ` + trifft + `
-			       OR e.barcode_id ILIKE ` + muster + ` OR e.lmf_barcode ILIKE ` + muster + `
+			       OR (e.barcode_id ILIKE ` + muster + ohneStrichcodes + `) OR e.lmf_barcode ILIKE ` + muster + `
 			       OR e.barcode_id = ` + nummern + ` OR e.lmf_barcode = ` + nummern + `)`, append([]any{suche.Nummern}, args...)
 }
 
@@ -62,7 +69,7 @@ func LadeEtikettenExemplare(ctx context.Context, db Datenbank, status string, su
 			FROM buecher_exemplare e
 			JOIN buecher_titel t ON t.id = e.titel_id
 			WHERE `+statusBedingung+` AND `+suchBedingung+`
-			ORDER BY COALESCE(e.zugang_am, e.erworben_am) DESC, e.erstellt_am DESC, e.barcode_id
+			ORDER BY COALESCE(e.zugang_am, e.erworben_am) DESC, e.erstellt_am DESC, `+sqlNachGedruckterNummer("e.barcode_id")+`
 			LIMIT $2
 		`, append([]any{suche.Text, limit}, suchArgs...)...)
 	if err != nil {

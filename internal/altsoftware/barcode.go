@@ -143,9 +143,8 @@ func etikettZiffern(roh string) (string, bool) {
 // hier sind erfunden. Trägt die Spalte eine andere Bibliotheksnummer als das Etikett, etwa 0,
 // weichen beide ab.
 //
-// Der Scanner rechnet denselben Wert zurück (DekodiereAltsoftwareEtikett in internal/service);
-// dass Übernahme und Scanner übereinstimmen, prüft
-// internal/service/altsoftware_etikett_uebernahme_test.go.
+// Der Scanner rechnet denselben Wert zurück (internal/pkg/altetikett); dass Übernahme und
+// Scanner übereinstimmen, prüft barcode_scanner_test.go.
 //
 // Aufdruck und Scanwert sind verschiedene Werte — dieselbe Falle wie beim Schülerausweis,
 // wo unter dem Strichcode „[1234] 56" steht, der Scanner aber „B12345678901" liefert.

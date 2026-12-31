@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"math"
 
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/pkg/pdfzeichen"
 	"bibliothek/internal/pkg/strichcode"
 
@@ -41,11 +42,13 @@ func kuerzeAufEtikett(pdf *gofpdf.Fpdf, tr func(string) string, text string, zei
 	return pdfzeichen.KuerzeAufBreite(pdf, tr, pdfzeichen.KuerzeAufZeichen(text, zeichen), breite)
 }
 
-// zeichneNummer setzt die Nummer des Strichcodes in die Zelle, zentriert und in der gerade
-// gesetzten Schrift. Sie steht immer ganz da, weil eine gekürzte Nummer beim Ablesen zu keinem
+// zeichneNummer setzt die Nummer zum Strichcode in die Zelle, zentriert und in der gerade
+// gesetzten Schrift, bei einem Buch aus der bisherigen Bibliothekssoftware die von seinem alten Etikett
+// (altetikett.Aufdruck). Sie steht immer ganz da, weil eine gekürzte Nummer beim Ablesen zu keinem
 // Buch führt: Passt sie mit der Beschriftung nicht, steht sie allein da, passt sie auch so nicht,
 // wird die Schrift kleiner.
-func zeichneNummer(pdf *gofpdf.Fpdf, tr func(string) string, beschriftung, nummer string, breite, hoehe float64) {
+func zeichneNummer(pdf *gofpdf.Fpdf, tr func(string) string, beschriftung, barcode string, breite, hoehe float64) {
+	nummer := altetikett.Aufdruck(barcode)
 	text := beschriftung + nummer
 	if beschriftung != "" && pdf.GetStringWidth(tr(text)) > breite {
 		text = nummer

@@ -11,6 +11,7 @@ import (
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/buchetikett"
 	"bibliothek/internal/pdf"
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/pkg/betrag"
 	"bibliothek/internal/repository"
 
@@ -185,7 +186,7 @@ func signaturEtiketten(w http.ResponseWriter, etiketten []buchetikett.Etikett) (
 	signaturen = make([]pdf.SignaturEtikett, 0, len(etiketten))
 	for _, e := range etiketten {
 		if strings.TrimSpace(e.Signatur) == "" {
-			ohne = append(ohne, e.BarcodeID)
+			ohne = append(ohne, altetikett.Aufdruck(e.BarcodeID))
 		}
 		signaturen = append(signaturen, pdf.SignaturEtikett{Zeilen: repository.SignaturZeilen(e.Signatur)})
 	}

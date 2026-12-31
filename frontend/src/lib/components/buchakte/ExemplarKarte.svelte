@@ -8,6 +8,7 @@
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 
 	/**
 	 * Einzelne Exemplar-Karte. Verwaltet ihren eigenen Bearbeitungsmodus
@@ -57,17 +58,18 @@
 				<!-- Ein Platzhalter (AUTO-, SYS-) öffnet das Feld leer für den Scanner. -->
 				<ExemplarBarcodeBearbeiten
 					{ex}
-					vorgabe={platzhalter ? '' : ex.barcode_id}
+					vorgabe={platzhalter ? '' : aufgedruckteNummer(ex.barcode_id)}
 					onDone={() => (barcodeBearbeiten = false)}
 				/>
 			</div>
 		{:else}
+			{const nummer = $derived(aufgedruckteNummer(ex.barcode_id))}
 			<div class="flex items-center gap-3">
 				{#if darfBearbeiten || darfLoeschen}
 					<Kaestchen
 						checked={gewaehlt}
 						onchange={onToggleSelect}
-						aria-label="Exemplar {ex.barcode_id} auswählen"
+						aria-label="Exemplar {nummer} auswählen"
 					/>
 				{/if}
 				<!-- Chip-Form (siehe StatusChip), die Warnfarbe heißt Platzhalternummer; nowrap,
@@ -78,7 +80,7 @@
 							? 'bg-warning-container text-on-warning-container'
 							: 'bg-primary-container text-on-primary-container'}"
 					>
-						{ex.barcode_id}
+						{nummer}
 					</span>
 					{#if darfBearbeiten}
 						{#if platzhalter}
@@ -94,7 +96,7 @@
 								{#if onEtikett}
 									<button
 										class="icon-btn text-on-surface-variant"
-										aria-label="Etikett für {ex.barcode_id} im Druck-Center drucken"
+										aria-label="Etikett für {nummer} im Druck-Center drucken"
 										data-tip="Etikett im Druck-Center drucken"
 										onclick={onEtikett}
 									>

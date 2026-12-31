@@ -49,6 +49,19 @@ LMF-Nummer: Theke, Inventur, Suchen und die Masken, die eine Nummer speichern (`
 in `frontend/src/lib/utils/scanEinordnen.js`; beim Bearbeiten erst nach dem Vergleich mit dem
 Stand vom Öffnen, `mitVereinheitlichterNummer`). In einer Nummer steht nie ein ß.
 
+**Auf einem alten Etikett steht eine andere Nummer, als sein Strichcode trägt:** gedruckt die kurze
+Mediennummer der bisherigen Bibliothekssoftware, codiert eine EAN-13, die mit ihr beginnt. Gespeichert ist
+der Strichcode (`barcode_id`), und nur er geht zwischen Bildschirm und Server hin und her. Bildschirm und
+Papier nennen die gedruckte Nummer (`altetikett.Aufdruck`, im Browser `aufgedruckteNummer`; Gate
+`frontend-hygiene-buchnummer`), denn die dreizehn Ziffern findet am Buch niemand; ganz stehen sie in der
+Bestandsliste als CSV, in der Datenauskunft als Datei und in den Protokollen. Gekürzt wird nur bis sechs
+Stellen: Auf sieben oder acht rechnet sich auch etwa jede neunte EAN vom Hersteller zurück (ISBN, DVD,
+Spiel), und die steht ganz auf der Packung. Eingetippt findet die gedruckte Nummer ihr Buch an der Theke, im
+Medienkatalog, im Bücherstapel, in der Theken-Auskunft, in der Inventur und im Druck-Center
+(`service.KandidatenZurNummer`, immer als letzter Versuch, damit jeder Scan bucht wie ohne sie). Tragen zwei
+Exemplare dieselbe, etwa aus zwei Bibliotheken, wählt an der Theke ein Mensch; die Theken-Auskunft zeigt
+beide, und die übrigen Felder finden keins. Von Hand lässt sie sich keinem zweiten Exemplar geben (409).
+
 **Ablauflogik:**
 
 1. Wird ein Buch gescannt, _ohne_ dass ein Schüler/Lehrer aufgerufen ist, wird das Buch **zurückgegeben**.
@@ -68,6 +81,11 @@ geschickt hat; die Theke erkennt den Scanner am Abstand der Tasten (`omniboxEing
   danach lädt Enter nur den Leser, dessen ganze Ausweisnummer sie ist, mit oder ohne die Buchstaben
   davor (`gemeinterLeser` in `unbekannteNummer.js`); sonst ist sie gescheitert wie ein Scan. Eine ISBN
   öffnet ihre Liste.
+- **Steht sie auf einem alten Etikett,** nennt die Liste das Buch in einer eigenen Gruppe (`exemplare` in
+  `GET /api/search`, `trefferGruppen.js`). Gebucht wird erst, wenn es jemand wählt, und dann wie der Scan
+  seines Etiketts: „1984“ kann auch ein Titel sein, und dieselben Ziffern stehen oft in einem Ausweis, denn
+  die bisherige Bibliothekssoftware zählte Bücher und Leser beide ab 1. Ist die Zahl eine ganze
+  Ausweisnummer, steht der Leser oben, und Enter öffnet ihn.
 
 ---
 
@@ -722,7 +740,7 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   Zulauf); ein Fach steht in der Reihenfolge des Regals wie die Liste der Inventur (Signatur,
   Titel, Nummer), ein Bereich nach der Zahl hinter dem Vorsatz, so dass „B-100“ B-00100 trifft. Ein
   übernommenes Exemplar trägt den Strichcode seines alten Etiketts; im Bereich zählt die Mediennummer,
-  die darauf gedruckt ist, ohne Vorsatz (`service.DekodiereAltsoftwareEtikett`). Eine Grenze darf
+  die darauf gedruckt ist, ohne Vorsatz (`altetikett.Dekodiere`). Eine Grenze darf
   gescannt sein, auch als Strichcode eines solchen Etiketts (`service.ExemplarKandidaten`); beide Grenzen sind von
   derselben Art, die größere vorn wird getauscht. Mehr als ein Druckauftrag fasst
   (`MaxBuchEtiketten`, 5000) lehnt die Tür ab. Die Auswahl liegt dann im Druckauftrag wie eine
@@ -738,8 +756,8 @@ Etiketten_, _Ausweise je Klasse_ und _Ausweis-Design_.
   Signatur, Strichcode, Exemplarnummer, Eigentumsvermerk, darunter die Tabelle Schuljahr ·
   Name des Schülers · Klasse · Zustand mit sechs Zeilen zum Ausfüllen von Hand.
 - **Nachdruck für ein Buch aus der bisherigen Bibliothekssoftware** (entschieden am 30.09.2026): das Etikett dieses
-  Programms, Code 128 mit den 13 Ziffern der Nummer darunter. Ein Nachbau des alten Etiketts
-  ist es nicht; der Scanwert ist derselbe. Der Etikett-Knopf der Exemplarkarte steht bei jeder
+  Programms, Code 128 mit den 13 Ziffern des alten Strichcodes, darunter die Nummer, die auf dem alten
+  Etikett steht (§1). Ein Nachbau ist es nicht; Scanwert und Nummer sind dieselben. Der Etikett-Knopf der Exemplarkarte steht bei jeder
   Nummer außer den Platzhaltern `AUTO-…` und `SYS-…` und übergibt an das Druck-Center.
 - **Lernmittel mit LMF-Nummer** (entschieden am 22.10.2026): Jedes Exemplar trägt eine kurze
   Nummer wie in der bisherigen Bibliothekssoftware, auch ein Lernmittel mit LMF-Nummer (`LMF-`, ISBN-13, laufende Nummer).
@@ -1780,10 +1798,9 @@ merken selbst vor. Es ist keine eigene Seite: Neben „Bücher suchen“ steht d
   derselbe Name zählt dabei, was der Import gleichsetzt („Müller“ und „Mueller“, aber auch „Michael“
   und „Michal“).
 - **Sichtbar** sind Name, Klasse, die laufenden Ausleihen mit Barcode, Frist und der Zahl ihrer
-  Verlängerungen und die eigenen Vormerkungen. Der Barcode ist derselbe wie in der Leserakte und auf der
-  Mahnung, zwei gleiche Bücher stehen deshalb in zwei Zeilen. Auf dem Etikett der bisherigen
-  Bibliothekssoftware ist nur die kurze Nummer aufgedruckt, mit der er beginnt, auf einem LMF-Etikett eine
-  andere (§9). An einer Vormerkung steht keiner: Zurückgelegt wird irgendein Exemplar (§4.1). Keine
+  Verlängerungen und die eigenen Vormerkungen. Der Barcode ist die Nummer, die auf dem Buch steht, wie in der
+  Leserakte und auf der Mahnung (§1); zwei gleiche Bücher stehen deshalb in zwei Zeilen. Auf einem
+  LMF-Etikett steht eine andere (§9). An einer Vormerkung steht keiner: Zurückgelegt wird irgendein Exemplar (§4.1). Keine
   Forderung, keine Sperre, keine Bemerkung, nichts Zurückgegebenes.
 - **Verlängern:** „Verlängern“ steht an der Zeile, wenn es geht, dazu „noch 2-mal verlängerbar“; sonst
   steht dort der Grund. Wie oft und um wie viele Tage, stellt die Schule ein (_Einstellungen → Ausleihe &
@@ -1928,7 +1945,7 @@ Fällt die Verbindung aus, geht der Betrieb an der Theke weiter. Was dabei gesch
 `A-…`/`S-…`/`L-…` sind Ausweise, `G-…` sind Geräte. Eine nackte Ziffernfolge entscheidet die
 Buch-Barcode-Liste, die der Rechner bei jeder Anmeldung holt (`GET /api/action/buchbarcodes`,
 nur Buchnummern, keine Personendaten); ein Etikett aus der bisherigen Bibliothekssoftware wird dafür aus der EAN-13
-zurückgerechnet. Steht die Nummer nicht auf der Liste, ist sie ein Ausweis, wenn sie die Form
+zurückgerechnet. Die gedruckte Nummer eines solchen Etiketts (§1) findet nur der Server. Steht die Nummer nicht auf der Liste, ist sie ein Ausweis, wenn sie die Form
 eines alten Ausweises aus der bisherigen Bibliothekssoftware hat („B“ und elf Ziffern, verschlüsselter Leserbarcode der bisherigen Bibliothekssoftware);
 sonst gilt der Scan als **unklar** und wird nicht gebucht — wer hier riete, schriebe das
 nächste Buch einer fremden Person zu.
@@ -2116,7 +2133,7 @@ Technische Alternativen stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md) 4.3.
 | **A4-Bogen mit acht Ausweisen zum Ausschneiden** | 24.08.2026 (`d64eb7c2`) | Als Notbehelf gedacht, im Alltag ohne Nutzen. Gedruckt wird auf dem Kartendrucker oder als Klebeetikett mit Name, Klasse und Strichcode (§9) |
 | **Feld „Beschreibung / Klappentext" am Titel, Klappentext aus der DNB** | 22.09.2026 (keine Übernahme); Feld entfernt am 03.10.2026 (`ecd784d4`, Migration 156) | Ein Klappentext gehört dem Verlag; frei nutzbar sind die Titeldaten und die Normdaten der DNB. Das Feld zeigte nur die Maske „Titel bearbeiten", und es war leer |
 | **Google Books als Quelle für Titeldaten streichen** | 24.09.2026 | Die Reihenfolge bleibt DNB, Google Books, OpenLibrary (`internal/katalogdienste/katalogdienste.go`). Für Schlagworte wird nur die DNB gefragt (§13) |
-| **Nachbau des Etiketts aus der bisherigen Bibliothekssoftware beim Nachdruck** | 30.09.2026 (`3aebd294`) | Der Scanwert ist derselbe, und Bildschirm und Mahnliste zeigen die 13 Ziffern. Nachgedruckt wird das Etikett dieses Programms (§9) |
+| **Nachbau des Etiketts aus der bisherigen Bibliothekssoftware beim Nachdruck** | 30.09.2026 (`3aebd294`) | Scanwert und gedruckte Nummer sind dieselben. Nachgedruckt wird das Etikett dieses Programms (§9) |
 | **Reihe neuer Nummern ohne Exemplar im Druck-Center** („Neue Barcodes" ab einer Start-Ziffer, auch aus `barcode_seq` gezogen) | 22.10.2026 | Jede Nummer entsteht mit ihrem Exemplar: bei der Bestellung (§7), in der Maske des Titels und bei der Übernahme aus der bisherigen Bibliothekssoftware. Eine Nummer, die nur auf Papier steht, gehört keinem Exemplar, und eine Bestellung könnte sie ein zweites Mal vergeben |
 | **Seitenzahlen, die über alle Ausdrucke des Zugangsbuchs weiterlaufen** („fortlaufend paginiert" im Leitfaden Lernmittelfreiheit, 11.5) | 29.10.2026 | Jeder Ausdruck steht für sich |
 | **Sprung zum heutigen Tag im LMF-Plan von Mein Portal** | 28.11.2026 | Nach dem Sprung stünden Reiter, Überschrift, Spaltenköpfe und „Als PDF“ über dem Bild, und eine haftende Leiste ist hier nicht gewollt. Gebraucht würde er nur an wenigen Ausgabe- und Tauschtagen; der Plan ist nach Datum sortiert, und die Zeilen von heute sind farbig hinterlegt. Auch kein Knopf „Heute“ |

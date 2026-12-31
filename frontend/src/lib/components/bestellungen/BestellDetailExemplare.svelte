@@ -10,6 +10,7 @@
      sagt das ausdrücklich, statt eine leere Liste für eine Aussage zu halten. -->
 <script>
 	import Icon from '../ui/Icon.svelte';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 	import { anzahlText } from '../../utils/format.js';
 
 	/** @type {{ exemplare: any[] }} */
@@ -71,7 +72,7 @@
 								{:else}
 									<Icon name="schedule" groesse={18} />
 								{/if}
-								{e.barcode_id}
+								{aufgedruckteNummer(e.barcode_id)}
 							</span>
 						</li>
 					{/each}

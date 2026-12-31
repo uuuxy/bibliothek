@@ -8,6 +8,7 @@
 2. Scanne das Buch. Unten steht: „… ausgeliehen an …“.
 3. Der Nächste ist dran: Scanne einfach seinen Ausweis.
 ! Falsches Buch gescannt: Scanne es noch einmal. Dann ist es zurückgegeben.
+! Das Etikett lässt sich nicht scannen: Tipp die Nummer ab, die darauf steht. Erscheint das Buch darunter bei „Exemplare“, klick darauf. Sonst drück Enter.
 ! Buch reaktiviert: Das Buch war als verloren oder beschädigt gemeldet. Jetzt ist es wieder im Bestand, ausgeliehen ist es noch nicht. Scanne es noch einmal.
 ! Ausweis … ist nicht registriert: Das Programm kennt die Nummer nicht. Drück zuerst Escape: Die Akte vom Leser davor ist noch offen, und das nächste Buch ginge an ihn. Such dann den Leser mit dem Namen.
 ! Buchexemplar-Barcode … wurde nicht gefunden: Das Programm kennt die Nummer nicht. Leg das Buch zur Seite und frag nach. [bild balken-unbekannt]
@@ -30,6 +31,7 @@
 - Buch zurückgeben: Der Pfeil an der Buchzeile in der Akte. Für ein Buch, das sich nicht scannen lässt. {view_students}
 ! Escape vergessen: Solange die Akte offen ist, leiht ein Scan aus. Ein Buch, das niemand hat, geht dann an diesen Leser. Scanne es noch einmal, dann ist es zurück.
 ! Es klingt abwärts: Das Buch wurde ausgeliehen. Scanne es noch einmal.
+! Das Etikett lässt sich nicht scannen: Tipp die Nummer ab, die darauf steht. Erscheint das Buch darunter bei „Exemplare“, klick darauf. Sonst drück Enter.
 ! Dieses Buchexemplar ist aktuell nicht ausgeliehen: Niemand hat das Buch. Stell es ins Regal.
 ! Buch reaktiviert, die Forderung ist storniert: Das Buch war als verloren oder beschädigt gemeldet. Jetzt ist es wieder im Bestand. Du musst nichts tun.
 * Es klingt mit zwei Tönen aufwärts.

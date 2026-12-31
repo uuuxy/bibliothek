@@ -17,7 +17,7 @@ import (
 // Ein Buch aus der bisherigen Bibliothekssoftware: Die Übernahme schreibt seine früheren Ausleihen
 // nur nach ausleihen, ins Protokoll kommen erst die Vorgänge an der Theke. Gesucht über den
 // Strichcode des alten Etiketts, nennt die Auskunft beide Ausleihen mit Ausleihe und Rückgabe und
-// keinen Vorgang doppelt. Die kurze Nummer auf dem Etikett nimmt sie nicht (OFFEN.md 7.2).
+// keinen Vorgang doppelt.
 func TestThekenAuskunft_NenntUebernommeneAusleihen(t *testing.T) {
 	pool := pgtest.Pool(t)
 	ctx := context.Background()

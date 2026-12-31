@@ -1,21 +1,23 @@
 <script>
 	import LeserTreffer from './LeserTreffer.svelte';
 	import TitelTreffer from './TitelTreffer.svelte';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 	import { formatZahl } from '../../utils/format.js';
+	import { gruppiereTreffer } from '../../utils/trefferGruppen.js';
 
 	let { suchTreffer, markierterTreffer, onSelect } = $props();
+
+	const gruppen = $derived(gruppiereTreffer(suchTreffer));
 
 	/**
 	 * Beschriftet eine Ergebnisgruppe. Die Liste ist serverseitig auf 10 begrenzt —
 	 * ohne den Zusatz "von N" behauptet die Überschrift, es gäbe nur zehn Treffer,
 	 * und wer weiter tippen müsste, sieht keinen Anlass dazu.
-	 * @param {string} label
-	 * @param {number} gezeigt
-	 * @param {number} gesamt
+	 * @param {import('../../utils/trefferGruppen.js').Gruppe} gruppe
 	 */
-	function gruppenTitel(label, gezeigt, gesamt) {
-		if (gesamt > gezeigt) return `${label} · ${gezeigt} von ${formatZahl(gesamt)}`;
-		return `${label} · ${gezeigt}`;
+	function gruppenTitel({ titel, zeilen, gesamt }) {
+		if (gesamt > zeilen.length) return `${titel} · ${zeilen.length} von ${formatZahl(gesamt)}`;
+		return `${titel} · ${zeilen.length}`;
 	}
 </script>
 
@@ -30,29 +32,26 @@
 	aria-label="Suchergebnisse"
 	class="absolute top-full left-0 right-0 mt-2 z-50 max-h-[60vh] overflow-y-auto overscroll-contain bg-surface-container rounded-sm shadow-level2 py-2"
 >
-	{#if suchTreffer.students.length > 0}
+	{#each gruppen as gruppe (gruppe.art)}
 		<div class="px-4 pt-3 pb-2 text-title-small text-on-surface-variant">
-			{gruppenTitel(
-				'Leser',
-				suchTreffer.students.length,
-				suchTreffer.studentsTotal ?? suchTreffer.students.length
-			)}
+			{gruppenTitel(gruppe)}
 		</div>
-		{#each suchTreffer.students as student, i (i)}
-			<LeserTreffer leser={student} index={i} gewaehlt={markierterTreffer === i} {onSelect} />
+		{#each gruppe.zeilen as zeile, i (i)}
+			{const index = $derived(gruppe.ab + i)}
+			{const gewaehlt = $derived(markierterTreffer === index)}
+			{#if gruppe.art === 'leser'}
+				<LeserTreffer leser={zeile} {index} {gewaehlt} {onSelect} />
+			{:else if gruppe.art === 'exemplar'}
+				<TitelTreffer
+					treffer={{ ...zeile, signatur: zeile.signatur || zeile.titel_signatur }}
+					nummer={aufgedruckteNummer(zeile.barcode)}
+					{index}
+					{gewaehlt}
+					{onSelect}
+				/>
+			{:else}
+				<TitelTreffer treffer={zeile} {index} {gewaehlt} {onSelect} />
+			{/if}
 		{/each}
-	{/if}
-	{#if suchTreffer.books.length > 0}
-		<div class="px-4 pt-3 pb-2 text-title-small text-on-surface-variant">
-			{gruppenTitel(
-				'Bücher',
-				suchTreffer.books.length,
-				suchTreffer.booksTotal ?? suchTreffer.books.length
-			)}
-		</div>
-		{#each suchTreffer.books as book, j (j)}
-			{const index = $derived(j + suchTreffer.students.length)}
-			<TitelTreffer treffer={book} {index} gewaehlt={markierterTreffer === index} {onSelect} />
-		{/each}
-	{/if}
+	{/each}
 </div>

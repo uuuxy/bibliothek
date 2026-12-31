@@ -74,6 +74,7 @@ var listenGrenze = map[string]string{
 	"GET /api/monitor/slides $.lmf_heute.termine":                         "keine Obergrenze in der Abfrage; die Zeilen eines Tages aus einem veröffentlichten Plan, der Planer vergibt eine Zeile je Stunde, höchstens 12 am Tag (chk_lmf_termine_stunde; MonitorAbfragen.ladeLMFHeute, lmfplan.VerteileMit)",
 	"GET /api/monitor/slides $.neu_eingetroffen":                          "LIMIT 10 (monitorNeuAnzahl, internal/repository/oeffentlich.go)",
 	"GET /api/search $.books":                                             "LIMIT 10 (grenze in internal/api/theke/suche.go, KatalogAbfragen.FindeTitelUnscharf); die Zahl vor der Grenze steht in books_total",
+	"GET /api/search $.exemplare":                                         "keine Obergrenze in der Abfrage; je Bibliothek höchstens ein Exemplar, denn barcode_id ist eindeutig und eine gedruckte Nummer ergibt je Bibliotheksnummer genau einen Strichcode (KatalogAbfragen.FindeStrichcodesMitAufdruck)",
 	"GET /api/search $.students":                                          "LIMIT 10 (grenze in internal/api/theke/suche.go, LeserAbfragen.FindeUnscharf); die Zahl vor der Grenze steht in students_total",
 	"GET /api/buecher/titel/suche $.books":                                "LIMIT 10 (internal/api/druck/titel_suche.go, KatalogAbfragen.FindeTitelUnscharf)",
 	"GET /api/public/schuelerkonto $.ausleihen":                           "keine Obergrenze in der Abfrage; die laufenden Ausleihen des einen angemeldeten Schülers (repository.LadeLaufendeAusleihen)",

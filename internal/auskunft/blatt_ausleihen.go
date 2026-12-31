@@ -42,7 +42,7 @@ func dsgvoAusleihZeilen(a Ausleihe) []string {
 		rueck += " · von jemand anderem gebracht"
 	}
 	zeilen := []string{fmt.Sprintf("Barcode: %s · ausgeliehen: %s · Frist: %s · zurückgegeben: %s",
-		dsgvoWertOderStrich(a.Barcode), dsgvoDatum(a.AusgeliehenAm), frist, rueck)}
+		dsgvoNummer(a.Barcode), dsgvoDatum(a.AusgeliehenAm), frist, rueck)}
 	if a.Verlaengerungen > 0 {
 		zeilen = append(zeilen, "verlängert: "+betrag.Ganzzahl(a.Verlaengerungen)+"-mal")
 	}

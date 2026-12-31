@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"bibliothek/internal/pdf"
+	"bibliothek/internal/pkg/altetikett"
 )
 
 // dsgvoZeile setzt eine Bezeichnung und ihren Wert; ein fehlender steht als Strich da.
@@ -32,4 +33,10 @@ func dsgvoWertOderStrich(s string) string {
 		return "–"
 	}
 	return s
+}
+
+// dsgvoNummer nennt die Nummer, die auf dem Buch gedruckt ist (altetikett.Aufdruck); den ganzen Barcode
+// trägt die Auskunft als Datei.
+func dsgvoNummer(barcode string) string {
+	return dsgvoWertOderStrich(altetikett.Aufdruck(barcode))
 }

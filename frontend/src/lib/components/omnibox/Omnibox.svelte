@@ -73,6 +73,10 @@
 		};
 	});
 
+	/** @param {number} index */
+	const waehle = (index) =>
+		omniboxStore.suche.waehleTreffer(index, onSelectBook, () => leserakte?.ladeNeu());
+
 	// Die Kamera: Hier steht nur, dass sie gezeigt wird. Starten, Lesen und Aufhören gehören
 	// ThekenKamera.svelte — der Strom gehört dem Bauteil, das ihn anfordert.
 	function starteKamera() {
@@ -129,7 +133,7 @@
 					schnellrueckgabe={omniboxStore.schnellrueckgabe}
 					kameraOffen={omniboxStore.kameraOffen}
 					onInput={omniboxStore.suche.verarbeiteEingabe}
-					onSelect={(idx) => omniboxStore.suche.waehleTreffer(idx, onSelectBook)}
+					onSelect={waehle}
 					onIndexChange={(idx) => (omniboxStore.suche.markierterTreffer = idx)}
 					onEscape={omniboxStore.suche.schliesseListe}
 					onToggleCamera={omniboxStore.kameraOffen ? stoppeKamera : starteKamera}
@@ -139,7 +143,7 @@
 					<OmniboxTreffer
 						suchTreffer={omniboxStore.suche.suchTreffer}
 						markierterTreffer={omniboxStore.suche.markierterTreffer}
-						onSelect={(idx) => omniboxStore.suche.waehleTreffer(idx, onSelectBook)}
+						onSelect={waehle}
 					/>
 				{/if}
 			</form>

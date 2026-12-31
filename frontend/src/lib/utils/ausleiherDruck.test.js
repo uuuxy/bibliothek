@@ -49,6 +49,11 @@ describe('baueAusleiherListe', () => {
 		expect(zeile.zellen.join()).not.toContain('Invalid Date');
 	});
 
+	it('nennt von einem alten Etikett die Nummer, die darauf gedruckt ist', () => {
+		const [zeile] = zeilen([{ ...LENA, exemplar_barcode: '7688700012351' }]);
+		expect(zeile.zellen[2]).toBe('76887');
+	});
+
 	it('hebt nur überfällige Rückgaben hervor', () => {
 		expect(
 			zeilen([LENA, { ...LENA, rueckgabe_frist: '2026-04-01' }]).map((z) => z.ueberfaellig)

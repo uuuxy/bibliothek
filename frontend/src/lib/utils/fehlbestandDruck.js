@@ -2,6 +2,7 @@
 // Der Fehlbestand einer Inventur für den Druck: die Exemplare, die noch fehlen, in der
 // Reihenfolge des Regals und mit einem Kästchen zum Abhaken.
 
+import { aufgedruckteNummer } from './altsoftwareEtikett.js';
 import { formatZahl, verbindeAngaben } from './format.js';
 
 /**
@@ -31,7 +32,7 @@ export function baueFehlbestandListe(offene, { label = '', gebucht }) {
 			{ kopf: 'Gefunden', art: 'kaestchen' }
 		],
 		zeilen: offene.map((e) => ({
-			zellen: [e.signatur || '–', e.titel ?? '', e.autor ?? '', e.barcode_id ?? '']
+			zellen: [e.signatur || '–', e.titel ?? '', e.autor ?? '', aufgedruckteNummer(e.barcode_id)]
 		}))
 	};
 }

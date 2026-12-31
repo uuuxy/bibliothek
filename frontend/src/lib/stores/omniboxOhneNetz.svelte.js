@@ -8,6 +8,7 @@ import { enqueueOfflineAction } from './offlineWarteschlange.js';
 import { offlineSync } from './offlineSync.svelte.js';
 import { buchBarcodes } from './buchBarcodes.svelte.js';
 import { ordneScanEin } from '../utils/scanEinordnen.js';
+import { aufgedruckteNummer, gescannteNummer } from '../utils/altsoftwareEtikett.js';
 
 /** @typedef {import('./offlineWarteschlange.js').OfflineEintrag} OfflineEintrag */
 
@@ -124,7 +125,7 @@ export function erzeugeOmniboxOhneNetz({
 			leuchteBildschirm('error');
 			spieleFehlerton();
 			zeigeFehlerBanner(
-				`NICHT gespeichert: „${eintrag.barcode}“ konnte nicht auf diesem Rechner abgelegt werden. Buch zurücklegen und den Vorgang notieren.`
+				`NICHT gespeichert: „${aufgedruckteNummer(eintrag.barcode)}“ konnte nicht auf diesem Rechner abgelegt werden. Buch zurücklegen und den Vorgang notieren.`
 			);
 			offlineSync.zaehleNeu();
 			return false;
@@ -133,7 +134,7 @@ export function erzeugeOmniboxOhneNetz({
 		await offlineSync.zaehleNeu();
 		leuchteBildschirm('warning');
 		spieleErfolgston();
-		melde(`Offline: Aktion für „${eintrag.barcode}“ gespeichert`, 'warning');
+		melde(`Offline: Aktion für „${aufgedruckteNummer(eintrag.barcode)}“ gespeichert`, 'warning');
 		return true;
 	}
 
@@ -169,7 +170,7 @@ export function erzeugeOmniboxOhneNetz({
 				`Bitte den Ausweis scannen oder den Vorgang notieren.`,
 			// Die sichere Seite: Wer hier rät, schreibt das nächste Buch einer fremden Person zu.
 			unklar:
-				`\u201e${einordnung.nummer}\u201c ist ohne Netz nicht eindeutig, die Nummer steht nicht in der Buchliste dieses Rechners. ` +
+				`\u201e${gescannteNummer(einordnung.nummer)}\u201c ist ohne Netz nicht eindeutig, die Nummer steht nicht in der Buchliste dieses Rechners. ` +
 				`NICHT gebucht; bitte notieren.`
 		};
 		leuchteBildschirm('error');

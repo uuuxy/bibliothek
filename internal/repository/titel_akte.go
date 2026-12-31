@@ -36,7 +36,7 @@ type TitelExemplar struct {
 }
 
 // LadeExemplareDesTitels liefert alle Exemplare eines Titels, die ausgesonderten zuletzt,
-// sonst nach Barcode. Eine unlesbare Zeile ist ein Fehler, kein Exemplar, das still aus der
+// sonst nach der Nummer. Eine unlesbare Zeile ist ein Fehler, kein Exemplar, das still aus der
 // Akte verschwindet.
 func LadeExemplareDesTitels(ctx context.Context, db Datenbank, titelID string) ([]TitelExemplar, error) {
 	query := `
@@ -53,8 +53,7 @@ func LadeExemplareDesTitels(ctx context.Context, db Datenbank, titelID string) (
 		JOIN buecher_titel t ON t.id = e.titel_id
 		` + ExemplarTopfJoin + `
 		WHERE e.titel_id = $1
-		ORDER BY e.ist_ausgesondert ASC, e.barcode_id
-	`
+		ORDER BY e.ist_ausgesondert ASC, ` + sqlNachGedruckterNummer("e.barcode_id")
 	rows, err := db.Query(ctx, query, titelID)
 	if err != nil {
 		return nil, err
@@ -114,8 +113,7 @@ func LadeAusleiherDesTitels(ctx context.Context, db Datenbank, titelID string) (
 			JOIN buecher_exemplare e ON a.exemplar_id = e.id
 			LEFT JOIN leser l ON a.schueler_id = l.id
 			WHERE e.titel_id = $1 AND a.rueckgabe_am IS NULL
-			ORDER BY a.rueckgabe_frist, l.nachname COLLATE deutsch, l.vorname COLLATE deutsch, e.barcode_id
-		`
+			ORDER BY a.rueckgabe_frist, l.nachname COLLATE deutsch, l.vorname COLLATE deutsch, ` + sqlNachGedruckterNummer("e.barcode_id")
 	rows, err := db.Query(ctx, query, titelID)
 	if err != nil {
 		return nil, err

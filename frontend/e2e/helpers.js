@@ -466,6 +466,18 @@ export function uniqueSuffix() {
 }
 
 /**
+ * Was der Strichcode eines Etiketts aus der bisherigen Bibliothekssoftware liefert: die gedruckte Nummer, mit Nullen
+ * auf acht Stellen, eine Bibliotheksnummer, die Stellenzahl und die Prüfziffer der EAN-13
+ * (internal/pkg/altetikett).
+ * @param {string} nummer
+ */
+export function altsoftwareEtikett(nummer) {
+	const daten = `${nummer.padEnd(8, '0')}123${nummer.length}`;
+	const summe = [...daten].reduce((s, z, i) => s + Number(z) * (i % 2 ? 3 : 1), 0);
+	return daten + ((10 - (summe % 10)) % 10);
+}
+
+/**
  * Der Text als Muster, das genau ihn trifft: Zeichen mit Bedeutung in einem regulären
  * Ausdruck bekommen einen Rückstrich.
  * @param {string} text

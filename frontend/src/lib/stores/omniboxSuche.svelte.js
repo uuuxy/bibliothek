@@ -4,10 +4,21 @@
 // sie als Funktionen herein.
 
 import { apiFetch, leseApiFehler } from '../apiFetch.js';
+import { gruppiereTreffer } from '../utils/trefferGruppen.js';
 
 // Kürzer als die 300 ms der übrigen Suchfelder: Der Server antwortet an der Theke in wenigen
 // Millisekunden, die Wartezeit war der größte Teil bis zur Trefferliste.
 const WARTEZEIT_MS = 150;
+
+// `text` ist der Suchtext, zu dem die Treffer gehören; im Feld kann schon ein anderer stehen.
+const KEINE_TREFFER = {
+	text: '',
+	students: [],
+	books: [],
+	exemplare: [],
+	studentsTotal: 0,
+	booksTotal: 0
+};
 
 /**
  * @param {{
@@ -20,12 +31,12 @@ const WARTEZEIT_MS = 150;
 export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus, melde }) {
 	let suchVerzoegerung = $state(/** @type {any} */ (null));
 	let trefferlisteOffen = $state(false);
-	/** @type {{ students: any[], books: any[], studentsTotal: number, booksTotal: number }} */
-	let suchTreffer = $state({ students: [], books: [], studentsTotal: 0, booksTotal: 0 });
+	/** @type {Required<import('../utils/trefferGruppen.js').SuchTreffer>} */
+	let suchTreffer = $state(KEINE_TREFFER);
 	let markierterTreffer = $state(-1);
-	let trefferAnzahl = $derived(suchTreffer.students.length + suchTreffer.books.length);
-	// Der Suchtext, zu dem die Treffer gehören; im Feld kann schon ein anderer stehen.
-	let trefferText = '';
+	let trefferAnzahl = $derived(
+		suchTreffer.students.length + suchTreffer.books.length + suchTreffer.exemplare.length
+	);
 
 	// Stoppt den Zeitgeber der Entprellung; der Store ruft es aus seinem stoppeZeitgeber.
 	function stoppeZeitgeber() {
@@ -45,8 +56,7 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 
 	/** Trefferliste und Dropdown leeren — eine Liste darf ihren Suchtext nie überleben. */
 	function verwirfTreffer() {
-		suchTreffer = { students: [], books: [], studentsTotal: 0, booksTotal: 0 };
-		trefferText = '';
+		suchTreffer = KEINE_TREFFER;
 		schliesseListe();
 	}
 
@@ -88,12 +98,13 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 			// geleert sein.
 			if (seq !== suchLauf) return;
 			suchTreffer = {
+				text,
 				students: ergebnisse.students || [],
 				books: ergebnisse.books || [],
+				exemplare: ergebnisse.exemplare || [],
 				studentsTotal: ergebnisse.students_total ?? (ergebnisse.students || []).length,
 				booksTotal: ergebnisse.books_total ?? (ergebnisse.books || []).length
 			};
-			trefferText = text;
 			trefferlisteOffen = trefferAnzahl > 0;
 			markierterTreffer = -1;
 		} catch (err) {
@@ -110,11 +121,11 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 	 * @returns {Promise<boolean>} ob die Liste zum Text im Feld gehört; sonst ist die Suche gescheitert
 	 */
 	async function zeigeTreffer() {
-		if (trefferText !== leseEingabe().trim()) {
+		if (suchTreffer.text !== leseEingabe().trim()) {
 			clearTimeout(suchVerzoegerung);
 			await ladeTreffer();
 		}
-		return trefferText === leseEingabe().trim();
+		return suchTreffer.text === leseEingabe().trim();
 	}
 
 	/**
@@ -127,21 +138,26 @@ export function erzeugeOmniboxSuche({ leseEingabe, setzeEingabe, fuehreAktionAus
 		verarbeiteEingabe();
 	}
 
-	// Ein Leser aus der Trefferliste wird über seine ID geladen, weil ein Kollege aus der
-	// Selbstanmeldung keine Ausweisnummer hat; auf demselben Weg wie ein Scan (POST /api/action),
-	// damit Abholfach-Hinweis und Sperrprüfung an beiden Wegen gleich sind.
-	function waehleTreffer(index, onSelectBook) {
-		const { students, books } = suchTreffer;
-		if (index < students.length) {
-			const gewaehlterLeser = students[index];
-			setzeEingabe(`leser:${gewaehlterLeser.id}`);
-			schliesseListe();
-			fuehreAktionAus(null, null); // Ohne Event
-		} else {
-			const buch = books[index - students.length];
+	/**
+	 * Ein Leser aus der Trefferliste wird über seine ID geladen, weil ein Kollege aus der
+	 * Selbstanmeldung keine Ausweisnummer hat; auf demselben Weg wie ein Scan (POST /api/action),
+	 * damit Abholfach-Hinweis und Sperrprüfung an beiden Wegen gleich sind. Ein Exemplar geht mit
+	 * seinem Strichcode hinaus: Die Wahl bucht, was der Scan seines Etiketts bucht.
+	 * @param {number} index
+	 * @param {((buch: any) => void) | null} [onSelectBook]
+	 * @param {(() => void) | null} [reloadProfileCb]
+	 */
+	function waehleTreffer(index, onSelectBook, reloadProfileCb = null) {
+		const gruppe = gruppiereTreffer(suchTreffer).findLast(({ ab }) => ab <= index);
+		const treffer = gruppe?.zeilen[index - gruppe.ab];
+		if (gruppe?.art === 'titel') {
 			leere();
-			if (onSelectBook) onSelectBook(buch);
+			if (onSelectBook) onSelectBook(treffer);
+			return;
 		}
+		const istLeser = gruppe?.art === 'leser';
+		setzeEingabe(istLeser ? `leser:${treffer.id}` : treffer.barcode);
+		fuehreAktionAus(null, istLeser ? null : reloadProfileCb); // Ohne Event
 	}
 
 	return /** @satisfies {object} */ ({

@@ -27,7 +27,7 @@ vi.mock('../../inventur/lib/store.svelte.js', () => ({ melde: vi.fn() }));
 vi.mock('./buchBarcodes.svelte.js', () => ({
 	buchBarcodes: {
 		/** @param {string} n */
-		istBuch: (n) => n === '76887',
+		istBuch: (n) => n === '76887' || n === '2345670012365',
 		bereitstellen: vi.fn(),
 		laden: vi.fn(),
 		auffrischen: vi.fn(),
@@ -38,6 +38,7 @@ vi.mock('./buchBarcodes.svelte.js', () => ({
 
 import { apiClient } from '../apiFetch.js';
 import { omniboxStore } from './omnibox.svelte.js';
+import { snackbars } from './snackbars.svelte.js';
 import { thekeLeeren } from './thekeLeeren.js';
 
 // Nach jedem Fall die Zeitgeber der Theke stoppen. `scanfeldWiederScharfstellen` plant
@@ -256,6 +257,16 @@ describe('Omnibox offline', () => {
 			expect(q[0].barcode).toBe('76887');
 		});
 
+		it('legt ein Buch, das mit seinem Strichcode auf der Liste steht, mit ihm ab und nennt die gedruckte Nummer', async () => {
+			omniboxStore.eingabe = '2345670012365';
+			await omniboxStore.fuehreAktionAus(new Event('submit'));
+			const q = await ladeWarteschlange();
+			expect(q.map((eintrag) => eintrag.barcode)).toEqual(['2345670012365']);
+			expect(snackbars.toasts.map((t) => t.message)).toContain(
+				'Offline: Aktion für „234567“ gespeichert'
+			);
+		});
+
 		it('bucht einen Ausweis nicht, sondern merkt ihn sich', async () => {
 			// Bis zum 16.09.2026 wurde er mit einem nackten „Netzwerkfehler" verworfen;
 			// kurz darauf abgewiesen mit Begruendung; seit dem Ausweis-Merker wird er
@@ -282,6 +293,18 @@ describe('Omnibox offline', () => {
 			await omniboxStore.fuehreAktionAus(new Event('submit'));
 			expect(await ladeWarteschlange()).toHaveLength(0);
 			expect(omniboxStore.rueckmeldung.fehler).toMatch(/nicht eindeutig|NICHT gebucht/);
+		});
+
+		it.each([
+			['ein altes Etikett mit der gedruckten Nummer', '9152400012358', '91524'],
+			['eine ISBN vom Verlag ganz', '9783100012357', '9783100012357']
+		])('nennt %s, wenn kein Buch auf der Liste sie trägt', async (_name, scan, genannt) => {
+			omniboxStore.eingabe = scan;
+			await omniboxStore.fuehreAktionAus(new Event('submit'));
+			expect(await ladeWarteschlange()).toHaveLength(0);
+			expect(omniboxStore.rueckmeldung.fehler).toContain(
+				`„${genannt}“ ist ohne Netz nicht eindeutig`
+			);
 		});
 	});
 

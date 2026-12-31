@@ -6,7 +6,11 @@ vi.mock('../../lib/apiFetch.js', () => ({
 }));
 
 import { apiFetch } from '../../lib/apiFetch.js';
-import { erzeugeExemplarFrage, hinweisOhneTreffer } from './exemplarImKatalog.svelte.js';
+import {
+	erzeugeExemplarFrage,
+	hinweisOhneTreffer,
+	satzZumExemplar
+} from './exemplarImKatalog.svelte.js';
 
 afterEach(() => {
 	vi.useRealTimers();
@@ -59,5 +63,14 @@ describe('Hinweis ohne Treffer zu einem gefundenen Exemplar', () => {
 		expect(hinweisOhneTreffer('B-7', antwort(false))).toBe(
 			'Exemplar B-7 gehört zu einem Titel, der in dieser Liste fehlt'
 		);
+	});
+
+	it('nennt von einem alten Etikett in jedem Satz die Nummer, die darauf gedruckt ist', () => {
+		const titel = { title: 'Momo' };
+		const saetze = [true, false].flatMap((ausgesondert) => {
+			const exemplar = { ...antwort(ausgesondert), barcode: '7688700012351' };
+			return [satzZumExemplar(exemplar, titel), hinweisOhneTreffer('76887', exemplar)];
+		});
+		for (const satz of saetze) expect(satz).toMatch(/^Exemplar 76887 (ist|gehört)/);
 	});
 });

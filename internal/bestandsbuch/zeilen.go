@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/repository"
-	"bibliothek/internal/service"
 )
 
 // Der Leitfaden Lernmittelfreiheit (11.2) verlangt im Zugangsbuch alle Lieferungen mit
@@ -131,10 +131,10 @@ func barcodeText(barcodes []string) string {
 			j++
 		}
 		if j-i+1 >= bereichAb {
-			teile = append(teile, nummern[i].roh+" – "+nummern[j].roh)
+			teile = append(teile, nummern[i].aufdruck()+" – "+nummern[j].aufdruck())
 		} else {
 			for _, n := range nummern[i : j+1] {
-				teile = append(teile, n.roh)
+				teile = append(teile, n.aufdruck())
 			}
 		}
 		i = j + 1
@@ -151,12 +151,15 @@ type zerlegterBarcode struct {
 	zaehlbar      bool
 }
 
+// aufdruck ist die Nummer, die auf dem Buch gedruckt ist.
+func (z zerlegterBarcode) aufdruck() string { return altetikett.Aufdruck(z.roh) }
+
 // zerlege trennt einen Barcode für barcodeText. Bei einem Etikett aus der bisherigen
 // Bibliothekssoftware ist die Zahl die Exemplarnummer, und als Vorsilbe gilt die Bibliotheksnummer
 // an den Stellen 9 bis 11, mit einem Nullzeichen davor, das keine gedruckte Vorsilbe trägt. Die
 // Stellenzahl bleibt dort leer, damit 99999 und 100000 aufeinander folgen.
 func zerlege(b string) zerlegterBarcode {
-	if nr, ok := service.DekodiereAltsoftwareEtikett(b); ok {
+	if nr, ok := altetikett.Dekodiere(b); ok {
 		zahl, err := strconv.ParseUint(nr, 10, 64)
 		return zerlegterBarcode{roh: b, vorsilbe: "\x00" + b[8:11], zahl: zahl, zaehlbar: err == nil}
 	}

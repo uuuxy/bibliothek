@@ -1,4 +1,5 @@
 import { apiFetch, leseApiFehler } from '../../lib/apiFetch.js';
+import { aufgedruckteNummer } from '../../lib/utils/altsoftwareEtikett.js';
 import { normalisiereScan } from '../../lib/utils/scanEinordnen.js';
 
 /**
@@ -109,9 +110,10 @@ export function mitTitelDesExemplars(titel, treffer) {
  * @param {any} titel
  */
 export function satzZumExemplar(exemplar, titel) {
+	const nummer = aufgedruckteNummer(exemplar.barcode);
 	return exemplar.ausgesondert
-		? `Exemplar ${exemplar.barcode} ist ausgesondert und gehört zu „${titel.title}“`
-		: `Exemplar ${exemplar.barcode} gehört zu „${titel.title}“`;
+		? `Exemplar ${nummer} ist ausgesondert und gehört zu „${titel.title}“`
+		: `Exemplar ${nummer} gehört zu „${titel.title}“`;
 }
 
 /**
@@ -124,10 +126,10 @@ export function hinweisOhneTreffer(text, exemplar) {
 	if (exemplar.stand === 'fehler')
 		return `Kein Titel passt zu „${text}“. Ob ein Exemplar diese Nummer trägt, ließ sich nicht prüfen.`;
 	if (exemplar.titelId && exemplar.ausgesondert)
-		return `Exemplar ${exemplar.barcode} ist ausgesondert. Sein Titel hat kein Exemplar mehr im Bestand und steht in der Titelliste unter „Ohne Exemplare“.`;
+		return `Exemplar ${aufgedruckteNummer(exemplar.barcode)} ist ausgesondert. Sein Titel hat kein Exemplar mehr im Bestand und steht in der Titelliste unter „Ohne Exemplare“.`;
 	// Die Katalogsuche lädt die Liste dann einmal neu; der Satz bleibt nur, wenn der Titel auch danach fehlt.
 	if (exemplar.titelId)
-		return `Exemplar ${exemplar.barcode} gehört zu einem Titel, der in dieser Liste fehlt`;
+		return `Exemplar ${aufgedruckteNummer(exemplar.barcode)} gehört zu einem Titel, der in dieser Liste fehlt`;
 	if (siehtAusWieNummer(text)) return `Weder ein Titel noch ein Exemplar passt zu „${text}“`;
 	return `Kein Titel passt zu „${text}“`;
 }

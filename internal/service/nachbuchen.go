@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"bibliothek/internal/db"
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/pkg/code39"
 	"bibliothek/internal/pkg/schulzeit"
 	"bibliothek/internal/repository"
@@ -236,7 +237,7 @@ func (d *AusleihDienst) loeseNachbuchEintrag(ctx context.Context, eintrag Nachbu
 		return nil, nil, err
 	}
 	if exemplar == nil {
-		abweisung, err := d.meldeAbweisung(ctx, l, repository.NachbuchNichtGebucht, "Buch unbekannt: "+eintrag.Barcode)
+		abweisung, err := d.meldeAbweisung(ctx, l, repository.NachbuchNichtGebucht, "Buch unbekannt: "+altetikett.GescannteNummer(eintrag.Barcode))
 		return nil, abweisung, err
 	}
 	l.exemplar = exemplar

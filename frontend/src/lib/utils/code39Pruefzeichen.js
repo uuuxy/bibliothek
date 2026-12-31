@@ -49,3 +49,12 @@ export function ohnePruefzeichen(scan) {
 	if (erwartet === null || erwartet !== scan.at(-1)) return null;
 	return kern;
 }
+
+/**
+ * Derselbe Ausweis, auch wenn eine alte Karte in Code 39 ihr Prüfzeichen mitliefert: Unter der Karte und am
+ * Konto steht die Nummer ohne, und der Server findet sie auch so. Ein Konto ohne Ausweisnummer hat keinen
+ * gleichen: Sonst stünde „kein Prüfzeichen“ (null) für dieselbe Nummer.
+ * @param {string} a @param {string | null | undefined} b
+ */
+export const gleicherAusweis = (a, b) =>
+	!!b && (a === b || ohnePruefzeichen(a) === b || ohnePruefzeichen(b) === a);

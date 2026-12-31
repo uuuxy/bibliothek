@@ -83,6 +83,30 @@ func TestDSGVOAusleihZeilen_NurWasEsGibt(t *testing.T) {
 	}
 }
 
+// Auf einem Buch aus der bisherigen Bibliothekssoftware ist die kurze Nummer gedruckt, und sie steht auf dem
+// Blatt; den ganzen Strichcode trägt die Datei der Auskunft.
+func TestBlatt_NenntDieNummerVomAltenEtikett(t *testing.T) {
+	const strichcode = "7688700012351"
+	roh, err := ErzeugeBlatt(Antwort{
+		Ausleihen:          []Ausleihe{{Gegenstand: "Momo", Barcode: strichcode}},
+		Schadensfaelle:     []Schadensfall{{Gegenstand: "Krabat", Barcode: strichcode}},
+		NachbuchMeldungen:  []NachbuchMeldung{{Barcode: strichcode}},
+		ProtokollEintraege: []ProtokollEintrag{{Tabelle: "ausleihen", Aktion: "CHECKOUT", Gegenstand: "Ronja", Barcode: strichcode}},
+	}, pdf.SchuleInfo{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	blatt := strings.Join(pdftest.TexteInReihenfolge(t, roh), "\n")
+	for _, soll := range []string{"Barcode: 76887 · ausgeliehen", "Krabat · Barcode: 76887", "Buch: 76887", "Ronja, Barcode 76887"} {
+		if !strings.Contains(blatt, soll) {
+			t.Errorf("auf dem Blatt fehlt %q", soll)
+		}
+	}
+	if strings.Contains(blatt, strichcode) {
+		t.Errorf("auf dem Blatt steht der Strichcode %s", strichcode)
+	}
+}
+
 // Ein Wort der Datenbank steht in der Schreibweise des Programms auf dem Blatt, und ein unbekanntes
 // Abgangsjahr als Strich, nicht als Jahr 0.
 func TestBlatt_StatusMitUmlautUndUnbekanntesAbgangsjahr(t *testing.T) {

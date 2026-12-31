@@ -34,6 +34,12 @@ describe('frageGrundFuerExemplare', () => {
 		});
 	});
 
+	it('nennt von einem alten Etikett die Nummer, die darauf gedruckt ist', async () => {
+		vi.mocked(loeschenMitGrund).mockResolvedValue(null);
+		await frageGrundFuerExemplare(['7688700012351'], 0);
+		expect(vi.mocked(loeschenMitGrund).mock.calls[0][0].titel).toBe('Exemplar 76887 löschen?');
+	});
+
 	it('zählt mehrere und liefert bei Abbrechen null', async () => {
 		vi.mocked(loeschenMitGrund).mockResolvedValue(null);
 		expect(await frageGrundFuerExemplare(['B-1', 'B-2'], 0)).toBeNull();

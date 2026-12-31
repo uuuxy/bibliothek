@@ -3,6 +3,7 @@
 	import Button from '../ui/Button.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 	import { normalisiereScan } from '../../utils/scanEinordnen.js';
 
 	/**
@@ -37,7 +38,7 @@
 		const barcode = normalisiereScan(neuerBarcode);
 		verlangt = true;
 		if (!barcode) return feld?.focus();
-		if (barcode === ex.barcode_id) return onDone();
+		if ([ex.barcode_id, aufgedruckteNummer(ex.barcode_id)].includes(barcode)) return onDone();
 		barcodeFehler = '';
 		speichert = true;
 		const lauf = anfrage.beginne();
@@ -46,7 +47,7 @@
 			const res = await apiClient.put(`/api/buecher/exemplare/${ex.id}/barcode`, { barcode });
 			if (res.ok) {
 				ex.barcode_id = barcode;
-				lauf.erfolg(`Barcode ${barcode} gespeichert`);
+				lauf.erfolg(`Barcode ${aufgedruckteNummer(barcode)} gespeichert`);
 				if (lauf.nochOffen()) onDone();
 			} else {
 				lauf.fehler(await leseApiFehler(res, 'Fehler beim Speichern'), amFeld);

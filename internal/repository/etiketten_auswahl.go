@@ -15,7 +15,7 @@ type ExemplarNummernBereich struct {
 	Bis     int64
 	// Aufgedruckt sind die übernommenen Exemplare im Bereich: der Strichcode ihres alten Etiketts,
 	// wie er gespeichert ist, und die Nummer, die darauf gedruckt ist. Zurückrechnen kann sie nur
-	// der Aufrufer (service.DekodiereAltsoftwareEtikett).
+	// der Aufrufer (altetikett.Dekodiere).
 	Aufgedruckt map[string]int64
 }
 
@@ -24,7 +24,7 @@ type ExemplarNummernBereich struct {
 // Titel und Nummer. Höchstens limit Zeilen; ErrZeileUnlesbar wie LadeEtikettenExemplare.
 func LadeEtikettenDesFachs(ctx context.Context, db Datenbank, fach string, limit int) ([]EtikettExemplar, error) {
 	return ladeEtikettenAuswahl(ctx, db, "", `t.subject = $2`,
-		`coalesce(`+sqlExemplarSignatur("e", "t")+`, '') COLLATE deutsch, t.titel COLLATE deutsch, e.barcode_id`,
+		`coalesce(`+sqlExemplarSignatur("e", "t")+`, '') COLLATE deutsch, t.titel COLLATE deutsch, `+sqlNachGedruckterNummer("e.barcode_id"),
 		limit, fach)
 }
 
@@ -48,12 +48,12 @@ func LadeEtikettenImBereich(ctx context.Context, db Datenbank, bereich ExemplarN
 		strichcodes, nummern)
 }
 
-// LadeAltsoftwareEtikettenImBestand liefert die Nummern der Exemplare im Bestand, die der Strichcode
-// eines Etiketts aus der bisherigen Bibliothekssoftware sein können: dreizehn Ziffern, wie die
-// Übernahme sie schreibt. Ob einer es ist, entscheidet der Aufrufer.
-func LadeAltsoftwareEtikettenImBestand(ctx context.Context, db Datenbank) ([]string, error) {
-	rows, err := db.Query(ctx, `SELECT e.barcode_id FROM buecher_exemplare e
-		WHERE `+SQLExemplarImBestand+` AND e.barcode_id ~ '^[0-9]{13}$'`)
+// LadeAltsoftwareEtiketten liefert die Nummern der Exemplare, die der Strichcode eines Etiketts aus der
+// bisherigen Bibliothekssoftware sein können: dreizehn Ziffern, wie die Übernahme sie schreibt. Ob einer
+// es ist, entscheidet der Aufrufer. Ohne die ausgesonderten, die keine Etikettenliste nennt.
+func LadeAltsoftwareEtiketten(ctx context.Context, db Datenbank) ([]string, error) {
+	rows, err := db.Query(ctx, `SELECT barcode_id FROM buecher_exemplare
+		WHERE ist_ausgesondert = false AND barcode_id ~ '^[0-9]{13}$'`)
 	if err != nil {
 		return nil, err
 	}

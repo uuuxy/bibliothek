@@ -11,7 +11,7 @@
 - Reservierung löschen: Der Papierkorb an der Zeile.
 - Ausgeliehen: Was es hat, mit dem Barcode wie in der Leserakte und dem Tag der Rückgabe. Die nächste Rückgabe steht oben.
 - Verlängern: Steht an jedem Buch, das länger bleiben darf. Sonst steht dort der Grund.
-* Auf einem alten Etikett ist eine kürzere Nummer aufgedruckt, der Barcode beginnt mit ihr. Auf einem alten LMF-Etikett steht eine andere Nummer.
+* Der Barcode ist die Nummer, die auf dem Buch steht. Nur auf einem alten LMF-Etikett steht eine andere.
 * Es gelten Benutzername und Passwort vom Schulportal, auch zu Hause.
 * Nur Schüler kommen hinein. Lehrkräfte suchen in „Mein Portal“.
 * Die Schule schaltet das Schülerkonto ein unter Einstellungen › Ausleihe & Fristen. Ist es aus, öffnet der Katalog für alle ohne Anmeldung.

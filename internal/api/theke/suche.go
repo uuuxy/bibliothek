@@ -1,12 +1,14 @@
 package theke
 
 import (
+	"context"
 	"net/http"
 	"strings"
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
 	"bibliothek/internal/repository"
+	"bibliothek/internal/service"
 )
 
 // suchErgebnis sind die Treffer der unscharfen Suche nach Lesern und Titeln. LeserGesamt und
@@ -17,6 +19,10 @@ type suchErgebnis struct {
 	Titel       []repository.Titel `json:"books"`
 	LeserGesamt int                `json:"students_total"`
 	TitelGesamt int                `json:"books_total"`
+	// Exemplare sind die Bücher, auf deren Etikett aus der bisherigen Bibliothekssoftware die Eingabe
+	// gedruckt ist. Gescannt liefert es eine andere Nummer, getippt kann „1984“ auch ein Titel sein oder in
+	// einem Ausweis stehen: Deshalb wählt ein Mensch, bevor die Theke bucht.
+	Exemplare []service.ExemplarTreffer `json:"exemplare"`
 }
 
 // Suche sucht unscharf nach Lesern und Titeln, ohne Vorsilbe (GET /api/search). Einen Scan
@@ -50,6 +56,12 @@ func (t *Tueren) Suche(leserAbfragen *repository.LeserAbfragen, katalogAbfragen 
 			titel = []repository.Titel{}
 		}
 
+		exemplare, err := findeExemplareMitAufdruck(ctx, katalogAbfragen, suchtext)
+		if err != nil {
+			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+			return
+		}
+
 		// Reduktion auf die Theken-Sicht: /api/search hängt an perform_actions
 		// (auch Helfer-Rolle) — Adresse, Eltern-Mail und Geburtsdatum gehören
 		// nicht in diese Antwort.
@@ -59,8 +71,28 @@ func (t *Tueren) Suche(leserAbfragen *repository.LeserAbfragen, katalogAbfragen 
 			Titel:       titel,
 			LeserGesamt: leserGesamt,
 			TitelGesamt: titelGesamt,
+			Exemplare:   exemplare,
 		}
 
 		tuer.AntworteJSON(w, http.StatusOK, ergebnis)
 	}
+}
+
+// findeExemplareMitAufdruck lädt die Exemplare, auf deren altem Etikett die Nummer gedruckt ist; nie nil.
+func findeExemplareMitAufdruck(ctx context.Context, katalogAbfragen *repository.KatalogAbfragen, nummer string) ([]service.ExemplarTreffer, error) {
+	strichcodes, err := katalogAbfragen.FindeStrichcodesMitAufdruck(ctx, nummer)
+	if err != nil {
+		return nil, err
+	}
+	treffer := make([]service.ExemplarTreffer, 0, len(strichcodes))
+	for _, strichcode := range strichcodes {
+		exemplar, err := service.ErkenneExemplar(ctx, katalogAbfragen, strichcode)
+		if err != nil {
+			return nil, err
+		}
+		if exemplar != nil {
+			treffer = append(treffer, *exemplar)
+		}
+	}
+	return treffer, nil
 }

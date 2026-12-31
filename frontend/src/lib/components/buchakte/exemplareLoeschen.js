@@ -7,6 +7,7 @@
 import { melde } from '../../../inventur/lib/store.svelte.js';
 import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { loeschenMitGrund } from '../../stores/bestaetigung.svelte.js';
+import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 import { anzahlText } from '../../utils/format.js';
 
@@ -35,7 +36,9 @@ function folgeDesLoeschens(anzahl, bestellt) {
 export async function frageGrundFuerExemplare(barcodes, bestellt) {
 	const eines = barcodes.length === 1;
 	const wahl = await loeschenMitGrund({
-		titel: eines ? `Exemplar ${barcodes[0]} löschen?` : `${barcodes.length} Exemplare löschen?`,
+		titel: eines
+			? `Exemplar ${aufgedruckteNummer(barcodes[0])} löschen?`
+			: `${barcodes.length} Exemplare löschen?`,
 		text: folgeDesLoeschens(barcodes.length, bestellt)
 	});
 	return wahl?.grund ?? null;

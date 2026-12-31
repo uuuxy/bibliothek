@@ -253,9 +253,12 @@ func TestEtikettenkette_ZaehlerFolgtDenFilternDerListe(t *testing.T) {
 		), b AS (
 			INSERT INTO buecher_exemplare (titel_id, barcode_id, etikett_gedruckt, erworben_am)
 			SELECT t.id, 'ZM-FERTIG-' || g, true, CURRENT_DATE FROM t, generate_series(1, 2) AS g
+		), c AS (
+			INSERT INTO buecher_exemplare (titel_id, barcode_id, etikett_gedruckt, bestellstatus, ist_ausleihbar)
+			SELECT f.id, '4044444999885', false, 'bestellt', false FROM f
 		)
 		INSERT INTO buecher_exemplare (titel_id, barcode_id, etikett_gedruckt, erworben_am)
-		SELECT f.id, nummer, false, CURRENT_DATE FROM f, unnest(ARRAY['ZM-FREMD-1', '76887']) AS nummer
+		SELECT f.id, nummer, false, CURRENT_DATE FROM f, unnest(ARRAY['ZM-FREMD-1', '76887', '9152400012358']) AS nummer
 	`); err != nil {
 		t.Fatalf("Seed: %v", err)
 	}
@@ -271,6 +274,16 @@ func TestEtikettenkette_ZaehlerFolgtDenFilternDerListe(t *testing.T) {
 		{"offen ueber Barcode", "?q=ZM-FREMD", 1},
 		// Der Aufdruck nennt 76887, der Scanner liefert die EAN-13.
 		{"offen ueber den Scan eines Etiketts aus der bisherigen Bibliothekssoftware", "?q=7688700012351", 1},
+		// Gespeichert ist der Strichcode, gedruckt 91524, und die Bibliothek heißt 123: Getippt zählt der
+		// Aufdruck, auch ein Teil davon, sonst träfe 123 jedes Buch aus der bisherigen Bibliothekssoftware.
+		{"gedruckte Nummer", "?q=91524", 1},
+		{"Teil der gedruckten Nummer", "?q=152", 1},
+		{"Bibliotheksnummer im Strichcode", "?q=123", 0},
+		{"mehr Ziffern, als auf einem alten Etikett stehen", "?q=9152400", 1},
+		{"ganzer Strichcode", "?q=9152400012358", 1},
+		// Die Liste nennt auch bestellte Exemplare; eine EAN vom Hersteller steht ganz auf der Packung.
+		{"Teil der EAN eines bestellten Exemplars", "?q=999885", 1},
+		{"getippte Nummer, die so gespeichert ist", "?q=7688", 1},
 		// Die Titelsuche des Programms: jedes Wort für sich, die Reihenfolge zählt nicht.
 		{"Titel Wort fuer Wort", "?q=titel+zaehlermarke", 3},
 	}

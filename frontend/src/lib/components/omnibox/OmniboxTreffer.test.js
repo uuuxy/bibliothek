@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { fireEvent, render } from '@testing-library/svelte';
 import OmniboxTreffer from './OmniboxTreffer.svelte';
 
 // Der Server schickt je Gruppe höchstens zehn Zeilen. Nur der Zusatz „von N“ sagt, dass es mehr
@@ -7,11 +7,12 @@ import OmniboxTreffer from './OmniboxTreffer.svelte';
 const leser = (/** @type {number} */ n) =>
 	Array.from({ length: n }, (_, i) => ({ id: `s${i}`, vorname: 'V', nachname: `N${i}` }));
 
-const zeige = (/** @type {object} */ treffer) =>
+const zeige = (/** @type {object} */ treffer, /** @type {object} */ rest = {}) =>
 	render(OmniboxTreffer, {
 		suchTreffer: { students: [], books: [], ...treffer },
 		markierterTreffer: -1,
-		onSelect: vi.fn()
+		onSelect: vi.fn(),
+		...rest
 	});
 
 describe('OmniboxTreffer: Überschrift der Gruppe', () => {
@@ -57,5 +58,59 @@ describe('OmniboxTreffer: Signaturen eines Titels', () => {
 	it('bleibt bei der des Titels, wenn alle Exemplare darunter stehen', () => {
 		const screen = zeige({ books: [{ ...titel, bestand: 6, verfuegbar: 4 }] });
 		expect(screen.getByText('Pa / Fri')).toBeTruthy();
+	});
+});
+
+// Zu einer getippten Nummer von einem alten Etikett steht das Buch selbst in der Liste, mit der
+// Nummer, die jemand vor sich hat, statt mit dem Bestand des Titels.
+describe('OmniboxTreffer: ein einzelnes Buch', () => {
+	const exemplar = {
+		id: 'e',
+		barcode: '1984000012340',
+		titel: 'Andorra',
+		autor: 'Max Frisch',
+		signatur: '',
+		titel_signatur: 'Pa / Fri'
+	};
+	const titel = { id: 't', titel: '1984', autor: 'George Orwell', signatur: 'Eng / Orw' };
+
+	it('nennt Titel, Signatur und die gedruckte Nummer', () => {
+		const screen = zeige({ exemplare: [exemplar] });
+		expect(screen.getByText('Exemplare · 1')).toBeTruthy();
+		expect(screen.getByRole('option').textContent?.replace(/\s+/g, ' ').trim()).toBe(
+			'Andorra Pa / Fri Max Frisch 1984'
+		);
+		expect(screen.getByRole('option').getAttribute('aria-label')).toBe(
+			'Exemplar: Andorra von Max Frisch, Signatur Pa / Fri, Barcode 1984'
+		);
+	});
+
+	it('nennt die eigene Signatur des Buchs vor der seines Titels', () => {
+		const screen = zeige({ exemplare: [{ ...exemplar, signatur: 'KS 11 / Fri' }] });
+		expect(screen.getByText('KS 11 / Fri')).toBeTruthy();
+		expect(screen.queryByText('Pa / Fri')).toBeNull();
+	});
+
+	it('meldet beim Klick den Platz in der ganzen Liste und markiert genau eine Zeile', async () => {
+		const onSelect = vi.fn();
+		const screen = zeige(
+			{ text: '1984', exemplare: [exemplar], students: leser(2), books: [titel] },
+			{ onSelect, markierterTreffer: 3 }
+		);
+		const zeilen = screen.getAllByRole('option');
+		expect(zeilen.map((z) => z.id)).toEqual([0, 1, 2, 3].map((i) => `dropdown-item-${i}`));
+		expect(zeilen.map((z) => z.getAttribute('aria-selected'))).toEqual([
+			'false',
+			'false',
+			'false',
+			'true'
+		]);
+
+		await fireEvent.click(zeilen[0]);
+		await fireEvent.click(zeilen[3]);
+		expect(onSelect.mock.calls).toEqual([[0], [3]]);
+		expect(zeilen[3].getAttribute('aria-label')).toBe(
+			'Buch: 1984 von George Orwell, Signatur Eng / Orw'
+		);
 	});
 });

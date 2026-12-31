@@ -8,6 +8,7 @@ import (
 
 	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/apierrors"
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/repository"
 	"bibliothek/internal/service"
 
@@ -17,11 +18,16 @@ import (
 const meldungUnbekannterBarcode = "Zu diesem Barcode gibt es kein Exemplar"
 
 // ladeExemplarFuerScan lädt die Angaben zum Exemplar, die der Scan braucht, über dieselben alten
-// Aufdrucke wie die Theke (service.ExemplarKandidaten). Bei false ist die Fehlerantwort schon
-// geschrieben: 404 bei unbekanntem Barcode, sonst 500.
-func ladeExemplarFuerScan(ctx context.Context, abfragen *repository.InventurAbfragen, w http.ResponseWriter, barcodeID string) (*repository.InventurExemplar, bool) {
+// Aufdrucke wie die Theke und über die getippte Nummer (service.KandidatenZurNummer). Bei false ist die
+// Fehlerantwort schon geschrieben: 404 bei unbekanntem Barcode, sonst 500.
+func (t *Tueren) ladeExemplarFuerScan(ctx context.Context, abfragen *repository.InventurAbfragen, w http.ResponseWriter, barcodeID string) (*repository.InventurExemplar, bool) {
+	kandidaten, err := service.KandidatenZurNummer(ctx, repository.NewKatalogAbfragen(t.DB.Pool), barcodeID)
+	if err != nil {
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+		return nil, false
+	}
 	var unbekannt error
-	for _, kandidat := range service.ExemplarKandidaten(barcodeID) {
+	for _, kandidat := range kandidaten {
 		exemplar, err := abfragen.LadeExemplar(ctx, kandidat)
 		if err == nil {
 			return exemplar, true
@@ -94,12 +100,12 @@ func (t *Tueren) verbucheScan(w http.ResponseWriter, r *http.Request, rueckgabe 
 		return
 	}
 
-	exemplar, ok := ladeExemplarFuerScan(ctx, abfragen, w, req.BarcodeID)
+	exemplar, ok := t.ladeExemplarFuerScan(ctx, abfragen, w, req.BarcodeID)
 	if !ok {
 		return
 	}
 	if exemplar.IstAusgesondert {
-		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, fmt.Sprintf("Das Exemplar %s ist bereits ausgesondert", exemplar.BarcodeID), nil)
+		apierrors.AntworteFehlerMitMeldung(w, http.StatusConflict, fmt.Sprintf("Das Exemplar %s ist bereits ausgesondert", altetikett.Aufdruck(exemplar.BarcodeID)), nil)
 		return
 	}
 

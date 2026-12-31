@@ -1,6 +1,6 @@
 /**
  * Rückrechnung eines Etiketts aus der bisherigen Bibliothekssoftware auf die Exemplarnummer — der Zwilling von
- * internal/service/altsoftware_etikett.go für die Theke ohne Netz.
+ * internal/pkg/altetikett/altetikett.go für die Anzeige und für die Theke ohne Netz.
  *
  * Die bisherige Bibliothekssoftware druckt die Mediennummer als Klartext, codiert im Strichcode aber eine EAN-13:
  * [Mediennummer, rechts mit Nullen auf 8 Stellen][Bibliotheksnummer, 3 Stellen]
@@ -25,6 +25,29 @@ export function dekodiereAltsoftwareEtikett(scan) {
 	// Zwischen Mediennummer und Bibliotheksnummer steht ausschließlich Polsterung.
 	if (!/^0*$/.test(scan.slice(laenge, 8))) return null;
 	return nummer;
+}
+
+/**
+ * Die Nummer, die auf dem Buch steht: bei einem Etikett aus der bisherigen Bibliothekssoftware die kurze, sonst
+ * der Barcode selbst (am Server altetikett.Aufdruck). Sie ist nur zum Lesen; an den Server geht der Barcode.
+ * Auf sieben oder acht Stellen rechnet sich auch etwa jede neunte EAN vom Hersteller zurück (ISBN, DVD,
+ * Spiel); sie steht ganz auf der Packung.
+ * @param {string | null | undefined} barcode
+ * @returns {string}
+ */
+export function aufgedruckteNummer(barcode) {
+	const nummer = dekodiereAltsoftwareEtikett(barcode ?? '');
+	return nummer && nummer.length <= 6 ? nummer : (barcode ?? '');
+}
+
+/**
+ * Wie aufgedruckteNummer, für einen Scan, zu dem es vielleicht kein Buch gibt: Eine ISBN vom Verlag bleibt
+ * immer ganz (am Server altetikett.GescannteNummer). Im Bestand kann auch eine kurze Nummer mit 978 beginnen.
+ * @param {string} scan
+ * @returns {string}
+ */
+export function gescannteNummer(scan) {
+	return /^97[89]/.test(scan) ? scan : aufgedruckteNummer(scan);
 }
 
 /** @param {string} scan dreizehn Ziffern */

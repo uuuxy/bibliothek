@@ -8,6 +8,7 @@
 	import StatusChip from '../ui/StatusChip.svelte';
 	import GesuchtChip from '../buchakte/GesuchtChip.svelte';
 	import { istUeberfaellig } from '../../utils/ueberfaellig.js';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
 	import { verlaengereAusleihe, verlaengertAusleihe } from '../../utils/ausleiheVerlaengern.js';
 	import { ORDNUNG } from '../../utils/listenDruck.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
@@ -61,6 +62,7 @@
 				<!-- Dauerleihe (Kollegium): keine Frist, nie überfällig — wie in der Sperr-Automatik. -->
 				{const ueberfaellig = $derived(istUeberfaellig(book))}
 				{const ausleiheId = $derived(book.ausleihe_id || book.id)}
+				{const nummer = $derived(aufgedruckteNummer(book.barcode_id))}
 				<tr>
 					<!-- max-w-0 mit w-full: Die Zelle nimmt den Rest der Breite, und der Titel kürzt
 					     sich, statt die Tabelle zu weiten. -->
@@ -78,7 +80,7 @@
 							<div class="flex min-w-0 items-center gap-3 overflow-hidden">
 								<span
 									class="min-w-0 truncate text-body-medium-emphasized"
-									data-tip={[book.titel, book.autor, book.barcode_id].filter(Boolean).join(' · ')}
+									data-tip={[book.titel, book.autor, nummer].filter(Boolean).join(' · ')}
 								>
 									{book.titel}
 								</span>
@@ -86,7 +88,7 @@
 								     solange ihre Spalte fehlt. -->
 								<span class="sr-only">
 									{#if book.autor}, {book.autor}{/if}<span class="@4xl:hidden">
-										, Barcode {book.barcode_id}
+										, Barcode {nummer}
 									</span>
 								</span>
 								<!-- Lernmittel kommt aus dem Feld (Migration 093), nicht aus dem Titeltext. -->
@@ -99,7 +101,7 @@
 							</div>
 						</div>
 					</td>
-					<td class="hidden whitespace-nowrap tabular-nums @4xl:table-cell">{book.barcode_id}</td>
+					<td class="hidden whitespace-nowrap tabular-nums @4xl:table-cell">{nummer}</td>
 					<td class="whitespace-nowrap">
 						<AusleiheRueckgabe ausleihe={book} {ueberfaellig} darfAendern={darfFristAendern} />
 					</td>

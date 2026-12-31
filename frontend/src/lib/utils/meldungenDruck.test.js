@@ -23,7 +23,7 @@ const GESUCHT = {
 	erstellt_am: '2026-12-15T09:00:00Z',
 	leser_name: 'Ida Birke',
 	leser_art: 'schueler',
-	barcode_id: '4000000000108'
+	barcode_id: '7688700012351'
 };
 const WUNSCH_ZEILE = { zellen: ['Atlas', '05A', '', '01.09.2026'] };
 
@@ -51,7 +51,7 @@ describe('baueMeldungenListe', () => {
 				zellen: [
 					'Andorra',
 					'08B',
-					'Exemplar 4000000000108 · laut Schüler zurückgegeben, gesucht seit 15.12.2026 · Sagt, abgegeben',
+					'Exemplar 76887 · laut Schüler zurückgegeben, gesucht seit 15.12.2026 · Sagt, abgegeben',
 					'Ida Birke'
 				]
 			},
@@ -85,7 +85,7 @@ describe('baueMeldungenZettel', () => {
 	it('nennt auf dem Blatt eines gesuchten Buchs Leser und Exemplar', () => {
 		const [zettel] = baueMeldungenZettel([{ ...GESUCHT, leser_art: 'lehrkraft' }]);
 		expect(zettel.zeilen[0]).toBe(
-			'Ida Birke · Exemplar 4000000000108 · laut Ausleiher zurückgegeben, gesucht seit 15.12.2026'
+			'Ida Birke · Exemplar 76887 · laut Ausleiher zurückgegeben, gesucht seit 15.12.2026'
 		);
 	});
 
@@ -93,7 +93,7 @@ describe('baueMeldungenZettel', () => {
 		const [zettel] = baueMeldungenZettel([{ ...GESUCHT, klasse: '', leser_art: 'lehrkraft' }]);
 		expect(zettel.fuer).toBe('Ida Birke');
 		expect(zettel.zeilen[0]).toBe(
-			'Exemplar 4000000000108 · laut Ausleiher zurückgegeben, gesucht seit 15.12.2026'
+			'Exemplar 76887 · laut Ausleiher zurückgegeben, gesucht seit 15.12.2026'
 		);
 	});
 });

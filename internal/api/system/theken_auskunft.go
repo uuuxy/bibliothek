@@ -15,6 +15,7 @@ package system
 // Abfragen stehen in internal/repository/protokoll_theken_auskunft.go.
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -89,6 +90,20 @@ func (t *Tueren) ThekenAuskunft(protokollAbfragen *repository.ProtokollAbfragen)
 	}
 }
 
+// findeThekenExemplare sucht die Exemplare zu einem Scan oder einer getippten Nummer. Ein altes Etikett
+// trägt im Strichcode etwas anderes als der Bestand (die bisherige Bibliothekssoftware, Prüfzeichen von
+// Code 39): dieselben Kandidaten wie an der Theke, der erste mit Treffern gilt, zuletzt die Nummer, die
+// auf einem alten Etikett gedruckt ist.
+func (t *Tueren) findeThekenExemplare(ctx context.Context, barcode string) ([]repository.ThekenExemplarZeile, error) {
+	for _, kandidat := range service.ExemplarKandidaten(barcode) {
+		zeilen, err := repository.FindeThekenExemplare(ctx, t.DB.Pool, kandidat)
+		if err != nil || len(zeilen) > 0 {
+			return zeilen, err
+		}
+	}
+	return repository.FindeThekenExemplareMitAufdruck(ctx, t.DB.Pool, barcode)
+}
+
 // gibThekenAuskunft sucht die Exemplare zum Barcode und ihre Vorgänge und protokolliert den
 // Blick, bevor er antwortet.
 func (t *Tueren) gibThekenAuskunft(w http.ResponseWriter, r *http.Request, protokollAbfragen *repository.ProtokollAbfragen) {
@@ -98,19 +113,10 @@ func (t *Tueren) gibThekenAuskunft(w http.ResponseWriter, r *http.Request, proto
 		return
 	}
 
-	// Ein altes Etikett trägt im Strichcode etwas anderes als der Bestand (Die bisherige Bibliothekssoftware, Prüfzeichen
-	// von Code 39): dieselben Kandidaten wie an der Theke, der erste mit Treffern gilt.
-	var exemplarZeilen []repository.ThekenExemplarZeile
-	for _, kandidat := range service.ExemplarKandidaten(barcode) {
-		zeilen, err := repository.FindeThekenExemplare(r.Context(), t.DB.Pool, kandidat)
-		if err != nil {
-			apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
-			return
-		}
-		if len(zeilen) > 0 {
-			exemplarZeilen = zeilen
-			break
-		}
+	exemplarZeilen, err := t.findeThekenExemplare(r.Context(), barcode)
+	if err != nil {
+		apierrors.AntworteFehler(w, http.StatusInternalServerError, err)
+		return
 	}
 	exemplare := []thekenExemplar{}
 	ids := make([]string, 0, len(exemplarZeilen))
