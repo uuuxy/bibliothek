@@ -1,5 +1,5 @@
 <script module>
-	// Was unter einer wählbaren Zeile steht und zu ihr gehört (bestellungen/NotizZeile), reicht wie
+	// Was unter einer wählbaren Zeile steht und zu ihr gehört (anfragen/NotizZeile), reicht wie
 	// sie 16 px über die Liste hinaus und rückt ab sm bis zum Text ein: Rand 16, Kästchen in seiner
 	// Schicht 40, Bild 40, dazwischen je 16 px. Schmaler nimmt es die ganze Zeile; unter dem Text
 	// blieben bei 390 px 182 px, zu wenig für „Bereitstellen & Mail senden“ in einer Zeile.
@@ -9,10 +9,9 @@
 <script>
 	/**
 	 * @component BuchZeile
-	 * Eine Listenzeile, in der zu einem Buch etwas ansteht: die Arbeitslisten des Bestellwesens
-	 * (Klassensatz-Reservierungen, Meldungen) und die eigenen im Kollegiums-Portal. Gesucht wird
-	 * das Buch, im Regal wie beim Büchertausch; wer es will, steht gleich darunter. Also, nach dem
-	 * Material-3-„list item":
+	 * Eine Listenzeile, in der zu einem Buch etwas ansteht: die Arbeitslisten unter „Anfragen“ und
+	 * die eigenen im Kollegiums-Portal. Gesucht wird das Buch, im Regal wie beim Büchertausch; wer
+	 * es will, steht gleich darunter. Also, nach dem Material-3-„list item":
 	 *  - links das Cover (ZeilenBild), ohne Buch und für ein Gerät ein Symbol im selben Platz,
 	 *  - Headline = Titel (body-large 16), dazu ein Chip für die Art,
 	 *  - Supporting = Klasse (betont, immer vorn) · Nebentext · Zitat, dazu der Stand als Chip. Der

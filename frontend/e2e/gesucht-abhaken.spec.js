@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import {
 	uiLogin,
 	apiPost,
+	menuepunkt,
 	seedSQL,
 	querySQL,
 	uniqueSuffix,
@@ -10,7 +11,7 @@ import {
 
 const angelegt = raeumtNachJedemFallAuf(test);
 
-// Ein gesuchtes Buch steht unter „Bestellungen › Meldungen“, bis es zurückgebucht oder als verloren
+// Ein gesuchtes Buch steht unter „Anfragen › Meldungen“, bis es zurückgebucht oder als verloren
 // gemeldet ist. „Abhaken“ fragt nach dem Ausgang (GesuchtAbhaken.svelte). Geprüft wird der ganze
 // Weg: Zeile, Menü, Tür des Servers und was danach in der Datenbank steht.
 
@@ -51,12 +52,12 @@ async function gesuchtesBuch(page) {
 }
 
 /**
- * Öffnet „Bestellungen › Meldungen“ und liefert die Zeile des Buchs.
+ * Öffnet „Anfragen › Meldungen“ und liefert die Zeile des Buchs.
  * @param {import('@playwright/test').Page} page
  * @param {string} titel
  */
 async function zeileUnterMeldungen(page, titel) {
-	await page.goto('/bestellungen');
+	await page.goto('/anfragen');
 	await page.getByRole('tab', { name: /^Meldungen/ }).click();
 	const zeile = page.getByRole('listitem').filter({ hasText: titel });
 	await expect(zeile.getByText('Gesucht', { exact: true })).toBeVisible();
@@ -82,6 +83,27 @@ test('Gefunden: Abhaken bucht die Rückgabe, und die Zeile geht', async ({ page 
 	await page.getByRole('tab', { name: /^Meldungen/ }).click();
 	await expect(page.getByText('Meldungen der Lehrkräfte aus „Mein Portal“')).toBeVisible();
 	await expect(page.getByRole('listitem').filter({ hasText: titel })).toHaveCount(0);
+});
+
+// Die Buchakte baut die Seite ab; der Weg zurück führt an die Stelle, von der man kam.
+test('Aus der Zeile in die Buchakte und zurück: wieder bei den Meldungen', async ({ page }) => {
+	await uiLogin(page);
+	const { titel } = await gesuchtesBuch(page);
+	const zeile = await zeileUnterMeldungen(page, titel);
+
+	await zeile.getByRole('button', { name: titel, exact: true }).click();
+	await expect(page.getByRole('heading', { name: titel })).toBeVisible();
+	await page.getByRole('button', { name: 'Zurück zu den Anfragen', exact: true }).click();
+	await expect(zeile).toBeVisible();
+	await expect(page).toHaveURL(/\/anfragen$/);
+	const reiter = page.getByRole('main').getByRole('tab');
+	await expect(reiter.filter({ hasText: 'Meldungen' })).toHaveAttribute('aria-selected', 'true');
+
+	// Über das Menü beginnt die Seite vorn.
+	await menuepunkt(page, 'Leserdatei').click();
+	await menuepunkt(page, 'Anfragen').click();
+	await expect(page.getByRole('heading', { name: 'Für Schüler zurücklegen' })).toBeVisible();
+	await expect(reiter.first()).toHaveAttribute('aria-selected', 'true');
 });
 
 test('Nicht gefunden mit 0 €: Verlust ohne Forderung, und die Zeile geht', async ({ page }) => {

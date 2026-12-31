@@ -6,6 +6,7 @@
 // Anwendung und im Zeitraum (zwei Datumsfelder fester Breite).
 export const SEITEN = /** @type {const} */ ([
 	['Ausleihe', '/kiosk'],
+	['Anfragen', '/anfragen'],
 	['Medienkatalog', '/medienkatalog'],
 	['Druck-Center', '/druck-center'],
 	['Klassensätze', '/schulklassen'],

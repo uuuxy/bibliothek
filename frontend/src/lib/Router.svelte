@@ -6,6 +6,7 @@
 		akteUnterMaske,
 		appState,
 		beginneAbgaengerVorn,
+		beginneAnfragenVorn,
 		beginneBerichteVorn,
 		beginneBestellungenVorn,
 		beginneKatalogVorn,
@@ -19,6 +20,7 @@
 
 	import Berechtigungen from './components/benutzer/Berechtigungen.svelte';
 	import Omnibox from './components/omnibox/Omnibox.svelte';
+	import Anfragen from './components/anfragen/Anfragen.svelte';
 	import Buchakte from './components/buchakte/Buchakte.svelte';
 	import Bestellwesen from './components/bestellungen/Bestellwesen.svelte';
 	import Inventur from './components/inventur/Inventur.svelte';
@@ -43,16 +45,11 @@
 		verlasseGesperrtenBildschirm
 	} from './routenAnwenden.js';
 
-	// ── Wer darf welchen Bildschirm? Eine Regel, nicht zwei ────────────────────
-	// Der Router liest dieselbe Regel wie das Menü nur ab (erlaubteBildschirme und
-	// bildschirmGesperrt bei darfSehen in menue.js): Eine zweite Liste liefe auseinander, und
-	// ein Menüpunkt, der beim Klick wortlos an die Theke wirft, sieht aus wie ein Defekt der
-	// Seite dahinter.
+	// Wer welchen Bildschirm öffnen darf, steht einmal in menue.js (erlaubteBildschirme,
+	// bildschirmGesperrt): Eine zweite Liste hier liefe auseinander, und ein Menüpunkt führte zur Theke.
 
 	function oeffneTitel(book) {
-		// Ein in der Omnibox angeklicktes Buch soll die Detail-/Akte-Ansicht dieses Buchs
-		// öffnen (book_detail → Buchakte via bookId, inkl. Deep-Link /medienkatalog/buch/{id}) —
-		// NICHT den allgemeinen Medienkatalog.
+		// Ein Klick auf ein Buch in der Omnibox öffnet seine Buchakte, nicht den Medienkatalog.
 		if (!book?.id) return;
 		appState.activeBookId = book.id;
 		uiStore.activeTab = 'book_detail';
@@ -63,6 +60,7 @@
 	/** @type {Record<string, string>} */
 	const WEG_ZURUECK = {
 		kiosk: 'zur Ausleihe',
+		anfragen: 'zu den Anfragen',
 		orders: 'zur Bestellung',
 		systematik: 'zu den Signaturen',
 		berichte: 'zur Statistik',
@@ -83,10 +81,8 @@
 			}
 			uiStore.isInitialRouteMatched = true;
 
-			// Gesperrten Bildschirm auf den ERSTEN erlaubten zurückstellen — für den
-			// Helfer ist das der Kiosk (Gruppe „Kiosk" steht in menue.js oben), für die
-			// Lehrkraft ihr Portal. Kein Rollenname im Router: Wer eine Rolle ergänzt,
-			// pflegt ihre Rechte in menue.js und hier gar nichts.
+			// Gesperrten Bildschirm auf den ersten erlaubten zurückstellen: für den Helfer die Theke,
+			// für die Lehrkraft ihr Portal. Kein Rollenname hier; die Rechte stehen in menue.js.
 			if (verlasseGesperrtenBildschirm(erlaubt)) ersetzt = true;
 
 			// Aus einer Akte zurück steht die Seite, wie sie war; von anderswo beginnt sie vorn. Die Maske,
@@ -101,6 +97,7 @@
 				if (offen !== 'mahnwesen') beginneMahnlisteVorn();
 				if (offen !== 'graduates') beginneAbgaengerVorn();
 				if (offen !== 'orders') beginneBestellungenVorn();
+				if (offen !== 'anfragen') beginneAnfragenVorn();
 			}
 
 			const targetPath = currentTargetPath();
@@ -149,6 +146,8 @@
 		<div class="flex-1 flex flex-col w-full animate-fade-in">
 			<Omnibox onSelectBook={oeffneTitel} />
 		</div>
+	{:else if uiStore.activeTab === 'anfragen'}
+		<div class="w-full animate-fade-in"><Anfragen /></div>
 	{:else if uiStore.activeTab === 'orders'}
 		<div class="w-full animate-fade-in"><Bestellwesen /></div>
 	{:else if uiStore.activeTab === 'stats_detail'}

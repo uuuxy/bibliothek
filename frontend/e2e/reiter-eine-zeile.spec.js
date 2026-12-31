@@ -1,16 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, navigationSteht, menuepunkt } from './helpers.js';
 
-// Nebenbefund vom 25.08.2026 (Feld-Migration, Register): Die Bestell-Reiter brachen
-// bei 1280 px in zwei Zeilen um. Beim Nachmessen am 31.08. war der Fall durch den
-// Wegzug des siebten Reiters („Nachdrucken" → Druck-Center) nicht mehr reproduzierbar
-// — die BAUFORM (kein nowrap, kein Scroll) hätte aber bei der nächsten längeren
-// Beschriftung wieder umbrochen. M3 sieht für zu schmale Leisten scrollbare Tabs vor.
-//
-// Gemessen wird im Browser (statische Inventur lügt), bei 860 px: Dort brach die
-// alte Leiste sicher um (rot gesehen), mit Scroll-Verhalten bleibt sie einzeilig.
-// Kalibrierung 31.08.: einzeilige Reiter sind 32–33 px hoch, ein intern
-// umgebrochener 52 px — Schwelle 45.
+// Reicht die Breite nicht, rollt die Reiterleiste; sie bricht nicht in eine zweite Zeile um. Gemessen
+// wird die längste, „Mein Portal“ mit fünf Reitern. Einzeilig ist ein Reiter 32–33 px hoch, mit einem
+// Umbruch im Wort 52 px; die Schwelle liegt bei 45.
 //
 // Alle Reiter in einem Zug gemessen: Einzeln nacheinander konnten die ersten vor und die
 // letzten nach einer Verschiebung der Seite darüber gemessen werden.
@@ -33,22 +26,27 @@ async function misstEineZeile(page, name) {
 	}
 }
 
-test('Bestell-Reiter: eine Zeile bei 1280 px (historischer Befund)', async ({ page }) => {
+test('Reiter: eine Zeile bei 1280 px', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await uiLogin(page);
-	await menuepunkt(page, 'Bestellungen').click();
-	await misstEineZeile(page, 'Bereiche des Bestellwesens');
+	await menuepunkt(page, 'Mein Portal').click();
+	await misstEineZeile(page, 'Portal-Bereiche');
 });
 
-test('Bestell-Reiter: eine Zeile auch bei 860 px — scrollen statt umbrechen', async ({ page }) => {
+test('Reiter: eine Zeile auch bei 860 px — rollen statt umbrechen', async ({ page }) => {
 	await page.setViewportSize({ width: 860, height: 800 });
 	await uiLogin(page);
-	// Bei dieser Breite beginnt die Navigation eingeklappt. Gemessen wird der enge Fall, für
-	// den die 860 px kalibriert sind: mit ausgeklappter Navigation.
+	// Bei dieser Breite beginnt die Navigation eingeklappt. Gemessen wird der enge Fall: mit
+	// ausgeklappter Navigation.
 	await page.getByRole('button', { name: 'Navigation ausklappen' }).click();
 	await navigationSteht(page, 'ausgeklappt');
-	await menuepunkt(page, 'Bestellungen').click();
-	await misstEineZeile(page, 'Bereiche des Bestellwesens');
+	await menuepunkt(page, 'Mein Portal').click();
+	await misstEineZeile(page, 'Portal-Bereiche');
+	const leiste = page.getByRole('tablist', { name: 'Portal-Bereiche' });
+	expect(
+		await leiste.evaluate((el) => el.scrollWidth - el.clientWidth),
+		'Die Leiste ist breiter als ihr Platz, sonst misst der Fall nichts'
+	).toBeGreaterThan(0);
 });
 
 // Die M3-Masse des Reiter-Bauteils, im Browser gemessen statt am Klassennamen gelesen.

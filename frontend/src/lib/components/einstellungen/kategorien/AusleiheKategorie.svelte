@@ -115,11 +115,10 @@
 			Mit dem Schülerkonto beginnt der Katalog mit der Anmeldung. Wer dort die Zugangsdaten vom
 			Schulportal eingibt, sucht, sieht unter „Deine Ausleihen“ die eigenen Bücher mit dem Tag der
 			Rückgabe und merkt Bücher vor, höchstens so viele, wie „Max. Ausleihen“ erlaubt. Steht das
-			Buch im Regal, holt es die Bibliothek und legt es ins Abholfach; was zu holen ist, nennt unter
-			„Bestellungen“ der Reiter „Reservierungen“. Ist es verliehen, wartet das Kind auf das nächste,
-			das zurückkommt. Die Leserakte findet das Programm über Name und Klasse; passt keine
-			eindeutig, bittet es in die Bibliothek. Lehrkräfte kommen dann nicht mehr in den Katalog, sie
-			suchen in „Mein Portal“.
+			Buch im Regal, holt es die Bibliothek und legt es ins Abholfach; was zu holen ist, steht unter
+			„Anfragen“. Ist es verliehen, wartet das Kind auf das nächste, das zurückkommt. Die Leserakte
+			findet das Programm über Name und Klasse; passt keine eindeutig, bittet es in die Bibliothek.
+			Lehrkräfte kommen dann nicht mehr in den Katalog, sie suchen in „Mein Portal“.
 		</p>
 		<p>
 			Ihre Bücher verlängern Schüler dort selbst, so oft und um so viele Tage, wie hier eingetragen,

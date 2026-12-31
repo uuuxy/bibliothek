@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
+import { render, screen, fireEvent } from '@testing-library/svelte';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
@@ -93,77 +93,19 @@ describe('Bestellwesen: wer nur ansehen darf, sieht den Bestellbedarf', () => {
 	});
 });
 
-// Jeder Reiter hängt am Recht seiner Routen (bestellwesenReiter.js): „Vormerkungen verwalten“,
-// „Klassensätze bereitstellen“ und „Meldungen erledigen“ öffnen die Seite je mit ihrer Liste und fragen
-// keine Tür der Bestellungen, die mit 403 antwortete; „Bestellungen anzeigen“ allein zeigt sie nicht.
-describe('Bestellwesen: die Reiter folgen den Rechten', () => {
-	it.each([
-		[['manage_vormerkungen'], ['Reservierungen']],
-		[['handle_requests'], ['Reservierungen']],
-		[['handle_reports'], ['Meldungen']],
-		[['view_orders'], ['Bestellungen', 'Wareneingang', 'Bestellhistorie']]
-	])('mit %j', async (permissions, erwartet) => {
-		// Die Listen der Klassensätze und Meldungen kommen über apiFetch als Liste.
-		const sonst = vi.mocked(apiFetch).getMockImplementation();
-		vi.mocked(apiFetch).mockImplementation(
-			async () => /** @type {any} */ ({ ok: true, json: async () => [] })
-		);
-		try {
-			vi.mocked(apiGet).mockClear();
-			seiteMit(permissions);
-			const reiter = await screen.findAllByRole('tab');
-			expect(reiter).toHaveLength(erwartet.length);
-			for (const name of erwartet)
-				expect(screen.getByRole('tab', { name: new RegExp(`^${name}`) })).toBeTruthy();
-			expect(reiter[0].getAttribute('aria-selected')).toBe('true');
-			expect(vi.mocked(apiGet).mock.calls.length > 0).toBe(permissions.includes('view_orders'));
-		} finally {
-			vi.mocked(apiFetch).mockImplementation(/** @type {any} */ (sonst));
-		}
-	});
-
-	// Die Listen stehen auf einem Reiter; ohne ihr Recht antwortete die Tür mit 403.
-	it.each([
-		[
-			['manage_vormerkungen'],
-			['Für Schüler zurücklegen', 'Zurück ins Regal'],
-			['/api/vormerkungen/zuruecklegen', '/api/vormerkungen/nicht-abgeholt']
-		],
-		[['handle_requests'], ['Klassensätze'], ['/api/reservierungen/klassensatz']],
-		[
-			['manage_vormerkungen', 'handle_requests'],
-			['Für Schüler zurücklegen', 'Zurück ins Regal', 'Klassensätze'],
-			[
-				'/api/vormerkungen/zuruecklegen',
-				'/api/vormerkungen/nicht-abgeholt',
-				'/api/reservierungen/klassensatz'
-			]
-		]
-	])('„Reservierungen“ zeigt mit %j: %j', async (permissions, abschnitte, adressen) => {
-		const sonst = vi.mocked(apiFetch).getMockImplementation();
-		vi.mocked(apiFetch).mockImplementation(
-			async (adresse) =>
-				/** @type {any} */ ({
-					ok: true,
-					json: async () =>
-						String(adresse).endsWith('nicht-abgeholt')
-							? [{ id: 'e1', barcode_id: 'B-1', titel: 'Momo' }]
-							: []
-				})
-		);
-		try {
-			vi.mocked(apiFetch).mockClear();
-			seiteMit(permissions);
-			await screen.findByRole('tab', { name: /^Reservierungen/ });
-			await waitFor(() =>
-				expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(
-					abschnitte
-				)
-			);
-			expect(vi.mocked(apiFetch).mock.calls.map(([adresse]) => adresse)).toEqual(adressen);
-		} finally {
-			vi.mocked(apiFetch).mockImplementation(/** @type {any} */ (sonst));
-		}
+// Was Schüler und Lehrkräfte wollen, steht unter „Anfragen“ (Anfragen.test.js), auch für ein Konto, das
+// beides darf.
+describe('Bestellwesen: die Reiter', () => {
+	it('sind Bestellungen, Wareneingang und Bestellhistorie, ohne die Listen der Anfragen', async () => {
+		vi.mocked(apiFetch).mockClear();
+		seiteMit(['view_orders', 'manage_vormerkungen', 'handle_requests', 'handle_reports']);
+		expect((await screen.findAllByRole('tab')).map((r) => r.textContent?.trim())).toEqual([
+			'Bestellungen',
+			'Wareneingang',
+			'Bestellhistorie'
+		]);
+		const gefragt = JSON.stringify(vi.mocked(apiFetch).mock.calls);
+		expect(gefragt).not.toMatch(/vormerkungen|reservierungen|anliegen/);
 	});
 });
 
@@ -200,31 +142,13 @@ describe('Bestellwesen: die Meldung nach dem Einbuchen', () => {
 	});
 });
 
-// Die Warnung zur fehlenden öffentlichen Adresse gehört zum Bestellen; die Konfiguration lädt nur,
-// wer view_orders hat. Nach einem Kontowechsel ohne Neuladen stand sonst die Warnung des vorigen.
+// Fehlt die öffentliche Adresse, geht die Bestellung ohne Bestätigungs-Link hinaus.
 describe('Bestellwesen: die Warnung zur öffentlichen Adresse', () => {
-	const WARNUNG = 'Bestellungen gehen ohne Bestätigungs-Link raus';
 	afterEach(() => {
 		bestellStore.bestelllinkOhneAdresse = false;
 	});
 
-	it('steht ohne view_orders nicht, auch wenn die vorige Anmeldung sie trug', async () => {
-		// Die Reiter dieses Kontos laden Listen über apiFetch.
-		const sonst = vi.mocked(apiFetch).getMockImplementation();
-		vi.mocked(apiFetch).mockImplementation(
-			async () => /** @type {any} */ ({ ok: true, json: async () => [] })
-		);
-		try {
-			bestellStore.bestelllinkOhneAdresse = true;
-			seiteMit(['handle_requests']);
-			await screen.findByRole('tab', { name: /^Reservierungen/ });
-			expect(screen.queryByText(WARNUNG)).toBeNull();
-		} finally {
-			vi.mocked(apiFetch).mockImplementation(/** @type {any} */ (sonst));
-		}
-	});
-
-	it('steht mit view_orders, wenn die Adresse fehlt', async () => {
+	it('steht, wenn die Adresse fehlt', async () => {
 		// Nur die Konfiguration weicht ab: bestellStore hält, was er lädt, 60 Sekunden für frisch,
 		// und ein leerer Bestellbedarf stünde sonst auch in den Tests, die die CI danach mischt.
 		const sonst = /** @type {(url: string) => Promise<any>} */ (
@@ -234,6 +158,6 @@ describe('Bestellwesen: die Warnung zur öffentlichen Adresse', () => {
 			url === '/api/bestellungen/konfiguration' ? { bestelllink_ohne_adresse: true } : sonst(url)
 		);
 		seiteMit(['view_orders']);
-		expect(await screen.findByText(WARNUNG)).toBeTruthy();
+		expect(await screen.findByText('Bestellungen gehen ohne Bestätigungs-Link raus')).toBeTruthy();
 	});
 });

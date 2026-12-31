@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { menueGruppen } from './menue.js';
 import { pfadJeBildschirm } from './routenTabelle.js';
 
 // Invariante gegen die "weiße Seite"-Bugklasse: JEDER Wert, der jemals auf
@@ -79,6 +80,15 @@ describe('Routing-Konsistenz (activeTab ↔ Router)', () => {
 		expect(tabKeys.length).toBeGreaterThan(10);
 
 		expect(unrenderable).toEqual([]);
+	});
+
+	// Ohne Adresse öffnet der Klick den Bildschirm, und nach dem Neuladen steht ein anderer da.
+	it('jeder Menüpunkt hat eine eigene Adresse', () => {
+		const punkte = menueGruppen.flatMap((g) => g.items.map((i) => i.id));
+		expect(punkte.length).toBeGreaterThan(10);
+		expect(punkte.filter((id) => !pfadJeBildschirm[id])).toEqual([]);
+		const adressen = Object.values(pfadJeBildschirm);
+		expect(adressen.filter((a, i) => adressen.indexOf(a) !== i)).toEqual([]);
 	});
 
 	it('Checker meldet einen unbehandelten Tab (Negativ-Beweis)', () => {

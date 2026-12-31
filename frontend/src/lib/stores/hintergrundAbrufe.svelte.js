@@ -27,7 +27,7 @@ export function starteHintergrundAbrufe(user) {
 			nachbuchMeldungen.init()
 		);
 	}
-	// Vier Zahlen speisen das Badge an „Bestellungen", jede mit dem Recht ihrer Route.
+	// Vier Zahlen speisen das Badge an „Anfragen“, jede mit dem Recht ihrer Route.
 	if (hatRecht(user, 'manage_vormerkungen')) {
 		// GET /api/vormerkungen/zuruecklegen/anzahl
 		uiStore.fetchZurueckzulegen();

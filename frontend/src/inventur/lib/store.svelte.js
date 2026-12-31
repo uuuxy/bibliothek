@@ -2,7 +2,7 @@ import { snackbars } from '../../lib/stores/snackbars.svelte.js';
 import { leereAuswahl } from './buecherAuswahl.svelte.js';
 import { uiStore } from '../../lib/stores/uiStore.svelte.js';
 
-/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, systematikSortierung: { spalte: string, absteigend: boolean }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' | 'faecher' }, rennerFilter: { suche: string, fach: string, systematik: string }, fachSeite: { fach: string | null, gezeigt: number }, mahnlisteGezeigt: number, abgaengerFilter: { suche: string, klasse: string }, bestellReiter: string, bestellhistorie: { topf: string, geoeffnet: string | null, stand: number, sortierung: { spalte: string, absteigend: boolean } }, maskeAus: { reiter: string, ausAkte: boolean, akte: string | null } | null }} */
+/** @type {{ searchQuery: string, bestandsAnsicht: 'mit' | 'ohne', selectedBook: any, activeBookId: string | null, adminAuthenticated: boolean, triggerStudentScan: string, bookToEdit: any, katalogReiter: string, katalogSuche: string, katalogGezeigt: number, titelGezeigt: number, titelSortierung: { spalte: string, absteigend: boolean }, systematikReiter: string, systematikSignatur: string, systematikSuche: string, systematikStelle: { signatur: string, stand: number }, systematikSortierung: { spalte: string, absteigend: boolean }, berichteReiter: string, statistikAuswahl: { zeitraum: string, medientyp: string, analyse: 'renner' | 'ladenhueter' | 'faecher' }, rennerFilter: { suche: string, fach: string, systematik: string }, fachSeite: { fach: string | null, gezeigt: number }, mahnlisteGezeigt: number, abgaengerFilter: { suche: string, klasse: string }, anfragenReiter: string, bestellReiter: string, bestellhistorie: { topf: string, geoeffnet: string | null, stand: number, sortierung: { spalte: string, absteigend: boolean } }, maskeAus: { reiter: string, ausAkte: boolean, akte: string | null } | null }} */
 export const appState = $state({
 	searchQuery: '',
 	// Sicht der Titelverwaltung: der Katalog ('mit') oder die Aufräumsicht ('ohne'
@@ -42,6 +42,8 @@ export const appState = $state({
 	// geht die Leserakte auf, und zurück stehen sie, wie sie waren.
 	mahnlisteGezeigt: 50,
 	abgaengerFilter: { suche: '', klasse: '' },
+	// Der Reiter von „Anfragen“: Aus einer Meldung gehen Buch- und Leserakte auf.
+	anfragenReiter: 'vormerkungen',
 	// Der Reiter von „Bestellungen“, in der Bestellhistorie der Topf, die offene Bestellung, wo die
 	// Liste stand und wonach sie geordnet war: Aus der Bestellung geht die Buchakte auf.
 	bestellReiter: 'bestellungen',
@@ -160,6 +162,11 @@ export function beginneMahnlisteVorn() {
 /** Dasselbe für die Abgänger. */
 export function beginneAbgaengerVorn() {
 	appState.abgaengerFilter = { suche: '', klasse: '' };
+}
+
+/** Dasselbe für „Anfragen“. */
+export function beginneAnfragenVorn() {
+	appState.anfragenReiter = 'vormerkungen';
 }
 
 /**

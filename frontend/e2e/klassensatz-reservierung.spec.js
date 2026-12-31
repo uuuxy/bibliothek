@@ -15,14 +15,14 @@ test('Klassensatz-Reservierung "erledigen"', async ({ page }) => {
 	// 2. Login
 	await uiLogin(page);
 
-	// 3. Navigation zu Bestellwesen -> Klassensätze
-	await menuepunkt(page, 'Bestellungen').click();
+	// 3. Navigation zu Anfragen -> Klassensätze
+	await menuepunkt(page, 'Anfragen').click();
 
 	// Über die Rolle „tab", nicht „button": Seit dem 09.08.2026 trägt die Reiterzeile
 	// role=tablist/tab (vorher nackte <button>, ein Screenreader hörte sechs
 	// zusammenhanglose Knöpfe). Das löst zugleich die Mehrdeutigkeit, die der Kommentar
 	// hier vorher beschrieb — der Badge in der Seitenleiste ist kein Reiter.
-	await page.getByRole('tab', { name: /^Reservierungen/ }).click();
+	await page.getByRole('tab', { name: /^Klassensätze/ }).click();
 
 	// 4. Verifikation des Renderns der Reservierung
 	await expect(page.getByText(`E2E Klassensatz Buch ${s}`).first()).toBeVisible();
@@ -181,8 +181,8 @@ test('Klassensatz-Warteschlange: Reihenfolge und Regal-Blick im Erledigen-Tab', 
     `);
 
 	await uiLogin(page);
-	await menuepunkt(page, 'Bestellungen').click();
-	await page.getByRole('tab', { name: /^Reservierungen/ }).click();
+	await menuepunkt(page, 'Anfragen').click();
+	await page.getByRole('tab', { name: /^Klassensätze/ }).click();
 
 	const zeilen = page.locator('li').filter({ hasText: `E2E KSQ Tab ${s}` });
 	// Warteschlange: die ältere Klasse steht VOR der jüngeren. Klassennamen sind

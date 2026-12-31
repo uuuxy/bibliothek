@@ -58,14 +58,14 @@ test.describe.serial('Listenzeile mit Buch', () => {
 	}
 
 	for (const { name, reiter, aktion } of [
-		{ name: 'Reservierung', reiter: /^Reservierungen/, aktion: 'Bereitstellen' },
+		{ name: 'Reservierung', reiter: /^Klassensätze/, aktion: 'Bereitstellen' },
 		{ name: 'Meldung', reiter: /^Meldungen/, aktion: 'Abhaken' }
 	]) {
 		/** @param {import('@playwright/test').Page} page @param {number} width */
 		async function liste(page, width) {
 			await page.setViewportSize({ width, height: 900 });
 			await uiLogin(page);
-			await gehZu(page, '/bestellungen');
+			await gehZu(page, '/anfragen');
 			await page.getByRole('tab', { name: reiter }).click();
 			const li = zeile(page, TITEL);
 			await coverSteht(li);
@@ -127,7 +127,7 @@ test.describe.serial('Listenzeile mit Buch', () => {
 	test('Meldung: Der Text steht ganz da, ohne Buch steht ein Symbol', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
 		await uiLogin(page);
-		await gehZu(page, '/bestellungen');
+		await gehZu(page, '/anfragen');
 		await page.getByRole('tab', { name: /^Meldungen/ }).click();
 		const text = zeile(page, TITEL).getByText(`Anfang ${s}`);
 		await expect(text).toContainText(`Ende ${s}`);
@@ -158,7 +158,7 @@ test.describe.serial('Listenzeile mit Buch', () => {
 	}) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
 		await uiLogin(page);
-		await gehZu(page, '/bestellungen');
+		await gehZu(page, '/anfragen');
 		await page.getByRole('tab', { name: /^Meldungen/ }).click();
 		const cover = zeile(page, TITEL).getByRole('button', { name: /^Cover von/ });
 		await cover.focus();
@@ -173,7 +173,7 @@ test.describe.serial('Listenzeile mit Buch', () => {
 			() => new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig)))
 		);
 		await expect(cover).toBeFocused();
-		await expect(page).toHaveURL(/\/bestellungen$/);
+		await expect(page).toHaveURL(/\/anfragen$/);
 	});
 
 	test('Portal: die eigenen Listen zeigen das Cover, auch am Telefon', async ({ page }) => {

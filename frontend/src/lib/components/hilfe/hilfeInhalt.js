@@ -134,6 +134,7 @@ const REIHENFOLGE = [
 	'erste-schritte',
 	'suchen',
 	'ausleihe',
+	'anfragen',
 	'medienkatalog',
 	'druck-center',
 	'klassensaetze',

@@ -102,7 +102,7 @@
 3. Trag unter „Grund“ ein, was der Schüler sagt, zum Beispiel „sagt, am Freitag abgegeben“.
 4. Klick auf „Melden“. Unten steht: „Als gesucht gemeldet …“
 * Die Ausleihe bleibt, eine Forderung entsteht nicht. In der Akte des Schülers und in der Buchakte unter „Ausleiher“ steht „Gesucht“, auf dem Kontoauszug „gesucht seit …“ statt „überfällig“.
-* Das Buch wird nicht gemahnt. Es steht unter „Bestellungen › Meldungen“, bis es zurückgebucht oder als verloren gemeldet ist. Dort fragt „Abhaken“, ob es gefunden ist.
+* Das Buch wird nicht gemahnt. Es steht unter „Anfragen › Meldungen“, bis es zurückgebucht oder als verloren gemeldet ist. Dort fragt „Abhaken“, ob es gefunden ist.
 * Bei Lehrkräften heißt die Wahl „Laut Ausleiher zurückgegeben, nicht gefunden“. Bei Geräten gibt es sie nicht.
 ## Geräte ausgeben und zurücknehmen | Ausleihe | perform_actions
 ~ Laptop, Tablet, iPad, Beamer, Zubehör
@@ -138,7 +138,7 @@
 ! Du hast bei offenem Fenster weiter gescannt: Diese Bücher sind nicht gebucht. Klick auf „Verstanden“ und scanne sie noch einmal.
 * Ist das Schülerkonto eingeschaltet, merken Schüler auch selbst vor, im Katalog unter dem Buch. Bis wann es bereitliegt, steht dort unter „Deine Ausleihen“.
 * Es liegt drei Tage bereit. Fällt der letzte auf ein Wochenende oder in die Ferien, gilt der nächste Schultag. Holt es niemand ab, bekommt es von selbst der Nächste auf der Warteliste.
-* Nicht abgeholt: Das Buch steht unter Bestellungen › Reservierungen bei „Zurück ins Regal“. Oder scanne es ohne offene Akte: Kommt das rote Fenster, bleibt es im Abholfach. Sonst stell es ins Regal.
+* Nicht abgeholt: Das Buch steht unter Anfragen › Vormerkungen bei „Zurück ins Regal“. Oder scanne es ohne offene Akte: Kommt das rote Fenster, bleibt es im Abholfach. Sonst stell es ins Regal.
 ## Die Ausleihe ist blockiert | Ausleihe | perform_actions
 ~ gesperrt, Sperre, Ausleihe blockiert
 > Das rote Fenster sagt, warum: eine Sperre, eine offene Forderung oder zu viele überfällige Bücher.

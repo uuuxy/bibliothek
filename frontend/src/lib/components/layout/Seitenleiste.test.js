@@ -22,9 +22,9 @@ class Fensterbreite extends EventTarget {
 	}
 }
 
-// Unter „Bestellungen“ liegt Arbeit in zwei Reitern; die Zahl nennt sie zusammen, auch dem, der gerade
-// nichts bestellen will.
-describe('Seitenleiste: die Zahl an „Bestellungen“', () => {
+// Unter „Anfragen“ liegt Arbeit in drei Reitern; die Zahl nennt sie zusammen. „Bestellungen“ trägt keine:
+// Dort wartet niemand.
+describe('Seitenleiste: die Zahl an „Anfragen“', () => {
 	it('zählt Bücher für Schüler, nicht abgeholte, Klassensätze und Meldungen zusammen', () => {
 		Object.assign(uiStore, {
 			zurueckzulegen: 1,
@@ -40,8 +40,11 @@ describe('Seitenleiste: die Zahl an „Bestellungen“', () => {
 			permissions: ['*']
 		};
 		try {
-			const eintrag = render(Seitenleiste).getByTitle('Bestellungen');
-			expect(eintrag.textContent?.replace(/\s+/g, ' ').trim()).toMatch(/^Bestellungen 15/);
+			const leiste = render(Seitenleiste);
+			/** @param {string} name */
+			const text = (name) => leiste.getByTitle(name).textContent?.replace(/\s+/g, ' ').trim();
+			expect(text('Anfragen')).toMatch(/^Anfragen 15/);
+			expect(text('Bestellungen')).toBe('Bestellungen');
 		} finally {
 			Object.assign(uiStore, {
 				zurueckzulegen: 0,

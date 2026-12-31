@@ -90,5 +90,5 @@ export function baueMeldungenZettel(markierte) {
 	}));
 }
 
-/** Beide Drucke der Liste, für bestellungen/druckAuswahl. */
+/** Beide Drucke der Liste, für anfragen/druckAuswahl. */
 export const MELDUNGEN_DRUCK = { liste: baueMeldungenListe, zettel: baueMeldungenZettel };

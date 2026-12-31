@@ -3,8 +3,8 @@ import { ALLE_KATEGORIE_RECHTE } from './components/einstellungen/kategorien.js'
 import { DRUCK_CENTER_REITER } from './components/etiketten/druckCenterReiter.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { ANFRAGEN_RECHTE, ANFRAGEN_REITER } from './components/anfragen/anfragenReiter.js';
 import { BERICHTE_REITER } from './components/berichte/berichteReiter.js';
-import { BESTELLWESEN_REITER } from './components/bestellungen/bestellwesenReiter.js';
 import { SYSTEM_LOGS_REITER } from './components/system/systemLogsReiter.js';
 import { SYSTEMATIK_RECHTE, SYSTEMATIK_REITER } from './components/systematik/systematikReiter.js';
 import {
@@ -309,36 +309,42 @@ describe('Menü-Sichtbarkeit', () => {
 		expect(darfSehen(berichte, kollegium), 'Kollegium').toBe(false);
 	});
 
-	it('zeigt „Bestellungen“ genau dann, wenn einer seiner Reiter aufgeht', () => {
-		// Bestellungen, Wareneingang und Historie hängen an view_orders wie ihre Routen, die
-		// Reservierungen an manage_vormerkungen (Schüler) oder handle_requests (Klassensätze) und die
-		// Meldungen an handle_reports (internal/api/routen_katalog.go): Wer nur eine der Listen
-		// abarbeitet, erreicht sie ohne die Bestellungen.
-		const bestellungen = allePunkte.find((i) => i.id === 'orders');
-		if (!bestellungen) throw new Error('Menüpunkt orders fehlt — Test läuft ins Leere');
-		expect(BESTELLWESEN_REITER.map((r) => [r.id, ...r.permissions])).toEqual([
-			['bestellungen', 'view_orders'],
-			['wareneingang', 'view_orders'],
-			['historie', 'view_orders'],
-			['reservierungen', 'manage_vormerkungen', 'handle_requests'],
-			['anliegen', 'handle_reports']
+	it('zeigt „Anfragen“ genau dann, wenn einer seiner Reiter aufgeht', () => {
+		// Jeder Reiter hängt am Recht seiner Routen (internal/api/routen_katalog.go): Wer nur eine der
+		// Listen abarbeitet, erreicht sie ohne die anderen und ohne die Bestellungen.
+		const anfragen = allePunkte.find((i) => i.id === 'anfragen');
+		if (!anfragen) throw new Error('Menüpunkt anfragen fehlt — Test läuft ins Leere');
+		expect(ANFRAGEN_REITER.map((r) => [r.id, r.recht])).toEqual([
+			['vormerkungen', 'manage_vormerkungen'],
+			['klassensaetze', 'handle_requests'],
+			['meldungen', 'handle_reports']
 		]);
 		for (const rechte of [
 			[],
-			['view_orders'],
+			['perform_actions'],
+			['view_orders', 'create_orders'],
 			['manage_vormerkungen'],
 			['handle_requests'],
 			['handle_reports'],
-			['create_orders'],
-			['view_orders', 'handle_requests']
+			['manage_vormerkungen', 'handle_reports']
 		]) {
-			const reiterAuf = BESTELLWESEN_REITER.some((r) =>
-				r.permissions.some((recht) => rechte.includes(recht))
-			);
+			const reiterAuf = ANFRAGEN_REITER.some((r) => rechte.includes(r.recht));
 			const nutzer = { rolle: 'mitarbeiter', permissions: rechte };
-			expect(darfSehen(bestellungen, nutzer), rechte.join(', ') || 'ohne Recht').toBe(reiterAuf);
+			expect(darfSehen(anfragen, nutzer), rechte.join(', ') || 'ohne Recht').toBe(reiterAuf);
 		}
-		expect(darfSehen(bestellungen, kollegium), 'Kollegium').toBe(false);
+		expect(darfSehen(anfragen, helfer), 'Helfer').toBe(false);
+		expect(darfSehen(anfragen, kollegium), 'Kollegium').toBe(false);
+	});
+
+	it('steht gleich unter „Ausleihe“, die Bestellungen hängen an ihrem eigenen Recht', () => {
+		const theke = menueGruppen.find((g) => g.name === 'Theke');
+		expect(theke?.items.map((i) => i.label)).toEqual(['Ausleihe', 'Anfragen']);
+		const bestellungen = allePunkte.find((i) => i.id === 'orders');
+		if (!bestellungen) throw new Error('Menüpunkt orders fehlt — Test läuft ins Leere');
+		/** @param {string[]} permissions */
+		const darf = (permissions) => darfSehen(bestellungen, { rolle: 'mitarbeiter', permissions });
+		expect(darf(['view_orders'])).toBe(true);
+		expect(darf([...ANFRAGEN_RECHTE, 'create_orders'])).toBe(false);
 	});
 
 	it('führt die Bestellberichte an EINER Stelle: unter „Berichte“, nicht zusätzlich im Bestellwesen', () => {
@@ -360,13 +366,11 @@ describe('Menü-Sichtbarkeit', () => {
 		);
 
 		// Nicht-leer-Garantie: Ohne sie wäre der Test auch dann grün, wenn die Reiterliste
-		// ganz verschwindet und die Muster unten ins Leere greifen. Die Liste steht in
-		// bestellwesenReiter.js, die Seite nimmt sie von dort.
-		const reiter = BESTELLWESEN_REITER.map((r) => r.id);
-		expect(reiter).toEqual(expect.arrayContaining(['wareneingang', 'historie']));
-		expect(quelle).toMatch(/BESTELLWESEN_REITER/);
+		// ganz verschwindet und die Muster unten ins Leere greifen.
+		expect(quelle).toMatch(/id: 'wareneingang'/);
+		expect(quelle).toMatch(/id: 'historie'/);
 
-		expect(reiter).not.toContain('berichte');
+		expect(quelle).not.toMatch(/id: 'berichte'/);
 		expect(quelle).not.toMatch(/BestellBerichte/);
 		expect(allePunkte.filter((i) => i.id === 'bestellberichte')).toEqual([]);
 	});

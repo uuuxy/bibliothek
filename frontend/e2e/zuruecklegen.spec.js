@@ -81,8 +81,7 @@ test('Vorgemerktes Buch aus dem Regal: auf der Liste, irgendein Exemplar scannen
 	await expect(page.getByText('Erfolgreich vorgemerkt')).toBeVisible();
 	await expect(page.getByText('1 vorgemerkt', { exact: true })).toBeVisible();
 
-	await menuepunkt(page, 'Bestellungen').click();
-	await page.getByRole('tab', { name: /^Reservierungen/ }).click();
+	await menuepunkt(page, 'Anfragen').click();
 	await expect(page.getByRole('heading', { name: 'Für Schüler zurücklegen' })).toBeVisible();
 	const zeile = page.locator('li').filter({ hasText: titel });
 	await expect(zeile).toContainText('Klasse 07A');
@@ -98,8 +97,7 @@ test('Vorgemerktes Buch aus dem Regal: auf der Liste, irgendein Exemplar scannen
 	await fenster.getByRole('button', { name: 'Verstanden' }).click();
 	await expect(fenster).toHaveCount(0);
 
-	await menuepunkt(page, 'Bestellungen').click();
-	await page.getByRole('tab', { name: /^Reservierungen/ }).click();
+	await menuepunkt(page, 'Anfragen').click();
 	await expect(page.getByRole('heading', { name: 'Für Schüler zurücklegen' })).toBeVisible();
 	await expect(page.getByRole('status', { name: 'Vormerkungen laden' })).toHaveCount(0);
 	await expect(zeile, 'mit dem Scan ist die Zeile weg').toHaveCount(0);
@@ -148,8 +146,7 @@ test('Nicht abgeholt: auf der Liste, bis jemand es zurückstellt, scannt oder vo
 	const zeile = page.locator('li').filter({ hasText: titel });
 	const ueberschrift = page.getByRole('heading', { name: 'Zurück ins Regal' });
 	const oeffneListe = async () => {
-		await menuepunkt(page, 'Bestellungen').click();
-		await page.getByRole('tab', { name: /^Reservierungen/ }).click();
+		await menuepunkt(page, 'Anfragen').click();
 		await expect(page.getByRole('heading', { name: 'Für Schüler zurücklegen' })).toBeVisible();
 	};
 	const merkeBenVor = () =>

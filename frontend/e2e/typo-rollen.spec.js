@@ -183,6 +183,7 @@ test('Lesetext liegt auf der M3-Skala (td 14, th 14, Knopf 14, h2/h3 16, Gewicht
 		{ name: 'Mahnwesen', oeffne: () => page.goto('/mahnwesen') },
 		{ name: 'Abgänger', oeffne: () => page.goto('/abgaenger') },
 		{ name: 'Schuljahreswechsel', oeffne: () => page.goto('/schuljahr') },
+		{ name: 'Anfragen', oeffne: () => page.goto('/anfragen') },
 		{ name: 'Bestellungen', oeffne: () => page.goto('/bestellungen') },
 		{
 			name: 'Bestellungen › Bestellhistorie',

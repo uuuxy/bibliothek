@@ -54,7 +54,7 @@ export function erzeugeAbholfachListe(adresse, zahl) {
 		};
 	});
 
-	return {
+	return /** @satisfies {object} */ ({
 		get liste() {
 			return liste;
 		},
@@ -66,7 +66,7 @@ export function erzeugeAbholfachListe(adresse, zahl) {
 			ladefehler = '';
 			void laden();
 		}
-	};
+	});
 }
 
 /**

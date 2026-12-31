@@ -153,13 +153,12 @@
 
 <div class="space-y-6">
 	<div class="flex flex-wrap items-start justify-between gap-3">
-		<!-- Was der Knopf „Bereitstellen“ tut, sagt die Zeile, die er öffnet. -->
-		<div class="min-w-0 flex-1">
-			<h2 class="text-lg text-on-surface">Klassensätze</h2>
-			<p class="text-sm text-on-surface-variant">
-				Von Lehrkräften angefragte Klassensätze, die älteste zuerst
-			</p>
-		</div>
+		<!-- Der Reiter nennt die Seite schon, wie in Meldungen; was der Knopf „Bereitstellen“ tut, sagt
+		     die Zeile, die er öffnet. -->
+		<h2 class="sr-only">Klassensätze</h2>
+		<p class="min-w-0 flex-1 text-sm text-on-surface-variant">
+			Von Lehrkräften angefragte Klassensätze, die älteste zuerst
+		</p>
 		<!-- Mit einer Auswahl druckt nur die Leiste unten, wie in Gmail und im Mahnwesen; unsichtbar
 		     statt weg, damit die Liste beim ersten Haken nicht springt. -->
 		<Button

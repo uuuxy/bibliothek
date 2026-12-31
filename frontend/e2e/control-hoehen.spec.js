@@ -38,6 +38,7 @@ const SCREENS = [
 	['Inventur', '/inventur'],
 	['Leserdatei', '/schuelerdatei'],
 	['Klassensätze', '/schulklassen'],
+	['Anfragen', '/anfragen'],
 	['Bestellungen', '/bestellungen'],
 	['Katalog', '/medienkatalog'],
 	['Schuljahreswechsel', '/schuljahr'],

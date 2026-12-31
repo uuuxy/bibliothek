@@ -1,5 +1,5 @@
+import { ANFRAGEN_RECHTE } from './components/anfragen/anfragenReiter.js';
 import { BERICHTE_RECHTE, BERICHTE_REITER } from './components/berichte/berichteReiter.js';
-import { BESTELL_RECHTE } from './components/bestellungen/bestellwesenReiter.js';
 import { DRUCK_RECHTE } from './components/etiketten/druckCenterReiter.js';
 import { SYSTEM_LOGS_RECHTE } from './components/system/systemLogsReiter.js';
 import { SYSTEMATIK_RECHTE } from './components/systematik/systematikReiter.js';
@@ -17,12 +17,9 @@ import { unteransichtBrauchtBildschirm } from './routenTabelle.js';
  */
 
 /**
- * Prüft ein einzelnes Recht. Die EINE Stelle, an der die Regel steht: Admin darf
- * alles, sonst entscheidet die Rechteliste aus role_permissions ('*' = alles).
- *
- * Bewusst geteilt mit darfSehen — eine Ansicht, die ihre Rechteprüfung selbst
- * nachbaut, weicht beim nächsten Rollen-Feinschliff still von der Navigation ab:
- * Der Menüpunkt wäre dann sichtbar und die Aktion darin gesperrt, oder umgekehrt.
+ * Prüft ein einzelnes Recht, auch für darfSehen: Admin darf alles, sonst entscheidet die Rechteliste
+ * aus role_permissions ('*' = alles). Eine Ansicht mit eigener Prüfung wiche still von der Navigation
+ * ab: Der Menüpunkt wäre sichtbar und die Aktion darin gesperrt, oder umgekehrt.
  *
  * @param {any} currentUser
  * @param {string} permission
@@ -106,7 +103,10 @@ export function bildschirmTitel(tab) {
 export const menueGruppen = [
 	{
 		name: 'Theke',
-		items: [{ id: 'kiosk', label: 'Ausleihe', icon: 'kiosk', permission: 'perform_actions' }]
+		items: [
+			{ id: 'kiosk', label: 'Ausleihe', icon: 'kiosk', permission: 'perform_actions' },
+			{ id: 'anfragen', label: 'Anfragen', icon: 'inbox', permissions: ANFRAGEN_RECHTE }
+		]
 	},
 	{
 		name: 'Bibliothek',
@@ -140,7 +140,7 @@ export const menueGruppen = [
 				permission: 'view_dunning'
 			},
 			{ id: 'graduates', label: 'Abgänger', icon: 'academic-cap', permission: 'view_graduates' },
-			{ id: 'orders', label: 'Bestellungen', icon: 'shopping-bag', permissions: BESTELL_RECHTE },
+			{ id: 'orders', label: 'Bestellungen', icon: 'shopping-bag', permission: 'view_orders' },
 			{ id: 'inventory', label: 'Inventur', icon: 'clipboard', permission: 'inventory_scan' },
 			// Die Auswertungen, die nichts ändern: Zugangsbuch, Abgangsbuch, Bestellberichte und
 			// Statistiken. Hier und nicht unter „System“: Die Gruppe ist beim Laden zugeklappt

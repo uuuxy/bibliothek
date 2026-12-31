@@ -139,8 +139,8 @@ func (t *Tueren) OffeneAnliegen() http.HandlerFunc {
 	}
 }
 
-// OffeneAnliegenAnzahl speist den Zähler am Menüpunkt „Bestellungen“: Ohne ihn sähe offene
-// Anliegen nur, wer ohnehin bestellen will.
+// OffeneAnliegenAnzahl speist den Zähler am Menüpunkt „Anfragen“: Ohne ihn sähe offene Anliegen
+// nur, wer die Liste öffnet.
 // GET /api/anliegen/anzahl → { "anzahl": 3 }
 func (t *Tueren) OffeneAnliegenAnzahl() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

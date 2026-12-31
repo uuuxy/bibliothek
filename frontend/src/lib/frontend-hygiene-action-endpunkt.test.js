@@ -12,7 +12,7 @@ import { join, relative } from 'node:path';
 // Rückgabe mit der Nummer aus der Datenbank, kein Freitext (gesuchtGefunden.js).
 const ERLAUBT = new Set([
 	'lib/stores/omniboxBuchung.svelte.js',
-	'lib/components/bestellungen/gesuchtGefunden.js'
+	'lib/components/anfragen/gesuchtGefunden.js'
 ]);
 const WURZEL = join(import.meta.dirname, '..');
 

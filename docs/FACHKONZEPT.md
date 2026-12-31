@@ -257,19 +257,25 @@ Das Mahnwesen kennt eine Frage: Welche offenen Bücher von Schülern sind über 
 
 ## 4. Vormerkungen und Klassensatz-Reservierungen
 
-Ein Schüler lässt sich ein einzelnes Buch zurücklegen, eine Lehrkraft stellt sich für ihre Klasse an:
+Ein Schüler lässt sich ein einzelnes Buch zurücklegen, eine Lehrkraft stellt sich für ihre Klasse an.
+
+Was daraus für die Bibliothek zu tun ist, steht unter „Anfragen“, im Menü gleich unter „Ausleihe“
+(entschieden): je Sache ein Reiter, „Vormerkungen“ (§4.1), „Klassensätze“ (§4.2) und „Meldungen“ (§4.4),
+jeder mit dem Recht seiner Listen und der Zahl dessen, was dort wartet. Am Menüpunkt steht die Summe; wer
+keins der drei Rechte hat, sieht ihn nicht. „Bestellungen“ ist der Einkauf beim Händler (§7) und trägt
+keine Zahl.
 
 ### 4.1. Einzel-Vormerkungen
 
 - **Vormerken heißt zurücklegen lassen** (entschieden): Es geht auch, wenn das Buch im Regal steht. Vorgemerkt wird in der Buchakte oder vom Schüler selbst im Schülerkonto des Katalogs (§16.4). Vormerken können nur Schüler (entschieden am 24.09.2026): Die Oberfläche bietet zum Vormerken nur Schüler an, und die Tür lehnt einen Kollegen mit 409 ab (`ErrVormerkungNurFuerSchueler`). Ebenso einen Ehemaligen und einen Leser im Papierkorb (`ErrVormerkungNurFuerAktive`): Die Oberfläche sucht unter den aktiven Schülern, und wer geht, holt nichts ab (siehe unten).
-- **Steht das Buch im Regal,** gehört ab dem Vormerken eins davon dem Schüler: „Verfügbar“ zählt überall eins weniger, und unter Bestellungen → Reservierungen steht es in der Liste „Für Schüler zurücklegen“ (Recht `manage_vormerkungen`, älteste Vormerkung zuerst; gefiltert nach „Zuständig für“, §12.2). Jemand holt das Buch und scannt es an der Theke ohne offene Akte. Damit liegt es im Abholfach wie nach einer Rückgabe, und die Zeile ist weg.
+- **Steht das Buch im Regal,** gehört ab dem Vormerken eins davon dem Schüler: „Verfügbar“ zählt überall eins weniger, und unter Anfragen → Vormerkungen steht es in der Liste „Für Schüler zurücklegen“ (Recht `manage_vormerkungen`, älteste Vormerkung zuerst; gefiltert nach „Zuständig für“, §12.2). Jemand holt das Buch und scannt es an der Theke ohne offene Akte. Damit liegt es im Abholfach wie nach einer Rückgabe, und die Zeile ist weg.
 - **Zurückgelegt wird irgendein Exemplar** (entschieden): Am Regal sieht niemand nach einer Nummer. Die Liste nennt Klasse, Name, Signatur und wie viele Exemplare im Regal stehen, keine Nummer; zugeordnet wird mit dem Scan. Warten mehrere, bekommt es, wer zuerst vorgemerkt hat, und das Fenster nennt ihn.
 - **Eine Zuordnung für alle Stellen** (`repository.sqlVorgemerktImRegal`): Die wartenden Schüler, die abholen dürfen, bekommen der Reihe nach je ein Exemplar aus dem Regal. Verfügbar ist, was übrig bleibt; wer keins abbekommt, wartet auf das nächste, das zurückkommt. Katalog, Suche, Buchakte, die Liste, ihre Zahl im Menü und das Verlängern (§16.4) lesen diese Zuordnung.
 - **Das letzte gibt die Theke niemand anderem:** Warten vor dem Leser der offenen Akte mindestens so viele Schüler, wie Exemplare im Regal stehen, leiht der Scan nicht aus. Das Buch geht ins Abholfach des Ersten, und die Theke zeigt „Achtung! Vorgemerkt!“ (`verarbeiteFreiesAmLeser`). Bleibt die Liste liegen, verliert der Schüler das Buch also nicht. Das Nachbuchen fragt das nicht: Das Buch ist schon aus dem Haus, und der Wartende bekommt das nächste.
 - **Rückgabe-Match:** Wird ein Exemplar dieses Titels zurückgegeben, prüft das System, ob eine Vormerkung vorliegt. Ebenso, wenn es ohne Rückgabe in den Bestand kommt: im Wareneingang, beim Scan eines gesperrten, bestellten oder verlorenen Buchs an der Theke, mit „Verfügbar“ in der Buchakte und mit „Gefunden“ im Fehlbestandsbericht (`repository.bedieneWartendenMitEingang`). Die Theke zeigt dann dasselbe Fenster „Achtung! Vorgemerkt!“ wie bei der Rückgabe, die übrigen Stellen das Fenster „Ins Abholfach legen“ (`ui/AbholfachDialog`). Das Nachbuchen teilt nichts zu: Es bucht, was der Scan ohne Netz getan hat, und an der Theke sah niemand einen Hinweis. Neue Exemplare aus der Bestandskorrektur der Buchmaske („Aktueller Bestand“) gehen ins Regal und bedienen keinen Wartenden: Beim Speichern klebt noch auf keinem ein Etikett (`etikett_gedruckt` bleibt falsch), das Fenster nennte eine Nummer, die auf keinem Buch steht. Sie stehen wie jedes Buch im Regal gleich auf der Liste „Für Schüler zurücklegen“.
 - **Abholbereitschaft:** Das Buch wird nicht freigegeben, sondern direkt dem wartenden Schüler zugeteilt (Status `abholbereit`). Es landet physisch im Bereitstellungsregal.
 - **Abholfrist** (entschieden am 28.09.2026): Das Buch liegt drei Tage bereit, gerechnet ab der Zuteilung — bei der Rückgabe oder wenn der Nächste nachrückt. Fällt das Ende auf ein Wochenende, einen Feiertag oder in die Ferien, gilt wie bei der Leihfrist der nächste Schultag, bis Tagesende (`repository.BestimmeAbholfrist`, §2.1). Kommt ein Buch kurz vor den Ferien zurück, liegt es also bis nach den Ferien bereit. Eine Einstellung dafür gibt es nicht. Danach verfällt die Vormerkung gleich nach Mitternacht beim Lauf zur vollen Stunde (lief der Server da nicht, bei seinem Start), und das Buch geht an den Nächsten in der Warteschlange (`LasseAbgelaufeneVerfallen`).
-- **Nicht abgeholt:** Wartet niemand mehr, liegt das Buch weiter im Abholfach. Es ist verfügbar, und unter Bestellungen → Reservierungen steht es in der Liste „Zurück ins Regal“ (Recht `manage_vormerkungen`, gefiltert nach „Zuständig für“, §12.2; ohne solche Bücher ist die Liste nicht da). Ebenso ein Buch, dessen Vormerkung gelöscht ist, dessen Schüler gegangen ist oder ein anderes Exemplar genommen hat. Jemand stellt es zurück und klickt auf „Im Regal“, oder er scannt es an der Theke ohne offene Akte (Rückgabe ohne Leser). Merkt vorher jemand den Titel vor, bleibt es gleich für den Ersten in der Warteschlange im Abholfach, mit neuer Abholfrist (`teileAusDemAbholfachZu`). Wer an die Reihe kommt, ohne neu vorzumerken, etwa weil seine Sperre aufgehoben ist, bekommt es mit dem Lauf zur vollen Stunde. Dass es noch dort liegt, sagt `abholfach_freigegeben_am`: gleich `letzte_bewegung_am`, solange sich das Exemplar seit der Freigabe nicht bewegt hat (`sqlExemplarNochImAbholfach`). Jede Ausleihe, Rückgabe und Sperre beendet es damit von selbst.
+- **Nicht abgeholt:** Wartet niemand mehr, liegt das Buch weiter im Abholfach. Es ist verfügbar, und unter Anfragen → Vormerkungen steht es in der Liste „Zurück ins Regal“ (Recht `manage_vormerkungen`, gefiltert nach „Zuständig für“, §12.2; ohne solche Bücher ist die Liste nicht da). Ebenso ein Buch, dessen Vormerkung gelöscht ist, dessen Schüler gegangen ist oder ein anderes Exemplar genommen hat. Jemand stellt es zurück und klickt auf „Im Regal“, oder er scannt es an der Theke ohne offene Akte (Rückgabe ohne Leser). Merkt vorher jemand den Titel vor, bleibt es gleich für den Ersten in der Warteschlange im Abholfach, mit neuer Abholfrist (`teileAusDemAbholfachZu`). Wer an die Reihe kommt, ohne neu vorzumerken, etwa weil seine Sperre aufgehoben ist, bekommt es mit dem Lauf zur vollen Stunde. Dass es noch dort liegt, sagt `abholfach_freigegeben_am`: gleich `letzte_bewegung_am`, solange sich das Exemplar seit der Freigabe nicht bewegt hat (`sqlExemplarNochImAbholfach`). Jede Ausleihe, Rückgabe und Sperre beendet es damit von selbst.
 - **Anderes Exemplar genommen:** Nimmt der Schüler ein Exemplar aus dem Regal statt des bereitgelegten, ist seine Vormerkung erfüllt. Das bereitgelegte bekommt der Nächste in der Warteschlange und bleibt im Fach; die Theke nennt Nummer und Nachrücker. Wartet niemand, nennt sie die Nummer, und das Exemplar geht zurück ins Regal (`repository.RueckeNachMitExemplar`). Dieser Satz steht außer in der Meldung als Zeile über dem Konto, bis das Exemplar gescannt wird oder ein anderer Leser kommt (`utils/ausgabeHinweise.js`, §18.6). Die Ausleihe ist richtig: Die Theke blitzt grün, und wartende Scans laufen weiter.
 - **Wer geht, holt nichts ab:** Macht der LUSD-Abgleich oder der Schuljahreswechsel einen Schüler zum Ehemaligen, enden seine Vormerkungen (`repository.LoescheVormerkungenUndRueckeNach`). Kommt er in den Papierkorb, verliert er nur, was im Abholfach liegt; die Vormerkung wartet weiter, denn aus dem Papierkorb kommt man zurück, und die Warteliste am Titel nennt ihn solange nicht (`gibAbholfachFrei`). In beiden Fällen bekommt der Nächste das Exemplar sofort, nicht erst nach der Abholfrist.
 - _Schutz:_ Es ist technisch unmöglich, dass ein Schüler ein Buch vormerkt, das er aktuell selbst ausleiht (Vermeidung von Monopolisierung).
@@ -303,8 +309,8 @@ Ein Schüler lässt sich ein einzelnes Buch zurücklegen, eine Lehrkraft stellt 
   steht „N bestellt" neben dem Bestand. Zur Tür gehört der Filter nach Schlagwort
   (`?schlagwort_id=`, Liste über `…/katalog/filter`, §13); gibt es mehr als 50 Treffer, sagt
   das Portal über den Kopf `X-Treffer-Gesamt` „50 von 312 Treffern. Ein Suchwort grenzt ein.“
-- Die Bibliothek arbeitet die Schlange unter Bestellungen → Reservierungen im Abschnitt
-  „Klassensätze“ ab, unter den Büchern für Schüler (§4.1): je Zeile vorn das Cover, betont die Klasse, Anfragende(r) mit Namen und was der Zeile
+- Die Bibliothek arbeitet die Schlange unter Anfragen → Klassensätze ab: je Zeile vorn das Cover,
+  betont die Klasse, Anfragende(r) mit Namen und was der Zeile
   im Regal bleibt: der verfügbare Bestand abzüglich der offenen Reservierungen desselben
   Titels davor („N verfügbar“, mit Reservierungen davor „N frei nach 11t4“, rot, wenn es nicht
   reicht). Portal, Liste und Druckblatt rechnen dafür an einer Stelle
@@ -321,7 +327,6 @@ Ein Schüler lässt sich ein einzelnes Buch zurücklegen, eine Lehrkraft stellt 
   steht oben kein „Liste drucken“.
   Liste, Zahl im Menü und Bereitstellen gelten nur für den Bestand, für den das Konto zuständig
   ist (§12.2, „Zuständig für“); einen Eintrag außerhalb lehnt der Server mit 403 und Grund ab.
-  Die Zahl am Reiter zählt beide Abschnitte zusammen, die am Menüpunkt dazu die Meldungen (§4.4).
   Die Schlange im Portal (`…/klassensatz/offen`) zeigt der Lehrkraft weiter alle.
 - **Die Abschluss-Notiz hat zwei Rückwege neben der Bereit-Mail** (scheitert die Mail oder
   fehlt die Adresse, bliebe die Zusage sonst unsichtbar): Die Theke zeigt „Zuletzt bereitgestellt“ (die jüngsten zehn,
@@ -386,7 +391,7 @@ Bewusst schlank, kein Ticketsystem (entschieden am 18.08.2026):
   Regel eine Reservierung („Markl 2 für die 8G3"); sie geht über die Suche (§4.2), die auch
   Lernmittel und bestellte Titel findet. `POST /api/anliegen` nimmt nur Meldungen an.
   Ältere Wünsche stehen in der Liste der Bibliothek, bis sie abgehakt sind.
-- Die Bibliothek arbeitet die Liste unter Bestellungen → „Meldungen" in
+- Die Bibliothek arbeitet die Liste unter Anfragen → Meldungen in
   Ruhe ab: Meldungen stehen über den Wünschen, je die ältesten zuerst. **Abhaken**
   (Recht `handle_reports`, wie die Liste selbst) schließt das Anliegen und schickt der Lehrkraft automatisch eine Mail — mit der
   optionalen Notiz („bestellt, kommt Anfang September"). Ein Doppelklick von zwei
@@ -2081,7 +2086,7 @@ Technische Alternativen stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md) 4.3.
 
 | Was | Entschieden | Warum nicht, und was gilt |
 | --- | --- | --- |
-| **Zahlen oder Kacheln auf dem Ruhebildschirm der Theke** (überfällig, Abholfach, Klassensätze, Meldungen) | 02.09.2026, gebaut mit `34f4d409`, entfernt mit `347647a7` | „Überfällig" ist im Schuljahr immer groß, hinter dem Abholfach stand keine Liste, die übrigen Zahlen standen schon als Abzeichen im Menü. Die Theke zeigt im Ruhezustand nur das Scanfeld; Zahlen stehen in Statistik, Mahnwesen und Bestellungen |
+| **Zahlen oder Kacheln auf dem Ruhebildschirm der Theke** (überfällig, Abholfach, Klassensätze, Meldungen) | 02.09.2026, gebaut mit `34f4d409`, entfernt mit `347647a7` | „Überfällig" ist im Schuljahr immer groß, hinter dem Abholfach stand keine Liste, die übrigen Zahlen standen schon als Abzeichen im Menü. Die Theke zeigt im Ruhezustand nur das Scanfeld; Zahlen stehen in Statistik, Mahnwesen und Anfragen |
 | **Sperre für den zweiten Scan desselben Buchs an der Theke** | 06.10.2026 (`1b727ab0`) | Sie hätte nur den doppelten Scan gefangen und den gewollten zweiten Scan verweigert; die bisherige Bibliothekssoftware hat sie auch nicht. Stattdessen klingt eine Ausleihe anders als eine Rückgabe (`726ffc19`); den Stand hält `frontend/e2e/theke-schnellrueckgabe.spec.js` |
 | **Eigene oder einstellbare Farbe für die Ausleihe, Schalter für die Töne der Theke** | 06.10.2026 | Ausleihe und Rückgabe bleiben grün, der Unterschied liegt im Ton |
 | **Eigene Uhr für die Schnellrückgabe** | 06.10.2026 | Sie endet mit dem Leeren der Theke (Einstellungen → Datenschutz & Sitzung); eine zweite Frist gibt es nicht |

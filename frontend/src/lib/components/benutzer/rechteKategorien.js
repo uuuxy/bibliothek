@@ -107,7 +107,7 @@ export const rechteBeschreibungen = [
 			{
 				key: 'manage_vormerkungen',
 				label: 'Vormerkungen verwalten',
-				desc: 'Warteliste eines Titels einsehen und Vormerkungen löschen, zusammen mit „Leserdatei anzeigen“ auch Schüler vormerken. Öffnet den Menüpunkt „Bestellungen“ mit der Liste der Bücher, die für Schüler zurückzulegen sind. Zeigt nur Name und Klasse, als enges Theken-Recht für Helfer zuschaltbar.'
+				desc: 'Warteliste eines Titels einsehen und Vormerkungen löschen, zusammen mit „Leserdatei anzeigen“ auch Schüler vormerken. Öffnet den Menüpunkt „Anfragen“ mit der Liste der Bücher, die für Schüler zurückzulegen sind. Zeigt nur Name und Klasse, als enges Theken-Recht für Helfer zuschaltbar.'
 			},
 			{
 				key: 'view_orders',
@@ -132,12 +132,12 @@ export const rechteBeschreibungen = [
 			{
 				key: 'handle_requests',
 				label: 'Klassensätze bereitstellen',
-				desc: 'Die Klassensatz-Reservierungen der Lehrkräfte sehen und als bereitgestellt abhaken; die Lehrkraft bekommt dabei eine Mail. Öffnet den Menüpunkt „Bestellungen“ mit dieser Liste.'
+				desc: 'Die Klassensatz-Reservierungen der Lehrkräfte sehen und als bereitgestellt abhaken; die Lehrkraft bekommt dabei eine Mail. Öffnet den Menüpunkt „Anfragen“ mit dieser Liste.'
 			},
 			{
 				key: 'handle_reports',
 				label: 'Meldungen erledigen',
-				desc: 'Die Meldungen der Lehrkräfte aus „Mein Portal“ sehen und abhaken; die Lehrkraft bekommt dabei eine Mail. Öffnet den Menüpunkt „Bestellungen“ mit dieser Liste.'
+				desc: 'Die Meldungen der Lehrkräfte aus „Mein Portal“ sehen und abhaken; die Lehrkraft bekommt dabei eine Mail. Öffnet den Menüpunkt „Anfragen“ mit dieser Liste.'
 			},
 			{
 				key: 'view_graduates',

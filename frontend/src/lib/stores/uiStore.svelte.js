@@ -85,7 +85,7 @@ class UIStore {
 	 */
 	sidebarWahl = $state(/** @type {boolean | null} */ (null));
 	pendingReservierungen = $state(0);
-	/** Vorgemerkte Bücher im Regal (Reiter „Reservierungen“): Jemand legt sie für die Schüler zurück. */
+	/** Vorgemerkte Bücher im Regal („Anfragen“, erster Reiter): Jemand legt sie zurück. */
 	zurueckzulegen = $state(0);
 	/** Nicht abgeholte Bücher im Abholfach (derselbe Reiter): Jemand stellt sie zurück ins Regal. */
 	zurueckzustellen = $state(0);
@@ -96,8 +96,7 @@ class UIStore {
 	 * Bestellbedarf — einer Seite, die damit nichts zu tun hat.
 	 */
 	offeneEtiketten = $state(0);
-	// Offene Anliegen der Lehrkräfte (Reiter „Meldungen" unter Bestellungen). Die Zahl am
-	// Menüpunkt zeigt sie auch dem, der gerade nichts bestellen will.
+	/** Offene Meldungen der Lehrkräfte und gesuchte Bücher („Anfragen“, Reiter „Meldungen“). */
 	offeneAnliegen = $state(0);
 	isInitialRouteMatched = $state(false);
 	/**

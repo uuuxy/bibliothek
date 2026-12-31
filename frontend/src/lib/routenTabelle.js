@@ -14,6 +14,7 @@
  * @type {Record<string, string>}
  */
 export const pfadJeBildschirm = {
+	anfragen: '/anfragen',
 	settings: '/einstellungen',
 	inventory: '/inventur',
 	students_dir: '/schuelerdatei',

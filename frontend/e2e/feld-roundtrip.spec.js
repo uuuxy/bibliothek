@@ -270,7 +270,7 @@ test.describe.serial('Round-Trip-Sonde migrierter Felder', () => {
 		const a = await browser.newContext();
 		const ap = await a.newPage();
 		await uiLogin(ap);
-		await ap.goto('/bestellungen');
+		await ap.goto('/anfragen');
 		await ap.getByRole('tab', { name: /^Meldungen/ }).click();
 		await expect(ap.getByText(`RT Meldung ${s}`)).toBeVisible();
 		// Die Zeile dieser Meldung: Über ihr können ältere Meldungen anderer Läufe stehen.

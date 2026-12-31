@@ -26,6 +26,7 @@ test.afterEach(() => {
 });
 
 const SCREENS = [
+	['Anfragen', '/anfragen'],
 	['Bestellungen', '/bestellungen'],
 	['Mahnwesen', '/mahnwesen'],
 	['Leserdatei', '/schuelerdatei'],

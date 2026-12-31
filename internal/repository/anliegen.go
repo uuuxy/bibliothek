@@ -118,7 +118,7 @@ func (a *AnliegenAbfragen) LadeOffene(ctx context.Context, kontoID string, mitGe
 }
 
 // ZaehleOffene zählt die offenen Anliegen aus den Bereichen des Kontos kontoID für die Zahl am
-// Menüpunkt „Bestellungen“, mit den gesuchten Büchern, wenn mitGesuchten.
+// Menüpunkt „Anfragen“, mit den gesuchten Büchern, wenn mitGesuchten.
 func (a *AnliegenAbfragen) ZaehleOffene(ctx context.Context, kontoID string, mitGesuchten bool) (int, error) {
 	var n int
 	err := a.pool.QueryRow(ctx, `

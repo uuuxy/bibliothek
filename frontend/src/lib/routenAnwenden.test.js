@@ -9,6 +9,7 @@ import { uiStore } from './stores/uiStore.svelte.js';
 import {
 	appState,
 	beginneAbgaengerVorn,
+	beginneAnfragenVorn,
 	beginneBerichteVorn,
 	beginneBestellungenVorn,
 	beginneKatalogVorn,
@@ -114,6 +115,19 @@ describe('Adresse → Bildschirm: /signaturen', () => {
 		expect([appState.mahnlisteGezeigt, appState.abgaengerFilter]).toEqual([50, abgaengerFilter]);
 		beginneAbgaengerVorn();
 		expect(appState.abgaengerFilter).toEqual({ suche: '', klasse: '' });
+	});
+
+	it('auch „Anfragen“ beginnt vorn, unabhängig von „Bestellungen“', () => {
+		Object.assign(appState, { anfragenReiter: 'meldungen', bestellReiter: 'historie' });
+		beginneBestellungenVorn();
+		expect([appState.anfragenReiter, appState.bestellReiter]).toEqual([
+			'meldungen',
+			'bestellungen'
+		]);
+		appState.bestellReiter = 'historie';
+		beginneAnfragenVorn();
+		expect([appState.anfragenReiter, appState.bestellReiter]).toEqual(['vormerkungen', 'historie']);
+		beginneBestellungenVorn();
 	});
 
 	it('auch „Bestellungen“ beginnt vorn: Reiter, Topf, offene Bestellung, Stelle und Ordnung der Historie', () => {

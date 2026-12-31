@@ -14,6 +14,7 @@
 	/** @type {Record<string, import('../ui/iconNamen.js').IconName>} */
 	const symbole = {
 		kiosk: 'barcode_scanner',
+		inbox: 'inbox',
 		bell: 'notifications',
 		catalog: 'local_library',
 		book: 'menu_book',

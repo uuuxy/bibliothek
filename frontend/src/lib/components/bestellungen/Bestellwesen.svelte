@@ -14,49 +14,31 @@
 	import BestellHistorie from './BestellHistorie.svelte';
 	import BestelllinkHinweis from './BestelllinkHinweis.svelte';
 	import Reiter from '../ui/Reiter.svelte';
-	import FuerSchuelerZuruecklegen from './FuerSchuelerZuruecklegen.svelte';
-	import ZurueckInsRegal from './ZurueckInsRegal.svelte';
-	import KlassensatzReservierungen from './KlassensatzReservierungen.svelte';
-	import AnliegenListe from './AnliegenListe.svelte';
 	import { resthoehe } from '../../actions/resthoehe.js';
 	import { anzahlText } from '../../utils/format.js';
-	import { darfSehen, hatRecht } from '../../menue.js';
+	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { rechteDesReiters } from '../etiketten/druckCenterReiter.js';
-	import { BESTELLWESEN_REITER } from './bestellwesenReiter.js';
 
-	// Die Seite geht mit jedem Recht ihrer Reiter auf (bestellwesenReiter.js). Suchen, Warenkorb und
-	// Absenden laufen über Türen mit create_orders; wer nur ansehen darf, sieht den Bestellbedarf.
+	// Die Seite geht mit view_orders auf, dem Recht aller drei Reiter. Suchen, Warenkorb und Absenden
+	// laufen über Türen mit create_orders; wer nur ansehen darf, sieht den Bestellbedarf.
 	const darfBestellen = $derived(hatRecht(authStore.currentUser, 'create_orders'));
 	// Wer den Reiter „Buch-Etiketten“ nicht öffnen darf, landete mit dem Druck auf einer anderen Seite.
 	const darfEtiketten = $derived(
 		rechteDesReiters('labels').every((recht) => hatRecht(authStore.currentUser, recht))
 	);
 
-	// Die Reiter, die dieses Konto öffnen darf. Eine Zahl trägt nur ein Reiter, in dem Arbeit wartet
-	// (ui/Reiter): Reservierungen und Meldungen, dieselben zählt die Seitenleiste an „Bestellungen“
-	// (wartendeArbeit). Was unterwegs ist, nennt der Wareneingang selbst („n Exemplare erwartet“).
-	const reiter = $derived(
-		BESTELLWESEN_REITER.filter((r) => darfSehen(r, authStore.currentUser)).map((r) => ({
-			...r,
-			anzahl: /** @type {Record<string, number>} */ ({
-				reservierungen:
-					uiStore.zurueckzulegen + uiStore.zurueckzustellen + uiStore.pendingReservierungen,
-				anliegen: uiStore.offeneAnliegen
-			})[r.id]
-		}))
-	);
+	// Ohne Zahl: Was bestellt und unterwegs ist, wartet auf niemanden; der Wareneingang nennt es selbst
+	// („n Exemplare erwartet“).
+	const REITER = [
+		{ id: 'bestellungen', label: 'Bestellungen' },
+		{ id: 'wareneingang', label: 'Wareneingang' },
+		{ id: 'historie', label: 'Bestellhistorie' }
+	];
 	// In appState, weil die Buchakte die Seite abbaut.
-	const aktiv = $derived(
-		reiter.some((r) => r.id === appState.bestellReiter)
-			? appState.bestellReiter
-			: (reiter[0]?.id ?? '')
-	);
+	const aktiv = $derived(appState.bestellReiter);
 
 	onMount(() => {
-		// Bedarf, Zulauf, Lieferanten und Konfiguration verlangen view_orders; ohne das Recht
-		// meldete jeder Abruf einen 403.
-		if (!hatRecht(authStore.currentUser, 'view_orders')) return;
 		bestellStore.init();
 		// Zusätzlich zu init(): Das Laden dort ist 60 Sekunden lang gecacht. Wer die
 		// öffentliche Adresse gerade in den Einstellungen nachgetragen hat und zurückkommt,
@@ -102,12 +84,8 @@
 
 <Seitenrahmen>
 	<!-- Über den Reitern und nicht in einem von ihnen: Die fehlende Adresse betrifft das
-	     Bestellen (Mail ohne Link) UND die Historie (Bestätigung, die nie kommt). Nur mit
-	     view_orders: Ohne das Recht lädt die Seite die Konfiguration nicht, und der Hinweis
-	     stammte von der vorigen Anmeldung. -->
-	{#if hatRecht(authStore.currentUser, 'view_orders')}
-		<BestelllinkHinweis />
-	{/if}
+	     Bestellen (Mail ohne Link) UND die Historie (Bestätigung, die nie kommt). -->
+	<BestelllinkHinweis />
 
 	<!-- Reiterzeile: reine Navigation, keine Aktionen. Deshalb steht „Nachdrucken" nicht hier:
 	     In M3 wechseln Reiter gleichrangige Ansichten eines Ziels, sie führen keine Aktionen
@@ -119,7 +97,7 @@
 		{aktiv}
 		onwahl={(id) => id !== aktiv && beginneBestellungenVorn(id)}
 		klasse="shrink-0"
-		{reiter}
+		reiter={REITER}
 	/>
 
 	{#if aktiv === 'bestellungen' && !darfBestellen}
@@ -166,17 +144,5 @@
 
 	{#if aktiv === 'historie'}
 		<BestellHistorie />
-	{/if}
-
-	{#if aktiv === 'reservierungen'}
-		<div class="space-y-8">
-			{#if hatRecht(authStore.currentUser, 'manage_vormerkungen')}<FuerSchuelerZuruecklegen
-				/><ZurueckInsRegal />{/if}
-			{#if hatRecht(authStore.currentUser, 'handle_requests')}<KlassensatzReservierungen />{/if}
-		</div>
-	{/if}
-
-	{#if aktiv === 'anliegen'}
-		<AnliegenListe />
 	{/if}
 </Seitenrahmen>

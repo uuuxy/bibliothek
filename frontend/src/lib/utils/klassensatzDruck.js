@@ -71,5 +71,5 @@ export function baueKlassensatzZettel(markierte) {
 	}));
 }
 
-/** Beide Drucke der Liste, für bestellungen/druckAuswahl. */
+/** Beide Drucke der Liste, für anfragen/druckAuswahl. */
 export const KLASSENSATZ_DRUCK = { liste: baueKlassensatzListe, zettel: baueKlassensatzZettel };

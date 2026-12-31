@@ -88,6 +88,7 @@ describe('Theken-Übergabe', () => {
 			systematikSuche: 'Krimi',
 			abgaengerFilter: { suche: 'Mia', klasse: '10a' },
 			mahnlisteGezeigt: 150,
+			anfragenReiter: 'meldungen',
 			bestellReiter: 'historie',
 			bestellhistorie: { topf: 'land', geoeffnet: 'o1', stand: 900 }
 		};
@@ -130,6 +131,7 @@ describe('Theken-Übergabe', () => {
 			systematikSuche: '',
 			abgaengerFilter: { suche: '', klasse: '' },
 			mahnlisteGezeigt: 50,
+			anfragenReiter: 'vormerkungen',
 			bestellReiter: 'bestellungen',
 			bestellhistorie: { topf: '', geoeffnet: null, stand: 0 },
 			bestandsAnsicht: 'mit',

@@ -82,6 +82,17 @@ _Ausleihe (Theke)_.
 
 ---
 
+## Anfragen
+
+- **Meldungen ohne Buch:** Ein Symbol statt des Covers heißt, zur Meldung ist kein Buch gespeichert (ohne
+  Treffer der Suche gemeldet, oder der Titel ist gelöscht).
+- **Gesuchte Bücher unter Meldungen** sieht nur, wer auch _Leserdatei anzeigen_ hat, in der Liste und in
+  der Zahl am Menüpunkt: Die Zeile nennt den Leser (§4.4). Ihr _Abhaken_ fragt nach dem Ausgang;
+  _Gefunden_ braucht _Theke bedienen_, _Nicht gefunden_ braucht _Schaden melden_, sonst steht die Wahl
+  gesperrt im Menü.
+
+---
+
 ## Medienkatalog
 
 - **Suche & Filter:** Auch eine lange LMF-Nummer findet den Titel ihres Exemplars. Sortiert wird nach dem Titel: Umlaute
@@ -304,12 +315,6 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
   bestellt_ gibt es nur ohne Bestätigungs-Link; mit Link wird die Zusage nachgetragen.
 - **Preis laut Rechnung:** Der neue Preis gilt für die Exemplare aus der Bestellung und die Summe und
   steht im Protokoll.
-- **Meldungen und Reservierungen:** Ein Symbol statt des Covers heißt, zur Meldung ist kein Buch
-  gespeichert (ohne Treffer der Suche gemeldet, oder der Titel ist gelöscht).
-- **Gesuchte Bücher unter Meldungen** sieht nur, wer auch _Leserdatei anzeigen_ hat, in der Liste und in
-  der Zahl am Menüpunkt: Die Zeile nennt den Leser (§4.4). Ihr _Abhaken_ fragt nach dem Ausgang;
-  _Gefunden_ braucht _Theke bedienen_, _Nicht gefunden_ braucht _Schaden melden_, sonst steht die Wahl
-  gesperrt im Menü.
 - **Zehn- oder dreizehnstellige ISBN** sind dieselbe Nummer: Das Programm speichert eine zehnstellige
   mit richtiger Prüfziffer dreizehnstellig und findet den Titel über beide Längen. Eine mit falscher
   Prüfziffer bleibt, wie sie ist, denn umgerechnet führte sie auf ein anderes Buch.
@@ -427,10 +432,9 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   laut Rechnung und verschickt die Bestellmail. _Lieferungen einbuchen_ („Einbuchen“ im Wareneingang)
   und _Lieferanten verwalten_ sind eigene Rechte; wer nur das Paket auspackt, bucht ein, ohne bei
   Händlern zu bestellen.
-- **Reservierungen und Meldungen ohne die Bestellungen:** _Für Schüler zurücklegen_ und _Zurück ins
-  Regal_ hängen an _Vormerkungen verwalten_, die Liste der Klassensätze an _Klassensätze bereitstellen_,
-  die der Meldungen an _Meldungen erledigen_. Wer nur eines davon hat, sieht unter _Bestellungen_ nur
-  dessen Listen; wer nur _Bestellungen anzeigen_ hat, sieht keine.
+- **Anfragen:** _Für Schüler zurücklegen_ und _Zurück ins Regal_ hängen an _Vormerkungen verwalten_, die
+  Klassensätze an _Klassensätze bereitstellen_, die Meldungen an _Meldungen erledigen_. Wer nur eines davon
+  hat, sieht unter _Anfragen_ nur diesen Reiter; _Bestellungen anzeigen_ öffnet keinen davon.
 - Die LDAP-Kennung eines Admin-Kontos ändert nur ein Admin, das eigene Anmeldeverfahren nur eine andere
   Person mit Administratorrechten.
 - Verlässt jemand die Schule, wird die Person in der _Leserdatei_ als ehemalig markiert; damit ist ihr
