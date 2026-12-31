@@ -163,6 +163,7 @@ test('Nicht abgeholt: auf der Liste, bis jemand es zurückstellt, scannt oder vo
 	await page.getByRole('tab', { name: /^Vormerkungen/ }).click();
 	for (const uebrig of [1, 0]) {
 		await page.getByRole('button', { name: 'Vormerkung löschen' }).first().click();
+		await page.getByRole('button', { name: 'Löschen', exact: true }).click();
 		await expect(page.getByRole('button', { name: 'Vormerkung löschen' })).toHaveCount(uebrig);
 	}
 
@@ -194,6 +195,7 @@ test('Nicht abgeholt: auf der Liste, bis jemand es zurückstellt, scannt oder vo
 	seedSQL(`UPDATE buecher_exemplare SET letzte_bewegung_am = now(), abholfach_freigegeben_am = now()
 		WHERE barcode_id = '${buch(1)}';`);
 	await page.reload();
+	await oeffneListe();
 	await expect(zeile).toHaveCount(1);
 	merkeBenVor();
 	await zeile.getByRole('button', { name: 'Im Regal' }).click();
