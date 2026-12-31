@@ -335,6 +335,25 @@ func TestStelleZurueckInsRegal_InzwischenVergeben(t *testing.T) {
 	f.verlangeNichtAbgeholt(t, "am Ende")
 }
 
+// Darf ein Wartender erst abholen, seit das Buch frei ist, bekommt er es mit dem Klick, wie beim Scan an der
+// Theke. Sonst stünde es im Regal, und „Für Schüler zurücklegen“ schickte gleich danach dorthin.
+func TestStelleZurueckInsRegal_EinWartenderDarfJetztAbholen(t *testing.T) {
+	f := legeRegalFallAn(t, 1)
+	f.legeInsAbholfach(t, "Mia", 0)
+	f.merkeVor(t, "Tom")
+	f.setze(t, `UPDATE leser SET ist_gesperrt = true, block_reason = 'Test' WHERE id = $1`, f.leser["Tom"])
+	f.lasseVerfallen(t)
+	f.setze(t, `UPDATE leser SET ist_gesperrt = false, block_reason = NULL WHERE id = $1`, f.leser["Tom"])
+	f.verlangeNichtAbgeholt(t, "vor dem Klick", "BC-REGAL-0")
+	if fuer, err := f.abfragen.StelleZurueckInsRegal(t.Context(), f.exemplare[0]); err != nil || fuer != "Tom Test, 06B" {
+		t.Errorf("StelleZurueckInsRegal = %q, %v; erwartet Tom", fuer, err)
+	}
+	if fuer := f.fuerWen(t, 0); fuer != "Tom" {
+		t.Errorf("nach dem Klick ist das Buch für %q, erwartet Tom", fuer)
+	}
+	f.verlangeNichtAbgeholt(t, "nach dem Klick")
+}
+
 // Ging die Uhr des Servers vor, als das Buch frei wurde, bleibt der Stempel stehen, denn er läuft nie
 // rückwärts. Zurückgestellt ist das Buch trotzdem.
 func TestStelleZurueckInsRegal_UhrGingVor(t *testing.T) {

@@ -30,7 +30,7 @@
 				method: 'POST'
 			});
 			if (!res.ok) throw new Error(await leseApiFehler(res));
-			// Hat es inzwischen jemand vorgemerkt, bleibt es im Abholfach.
+			// Wartet inzwischen jemand darauf, bleibt es im Abholfach.
 			const { abholfach_fuer: abholfach } = await res.json();
 			if (abholfach) void nenneAbholfach([{ barcode_id: e.barcode_id, titel: e.titel, abholfach }]);
 			await buecher.laden();

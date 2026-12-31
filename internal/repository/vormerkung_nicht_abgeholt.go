@@ -51,8 +51,8 @@ func (a *VormerkungsAbfragen) ZaehleNichtAbgeholte(ctx context.Context, kontoID 
 }
 
 // StelleZurueckInsRegal hält fest, dass ein nicht abgeholtes Exemplar wieder im Regal steht. Hat es
-// inzwischen jemand vorgemerkt, bleibt es im Abholfach: Dann nennt fuer ihn mit Klasse. Liegt es aus einem
-// anderen Grund nicht mehr dort, ist nichts zu tun.
+// inzwischen jemand vorgemerkt oder darf ein Wartender es jetzt abholen, bleibt es im Abholfach: Dann nennt
+// fuer ihn mit Klasse. Liegt es aus einem anderen Grund nicht mehr dort, ist nichts zu tun.
 //
 // Gesperrt wird vor dem Nachsehen: Merkt es im selben Augenblick jemand vor, stünde es sonst im Regal,
 // und niemand erführe, dass er darauf wartet.
@@ -74,7 +74,15 @@ func (a *VormerkungsAbfragen) StelleZurueckInsRegal(ctx context.Context, exempla
 		return "", err
 	}
 	if zurueck {
-		return "", tx.Commit(ctx)
+		// Gefragt wird wie beim Scan an der Theke (AusleihDienst.verarbeiteFreiesExemplar).
+		titelID, err := ersteZeile[string](ctx, tx, `SELECT titel_id::text FROM buecher_exemplare WHERE id = $1`, exemplarID)
+		if err != nil {
+			return "", err
+		}
+		if fuer, err = bedieneWartendenMitEingang(ctx, tx, exemplarID, titelID, a.uhr()); err != nil {
+			return "", err
+		}
+		return fuer, tx.Commit(ctx)
 	}
 	liegt, bereit, err := FindeVormerkungAmExemplar(ctx, tx, exemplarID)
 	if err != nil || !bereit {
@@ -86,8 +94,8 @@ func (a *VormerkungsAbfragen) StelleZurueckInsRegal(ctx context.Context, exempla
 // NimmAusDemAbholfach nimmt ein nicht abgeholtes Exemplar aus dem Abholfach, das der Rufer gesperrt hat.
 // false heißt, es liegt nicht als solches dort. Es geht jetzt ins Regal, eine Bewegung (docs/invarianten.md
 // 1): Ohne den Stempel suchte eine laufende Inventur es dort, auch wenn das Regal schon gezählt ist.
-func NimmAusDemAbholfach(ctx context.Context, db SpurenDatenbank, exemplarID string) (bool, error) {
-	tag, err := db.Exec(ctx, `UPDATE buecher_exemplare e
+func NimmAusDemAbholfach(ctx context.Context, q SpurenDatenbank, exemplarID string) (bool, error) {
+	tag, err := q.Exec(ctx, `UPDATE buecher_exemplare e
 		SET abholfach_freigegeben_am = NULL, letzte_bewegung_am = `+sqlStempelJetzt+`
 		WHERE e.id = $1 AND `+sqlExemplarNochImAbholfach, exemplarID)
 	if err != nil {

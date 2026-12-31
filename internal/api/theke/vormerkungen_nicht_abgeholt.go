@@ -47,7 +47,7 @@ func (t *Tueren) VormerkungenNichtAbgeholtAnzahl(vormerkungsAbfragen *repository
 // zurueckInsRegalAntwort sagt, ob das Buch im Regal bleibt.
 type zurueckInsRegalAntwort struct {
 	Status string `json:"status"`
-	// AbholfachFuer nennt den Schüler, der das Buch inzwischen vorgemerkt hat: Es gehört wieder ins Abholfach.
+	// AbholfachFuer nennt den Schüler, der inzwischen auf das Buch wartet: Es gehört wieder ins Abholfach.
 	AbholfachFuer string `json:"abholfach_fuer,omitempty"`
 }
 
