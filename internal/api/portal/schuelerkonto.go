@@ -17,7 +17,7 @@ import (
 // Die Türen des Schülerkontos im Katalog (/katalog, „Deine Ausleihen“). Ein Schüler sieht dort,
 // was er ausgeliehen und vorgemerkt hat, verlängert und merkt selbst vor. Seine Antworten tragen nur,
 // was er über sich braucht: keine Notiz der Bibliothek, keine Sperre und keine Forderung. Den Barcode
-// nennt nur die Ausleihe, damit er das Buch vor sich wiedererkennt; eine Vormerkung hat kein Exemplar.
+// nennt nur die Ausleihe, denselben wie die Leserakte; eine Vormerkung hat kein Exemplar.
 
 // meldungSchuelerUnbekannt antwortet einem Schüler, dessen Passwort stimmt, zu dem die Leserdatei
 // aber keinen eindeutigen Leser hat.
