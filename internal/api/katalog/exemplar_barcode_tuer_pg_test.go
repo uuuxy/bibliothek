@@ -28,6 +28,7 @@ func TestExemplarBarcodeSetzen_UeberDieTuer(t *testing.T) {
 	platzhalter := testdaten.LegeExemplarAn(t, pool, titel, "AUTO-TUER-1", true, "")
 	testdaten.LegeExemplarAn(t, pool, titel, "TUER-BELEGT", true, "")
 	mitEtikett := testdaten.LegeExemplarAn(t, pool, titel, "7688700012351", true, "")
+	mitNummer := testdaten.LegeExemplarAn(t, pool, titel, "45210", true, "")
 	barcodeVon := func(id string) string {
 		t.Helper()
 		var barcode string
@@ -57,6 +58,8 @@ func TestExemplarBarcodeSetzen_UeberDieTuer(t *testing.T) {
 		{"Nummer auf einem alten Etikett", platzhalter, `{"barcode":"76887"}`, http.StatusConflict, "Diesen Barcode trägt bereits ein anderes Exemplar"},
 		{"sie an einem unbekannten Exemplar", "00000000-0000-0000-0000-00000000dead", `{"barcode":"76887"}`, http.StatusNotFound, "error"},
 		{"sie an ihrem eigenen Buch", mitEtikett, `{"barcode":"76887"}`, http.StatusOK, ""},
+		{"Strichcode zur Nummer eines anderen Buchs", platzhalter, `{"barcode":"4521000012351"}`, http.StatusConflict, "Diesen Barcode trägt bereits ein anderes Exemplar"},
+		{"er an seinem eigenen Buch", mitNummer, `{"barcode":"4521000012351"}`, http.StatusOK, ""},
 		{"LMF-Nummer", platzhalter, `{"barcode":"LMF-9783060158423-001"}`, http.StatusBadRequest, "Eine LMF-Nummer kann kein Barcode eines Buchs mehr sein"},
 		{"LMF-Nummer klein", platzhalter, `{"barcode":"lmf-9783060158423-001"}`, http.StatusBadRequest, "Interne ID generieren"},
 		{"unbekanntes Exemplar", "00000000-0000-0000-0000-00000000dead", `{"barcode":"TUER-NEU"}`, http.StatusNotFound, "error"},

@@ -341,6 +341,25 @@ func TestThekenAuskunftLiestAlteAufdrucke(t *testing.T) {
 		}
 		frage(t, w, nummer)
 	})
+
+	// Das eine Buch steht unter der kurzen Nummer selbst, auf dem Etikett des anderen ist sie gedruckt.
+	t.Run("zwei Bücher mit derselben Nummer", func(t *testing.T) {
+		w := baueThekenWelt(t, pool)
+		ctx := context.Background()
+		nummer := strconv.FormatInt(10000+time.Now().UnixNano()%90000, 10)
+		if _, err := pool.Exec(ctx, `UPDATE buecher_exemplare SET barcode_id = $1 WHERE id = $2`, nummer, w.exemplarID); err != nil {
+			t.Fatalf("kurze Nummer setzen: %v", err)
+		}
+		if _, err := pool.Exec(ctx, `INSERT INTO buecher_exemplare (titel_id, barcode_id) VALUES ($1, $2)`, w.titelID, altsoftwareEtikett(nummer)); err != nil {
+			t.Fatalf("Exemplar mit altem Etikett anlegen: %v", err)
+		}
+		t.Cleanup(func() {
+			pgtest.RaeumeAuf(t, pool, `DELETE FROM audit_logs WHERE details->>'barcode' = $1`, nummer)
+		})
+		if auskunft := rufeThekenAuskunft(t, srv, w.adminID, nummer); len(auskunft.Exemplare) != 2 {
+			t.Errorf("Auskunft zu %q: Exemplare = %+v, erwartet beide Bücher", nummer, auskunft.Exemplare)
+		}
+	})
 }
 
 // altsoftwareEtikett baut den Strichcode, den die bisherige Bibliothekssoftware zu einer Mediennummer druckt: die Nummer mit

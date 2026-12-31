@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"bibliothek/internal/db"
+	"bibliothek/internal/pkg/altetikett"
 	"bibliothek/internal/pkg/schulzeit"
 )
 
@@ -17,8 +18,8 @@ var errAufdruckVergeben = errors.New("nummer steht auf dem etikett eines anderen
 
 // SetzeExemplarBarcode ändert die Barcode-Zuordnung eines Exemplars. Eine Nummer, die auf einem Etikett aus
 // der bisherigen Bibliothekssoftware gedruckt ist, gehört dessen Buch: Dort bleibt der Barcode, wie er ist,
-// und ein anderes Exemplar bekommt sie nicht. Sonst führten Scannen und Tippen desselben Etiketts zu zwei
-// Büchern.
+// und ein anderes Exemplar bekommt sie nicht, auch nicht den Strichcode zu einer Nummer, unter der ein
+// anderes steht. Sonst führten Scannen und Tippen desselben Etiketts zu zwei Büchern.
 func (a *KatalogAbfragen) SetzeExemplarBarcode(ctx context.Context, id string, barcode string) error {
 	strichcodes, err := a.FindeStrichcodesMitAufdruck(ctx, barcode)
 	if err != nil {
@@ -26,6 +27,15 @@ func (a *KatalogAbfragen) SetzeExemplarBarcode(ctx context.Context, id string, b
 	}
 	if len(strichcodes) > 0 {
 		return a.pruefeAufdruckAmExemplar(ctx, id, strichcodes)
+	}
+	if nummer, istEtikett := altetikett.Dekodiere(barcode); istEtikett {
+		exemplar, err := a.FindeExemplar(ctx, nummer)
+		if err != nil {
+			return err
+		}
+		if exemplar != nil && exemplar.ID != id {
+			return errAufdruckVergeben
+		}
 	}
 	query := `
 		UPDATE buecher_exemplare

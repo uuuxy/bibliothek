@@ -57,6 +57,7 @@
 			const angabe = angabeZu(ausleihe);
 			const gleiche = liste.find(
 				(z) =>
+					!mitFrist &&
 					z.angabe === angabe &&
 					z.ausleihe.titel === ausleihe.titel &&
 					z.ausleihe.isbn === ausleihe.isbn &&

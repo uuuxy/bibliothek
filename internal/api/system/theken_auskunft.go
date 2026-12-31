@@ -92,16 +92,23 @@ func (t *Tueren) ThekenAuskunft(protokollAbfragen *repository.ProtokollAbfragen)
 
 // findeThekenExemplare sucht die Exemplare zu einem Scan oder einer getippten Nummer. Ein altes Etikett
 // trägt im Strichcode etwas anderes als der Bestand (die bisherige Bibliothekssoftware, Prüfzeichen von
-// Code 39): dieselben Kandidaten wie an der Theke, der erste mit Treffern gilt, zuletzt die Nummer, die
-// auf einem alten Etikett gedruckt ist.
+// Code 39): dieselben Kandidaten wie an der Theke, der erste mit Treffern gilt. Dazu kommen die, auf deren
+// altem Etikett die Nummer gedruckt ist: Welches Buch gemeint ist, sieht nur, wer es in der Hand hat.
 func (t *Tueren) findeThekenExemplare(ctx context.Context, barcode string) ([]repository.ThekenExemplarZeile, error) {
+	mitAufdruck, err := repository.FindeThekenExemplareMitAufdruck(ctx, t.DB.Pool, barcode)
+	if err != nil {
+		return nil, err
+	}
 	for _, kandidat := range service.ExemplarKandidaten(barcode) {
 		zeilen, err := repository.FindeThekenExemplare(ctx, t.DB.Pool, kandidat)
-		if err != nil || len(zeilen) > 0 {
-			return zeilen, err
+		if err != nil {
+			return nil, err
+		}
+		if len(zeilen) > 0 {
+			return append(zeilen, mitAufdruck...), nil
 		}
 	}
-	return repository.FindeThekenExemplareMitAufdruck(ctx, t.DB.Pool, barcode)
+	return mitAufdruck, nil
 }
 
 // gibThekenAuskunft sucht die Exemplare zum Barcode und ihre Vorgänge und protokolliert den

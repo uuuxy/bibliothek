@@ -640,7 +640,8 @@ describe('Omnibox offline', () => {
 		});
 
 		// Der Server antwortet, laedt aber keine Person: Nummer unbekannt, gesperrt,
-		// Suchtreffer. Dann ist nicht sicher, WEM das Buch gehoert.
+		// Suchtreffer. Dann ist nicht sicher, WEM das Buch gehoert. Genannt wird die Nummer, die auf dem
+		// Etikett steht.
 		it('bucht nichts, wenn sich der gemerkte Ausweis nicht laden laesst', async () => {
 			omniboxStore.eingabe = 'S-10001';
 			await omniboxStore.fuehreAktionAus(new Event('submit'));
@@ -649,11 +650,11 @@ describe('Omnibox offline', () => {
 			vi.mocked(apiClient.post).mockResolvedValue(
 				antwort({ type: 'search_results', students: [], books: [] })
 			);
-			omniboxStore.eingabe = 'LMF-2025-0007';
+			omniboxStore.eingabe = '7688700012351';
 			await omniboxStore.fuehreAktionAus(new Event('submit'));
 
 			expect(await ladeWarteschlange(), 'nicht gebucht und nicht eingereiht').toHaveLength(0);
-			expect(omniboxStore.rueckmeldung.fehler).toContain('„LMF-2025-0007“ wurde NICHT gebucht');
+			expect(omniboxStore.rueckmeldung.fehler).toContain('„76887“ wurde NICHT gebucht');
 			expect(omniboxStore.rueckmeldung.fehler).toContain('S-10001');
 			expect(omniboxStore.offlineAusweis, 'der Merker ist verbraucht').toBe('');
 			expect(

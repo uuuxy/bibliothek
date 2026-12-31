@@ -118,15 +118,17 @@ describe('Deine Ausleihen: Verlängern', () => {
 		expect(ronja.textContent).toContain('schon\u00a03\u2011mal\u00a0verlängert');
 	});
 
-	it('zeigt zwei gleiche Bücher in zwei Zeilen, jedes mit seinem Barcode', async () => {
+	it('zeigt gleiche Bücher in eigenen Zeilen, auch wenn zwei dieselbe Nummer tragen', async () => {
 		const seite = await oeffneAusleihen(
-			['B-00001', 'B-00002'].map((nr) =>
+			['B-00001', 'B-00002', '76887', '7688700012351'].map((nr) =>
 				ausleihe('Mathe', 'schulbuch', { ausleihe_id: `a-${nr}`, barcode_id: nr })
 			)
 		);
 		expect(zeilen(seite)).toEqual([
 			'Mathe Barcode B-00001 · Zurück bis 13.01.2027 · Schulbuch',
-			'Mathe Barcode B-00002 · Zurück bis 13.01.2027 · Schulbuch'
+			'Mathe Barcode B-00002 · Zurück bis 13.01.2027 · Schulbuch',
+			'Mathe Barcode 76887 · Zurück bis 13.01.2027 · Schulbuch',
+			'Mathe Barcode 76887 · Zurück bis 13.01.2027 · Schulbuch'
 		]);
 	});
 

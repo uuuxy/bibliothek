@@ -4,6 +4,7 @@
 // (frontend-hygiene-omnibox-teile.test.js), der Zustand, Merker und Rückmeldung hereinreicht.
 
 import { apiClient, leseApiFehler } from '../apiFetch.js';
+import { gescannteNummer } from '../utils/altsoftwareEtikett.js';
 import { spieleFehlerton } from '../utils/audio.js';
 import { buchBarcodes } from './buchBarcodes.svelte.js';
 import { ordneScanEin } from '../utils/scanEinordnen.js';
@@ -101,8 +102,7 @@ export function erzeugeOmniboxBuchung({
 		leuchteBildschirm('error');
 		spieleFehlerton();
 		zeigeFehlerBanner(
-			`Der ohne Netz gemerkte Ausweis \u201e${gemerkt}\u201c ließ sich nicht laden. \u201e${q}\u201c wurde NICHT gebucht. ` +
-				`Bitte den Ausweis erneut scannen.`
+			`Der ohne Netz gemerkte Ausweis „${gemerkt}“ ließ sich nicht laden. „${gescannteNummer(q)}“ wurde NICHT gebucht. Bitte den Ausweis erneut scannen.`
 		);
 		return false;
 	}
