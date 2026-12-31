@@ -4,6 +4,7 @@ import { DRUCK_CENTER_REITER } from './components/etiketten/druckCenterReiter.js
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { ANFRAGEN_RECHTE, ANFRAGEN_REITER } from './components/anfragen/anfragenReiter.js';
+import { rechteBeschreibungen } from './components/benutzer/rechteKategorien.js';
 import { BERICHTE_REITER } from './components/berichte/berichteReiter.js';
 import { SYSTEM_LOGS_REITER } from './components/system/systemLogsReiter.js';
 import { SYSTEMATIK_RECHTE, SYSTEMATIK_REITER } from './components/systematik/systematikReiter.js';
@@ -334,6 +335,15 @@ describe('Menü-Sichtbarkeit', () => {
 		}
 		expect(darfSehen(anfragen, helfer), 'Helfer').toBe(false);
 		expect(darfSehen(anfragen, kollegium), 'Kollegium').toBe(false);
+	});
+
+	it('hat auf „Benutzer & Rechte“ eine eigene Überschrift mit genau seinen Rechten', () => {
+		// Name, Zeichen und Reihenfolge wie im Menü und an den Reitern: So findet, wer die Rechte
+		// vergibt, zu einem Menüpunkt den passenden Schalter.
+		const punkt = allePunkte.find((i) => i.id === 'anfragen');
+		const gruppe = rechteBeschreibungen.find((g) => g.category === punkt?.label);
+		expect(gruppe?.icon).toBe(punkt?.icon);
+		expect(gruppe?.items.map((i) => i.key)).toEqual(ANFRAGEN_RECHTE);
 	});
 
 	it('steht gleich unter „Ausleihe“, die Bestellungen hängen an ihrem eigenen Recht', () => {

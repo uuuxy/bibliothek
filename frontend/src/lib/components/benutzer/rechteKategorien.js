@@ -105,11 +105,6 @@ export const rechteBeschreibungen = [
 				desc: 'Öffnet den Menüpunkt „Mein Portal“: Klassensätze reservieren und Probleme melden, die eigenen Ausleihen, die Klassensätze der Klassen, den LMF-Plan und die Schulbücher ansehen. Öffnet keine Schülerdaten, das Portal sucht im Katalog des Kollegiums ohne Ausleih- und Personendaten.'
 			},
 			{
-				key: 'manage_vormerkungen',
-				label: 'Reservierungen verwalten',
-				desc: 'Warteliste eines Titels einsehen und Reservierungen der Schüler löschen, zusammen mit „Leserdatei anzeigen“ auch für Schüler reservieren. Öffnet den Menüpunkt „Anfragen“ mit den Büchern, die für Schüler zurückzulegen sind, und denen, die zurück ins Regal können. Zeigt nur Name und Klasse, als enges Theken-Recht für Helfer zuschaltbar.'
-			},
-			{
 				key: 'view_orders',
 				label: 'Bestellungen anzeigen',
 				desc: 'Bestellungen, Zulauf, Bestellhistorie und Lieferanten einsehen; Bestell-PDF'
@@ -130,6 +125,22 @@ export const rechteBeschreibungen = [
 				desc: 'Im Wareneingang die eingetroffenen Positionen einbuchen; die Exemplare kommen in den Bestand und ins Zugangsbuch'
 			},
 			{
+				key: 'view_graduates',
+				label: 'Abgängerliste einsehen',
+				desc: 'Abgängerliste mit ausstehenden Büchern einsehen und als PDF ausgeben'
+			}
+		]
+	},
+	{
+		category: 'Anfragen',
+		icon: 'inbox',
+		items: [
+			{
+				key: 'manage_vormerkungen',
+				label: 'Reservierungen verwalten',
+				desc: 'Warteliste eines Titels einsehen und Reservierungen der Schüler löschen, zusammen mit „Leserdatei anzeigen“ auch für Schüler reservieren. Öffnet den Menüpunkt „Anfragen“ mit den Büchern, die für Schüler zurückzulegen sind, und denen, die zurück ins Regal können. Zeigt nur Name und Klasse, als enges Theken-Recht für Helfer zuschaltbar.'
+			},
+			{
 				key: 'handle_requests',
 				label: 'Klassensätze bereitstellen',
 				desc: 'Die Klassensatz-Reservierungen der Lehrkräfte sehen und als bereitgestellt abhaken; die Lehrkraft bekommt dabei eine Mail. Öffnet den Menüpunkt „Anfragen“ mit dieser Liste.'
@@ -138,11 +149,6 @@ export const rechteBeschreibungen = [
 				key: 'handle_reports',
 				label: 'Meldungen erledigen',
 				desc: 'Die Meldungen der Lehrkräfte aus „Mein Portal“ sehen und abhaken; die Lehrkraft bekommt dabei eine Mail. Öffnet den Menüpunkt „Anfragen“ mit dieser Liste.'
-			},
-			{
-				key: 'view_graduates',
-				label: 'Abgängerliste einsehen',
-				desc: 'Abgängerliste mit ausstehenden Büchern einsehen und als PDF ausgeben'
 			}
 		]
 	},
