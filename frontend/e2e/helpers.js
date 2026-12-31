@@ -47,6 +47,18 @@ export async function uiLogin(page, asEmail = ADMIN_EMAIL) {
 }
 
 /**
+ * Wartet nach Anmeldung und Entsperren auf die Fristen der Sperre: Mit ihnen beginnt die Uhr von vorn. Springt
+ * sie, solange nur der Kopf der Antwort da ist und nicht ihr Inhalt, wird die Sperre nicht fällig.
+ * @param {import('@playwright/test').Page} page
+ */
+export async function fristenGelesen(page) {
+	const antwort = await page.waitForResponse(
+		(r) => new URL(r.url()).pathname === '/api/einstellungen/sitzung'
+	);
+	await antwort.finished();
+}
+
+/**
  * Die Kennung der Anmeldung dieses Browsers, aus dem Token im Cookie. Damit sperrt, altert oder
  * beendet ein Test nur die eigene Anmeldung: Andere Tests laufen mit demselben Konto daneben.
  * @param {import('@playwright/test').Page} page

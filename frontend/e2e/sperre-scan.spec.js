@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, scanneWieScanner, ADMIN_EMAIL, ADMIN_PASSWORD } from './helpers.js';
+import {
+	uiLogin,
+	fristenGelesen,
+	scanneWieScanner,
+	ADMIN_EMAIL,
+	ADMIN_PASSWORD
+} from './helpers.js';
 import {
 	legeBuecherAn,
 	legeSchuelerAn,
@@ -34,18 +40,6 @@ async function tippe(page, ...nummern) {
 		await page.keyboard.press('Enter');
 		await expect(page.locator('#omnibox-input')).toHaveValue('');
 	}
-}
-
-/**
- * Wartet nach Anmeldung und Entsperren auf die Fristen der Sperre: Mit ihnen beginnt die Uhr von vorn. Springt
- * sie, solange nur der Kopf der Antwort da ist und nicht ihr Inhalt, wird die Sperre nicht fällig.
- * @param {import('@playwright/test').Page} page
- */
-async function fristenGelesen(page) {
-	const antwort = await page.waitForResponse(
-		(r) => new URL(r.url()).pathname === '/api/einstellungen/sitzung'
-	);
-	await antwort.finished();
 }
 
 test('Sperrbildschirm: ein Scan geht nicht als Passwort zum Server und drückt keinen Knopf', async ({

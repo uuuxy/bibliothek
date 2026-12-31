@@ -1,5 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, uniqueSuffix, ADMIN_EMAIL, ADMIN_PASSWORD, menuepunkt } from './helpers.js';
+import {
+	uiLogin,
+	fristenGelesen,
+	uniqueSuffix,
+	ADMIN_EMAIL,
+	ADMIN_PASSWORD,
+	menuepunkt
+} from './helpers.js';
 
 // Abmelden verwirft, was in einer Maske ungespeichert steht. Vorher fragt die Anwendung, in der
 // Seitenleiste wie am Sperrbildschirm („Abmelden und als andere Person anmelden"); dort fragt der
@@ -14,9 +21,7 @@ const rueckfrage = (page) => page.getByRole('dialog', { name: 'Ungespeicherte Ä
  * @param {import('@playwright/test').Page} page */
 async function anmeldenMitUhr(page) {
 	await page.clock.install();
-	const fristen = page.waitForResponse(
-		(r) => new URL(r.url()).pathname === '/api/einstellungen/sitzung'
-	);
+	const fristen = fristenGelesen(page);
 	await uiLogin(page);
 	await fristen;
 }
@@ -97,11 +102,13 @@ test('der Sperrbildschirm fragt vor dem Abmelden, wenn dahinter etwas ungespeich
 	await expect(page.getByTestId('sperrbildschirm')).toBeVisible();
 
 	await page.locator('#sperre-passwort').fill(ADMIN_PASSWORD);
+	const fristen = fristenGelesen(page);
 	await page.getByRole('button', { name: 'Entsperren' }).click();
 	// Erst wenn die Sperre weg ist, läuft ihre Uhr wieder (#schliesseAuf). Wer vorher vorspult,
 	// spult ins Leere: Die Antwort des Servers plant die 15 Minuten danach von vorn.
 	await expect(page.getByTestId('sperrbildschirm')).toHaveCount(0);
 	await expect(page.locator('#buch-titel'), 'die Eingabe steht noch').toHaveValue(TITEL);
+	await fristen;
 
 	await sperre(page);
 	await abmeldenAmSperrbildschirm(page).click();

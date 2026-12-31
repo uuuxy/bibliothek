@@ -28,15 +28,20 @@ function folien(stand) {
 	};
 }
 
+/** Bis zum nächsten Folienwechsel und bis zum Neuversuch nach einem Fehlstart (monitorTakt.svelte.js). */
+const FOLIE = '00:15';
+const NEUVERSUCH = '00:31';
+
 /**
- * Wechselt die Folie, bis der nachgeladene Stand da ist: Liest die Seite die Antwort erst nach dem
- * Vorspulen, gilt er einen Wechsel später. Die Regel selbst prüft monitorTakt.test.js.
+ * Spult vor, bis der neue Stand da ist: Liest die Seite die Antwort erst nach dem Vorspulen, gilt er einen
+ * Schritt später. Dass ein Schritt genügt, prüft monitorTakt.test.js.
  * @param {import('@playwright/test').Page} page
+ * @param {string} schritt
  * @param {() => Promise<void>} istDa
  */
-async function wechsleBis(page, istDa) {
+async function spuleBis(page, schritt, istDa) {
 	await expect(async () => {
-		await page.clock.fastForward('00:15');
+		await page.clock.fastForward(schritt);
 		await istDa();
 	}).toPass({ timeout: 10_000 });
 }
@@ -67,8 +72,9 @@ test('Monitor: ohne Login, holt sich nach gescheitertem Start die Daten und läd
 	await expect.poll(() => abrufe).toBe(1);
 
 	// 1. Nach dem Fehlstart kommt von selbst ein zweiter Versuch — und dann Inhalt.
-	await page.clock.fastForward('00:31');
-	await expect(page.getByText('Erster Stand').first()).toBeVisible();
+	await spuleBis(page, NEUVERSUCH, () =>
+		expect(page.getByText('Erster Stand').first()).toBeVisible({ timeout: 1000 })
+	);
 	expect(abrufe, 'Neuversuch nach dem Fehlstart').toBe(2);
 
 	// 2. Fünf Minuten später wird nachgeladen; der neue Stand erscheint mit dem nächsten
@@ -77,7 +83,7 @@ test('Monitor: ohne Login, holt sich nach gescheitertem Start die Daten und läd
 	await page.clock.fastForward('05:00');
 	await dritterAbruf;
 	expect(abrufe, 'Nachladen im Fünf-Minuten-Takt').toBe(3);
-	await wechsleBis(page, () =>
+	await spuleBis(page, FOLIE, () =>
 		expect(page.getByText('Zweiter Stand').first()).toBeVisible({ timeout: 1000 })
 	);
 });
@@ -174,7 +180,7 @@ test('Monitor: Am Tag des LMF-Plans steht die Folie „Heute" vorn, in Fernsehgr
 	const abruf = page.waitForResponse('**/api/monitor/slides');
 	await page.clock.fastForward('04:00');
 	await abruf;
-	await wechsleBis(page, () =>
+	await spuleBis(page, FOLIE, () =>
 		expect(page.getByRole('button', { name: /anzeigen$/ })).toHaveCount(3, { timeout: 1000 })
 	);
 	await expect(page.getByRole('button', { name: /^Heute/ })).toHaveCount(0);

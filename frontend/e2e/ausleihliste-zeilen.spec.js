@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, seedSQL, navigationSteht } from './helpers.js';
+import { uiLogin, fristenGelesen, seedSQL, navigationSteht } from './helpers.js';
 
 // Die Ausleihliste der Akte: eine Zeile je Buch, und der Titel ist auch im Fenster von
 // 1280 px zu lesen. Ein Schüler hat acht bis achtzehn Lernmittel; trägt jede Zeile Marke,
@@ -213,9 +213,7 @@ test.describe.serial('Leserakte: Ausleihliste', () => {
 		page
 	}) => {
 		await page.clock.install();
-		const fristen = page.waitForResponse(
-			(r) => new URL(r.url()).pathname === '/api/einstellungen/sitzung'
-		);
+		const fristen = fristenGelesen(page);
 		await uiLogin(page);
 		await fristen;
 		await expect

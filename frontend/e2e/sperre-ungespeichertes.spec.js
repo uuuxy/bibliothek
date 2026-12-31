@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, seedSQL, querySQL, uniqueSuffix, ADMIN_PASSWORD, menuepunkt } from './helpers.js';
+import {
+	uiLogin,
+	fristenGelesen,
+	seedSQL,
+	querySQL,
+	uniqueSuffix,
+	ADMIN_PASSWORD,
+	menuepunkt
+} from './helpers.js';
 
 // Hinter dem Sperrbildschirm bleibt die Anwendung stehen, ausgeblendet und träge: Was getippt
 // und nicht gespeichert war, steht nach dem Aufschließen noch da. Gesperrt zeigt die
@@ -14,9 +22,7 @@ const TITEL = `Sperrprobe ${s}`;
  * @param {import('@playwright/test').Page} page */
 async function anmelden(page) {
 	await page.clock.install();
-	const fristen = page.waitForResponse(
-		(r) => new URL(r.url()).pathname === '/api/einstellungen/sitzung'
-	);
+	const fristen = fristenGelesen(page);
 	await uiLogin(page);
 	await fristen;
 	// Ohne Neuladen in die Titel-Verwaltung: Ein Neuladen stellte die Uhr der Sperre neu.
