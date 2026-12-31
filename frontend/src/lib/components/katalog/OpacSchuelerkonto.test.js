@@ -180,7 +180,7 @@ const meldeAb = (seite) => fireEvent.click(seite.getByRole('button', { name: 'Ab
 async function meldeVorDerAntwortAb(seite, spaet, davor) {
 	await oeffneSuche(seite);
 	const antworte = haltAuf('vormerken');
-	await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
+	await fireEvent.click(seite.getByRole('button', { name: 'Tschick reservieren' }));
 	await meldeAb(seite);
 	await davor?.();
 	await antworte(spaet);
@@ -191,7 +191,7 @@ const zeilen = (seite) =>
 	seite.getAllByRole('listitem').map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
 
 describe('Katalog ohne Schülerkonto', () => {
-	it('bleibt offen: keine Anmeldung, keine Reiter, kein „Vormerken“, der Hinweis zum Datenschutz', async () => {
+	it('bleibt offen: keine Anmeldung, keine Reiter, kein „Reservieren“, der Hinweis zum Datenschutz', async () => {
 		server.konto = false;
 		const seite = render(OpacSuche);
 		await seite.findByText('Testschule');
@@ -199,7 +199,7 @@ describe('Katalog ohne Schülerkonto', () => {
 
 		expect(seite.queryByLabelText('Benutzername')).toBeNull();
 		expect(seite.queryByRole('tab')).toBeNull();
-		expect(seite.queryByRole('button', { name: /vormerken/i })).toBeNull();
+		expect(seite.queryByRole('button', { name: /reservieren/i })).toBeNull();
 		expect(seite.getByText('Öffentlicher Medienkatalog')).toBeTruthy();
 		expect(seite.getByText('DSGVO-konform · Keine Namen sichtbar')).toBeTruthy();
 	});
@@ -387,7 +387,7 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 			'K Krabat Zurück bis 03.02.2020 Überfällig',
 			'Tablet 3 Zurück bis 04.05.2099'
 		]);
-		expect(seite.queryByText('Vorgemerkt')).toBeNull();
+		expect(seite.queryByText('Reserviert')).toBeNull();
 	});
 
 	it.each(['Bücher suchen', 'Deine Ausleihen'])(
@@ -423,7 +423,7 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		];
 		const seite = await oeffneKatalog();
 		await oeffneAusleihen(seite);
-		await fireEvent.click(seite.getByRole('button', { name: 'Vormerkung löschen' }));
+		await fireEvent.click(seite.getByRole('button', { name: 'Reservierung löschen' }));
 		await waitFor(() => expect(bestaetigungStore.anfrage).toBeTruthy());
 		await verlasseSeite();
 
@@ -442,7 +442,7 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 			const seite = await oeffneKatalog();
 			await oeffneSuche(seite);
 			const antworteDemVorigen = haltAuf('vormerken');
-			const knopf = () => seite.getByRole('button', { name: 'Tschick vormerken' });
+			const knopf = () => seite.getByRole('button', { name: 'Tschick reservieren' });
 			await fireEvent.click(knopf());
 			await gehe(seite);
 
@@ -454,22 +454,22 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 			expect(meldung()).toBeUndefined();
 			expect(knopf()).toHaveProperty('disabled', true);
 			await antworte(antwort({}, 201));
-			await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
+			await waitFor(() => expect(meldung()).toBe('Reserviert für Mia Muster'));
 		}
 	);
 
 	it('nimmt beim Verlassen der Seite die Meldung mit dem Namen weg, auch eine verspätete', async () => {
 		const seite = await oeffneKatalog();
 		await oeffneSuche(seite);
-		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
-		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
+		await fireEvent.click(seite.getByRole('button', { name: 'Tschick reservieren' }));
+		await waitFor(() => expect(meldung()).toBe('Reserviert für Mia Muster'));
 		await verlasseSeite();
 		expect(meldung()).toBeUndefined();
 
 		server.vormerkungen = [];
 		await oeffneSuche(seite);
 		const antworte = haltAuf('vormerken');
-		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
+		await fireEvent.click(seite.getByRole('button', { name: 'Tschick reservieren' }));
 		await verlasseSeite();
 		await antworte(antwort({}, 201));
 		expect(meldung()).toBeUndefined();
@@ -479,10 +479,10 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		const seite = await oeffneKatalog();
 		await oeffneSuche(seite);
 		server.laden = () => antwort({ error: 'Nicht erreichbar' }, 503);
-		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
+		await fireEvent.click(seite.getByRole('button', { name: 'Tschick reservieren' }));
 		await waitFor(() =>
 			expect(snackbars.toasts.map((t) => t.message)).toContain(
-				'Vorgemerkt, die Liste konnte nicht neu geladen werden'
+				'Reserviert, die Liste konnte nicht neu geladen werden'
 			)
 		);
 	});
@@ -491,8 +491,8 @@ describe('Katalog mit Schülerkonto: Deine Ausleihen', () => {
 		const seite = await oeffneKatalog();
 		await oeffneSuche(seite);
 		const antworte = haltAuf('laden');
-		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
-		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
+		await fireEvent.click(seite.getByRole('button', { name: 'Tschick reservieren' }));
+		await waitFor(() => expect(meldung()).toBe('Reserviert für Mia Muster'));
 		await verlasseSeite();
 		await antworte(antwort({ error: 'Nicht erreichbar' }, 503));
 		expect(meldung()).toBeUndefined();
@@ -523,12 +523,12 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		expect(stand('Momo')).toContain('Verfügbar');
 		expect(stand('Tschick')).toContain('Ausgeliehen');
 		expect(stand('Atlas')).toContain('Nicht ausleihbar');
-		expect(seite.queryByRole('button', { name: 'Atlas vormerken' })).toBeNull();
+		expect(seite.queryByRole('button', { name: 'Atlas reservieren' })).toBeNull();
 	});
 
 	// Das einzige Exemplar steht im Regal und ist für ein anderes Kind zurückzulegen: Verliehen ist
 	// nichts, und wer sich anstellt, bekommt es danach.
-	it('nennt ein Buch „Vorgemerkt“, von dem alles für andere zurückliegt, und nimmt an', async () => {
+	it('nennt ein Buch „Reserviert“, von dem alles für andere zurückliegt, und nimmt an', async () => {
 		server.treffer = [
 			{ ...TREFFER[1], vormerkbar: true, vorgemerkt: true },
 			{ ...TREFFER[0], vorgemerkt: false }
@@ -538,17 +538,17 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		const karte = /** @type {HTMLElement} */ (
 			seite.getByRole('heading', { name: 'Tschick' }).parentElement?.parentElement
 		);
-		expect(within(karte).getByText('Vorgemerkt')).toBeTruthy();
+		expect(within(karte).getByText('Reserviert')).toBeTruthy();
 		expect(within(karte).queryByText('Ausgeliehen')).toBeNull();
-		expect(within(karte).getByRole('button', { name: 'Tschick vormerken' })).toBeTruthy();
+		expect(within(karte).getByRole('button', { name: 'Tschick reservieren' })).toBeTruthy();
 	});
 
 	it('bietet es auch an, wenn das Buch im Regal steht', async () => {
 		const seite = await oeffneKatalog();
 		await oeffneSuche(seite);
-		expect(seite.getAllByRole('button', { name: /vormerken/ }).map((k) => k.ariaLabel)).toEqual([
-			'Momo vormerken',
-			'Tschick vormerken'
+		expect(seite.getAllByRole('button', { name: /reservieren/ }).map((k) => k.ariaLabel)).toEqual([
+			'Momo reservieren',
+			'Tschick reservieren'
 		]);
 	});
 
@@ -556,11 +556,11 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		server.treffer = TREFFER.slice(1);
 		const seite = await oeffneKatalog();
 		await oeffneSuche(seite);
-		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
+		await fireEvent.click(seite.getByRole('button', { name: 'Tschick reservieren' }));
 
-		await waitFor(() => expect(meldung()).toBe('Vorgemerkt für Mia Muster'));
-		await seite.findByText('Vorgemerkt');
-		expect(seite.queryByRole('button', { name: /vormerken/ })).toBeNull();
+		await waitFor(() => expect(meldung()).toBe('Reserviert für Mia Muster'));
+		await seite.findByText('Reserviert');
+		expect(seite.queryByRole('button', { name: /reservieren/ })).toBeNull();
 		await waehle(seite, 'Deine Ausleihen');
 		expect(zeilen(seite)[0]).toBe('T Tschick Wartet seit: 01.12.2026');
 		expect(anfragen('POST')).toHaveLength(1);
@@ -571,10 +571,10 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		await oeffneSuche(seite);
 		const grund = 'Dieses Buch hast du schon ausgeliehen';
 		server.vormerken = () => antwort({ error: grund }, 409);
-		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
+		await fireEvent.click(seite.getByRole('button', { name: 'Tschick reservieren' }));
 
 		await waitFor(() => expect(meldung()).toBe(grund));
-		const nochmal = seite.getByRole('button', { name: 'Tschick vormerken' });
+		const nochmal = seite.getByRole('button', { name: 'Tschick reservieren' });
 		await waitFor(() => expect(nochmal).toHaveProperty('disabled', false));
 	});
 
@@ -583,7 +583,7 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		const seite = await oeffneKatalog();
 		await oeffneSuche(seite);
 		const knopf = (/** @type {string} */ titel) =>
-			seite.queryByRole('button', { name: `${titel} vormerken` });
+			seite.queryByRole('button', { name: `${titel} reservieren` });
 		const klicke = (/** @type {string} */ titel) =>
 			fireEvent.click(/** @type {HTMLElement} */ (knopf(titel)));
 
@@ -608,7 +608,7 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		const seite = await oeffneKatalog();
 		await oeffneSuche(seite);
 		server.tokenGilt = false;
-		await fireEvent.click(seite.getByRole('button', { name: 'Tschick vormerken' }));
+		await fireEvent.click(seite.getByRole('button', { name: 'Tschick reservieren' }));
 		expect((await seite.findByRole('alert')).textContent?.trim()).toBe(
 			'Du bist abgemeldet. Melde dich bitte neu an.'
 		);
@@ -645,7 +645,7 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 	it('sagt nach dem Abmelden noch, für wen vorgemerkt ist, und zeigt dem Nächsten keinen Fehler', async () => {
 		const seite = await oeffneKatalog();
 		await meldeVorDerAntwortAb(seite, antwort({}, 201));
-		expect(meldung()).toBe('Vorgemerkt für Mia Muster');
+		expect(meldung()).toBe('Reserviert für Mia Muster');
 		expect(seite.queryByRole('alert')).toBeNull();
 	});
 
@@ -664,7 +664,7 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		await oeffneSuche(seite);
 
 		expect(seite.getByText('Abholbereit bis: 22.12.2026')).toBeTruthy();
-		expect(seite.queryByRole('button', { name: 'Tschick vormerken' })).toBeNull();
+		expect(seite.queryByRole('button', { name: 'Tschick reservieren' })).toBeNull();
 	});
 
 	it('zeigt, was bereitliegt, und löscht nach der Rückfrage', async () => {
@@ -686,7 +686,7 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		);
 
 		const loesche = async () => {
-			await fireEvent.click(within(zeile).getByRole('button', { name: 'Vormerkung löschen' }));
+			await fireEvent.click(within(zeile).getByRole('button', { name: 'Reservierung löschen' }));
 			await waitFor(() => expect(bestaetigungStore.anfrage).toBeTruthy());
 		};
 		await loesche();
@@ -694,10 +694,10 @@ describe('Katalog mit Schülerkonto: Vormerken', () => {
 		await waitFor(() => expect(bestaetigungStore.anfrage).toBeNull());
 		expect(anfragen('DELETE')).toHaveLength(0);
 
-		within(zeile).getByRole('button', { name: 'Vormerkung löschen' }).focus();
+		within(zeile).getByRole('button', { name: 'Reservierung löschen' }).focus();
 		await loesche();
 		bestaetigungStore.antworten(true);
-		await waitFor(() => expect(meldung()).toBe('Vormerkung gelöscht'));
+		await waitFor(() => expect(meldung()).toBe('Reservierung gelöscht'));
 		expect(anfragen('DELETE').map(([url]) => url)).toEqual([`${KONTO}/vormerkungen/v1`]);
 		expect(seite.queryByText('Tschick')).toBeNull();
 		expect(document.activeElement, 'der Fokus bleibt auf der Seite').not.toBe(document.body);

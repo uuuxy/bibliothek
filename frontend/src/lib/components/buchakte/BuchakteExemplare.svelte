@@ -58,7 +58,7 @@
 		for (const ex of exemplare) gewaehlteExemplare.add(ex.id);
 	}
 
-	// Eins im Regal heißt „Vorgemerkt“ erst, wenn für andere keins übrig ist (exemplarStatus).
+	// Eins im Regal heißt „Reserviert“ erst, wenn für andere keins übrig ist (exemplarStatus).
 	const alleVorgemerkt = $derived(exemplarZahlen(exemplare).verfuegbar === 0);
 
 	const nenneAbholfach = erzeugeAbholfachHinweis();

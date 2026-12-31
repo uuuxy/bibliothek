@@ -38,7 +38,7 @@ var dsgvoVorgaenge = map[dsgvoVorgangsArt]string{
 	{"schadensfaelle", "ZAHLUNG", ""}:                                         "Forderung bezahlt",
 	{"schadensersatz_bescheide", "UPDATE", ""}:                                "Buch oder Gerät nach der Übergabe des Bescheids zurückgegeben",
 	{"schadensfaelle", "DELETE", repository.ProtokollAktionTitelMitForderung}: "Titel gelöscht, während eine Forderung offen war",
-	{"vormerkungen", "DELETE", repository.ProtokollAktionTitelMitBezug}:       "Titel gelöscht, während eine Vormerkung offen war",
+	{"vormerkungen", "DELETE", repository.ProtokollAktionTitelMitBezug}:       "Titel gelöscht, während eine Reservierung offen war",
 }
 
 // dsgvoProgrammSaetze sind die Sätze, die das Programm als kontext an einen dieser Vorgänge

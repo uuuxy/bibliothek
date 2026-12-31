@@ -2115,7 +2115,7 @@
 			}
 		},
 		"staende": [
-			[0, 0, "s0", "Schüler vormerken", "unten"],
+			[0, 0, "s0", "Für Schüler reservieren", "unten"],
 			[1, 1, "s1", "Suchen", "unten"],
 			[2, 2, "s2", "Auswählen", "oben"],
 			[-1, 3, "", "", ""]
@@ -2343,10 +2343,10 @@
 			[0, 0, "s0", "Benutzername und Passwort", "unten"],
 			[0, 1, "s1", "Anmelden", "unten"],
 			[1, 2, "s2", "Buch suchen", "unten"],
-			[2, 3, "s3", "Vormerken", "unten"],
+			[2, 3, "s3", "Reservieren", "unten"],
 			[-1, 4, "", "", ""]
 		],
-		"ende": "Das Buch ist vorgemerkt. Es steht auch unter „Deine Ausleihen“."
+		"ende": "Das Buch ist reserviert. Es steht auch unter „Deine Ausleihen“."
 	},
 	"buecherstapel": {
 		"b": 1116,

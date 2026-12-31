@@ -4,7 +4,7 @@
 /** @type {{ id: string, label: string, recht: string }[]} */
 export const ANFRAGEN_REITER = [
 	// GET /api/vormerkungen/zuruecklegen, GET /api/vormerkungen/nicht-abgeholt
-	{ id: 'vormerkungen', label: 'Vormerkungen', recht: 'manage_vormerkungen' },
+	{ id: 'vormerkungen', label: 'Reservierungen', recht: 'manage_vormerkungen' },
 	// GET /api/reservierungen/klassensatz
 	{ id: 'klassensaetze', label: 'Klassensätze', recht: 'handle_requests' },
 	// GET /api/anliegen/offen

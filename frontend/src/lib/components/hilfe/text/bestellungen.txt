@@ -39,7 +39,7 @@
 3. Klick in der Meldung auf „Etiketten drucken“. Buchst du mehrmals nacheinander ein, genügt das nach dem letzten Mal.
 - Auswahl aufheben: Nimmt alle Kästchen weg.
 ! Von einem Titel ist erst ein Teil da: Das Kästchen bucht immer alle ein. Kleben die Etiketten schon auf den Büchern, scann die angekommenen an der Theke: Sie meldet „Buch reaktiviert“, und der Rest bleibt in der Liste.
-! Ins Abholfach legen: Ein eingebuchtes Buch ist vorgemerkt. Leg es ins Abholfach und klick auf „Verstanden“.
+! Ins Abholfach legen: Ein eingebuchtes Buch ist reserviert. Leg es ins Abholfach und klick auf „Verstanden“.
 * Was nicht eingebucht ist, steht in keinem Bestandsnachweis.
 ## Bestelltes Buch kommt nicht | Bestellungen › Bestellhistorie › Zeile anklicken | view_orders+view_books+delete_copies
 ~ Bestellung stornieren, Stornierung, storniert, abbestellen, vergriffen, nicht lieferbar, Liefertermin, November

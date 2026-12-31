@@ -18,9 +18,9 @@ describe('snackbars', () => {
 	it('eine neue Meldung ersetzt die stehende, auch eine mit Folgehandlung', () => {
 		snackbars.addToast('Eingebucht.', 'success', { label: 'Etiketten drucken', onClick: () => {} });
 		snackbars.addToast('„Tintenherz" ausgeliehen.', 'success');
-		snackbars.addToast('Das Buch ist vorgemerkt.', 'warning');
+		snackbars.addToast('Das Buch ist reserviert.', 'warning');
 
-		expect(snackbars.toasts.map((t) => t.message)).toEqual(['Das Buch ist vorgemerkt.']);
+		expect(snackbars.toasts.map((t) => t.message)).toEqual(['Das Buch ist reserviert.']);
 	});
 
 	it('entfernt jede Meldung nach 5 Sekunden von selbst', () => {

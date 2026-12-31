@@ -114,7 +114,7 @@
 		<p>
 			Mit dem Schülerkonto beginnt der Katalog mit der Anmeldung. Wer dort die Zugangsdaten vom
 			Schulportal eingibt, sucht, sieht unter „Deine Ausleihen“ die eigenen Bücher mit dem Tag der
-			Rückgabe und merkt Bücher vor, höchstens so viele, wie „Max. Ausleihen“ erlaubt. Steht das
+			Rückgabe und reserviert Bücher, höchstens so viele, wie „Max. Ausleihen“ erlaubt. Steht das
 			Buch im Regal, holt es die Bibliothek und legt es ins Abholfach; was zu holen ist, steht unter
 			„Anfragen“. Ist es verliehen, wartet das Kind auf das nächste, das zurückkommt. Die Leserakte
 			findet das Programm über Name und Klasse; passt keine eindeutig, bittet es in die Bibliothek.
@@ -122,7 +122,7 @@
 		</p>
 		<p>
 			Ihre Bücher verlängern Schüler dort selbst, so oft und um so viele Tage, wie hier eingetragen,
-			gerechnet ab der bisherigen Frist. Das geht nicht, wenn ein anderes Kind das Buch vorgemerkt
+			gerechnet ab der bisherigen Frist. Das geht nicht, wenn ein anderes Kind das Buch reserviert
 			hat und keins im Regal steht oder wenn es schon überfällig ist, und nie bei Schulbüchern,
 			Geräten und gesperrten Schülern. Jede Verlängerung zählt, auch eine an der Theke. Die Theke
 			selbst verlängert ohne Obergrenze und um die Leihfrist.

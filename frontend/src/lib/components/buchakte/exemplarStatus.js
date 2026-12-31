@@ -10,7 +10,7 @@
  * (M3, Color roles: „Use error roles to communicate error states"). Ein Exemplar im Abholfach
  * ist nicht verliehen und trotzdem nicht verfügbar, wie im Katalog.
  *
- * Merkt ein Schüler den Titel vor, legt die Bibliothek irgendein Exemplar für ihn zurück. „Vorgemerkt“
+ * Merkt ein Schüler den Titel vor, legt die Bibliothek irgendein Exemplar für ihn zurück. „Reserviert“
  * heißt eins im Regal deshalb erst, wenn für andere keins übrig ist (alleVorgemerkt); sonst suchte
  * jemand genau diese Nummer.
  *
@@ -25,7 +25,7 @@ export function exemplarStatus(ex, alleVorgemerkt = false) {
 	if (!ex.ist_ausleihbar) return { ton: 'fehler', text: 'Gesperrt' };
 	if (!ex.ist_verfuegbar) return { ton: 'warten', text: 'Ausgeliehen' };
 	if (ex.im_abholfach) return { ton: 'warten', text: 'Im Abholfach' };
-	if (alleVorgemerkt) return { ton: 'warten', text: 'Vorgemerkt' };
+	if (alleVorgemerkt) return { ton: 'warten', text: 'Reserviert' };
 	return { ton: 'erfolg', text: 'Verfügbar' };
 }
 

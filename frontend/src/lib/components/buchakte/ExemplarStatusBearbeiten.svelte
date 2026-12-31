@@ -12,7 +12,7 @@
 
 	const STATUS = [
 		{ value: 'Verfügbar', label: 'Verfügbar' },
-		{ value: 'Gesperrt', label: 'Gesperrt', zusatz: 'defekt oder reserviert' },
+		{ value: 'Gesperrt', label: 'Gesperrt', zusatz: 'defekt oder nicht für die Ausleihe' },
 		{ value: 'Verloren', label: 'Verloren' }
 	];
 

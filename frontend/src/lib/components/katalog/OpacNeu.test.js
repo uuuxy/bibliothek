@@ -136,7 +136,7 @@ describe('Katalog, solange niemand sucht', () => {
 		server.neu = () => antwort([buch('Momo', { verfuegbar: 0, vormerkbar: true })]);
 		const offen = await oeffne();
 		expect(ueberschriften(offen)).toEqual(['Neu eingetroffen', 'Momo']);
-		expect(offen.queryByRole('button', { name: 'Momo vormerken' })).toBeNull();
+		expect(offen.queryByRole('button', { name: 'Momo reservieren' })).toBeNull();
 		offen.unmount();
 
 		server.konto = true;
@@ -146,7 +146,7 @@ describe('Katalog, solange niemand sucht', () => {
 		await fireEvent.click(seite.getByRole('button', { name: 'Anmelden' }));
 		await warte();
 		expect(ueberschriften(seite)).toEqual(['Neu eingetroffen', 'Momo']);
-		expect(seite.getByRole('button', { name: 'Momo vormerken' })).toBeTruthy();
+		expect(seite.getByRole('button', { name: 'Momo reservieren' })).toBeTruthy();
 	});
 
 	it('nennt am verliehenen Buch den Tag, an dem es zurück sein soll', async () => {

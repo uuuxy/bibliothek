@@ -53,7 +53,7 @@ func TestDSGVOVorgang(t *testing.T) {
 			`{"action":"titel_geloescht_mit_offener_forderung"}`, "Titel gelöscht, während eine Forderung offen war, automatisch"},
 		{"Titel gelöscht bei offener Vormerkung",
 			ProtokollEintrag{Tabelle: "vormerkungen", Aktion: "DELETE", Akteur: "SYSTEM", Kontext: satz("Titel gelöscht, eine Vormerkung stand noch offen")},
-			`{"action":"titel_geloescht_mit_offenem_bezug"}`, "Titel gelöscht, während eine Vormerkung offen war, automatisch"},
+			`{"action":"titel_geloescht_mit_offenem_bezug"}`, "Titel gelöscht, während eine Reservierung offen war, automatisch"},
 		// Was das Blatt nicht kennt, bleibt stehen: Aktion, Tabelle, kontext, Akteur.
 		{"unbekannter Vorgang", ProtokollEintrag{Tabelle: "neue_tabelle", Aktion: "NEUE_AKTION", Akteur: "DIENST", Kontext: satz("neuer Satz")},
 			`{}`, "NEUE_AKTION (neue_tabelle): neuer Satz, DIENST"},

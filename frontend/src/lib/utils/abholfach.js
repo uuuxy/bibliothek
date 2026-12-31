@@ -5,7 +5,7 @@
  */
 export function abholfachSatz(fuer) {
 	const fuerWen = fuer ? ` für ${fuer}` : '';
-	return `Vorgemerkt${fuerWen}: nicht ins Regal stellen, ins Abholfach legen`;
+	return `Reserviert${fuerWen}: nicht ins Regal stellen, ins Abholfach legen`;
 }
 
 /**

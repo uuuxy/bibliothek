@@ -25,9 +25,9 @@ verweisen die §-Angaben hin.
   Bücher mit dem Tag der Rückgabe und verlängern sie selbst, so oft und um so viele Tage, wie es dort
   unter dem Schalter steht. Jede Verlängerung zählt, auch eine an der Theke; nicht verlängern lässt sich,
   worauf ein anderes Kind wartet und wovon keins im Regal steht, was überfällig ist, ein Schulbuch und ein
-  Gerät. In der Suche merken sie Bücher vor, auch wenn noch welche im Regal stehen, höchstens so viele, wie
+  Gerät. In der Suche reservieren sie Bücher, auch wenn noch welche im Regal stehen, höchstens so viele, wie
   _Max. Ausleihen_ erlaubt. Eine Nachricht bekommt das Kind nicht; „Abholbereit bis“ steht unter „Deine
-  Ausleihen“. Löscht es die Vormerkung, verschwindet sie von der Liste „Für Schüler zurücklegen“; liegt das
+  Ausleihen“. Löscht es die Reservierung, verschwindet sie von der Liste „Für Schüler zurücklegen“; liegt das
   Buch schon im Abholfach, steht es danach unter „Zurück ins Regal“. Lässt der Server den Katalog nur im
   Schulnetz zu, geht auch das Schülerkonto nur dort. (§16.4)
 - **Monitor** (`https://<schule>/monitor`): Buch des Monats hat die meisten Ausleihen in 30 Tagen.
@@ -110,7 +110,7 @@ _Ausleihe (Theke)_.
 - **Bücherliste:** Nach dem ersten Kästchen steht es an allen Karten, und ein Klick kreuzt an, statt
   die Akte zu öffnen. _Liste drucken_ nennt je Buch Titel, Autor, den Standort, wenn es nicht an
   seinem Platz nach der Signatur steht, und ob es zurzeit da, verliehen oder nicht ausleihbar (gesperrt
-  oder vorgemerkt) ist;
+  oder reserviert) ist;
   über der Liste stehen die Suchwörter (§13). Stehen Exemplare unter einer eigenen Signatur, steht das
   Buch auch dort, mit diesen Exemplaren.
 - **Themenliste:** Ein Thema ist ein Schlagwort. _Schlagwort hinzufügen_ in derselben Leiste gibt es
@@ -324,7 +324,7 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
 ## Inventur
 
 - Was während der Inventur an der Theke war oder neu dazukam, erwartet der Abschluss nicht. Ist ein
-  verliehenes Buch im Regal vorgemerkt, sagt der Scan „ins Abholfach legen“.
+  verliehenes Buch im Regal reserviert, sagt der Scan „ins Abholfach legen“.
 - _Verwerfen_ bucht nichts; der Bereich gilt dann nicht als geprüft (§6).
 - Laufen zwei Inventuren zugleich, etwa für die Jahrgänge 5 und 6, reicht für ein Buch, das zu beiden
   gehört, ein Scan in einer von ihnen; die zuerst abgeschlossene lässt sich deshalb erst löschen, wenn
@@ -432,7 +432,7 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   laut Rechnung und verschickt die Bestellmail. _Lieferungen einbuchen_ („Einbuchen“ im Wareneingang)
   und _Lieferanten verwalten_ sind eigene Rechte; wer nur das Paket auspackt, bucht ein, ohne bei
   Händlern zu bestellen.
-- **Anfragen:** _Für Schüler zurücklegen_ und _Zurück ins Regal_ hängen an _Vormerkungen verwalten_, die
+- **Anfragen:** _Für Schüler zurücklegen_ und _Zurück ins Regal_ hängen an _Reservierungen verwalten_, die
   Klassensätze an _Klassensätze bereitstellen_, die Meldungen an _Meldungen erledigen_. Wer nur eines davon
   hat, sieht unter _Anfragen_ nur diesen Reiter; _Bestellungen anzeigen_ öffnet keinen davon.
 - Die LDAP-Kennung eines Admin-Kontos ändert nur ein Admin, das eigene Anmeldeverfahren nur eine andere
@@ -493,7 +493,7 @@ zweiter dreht die Reihenfolge um; der Pfeil am Kopf zeigt, wonach sie steht. Ohn
 Reihenfolge der Seite, etwa die dringendsten zuerst. Ausweisnummer und Barcode ordnen nicht, sie
 findet die Suche. Im Zugangs- und Abgangsbuch ordnet nur das Datum, auf- oder absteigend, und bei den
 Büchern einer Signatur ordnen Signatur, Titel und Autor, nicht die beiden Zahlen. Wo die
-Reihenfolge selbst die Sache ist (Vormerkungen, LMF-Plan, Protokolle), ordnet kein Kopf. Ausdrucke
+Reihenfolge selbst die Sache ist (Reservierungen, LMF-Plan, Protokolle), ordnet kein Kopf. Ausdrucke
 behalten ihre eigene Ordnung: das Buch die seine, der Fehlbestand die Signatur. Die fehlenden
 Etiketten kommen in der Reihenfolge der Liste auf den Bogen, ebenso Ausweise als Karten; Etiketten
 aus der Leserdatei bleiben in der gewohnten Reihenfolge: Kollegium, Klasse, Name.

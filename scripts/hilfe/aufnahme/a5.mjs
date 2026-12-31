@@ -91,7 +91,7 @@ await t('schuelerkonto', async () => {
 	await eintragen(p); await knopf(p, 'Anmelden', 1200); await reiter(p, 'Deine Ausleihen');
 	// Die Überschriften so breit wie ihr Wort: Die Zahl steht dann neben dem Wort statt am rechten Rand bei „Abmelden“.
 	await p.evaluate(() => document.querySelectorAll('main h2').forEach((h) => (h.style.width = 'fit-content')));
-	await karte(p, 'schuelerkonto', { raum: p.locator('main'), bis: p.locator('main li').last(), rand: 40, ecken: { 'Deine Ausleihen': 'daneben', Abmelden: 'unten', Vorgemerkt: 'daneben', Ausgeliehen: 'daneben' } }); await frei(p);
+	await karte(p, 'schuelerkonto', { raum: p.locator('main'), bis: p.locator('main li').last(), rand: 40, ecken: { 'Deine Ausleihen': 'daneben', Abmelden: 'unten', Reserviert: 'daneben', Ausgeliehen: 'daneben' } }); await frei(p);
 });
 await t('selbstverlaengern', async () => {
 	const p = await katalog({ b: 1000, h: 760, scale: 1.5 }, []); const s = strecke(p, 'selbstverlaengern', { links: 0 }); await melde(p, s);
@@ -101,8 +101,8 @@ await t('selbstverlaengern', async () => {
 // Vor „opac“: Dort ist „Sternenfahrt“ verliehen, hier steht es noch im Regal.
 await t('selbstvormerken', async () => {
 	const p = await katalog({ b: 1000, h: 760, scale: 1.5 }, [], [wartet]); const s = strecke(p, 'selbstvormerken', { links: 0 }); await melde(p, s); const f = p.getByRole('searchbox').first(); await s.stand(2, p.locator('div:has(> input[type=search])').first(), 'Buch suchen'); await f.fill('Sternenfahrt'); await ruhe(p, 1500); console.log('  Treffer:', (await p.locator('main .grid > div').first().innerText()).replace(/\s+/g, ' '));
-	const v = p.getByRole('button', { name: 'Sternenfahrt vormerken' }); await s.stand(3, v, 'Vormerken'); await v.click(); await ruhe(p, 1500);
-	console.log('  Meldung:', await meldung(p)); await s.ende('Das Buch ist vorgemerkt. Es steht auch unter „Deine Ausleihen“.'); await frei(p);
+	const v = p.getByRole('button', { name: 'Sternenfahrt reservieren' }); await s.stand(3, v, 'Reservieren'); await v.click(); await ruhe(p, 1500);
+	console.log('  Meldung:', await meldung(p)); await s.ende('Das Buch ist reserviert. Es steht auch unter „Deine Ausleihen“.'); await frei(p);
 });
 // Von „Sternenfahrt“ ist nichts mehr da: Der Katalog nennt den Rückgabetag.
 const verleiheSternenfahrt = () => seedSQL("INSERT INTO ausleihen (exemplar_id, schueler_id, ausgeliehen_am, rueckgabe_frist) SELECT e.id, l.id, now() - interval '4 days', now() + interval '17 days' FROM buecher_exemplare e JOIN buecher_titel t ON t.id = e.titel_id JOIN leser l ON l.barcode_id = 'S-10010' WHERE t.titel = 'Sternenfahrt' AND NOT EXISTS (SELECT 1 FROM ausleihen a WHERE a.exemplar_id = e.id AND a.rueckgabe_am IS NULL)");

@@ -24,7 +24,7 @@
 			{@attach escapeSchliesst(() => (omniboxStore.vormerkungHinweis = null))}
 		>
 			<Icon name="notifications_active" groesse={48} class="text-error mx-auto mb-4 block" />
-			<h2 id="omnibox-vormerkung-titel" class="text-2xl text-error mb-2">Achtung! Vorgemerkt!</h2>
+			<h2 id="omnibox-vormerkung-titel" class="text-2xl text-error mb-2">Achtung! Reserviert!</h2>
 			<p class="text-on-surface-variant mb-2">Ein Leser wartet auf dieses Buch</p>
 			<p class="text-on-surface mb-6 text-body-large-emphasized">
 				Achtung: Exemplar nicht ins Regal stellen!
@@ -36,7 +36,7 @@
 				<p
 					class="bg-error-container text-on-error-container py-3 px-4 rounded-xl mb-6 text-body-large-emphasized"
 				>
-					Vorgemerkt für: {omniboxStore.vormerkungHinweis.user}
+					Reserviert für: {omniboxStore.vormerkungHinweis.user}
 				</p>
 			{/if}
 			<Button

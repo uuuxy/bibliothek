@@ -11,7 +11,7 @@ if (los('vorgemerkt')) {
 	const s = strecke('vorgemerkt', p);
 	await s.stand(1, feld(p), 'Buch scannen');
 	await scan(p, 'B-40025');
-	pruefe('Fenster', await alarmText(), /Achtung! Vorgemerkt! Ein Leser wartet auf dieses Buch Achtung: Exemplar nicht ins Regal stellen! „Sternenfahrt“ Vorgemerkt für: Nora Eiche, 07A Verstanden/);
+	pruefe('Fenster', await alarmText(), /Achtung! Reserviert! Ein Leser wartet auf dieses Buch Achtung: Exemplar nicht ins Regal stellen! „Sternenfahrt“ Reserviert für: Nora Eiche, 07A Verstanden/);
 	pruefe('Buch', bei('B-40025'), 'frei'); pruefe('Vormerkung', vorm(), /Nora abholbereit/);
 	await still(p);
 	await s.stand(2, alarm(p), 'Für wen ist es?', 'unten');
@@ -38,7 +38,7 @@ if (los('vorgemerkt')) {
 	// Gegenprobe: ein Scan bei offenem Fenster wird nicht gebucht, Escape schließt es
 	frisch(); await leihe(p, leser.finn, 'B-40025'); await leihe(p, leser.emma, 'B-40026'); await leihe(p, leser.ida, 'B-40027');
 	seedSQL("INSERT INTO vormerkungen (titel_id, schueler_id) SELECT t.id, l.id FROM buecher_titel t, leser l WHERE t.titel='Sternenfahrt' AND l.barcode_id='S-10007';");
-	await scan(p, 'B-40025'); await scan(p, 'B-40026'); pruefe('Scan bei offenem Fenster', `${bei('B-40026')} | Fenster: ${(await alarmText()).slice(0, 40)}`, /Emma .*Vorgemerkt/); await zu(p); pruefe('Escape schließt das Fenster', await alarm(p).count(), 0); await zu(p); await still(p);
+	await scan(p, 'B-40025'); await scan(p, 'B-40026'); pruefe('Scan bei offenem Fenster', `${bei('B-40026')} | Fenster: ${(await alarmText()).slice(0, 40)}`, /Emma .*Reserviert/); await zu(p); pruefe('Escape schließt das Fenster', await alarm(p).count(), 0); await zu(p); await still(p);
 }
 if (los('blockiert')) {
 	frisch(); seedSQL(`UPDATE leser SET is_manually_blocked = true, block_reason = 'Bücher mehrfach nicht zurückgegeben' WHERE barcode_id = 'S-10006';`);

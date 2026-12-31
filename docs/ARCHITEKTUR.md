@@ -2727,7 +2727,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Standort               | Wo ein Exemplar abweichend steht                                            | `buecher_exemplare.standort`                            |
 | Systematik             | Im Menü Signaturen und Fächer; in der bisherigen Bibliothekssoftware die Gruppen, aus denen die Signatur entsteht; im Code die Fächer, auch „Sachgruppe“ | `components/systematik/Systematik.svelte`, `internal/api/katalog/systematik.go` |
 | Theke                  | Der Arbeitsplatz mit Scanner; im Code und in der Adresse „kiosk“            | `components/omnibox/Omnibox.svelte`, `stores/thekeLeeren.js`                     |
-| Vormerkung             | Ein Schüler lässt sich ein Buch zurücklegen oder wartet auf das nächste     | `vormerkungen`, `internal/repository/vormerkung_nachruecken.go`                                          |
+| Vormerkung             | Ein Schüler lässt sich ein Buch zurücklegen oder wartet auf das nächste; auf dem Bildschirm „Reservierung“ | `vormerkungen`, `internal/repository/vormerkung_nachruecken.go`                                          |
 | Zugangsbuch            | Eingegangene Bücher je Halbjahr mit Lieferant                               | `internal/api/katalog/bestandsbuch.go`                  |
 
 ---

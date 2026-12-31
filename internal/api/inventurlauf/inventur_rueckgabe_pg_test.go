@@ -154,7 +154,7 @@ func TestScanVerbuchen_VerliehenesBuchWirdZurueckgebucht(t *testing.T) {
 		t.Errorf("Ausleihe nach dem Scan noch offen (%d)", n)
 	}
 	if len(antwort.Warnungen) != 2 || antwort.Warnungen[0] != hinweisZurueckgebucht ||
-		antwort.Warnungen[1] != "Vorgemerkt für Wartekind Test, 05B: nicht ins Regal stellen, ins Abholfach legen." {
+		antwort.Warnungen[1] != "Reserviert für Wartekind Test, 05B: nicht ins Regal stellen, ins Abholfach legen." {
 		t.Errorf("Hinweise %q, erwartet zurückgebucht und Abholfach für Wartekind", antwort.Warnungen)
 	}
 	if n := pgtest.ZaehleZeilen(t, pool, `SELECT count(*) FROM vormerkungen

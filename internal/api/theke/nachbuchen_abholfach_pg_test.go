@@ -55,7 +55,7 @@ func (w abholfachWelt) grund(t *testing.T, schluessel string) (ergebnis, grund s
 	return ergebnis, grund
 }
 
-const aufgabeAbholfach = "Vorgemerkt: nicht ins Regal stellen, ins Abholfach legen."
+const aufgabeAbholfach = "Reserviert: nicht ins Regal stellen, ins Abholfach legen."
 
 func TestNachbuchen_RueckgabeSagtWennEsInsAbholfachGehoert(t *testing.T) {
 	w := baueAbholfachWelt(t)

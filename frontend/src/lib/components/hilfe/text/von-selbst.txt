@@ -7,9 +7,9 @@
 - Rückgabedatum bei Schulbüchern: Der Donnerstag vor den Sommerferien, in der Oberstufe der 31. Juli. Hat die Klasse einen Termin im veröffentlichten LMF-Plan, gilt der. Ein Mehrjahresband ist erst in seinem letzten Jahr fällig.
 - Sperre: Ist ein Buch mehr als 14 Tage überfällig oder eine Forderung offen, hält das rote Fenster die nächste Ausleihe an. Schulbücher gehen trotzdem hinaus. Ist das Buch zurück oder die Forderung bezahlt, ist die Sperre weg. Die Tage sind einstellbar unter Einstellungen › Mahnwesen.
 - Höchstzahl: Ein Schüler hat höchstens fünf Bücher der Bücherei zugleich. Schulbücher zählen nicht. Einstellbar unter Einstellungen › Ausleihe & Fristen.
-- Vorgemerktes Buch: Kommt es zurück, wird es neu geliefert oder scannst du es aus dem Regal, sagt das Programm, für wen es ist. Es liegt drei Tage im Abholfach bereit, danach bekommt es der Nächste auf der Warteliste.
-- Vorgemerktes Buch im Regal: Steht unter Anfragen › Vormerkungen, bis es jemand zurücklegt. Auch ohne das gibt die Theke das letzte Exemplar niemand anderem. {manage_vormerkungen}
-- Nicht abgeholtes Buch: Steht unter Anfragen › Vormerkungen bei „Zurück ins Regal“, bis es jemand zurückstellt. Merkt es vorher ein anderes Kind vor, bleibt es gleich für dieses Kind im Abholfach. {manage_vormerkungen}
+- Reserviertes Buch: Kommt es zurück, wird es neu geliefert oder scannst du es aus dem Regal, sagt das Programm, für wen es ist. Es liegt drei Tage im Abholfach bereit, danach bekommt es der Nächste auf der Warteliste.
+- Reserviertes Buch im Regal: Steht unter Anfragen › Reservierungen, bis es jemand zurücklegt. Auch ohne das gibt die Theke das letzte Exemplar niemand anderem. {manage_vormerkungen}
+- Nicht abgeholtes Buch: Steht unter Anfragen › Reservierungen bei „Zurück ins Regal“, bis es jemand zurückstellt. Reserviert es vorher ein anderes Kind, bleibt es gleich für dieses Kind im Abholfach. {manage_vormerkungen}
 - Verlorenes Buch: Scannst du es, ist es wieder im Bestand, und eine unbezahlte Forderung ist storniert.
 - Ersatzbetrag: Das Programm rechnet ihn aus dem Preis und bei Schulbüchern auch aus dem Alter. Du kannst ihn ändern. {report_damage}
 - Hinweis am Buch: Trägt ein Buch einen Hinweis, zum Beispiel „1 CD hinten im Buch“, zeigt ihn die Theke beim Ausleihen und bei der Rückgabe.
@@ -23,7 +23,7 @@
 ## Leser und neues Schuljahr: was von selbst geschieht | Leserdatei | view_students
 ~ automatisch, Automatik, von allein, LUSD, Löschfrist
 @ kopf Das macht das Programm
-- Wer in der LUSD-Datei fehlt: Kommt beim Import zu den Ehemaligen. Die Ausleihe ist gesperrt, Vormerkungen enden. Von Hand angelegte Schüler bleiben.
+- Wer in der LUSD-Datei fehlt: Kommt beim Import zu den Ehemaligen. Die Ausleihe ist gesperrt, Reservierungen enden. Von Hand angelegte Schüler bleiben.
 - Wer wieder in der LUSD-Datei steht: Kommt zurück, und diese Sperre fällt weg. Eine von Hand gesetzte bleibt.
 - Neue Klassen: Legt der Import an. Eine Klasse ohne Schüler fällt aus der Klassenauswahl.
 - Klassenleitungen: Rücken zum neuen Schuljahr mit auf. Für die neuen 5. und 7. Klassen, die Einführungsphase und die 12 fehlen sie danach: Dort bekommt niemand die Mahnliste, bis die LUSD-Datei jemanden mit Konto nennt oder ihr jemanden eintragt (Einstellungen › Klassenleitungen). {assign_class_teachers|send_dunning}

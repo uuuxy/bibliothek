@@ -17,7 +17,7 @@ export async function ladeBuchakteListen(id, { darfPersonen, darfVormerken }) {
 		['Ausleiher', darfPersonen, `/api/buecher/titel/${id}/ausleiher`],
 		['Exemplare', true, `/api/buecher/titel/${id}/exemplare`],
 		['Historie', darfPersonen, `/api/buecher/titel/${id}/historie`],
-		['Vormerkungen', darfVormerken, `/api/vormerkungen?titel_id=${id}`]
+		['Reservierungen', darfVormerken, `/api/vormerkungen?titel_id=${id}`]
 	];
 	const listen = alle.filter(([, darf]) => darf);
 	const antworten = await Promise.allSettled(

@@ -116,7 +116,7 @@ export function useBuchakte() {
 		ausleiher = werte.Ausleiher ?? [];
 		exemplare = werte.Exemplare ?? [];
 		verlauf = werte.Historie ?? [];
-		vormerkungen = werte.Vormerkungen ?? [];
+		vormerkungen = werte.Reservierungen ?? [];
 		fehlendeListen = fehlend;
 		laedt = false;
 	}

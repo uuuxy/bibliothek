@@ -58,7 +58,7 @@ describe('Anfragen: die Reiter folgen den Rechten', () => {
 	it.each([
 		[
 			'manage_vormerkungen',
-			'Vormerkungen',
+			'Reservierungen',
 			['Für Schüler zurücklegen', 'Zurück ins Regal'],
 			['/api/vormerkungen/zuruecklegen', '/api/vormerkungen/nicht-abgeholt']
 		],
@@ -78,10 +78,10 @@ describe('Anfragen: die Reiter folgen den Rechten', () => {
 		expect(adressen()).toEqual(tueren);
 	});
 
-	it('mit allen dreien beginnt die Seite bei den Vormerkungen; jeder Reiter zeigt nur seine Listen', async () => {
+	it('mit allen dreien beginnt die Seite bei den Reservierungen; jeder Reiter zeigt nur seine Listen', async () => {
 		seiteMit(['manage_vormerkungen', 'handle_requests', 'handle_reports']);
-		expect(reiter()).toEqual(['Vormerkungen', 'Klassensätze', 'Meldungen']);
-		expect(gewaehlt()).toBe('Vormerkungen');
+		expect(reiter()).toEqual(['Reservierungen', 'Klassensätze', 'Meldungen']);
+		expect(gewaehlt()).toBe('Reservierungen');
 		await screen.findByRole('heading', { name: 'Zurück ins Regal' });
 		expect(screen.queryByRole('heading', { name: 'Klassensätze' })).toBeNull();
 

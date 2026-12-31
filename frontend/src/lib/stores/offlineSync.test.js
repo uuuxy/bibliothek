@@ -616,12 +616,12 @@ describe('offlineSync: der Wortlaut der Meldung', () => {
 		[
 			'zurueckgegeben',
 			{ type: 'rueckgabe', has_vormerkung: true, vormerkung_user: 'Ben Zweiter, 07B' },
-			'Vorgemerkt für Ben Zweiter, 07B: nicht ins Regal stellen, ins Abholfach legen.'
+			'Reserviert für Ben Zweiter, 07B: nicht ins Regal stellen, ins Abholfach legen.'
 		],
 		[
 			'bereits_gebucht',
 			{ type: 'rueckgabe', has_vormerkung: true },
-			'Vorgemerkt: nicht ins Regal stellen, ins Abholfach legen.'
+			'Reserviert: nicht ins Regal stellen, ins Abholfach legen.'
 		],
 		[
 			'ausgeliehen',
@@ -655,7 +655,7 @@ describe('offlineSync: der Wortlaut der Meldung', () => {
 
 		expect(meldungen).toEqual([
 			[
-				`2 Offline-Scans brauchen Prüfung: „B-1“: nicht gebucht, Grund: gesperrt; „B-1“: Vorgemerkt für Ben Zweiter, 07B: nicht ins Regal stellen, ins Abholfach legen. ${HAND}`,
+				`2 Offline-Scans brauchen Prüfung: „B-1“: nicht gebucht, Grund: gesperrt; „B-1“: Reserviert für Ben Zweiter, 07B: nicht ins Regal stellen, ins Abholfach legen. ${HAND}`,
 				'error'
 			]
 		]);

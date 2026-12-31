@@ -32,7 +32,7 @@ function anlass(daten) {
 		return `Fremdrückgabe: Buch war auf ${vorbesitzerName(daten)} verbucht und wurde dort zurückgegeben`;
 	}
 	return daten.type === 'abholfach'
-		? 'Buch vorgemerkt: Es ist für jemand anderen reserviert'
+		? 'Buch ist für jemand anderen reserviert'
 		: 'Buch reaktiviert: Es ist wieder im Bestand';
 }
 

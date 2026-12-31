@@ -106,8 +106,8 @@ export const rechteBeschreibungen = [
 			},
 			{
 				key: 'manage_vormerkungen',
-				label: 'Vormerkungen verwalten',
-				desc: 'Warteliste eines Titels einsehen und Vormerkungen löschen, zusammen mit „Leserdatei anzeigen“ auch Schüler vormerken. Öffnet den Menüpunkt „Anfragen“ mit der Liste der Bücher, die für Schüler zurückzulegen sind. Zeigt nur Name und Klasse, als enges Theken-Recht für Helfer zuschaltbar.'
+				label: 'Reservierungen verwalten',
+				desc: 'Warteliste eines Titels einsehen und Reservierungen der Schüler löschen, zusammen mit „Leserdatei anzeigen“ auch für Schüler reservieren. Öffnet den Menüpunkt „Anfragen“ mit der Liste der Bücher, die für Schüler zurückzulegen sind. Zeigt nur Name und Klasse, als enges Theken-Recht für Helfer zuschaltbar.'
 			},
 			{
 				key: 'view_orders',

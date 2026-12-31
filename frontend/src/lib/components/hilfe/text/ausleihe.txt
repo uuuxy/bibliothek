@@ -59,7 +59,7 @@
 - Akte schließen: Das Kreuz in der Akte. Bei Helfern heißt es „Leser schließen“.
 * Kommt gleich der nächste Leser, musst du nichts schließen: Sein Ausweis öffnet seine Akte.
 * Nach 5 Minuten ohne Eingabe schließt sich die Akte von selbst (einstellbar).
-## Verlängern | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | extend_loans+view_students
+## Verlängern | Ausleihe oder Leserdatei › Akte › Ausleihen & Reservierungen | extend_loans+view_students
 ~ Frist verlängern, länger behalten
 @ klick verlaengern
 1. Scanne den Ausweis oder tipp den Namen.
@@ -71,7 +71,7 @@
 * Du kannst mehrmals verlängern, auch Schulbücher und Geräte.
 * Mit dem Schülerkonto verlängern Schüler auch selbst. Was du hier verlängerst, zählt bei ihnen mit.
 * Lehrkräfte leihen ohne Frist. An ihren Büchern gibt es das Zeichen nicht.
-## Rückgabedatum ändern | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | extend_loans+view_students
+## Rückgabedatum ändern | Ausleihe oder Leserdatei › Akte › Ausleihen & Reservierungen | extend_loans+view_students
 ~ Frist ändern, Datum, Fälligkeit
 @ klick datum
 1. Klick auf den Stift neben dem Datum („Rückgabedatum ändern“).
@@ -81,7 +81,7 @@
 ! Das Rückgabedatum liegt vor dem Tag der Ausleihe: Wähl ein späteres Datum.
 * Es gilt genau der Tag, den du einträgst. Wochenenden und Ferien prüft das Programm hier nicht.
 * Zeigst du auf das Datum, steht da „Geliehen am …“, bei einem überfälligen Buch „Überfällig, geliehen am …“.
-## Verlust oder Schaden melden | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | view_students+report_damage
+## Verlust oder Schaden melden | Ausleihe oder Leserdatei › Akte › Ausleihen & Reservierungen | view_students+report_damage
 ~ Buch verloren, Buch kaputt, Wasserschaden, beschädigt, Ersatz, gestohlen, nass, wieder aufgetaucht, Geld zurück
 @ klick schaden
 1. Klick an der Buchzeile auf das rote Dreieck („Verlust oder Schaden melden“).
@@ -95,7 +95,7 @@
 * Die Ausleihe ist damit beendet, das Buch ist ausgesondert. Die Forderung steht unter „Gebühren & Schäden“ und im Mahnwesen unter „Schadensersatz“. Der Brief an die Eltern ist ein eigener Schritt.
 * Bei Lehrkräften entsteht keine Forderung.
 * Den Ersatzbetrag rechnet das Programm: Ein Buch des Landes kostet im ersten Verleihjahr den vollen Preis, danach 80, 60, 40, 20 und ab dem sechsten 10 Prozent. Ein Buch der Schülerbücherei kostet den vollen Preis.
-## Buch zurückgegeben, aber nicht da | Ausleihe oder Leserdatei › Akte › Ausleihen & Vormerkungen | view_students+report_damage
+## Buch zurückgegeben, aber nicht da | Ausleihe oder Leserdatei › Akte › Ausleihen & Reservierungen | view_students+report_damage
 ~ gesucht, nicht gefunden, angeblich zurückgegeben, abgegeben, verschwunden, suchen
 1. Klick an der Buchzeile auf das rote Dreieck („Verlust oder Schaden melden“).
 2. Wähl „Laut Schüler zurückgegeben, nicht gefunden“.
@@ -124,21 +124,21 @@
 3. In der Zeile steht „Dauerleihe“ statt eines Datums.
 * Lehrkräfte leihen ohne Frist. Sie werden nicht gemahnt und nicht gesperrt, „Kollegen sperren“ ist aus.
 * Zurücknehmen geht wie bei Schülern: Buch scannen.
-## Ein Buch ist vorgemerkt | Ausleihe | perform_actions
-~ reserviert, Vormerkung, Abholfach, nicht abgeholt
+## Ein Buch ist reserviert | Ausleihe | perform_actions
+~ Reservierung, vorgemerkt, Vormerkung, Abholfach, nicht abgeholt
 @ klick vorgemerkt
 1. Scanne das Buch, das zurückkommt oder das du aus dem Regal geholt hast.
-2. Lies im roten Fenster „Achtung! Vorgemerkt!“, für wen es ist.
+2. Lies im roten Fenster „Achtung! Reserviert!“, für wen es ist.
 3. Leg das Buch ins Abholfach, nicht ins Regal. Klick auf „Verstanden“.
 4. Kommt das Kind, scanne seinen Ausweis. Die blaue Zeile sagt: „… liegt im Abholfach bereit“.
 5. Hol das Buch aus dem Abholfach und scanne es.
 ! Achtung, dieses Exemplar ist noch für … reserviert: Das Buch liegt für jemand anderen bereit. Es ist nicht ausgeliehen. Leg es zurück ins Abholfach.
-! Buch vorgemerkt: Es ist für jemand anderen reserviert: Du hast das letzte aus dem Regal bei offener Akte gescannt. Es ist nicht ausgeliehen. Leg es ins Abholfach.
+! Buch ist für jemand anderen reserviert: Du hast das letzte aus dem Regal bei offener Akte gescannt. Es ist nicht ausgeliehen. Leg es ins Abholfach.
 ! Reserviertes Exemplar … zurück ins Regal räumen: Das Kind hat ein anderes Exemplar bekommen. Das Buch aus dem Abholfach kommt ins Regal. Steht dort „bleibt im Abholfach, jetzt für …“, lass es liegen.
 ! Du hast bei offenem Fenster weiter gescannt: Diese Bücher sind nicht gebucht. Klick auf „Verstanden“ und scanne sie noch einmal.
-* Ist das Schülerkonto eingeschaltet, merken Schüler auch selbst vor, im Katalog unter dem Buch. Bis wann es bereitliegt, steht dort unter „Deine Ausleihen“.
+* Ist das Schülerkonto eingeschaltet, reservieren Schüler auch selbst, im Katalog unter dem Buch. Bis wann es bereitliegt, steht dort unter „Deine Ausleihen“.
 * Es liegt drei Tage bereit. Fällt der letzte auf ein Wochenende oder in die Ferien, gilt der nächste Schultag. Holt es niemand ab, bekommt es von selbst der Nächste auf der Warteliste.
-* Nicht abgeholt: Das Buch steht unter Anfragen › Vormerkungen bei „Zurück ins Regal“. Oder scanne es ohne offene Akte: Kommt das rote Fenster, bleibt es im Abholfach. Sonst stell es ins Regal.
+* Nicht abgeholt: Das Buch steht unter Anfragen › Reservierungen bei „Zurück ins Regal“. Oder scanne es ohne offene Akte: Kommt das rote Fenster, bleibt es im Abholfach. Sonst stell es ins Regal.
 ## Die Ausleihe ist blockiert | Ausleihe | perform_actions
 ~ gesperrt, Sperre, Ausleihe blockiert
 > Das rote Fenster sagt, warum: eine Sperre, eine offene Forderung oder zu viele überfällige Bücher.
@@ -187,7 +187,7 @@
 @ kopf Was sie bedeuten
 - Grün, zwei Töne abwärts: Ausgeliehen. [bild farbe-gruen]
 - Grün, zwei Töne aufwärts: Zurückgegeben oder Ausweis erkannt.
-- Orange, Fehlerton: Ausgeliehen ist noch nichts. Das Buch war bei jemand anderem oder als verloren gemeldet, dann ist es jetzt zurückgenommen. Oder es ist für jemand anderen vorgemerkt. [bild farbe-orange]
+- Orange, Fehlerton: Ausgeliehen ist noch nichts. Das Buch war bei jemand anderem oder als verloren gemeldet, dann ist es jetzt zurückgenommen. Oder es ist für jemand anderen reserviert. [bild farbe-orange]
 - Orange, zwei Töne abwärts: Das Schulbuch ist ausgeliehen, aber lies die orange Zeile.
 - Orange, zwei Töne aufwärts: Ohne Netz gemerkt. Gebucht wird, wenn die Verbindung zurück ist.
 - Rot, Fehlerton: Nichts ist gebucht. Lies den roten Balken unter dem Scanfeld oder das Fenster. [bild farbe-rot]
@@ -220,5 +220,5 @@
 ! Nicht gebucht: Der Grund steht darunter, zum Beispiel eine Sperre oder ein unbekannter Ausweis. Das Buch ist beim Leser, aber nicht ausgeliehen. Scanne es noch einmal oder hol es zurück.
 ! Nicht gebucht, weil es schon eine neuere Buchung gab: Ein anderer Platz hat das Buch inzwischen gebucht. Meist ist nichts zu tun.
 ! Buch war abgeschrieben und ist wieder im Umlauf: Das Buch galt als verloren oder beschädigt und ist wieder da. Was mit der Forderung ist, steht darunter. Steht dort „Ausgeliehen ist es nicht“, hat es der Leser ohne Ausleihe: Scanne es noch einmal oder hol es zurück.
-! Vorgemerkt, nicht ins Regal stellen, ins Abholfach legen: Such das Buch und leg es ins Abholfach.
+! Reserviert, nicht ins Regal stellen, ins Abholfach legen: Such das Buch und leg es ins Abholfach.
 * Helfer sehen nur, dass es Meldungen gibt: „Bitte die Bibliothek ansprechen“.

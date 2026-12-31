@@ -76,7 +76,7 @@ func hinweisAbholfach(erg *service.AusleihErgebnis) []string {
 		return nil
 	}
 	if erg.VorgemerktFuer == "" {
-		return []string{"Vorgemerkt: nicht ins Regal stellen, ins Abholfach legen."}
+		return []string{"Reserviert: nicht ins Regal stellen, ins Abholfach legen."}
 	}
-	return []string{fmt.Sprintf("Vorgemerkt für %s: nicht ins Regal stellen, ins Abholfach legen.", erg.VorgemerktFuer)}
+	return []string{fmt.Sprintf("Reserviert für %s: nicht ins Regal stellen, ins Abholfach legen.", erg.VorgemerktFuer)}
 }

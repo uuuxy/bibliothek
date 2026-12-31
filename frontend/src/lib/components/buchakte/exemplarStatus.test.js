@@ -50,7 +50,7 @@ describe('exemplarStatus', () => {
 	it('nennt ein Exemplar vorgemerkt, sobald im Regal für andere keins übrig ist', () => {
 		const vorgemerkt = { ...imRegal, ist_vorgemerkt: true };
 		expect(exemplarStatus(vorgemerkt).text).toBe('Verfügbar');
-		expect(exemplarStatus(vorgemerkt, true)).toEqual({ ton: 'warten', text: 'Vorgemerkt' });
+		expect(exemplarStatus(vorgemerkt, true)).toEqual({ ton: 'warten', text: 'Reserviert' });
 		expect(exemplarStatus({ ...imRegal, ist_verfuegbar: false }, true).text).toBe('Ausgeliehen');
 		expect(exemplarStatus({ ...imRegal, im_abholfach: true }, true).text).toBe('Im Abholfach');
 	});

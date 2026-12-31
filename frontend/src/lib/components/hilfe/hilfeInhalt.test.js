@@ -75,6 +75,27 @@ describe('Inhalt der Hilfe', () => {
 		}
 	});
 
+	// Zieht ein Blatt in ein anderes Kapitel, schickt der Verweis den Leser sonst ins alte.
+	it('jeder Verweis „Kapitel …, „Blatt““ findet sein Blatt', () => {
+		const texte = import.meta.glob('./text/*.txt', {
+			query: '?raw',
+			import: 'default',
+			eager: true
+		});
+		const verweise = Object.values(texte).flatMap((t) => [
+			.../** @type {string} */ (t).matchAll(/Kapitel ([^,„()]+), „([^“]+)“/g)
+		]);
+		expect(verweise.length).toBeGreaterThan(5);
+		const fehlt = verweise.filter(
+			([, kapitel, blatt]) =>
+				!KAPITEL.some(
+					(k) =>
+						k.titel.replace(/ \(.+\)$/, '') === kapitel && k.blaetter.some((b) => b.titel === blatt)
+				)
+		);
+		expect(fehlt.map(([ganz]) => ganz)).toEqual([]);
+	});
+
 	it('jedes Kapitel heißt wie sein Menüpunkt oder gilt überall, mit einem Zeichen aus der Schrift', () => {
 		const namen = new Map([
 			...menueGruppen
@@ -363,8 +384,11 @@ describe('Suche in der Hilfe', () => {
 		['Passwort vergessen', 'Anmelden'],
 		['Schülerkonto', 'Eigene Bücher ansehen'],
 		['Schüler Reservierung', 'Für Schüler zurücklegen'],
-		['selbst vormerken', 'Bücher selbst vormerken'],
-		['nicht abgeholt', 'Ein Buch ist vorgemerkt'],
+		['Anfragen', 'Für Schüler zurücklegen'],
+		['selbst reservieren', 'Bücher selbst reservieren'],
+		['vormerken', 'Buchakte: Reservierungen'],
+		['nicht abgeholt', 'Ein Buch ist reserviert'],
+		['vorgemerkt', 'Ein Buch ist reserviert'],
 		['selbst verlängern', 'Ein Buch selbst verlängern'],
 		['Kind verlängern', 'Ein Buch selbst verlängern'],
 		['wie oft verlängern', 'Ein Buch selbst verlängern'],

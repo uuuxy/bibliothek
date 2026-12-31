@@ -62,7 +62,7 @@
 			}
 			const erg = await res.json();
 			snackbars.addToast(
-				`Zusammengeführt: ${erg.vorname} ${erg.nachname}${erg.klasse ? ` aus der ${erg.klasse}` : ''}, ${anzahlText(erg.ausleihen, 'Ausleihe', 'Ausleihen')}, ${anzahlText(erg.schaeden, 'Gebühr', 'Gebühren')}, ${anzahlText(erg.vormerkungen, 'Vormerkung', 'Vormerkungen')} übernommen`,
+				`Zusammengeführt: ${erg.vorname} ${erg.nachname}${erg.klasse ? ` aus der ${erg.klasse}` : ''}, ${anzahlText(erg.ausleihen, 'Ausleihe', 'Ausleihen')}, ${anzahlText(erg.schaeden, 'Gebühr', 'Gebühren')}, ${anzahlText(erg.vormerkungen, 'Reservierung', 'Reservierungen')} übernommen`,
 				'success'
 			);
 			if (lauf.nochOffen()) open = false;
@@ -86,7 +86,7 @@
 		<p class="text-sm text-on-surface-variant leading-relaxed">
 			Zwei Datensätze für dieselbe Person, etwa nach einer Namensänderung in der LUSD, die der
 			Export ohne Schüler-ID nicht wiedererkannt hat. Der bleibende Datensatz behält Kennung und
-			Ausweisnummer; Ausleihen, Gebühren, Vormerkungen und Foto des anderen wandern hinüber.
+			Ausweisnummer; Ausleihen, Gebühren, Reservierungen und Foto des anderen wandern hinüber.
 			Stammdaten kommen von dem Datensatz, den die LUSD zuletzt bestätigt hat.
 			<strong class="text-body-medium-emphasized">
 				Der andere Datensatz wird endgültig gelöscht

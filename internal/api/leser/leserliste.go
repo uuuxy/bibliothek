@@ -45,10 +45,10 @@ func (t *Tueren) Leserliste(leserAbfragen *repository.LeserAbfragen, lmfAbfragen
 		//
 		// art=alle: die Leserdatei. Muss ausdrücklich angefragt werden, denn an dieser
 		// Tür hängen drei Ansichten mit verschiedenen Absichten — die Leserdatei, der
-		// Reiter „Ehemalige" und die Schülersuche des Vormerkungs-Reiters. Für die
-		// beiden letzten wäre ein Kollege in der Liste falsch: Eine Vormerkung schickt
-		// eine Nachricht an die Elternadresse, und die hat er nicht. Deshalb bleibt die
-		// Vorgabe „nur Schüler", und wer alle meint, sagt es.
+		// Reiter „Ehemalige" und die Schülersuche unter „Reservierungen“ in der Buchakte. Für die
+		// beiden letzten wäre ein Kollege in der Liste falsch, denn vormerken lässt sich nur für Schüler
+		// (ErrVormerkungNurFuerSchueler). Deshalb bleibt die Vorgabe „nur Schüler", und wer alle meint,
+		// sagt es.
 		ansicht := leserAnsicht{status: r.URL.Query().Get("status"), art: r.URL.Query().Get("art"),
 			klassen: klassen, sortierung: sortierung}
 		leser, err := ladeLeserliste(r.Context(), leserAbfragen, ansicht, suche)

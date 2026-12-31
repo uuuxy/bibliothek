@@ -129,28 +129,28 @@ describe('Schüleransicht', () => {
 		const seite = await oeffneAnsicht();
 		await fireEvent.click(seite.getByRole('tab', { name: 'Bücher suchen' }));
 		await fireEvent.input(seite.getByRole('searchbox'), { target: { value: 'Ringe' } });
-		await seite.findByText('Vorgemerkt');
-		expect(seite.queryByRole('button', { name: /vormerken/ })).toBeNull();
+		await seite.findByText('Reserviert');
+		expect(seite.queryByRole('button', { name: /reservieren/ })).toBeNull();
 
 		await fireEvent.input(seite.getByRole('searchbox'), { target: { value: 'Tschick' } });
-		await fireEvent.click(await seite.findByRole('button', { name: 'Tschick vormerken' }));
-		await seite.findByText('Vorgemerkt');
-		expect(snackbars.toasts[0].message).toBe('Vorgemerkt für Mia Muster');
+		await fireEvent.click(await seite.findByRole('button', { name: 'Tschick reservieren' }));
+		await seite.findByText('Reserviert');
+		expect(snackbars.toasts[0].message).toBe('Reserviert für Mia Muster');
 
 		await fireEvent.click(seite.getByRole('tab', { name: 'Deine Ausleihen' }));
 		expect(zeile(seite, 'Tschick')).toContain(`Wartet seit: ${inTagen(0)}`);
 		for (let noch = 1; noch >= 0; noch--) {
-			await fireEvent.click(seite.getAllByRole('button', { name: 'Vormerkung löschen' })[0]);
+			await fireEvent.click(seite.getAllByRole('button', { name: 'Reservierung löschen' })[0]);
 			bestaetigungStore.antworten(true);
 			await vi.waitFor(() =>
-				expect(seite.queryAllByRole('button', { name: 'Vormerkung löschen' })).toHaveLength(noch)
+				expect(seite.queryAllByRole('button', { name: 'Reservierung löschen' })).toHaveLength(noch)
 			);
 		}
 		await fireEvent.click(seite.getByRole('button', { name: 'Abmelden' }));
 		await meldeAn(seite);
 		await fireEvent.click(await seite.findByRole('tab', { name: 'Deine Ausleihen' }));
 		expect(zeile(seite, 'Gregs Tagebuch')).toBeTruthy();
-		expect(seite.queryByRole('heading', { name: 'Vorgemerkt' }), 'sie bleiben weg').toBeNull();
+		expect(seite.queryByRole('heading', { name: 'Reserviert' }), 'sie bleiben weg').toBeNull();
 	});
 
 	it('nimmt nach dem Abmelden den Hinweis aus dem Kopf und zeigt wieder die Anmeldung', async () => {

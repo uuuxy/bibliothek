@@ -41,7 +41,7 @@ export function erzeugeEigenesKonto() {
 		konto = null;
 		fehler = '';
 		merktVor.clear();
-		// Eine offene Rückfrage („Vormerkung löschen?“) stünde sonst vor dem Nächsten.
+		// Eine offene Rückfrage („Reservierung löschen?“) stünde sonst vor dem Nächsten.
 		bestaetigungStore.antworten(false);
 	}
 
@@ -56,7 +56,7 @@ export function erzeugeEigenesKonto() {
 		besuch++;
 		abmelden();
 		laeuft = false;
-		// „Vorgemerkt für …“ nennt den Namen.
+		// „Reserviert für …“ nennt den Namen.
 		for (const { id } of snackbars.toasts) snackbars.removeToast(id);
 	}
 
@@ -117,11 +117,11 @@ export function erzeugeEigenesKonto() {
 			if (gegangen() || res.status === 401) return;
 			if (!res.ok) throw new Error(grund);
 			// Mit Namen: Am Rechner für alle steht vielleicht noch das Kind davor angemeldet.
-			melde(`Vorgemerkt für ${name}`, 'success');
+			melde(`Reserviert für ${name}`, 'success');
 			if (konto) {
 				await lade().catch(() => {
 					if (gegangen()) return;
-					melde('Vorgemerkt, die Liste konnte nicht neu geladen werden', 'warning');
+					melde('Reserviert, die Liste konnte nicht neu geladen werden', 'warning');
 				});
 			}
 		} catch (e) {

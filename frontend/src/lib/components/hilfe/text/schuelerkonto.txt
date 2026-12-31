@@ -1,5 +1,5 @@
 # Schülerkonto | schuelerkonto | person
-> Schüler melden sich im Katalog an, sehen ihre eigenen Bücher, verlängern sie und merken selbst vor
+> Schüler melden sich im Katalog an, sehen ihre eigenen Bücher, verlängern sie und reservieren selbst
 ## Eigene Bücher ansehen | Katalog › Deine Ausleihen | -
 ~ Schülerkonto, Schüler, Übersicht, eigene Ausleihen ansehen, Schulportal, Anmeldung, anmelden, einloggen, Katalog, zu Hause, zuhause
 > Der Katalog beginnt mit der Anmeldung. Danach sucht ein Kind darin und sieht, was es ausgeliehen hat und bis wann.
@@ -7,8 +7,8 @@
 @ kopf Das sieht ein Kind
 - Abmelden: Daneben steht, wer angemeldet ist. Abgemeldet ist auch, wer die Seite schließt, neu lädt oder fünf Minuten nichts eingibt.
 - Deine Ausleihen: Die eigenen Bücher. Unter „Bücher suchen“ geht es zurück zur Suche.
-- Vorgemerkt: Bücher, die es sich zurücklegen lässt. Bei „Abholbereit bis“ liegt das Buch im Abholfach.
-- Vormerkung löschen: Der Papierkorb an der Zeile.
+- Reserviert: Bücher, die es sich zurücklegen lässt. Bei „Abholbereit bis“ liegt das Buch im Abholfach.
+- Reservierung löschen: Der Papierkorb an der Zeile.
 - Ausgeliehen: Was es hat und bis wann. Die nächste Rückgabe steht oben.
 - Verlängern: Steht an jedem Buch, das länger bleiben darf. Sonst steht dort der Grund.
 * Es gelten Benutzername und Passwort vom Schulportal, auch zu Hause.
@@ -21,20 +21,20 @@
 1. Das Kind meldet sich im Katalog mit Benutzername und Passwort vom Schulportal an.
 2. Es öffnet „Deine Ausleihen“ und klickt am Buch auf „Verlängern“. Der Tag in der Zeile ändert sich.
 * Ab Werk sind es zweimal 21 Tage. Ändern lässt es sich unter Einstellungen › Ausleihe & Fristen. Bei 0 fehlt der Knopf, und nur die Theke verlängert.
-* Es geht nicht, wenn das Buch schon überfällig ist, und auch nicht, wenn ein anderes Kind es vorgemerkt hat und keins im Regal steht.
+* Es geht nicht, wenn das Buch schon überfällig ist, und auch nicht, wenn ein anderes Kind es reserviert hat und keins im Regal steht.
 * Schulbücher und Geräte verlängert nur die Theke. Ist das Kind gesperrt, steht auch nur „nur an der Theke verlängerbar“ da, nicht der Grund.
 * Jede Verlängerung zählt, auch eine an der Theke.
 * Wer die Schule verlässt, verlängert höchstens bis zum letzten Schultag vor den Sommerferien.
-## Bücher selbst vormerken | Katalog › Bücher suchen | -
-~ Schülerkonto, Schüler, Vormerkung, reservieren, Reservierung, zurücklegen lassen
+## Bücher selbst reservieren | Katalog › Bücher suchen | -
+~ Schülerkonto, Schüler, Reservierung, vormerken, Vormerkung, zurücklegen lassen
 > Ein Kind lässt sich ein Buch zurücklegen, auch wenn es noch im Regal steht.
 @ klick selbstvormerken
 1. Das Kind meldet sich im Katalog mit Benutzername und Passwort vom Schulportal an.
 2. Es sucht das Buch.
-3. Es klickt darunter auf „Vormerken“.
-* Steht das Buch im Regal, legt die Bibliothek es zurück (Kapitel Bestellungen, „Für Schüler zurücklegen“). Ist es verliehen, bekommt das Kind das nächste, das zurückkommt.
+3. Es klickt darunter auf „Reservieren“.
+* Steht das Buch im Regal, legt die Bibliothek es zurück (Kapitel Anfragen, „Für Schüler zurücklegen“). Ist es verliehen, bekommt das Kind das nächste, das zurückkommt.
 * Liegt es bereit, sieht das Kind „Abholbereit bis“. Eine Nachricht bekommt es nicht.
-* Ein Kind kann höchstens so viele Bücher vormerken, wie es ausleihen darf.
+* Ein Kind kann höchstens so viele Bücher reservieren, wie es ausleihen darf.
 ## Ein Kind kommt nicht hinein | Katalog | -
 ~ Schülerkonto, Schüler, Anmeldung geht nicht, Passwort, einschalten
 > Was die Meldung heißt und was dann hilft.

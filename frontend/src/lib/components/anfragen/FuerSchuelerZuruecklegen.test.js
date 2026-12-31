@@ -97,12 +97,12 @@ describe('FuerSchuelerZuruecklegen', () => {
 	it('nimmt den Fehler weg, sobald die Leitung die Liste nachholt', async () => {
 		vi.mocked(apiFetch).mockRejectedValueOnce(new TypeError('kein Netz'));
 		render(FuerSchuelerZuruecklegen);
-		expect(await screen.findByText('Vormerkungen nicht geladen')).toBeTruthy();
+		expect(await screen.findByText('Reservierungen nicht geladen')).toBeTruthy();
 
 		vi.mocked(apiFetch).mockResolvedValue(antwort([MIA]));
 		expect(await bei.action()).toBe(true);
 		await waitFor(() => expect(zeilen()).toHaveLength(1));
-		expect(screen.queryByText('Vormerkungen nicht geladen')).toBeNull();
+		expect(screen.queryByText('Reservierungen nicht geladen')).toBeNull();
 	});
 
 	// Die Seitenleiste zählt dieselben Bücher; ihre Zahl käme sonst erst mit dem nächsten Takt nach.

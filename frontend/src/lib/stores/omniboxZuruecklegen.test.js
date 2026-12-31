@@ -26,7 +26,7 @@ const ZURUECKGELEGT = {
 	vormerkung_titel: 'Sternenfahrt',
 	vormerkung_user: 'Nora Eiche, 07A'
 };
-const SATZ = 'Vorgemerkt für Nora Eiche, 07A: nicht ins Regal stellen, ins Abholfach legen';
+const SATZ = 'Reserviert für Nora Eiche, 07A: nicht ins Regal stellen, ins Abholfach legen';
 
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => {
@@ -68,7 +68,7 @@ describe('Theke: ein vorgemerktes Buch aus dem Regal', () => {
 		const zeile = await scanne({ id: 'l-1', vorname: 'Mia', nachname: 'Muster', klasse: '07A' });
 
 		expect(zeile).toBe(
-			`Buch vorgemerkt: Es ist für jemand anderen reserviert und nicht auf Mia gebucht. ${SATZ}.`
+			`Buch ist für jemand anderen reserviert und nicht auf Mia gebucht. ${SATZ}.`
 		);
 		expect(vi.mocked(snackbars.addToast).mock.calls).toEqual([[SATZ, 'warning']]);
 		expect(omniboxStore.rueckmeldung.bildschirmLeuchten).toBe('warning');

@@ -19,7 +19,7 @@
 <div class="w-full h-full pt-2">
 	<div class="flex items-center justify-between pb-3 border-b border-outline-variant mb-6">
 		<h3 class="text-title-medium text-on-surface-variant">
-			{anzahlText(vormerkungen?.length, 'vorgemerktes Buch', 'vorgemerkte Bücher')}
+			{anzahlText(vormerkungen?.length, 'reserviertes Buch', 'reservierte Bücher')}
 		</h3>
 	</div>
 
@@ -48,8 +48,8 @@
 					loeschen
 					onclick={() => loesche(v)}
 					disabled={loeschtVormerkung.has(v.id)}
-					data-tip="Vormerkung löschen"
-					aria-label="Vormerkung löschen"
+					data-tip="Reservierung löschen"
+					aria-label="Reservierung löschen"
 				>
 					{#if loeschtVormerkung.has(v.id)}
 						<Ladekreis size="sm" farbe="aktuell" />

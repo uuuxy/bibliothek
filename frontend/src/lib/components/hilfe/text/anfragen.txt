@@ -1,23 +1,23 @@
 # Anfragen | anfragen | inbox
 > Was Schüler und Lehrkräfte von der Bibliothek brauchen
-## Für Schüler zurücklegen | Anfragen › Vormerkungen | manage_vormerkungen
-~ Vormerkung, vorgemerkt, reserviert, Reservierung, Abholfach, bereitlegen, aus dem Regal holen
-> Bücher, die Schüler vorgemerkt haben und die im Regal stehen, die älteste Vormerkung zuerst.
+## Für Schüler zurücklegen | Anfragen › Reservierungen | manage_vormerkungen
+~ Anfragen, reserviert, Reservierung, Vormerkung, vorgemerkt, Abholfach, bereitlegen, aus dem Regal holen
+> Bücher, die Schüler reserviert haben und die im Regal stehen, die älteste Reservierung zuerst.
 @ klick zuruecklegen
 1. Hol das Buch aus dem Regal. Jedes Exemplar passt, auf die Nummer kommt es nicht an.
 2. Scanne es unter „Ausleihe“. Ist dort noch eine Akte offen, drück vorher Escape.
 3. Im roten Fenster steht, für wen es ist. Leg es ins Abholfach und klick auf „Verstanden“.
 - Verfügbar: So viele stehen dafür im Regal, etwa „9 verfügbar“.
-! Du findest das Buch nicht: Setz das Exemplar in der Buchakte auf „Verloren“ (Kapitel Medienkatalog, „Buchakte: Exemplare“). Das Kind bleibt vorgemerkt und bekommt das nächste, das zurückkommt.
+! Du findest das Buch nicht: Setz das Exemplar in der Buchakte auf „Verloren“ (Kapitel Medienkatalog, „Buchakte: Exemplare“). Die Reservierung bleibt, und das Kind bekommt das nächste, das zurückkommt.
 * Bleibt das Buch im Regal, geht es dem Kind nicht verloren: Das letzte gibt die Theke niemand anderem.
-## Zurück ins Regal | Anfragen › Vormerkungen | manage_vormerkungen
-~ nicht abgeholt, liegen geblieben, Abholfach, zurückstellen, Vormerkung gelöscht
-> Bücher im Abholfach, die niemand abgeholt hat oder deren Vormerkung gelöscht ist. Gibt es keine, ist die Liste nicht da.
+## Zurück ins Regal | Anfragen › Reservierungen | manage_vormerkungen
+~ nicht abgeholt, liegen geblieben, Abholfach, zurückstellen, Reservierung gelöscht, Vormerkung gelöscht
+> Bücher im Abholfach, die niemand abgeholt hat oder deren Reservierung gelöscht ist. Gibt es keine, ist die Liste nicht da.
 @ klick zurueckinsregal
 1. Stell das Buch aus dem Abholfach zurück ins Regal.
 2. Klick auf „Im Regal“. Die Zeile ist weg.
 * Statt zu klicken, kannst du das Buch auch unter „Ausleihe“ scannen, ohne offene Akte.
-* Merkt es vorher ein anderes Kind vor, bleibt es im Abholfach: Die Zeile verschwindet, und das Buch liegt gleich für dieses Kind bereit.
+* Reserviert es vorher ein anderes Kind, bleibt es im Abholfach: Die Zeile verschwindet, und das Buch liegt gleich für dieses Kind bereit.
 * Zwei gleiche Bücher im Abholfach: Scanne eins davon. Kommt das rote Fenster, bleibt dieses liegen, und das andere kommt ins Regal.
 ## Klassensätze bereitstellen | Anfragen › Klassensätze | handle_requests
 ~ Reservierung, Klassensatz-Reservierung, Lehrer, Klassensatz bereitstellen

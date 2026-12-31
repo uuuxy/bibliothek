@@ -72,14 +72,14 @@ test('Vorgemerktes Buch aus dem Regal: auf der Liste, irgendein Exemplar scannen
 	await uiLogin(page);
 
 	await gehZu(page, `/medienkatalog/buch/${titelId}`);
-	await page.getByRole('tab', { name: /^Vormerkungen/ }).click();
-	await page.getByRole('button', { name: 'Schüler vormerken' }).click();
+	await page.getByRole('tab', { name: /^Reservierungen/ }).click();
+	await page.getByRole('button', { name: 'Für Schüler reservieren' }).click();
 	await page.locator('#student-search-input').fill(mia);
 	await page.getByRole('button', { name: 'Suchen', exact: true }).click();
 	await expect(page.getByText(`Mia Zurueck${s}`)).toBeVisible();
 	await page.getByRole('button', { name: 'Auswählen' }).click();
-	await expect(page.getByText('Erfolgreich vorgemerkt')).toBeVisible();
-	await expect(page.getByText('1 vorgemerkt', { exact: true })).toBeVisible();
+	await expect(page.getByText('Erfolgreich reserviert')).toBeVisible();
+	await expect(page.getByText('1 reserviert', { exact: true })).toBeVisible();
 
 	await menuepunkt(page, 'Anfragen').click();
 	await expect(page.getByRole('heading', { name: 'Für Schüler zurücklegen' })).toBeVisible();
@@ -91,15 +91,15 @@ test('Vorgemerktes Buch aus dem Regal: auf der Liste, irgendein Exemplar scannen
 
 	await anDieTheke(page);
 	await scanneWieScanner(page, buch(2));
-	const fenster = page.getByRole('alertdialog', { name: 'Achtung! Vorgemerkt!' });
-	await expect(fenster).toContainText(`Vorgemerkt für: Mia Zurueck${s}, 07A`);
+	const fenster = page.getByRole('alertdialog', { name: 'Achtung! Reserviert!' });
+	await expect(fenster).toContainText(`Reserviert für: Mia Zurueck${s}, 07A`);
 	expect(imAbholfach(titelId)).toBe(buch(2));
 	await fenster.getByRole('button', { name: 'Verstanden' }).click();
 	await expect(fenster).toHaveCount(0);
 
 	await menuepunkt(page, 'Anfragen').click();
 	await expect(page.getByRole('heading', { name: 'Für Schüler zurücklegen' })).toBeVisible();
-	await expect(page.getByRole('status', { name: 'Vormerkungen laden' })).toHaveCount(0);
+	await expect(page.getByRole('status', { name: 'Reservierungen laden' })).toHaveCount(0);
 	await expect(zeile, 'mit dem Scan ist die Zeile weg').toHaveCount(0);
 
 	await anDieTheke(page);
@@ -125,8 +125,8 @@ test('Das letzte Buch gibt die Theke niemand anderem als dem, der es vorgemerkt 
 	await scanneWieScanner(page, buch(1));
 	await expect.poll(() => verliehenAn(buch(1)), 'eins ist übrig, Ben bekommt es').toBe(ben);
 	await scanneWieScanner(page, buch(2));
-	const fenster = page.getByRole('alertdialog', { name: 'Achtung! Vorgemerkt!' });
-	await expect(fenster).toContainText(`Vorgemerkt für: Mia Zurueck${s}, 07A`);
+	const fenster = page.getByRole('alertdialog', { name: 'Achtung! Reserviert!' });
+	await expect(fenster).toContainText(`Reserviert für: Mia Zurueck${s}, 07A`);
 	expect(verliehenAn(buch(2)), 'das letzte ist nicht ausgeliehen').toBe('');
 	expect(imAbholfach(titelId)).toBe(buch(2));
 	await fenster.getByRole('button', { name: 'Verstanden' }).click();
@@ -157,11 +157,11 @@ test('Nicht abgeholt: auf der Liste, bis jemand es zurückstellt, scannt oder vo
 
 	// Beide wollen ihr Buch nicht mehr: Die Bücher liegen noch im Abholfach.
 	await gehZu(page, `/medienkatalog/buch/${titelId}`);
-	await page.getByRole('tab', { name: /^Vormerkungen/ }).click();
+	await page.getByRole('tab', { name: /^Reservierungen/ }).click();
 	for (const uebrig of [1, 0]) {
-		await page.getByRole('button', { name: 'Vormerkung löschen' }).first().click();
+		await page.getByRole('button', { name: 'Reservierung löschen' }).first().click();
 		await page.getByRole('button', { name: 'Löschen', exact: true }).click();
-		await expect(page.getByRole('button', { name: 'Vormerkung löschen' })).toHaveCount(uebrig);
+		await expect(page.getByRole('button', { name: 'Reservierung löschen' })).toHaveCount(uebrig);
 	}
 
 	await oeffneListe();
@@ -185,7 +185,7 @@ test('Nicht abgeholt: auf der Liste, bis jemand es zurückstellt, scannt oder vo
 	await expect(page.getByText('erfolgreich zurückgegeben')).toBeVisible();
 	expect(liegtNoch()).toBe('');
 	await oeffneListe();
-	await expect(page.getByRole('status', { name: 'Vormerkungen laden' })).toHaveCount(0);
+	await expect(page.getByRole('status', { name: 'Reservierungen laden' })).toHaveCount(0);
 	await expect(zeile).toHaveCount(0);
 
 	// Merkt ein anderes Kind es vor, während die Liste offen ist, nennt der Klick das Kind.

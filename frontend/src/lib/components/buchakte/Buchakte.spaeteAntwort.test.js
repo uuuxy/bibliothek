@@ -163,16 +163,16 @@ describe('Buchakte: die Antwort kommt, wenn schon etwas anderes offen ist', () =
 		expect(apiFetch).not.toHaveBeenCalled();
 	});
 
-	it('Vormerkung löschen: der nächste Titel lädt nicht neu', async () => {
+	it('Reservierung löschen: der nächste Titel lädt nicht neu', async () => {
 		eigene['/api/vormerkungen/vA'] = spaeter;
 		const akte = await akteVonA();
-		await fireEvent.click(screen.getByRole('tab', { name: 'Vormerkungen' }));
-		await klicke('Vormerkung löschen');
+		await fireEvent.click(screen.getByRole('tab', { name: 'Reservierungen' }));
+		await klicke('Reservierung löschen');
 		bestaetigungStore.antworten(true);
 		await akte.zuB();
 
 		gib(serverAntwort(200, {}));
-		await waitFor(() => expect(meldungen()).toEqual(['Vormerkung gelöscht']));
+		await waitFor(() => expect(meldungen()).toEqual(['Reservierung gelöscht']));
 		await warte();
 
 		expect(apiFetch).not.toHaveBeenCalled();
@@ -181,13 +181,13 @@ describe('Buchakte: die Antwort kommt, wenn schon etwas anderes offen ist', () =
 	it('Vormerken: die Liste des vorigen Titels kommt nicht unter den nächsten', async () => {
 		vi.mocked(apiClient.post).mockResolvedValue(serverAntwort(201, {}));
 		const akte = await akteVonA();
-		await fireEvent.click(screen.getByRole('tab', { name: 'Vormerkungen' }));
-		await klicke('Schüler vormerken');
+		await fireEvent.click(screen.getByRole('tab', { name: 'Reservierungen' }));
+		await klicke('Für Schüler reservieren');
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), { target: { value: 'Ida' } });
 		await klicke('Suchen');
 		eigene['/api/vormerkungen?titel_id=A'] = spaeter;
 		await fireEvent.click(await screen.findByRole('button', { name: 'Auswählen' }));
-		await waitFor(() => expect(meldungen()).toEqual(['Erfolgreich vorgemerkt']));
+		await waitFor(() => expect(meldungen()).toEqual(['Erfolgreich reserviert']));
 		await akte.zuB();
 		expect(screen.getByText('Kind B')).toBeTruthy();
 

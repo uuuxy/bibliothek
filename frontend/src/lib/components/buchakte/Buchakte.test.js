@@ -29,7 +29,7 @@ describe('Buchakte: Reiter', () => {
 
 		const leiste = await screen.findByRole('tablist', { name: 'Bereiche der Buchakte' });
 		const namen = [...leiste.querySelectorAll('[role="tab"]')].map((r) => r.textContent?.trim());
-		expect(namen).toEqual(['Ausleiher', 'Exemplare', 'Vormerkungen', 'Historie']);
+		expect(namen).toEqual(['Ausleiher', 'Exemplare', 'Reservierungen', 'Historie']);
 
 		const historie = screen.getByRole('tab', { name: 'Historie' });
 		await fireEvent.click(historie);
@@ -114,7 +114,7 @@ describe('Buchakte: ohne das Recht auf Personen', () => {
 
 		const leiste = await screen.findByRole('tablist', { name: 'Bereiche der Buchakte' });
 		const namen = [...leiste.querySelectorAll('[role="tab"]')].map((r) => r.textContent?.trim());
-		expect(namen).toEqual(['Exemplare', 'Vormerkungen']);
+		expect(namen).toEqual(['Exemplare', 'Reservierungen']);
 		expect(screen.getByRole('tab', { name: 'Exemplare' }).getAttribute('aria-selected')).toBe(
 			'true'
 		);

@@ -58,7 +58,7 @@ func TestDSGVOEmpfaenger_NenntWasHelferSehen(t *testing.T) {
 		satz string
 	}{
 		"schueler": {dsgvoVerarbeitungsangaben(90, 730, 90, 24),
-			"Helfer an der Theke sehen vom Schülerdatensatz nur Name, Klasse, Ausweisnummer und Sperrstatus. Beim Ausleihen und Zurückgeben sehen sie außerdem die Titel vorgemerkter Bücher, die im Abholfach liegen, gerade zurückkommen oder aus dem Regal geholt sind, bis wann ein Buch im Abholfach bereitliegt, ob die Person ein Schulbuch schon hat, und die Zahl überfälliger Medien, unbezahlter Schadensfälle oder laufender Ausleihen, wenn diese eine Ausleihe aufhalten. " +
+			"Helfer an der Theke sehen vom Schülerdatensatz nur Name, Klasse, Ausweisnummer und Sperrstatus. Beim Ausleihen und Zurückgeben sehen sie außerdem die Titel reservierter Bücher, die im Abholfach liegen, gerade zurückkommen oder aus dem Regal geholt sind, bis wann ein Buch im Abholfach bereitliegt, ob die Person ein Schulbuch schon hat, und die Zahl überfälliger Medien, unbezahlter Schadensfälle oder laufender Ausleihen, wenn diese eine Ausleihe aufhalten. " +
 				"Beim Zurückgeben sehen sie, wer das Buch ausgeliehen hatte, und kommt ein Buch zurück, für das eine Forderung offen war, deren Betrag oder die Nummer des Bescheids, auf dem sie steht."},
 		"lehrkraft": {dsgvoVerarbeitungsangabenKollegium(FristWerte{LesehistorieTage: 90, LernmittelTage: 730, KarenzTage: 90, ProtokollMonate: 24, AnliegenTage: 365}),
 			"Helfer an der Theke sehen vom Leserdatensatz nur Name, Art, Ausweisnummer, Sperrstatus und ob die Person ehemalig ist. " +

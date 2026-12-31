@@ -43,7 +43,7 @@ describe('zuPruefendeFuer: das Buch ging am Netz an einen Wartenden', () => {
 			ergebnis: 'bereits_gebucht',
 			daten: { type, has_vormerkung: true, vormerkung_user: 'Ben Zweiter, 07B' }
 		}).map((p) => p.meldung);
-	const INS_FACH = 'Vorgemerkt für Ben Zweiter, 07B: nicht ins Regal stellen, ins Abholfach legen';
+	const INS_FACH = 'Reserviert für Ben Zweiter, 07B: nicht ins Regal stellen, ins Abholfach legen';
 
 	it.each(['rueckgabe', 'abholfach', 'info'])('„%s“ sagt, wohin es gehört', (type) => {
 		expect(pruefe('rueckgabe', type)).toEqual([INS_FACH]);
@@ -51,7 +51,7 @@ describe('zuPruefendeFuer: das Buch ging am Netz an einen Wartenden', () => {
 
 	it('wollte der Scan es ausleihen, sagt die Meldung auch, dass die Ausleihe fehlt', () => {
 		expect(pruefe('ausleihe', 'abholfach')).toEqual([
-			'ist für jemand anderen vorgemerkt, ausgeliehen ist es nicht',
+			'ist für jemand anderen reserviert, ausgeliehen ist es nicht',
 			INS_FACH
 		]);
 		expect(pruefe('ausleihe', 'info')).toEqual([

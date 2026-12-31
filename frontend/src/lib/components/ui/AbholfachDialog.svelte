@@ -48,7 +48,7 @@
 		<div class="space-y-4 p-6">
 			<h2 id="abholfach-titel" class="dialog-titel">Ins Abholfach legen</h2>
 			<p class="text-sm text-on-surface-variant">
-				{anzahlText(exemplare.length, 'Exemplar ist', 'Exemplare sind')} vorgemerkt und
+				{anzahlText(exemplare.length, 'Exemplar ist', 'Exemplare sind')} reserviert und
 				{exemplare.length === 1 ? 'gehört' : 'gehören'} nicht ins Regal
 			</p>
 			<!-- M3, Dialogs: Titel und Knopf bleiben stehen, nur die Liste scrollt. -->

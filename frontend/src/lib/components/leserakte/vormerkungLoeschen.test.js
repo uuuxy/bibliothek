@@ -18,9 +18,9 @@ import { serverAntwort } from '../../serverAntwort.js';
 import LeserVormerkungenKarte from './LeserVormerkungenKarte.svelte';
 
 // Ein zweiter Auftrag, während das Löschen einer Vormerkung lief, schickte eine zweite Anfrage;
-// nach „Vormerkung gelöscht" stand dann „Vormerkung nicht gefunden", in Chromium, Firefox und
+// nach „Reservierung gelöscht" stand dann „Reservierung nicht gefunden", in Chromium, Firefox und
 // WebKit.
-describe('Vormerkung löschen: ein Auftrag je Vormerkung', () => {
+describe('Reservierung löschen: ein Auftrag je Vormerkung', () => {
 	it('schickt bei einem zweiten Klick vor der Antwort keine zweite Anfrage', async () => {
 		/** @type {(antwort: any) => void} */
 		let liefere = () => {};
@@ -29,7 +29,7 @@ describe('Vormerkung löschen: ein Auftrag je Vormerkung', () => {
 			vormerkungen: [{ id: 'v1', titel: 'Momo', status: 'wartend', erstellt_am: '2026-10-01' }]
 		});
 		const knopf = /** @type {HTMLButtonElement} */ (
-			screen.getByRole('button', { name: 'Vormerkung löschen' })
+			screen.getByRole('button', { name: 'Reservierung löschen' })
 		);
 
 		await fireEvent.click(knopf);
@@ -52,7 +52,7 @@ describe('Vormerkung löschen: ein Auftrag je Vormerkung', () => {
 		const { rerender } = render(LeserVormerkungenKarte, {
 			vormerkungen: [vormerkung('v1', 'Momo'), zweite]
 		});
-		const knopf = screen.getAllByRole('button', { name: 'Vormerkung löschen' })[1];
+		const knopf = screen.getAllByRole('button', { name: 'Reservierung löschen' })[1];
 		knopf.focus();
 
 		await rerender({ vormerkungen: [zweite] });

@@ -121,7 +121,7 @@
 						<LeserakteAusleihen
 							buecher={st.akte.entliehene_buecher || []}
 							bind:vormerkungen={st.vormerkungen}
-							fehlendeListen={st.fehlendeListen.filter((l) => l.name === 'Vormerkungen')}
+							fehlendeListen={st.fehlendeListen.filter((l) => l.name === 'Reservierungen')}
 							{onReturnClick}
 							onDamageClick={rechte.schadenMelden ? st.oeffneSchaden : undefined}
 							onChanged={() => st.ladeNeu()}
@@ -132,7 +132,7 @@
 							schuelerId={st.akte.id}
 							gebuehren={st.gebuehren}
 							bescheide={st.bescheide}
-							fehlendeListen={st.fehlendeListen.filter((l) => l.name !== 'Vormerkungen')}
+							fehlendeListen={st.fehlendeListen.filter((l) => l.name !== 'Reservierungen')}
 							{rechte}
 							onChanged={() => st.ladeNeu()}
 						/>

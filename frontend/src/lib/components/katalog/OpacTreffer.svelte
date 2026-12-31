@@ -20,10 +20,10 @@
 	/** @type {{ ergebnisse: any[], gesamt: number, eigenes: ReturnType<typeof import('./eigenesKonto.svelte.js').erzeugeEigenesKonto>, onvormerken?: (buch: any) => void, ueberschrift?: string }} */
 	let { ergebnisse, gesamt, eigenes, onvormerken = undefined, ueberschrift = '' } = $props();
 
-	/** Vorgemerkt: Keins ist verliehen, was da ist, liegt für andere zurück. @param {any} book */
+	/** Reserviert: Keins ist verliehen, was da ist, liegt für andere zurück. @param {any} book */
 	function standText(book) {
 		if (book.verfuegbar > 0) return 'Verfügbar';
-		if (book.vorgemerkt) return 'Vorgemerkt';
+		if (book.vorgemerkt) return 'Reserviert';
 		// Sind alle Exemplare gesperrt, wartet man auf das Buch vergeblich.
 		return book.vormerkbar ? 'Ausgeliehen' : 'Nicht ausleihbar';
 	}
@@ -101,19 +101,19 @@
 							{#if vorgemerkt?.status === 'abholbereit'}
 								<StatusChip ton="erfolg" text={vormerkungStand(vorgemerkt)} umbrechen />
 							{:else if vorgemerkt}
-								<StatusChip ton="warten" text="Vorgemerkt" />
+								<StatusChip ton="warten" text="Reserviert" />
 							{:else if book.vormerkbar}
 								<Button
 									variant="tonal"
 									size="sm"
 									disabled={eigenes.merktVor.has(book.id)}
 									onclick={() => onvormerken(book)}
-									aria-label="{book.titel} vormerken"
+									aria-label="{book.titel} reservieren"
 								>
 									{#if eigenes.merktVor.has(book.id)}
 										<Ladekreis size="sm" farbe="aktuell" />
 									{/if}
-									Vormerken
+									Reservieren
 								</Button>
 							{/if}
 						</div>

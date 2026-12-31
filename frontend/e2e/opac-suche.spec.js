@@ -227,7 +227,9 @@ test('OPAC: Am Handy stehen zwei Bücher nebeneinander, und jeder Text steht gan
 
 // Die Angaben über dem Bestand haben je Buch verschieden viele Zeilen. Der Chip am vorgemerkten Buch
 // steht dort, wo sonst der Knopf steht.
-test('OPAC: „Vormerken“ und der Bestand stehen in einer Reihe auf einer Höhe', async ({ page }) => {
+test('OPAC: „Reservieren“ und der Bestand stehen in einer Reihe auf einer Höhe', async ({
+	page
+}) => {
 	const s = uniqueSuffix();
 	const vorgemerkt = querySQL(`
         WITH t AS (
@@ -272,7 +274,7 @@ test('OPAC: „Vormerken“ und der Bestand stehen in einer Reihe auf einer Höh
 				buch: /Höhe (.)/.exec(k.querySelector('h3')?.textContent ?? '')?.[1],
 				kachel: Math.round(k.getBoundingClientRect().top),
 				bestand: mitte(/verfügbar$/),
-				vormerken: mitte(/^(Vormerken|Vorgemerkt)$/)
+				vormerken: mitte(/^(Reservieren|Reserviert)$/)
 			};
 		})
 	);

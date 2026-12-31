@@ -6,7 +6,7 @@ import { melde } from '../../inventur/lib/store.svelte.js';
 
 /**
  * Vormerkungen, deren Löschen läuft. Ein zweiter Auftrag vor der Antwort schickte eine zweite
- * Anfrage, und deren „Vormerkung nicht gefunden" stand nach dem Erfolg der ersten da.
+ * Anfrage, und deren „Reservierung nicht gefunden" stand nach dem Erfolg der ersten da.
  */
 export const loeschtVormerkung = new SvelteSet();
 
@@ -23,7 +23,7 @@ export async function loescheVormerkung(
 	sende = () => apiFetch(`/api/vormerkungen/${v.id}`, { method: 'DELETE' })
 ) {
 	if (loeschtVormerkung.has(v.id)) return false;
-	if (!(await loeschenBestaetigen('Vormerkung löschen?'))) return false;
+	if (!(await loeschenBestaetigen('Reservierung löschen?'))) return false;
 	loeschtVormerkung.add(v.id);
 	try {
 		const res = await sende();
@@ -34,7 +34,7 @@ export async function loescheVormerkung(
 		const anDerTheke = !!v.schueler_id && v.schueler_id === omniboxStore.aktiverLeser?.id;
 		if (v.status === 'abholbereit' && anDerTheke && v.titel)
 			omniboxStore.nimmAusDemAbholfach(v.titel);
-		melde('Vormerkung gelöscht', 'success');
+		melde('Reservierung gelöscht', 'success');
 		return true;
 	} catch {
 		melde('Netzwerkfehler', 'error');

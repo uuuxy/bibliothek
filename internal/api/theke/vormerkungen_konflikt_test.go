@@ -36,17 +36,17 @@ func TestVormerkungAnlegen_ZweiteIstKonflikt(t *testing.T) {
 		meldung string
 	}{
 		{"bereits vorgemerkt", repository.ErrVormerkungBereitsVorhanden, http.StatusConflict,
-			"Dieser Schüler hat den Titel bereits vorgemerkt"},
+			"Dieser Schüler hat den Titel bereits reserviert"},
 		{"Titel selbst ausgeliehen", repository.ErrTitelBereitsAusgeliehen, http.StatusConflict,
 			"Buch wird aktuell bereits von diesem Schüler ausgeliehen"},
 		{"kein Schüler", repository.ErrVormerkungNurFuerSchueler, http.StatusConflict,
-			"Vormerken lässt sich nur für Schüler"},
+			"Reservieren lässt sich nur für Schüler"},
 		{"Ehemaliger", repository.ErrVormerkungNurFuerAktive, http.StatusConflict,
-			"Für Ehemalige und Leser im Papierkorb lässt sich nichts vormerken"},
+			"Für Ehemalige und Leser im Papierkorb lässt sich nichts reservieren"},
 		{"Titel inzwischen gelöscht", repository.ErrTitelNichtGefunden, http.StatusNotFound,
 			tuer.MeldungTitelNichtGefunden},
 		{"echte Störung", errors.New("connection reset by peer"), http.StatusInternalServerError,
-			"Fehler beim Erstellen der Vormerkung"},
+			"Fehler beim Anlegen der Reservierung"},
 	}
 	for _, f := range faelle {
 		t.Run(f.name, func(t *testing.T) {
@@ -80,7 +80,7 @@ func TestVormerkungen_OhneFilterIstBedienfehler(t *testing.T) {
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("Status %d, erwartet 400: %s", rec.Code, rec.Body.String())
 	}
-	const erwartet = "Vormerkungen brauchen einen Titel- oder Schüler-Filter"
+	const erwartet = "Reservierungen brauchen einen Titel- oder Schüler-Filter"
 	if got := tuertest.Fehlermeldung(t, rec); got != erwartet {
 		t.Errorf("Vormerkungen: Meldung %q, erwartet %q", got, erwartet)
 	}

@@ -31,6 +31,7 @@ const MEHRZAHL = [
 	'Minuten',
 	'Paaren',
 	'Positionen',
+	'Reservierungen',
 	'Schlagworte',
 	'Schuljahren',
 	'Stunden',
@@ -40,7 +41,6 @@ const MEHRZAHL = [
 	'Treffern',
 	'Verweise',
 	'Vorgänge',
-	'Vormerkungen',
 	'Wochen',
 	'Zeilen'
 ];

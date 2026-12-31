@@ -86,7 +86,7 @@ export function erzeugeOmniboxAntwort({
 		hinweise.nachDerBuchung(daten, hinweisAmBuch(daten));
 	}
 
-	// Das Fenster „Achtung! Vorgemerkt!“: nach einer Rückgabe und nach dem Scan, der ein Buch zurückholt
+	// Das Fenster „Achtung! Reserviert!“: nach einer Rückgabe und nach dem Scan, der ein Buch zurückholt
 	// oder zurücklegt.
 	const zeigeVormerkung = (d) =>
 		d.has_vormerkung &&

@@ -55,7 +55,7 @@ describe('useBuchakte.ladeAlles', () => {
 	});
 
 	// Ein Helfer darf den Katalog lesen, aber keine Personen sehen: Die Akte fragte trotzdem nach
-	// allen Listen und meldete rot „Nicht geladen: Ausleiher, Historie, Vormerkungen".
+	// allen Listen und meldete rot „Nicht geladen: Ausleiher, Historie, Reservierungen".
 	it('fragt nur nach den Listen, die das Konto sehen darf', async () => {
 		vi.mocked(apiFetch).mockImplementation(antworten('A'));
 		authStore.currentUser = /** @type {any} */ ({

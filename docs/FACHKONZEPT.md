@@ -259,8 +259,13 @@ Das Mahnwesen kennt eine Frage: Welche offenen Bücher von Schülern sind über 
 
 Ein Schüler lässt sich ein einzelnes Buch zurücklegen, eine Lehrkraft stellt sich für ihre Klasse an.
 
+Auf dem Bildschirm heißt beides „Reservieren“ (entschieden): Das Buch liegt wirklich bereit, wie eine
+reservierte Karte an der Kasse, und das Wort sagt an der Theke, im Katalog und in „Mein Portal“ dasselbe.
+Im Code, in der Datenbank und in diesem Dokument ist die Vormerkung die eines Schülers und die Reservierung
+die einer Klasse, denn sie folgen verschiedenen Regeln.
+
 Was daraus für die Bibliothek zu tun ist, steht unter „Anfragen“, im Menü gleich unter „Ausleihe“
-(entschieden): je Sache ein Reiter, „Vormerkungen“ (§4.1), „Klassensätze“ (§4.2) und „Meldungen“ (§4.4),
+(entschieden): je Sache ein Reiter, „Reservierungen“ (§4.1), „Klassensätze“ (§4.2) und „Meldungen“ (§4.4),
 jeder mit dem Recht seiner Listen und der Zahl dessen, was dort wartet. Am Menüpunkt steht die Summe; wer
 keins der drei Rechte hat, sieht ihn nicht. „Bestellungen“ ist der Einkauf beim Händler (§7) und trägt
 keine Zahl.
@@ -268,14 +273,14 @@ keine Zahl.
 ### 4.1. Einzel-Vormerkungen
 
 - **Vormerken heißt zurücklegen lassen** (entschieden): Es geht auch, wenn das Buch im Regal steht. Vorgemerkt wird in der Buchakte oder vom Schüler selbst im Schülerkonto des Katalogs (§16.4). Vormerken können nur Schüler (entschieden am 24.09.2026): Die Oberfläche bietet zum Vormerken nur Schüler an, und die Tür lehnt einen Kollegen mit 409 ab (`ErrVormerkungNurFuerSchueler`). Ebenso einen Ehemaligen und einen Leser im Papierkorb (`ErrVormerkungNurFuerAktive`): Die Oberfläche sucht unter den aktiven Schülern, und wer geht, holt nichts ab (siehe unten).
-- **Steht das Buch im Regal,** gehört ab dem Vormerken eins davon dem Schüler: „Verfügbar“ zählt überall eins weniger, und unter Anfragen → Vormerkungen steht es in der Liste „Für Schüler zurücklegen“ (Recht `manage_vormerkungen`, älteste Vormerkung zuerst; gefiltert nach „Zuständig für“, §12.2). Jemand holt das Buch und scannt es an der Theke ohne offene Akte. Damit liegt es im Abholfach wie nach einer Rückgabe, und die Zeile ist weg.
+- **Steht das Buch im Regal,** gehört ab dem Vormerken eins davon dem Schüler: „Verfügbar“ zählt überall eins weniger, und unter Anfragen → Reservierungen steht es in der Liste „Für Schüler zurücklegen“ (Recht `manage_vormerkungen`, älteste Vormerkung zuerst; gefiltert nach „Zuständig für“, §12.2). Jemand holt das Buch und scannt es an der Theke ohne offene Akte. Damit liegt es im Abholfach wie nach einer Rückgabe, und die Zeile ist weg.
 - **Zurückgelegt wird irgendein Exemplar** (entschieden): Am Regal sieht niemand nach einer Nummer. Die Liste nennt Klasse, Name, Signatur und wie viele Exemplare im Regal stehen, keine Nummer; zugeordnet wird mit dem Scan. Warten mehrere, bekommt es, wer zuerst vorgemerkt hat, und das Fenster nennt ihn.
 - **Eine Zuordnung für alle Stellen** (`repository.sqlVorgemerktImRegal`): Die wartenden Schüler, die abholen dürfen, bekommen der Reihe nach je ein Exemplar aus dem Regal. Verfügbar ist, was übrig bleibt; wer keins abbekommt, wartet auf das nächste, das zurückkommt. Katalog, Suche, Buchakte, die Liste, ihre Zahl im Menü und das Verlängern (§16.4) lesen diese Zuordnung.
-- **Das letzte gibt die Theke niemand anderem:** Warten vor dem Leser der offenen Akte mindestens so viele Schüler, wie Exemplare im Regal stehen, leiht der Scan nicht aus. Das Buch geht ins Abholfach des Ersten, und die Theke zeigt „Achtung! Vorgemerkt!“ (`verarbeiteFreiesAmLeser`). Bleibt die Liste liegen, verliert der Schüler das Buch also nicht. Das Nachbuchen fragt das nicht: Das Buch ist schon aus dem Haus, und der Wartende bekommt das nächste.
-- **Rückgabe-Match:** Wird ein Exemplar dieses Titels zurückgegeben, prüft das System, ob eine Vormerkung vorliegt. Ebenso, wenn es ohne Rückgabe in den Bestand kommt: im Wareneingang, beim Scan eines gesperrten, bestellten oder verlorenen Buchs an der Theke, mit „Verfügbar“ in der Buchakte und mit „Gefunden“ im Fehlbestandsbericht (`repository.bedieneWartendenMitEingang`). Die Theke zeigt dann dasselbe Fenster „Achtung! Vorgemerkt!“ wie bei der Rückgabe, die übrigen Stellen das Fenster „Ins Abholfach legen“ (`ui/AbholfachDialog`). Das Nachbuchen teilt nichts zu: Es bucht, was der Scan ohne Netz getan hat, und an der Theke sah niemand einen Hinweis. Neue Exemplare aus der Bestandskorrektur der Buchmaske („Aktueller Bestand“) gehen ins Regal und bedienen keinen Wartenden: Beim Speichern klebt noch auf keinem ein Etikett (`etikett_gedruckt` bleibt falsch), das Fenster nennte eine Nummer, die auf keinem Buch steht. Sie stehen wie jedes Buch im Regal gleich auf der Liste „Für Schüler zurücklegen“.
+- **Das letzte gibt die Theke niemand anderem:** Warten vor dem Leser der offenen Akte mindestens so viele Schüler, wie Exemplare im Regal stehen, leiht der Scan nicht aus. Das Buch geht ins Abholfach des Ersten, und die Theke zeigt „Achtung! Reserviert!“ (`verarbeiteFreiesAmLeser`). Bleibt die Liste liegen, verliert der Schüler das Buch also nicht. Das Nachbuchen fragt das nicht: Das Buch ist schon aus dem Haus, und der Wartende bekommt das nächste.
+- **Rückgabe-Match:** Wird ein Exemplar dieses Titels zurückgegeben, prüft das System, ob eine Vormerkung vorliegt. Ebenso, wenn es ohne Rückgabe in den Bestand kommt: im Wareneingang, beim Scan eines gesperrten, bestellten oder verlorenen Buchs an der Theke, mit „Verfügbar“ in der Buchakte und mit „Gefunden“ im Fehlbestandsbericht (`repository.bedieneWartendenMitEingang`). Die Theke zeigt dann dasselbe Fenster „Achtung! Reserviert!“ wie bei der Rückgabe, die übrigen Stellen das Fenster „Ins Abholfach legen“ (`ui/AbholfachDialog`). Das Nachbuchen teilt nichts zu: Es bucht, was der Scan ohne Netz getan hat, und an der Theke sah niemand einen Hinweis. Neue Exemplare aus der Bestandskorrektur der Buchmaske („Aktueller Bestand“) gehen ins Regal und bedienen keinen Wartenden: Beim Speichern klebt noch auf keinem ein Etikett (`etikett_gedruckt` bleibt falsch), das Fenster nennte eine Nummer, die auf keinem Buch steht. Sie stehen wie jedes Buch im Regal gleich auf der Liste „Für Schüler zurücklegen“.
 - **Abholbereitschaft:** Das Buch wird nicht freigegeben, sondern direkt dem wartenden Schüler zugeteilt (Status `abholbereit`). Es landet physisch im Bereitstellungsregal.
 - **Abholfrist** (entschieden am 28.09.2026): Das Buch liegt drei Tage bereit, gerechnet ab der Zuteilung — bei der Rückgabe oder wenn der Nächste nachrückt. Fällt das Ende auf ein Wochenende, einen Feiertag oder in die Ferien, gilt wie bei der Leihfrist der nächste Schultag, bis Tagesende (`repository.BestimmeAbholfrist`, §2.1). Kommt ein Buch kurz vor den Ferien zurück, liegt es also bis nach den Ferien bereit. Eine Einstellung dafür gibt es nicht. Danach verfällt die Vormerkung gleich nach Mitternacht beim Lauf zur vollen Stunde (lief der Server da nicht, bei seinem Start), und das Buch geht an den Nächsten in der Warteschlange (`LasseAbgelaufeneVerfallen`).
-- **Nicht abgeholt:** Wartet niemand mehr, liegt das Buch weiter im Abholfach. Es ist verfügbar, und unter Anfragen → Vormerkungen steht es in der Liste „Zurück ins Regal“ (Recht `manage_vormerkungen`, gefiltert nach „Zuständig für“, §12.2; ohne solche Bücher ist die Liste nicht da). Ebenso ein Buch, dessen Vormerkung gelöscht ist, dessen Schüler gegangen ist oder ein anderes Exemplar genommen hat. Jemand stellt es zurück und klickt auf „Im Regal“, oder er scannt es an der Theke ohne offene Akte (Rückgabe ohne Leser). Merkt vorher jemand den Titel vor, bleibt es gleich für den Ersten in der Warteschlange im Abholfach, mit neuer Abholfrist (`teileAusDemAbholfachZu`). Wer an die Reihe kommt, ohne neu vorzumerken, etwa weil seine Sperre aufgehoben ist, bekommt es mit dem Lauf zur vollen Stunde. Dass es noch dort liegt, sagt `abholfach_freigegeben_am`: gleich `letzte_bewegung_am`, solange sich das Exemplar seit der Freigabe nicht bewegt hat (`sqlExemplarNochImAbholfach`). Jede Ausleihe, Rückgabe und Sperre beendet es damit von selbst.
+- **Nicht abgeholt:** Wartet niemand mehr, liegt das Buch weiter im Abholfach. Es ist verfügbar, und unter Anfragen → Reservierungen steht es in der Liste „Zurück ins Regal“ (Recht `manage_vormerkungen`, gefiltert nach „Zuständig für“, §12.2; ohne solche Bücher ist die Liste nicht da). Ebenso ein Buch, dessen Vormerkung gelöscht ist, dessen Schüler gegangen ist oder ein anderes Exemplar genommen hat. Jemand stellt es zurück und klickt auf „Im Regal“, oder er scannt es an der Theke ohne offene Akte (Rückgabe ohne Leser). Merkt vorher jemand den Titel vor, bleibt es gleich für den Ersten in der Warteschlange im Abholfach, mit neuer Abholfrist (`teileAusDemAbholfachZu`). Wer an die Reihe kommt, ohne neu vorzumerken, etwa weil seine Sperre aufgehoben ist, bekommt es mit dem Lauf zur vollen Stunde. Dass es noch dort liegt, sagt `abholfach_freigegeben_am`: gleich `letzte_bewegung_am`, solange sich das Exemplar seit der Freigabe nicht bewegt hat (`sqlExemplarNochImAbholfach`). Jede Ausleihe, Rückgabe und Sperre beendet es damit von selbst.
 - **Anderes Exemplar genommen:** Nimmt der Schüler ein Exemplar aus dem Regal statt des bereitgelegten, ist seine Vormerkung erfüllt. Das bereitgelegte bekommt der Nächste in der Warteschlange und bleibt im Fach; die Theke nennt Nummer und Nachrücker. Wartet niemand, nennt sie die Nummer, und das Exemplar geht zurück ins Regal (`repository.RueckeNachMitExemplar`). Dieser Satz steht außer in der Meldung als Zeile über dem Konto, bis das Exemplar gescannt wird oder ein anderer Leser kommt (`utils/ausgabeHinweise.js`, §18.6). Die Ausleihe ist richtig: Die Theke blitzt grün, und wartende Scans laufen weiter.
 - **Wer geht, holt nichts ab:** Macht der LUSD-Abgleich oder der Schuljahreswechsel einen Schüler zum Ehemaligen, enden seine Vormerkungen (`repository.LoescheVormerkungenUndRueckeNach`). Kommt er in den Papierkorb, verliert er nur, was im Abholfach liegt; die Vormerkung wartet weiter, denn aus dem Papierkorb kommt man zurück, und die Warteliste am Titel nennt ihn solange nicht (`gibAbholfachFrei`). In beiden Fällen bekommt der Nächste das Exemplar sofort, nicht erst nach der Abholfrist.
 - _Schutz:_ Es ist technisch unmöglich, dass ein Schüler ein Buch vormerkt, das er aktuell selbst ausleiht (Vermeidung von Monopolisierung).
@@ -293,7 +298,7 @@ keine Zahl.
   ein (älteste zuerst).
 - Das Portal zeigt bestehende Reservierungen **vor** dem Klick am Treffer
   („28 reserviert für 8a“) und verrechnet sie mit dem Regal
-  („28 vorgemerkt · 2 rechnerisch frei“ — das OPAC-Abzeichen „N von M verfügbar“ sinkt
+  („28 reserviert · 2 rechnerisch frei“ — das OPAC-Abzeichen „N von M verfügbar“ sinkt
   durch eine Reservierung nicht, weil sie nichts bucht). Übersteigt die Wunschanzahl
   die rechnerisch freie Zahl, warnt das Formular vor dem Absenden („Reicht aktuell
   nicht — du stellst dich hinter 8a an“); wer trotzdem reserviert, erfährt in der
@@ -1644,15 +1649,15 @@ Für Schülerinnen, Schüler und Kollegium, mit eingeschaltetem Schülerkonto nu
 Anmeldung (§16.4): Suche nach Titel, Autor, ISBN, Schlagwort, Reihe oder Fremdsprache (die eine
 Titelsuche des Programms, `repository.sqlTitelTrifft`; ein Verweis findet sein Schlagwort, §13;
 `internal/api/portal/opac.go`), Trefferkarte mit Cover, Reihe, Sprache (nur am Buch, das nicht rein
-deutsch ist) und „N von M verfügbar"; am Cover steht „Verfügbar“, „Ausgeliehen“, „Vorgemerkt“, wenn
+deutsch ist) und „N von M verfügbar"; am Cover steht „Verfügbar“, „Ausgeliehen“, „Reserviert“, wenn
 alles, was da ist, für andere zurückliegt, oder, wenn alle Exemplare gesperrt sind, „Nicht ausleihbar“.
 Gezählt werden nur ausleihbare, nicht ausgesonderte Exemplare ohne offene Ausleihe, die weder für eine
 Vormerkung im Abholfach liegen, solange die Abholfrist läuft, noch im Regal für einen Schüler
 zurückzulegen sind (§4.1); so zählen Katalog, Suche, Klassensätze und Lernmittel
 (`repository.SQLBestandVerfuegbar`, `sqlFilterVerfuegbar`), mit denselben Bedingungen, mit denen die
 Theke das Exemplar einem anderen verweigert. Die Buchakte nennt ein Exemplar im Abholfach „Im Abholfach“
-statt „Verfügbar“. Was aus dem Regal zurückzulegen ist, nennt ihr Kopf als Zahl („2 vorgemerkt“); am
-Exemplar steht „Vorgemerkt“ erst, wenn keins mehr übrig ist, denn vorher ist es irgendeins. Welche Titel
+statt „Verfügbar“. Was aus dem Regal zurückzulegen ist, nennt ihr Kopf als Zahl („2 reserviert“); am
+Exemplar steht „Reserviert“ erst, wenn keins mehr übrig ist, denn vorher ist es irgendeins. Welche Titel
 überhaupt erscheinen, regelt die **gemeinsame Sichtbarkeitsregel der öffentlichen Seiten**
 (`repository.OeffentlichSichtbar`, für Katalog und Monitor dieselbe): kein Lernmittel
 (`buecher_titel.ist_lernmittel`) und mindestens ein Exemplar im Haus (nicht ausgesondert, nicht nur
@@ -1753,7 +1758,7 @@ merken selbst vor. Es ist keine eigene Seite: Neben „Bücher suchen“ steht d
 - **Anmeldung** mit Benutzername und Passwort des Schulportals am Verzeichnisdienst der Schule, auf derselben
   Seite wie beim Personal (`components/auth/AnmeldeKarte.svelte`). Das Programm legt dafür kein Konto an
   und speichert weder Passwort noch Zeitpunkt. Läuft sie nach einer Stunde beim Vormerken ab, klickt das Kind
-  nach der neuen noch einmal auf „Vormerken“: Wartete das Buch auf sie, stünde es auf dem Namen des Nächsten
+  nach der neuen noch einmal auf „Reservieren“: Wartete das Buch auf sie, stünde es auf dem Namen des Nächsten
   am Rechner.
 - **Zuordnung über Name und Klasse:** Eine gemeinsame Kennung haben Verzeichnisdienst und Leserdatei
   nicht, ein Geburtsdatum liefert er nicht. Unter den aktiven Schülern mit dem Nachnamen muss genau
@@ -1788,7 +1793,7 @@ merken selbst vor. Es ist keine eigene Seite: Neben „Bücher suchen“ steht d
     Theke verlängerbar“: Der Katalog nennt keine Sperre,
   - für Abgänger über den letzten Schultag vor den Sommerferien hinaus („länger geht es vor den Ferien
     nicht“).
-- **Vormerken:** „Vormerken“ steht unter jedem Titel, den die Bibliothek zurücklegen oder auf den das Kind
+- **Vormerken:** „Reservieren“ steht unter jedem Titel, den die Bibliothek zurücklegen oder auf den das Kind
   warten kann: Eins steht im Regal, ist verliehen, liegt im Abholfach oder ist bestellt
   (`repository.sqlExemplarErwartbar`). Sind alle gesperrt, wartete es vergeblich. Es gelten die
   Regeln der Theke (§4.1), dazu drei: Der Titel steht im Katalog (kein Lernmittel, §16.1), auf ein
@@ -1804,7 +1809,7 @@ merken selbst vor. Es ist keine eigene Seite: Neben „Bücher suchen“ steht d
 - **Rechner für alle:** Abgemeldet ist, wer auf „Abmelden“ klickt, die Seite verlässt oder neu lädt oder
   fünf Minuten nichts eingibt. Der Nächste beginnt mit einer leeren Anmeldung, auch wenn ihre Felder halb
   ausgefüllt waren, und danach mit einer leeren Suche. Oben und in der Meldung nach dem Vormerken steht der
-  Name („Vorgemerkt für Mia Muster“).
+  Name („Reserviert für Mia Muster“).
 - **Schüleransicht zum Vorführen:** Auf einem Server mit `SCHUELERANSICHT=true`
   ([DEPLOYMENT.md](DEPLOYMENT.md)), ab Werk aus, beginnt der Katalog immer mit der Anmeldung. Darunter
   steht ein Demo-Zugang (Benutzername demo, Passwort demo), mit dem Satz, dass er im normalen Programm

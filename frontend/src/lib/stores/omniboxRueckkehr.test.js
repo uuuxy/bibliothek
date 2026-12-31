@@ -97,7 +97,7 @@ describe('Rückkehr eines abgerechneten Buches', () => {
 	});
 
 	// Wartet jemand auf den Titel, hat der Server ihm das zurückgeholte Buch zugeteilt: dasselbe
-	// Fenster „Achtung! Vorgemerkt!“ wie nach einer Rückgabe, mit Titel und Namen.
+	// Fenster „Achtung! Reserviert!“ wie nach einer Rückgabe, mit Titel und Namen.
 	it('zeigt das Fenster der Vormerkung, wenn jemand wartet', async () => {
 		const store = await scanne({
 			type: 'info',

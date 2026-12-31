@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { ohneKommentare, relPfad, sammleQuelldateien, srcRoot } from './hygiene-quellen.js';
 
 // Vokabular-Drift-Gate für vormerkungen.status (Vokabular-Sweep 19.08.2026).
 //
@@ -67,5 +68,27 @@ describe('Vormerkung-Status-Vokabular', () => {
 			expect(quelle, datei).toContain('vormerkungStand(');
 			expect(quelle, `${datei} rechnet den Stand selbst`).not.toMatch(/erstellt_am/);
 		}
+	});
+
+	// Auf dem Bildschirm heißt es „Reservieren“ (FACHKONZEPT 4); zwei Wörter für dieselbe Sache läse
+	// die Theke als zwei Sachen. In der Hilfe bleibt das andere Wort ein Suchwort („~“).
+	//
+	// Sieht nicht: das klein geschriebene Wort mitten in einem Satz des Codes, dort sieht es aus wie
+	// ein Name, und die Sätze des Servers.
+	it('heißt auf dem Bildschirm und in der Hilfe Reservierung', () => {
+		const hilfe = join(libDir, 'components', 'hilfe', 'text');
+		const blaetter = readdirSync(hilfe).map((n) => join(hilfe, n));
+		const quellen = sammleQuelldateien(srcRoot);
+		expect(blaetter.length).toBeGreaterThan(10);
+		expect(quellen.length).toBeGreaterThan(300);
+		const funde = [
+			...quellen.filter((d) =>
+				/(?<![\p{L}\d_$])(Vormerk|Vorgemerkt)/u.test(ohneKommentare(readFileSync(d, 'utf8')))
+			),
+			...blaetter.filter((d) =>
+				/^(?![~@]).*(?<!_)(vormerk|vorgemerkt)/im.test(readFileSync(d, 'utf8'))
+			)
+		].map(relPfad);
+		expect(funde, 'schreib „reservieren“, „reserviert“, „Reservierung“').toEqual([]);
 	});
 });

@@ -53,9 +53,9 @@ func (t *Tueren) Vormerkungen(vormerkungsAbfragen vormerkungsListe) http.Handler
 			// Ohne Titel- oder Schüler-Filter gibt es bewusst keinen Voll-Abzug aller
 			// Namen — das ist ein Bedienfehler (400), kein Serverfehler.
 			if errors.Is(err, repository.ErrVormerkungFilterFehlt) {
-				return apierrors.BadRequest("Vormerkungen brauchen einen Titel- oder Schüler-Filter", err)
+				return apierrors.BadRequest("Reservierungen brauchen einen Titel- oder Schüler-Filter", err)
 			}
-			return apierrors.Internal("Fehler beim Abrufen der Vormerkungen", err)
+			return apierrors.Internal("Fehler beim Abrufen der Reservierungen", err)
 		}
 		if liste == nil {
 			liste = []repository.Vormerkung{}
@@ -77,7 +77,7 @@ func (t *Tueren) VormerkungenZuruecklegen(vormerkungsAbfragen *repository.Vormer
 		}
 		liste, err := vormerkungsAbfragen.LadeImRegal(r.Context(), claims.KontoID)
 		if err != nil {
-			return apierrors.Internal("Fehler beim Abrufen der Vormerkungen", err)
+			return apierrors.Internal("Fehler beim Abrufen der Reservierungen", err)
 		}
 		tuer.AntworteJSON(w, http.StatusOK, liste)
 		return nil
@@ -94,7 +94,7 @@ func (t *Tueren) VormerkungenZuruecklegenAnzahl(vormerkungsAbfragen *repository.
 		}
 		anzahl, err := vormerkungsAbfragen.ZaehleImRegal(r.Context(), claims.KontoID)
 		if err != nil {
-			return apierrors.Internal("Fehler beim Zählen der Vormerkungen", err)
+			return apierrors.Internal("Fehler beim Zählen der Reservierungen", err)
 		}
 		tuer.AntworteJSON(w, http.StatusOK, map[string]int{"anzahl": anzahl})
 		return nil
@@ -125,7 +125,7 @@ func (t *Tueren) VormerkungAnlegen(vormerkungsAbfragen vormerkungsAnlage) http.H
 			if meldung, ok := vormerkungsKonflikt(err); ok {
 				return apierrors.Conflict(meldung, err)
 			}
-			return apierrors.Internal("Fehler beim Erstellen der Vormerkung", err)
+			return apierrors.Internal("Fehler beim Anlegen der Reservierung", err)
 		}
 		// Eine offene Akte des Lesers an einem anderen Platz zeigt die neue Vormerkung.
 		t.MeldeAusleihAenderung(req.SchuelerID)
@@ -148,9 +148,9 @@ func (t *Tueren) VormerkungLoeschen(vormerkungsAbfragen *repository.VormerkungsA
 		leserID, err := vormerkungsAbfragen.Loesche(ctx, id)
 		if err != nil {
 			if errors.Is(err, repository.ErrVormerkungNichtGefunden) {
-				return apierrors.NotFound("Vormerkung nicht gefunden", err)
+				return apierrors.NotFound("Reservierung nicht gefunden", err)
 			}
-			return apierrors.Internal("Fehler beim Löschen der Vormerkung", err)
+			return apierrors.Internal("Fehler beim Löschen der Reservierung", err)
 		}
 		// Die Akte des Lesers zeigt die Warteliste, die Theke den Hinweis aufs Abholfach: An jedem
 		// Platz holen beide auf diese Meldung neu.
@@ -169,11 +169,11 @@ func vormerkungsKonflikt(err error) (meldung string, ok bool) {
 	case errors.Is(err, repository.ErrTitelBereitsAusgeliehen):
 		return "Buch wird aktuell bereits von diesem Schüler ausgeliehen", true
 	case errors.Is(err, repository.ErrVormerkungBereitsVorhanden):
-		return "Dieser Schüler hat den Titel bereits vorgemerkt", true
+		return "Dieser Schüler hat den Titel bereits reserviert", true
 	case errors.Is(err, repository.ErrVormerkungNurFuerSchueler):
-		return "Vormerken lässt sich nur für Schüler", true
+		return "Reservieren lässt sich nur für Schüler", true
 	case errors.Is(err, repository.ErrVormerkungNurFuerAktive):
-		return "Für Ehemalige und Leser im Papierkorb lässt sich nichts vormerken", true
+		return "Für Ehemalige und Leser im Papierkorb lässt sich nichts reservieren", true
 	}
 	return "", false
 }

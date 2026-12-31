@@ -29,7 +29,7 @@
 <div bind:this={bereich} tabindex="-1" class="outline-none">
 	{#if konto}
 		{#if konto.vormerkungen.length > 0}
-			<h2 class="text-title-medium text-on-surface">Vorgemerkt</h2>
+			<h2 class="text-title-medium text-on-surface">Reserviert</h2>
 			<ul class="mb-6 w-full max-w-3xl divide-y divide-outline-variant">
 				{#each konto.vormerkungen as v (v.id)}
 					<BuchZeile
@@ -49,8 +49,8 @@
 								loeschen
 								onclick={() => eigenes.loesche(v)}
 								disabled={loeschtVormerkung.has(v.id)}
-								data-tip="Vormerkung löschen"
-								aria-label="Vormerkung löschen"
+								data-tip="Reservierung löschen"
+								aria-label="Reservierung löschen"
 							>
 								{#if loeschtVormerkung.has(v.id)}
 									<Ladekreis size="sm" farbe="aktuell" />

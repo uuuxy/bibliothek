@@ -137,8 +137,8 @@ test('Klassensatz-Warteschlange: Chip vor dem Klick, Vordermann nach dem Absende
 
 	// Der Chip steht am Treffer, BEVOR irgendetwas angeklickt wird.
 	await expect(page.getByText(`3 reserviert für k8a${s}`)).toBeVisible();
-	// Verrechnet mit dem Regal: 3 vorhanden, 3 vorgemerkt → rechnerisch nichts frei.
-	await expect(page.getByText('3 vorgemerkt · 0 rechnerisch frei')).toBeVisible();
+	// Verrechnet mit dem Regal: 3 vorhanden, 3 reserviert → rechnerisch nichts frei.
+	await expect(page.getByText('3 reserviert · 0 rechnerisch frei')).toBeVisible();
 
 	// Trotzdem reservieren: erlaubt — die Warnung steht im Formular VOR dem Absenden,
 	// und die Bestätigung nennt den Vordermann.

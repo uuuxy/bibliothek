@@ -7,7 +7,7 @@ const TYPNAME = { ausleihe: 'Ausleihe', rueckgabe: 'Rückgabe' };
 /** Am Netz angenommen, aber nicht ausgeliehen. @type {Record<string, string>} */
 const OHNE_AUSLEIHE = {
 	info: 'war abgeschrieben und ist wieder im Umlauf, ausgeliehen ist es nicht',
-	abholfach: 'ist für jemand anderen vorgemerkt, ausgeliehen ist es nicht'
+	abholfach: 'ist für jemand anderen reserviert, ausgeliehen ist es nicht'
 };
 /** @param {string | undefined} typ */
 const nenne = (typ) => TYPNAME[typ ?? ''] ?? (typ ? `„${typ}“` : 'nichts');

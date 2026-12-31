@@ -1,4 +1,4 @@
-<!-- @component FuerSchuelerZuruecklegen — die Bücher, die Schüler vorgemerkt haben und die im Regal
+<!-- @component FuerSchuelerZuruecklegen — die Bücher, die Schüler reserviert haben und die im Regal
      stehen: Jemand holt sie und scannt sie an der Theke, dann liegen sie im Abholfach. Zurückgelegt
      wird irgendein Exemplar; eine Nummer nennt die Liste nicht, sonst suchte jemand danach. -->
 <script>
@@ -22,13 +22,13 @@
 	<h2 class="text-lg text-on-surface">Für Schüler zurücklegen</h2>
 	{#if vormerkungen.ladefehler}
 		<LadeFehler
-			titel="Vormerkungen nicht geladen"
+			titel="Reservierungen nicht geladen"
 			text={vormerkungen.ladefehler}
 			onerneut={vormerkungen.erneut}
 		/>
 	{:else if !vormerkungen.liste}
 		<div class="flex justify-center py-6">
-			<Ladekreis etikett="Vormerkungen laden" size="lg" />
+			<Ladekreis etikett="Reservierungen laden" size="lg" />
 		</div>
 	{:else if vormerkungen.liste.length === 0}
 		<p class="text-sm text-on-surface-variant">Zurzeit gibt es nichts zurückzulegen</p>

@@ -190,7 +190,7 @@ describe('Wareneingang: vorgemerkte Exemplare', () => {
 		const { screen, onReceived } = await bucheEin(items);
 		const dialog = await screen.findByRole('dialog', { name: 'Ins Abholfach legen' });
 		expect(dialog.textContent?.replace(/\s+/g, ' ')).toContain(
-			'2 Exemplare sind vorgemerkt und gehören nicht ins Regal'
+			'2 Exemplare sind reserviert und gehören nicht ins Regal'
 		);
 		expect(screen.getAllByText('Titel A', { selector: 'li p' })).toHaveLength(2);
 		expect(dialog.textContent).toContain('B-7 · für Anna Warte, 07B');
@@ -217,7 +217,7 @@ describe('Wareneingang: vorgemerkte Exemplare', () => {
 		const { screen } = await bucheEin([vorgemerkt[0]]);
 		const dialog = await screen.findByRole('dialog');
 		expect(dialog.textContent?.replace(/\s+/g, ' ')).toContain(
-			'1 Exemplar ist vorgemerkt und gehört nicht ins Regal'
+			'1 Exemplar ist reserviert und gehört nicht ins Regal'
 		);
 	});
 

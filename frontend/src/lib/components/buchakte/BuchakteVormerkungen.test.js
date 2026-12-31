@@ -38,7 +38,7 @@ beforeEach(() => {
 	for (const t of [...snackbars.toasts]) snackbars.removeToast(t.id);
 });
 
-// Der Reiter hält zwei Abläufe: einen Schüler vormerken und eine Vormerkung löschen. Beide
+// Der Reiter hält zwei Abläufe: einen Schüler vormerken und eine Reservierung löschen. Beide
 // stehen hier, damit eine Umstellung der Oberfläche keinen von ihnen still bricht.
 describe('BuchakteVormerkungen', () => {
 	it('merkt einen gesuchten Schüler vor und lädt die Akte neu', async () => {
@@ -53,7 +53,7 @@ describe('BuchakteVormerkungen', () => {
 			ladeAlles
 		});
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
 			target: { value: 'Ida' }
 		});
@@ -66,7 +66,7 @@ describe('BuchakteVormerkungen', () => {
 			schueler_id: 's1',
 			notiz: ''
 		});
-		expect(snackbars.toasts.map((t) => t.message)).toContain('Erfolgreich vorgemerkt');
+		expect(snackbars.toasts.map((t) => t.message)).toContain('Erfolgreich reserviert');
 	});
 
 	// Abgelehnt ist nichts angelegt: Der Satz des Servers steht da, und die Akte bleibt, wie sie ist.
@@ -74,7 +74,7 @@ describe('BuchakteVormerkungen', () => {
 		vi.mocked(apiFetch).mockResolvedValue(
 			antwort([{ id: 's1', vorname: 'Ida', nachname: 'Imker', klasse: '07A', barcode_id: 'A-1' }])
 		);
-		const grund = 'Dieser Schüler hat den Titel bereits vorgemerkt';
+		const grund = 'Dieser Schüler hat den Titel bereits reserviert';
 		vi.mocked(apiClient.post).mockResolvedValue(serverAntwort(409, { error: grund }));
 		const ladeAlles = vi.fn();
 		const screen = render(BuchakteVormerkungen, {
@@ -83,7 +83,7 @@ describe('BuchakteVormerkungen', () => {
 			ladeAlles
 		});
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
 			target: { value: 'Ida' }
 		});
@@ -104,7 +104,7 @@ describe('BuchakteVormerkungen', () => {
 			ladeAlles: () => {}
 		});
 		expect(screen.queryAllByRole('heading')).toEqual([]);
-		expect(screen.getByRole('button', { name: 'Schüler vormerken' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Für Schüler reservieren' })).toBeTruthy();
 	});
 
 	it('löscht eine Vormerkung nach der Rückfrage', async () => {
@@ -115,13 +115,13 @@ describe('BuchakteVormerkungen', () => {
 			ladeAlles: () => {}
 		});
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Vormerkung löschen' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Reservierung löschen' }));
 
 		await waitFor(() =>
 			expect(apiFetch).toHaveBeenCalledWith('/api/vormerkungen/v1', { method: 'DELETE' })
 		);
-		expect(loeschenBestaetigen).toHaveBeenCalledWith('Vormerkung löschen?');
-		expect(await screen.findByText('Keine Vormerkungen')).toBeTruthy();
+		expect(loeschenBestaetigen).toHaveBeenCalledWith('Reservierung löschen?');
+		expect(await screen.findByText('Keine Reservierungen von Schülern')).toBeTruthy();
 	});
 
 	// Jede Vormerkung hält ein Exemplar fest, im Abholfach oder im Regal: Der Nächste rückt nach, oder
@@ -138,7 +138,7 @@ describe('BuchakteVormerkungen', () => {
 			ladeAlles
 		});
 		const zeile = /** @type {HTMLElement} */ (screen.getByText(name).closest('tr'));
-		await fireEvent.click(within(zeile).getByRole('button', { name: 'Vormerkung löschen' }));
+		await fireEvent.click(within(zeile).getByRole('button', { name: 'Reservierung löschen' }));
 
 		await waitFor(() => expect(ladeAlles).toHaveBeenCalledExactlyOnceWith('t1'));
 		expect(screen.queryByText(name)).toBeNull();
@@ -156,7 +156,7 @@ describe('BuchakteVormerkungen', () => {
 			ladeAlles: () => {}
 		});
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
 			target: { value: 'Ida' }
 		});
@@ -179,7 +179,7 @@ describe('BuchakteVormerkungen', () => {
 		const tippe = (value) =>
 			fireEvent.input(screen.getByLabelText('Schüler suchen'), { target: { value } });
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
 		await tippe('Ida');
 		expect(nichts()).toBeNull();
 		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
@@ -201,7 +201,7 @@ describe('BuchakteVormerkungen', () => {
 			titel: { id: 't1' },
 			ladeAlles: () => {}
 		});
-		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
 		const feld = screen.getByLabelText('Schüler suchen');
 		for (const wort of ['Meier', 'Schulz']) {
 			await fireEvent.input(feld, { target: { value: wort } });
@@ -228,7 +228,7 @@ describe('BuchakteVormerkungen', () => {
 			titel: { id: 't1' },
 			ladeAlles: () => {}
 		});
-		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
 		const feld = screen.getByLabelText('Schüler suchen');
 		const sucheIda = async () => {
 			await fireEvent.input(feld, { target: { value: 'Ida' } });
@@ -258,7 +258,7 @@ describe('BuchakteVormerkungen', () => {
 			titel: { id: 't1' },
 			ladeAlles: () => {}
 		});
-		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), { target: { value: 'Ida' } });
 		await fireEvent.input(screen.getByLabelText('Interne Notiz'), { target: { value: 'Referat' } });
 		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
@@ -268,7 +268,7 @@ describe('BuchakteVormerkungen', () => {
 		);
 		await new Promise((weiter) => setTimeout(weiter));
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
 		const wert = (/** @type {string} */ name) =>
 			/** @type {HTMLInputElement} */ (screen.getByLabelText(name)).value;
 		expect([wert('Schüler suchen'), wert('Interne Notiz')]).toEqual(['', '']);
@@ -298,9 +298,9 @@ describe('BuchakteVormerkungen', () => {
 	});
 });
 
-// Ein zweiter Auftrag vor der Antwort schickte eine zweite Anfrage: Nach „Erfolgreich vorgemerkt"
-// stand „Dieser Schüler hat den Titel bereits vorgemerkt", nach „Vormerkung gelöscht" stand
-// „Vormerkung nicht gefunden", in Chromium, Firefox und WebKit.
+// Ein zweiter Auftrag vor der Antwort schickte eine zweite Anfrage: Nach „Erfolgreich reserviert"
+// stand „Dieser Schüler hat den Titel bereits reserviert", nach „Reservierung gelöscht" stand
+// „Reservierung nicht gefunden", in Chromium, Firefox und WebKit.
 describe('BuchakteVormerkungen: ein Auftrag zur Zeit', () => {
 	const leereWarteschlange = () => new Promise((weiter) => setTimeout(weiter));
 
@@ -316,7 +316,7 @@ describe('BuchakteVormerkungen: ein Auftrag zur Zeit', () => {
 			titel: { id: 't1' },
 			ladeAlles: () => {}
 		});
-		await fireEvent.click(screen.getByRole('button', { name: 'Schüler vormerken' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
 			target: { value: 'Ida' }
 		});
@@ -346,7 +346,7 @@ describe('BuchakteVormerkungen: ein Auftrag zur Zeit', () => {
 			ladeAlles: () => {}
 		});
 		const knopf = /** @type {HTMLButtonElement} */ (
-			screen.getByRole('button', { name: 'Vormerkung löschen' })
+			screen.getByRole('button', { name: 'Reservierung löschen' })
 		);
 
 		await fireEvent.click(knopf);

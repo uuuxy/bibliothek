@@ -216,7 +216,7 @@ test.describe.serial('Round-Trip-Sonde migrierter Felder', () => {
 		await expect
 			.poll(() => querySQL(`SELECT abgaenger_jahr FROM schueler WHERE barcode_id = 'RT-${s}'`))
 			.toBe('2031');
-		await page.getByRole('tab', { name: /Ausleihen & Vormerkungen/ }).click();
+		await page.getByRole('tab', { name: /Ausleihen & Reservierungen/ }).click();
 		await page.getByRole('button', { name: 'Rückgabedatum bearbeiten' }).first().click();
 		// Ein Tag nach heute: Ein festes Datum läge irgendwann vor dem Tag der Ausleihe, und der
 		// Server lehnte es ab.

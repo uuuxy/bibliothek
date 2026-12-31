@@ -1,4 +1,4 @@
-<!-- @component BuchakteVormerken — „+ Schüler vormerken" im Reiter Vormerkungen: Schüler suchen,
+<!-- @component BuchakteVormerken — „+ Für Schüler reservieren" im Reiter Reservierungen: Schüler suchen,
      Notiz, Auswählen. Die Liste darunter führt BuchakteVormerkungen; nach dem Anlegen lädt sie über
      `onangelegt` neu. -->
 <script>
@@ -30,7 +30,7 @@
 	// Recht — dasselbe, das der Server an der Route verlangt (schuelerRechte.js).
 	const rechte = $derived(schuelerRechte(authStore.currentUser));
 	// Der Schüler, dessen Vormerkung gerade angelegt wird. Ein zweiter Klick vor der Antwort
-	// schickte eine zweite Anfrage, und nach „Erfolgreich vorgemerkt" stand „bereits vorgemerkt".
+	// schickte eine zweite Anfrage, und nach „Erfolgreich reserviert" stand „bereits reserviert".
 	/** @type {string | null} */
 	let legtAn = $state(null);
 
@@ -80,7 +80,7 @@
 				notiz
 			});
 			if (res.ok) {
-				melde('Erfolgreich vorgemerkt', 'success');
+				melde('Erfolgreich reserviert', 'success');
 				schliesse();
 				onangelegt();
 			} else {
@@ -98,7 +98,7 @@
 <div class="flex">
 	<Button onclick={() => (isAdding ? schliesse() : (isAdding = true))}>
 		{#if !isAdding}<Icon name="add" />{/if}
-		{isAdding ? 'Abbrechen' : 'Schüler vormerken'}
+		{isAdding ? 'Abbrechen' : 'Für Schüler reservieren'}
 	</Button>
 </div>
 

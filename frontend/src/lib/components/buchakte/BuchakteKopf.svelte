@@ -1,7 +1,7 @@
 <!-- @component BuchakteKopf — der Kopf der Buchakte wie eine Play-Store-Detailseite: Titel
      groß links, darunter in ruhigem Grau die Einordnung (Fach · Jahrgang · Zweig ·
      Medienart), dann ISBN, Signatur und Standorte als Textzeilen, eine Zahlenreihe
-     (verfügbar, Ausleiher, vorgemerkt, bestellt) und die Aktionen als Knopfreihe. Das Cover
+     (verfügbar, Ausleiher, reserviert, bestellt) und die Aktionen als Knopfreihe. Das Cover
      steht rechts mit Luft.
 
      Der Standort steht am Exemplar: Die Zeile nennt die Standorte der Exemplare im Bestand,
@@ -128,7 +128,7 @@
 			{#if zahlen.vorgemerkt > 0}
 				<div class="px-6">
 					<dd class="text-lg font-semibold tabular-nums text-on-surface">{zahlen.vorgemerkt}</dd>
-					<dt class="text-xs text-on-surface-variant">vorgemerkt</dt>
+					<dt class="text-xs text-on-surface-variant">reserviert</dt>
 				</div>
 			{/if}
 			{#if zahlen.bestellt > 0}

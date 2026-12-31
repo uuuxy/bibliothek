@@ -6,7 +6,7 @@ import { authStore } from '../../stores/authStore.svelte.js';
 import { hatRecht } from '../../menue.js';
 
 /** Die Listen der Akte, in der Reihenfolge ihrer Abrufe. */
-const LISTEN = ['Vormerkungen', 'Gebühren', 'Bescheide'];
+const LISTEN = ['Reservierungen', 'Gebühren', 'Bescheide'];
 
 /**
  * Holt Stammdaten, Vormerkungen, Gebühren und Bescheide eines Lesers. Jeder Teil steht für sich:

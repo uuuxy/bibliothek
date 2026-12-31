@@ -61,10 +61,10 @@
 	// Bibliothek den Satz ausleiht. Die Vormerkungen werden hier abgezogen: eine Zahl, die
 	// sagt, ob es jetzt reicht, statt „40 reserviert für 8a" daneben zum Selbstrechnen.
 	// Dieselbe Rechnung wie in der Liste der Bücherei (utils/klassensatzSchlange.js).
-	const vorgemerkt = $derived(summeDerSchlange(warteschlange));
+	const reserviert = $derived(summeDerSchlange(warteschlange));
 	const rechnerischFrei = $derived(freiNachSchlange(treffer.verfuegbar, warteschlange));
 	const reichtNicht = $derived(
-		rechnerischFrei != null && vorgemerkt > 0 && Number(formular.anzahl) > rechnerischFrei
+		rechnerischFrei != null && reserviert > 0 && Number(formular.anzahl) > rechnerischFrei
 	);
 
 	// Steht nichts im Regal, aber etwas ist bestellt, sagt das Abzeichen „30 bestellt" wie
@@ -119,9 +119,9 @@
 						tip={bestand}
 					/>
 					{#if zulaufDazu}<StatusChip text={zulaufSatz(treffer.im_zulauf)} />{/if}
-					{#if vorgemerkt > 0 && rechnerischFrei != null}
+					{#if reserviert > 0 && rechnerischFrei != null}
 						{const frei = $derived(
-							`${vorgemerkt} vorgemerkt · ${rechnerischFrei} rechnerisch frei`
+							`${reserviert} reserviert · ${rechnerischFrei} rechnerisch frei`
 						)}
 						<StatusChip
 							ton={rechnerischFrei > 0 ? 'neutral' : 'fehler'}

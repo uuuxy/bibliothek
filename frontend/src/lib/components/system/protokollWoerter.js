@@ -18,7 +18,7 @@ export const BEREICHE = {
 	schadensersatz_bescheide: 'Bescheide',
 	schadensfaelle: 'Schadensfälle',
 	schueler: 'Leser',
-	vormerkungen: 'Vormerkungen'
+	vormerkungen: 'Reservierungen'
 };
 
 /** Die Aktion eines Eintrags im Verwaltungsprotokoll. */

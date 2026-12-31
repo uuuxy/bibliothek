@@ -1,4 +1,4 @@
-<!-- @component Anfragen — was Schüler und Lehrkräfte von der Bibliothek brauchen: vorgemerkte Bücher,
+<!-- @component Anfragen — was Schüler und Lehrkräfte von der Bibliothek brauchen: reservierte Bücher,
      Klassensätze und Meldungen. Ein eigener Menüpunkt neben der Ausleihe, weil es Arbeit an der Theke
      ist; unter „Bestellungen“ steht, was beim Händler bestellt ist. -->
 <script>

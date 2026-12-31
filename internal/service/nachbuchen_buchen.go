@@ -276,7 +276,7 @@ func (e *AusleihErgebnis) abholfachAufgabe() string {
 func AbholfachAufgabe(hatVormerkung bool, regalfreigabeBarcode string, bleibtImFach bool) string {
 	switch {
 	case hatVormerkung:
-		return "Vorgemerkt: nicht ins Regal stellen, ins Abholfach legen."
+		return "Reserviert: nicht ins Regal stellen, ins Abholfach legen."
 	case regalfreigabeBarcode == "":
 		return ""
 	case bleibtImFach:

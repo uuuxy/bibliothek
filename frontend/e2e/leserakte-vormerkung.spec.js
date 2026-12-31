@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, oeffneSchuelerProfil, seedSQL, uniqueSuffix } from './helpers.js';
 
-// Die Karte „Vorgemerkte Bücher" der Akte las ein Feld, das der Server nie schickt, und zeigte
+// Die Karte „Reservierte Bücher" der Akte las ein Feld, das der Server nie schickt, und zeigte
 // bei jeder Vormerkung „Unbekannter Titel". Ihre Unit-Tests lieferten das falsche Feld selbst mit;
 // deshalb hier die echte Antwort.
-test('Akte: eine Vormerkung nennt ihren Titel', async ({ page }) => {
+test('Akte: eine Reservierung nennt ihren Titel', async ({ page }) => {
 	const s = uniqueSuffix();
 	const titel = `E2E-Vorgemerkt ${s}`;
 	seedSQL(`
@@ -17,7 +17,7 @@ test('Akte: eine Vormerkung nennt ihren Titel', async ({ page }) => {
 		await uiLogin(page);
 		await oeffneSchuelerProfil(page, `Vorm${s}`);
 
-		await expect(page.getByRole('heading', { name: '1 vorgemerktes Buch' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: '1 reserviertes Buch' })).toBeVisible();
 		await expect(page.getByRole('heading', { name: titel })).toBeVisible();
 	} finally {
 		seedSQL(`

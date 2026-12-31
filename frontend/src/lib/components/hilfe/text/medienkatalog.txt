@@ -42,7 +42,7 @@
 - Standort ändern: Für die gewählten Exemplare. „Standort entfernen“ löscht ihn. {edit_copies}
 - Eigentum ändern: Land, Schulträger, ohne Topf (Spende) oder Vorgabe, mit Grund. {edit_copies}
 - Löschen: Löscht die gewählten Exemplare. {delete_copies}
-= Status: Verfügbar, Gesperrt (defekt oder reserviert) oder Verloren.
+= Status: Verfügbar, Gesperrt (defekt oder nicht für die Ausleihe) oder Verloren.
 = Notiz: Was mit dem Buch ist, zum Beispiel „Einband lose“.
 = Hinweis beim Scannen: Erscheint an der Theke, sobald dieses Buch gescannt wird, zum Beispiel „CD fehlt“.
 = Wertverlust: In Prozent. Mindert jeden künftigen Ersatzbetrag, das Buch bleibt im Verkehr.
@@ -51,15 +51,15 @@
 = Eigentum: Wem das Buch gehört, Land oder Schulträger. Bei einer Spende steht „ohne Topf“. „Vorgabe aus Bestellung oder Titel“ heißt, das Programm entscheidet. Danach richten sich Etikett, Zugangsbuch, Abgangsbuch und Schadensersatz.
 = Grund der Änderung: Steht im Protokoll.
 = Ersatzwert heute: Was ein Ersatz kosten würde, mit Rechenweg.
-## Buchakte: Vormerkungen | Buchakte › Vormerkungen | view_books+manage_vormerkungen
-~ reservieren, Warteliste, vormerken
+## Buchakte: Reservierungen | Buchakte › Reservierungen | view_books+manage_vormerkungen
+~ reservieren, Warteliste, vormerken, Vormerkung
 @ klick vormerken
-1. Klick auf „Schüler vormerken“.
+1. Klick auf „Für Schüler reservieren“.
 2. Such den Schüler: Name oder Ausweisnummer, dann „Suchen“.
 3. Klick auf „Auswählen“.
 = Interne Notiz: Nur für die Bibliothek, zum Beispiel „braucht es für ein Referat“.
-- Vormerkung löschen: Das Symbol an der Zeile.
-* Steht das Buch im Regal, kommt es auf die Liste „Für Schüler zurücklegen“ unter Anfragen › Vormerkungen. Ist es verliehen, wartet der Schüler auf das nächste, das zurückkommt.
+- Reservierung löschen: Das Symbol an der Zeile.
+* Steht das Buch im Regal, kommt es auf die Liste „Für Schüler zurücklegen“ unter Anfragen › Reservierungen. Ist es verliehen, wartet der Schüler auf das nächste, das zurückkommt.
 ! Die Suche nach Schülern braucht das Recht „Leserdatei anzeigen“: Frag die Leitung.
 ## Buchakte: Historie | Buchakte › Historie | view_books+view_students
 ~ frühere Ausleihen, wer hatte

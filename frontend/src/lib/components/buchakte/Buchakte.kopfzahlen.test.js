@@ -112,20 +112,20 @@ describe('Buchakte: der Kopf zählt die Karten', () => {
 		const vorgemerkt = (/** @type {string} */ id) => ({ ...imRegal(id), ist_vorgemerkt: true });
 		const eins = await oeffne(vorgemerkt('e1'), imRegal('e2'), verliehen('e3'));
 		expect(kopf(eins)).toBe('1 von 3');
-		expect(eins.getByText('vorgemerkt').previousElementSibling?.textContent).toBe('1');
+		expect(eins.getByText('reserviert').previousElementSibling?.textContent).toBe('1');
 		expect(eins.getAllByText('Verfügbar')).toHaveLength(2);
-		expect(eins.queryByText('Vorgemerkt')).toBeNull();
+		expect(eins.queryByText('Reserviert')).toBeNull();
 		eins.unmount();
 
 		const alle = await oeffne(vorgemerkt('e1'), vorgemerkt('e2'), verliehen('e3'));
 		expect(kopf(alle)).toBe('0 von 3');
-		expect(alle.getAllByText('Vorgemerkt')).toHaveLength(2);
+		expect(alle.getAllByText('Reserviert')).toHaveLength(2);
 		expect(alle.getByText('Ausgeliehen')).toBeTruthy();
 	});
 
 	it('schweigt über Vorgemerkte, wenn es keine gibt', async () => {
 		const screen = await oeffne(imRegal('e1'));
-		expect(screen.queryByText('vorgemerkt')).toBeNull();
+		expect(screen.queryByText('reserviert')).toBeNull();
 	});
 
 	// Ein bestelltes Exemplar stand nie im Bestand, sein Löschen ändert die Zahl nicht.
@@ -184,7 +184,7 @@ describe('Buchakte: die Zahlen stehen im Kopf, nicht an den Reitern', () => {
 		expect(zahl(screen, 'verfügbar')).toBe('0 von 1');
 		const leiste = screen.getByRole('tablist', { name: 'Bereiche der Buchakte' });
 		const namen = [...leiste.querySelectorAll('[role="tab"]')].map((r) => r.textContent?.trim());
-		expect(namen).toEqual(['Ausleiher', 'Exemplare', 'Vormerkungen', 'Historie']);
+		expect(namen).toEqual(['Ausleiher', 'Exemplare', 'Reservierungen', 'Historie']);
 	});
 
 	it('nennt keine Ausleiher, wenn ihre Liste nicht kam', async () => {

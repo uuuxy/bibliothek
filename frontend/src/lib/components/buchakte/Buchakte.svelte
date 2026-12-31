@@ -39,7 +39,7 @@
 	const reiter = $derived([
 		...(akte.darfPersonen ? [{ id: 'ausleiher', label: 'Ausleiher' }] : []),
 		{ id: 'exemplare', label: 'Exemplare' },
-		...(akte.darfVormerken ? [{ id: 'vormerkungen', label: 'Vormerkungen' }] : []),
+		...(akte.darfVormerken ? [{ id: 'vormerkungen', label: 'Reservierungen' }] : []),
 		...(akte.darfPersonen ? [{ id: 'historie', label: 'Historie' }] : [])
 	]);
 	// Ein Reiter, der nicht dasteht, zeigt auch nichts: Das Recht kann beim Entsperren fehlen.

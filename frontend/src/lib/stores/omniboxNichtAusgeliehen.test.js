@@ -32,7 +32,7 @@ const FREMD_SATZ = '„Sternenfahrt“ war auf Tom Test verbucht und wurde dort 
 const FREMD_ANFANG =
 	'Fremdrückgabe: Buch war auf Tom Test verbucht und wurde dort zurückgegeben und';
 const RUECKKEHR_ANFANG = 'Buch reaktiviert: Es ist wieder im Bestand und';
-const FACH = 'Vorgemerkt für Nora Eiche, 07A: nicht ins Regal stellen, ins Abholfach legen';
+const FACH = 'Reserviert für Nora Eiche, 07A: nicht ins Regal stellen, ins Abholfach legen';
 
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => {

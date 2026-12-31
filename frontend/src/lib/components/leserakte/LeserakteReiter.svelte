@@ -14,7 +14,7 @@
 	<Reiter
 		etikett="Leserakte"
 		reiter={[
-			{ id: 'ausleihen', label: 'Ausleihen & Vormerkungen' },
+			{ id: 'ausleihen', label: 'Ausleihen & Reservierungen' },
 			{ id: 'gebuehren', label: 'Gebühren & Schäden', anzahl: gebuehren },
 			{ id: 'stammdaten', label: 'Stammdaten & Adresse' }
 		]}

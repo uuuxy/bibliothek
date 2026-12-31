@@ -213,7 +213,7 @@ func TestSchuelerkonto_AnmeldenSehenVormerkenLoeschen(t *testing.T) {
 		status        int
 		meldung       string
 	}{
-		{"zweimal", fremdes, http.StatusConflict, "Dieses Buch hast du schon vorgemerkt"},
+		{"zweimal", fremdes, http.StatusConflict, "Dieses Buch hast du schon reserviert"},
 		{"selbst ausgeliehen", eigenes, http.StatusConflict, "Dieses Buch hast du schon ausgeliehen"},
 		{"nicht im Katalog", lernmittel, http.StatusNotFound, "Dieses Buch steht nicht mehr im Katalog"},
 	} {
@@ -227,7 +227,7 @@ func TestSchuelerkonto_AnmeldenSehenVormerkenLoeschen(t *testing.T) {
 		t.Errorf("Löschen = %d %s, erwartet 200", rec.Code, rec.Body.String())
 	}
 	rec = f.rufe(http.MethodDelete, schuelerVormerkenPfad+"/"+neu.ID, "", token)
-	if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusNotFound || got != "Diese Vormerkung gibt es nicht mehr" {
+	if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusNotFound || got != "Diese Reservierung gibt es nicht mehr" {
 		t.Errorf("zweites Löschen = %d %q, erwartet 404", rec.Code, got)
 	}
 }
@@ -430,7 +430,7 @@ func TestSchuelerkonto_HoechstensSovieleVormerkungenWieAusleihen(t *testing.T) {
 		t.Fatalf("erste Vormerkung = %d %s, erwartet 201", rec.Code, rec.Body.String())
 	}
 	rec := f.rufe(http.MethodPost, schuelerVormerkenPfad, `{"titel_id":"`+zweites+`"}`, token)
-	const want = "Mehr Bücher kannst du nicht vormerken. Lösche zuerst eine andere Vormerkung."
+	const want = "Mehr Bücher kannst du nicht reservieren. Lösche zuerst eine andere Reservierung."
 	if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusConflict || got != want {
 		t.Errorf("zweite Vormerkung = %d %q, erwartet 409 %q", rec.Code, got, want)
 	}
@@ -480,7 +480,7 @@ func TestSchuelerkonto_FremdeVormerkungBleibt(t *testing.T) {
 		t.Fatalf("Vormerkung von Tom anlegen: %v", err)
 	}
 	rec := f.rufe(http.MethodDelete, schuelerVormerkenPfad+"/"+fremde, "", f.meldeAn(t))
-	if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusNotFound || got != "Diese Vormerkung gibt es nicht mehr" {
+	if got := tuertest.Fehlermeldung(t, rec); rec.Code != http.StatusNotFound || got != "Diese Reservierung gibt es nicht mehr" {
 		t.Errorf("fremde Vormerkung löschen = %d %q, erwartet 404", rec.Code, got)
 	}
 	var n int

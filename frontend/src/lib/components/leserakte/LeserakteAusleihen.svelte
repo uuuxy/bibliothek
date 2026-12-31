@@ -1,4 +1,4 @@
-<!-- @component LeserakteAusleihen — der Reiter „Ausleihen & Vormerkungen" der Akte: die
+<!-- @component LeserakteAusleihen — der Reiter „Ausleihen & Reservierungen" der Akte: die
      entliehenen Bücher und die Vormerkungen.
 
      Gebühren und Bescheide stehen im eigenen Reiter (LeserakteGebuehren); jeder Reiter

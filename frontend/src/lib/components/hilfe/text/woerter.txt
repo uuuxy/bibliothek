@@ -1,9 +1,9 @@
 # Wörter erklärt | woerter | library_books
 > Was die Wörter im Programm bedeuten
 ## Wörter von A bis Z | überall | -
-~ Glossar, Begriffe, Bedeutung
+~ Glossar, Begriffe, Bedeutung, Vormerkung
 @ kopf Das bedeuten sie
-- Abholfach: Das Fach für vorgemerkte Bücher.
+- Abholfach: Das Fach für reservierte Bücher.
 - Barcode: Der Strichcode auf Buch oder Ausweis.
 - Bescheid: Der Brief an die Eltern über den Schadensersatz.
 - Bibliothek: Als Art eines Buchs alles, was kein Lernmittel ist.
@@ -19,10 +19,10 @@
 - Lernmittel: Ein Schulbuch, das die Schule fürs Schuljahr leiht (LMF, Lernmittelfreiheit).
 - Leser: Jeder, der ausleihen kann.
 - LUSD: Das Schulverwaltungsprogramm des Landes. Von dort kommen die Schüler.
+- Reservierung: Ein Schüler lässt sich ein Buch zurücklegen oder wartet auf ein verliehenes. Eine Lehrkraft stellt sich für einen Klassensatz an.
 - Schlagwort: Ein Wort, das sagt, worum es im Buch geht.
 - Schulträger: Wer die Schülerbücherei bezahlt.
 - Signatur: Das Kürzel auf dem Buchrücken. Es sagt, wo das Buch steht.
 - Titel: Das Werk, zum Beispiel „Der Wald im Winter“. Dazu gehören die Exemplare.
 - Topf: Aus welchem Geld ein Buch bezahlt wird.
 - Verweis: Eine andere Schreibweise, die zum richtigen Schlagwort führt.
-- Vormerkung: Ein Schüler lässt sich ein Buch zurücklegen oder wartet auf ein verliehenes.

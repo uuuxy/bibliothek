@@ -25,15 +25,15 @@ describe('LeserakteAusleihen', () => {
 		expect(screen.getByText(/Momo/)).toBeTruthy();
 	});
 
-	// Eine leere Karte sähe aus wie „nichts vorgemerkt": Der gescheiterte Abruf steht darüber.
+	// Eine leere Karte sähe aus wie „nichts reserviert": Der gescheiterte Abruf steht darüber.
 	it('nennt die Listen, deren Abruf gescheitert ist', () => {
 		const screen = render(LeserakteAusleihen, {
 			...daten,
-			fehlendeListen: [{ name: 'Vormerkungen', grund: 'Datenbank nicht erreichbar' }]
+			fehlendeListen: [{ name: 'Reservierungen', grund: 'Datenbank nicht erreichbar' }]
 		});
 		const hinweis = screen.getByRole('alert');
 		expect(hinweis.textContent).toMatch(
-			/Nicht geladen: Vormerkungen wegen „Datenbank nicht erreichbar“/
+			/Nicht geladen: Reservierungen wegen „Datenbank nicht erreichbar“/
 		);
 	});
 

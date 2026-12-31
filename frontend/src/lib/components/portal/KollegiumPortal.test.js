@@ -542,8 +542,8 @@ it('zeigt die Warteschlange am Treffer und nennt nach dem Absenden den Vorderman
 
 	// Die Warteschlange steht am Treffer, BEVOR reserviert wird.
 	expect(await screen.findByText('28 reserviert für 8a seit 10.08.2026')).toBeTruthy();
-	// Und verrechnet: 12 im Regal minus 28 vorgemerkt — die Lehrkraft muss nicht rechnen.
-	expect(screen.getByText('28 vorgemerkt · 0 rechnerisch frei')).toBeTruthy();
+	// Und verrechnet: 12 im Regal minus 28 reserviert — die Lehrkraft muss nicht rechnen.
+	expect(screen.getByText('28 reserviert · 0 rechnerisch frei')).toBeTruthy();
 
 	await fireEvent.click(screen.getByRole('button', { name: 'Klassensatz reservieren' }));
 	// Die Warnung steht im Formular, bevor irgendetwas gesendet wird.

@@ -30,7 +30,7 @@
 			<span class="text-sm font-medium text-on-surface">Schülerkonto im Katalog</span>
 			<span class="text-sm text-on-surface-variant">
 				{mitVerzeichnisdienst
-					? 'Der Katalog geht dann nur mit den Zugangsdaten vom Schulportal auf; Schüler sehen darin auch ihre Ausleihen, verlängern sie und merken Bücher vor'
+					? 'Der Katalog geht dann nur mit den Zugangsdaten vom Schulportal auf; Schüler sehen darin auch ihre Ausleihen, verlängern sie und reservieren Bücher'
 					: 'Dafür braucht der Server den Verzeichnisdienst der Schule (LDAP)'}
 			</span>
 		</div>

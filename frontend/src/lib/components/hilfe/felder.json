@@ -345,7 +345,7 @@
 				"h": 6.57,
 				"ecke": "unten"
 			},
-			"Vormerkung löschen": {
+			"Reservierung löschen": {
 				"x": 92.91,
 				"y": 83.68,
 				"b": 2.87,
@@ -2920,14 +2920,14 @@
 				"h": 5.37,
 				"ecke": "daneben"
 			},
-			"Vorgemerkt": {
+			"Reserviert": {
 				"x": 3.16,
 				"y": 27.12,
 				"b": 11.25,
 				"h": 4.03,
 				"ecke": "daneben"
 			},
-			"Vormerkung löschen": {
+			"Reservierung löschen": {
 				"x": 92.63,
 				"y": 35.18,
 				"b": 4.21,

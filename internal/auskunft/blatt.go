@@ -151,7 +151,7 @@ func dsgvoSchadensart(art string) string {
 }
 
 func dsgvoVormerkAbschnitt(b *pdf.AuskunftBlatt, vormerkungen []Vormerkung) {
-	b.ZeichneAbschnitt("5. Vormerkungen: " + betrag.Ganzzahl(len(vormerkungen)))
+	b.ZeichneAbschnitt("5. Reservierungen: " + betrag.Ganzzahl(len(vormerkungen)))
 	if len(vormerkungen) == 0 {
 		dsgvoLeer(b)
 		return

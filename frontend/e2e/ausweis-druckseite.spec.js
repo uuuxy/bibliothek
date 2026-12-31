@@ -177,7 +177,7 @@ test.describe('Ausweis: die Druckseite trägt nur die Karte', () => {
 		await gehZu(page, '/schuelerdatei');
 		await page.getByRole('searchbox', { name: 'Leser suchen' }).fill(vorname);
 		await page.getByRole('button', { name: new RegExp(`Profil von ${vorname} `) }).click();
-		await expect(page.getByRole('tab', { name: /Ausleihen & Vormerkungen/ })).toBeVisible();
+		await expect(page.getByRole('tab', { name: /Ausleihen & Reservierungen/ })).toBeVisible();
 		await page.getByRole('button', { name: 'Ausweis drucken', exact: true }).click();
 
 		const lage = await druckseite(page);

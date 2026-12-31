@@ -56,7 +56,7 @@ Consistency).
 | Eintrag im Katalog, eine Auflage                    | `Titel`                              | `Book`, `Title`                   |
 | das einzelne Stück                                  | `Exemplar`                           | `Copy`, `Item`, `Book`            |
 | Ausleihe, Rückgabe, Frist                           | `Ausleihe`, `Rueckgabe`, `Frist`     | `Loan`, `Checkout`, `Return`, `Due` |
-| Vormerkung eines Lesers, Reservierung einer Klasse  | `Vormerkung`, `Reservierung`         | `Reservation`, `Hold`             |
+| Vormerkung eines Lesers, Reservierung einer Klasse; auf dem Bildschirm heißt beides „Reservierung“ | `Vormerkung`, `Reservierung`         | `Reservation`, `Hold`             |
 | Klassensatz, Klasse, Jahrgang, Fach                 | `Klassensatz`, `Klasse`, `Jahrgang`, `Fach` | `ClassBooks`, `Class`, `Grade`, `Subject` |
 | Bestellung, Nachbestellung, Zulauf                  | `Bestellung`, `Nachbestellung`, `Zulauf` | `Order`, `Reorder`, `Shipment` |
 | Lieferant, Gerät                                    | `Lieferant`, `Geraet`                | `Supplier`, `Device`              |

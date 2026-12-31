@@ -57,13 +57,13 @@ async function loescheAbholbereite(schuelerId, akte = 'Leserakte') {
 	];
 	if (akte === 'Leserakte') render(LeserVormerkungenKarte, { vormerkungen });
 	else render(BuchakteVormerkungen, { vormerkungen, titel: { id: 't1' }, ladeAlles: vi.fn() });
-	await fireEvent.click(screen.getByRole('button', { name: 'Vormerkung löschen' }));
+	await fireEvent.click(screen.getByRole('button', { name: 'Reservierung löschen' }));
 	await waitFor(() =>
-		expect(screen.queryByRole('button', { name: 'Vormerkung löschen' })).toBeNull()
+		expect(screen.queryByRole('button', { name: 'Reservierung löschen' })).toBeNull()
 	);
 }
 
-describe('Vormerkung löschen: der Hinweis zum Abholfach an der Theke', () => {
+describe('Reservierung löschen: der Hinweis zum Abholfach an der Theke', () => {
 	it('nennt das Buch nicht mehr, wenn die Vormerkung dem Leser an der Theke gehört', async () => {
 		await idaAnDerTheke();
 		await loescheAbholbereite(IDA.id);

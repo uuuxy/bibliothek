@@ -121,7 +121,7 @@ test.describe.serial('Theke: Scans bei offener Stammdaten-Maske', () => {
 
 		// Nach dem Schließen holt die Akte das Neuladen nach.
 		await verwirfMaske(page);
-		await page.getByRole('tab', { name: /Ausleihen & Vormerkungen/ }).click();
+		await page.getByRole('tab', { name: /Ausleihen & Reservierungen/ }).click();
 		await expect(page.getByRole('table').getByText(`E2E-Anderer Platz ${s}`)).toBeVisible();
 	});
 

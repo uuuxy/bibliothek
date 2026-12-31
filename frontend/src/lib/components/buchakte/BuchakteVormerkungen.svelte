@@ -31,9 +31,9 @@
 	<BuchakteVormerken {titel} onangelegt={ladeNeu} />
 
 	{#if vormerkungen.length === 0}
-		<SuchZustand symbol="schedule" titel="Keine Vormerkungen" />
+		<SuchZustand symbol="schedule" titel="Keine Reservierungen von Schülern" />
 	{:else}
-		<Tabelle beschriftung="Vormerkungen" class="whitespace-nowrap">
+		<Tabelle beschriftung="Reservierungen" class="whitespace-nowrap">
 			<thead>
 				<tr>
 					<th>Stand</th>
@@ -62,8 +62,8 @@
 								loeschen
 								onclick={() => loesche(v)}
 								disabled={loeschtVormerkung.has(v.id)}
-								data-tip="Vormerkung löschen"
-								aria-label="Vormerkung löschen"
+								data-tip="Reservierung löschen"
+								aria-label="Reservierung löschen"
 							>
 								{#if loeschtVormerkung.has(v.id)}
 									<Ladekreis size="sm" farbe="aktuell" />

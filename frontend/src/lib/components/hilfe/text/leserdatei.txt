@@ -77,17 +77,17 @@
 2. Klick links in der Akte auf „Ausweis drucken“. Die neue Karte trägt dieselbe Nummer wie die alte.
 ! Die alte Karte taucht wieder auf: Beide gelten, denn sie tragen dieselbe Nummer. Wirf die alte weg.
 ! Die alte Karte soll nicht mehr gelten, etwa weil sie gestohlen ist: Klick vor dem Drucken auf „Bearbeiten“, trag bei „Ausweisnummer“ eine andere ein und klick auf „Speichern“. Hat sie schon jemand, lehnt das Programm sie ab. Die alte Karte kennt die Theke danach nicht mehr. {edit_students}
-## Akte: Ausleihen & Vormerkungen | Akte › Ausleihen & Vormerkungen | view_students
+## Akte: Ausleihen & Reservierungen | Akte › Ausleihen & Reservierungen | view_students
 ~ geliehene Bücher, was hat der Schüler, was hat das Kind
-> Alle geliehenen Bücher mit Nummer und Rückgabe, darunter die Vormerkungen.
-* Schüler sehen ihre Bücher und Vormerkungen auch selbst, im Katalog unter „Deine Ausleihen“, wenn die Schule es eingeschaltet hat.
+> Alle geliehenen Bücher mit Nummer und Rückgabe, darunter die Reservierungen.
+* Schüler sehen ihre Bücher und Reservierungen auch selbst, im Katalog unter „Deine Ausleihen“, wenn die Schule es eingeschaltet hat.
 @ karte akteausleihen
 - Ausleihe verlängern: Um die übliche Leihfrist. {extend_loans}
 - Rückgabedatum ändern: Der Stift neben dem Datum. {extend_loans}
 - Verlust oder Schaden melden: Beendet die Ausleihe und legt eine Forderung an, bei 0 € keine. „Nicht gefunden“ meldet das Buch nur als gesucht. {report_damage}
 - Gesucht: Das Buch wird gesucht und nicht gemahnt. Es steht unter „Meldungen“, bis es zurückgebucht oder als verloren gemeldet ist; dort fragt „Abhaken“, ob es gefunden ist.
 - Buch zurückgeben, Gerät zurückgeben: Nur an der Theke. Das Symbol an der Zeile. {perform_actions}
-- Vormerkung löschen: Das Symbol an der Vormerkung. {manage_vormerkungen}
+- Reservierung löschen: Das Symbol an der Reservierung. {manage_vormerkungen}
 - Nach Titel sortieren, Nach Rückgabe sortieren: Ein Klick auf den Kopf der Spalte, ein zweiter dreht die Liste um. Eine Dauerleihe steht bei der Rückgabe hinten.
 ## Akte: Gebühren & Schäden | Akte › Gebühren & Schäden | view_students
 ~ Geld, bezahlen, Rechnung, Forderung, Bescheid, Buch bezahlt, Zahlung eintragen, bezahlt eintragen
@@ -120,7 +120,7 @@
 1. Such den anderen Datensatz. Beide stehen danach nebeneinander.
 2. Wähl unter „Welcher Datensatz bleibt?“ den, dessen Ausweis die Person in der Hand hat.
 3. Klick auf „Zusammenführen“. Das lässt sich nicht rückgängig machen.
-* Ausleihen, Gebühren, Vormerkungen, Historie und Foto wandern zum bleibenden Datensatz.
+* Ausleihen, Gebühren, Reservierungen, Historie und Foto wandern zum bleibenden Datensatz.
 ## Akte: Löschen | Akte › Stammdaten & Adresse › Gefahrenzone | view_students+delete_students
 ~ Schüler löschen, archivieren, entfernen, Kind löschen
 @ klick leserloeschen
@@ -144,7 +144,7 @@
 * „Löschen“ legt sie in den Papierkorb. Wer noch Bücher oder Geräte hat, geht nur mit dem Häkchen „Auch diese … löschen“ mit; Bücher und Geräte sind dann als Verlust ausgebucht, ohne Forderung. Das Häkchen braucht „Leser endgültig löschen“. {delete_students}
 * Was jemand noch hat, steht hier unter „Offene Ausleihen“. Im Mahnwesen steht ein ehemaliger Schüler erst, wenn eine Frist abgelaufen ist, ein Kollege nie.
 * Die Abschlussklassen vor der Entlassung stehen unter „Abgänger“.
-* Wer als Schüler im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Vormerkungen enden. Steht jemand später wieder in der Datei, holt der Import die Person zurück und hebt diese Sperre auf. Eine von Hand gesetzte Sperre bleibt.
+* Wer als Schüler im LUSD-Export fehlt oder mit seiner Abschlussklasse geht, kommt von selbst hierher. Das Programm sperrt die Ausleihe, Reservierungen enden. Steht jemand später wieder in der Datei, holt der Import die Person zurück und hebt diese Sperre auf. Eine von Hand gesetzte Sperre bleibt.
 * Kollegen markierst du in der Akte (Blatt „Akte: Als ehemalig markieren“). Die Ausleihe sperrt das nicht, nur anmelden geht nicht mehr. {edit_students}
 ## Vielleicht doppelt | Leserdatei › Vielleicht doppelt | view_students+merge_students
 ~ doppelt, zweimal, Dublette, doppelter Schüler, gleiche Person, zusammenführen

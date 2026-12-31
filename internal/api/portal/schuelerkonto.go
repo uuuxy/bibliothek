@@ -120,7 +120,7 @@ func (t *Tueren) Schuelerkonto() http.HandlerFunc {
 		}
 		vormerkungen, err := repository.NewVormerkungsAbfragen(t.DB.Pool).LadeListe(r.Context(), "", schueler.ID)
 		if err != nil {
-			return apierrors.Internal("Fehler beim Abrufen der Vormerkungen", err)
+			return apierrors.Internal("Fehler beim Abrufen der Reservierungen", err)
 		}
 
 		antwort := schuelerkontoAntwort{
@@ -231,7 +231,7 @@ func (t *Tueren) EigeneVormerkungAnlegen() http.HandlerFunc {
 			return apierrors.Conflict(meldung, err)
 		}
 		if err != nil {
-			return apierrors.Internal("Fehler beim Vormerken", err)
+			return apierrors.Internal("Fehler beim Reservieren", err)
 		}
 		t.MeldeAusleihAenderung(schueler.ID)
 		tuer.AntworteJSON(w, http.StatusCreated, map[string]string{"id": id})
@@ -247,11 +247,11 @@ func meldungVormerkenAbgelehnt(err error) string {
 	case errors.Is(err, repository.ErrTitelBereitsAusgeliehen):
 		return "Dieses Buch hast du schon ausgeliehen"
 	case errors.Is(err, repository.ErrVormerkungBereitsVorhanden):
-		return "Dieses Buch hast du schon vorgemerkt"
+		return "Dieses Buch hast du schon reserviert"
 	case errors.Is(err, repository.ErrTitelNichtAusleihbar):
 		return "Dieses Buch ist zurzeit nicht ausleihbar"
 	case errors.Is(err, repository.ErrZuVieleVormerkungen):
-		return "Mehr Bücher kannst du nicht vormerken. Lösche zuerst eine andere Vormerkung."
+		return "Mehr Bücher kannst du nicht reservieren. Lösche zuerst eine andere Reservierung."
 	}
 	return ""
 }
@@ -262,10 +262,10 @@ func (t *Tueren) EigeneVormerkungLoeschen() http.HandlerFunc {
 	return mitSchueler(func(w http.ResponseWriter, r *http.Request, schueler repository.AktiverSchueler) error {
 		leserID, err := repository.NewVormerkungsAbfragen(t.DB.Pool).LoescheEigene(r.Context(), r.PathValue("id"), schueler.ID)
 		if errors.Is(err, repository.ErrVormerkungNichtGefunden) {
-			return apierrors.NotFound("Diese Vormerkung gibt es nicht mehr", err)
+			return apierrors.NotFound("Diese Reservierung gibt es nicht mehr", err)
 		}
 		if err != nil {
-			return apierrors.Internal("Fehler beim Löschen der Vormerkung", err)
+			return apierrors.Internal("Fehler beim Löschen der Reservierung", err)
 		}
 		t.MeldeAusleihAenderung(leserID)
 		tuer.AntworteErfolg(w)

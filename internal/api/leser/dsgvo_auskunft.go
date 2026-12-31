@@ -173,7 +173,7 @@ func (t *Tueren) sammleDSGVODaten(ctx context.Context, id string, darfKonto bool
 	}
 	vormerkungen, err := t.dsgvoVormerkungen(ctx, id)
 	if err != nil {
-		return nil, apierrors.Internal("Fehler beim Laden der Vormerkungen", err)
+		return nil, apierrors.Internal("Fehler beim Laden der Reservierungen", err)
 	}
 	bescheide, err := t.dsgvoBescheide(ctx, id)
 	if err != nil {

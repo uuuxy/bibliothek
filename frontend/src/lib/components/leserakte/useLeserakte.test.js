@@ -136,10 +136,10 @@ describe('useLeserakte.ladeAkte', () => {
 			vormerkungen: { ok: false, status: 504, json: async () => ({}) }
 		});
 		await st.ladeAkte('A');
-		expect(st.fehlendeListen.map((l) => l.name)).toEqual(['Vormerkungen', 'Gebühren']);
+		expect(st.fehlendeListen.map((l) => l.name)).toEqual(['Reservierungen', 'Gebühren']);
 	});
 
-	// Der Grund des Servers stand nicht da: „Nicht geladen: Vormerkungen" und bei der Akte selbst
+	// Der Grund des Servers stand nicht da: „Nicht geladen: Reservierungen" und bei der Akte selbst
 	// „Die Daten dieses Lesers konnten nicht abgerufen werden".
 	it('nennt den Grund, wenn die Akte oder eine Liste nicht kam', async () => {
 		antwortenJe({ vormerkungen: serverAntwort(503, { error: 'Datenbank nicht erreichbar' }) });
@@ -147,7 +147,7 @@ describe('useLeserakte.ladeAkte', () => {
 		await st.ladeAkte('A');
 		expect(st.akte?.id).toBe('A');
 		expect(st.fehlendeListen).toEqual([
-			{ name: 'Vormerkungen', grund: 'Datenbank nicht erreichbar' }
+			{ name: 'Reservierungen', grund: 'Datenbank nicht erreichbar' }
 		]);
 
 		vi.mocked(apiFetch).mockResolvedValue(serverAntwort(404, { error: 'Leser nicht gefunden' }));
@@ -197,7 +197,11 @@ describe('useLeserakte.ladeAkte', () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		vi.mocked(apiFetch).mockRejectedValue(new Error('Keine Verbindung zum Server'));
 		await st.ladeAkte('B');
-		expect(st.fehlendeListen.map((l) => l.name)).toEqual(['Vormerkungen', 'Gebühren', 'Bescheide']);
+		expect(st.fehlendeListen.map((l) => l.name)).toEqual([
+			'Reservierungen',
+			'Gebühren',
+			'Bescheide'
+		]);
 		expect(st.ladefehler).toBe('Keine Verbindung zum Server');
 	});
 

@@ -79,21 +79,21 @@ describe('BuchExemplareListe', () => {
 		expect(screen.getAllByRole('button', { name: 'Exemplar löschen' })).toHaveLength(2);
 	});
 
-	// Zurückgelegt wird irgendein Exemplar. Stünde „Vorgemerkt“ an einem von zweien, suchte jemand
+	// Zurückgelegt wird irgendein Exemplar. Stünde „Reserviert“ an einem von zweien, suchte jemand
 	// genau diese Nummer; die Buchakte nennt es genauso.
-	it('nennt ein Buch im Regal erst „Vorgemerkt“, wenn für andere keins übrig ist', async () => {
+	it('nennt ein Buch im Regal erst „Reserviert“, wenn für andere keins übrig ist', async () => {
 		const vorgemerkt = { ist_vorgemerkt: true };
 		vi.mocked(apiFetch).mockResolvedValue(antwort([exemplar('1', vorgemerkt), exemplar('2')]));
 		const eins = render(BuchExemplareListe, { formular: { id: 't-1', stock: 2 } });
 		expect(await eins.findAllByText('Verfügbar')).toHaveLength(2);
-		expect(eins.queryByText('Vorgemerkt')).toBeNull();
+		expect(eins.queryByText('Reserviert')).toBeNull();
 		eins.unmount();
 
 		vi.mocked(apiFetch).mockResolvedValue(
 			antwort([exemplar('1', vorgemerkt), exemplar('2', { ist_verfuegbar: false })])
 		);
 		const keins = render(BuchExemplareListe, { formular: { id: 't-1', stock: 2 } });
-		expect(await keins.findByText('Vorgemerkt')).toBeTruthy();
+		expect(await keins.findByText('Reserviert')).toBeTruthy();
 		expect(keins.getByText('Ausgeliehen')).toBeTruthy();
 	});
 

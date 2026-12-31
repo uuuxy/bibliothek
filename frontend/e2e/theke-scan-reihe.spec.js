@@ -321,7 +321,7 @@ test('Ein Scan bei offenem Vormerk-Hinweis lässt ihn stehen und wird nicht gebu
 
 		await scanneWieScanner(page, buch.x);
 		const hinweis = page.getByRole('alertdialog');
-		const vorgemerkt = hinweis.getByRole('heading', { name: 'Achtung! Vorgemerkt!' });
+		const vorgemerkt = hinweis.getByRole('heading', { name: 'Achtung! Reserviert!' });
 		await expect(vorgemerkt).toBeVisible();
 		expect(ausleihen(buch.x), 'das vorgemerkte Buch ist zurück').toBe('1/0');
 
