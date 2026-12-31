@@ -10,6 +10,7 @@
 ! Reicht aktuell nicht: Es sind zu wenige Bücher frei. Du stellst dich mit der Anfrage hinter die Klassen an, die vor dir reserviert haben.
 * Reservieren sperrt nichts, wer denselben Titel will, stellt sich an. „Weitere Klasse reservieren“ geht auch.
 * Solange nichts gesucht wird, stehen dort „Deine Reservierungen“, „Bereitgestellt“ und „Deine Meldungen“ mit der Antwort der Bibliothek.
+* Was erledigt ist, verschwindet dort von selbst, ab Werk nach 30 Tagen. Offenes bleibt stehen.
 ## Problem melden | Mein Portal › Reservieren & Melden | create_reservations
 ~ Wunsch, falsche Auflage, kaputt, Meldung, Seiten fehlen
 @ klick problem

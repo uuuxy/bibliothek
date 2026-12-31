@@ -463,6 +463,9 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
   bestellt“), höchstens 50 Treffer, die Gesamtzahl steht darüber. Vorn steht, wessen Titel mit den
   getippten Wörtern beginnt, wie an der Ausleihe. Unter „Keine Titel gefunden“ ist im
   Formular von „Problem melden“ das Gesuchte schon eingetragen.
+- **Erledigtes verschwindet von selbst:** Bereitgestellte Klassensätze und erledigte Meldungen stehen noch
+  30 Tage da (_Einstellungen → Datenschutz & Sitzung → Erledigte Anliegen anzeigen_; bei 0, bis sie gelöscht
+  sind). Gelöscht werden sie erst nach _Erledigte Anliegen aufbewahren_. Offenes bleibt stehen.
 - **Deine Ausleihen:** dieselbe Liste wie in der Leserakte der Person. Fehlt dort ein Buch, ist es auf
   einen anderen Eintrag ausgeliehen: Steht die Person zweimal in der Leserdatei, kommt es mit dem
   Zusammenführen dazu (_Leserdatei → Vielleicht doppelt_); was auf einen Fachbereich ausgeliehen ist,

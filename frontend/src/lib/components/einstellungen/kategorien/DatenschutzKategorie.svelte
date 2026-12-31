@@ -1,7 +1,7 @@
 <script>
 	/**
 	 * @component DatenschutzKategorie
-	 * Fünf Löschfristen und zwei Sitzungsfristen.
+	 * Fünf Löschfristen, eine Anzeigefrist und zwei Sitzungsfristen.
 	 *
 	 * Zwei Lesehistorie-Fristen, weil es zwei Verarbeitungstätigkeiten sind:
 	 * Schülerbücherei kurz (HBDI-Muster: löschen, sobald nicht mehr notwendig),
@@ -14,6 +14,7 @@
 	 */
 	import Feld from '../../ui/Feld.svelte';
 	import KategorieRahmen from '../KategorieRahmen.svelte';
+	import DatenschutzErklaerung from './DatenschutzErklaerung.svelte';
 	import { untrack } from 'svelte';
 
 	/** @type {{ daten: Record<string, any>, onSaved?: () => void | Promise<void> }} */
@@ -31,6 +32,7 @@
 	const geladen = {
 		lesehistorie_tage: start.lesehistorie_tage ?? 1,
 		lesehistorie_lernmittel_tage: start.lesehistorie_lernmittel_tage ?? 730,
+		anliegen_anzeige_tage: start.anliegen_anzeige_tage ?? 30,
 		anliegen_tage: start.anliegen_tage ?? 365,
 		audit_aufbewahrung_monate: start.audit_aufbewahrung_monate ?? 24,
 		theke_leeren_minuten: start.theke_leeren_minuten ?? 5,
@@ -39,6 +41,7 @@
 	};
 	let lesehistorie = $state(geladen.lesehistorie_tage);
 	let lesehistorieLmf = $state(geladen.lesehistorie_lernmittel_tage);
+	let anliegenAnzeige = $state(geladen.anliegen_anzeige_tage);
 	let anliegen = $state(geladen.anliegen_tage);
 	let protokollMonate = $state(geladen.audit_aufbewahrung_monate);
 	let thekeLeeren = $state(geladen.theke_leeren_minuten);
@@ -58,6 +61,12 @@
 				schluessel: 'lesehistorie_lernmittel_tage',
 				label: 'Lesehistorie Lernmittel',
 				wert: lesehistorieLmf,
+				min: 0
+			},
+			{
+				schluessel: 'anliegen_anzeige_tage',
+				label: 'Erledigte Anliegen anzeigen',
+				wert: anliegenAnzeige,
 				min: 0
 			},
 			{
@@ -100,29 +109,7 @@
 	{onSaved}
 >
 	{#snippet mehr()}
-		<p>
-			Lesehistorie: Tage nach der Rückgabe, nach denen eine Ausleihe nicht mehr dem Schüler
-			zugeordnet ist. Sie zählt weiter in der Statistik, nur ohne Namen. Offene Schadensfälle halten
-			die Zuordnung.
-		</p>
-		<p>
-			Anliegen: Tage nach der Erledigung, nach denen ein Wunsch, eine Meldung oder eine
-			Klassensatz-Reservierung aus „Mein Portal“ gelöscht wird. Offene haben keine Frist.
-		</p>
-		<p>
-			Sitzung: Minuten ohne Bedienung, bis die Theke den geladenen Schüler fallen lässt bzw. der
-			Sperrbildschirm kommt. Entsperrt wird mit dem eigenen Passwort.
-		</p>
-		<p>
-			Karenzzeit für Ehemalige: So viele Tage bleibt ein Ehemaliger ohne offene Vorgänge nur
-			gesperrt, bevor er anonymisiert wird. Sie zählen ab dem letzten Vorgang, also dem Abgang im
-			LUSD-Import, der letzten Rückgabe oder der Schadensregulierung. In dieser Zeit lässt sich eine
-			falsche Zuordnung noch reparieren, etwa ein umbenannter Schüler, den der Export ohne
-			Schüler-ID nicht wiedererkannt hat; zusammengeführt wird in der Leserakte. Die endgültige
-			Löschung ab dem 30. Januar des Folgejahres trifft nur Datensätze, die die Karenz durchlaufen
-			haben.
-		</p>
-		<p>Eine getippte 0 schaltet die jeweilige Frist ab bzw. anonymisiert sofort</p>
+		<DatenschutzErklaerung />
 	{/snippet}
 
 	<div class="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
@@ -146,12 +133,21 @@
 		/>
 		<Feld
 			type="number"
+			bind:value={anliegenAnzeige}
+			etikett="Erledigte Anliegen anzeigen"
+			nachlaufend={tage}
+			min={0}
+			max={3650}
+			hint="Vorgabe 30, so lange stehen sie noch in „Mein Portal“"
+		/>
+		<Feld
+			type="number"
 			bind:value={anliegen}
 			etikett="Erledigte Anliegen aufbewahren"
 			nachlaufend={tage}
 			min={0}
 			max={3650}
-			hint="Vorgabe 365"
+			hint="Vorgabe 365, danach löscht sie das Programm"
 		/>
 		<Feld
 			type="number"

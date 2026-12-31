@@ -54,8 +54,9 @@ func zahlenFelder(p *EinstellungenPatch) []zahlFeld {
 		// 0 heißt hier „aus" und ist damit ein Wert; negativ gibt es nicht.
 		{"lesehistorie_tage", p.LesehistorieTage, 0, 3650, "Lesehistorie Schülerbücherei", "Tagen"},
 		{"lesehistorie_lernmittel_tage", p.LesehistorieLernmittelTage, 0, 3650, "Lesehistorie Lernmittel", "Tagen"},
+		{"anliegen_anzeige_tage", p.AnliegenAnzeigeTage, 0, 3650, "Erledigte Anliegen anzeigen", "Tagen"},
 		{"anliegen_tage", p.AnliegenTage, 0, 3650, "Erledigte Anliegen aufbewahren", "Tagen"},
-		// Untergrenze 6, anders als bei den drei Fristen darüber: Ohne Protokoll ließe sich
+		// Untergrenze 6, anders als bei den vier Fristen darüber: Ohne Protokoll ließe sich
 		// nicht mehr prüfen, wer etwa eine Gebühr storniert hat.
 		{ProtokollAufbewahrungSchluessel, p.ProtokollAufbewahrungMonate, protokollAufbewahrungMonateMinimum, 120, "Prüfprotokoll aufbewahren", "Monaten"},
 		{"theke_leeren_minuten", p.ThekeLeerenMinuten, 0, 1440, "Theke leeren nach", "Minuten"},

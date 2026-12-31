@@ -97,6 +97,7 @@ type SystemEinstellungen struct {
 	LesehistorieTage            *int `json:"lesehistorie_tage"`
 	LesehistorieLernmittelTage  *int `json:"lesehistorie_lernmittel_tage"`
 	AnliegenTage                *int `json:"anliegen_tage"`
+	AnliegenAnzeigeTage         *int `json:"anliegen_anzeige_tage"`
 	ProtokollAufbewahrungMonate *int `json:"audit_aufbewahrung_monate"`
 	ThekeLeerenMinuten          *int `json:"theke_leeren_minuten"`
 	SperreMinuten               *int `json:"sperre_minuten"`

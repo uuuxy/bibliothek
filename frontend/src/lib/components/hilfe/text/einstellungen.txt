@@ -70,7 +70,8 @@
 @ karte edatenschutz
 = Lesehistorie Schülerbücherei: Nach wie vielen Tagen der Name von der Ausleihe verschwindet, Vorgabe 1.
 = Lesehistorie Lernmittel: Dasselbe für Schulbücher, Vorgabe 730.
-= Erledigte Anliegen aufbewahren: In Tagen, Vorgabe 365.
+= Erledigte Anliegen anzeigen: Wie viele Tage Lehrkräfte Erledigtes noch in „Mein Portal“ sehen, Vorgabe 30. Bei 0, bis es gelöscht ist.
+= Erledigte Anliegen aufbewahren: Nach wie vielen Tagen das Programm sie löscht, Vorgabe 365.
 = Prüfprotokoll aufbewahren: In Monaten, Vorgabe 24.
 = Theke leeren nach: Minuten, bis sich die Akte schließt, Vorgabe 5.
 = Sperrbildschirm nach: Minuten, Vorgabe 15. War das Programm so lange geschlossen, fragt es beim Öffnen nach dem Passwort.

@@ -56,7 +56,7 @@ func TestEinstellungenRoundtrip_DatenschutzZeigerSemantik(t *testing.T) {
 	// Die Prüfung beginnt bei den Vorgaben; was andere Tests hier gespeichert haben, verdeckte sie.
 	entferne := func() {
 		if _, err := pool.Exec(ctx, `DELETE FROM system_einstellungen WHERE schluessel = ANY($1)`,
-			[]string{"lesehistorie_tage", "lesehistorie_lernmittel_tage", "sperre_minuten", "lmf_eingangsjahrgaenge"}); err != nil {
+			[]string{"lesehistorie_tage", "lesehistorie_lernmittel_tage", "anliegen_anzeige_tage", "sperre_minuten", "lmf_eingangsjahrgaenge"}); err != nil {
 			t.Fatalf("Einstellungen entfernen: %v", err)
 		}
 	}
@@ -69,6 +69,7 @@ func TestEinstellungenRoundtrip_DatenschutzZeigerSemantik(t *testing.T) {
 	}
 	if TageOderVorgabe(geladen.LesehistorieTage, -1) != LesehistorieTageVorgabe ||
 		TageOderVorgabe(geladen.LesehistorieLernmittelTage, -1) != LesehistorieLernmittelTageVorgabe ||
+		TageOderVorgabe(geladen.AnliegenAnzeigeTage, -1) != AnliegenAnzeigeTageVorgabe ||
 		TageOderVorgabe(geladen.SperreMinuten, -1) != SperreMinutenVorgabe {
 		t.Fatalf("Vorgaben fehlen: %+v", geladen)
 	}

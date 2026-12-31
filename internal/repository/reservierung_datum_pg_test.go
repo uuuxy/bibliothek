@@ -22,8 +22,8 @@ func TestReservierungen_DatumIstDerTagDerSchule(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Reservierung: %v", err)
 	}
-	// Gestern um 0:30 Uhr in der Zone der Schule: in UTC noch der Tag davor, und innerhalb der 60
-	// Tage, die LadeEigene erledigte Reservierungen zeigt.
+	// Gestern um 0:30 Uhr in der Zone der Schule: in UTC noch der Tag davor, und innerhalb der Tage,
+	// die LadeEigene erledigte Reservierungen zeigt.
 	var tagDerSchule string
 	if err := pool.QueryRow(ctx, `
 		UPDATE klassensatz_reservierungen

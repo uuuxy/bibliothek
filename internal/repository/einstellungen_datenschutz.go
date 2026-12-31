@@ -33,6 +33,11 @@ const (
 	// erreicht. Ein Jahr deckt den Blick zurück über ein Schuljahr („war der Titel schon
 	// einmal gewünscht?"). 0 schaltet ab.
 	AnliegenTageVorgabe = 365
+	// AnliegenAnzeigeTageVorgabe sind die Tage nach der Erledigung, die ein Wunsch, eine Meldung
+	// oder eine Klassensatz-Reservierung in „Mein Portal“ noch dasteht. Danach zeigt das Portal
+	// sie nicht mehr; gelöscht wird erst nach AnliegenTage. 0 schaltet ab: Sie stehen dort, bis
+	// sie gelöscht sind.
+	AnliegenAnzeigeTageVorgabe = 30
 	// ThekeLeerenMinutenVorgabe ist die Zeit ohne Eingabe, nach der die Theke den geladenen
 	// Leser fallen lässt, damit der nächste an der Theke nicht den vorigen sieht.
 	ThekeLeerenMinutenVorgabe = 5
@@ -47,6 +52,7 @@ func setzeDatenschutzVorgaben(e *SystemEinstellungen) {
 	e.LesehistorieTage = zeiger(LesehistorieTageVorgabe)
 	e.LesehistorieLernmittelTage = zeiger(LesehistorieLernmittelTageVorgabe)
 	e.AnliegenTage = zeiger(AnliegenTageVorgabe)
+	e.AnliegenAnzeigeTage = zeiger(AnliegenAnzeigeTageVorgabe)
 	e.ProtokollAufbewahrungMonate = zeiger(ProtokollAufbewahrungMonateVorgabe)
 	e.ThekeLeerenMinuten = zeiger(ThekeLeerenMinutenVorgabe)
 	e.SperreMinuten = zeiger(SperreMinutenVorgabe)
@@ -95,6 +101,8 @@ func setzeDatenschutzEinstellung(e *SystemEinstellungen, schluessel string, wert
 		setzeIntZeiger(wert, &e.LesehistorieLernmittelTage)
 	case "anliegen_tage":
 		setzeIntZeiger(wert, &e.AnliegenTage)
+	case "anliegen_anzeige_tage":
+		setzeIntZeiger(wert, &e.AnliegenAnzeigeTage)
 	case ProtokollAufbewahrungSchluessel:
 		setzeIntZeiger(wert, &e.ProtokollAufbewahrungMonate)
 	case "theke_leeren_minuten":

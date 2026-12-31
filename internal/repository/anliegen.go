@@ -132,9 +132,30 @@ func (a *AnliegenAbfragen) ZaehleOffene(ctx context.Context, kontoID string, mit
 	return n + gesucht, err
 }
 
-// LadeEigene liefert die Anliegen einer Lehrkraft für das Portal, das neueste zuerst und
-// höchstens 50: Das Portal ist kein Archiv.
+// ladeAnzeigeTage liefert, wie viele Tage „Mein Portal“ Erledigtes noch zeigt.
+func ladeAnzeigeTage(ctx context.Context, db SpurenDatenbank) (int, error) {
+	einstellungen, err := LadeEinstellungen(ctx, db)
+	if err != nil {
+		return 0, err
+	}
+	return TageOderVorgabe(einstellungen.AnliegenAnzeigeTage, AnliegenAnzeigeTageVorgabe), nil
+}
+
+// sqlErledigtNochZuSehen ist die Bedingung, unter der „Mein Portal“ Erledigtes noch zeigt:
+// spalte liegt höchstens so viele Tage zurück, wie der Parameter tage nennt; bei 0 Tagen steht
+// es, bis es gelöscht ist. Ohne Zeitpunkt der Erledigung ist sie nie erfüllt.
+func sqlErledigtNochZuSehen(spalte, tage string) string {
+	return `(` + spalte + ` > NOW() - make_interval(days => ` + tage + `::int)
+		       OR (` + tage + `::int = 0 AND ` + spalte + ` IS NOT NULL))`
+}
+
+// LadeEigene liefert die offenen Anliegen einer Lehrkraft für das Portal und die erledigten der
+// letzten Tage (ladeAnzeigeTage), das neueste zuerst und höchstens 50: Das Portal ist kein Archiv.
 func (a *AnliegenAbfragen) LadeEigene(ctx context.Context, benutzerID string) ([]Anliegen, error) {
+	tage, err := ladeAnzeigeTage(ctx, a.pool)
+	if err != nil {
+		return nil, err
+	}
 	return a.lade(ctx, `
 		SELECT a.id, a.art, a.titel_text,
 		       COALESCE(a.titel_id::text, ''), COALESCE(t.isbn, ''), COALESCE(t.cover_url, ''),
@@ -142,8 +163,9 @@ func (a *AnliegenAbfragen) LadeEigene(ctx context.Context, benutzerID string) ([
 		FROM lehrer_anliegen a
 		LEFT JOIN buecher_titel t ON t.id = a.titel_id
 		WHERE a.angefordert_von = $1
+		  AND (a.erledigt_am IS NULL OR `+sqlErledigtNochZuSehen("a.erledigt_am", "$2")+`)
 		ORDER BY a.erstellt_am DESC
-		LIMIT 50`, benutzerID)
+		LIMIT 50`, benutzerID, tage)
 }
 
 func (a *AnliegenAbfragen) lade(ctx context.Context, query string, args ...any) ([]Anliegen, error) {

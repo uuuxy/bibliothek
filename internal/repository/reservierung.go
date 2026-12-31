@@ -241,19 +241,23 @@ type EigeneReservierung struct {
 	ErstelltAm    string `json:"erstellt_am"`
 }
 
-// LadeEigene liefert die eigenen offenen Reservierungen und die in den letzten 60 Tagen
-// abgeschlossenen; das Portal ist kein Archiv. Alte Reservierungen ohne erledigt_am bleiben
+// LadeEigene liefert die eigenen offenen Reservierungen und die abgeschlossenen der letzten Tage
+// (ladeAnzeigeTage); das Portal ist kein Archiv. Alte Reservierungen ohne erledigt_am bleiben
 // draußen. Offene zuerst, dann die neuesten, höchstens 50.
 func (a *ReservierungsAbfragen) LadeEigene(ctx context.Context, benutzerID string) ([]EigeneReservierung, error) {
+	tage, err := ladeAnzeigeTage(ctx, a.db)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := a.db.Query(ctx, `
 		SELECT k.id, k.titel_id, COALESCE(t.titel, ''), COALESCE(t.isbn, ''), COALESCE(t.cover_url, ''),
 		       k.klasse, k.anzahl, COALESCE(k.notiz, ''), k.erledigt, k.erledigt_notiz, k.erledigt_am, k.erstellt_am
 		FROM klassensatz_reservierungen k
 		LEFT JOIN buecher_titel t ON t.id = k.titel_id
 		WHERE k.angefordert_von = $1
-		  AND (k.erledigt = false OR k.erledigt_am > NOW() - INTERVAL '60 days')
+		  AND (k.erledigt = false OR `+sqlErledigtNochZuSehen("k.erledigt_am", "$2")+`)
 		ORDER BY k.erledigt ASC, k.erstellt_am DESC
-		LIMIT 50`, benutzerID)
+		LIMIT 50`, benutzerID, tage)
 	if err != nil {
 		return nil, err
 	}

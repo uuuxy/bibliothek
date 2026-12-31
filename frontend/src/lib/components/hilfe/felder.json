@@ -1016,56 +1016,63 @@
 		"bild": {
 			"name": "k-edatenschutz",
 			"b": 708,
-			"h": 545
+			"h": 561
 		},
 		"stellen": {
 			"Lesehistorie Schülerbücherei": {
 				"x": 0.56,
-				"y": 30.46,
+				"y": 29.59,
 				"b": 21.33,
-				"h": 6.61,
+				"h": 6.42,
 				"ecke": "rechts"
 			},
 			"Lesehistorie Lernmittel": {
 				"x": 26.41,
-				"y": 30.46,
+				"y": 29.59,
 				"b": 21.33,
-				"h": 6.61,
+				"h": 6.42,
+				"ecke": "rechts"
+			},
+			"Erledigte Anliegen anzeigen": {
+				"x": 52.26,
+				"y": 29.59,
+				"b": 21.33,
+				"h": 6.42,
 				"ecke": "rechts"
 			},
 			"Erledigte Anliegen aufbewahren": {
-				"x": 52.26,
-				"y": 30.46,
+				"x": 78.11,
+				"y": 29.59,
 				"b": 21.33,
-				"h": 6.61,
+				"h": 6.42,
 				"ecke": "rechts"
 			},
 			"Prüfprotokoll aufbewahren": {
-				"x": 78.11,
-				"y": 30.46,
+				"x": 0.56,
+				"y": 58.11,
 				"b": 21.33,
-				"h": 6.61,
+				"h": 6.42,
 				"ecke": "rechts"
 			},
 			"Theke leeren nach": {
-				"x": 0.56,
-				"y": 68.62,
+				"x": 26.41,
+				"y": 58.11,
 				"b": 21.33,
-				"h": 6.61,
+				"h": 6.42,
 				"ecke": "rechts"
 			},
 			"Sperrbildschirm nach": {
-				"x": 26.41,
-				"y": 68.62,
+				"x": 52.26,
+				"y": 58.11,
 				"b": 21.33,
-				"h": 6.61,
+				"h": 6.42,
 				"ecke": "rechts"
 			},
 			"Karenzzeit für Ehemalige": {
-				"x": 52.26,
-				"y": 68.62,
+				"x": 78.11,
+				"y": 58.11,
 				"b": 21.33,
-				"h": 6.61,
+				"h": 6.42,
 				"ecke": "rechts"
 			}
 		}

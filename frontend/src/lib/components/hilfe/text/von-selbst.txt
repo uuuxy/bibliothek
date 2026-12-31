@@ -58,7 +58,7 @@
 @ kopf Das macht das Programm
 - Selbstprüfung: Das Programm prüft sich jeden Tag. Bei Kritischem und bei Fehlern schickt es eine Mail, dieselbe höchstens einmal am Tag, bei Warnungen nur mit „Auch Warnungen mailen“. Sie geht an die Alarm-Empfänger, ohne Eintrag an alle Admins. Einstellbar unter Einstellungen › Erreichbarkeit & Alarme. Was unter Einstellungen › Betriebsbereitschaft ignoriert ist, nennt die Mail nicht.
 - Sicherung: Läuft jede Nacht, wenn „Jede Nacht selbst sichern“ an ist (Einstellungen › Sicherung). Jeden Sonntag prüft das Programm, ob sie sich wieder einspielen lässt. Die letzten 14 bleiben, dazu 12 wöchentliche.
-- Erledigte Anliegen: Wünsche, Meldungen und Klassensatz-Reservierungen aus „Mein Portal“ löscht das Programm nach 365 Tagen. Einstellbar unter Einstellungen › Datenschutz & Sitzung. Erledigte Meldungen aus dem Nachbuchen sind schon nach einem Tag weg.
+- Erledigte Anliegen: Wünsche, Meldungen und Klassensatz-Reservierungen verschwinden nach 30 Tagen aus „Mein Portal“, nach 365 Tagen löscht das Programm sie. Beides einstellbar unter Einstellungen › Datenschutz & Sitzung. Erledigte Meldungen aus dem Nachbuchen sind schon nach einem Tag weg.
 - Protokolle: Einträge löscht das Programm nach 24 Monaten. Einstellbar unter Einstellungen › Datenschutz & Sitzung.
 - Adressen aus dem Webmail: Konten ohne Schuladresse bekommen sie am Ersten jedes Monats, wenn unter Einstellungen › Mail der Zugang gespeichert ist. Eine vorhandene Adresse ändert das Programm nie.
 - Sommerferien: Stehen sie nur noch bis zum nächsten Jahr da, warnt die Betriebsbereitschaft.

@@ -60,6 +60,7 @@ type EinstellungenPatch struct {
 	LesehistorieTage            *int `json:"lesehistorie_tage,omitempty" recht:"manage_settings"`
 	LesehistorieLernmittelTage  *int `json:"lesehistorie_lernmittel_tage,omitempty" recht:"manage_settings"`
 	AnliegenTage                *int `json:"anliegen_tage,omitempty" recht:"manage_settings"`
+	AnliegenAnzeigeTage         *int `json:"anliegen_anzeige_tage,omitempty" recht:"manage_settings"`
 	ProtokollAufbewahrungMonate *int `json:"audit_aufbewahrung_monate,omitempty" recht:"manage_settings"`
 	ThekeLeerenMinuten          *int `json:"theke_leeren_minuten,omitempty" recht:"manage_settings"`
 	SperreMinuten               *int `json:"sperre_minuten,omitempty" recht:"manage_settings"`
