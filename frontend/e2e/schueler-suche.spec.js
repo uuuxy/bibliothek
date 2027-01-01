@@ -125,9 +125,10 @@ test('Ausleihe: Enter auf einen eindeutigen Namen öffnet das Schülerkonto', as
 	await uiLogin(page);
 
 	// Blind tippen statt fill(): Der Kiosk lebt vom Tastaturfokus, und fill() würde ihn
-	// implizit setzen und einen Fokusfehler verdecken (siehe kiosk-scannerfokus.spec.js).
+	// implizit setzen und einen Fokusfehler verdecken (siehe kiosk-scannerfokus.spec.js). Im Tempo
+	// eines Menschen: Steht der Vorschlag schon beim letzten Buchstaben da, gälte das Enter als Scan.
 	await page.locator('#omnibox-input').click();
-	await page.keyboard.type(nachname);
+	await page.keyboard.type(nachname, { delay: 60 });
 
 	// Auf den Vorschlag warten (300 ms Entprellung), dann Enter — ohne vorher mit den
 	// Pfeiltasten auszuwählen. Genau das war der kaputte Weg.
