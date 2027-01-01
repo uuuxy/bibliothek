@@ -8,7 +8,7 @@ import { join, relative } from 'node:path';
 // diese Tür und werteten nur `search_results` aus — ein Scan im Druck-Center hätte still
 // ein Buch zurückgebucht (Suche-Inventur 03.09.2026). Suchen gehen an eine Such-Tür —
 // welche, entscheidet der Bildschirm (zweite Ratsche unten). Gewollt bucht hier außer der Theke
-// nur die Seite „Anfragen“, immer ohne offene Akte (ohneAkte.js): „Gefunden, zurückbuchen“ an einem
+// nur die Seite „Anfragen“, immer ohne offene Akte (ohneAkte.js): „Gefunden“ an einem
 // gesuchten Buch mit der Nummer aus der Datenbank und der Handscanner, kein Freitext.
 const ERLAUBT = new Set([
 	'lib/stores/omniboxBuchung.svelte.js',

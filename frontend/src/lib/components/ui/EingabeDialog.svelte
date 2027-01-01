@@ -9,20 +9,21 @@
      in BuchFormular (M3 Dialogs: „Errors about the dialog fields should always appear inline
      where they occur"). Gesperrt ist sie nur, solange keine Wahl getroffen ist oder gesendet
      wird (gesperrt; M3: „Disable confirming actions until a choice is made. Dismissive actions
-     are never disabled."). -->
+     are never disabled."). gefaehrlich färbt sie rot wie in BestaetigungsDialog. -->
 <script>
 	import { tick } from 'svelte';
 	import Dialog from './Dialog.svelte';
 	import Button from './Button.svelte';
 	import { scanSchutz } from '../../utils/scanErkennung.js';
 
-	/** @type {{ open: boolean, titel: string, aktion: string, gueltig: boolean, gesperrt?: boolean, verlangt?: boolean, onclose: () => void, onbestaetigen: () => void, children: import('svelte').Snippet }} */
+	/** @type {{ open: boolean, titel: string, aktion: string, gueltig: boolean, gesperrt?: boolean, gefaehrlich?: boolean, verlangt?: boolean, onclose: () => void, onbestaetigen: () => void, children: import('svelte').Snippet }} */
 	let {
 		open,
 		titel,
 		aktion,
 		gueltig,
 		gesperrt = false,
+		gefaehrlich = false,
 		verlangt = $bindable(false),
 		onclose,
 		onbestaetigen,
@@ -65,7 +66,9 @@
 		     longer button text … Confirming actions appear above dismissive actions.“). -->
 		<div class="flex flex-wrap-reverse justify-end gap-2">
 			<Button type="button" variant="ghost" onclick={onclose}>Abbrechen</Button>
-			<Button type="submit" disabled={gesperrt}>{aktion}</Button>
+			<Button type="submit" variant={gefaehrlich ? 'danger-solid' : 'primary'} disabled={gesperrt}>
+				{aktion}
+			</Button>
 		</div>
 	</form>
 </Dialog>

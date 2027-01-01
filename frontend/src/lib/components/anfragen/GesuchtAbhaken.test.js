@@ -2,9 +2,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/svelte';
 import GesuchtAbhaken from './GesuchtAbhaken.svelte';
 import { apiFetch, apiClient } from '../../apiFetch.js';
+import { serverAntwort } from '../../serverAntwort.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { abholfachStore } from '../../stores/abholfach.svelte.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
+import { uiStore } from '../../stores/uiStore.svelte.js';
 
 // leseApiFehler bleibt echt, wie in schadenVorschlag.test.js; der Vorschlag kommt über apiFetch,
 // Rückgabe und Verlust über apiClient.post.
@@ -17,51 +20,88 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({
 	snackbars: { addToast: vi.fn(), ausweichen: new Map() }
 }));
 
-// „Abhaken“ an einem gesuchten Buch fragt nach dem Ausgang: Gefunden bucht die Rückgabe über die
-// Tür der Theke, nicht gefunden meldet den Verlust. Beides beendet die Ausleihe, erst dann geht die
-// Zeile (onerledigt).
-const meldung = {
+// Das Fenster hinter „Abhaken“ an einem gesuchten Buch fragt nach dem Ausgang: Gefunden bucht die
+// Rückgabe über die Tür der Theke, nicht gefunden meldet den Verlust. Beides beendet die Ausleihe, erst
+// dann geht die Zeile (onerledigt), und das Fenster schließt.
+const andorra = {
 	id: 'a1',
 	titel_text: 'Andorra',
 	barcode_id: '4000000000108',
 	exemplar_id: 'e1',
+	klasse: '08B',
 	leser_id: 'l1',
+	leser_name: 'Ida Birke',
 	leser_art: 'schueler'
 };
+const momo = { ...andorra, id: 'a2', titel_text: 'Momo', exemplar_id: 'e2', leser_id: 'l2' };
 
-/** @param {number} status @param {any} rumpf */
-const antwort = (status, rumpf) =>
-	/** @type {any} */ ({ ok: status < 300, status, json: async () => rumpf, text: async () => '' });
-
-function oeffne() {
+/** @param {any} [zeile] @param {(id: string) => Promise<boolean>} [istNochOffen] */
+function oeffne(zeile = andorra, istNochOffen = async () => true) {
 	const onerledigt = vi.fn();
-	const screen = render(GesuchtAbhaken, { meldung, onerledigt });
-	return { screen, onerledigt };
+	const onclose = vi.fn();
+	const s = render(GesuchtAbhaken, { zeile, istNochOffen, onerledigt, onclose });
+	onclose.mockImplementation(() => s.rerender({ zeile: null }));
+	return {
+		...s,
+		onerledigt,
+		onclose,
+		punkt: (/** @type {string} */ name) =>
+			/** @type {HTMLInputElement} */ (s.getByRole('radio', { name })),
+		knopf: (/** @type {string} */ name) =>
+			/** @type {HTMLButtonElement} */ (s.getByRole('button', { name })),
+		betrag: () => /** @type {HTMLInputElement} */ (s.getByLabelText(/Ersatzbetrag/))
+	};
 }
 
-/** @param {any} screen @param {string} name */
-async function waehle(screen, name) {
-	await fireEvent.click(screen.getByRole('button', { name: /Abhaken/ }));
-	await fireEvent.click(screen.getByRole('menuitem', { name }));
+/** „Nicht gefunden“ gewählt, der Vorschlag des Servers ist da. @param {any} [zeile] */
+async function nichtGefunden(zeile) {
+	const s = oeffne(zeile);
+	await fireEvent.click(s.punkt('Nicht gefunden, verloren'));
+	await waitFor(() => expect(s.knopf('Verloren melden').disabled).toBe(false));
+	return s;
 }
 
 beforeEach(() => {
 	vi.clearAllMocks();
+	bestaetigungStore.antworten(null);
 	authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
-	vi.mocked(apiFetch).mockResolvedValue(antwort(200, { betrag: 12.5, herleitung: 'Neuwert' }));
+	vi.mocked(apiFetch).mockResolvedValue(
+		serverAntwort(200, { betrag: 12.5, herleitung: 'Neuwert' })
+	);
 });
 afterEach(() => abholfachStore.verwirf());
 
-describe('GesuchtAbhaken', () => {
-	it('bucht „Gefunden“ als Rückgabe an der Tür der Theke, ohne Leser', async () => {
-		vi.mocked(apiClient.post).mockResolvedValue(
-			antwort(200, { type: 'rueckgabe', book: { titel: 'Andorra (Schulausgabe)' } })
+describe('GesuchtAbhaken: gefunden', () => {
+	it('nennt die Zeile, die es verdeckt; „Gefunden“ ist vorgewählt und fragt nichts weiter', async () => {
+		const s = oeffne();
+		const fenster = s.getByRole('dialog', { name: 'Gesuchtes Buch abhaken' });
+
+		expect(fenster.textContent).toContain(
+			'Andorra · Exemplar 4000000000108 · Klasse 08B · Ida Birke'
 		);
-		const { screen, onerledigt } = oeffne();
+		expect(s.getByRole('group', { name: 'Wie ist die Suche ausgegangen?' })).toBeTruthy();
+		expect(s.punkt('Gefunden').checked).toBe(true);
+		expect(s.punkt('Nicht gefunden, verloren').checked).toBe(false);
+		expect(s.queryAllByRole('textbox')).toHaveLength(0);
+		await waitFor(() => expect(document.activeElement).toBe(s.punkt('Gefunden')));
+	});
 
-		await waehle(screen, 'Gefunden, zurückbuchen');
+	it('bucht die Rückgabe an der Tür der Theke, ohne Leser, und schließt', async () => {
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiClient.post).mockReturnValue(new Promise((fertig) => (antworte = fertig)));
+		const zahl = vi.spyOn(uiStore, 'fetchOffeneAnliegen');
+		const s = oeffne();
+		expect(s.knopf('Zurückbuchen').className).toContain('bg-primary');
 
-		await waitFor(() => expect(onerledigt).toHaveBeenCalled());
+		await fireEvent.click(s.knopf('Zurückbuchen'));
+
+		expect(s.knopf('Wird zurückgebucht …').disabled).toBe(true);
+		expect(s.knopf('Abbrechen').disabled).toBe(false);
+		antworte(serverAntwort(200, { type: 'rueckgabe', book: { titel: 'Andorra (Schulausgabe)' } }));
+		await waitFor(() => expect(s.queryByRole('dialog')).toBeNull());
+		expect(s.onerledigt).toHaveBeenCalledWith('a1');
+		expect(zahl, 'die Zahl am Menüpunkt').toHaveBeenCalledTimes(1);
 		const [url, rumpf] = vi.mocked(apiClient.post).mock.calls[0];
 		expect(url).toBe('/api/action');
 		expect(rumpf).toMatchObject({ query: '4000000000108' });
@@ -73,20 +113,20 @@ describe('GesuchtAbhaken', () => {
 		expect(abholfachStore.offen).toBe(false);
 	});
 
-	it('nennt nach „Gefunden“ das Abholfach, wenn jemand das Buch vorgemerkt hat', async () => {
+	it('nennt das Abholfach, wenn jemand das Buch vorgemerkt hat', async () => {
 		vi.mocked(apiClient.post).mockResolvedValue(
-			antwort(200, {
+			serverAntwort(200, {
 				type: 'rueckgabe',
 				book: { titel: 'Andorra' },
 				has_vormerkung: true,
 				vormerkung_user: 'Ben Ahorn (7a)'
 			})
 		);
-		const { screen, onerledigt } = oeffne();
+		const s = oeffne();
 
-		await waehle(screen, 'Gefunden, zurückbuchen');
+		await fireEvent.click(s.knopf('Zurückbuchen'));
 
-		await waitFor(() => expect(onerledigt).toHaveBeenCalled());
+		await waitFor(() => expect(s.onerledigt).toHaveBeenCalled());
 		expect(abholfachStore.exemplare).toEqual([
 			{ barcode_id: '4000000000108', titel: 'Andorra', abholfach: 'Ben Ahorn (7a)' }
 		]);
@@ -95,56 +135,83 @@ describe('GesuchtAbhaken', () => {
 	// Kam es inzwischen an einem anderen Platz zurück und wartet jemand darauf, legt der Scan es zurück.
 	it('nennt das Abholfach auch, wenn das Buch schon zurück war', async () => {
 		vi.mocked(apiClient.post).mockResolvedValue(
-			antwort(200, {
+			serverAntwort(200, {
 				type: 'abholfach',
 				book: { titel: 'Andorra' },
 				has_vormerkung: true,
 				vormerkung_user: 'Ben Ahorn, 7a'
 			})
 		);
-		const { screen, onerledigt } = oeffne();
+		const s = oeffne();
 
-		await waehle(screen, 'Gefunden, zurückbuchen');
+		await fireEvent.click(s.knopf('Zurückbuchen'));
 
-		await waitFor(() => expect(onerledigt).toHaveBeenCalled());
+		await waitFor(() => expect(s.onerledigt).toHaveBeenCalled());
 		expect(snackbars.addToast).toHaveBeenCalledWith('„Andorra“ war schon zurück', 'success');
 		expect(abholfachStore.exemplare).toEqual([
 			{ barcode_id: '4000000000108', titel: 'Andorra', abholfach: 'Ben Ahorn, 7a' }
 		]);
 	});
 
-	it('lässt die Zeile stehen, wenn unter der Nummer kein verliehenes Buch mehr steht', async () => {
-		vi.mocked(apiClient.post).mockResolvedValue(antwort(200, { type: 'search_results' }));
-		const { screen, onerledigt } = oeffne();
+	it.each([
+		[
+			'unter der Nummer steht kein verliehenes Buch mehr',
+			serverAntwort(200, { type: 'search_results' }),
+			'Zur Nummer gehört kein verliehenes Buch'
+		],
+		[
+			'der Server lehnt ab',
+			serverAntwort(409, { error: 'Dieses Buchexemplar ist aktuell nicht ausgeliehen' }),
+			'Dieses Buchexemplar ist aktuell nicht ausgeliehen'
+		]
+	])('sagt es in „Nicht zurückgebucht“ und bleibt offen: %s', async (_fall, res, grund) => {
+		vi.mocked(apiClient.post).mockResolvedValue(res);
+		const s = oeffne();
 
-		await waehle(screen, 'Gefunden, zurückbuchen');
+		await fireEvent.click(s.knopf('Zurückbuchen'));
 
-		await waitFor(() =>
-			expect(snackbars.addToast).toHaveBeenCalledWith(
-				'Nicht zurückgebucht, zur Nummer gehört kein verliehenes Buch',
-				'error'
-			)
-		);
-		expect(onerledigt).not.toHaveBeenCalled();
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht zurückgebucht'));
+		expect(bestaetigungStore.anfrage?.text).toBe(grund);
+		expect(s.getByRole('dialog', { name: 'Gesuchtes Buch abhaken' })).toBeTruthy();
+		expect(s.onerledigt).not.toHaveBeenCalled();
+		expect(snackbars.addToast).not.toHaveBeenCalled();
 	});
 
-	it('meldet „Nicht gefunden“ als Verlust, ohne die Wahl des Dialogs', async () => {
-		vi.mocked(apiClient.post).mockResolvedValue(antwort(200, { status: 'ok' }));
-		const { screen, onerledigt } = oeffne();
+	// Gebucht träfe es den, der das Buch inzwischen hat.
+	it('bucht nichts, wenn ein anderer Platz die Zeile schon erledigt hat', async () => {
+		const istNochOffen = vi.fn(async () => false);
+		const s = oeffne(andorra, istNochOffen);
 
-		await waehle(screen, 'Nicht gefunden, verloren …');
+		await fireEvent.click(s.knopf('Zurückbuchen'));
 
-		expect(screen.getByText('Verlust oder Schaden melden')).toBeTruthy();
-		expect(screen.queryByText('Was ist passiert?')).toBeNull();
-		expect(screen.queryAllByRole('radio')).toHaveLength(0);
-		await waitFor(() =>
-			expect(screen.getByRole('button', { name: 'Melden' }).hasAttribute('disabled')).toBe(false)
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht zurückgebucht'));
+		expect(bestaetigungStore.anfrage?.text).toBe(
+			'Das Buch ist inzwischen zurück oder als verloren gemeldet'
 		);
+		expect(istNochOffen).toHaveBeenCalledWith('a1');
+		expect(apiClient.post).not.toHaveBeenCalled();
+		expect(s.onerledigt).not.toHaveBeenCalled();
+	});
+});
+
+describe('GesuchtAbhaken: nicht gefunden', () => {
+	it('fragt Grund und Betrag im selben Fenster, nennt die Forderung und meldet den Verlust', async () => {
+		vi.mocked(apiClient.post).mockResolvedValue(serverAntwort(200, { status: 'ok' }));
+		const s = await nichtGefunden();
+
+		expect(s.getAllByRole('dialog')).toHaveLength(1);
+		expect(s.getByText(/Die Ausleihe wird beendet und eine Forderung angelegt/)).toBeTruthy();
+		expect(/** @type {HTMLInputElement} */ (s.getByLabelText(/Grund/)).value).toBe('Verloren');
+		expect(s.betrag().value).toBe('12,50');
+		expect(s.getByText('Neuwert')).toBeTruthy();
+		expect(s.getByText('* Pflichtfeld')).toBeTruthy();
+		expect(s.knopf('Verloren melden').className, 'rot: Die Ausleihe endet').toContain('bg-error');
 		expect(apiFetch).toHaveBeenCalledWith('/api/buecher/exemplare/e1/ersatzwert-vorschlag');
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Melden' }));
+		await fireEvent.click(s.knopf('Verloren melden'));
 
-		await waitFor(() => expect(onerledigt).toHaveBeenCalled());
+		await waitFor(() => expect(s.queryByRole('dialog')).toBeNull());
+		expect(s.onerledigt).toHaveBeenCalledWith('a1');
 		expect(apiClient.post).toHaveBeenCalledWith('/api/damage/report', {
 			loan_id: 'a1',
 			schueler_id: 'l1',
@@ -156,19 +223,15 @@ describe('GesuchtAbhaken', () => {
 	});
 
 	it('sagt bei 0 €, dass keine Forderung entsteht', async () => {
-		vi.mocked(apiClient.post).mockResolvedValue(antwort(200, { status: 'ok' }));
-		const { screen, onerledigt } = oeffne();
-		await waehle(screen, 'Nicht gefunden, verloren …');
-		await waitFor(() =>
-			expect(screen.getByRole('button', { name: 'Melden' }).hasAttribute('disabled')).toBe(false)
-		);
-		expect(screen.queryByText(/Mit 0 € entsteht keine Forderung/)).toBeNull();
+		vi.mocked(apiClient.post).mockResolvedValue(serverAntwort(200, { status: 'ok' }));
+		const s = await nichtGefunden();
+		expect(s.queryByText(/Mit 0 € entsteht keine Forderung/)).toBeNull();
 
-		await fireEvent.input(screen.getByLabelText(/Ersatzbetrag/), { target: { value: '0' } });
+		await fireEvent.input(s.betrag(), { target: { value: '0' } });
 
-		expect(screen.getByText(/Mit 0 € entsteht keine Forderung/)).toBeTruthy();
-		await fireEvent.click(screen.getByRole('button', { name: 'Melden' }));
-		await waitFor(() => expect(onerledigt).toHaveBeenCalled());
+		expect(s.getByText(/Mit 0 € entsteht keine Forderung/)).toBeTruthy();
+		await fireEvent.click(s.knopf('Verloren melden'));
+		await waitFor(() => expect(s.onerledigt).toHaveBeenCalled());
 		expect(vi.mocked(apiClient.post).mock.calls[0][1]).toMatchObject({ betrag: 0 });
 		expect(snackbars.addToast).toHaveBeenCalledWith(
 			'Verlust oder Schaden gebucht, das Exemplar ist ausgesondert. Mit 0 € entsteht keine Forderung.',
@@ -176,22 +239,130 @@ describe('GesuchtAbhaken', () => {
 		);
 	});
 
-	it('sperrt eine Wahl ohne das Recht ihrer Tür', async () => {
+	it('fragt beim Kollegium keinen Betrag, denn dort entsteht keine Forderung', async () => {
+		vi.mocked(apiClient.post).mockResolvedValue(serverAntwort(200, { status: 'ok' }));
+		const s = await nichtGefunden({ ...andorra, klasse: '', leser_art: 'lehrkraft' });
+
+		expect(s.getByRole('dialog').textContent).toContain('Exemplar 4000000000108 · Ida Birke');
+		expect(s.getByText(/Eine Forderung entsteht nicht/)).toBeTruthy();
+		expect(s.queryByLabelText(/Ersatzbetrag/)).toBeNull();
+		expect(apiFetch).not.toHaveBeenCalledWith(expect.stringContaining('ersatzwert-vorschlag'));
+		await fireEvent.click(s.knopf('Verloren melden'));
+		await waitFor(() => expect(s.onerledigt).toHaveBeenCalled());
+		expect(vi.mocked(apiClient.post).mock.calls[0][1]).toMatchObject({ betrag: 0 });
+	});
+
+	it('ein leerer Betrag steht als Fehler am Feld, und gemeldet wird nichts', async () => {
+		const s = await nichtGefunden();
+		await fireEvent.input(s.betrag(), { target: { value: '' } });
+
+		await fireEvent.click(s.knopf('Verloren melden'));
+
+		await waitFor(() => expect(s.getByText('Bitte den Ersatzbetrag eintragen')).toBeTruthy());
+		expect(document.activeElement).toBe(s.betrag());
+		expect(apiClient.post).not.toHaveBeenCalled();
+	});
+
+	it('behält den eingetragenen Betrag, wenn jemand die Punkte hin und her wählt', async () => {
+		const s = await nichtGefunden();
+		await fireEvent.input(s.betrag(), { target: { value: '5' } });
+
+		await fireEvent.click(s.punkt('Gefunden'));
+		expect(s.queryByLabelText(/Ersatzbetrag/)).toBeNull();
+		await fireEvent.click(s.punkt('Nicht gefunden, verloren'));
+
+		expect(s.betrag().value).toBe('5,00');
+	});
+
+	it('nennt den Grund in „Nicht gemeldet“, bleibt offen und meldet auf Wunsch noch einmal', async () => {
+		vi.mocked(apiClient.post).mockResolvedValueOnce(
+			serverAntwort(409, { error: 'Ausleihe beendet' })
+		);
+		const s = await nichtGefunden();
+
+		await fireEvent.click(s.knopf('Verloren melden'));
+
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht gemeldet'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Ausleihe beendet');
+		expect(s.onclose).not.toHaveBeenCalled();
+		vi.mocked(apiClient.post).mockResolvedValue(serverAntwort(200, { status: 'ok' }));
+		bestaetigungStore.antworten(true);
+		await waitFor(() => expect(s.onerledigt).toHaveBeenCalledWith('a1'));
+		expect(apiClient.post).toHaveBeenCalledTimes(2);
+	});
+});
+
+describe('GesuchtAbhaken: das nächste Buch und die Rechte', () => {
+	it('beginnt beim nächsten Buch vorn, mit dessen Vorschlag', async () => {
+		const s = await nichtGefunden();
+		await fireEvent.input(s.getByLabelText(/Grund/), { target: { value: 'Nirgends zu finden' } });
+		await fireEvent.input(s.betrag(), { target: { value: '5' } });
+		await fireEvent.click(s.knopf('Abbrechen'));
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiFetch).mockReturnValue(new Promise((fertig) => (antworte = fertig)));
+
+		await s.rerender({ zeile: momo });
+
+		expect(s.punkt('Gefunden').checked).toBe(true);
+		await fireEvent.click(s.punkt('Nicht gefunden, verloren'));
+		expect(s.betrag().value, 'nicht der Betrag vom Buch davor').toBe('0,00');
+		expect(s.getByText('Vorschlag wird berechnet …')).toBeTruthy();
+		expect(s.knopf('Verloren melden').disabled).toBe(true);
+		antworte(serverAntwort(200, { betrag: 7, herleitung: 'Neuwert' }));
+		await waitFor(() => expect(s.betrag().value).toBe('7,00'));
+		expect(s.knopf('Verloren melden').disabled).toBe(false);
+		expect(apiFetch).toHaveBeenLastCalledWith('/api/buecher/exemplare/e2/ersatzwert-vorschlag');
+		expect(/** @type {HTMLInputElement} */ (s.getByLabelText(/Grund/)).value).toBe('Verloren');
+	});
+
+	it('eine späte Antwort zum Buch davor ändert den Betrag nicht', async () => {
+		/** @type {(antwort: any) => void} */
+		let spaet = () => {};
+		vi.mocked(apiFetch).mockReturnValueOnce(new Promise((fertig) => (spaet = fertig)));
+		const s = oeffne();
+		await fireEvent.click(s.knopf('Abbrechen'));
+		await s.rerender({ zeile: momo });
+		await fireEvent.click(s.punkt('Nicht gefunden, verloren'));
+		await waitFor(() => expect(s.betrag().value).toBe('12,50'));
+
+		spaet(serverAntwort(200, { betrag: 99, herleitung: 'Zu Andorra' }));
+		await new Promise((fertig) => setTimeout(fertig));
+
+		expect(s.betrag().value).toBe('12,50');
+		expect(s.queryByText('Zu Andorra')).toBeNull();
+	});
+
+	it.each([
+		['report_damage', 'Nicht gefunden, verloren', 'Gefunden', 'Verloren melden'],
+		['perform_actions', 'Gefunden', 'Nicht gefunden, verloren', 'Zurückbuchen']
+	])('mit %s allein ist „%s“ gewählt und „%s“ gesperrt', async (recht, gewaehlt, zu, knopf) => {
 		authStore.currentUser = /** @type {any} */ ({
 			rolle: 'helfer',
-			permissions: ['view_students', 'report_damage']
+			permissions: ['view_students', recht]
 		});
-		const { screen } = oeffne();
+		const s = oeffne();
 
-		await fireEvent.click(screen.getByRole('button', { name: /Abhaken/ }));
+		expect(s.punkt(gewaehlt).checked).toBe(true);
+		expect(s.punkt(gewaehlt).disabled).toBe(false);
+		expect(s.punkt(zu).disabled).toBe(true);
+		await waitFor(() => expect(s.knopf(knopf).disabled).toBe(false));
+		// Der Vorschlag hängt am selben Recht wie die Meldung; ohne es lehnte der Server ihn ab.
+		expect(vi.mocked(apiFetch).mock.calls.some(([url]) => String(url).includes('vorschlag'))).toBe(
+			recht === 'report_damage'
+		);
+	});
 
-		expect(
-			screen.getByRole('menuitem', { name: 'Gefunden, zurückbuchen' }).getAttribute('aria-disabled')
-		).toBe('true');
-		expect(
-			screen
-				.getByRole('menuitem', { name: 'Nicht gefunden, verloren …' })
-				.getAttribute('aria-disabled')
-		).toBeNull();
+	it('ohne beide Rechte ist nichts zu buchen', () => {
+		authStore.currentUser = /** @type {any} */ ({
+			rolle: 'helfer',
+			permissions: ['view_students']
+		});
+		const s = oeffne();
+
+		expect(s.punkt('Gefunden').disabled).toBe(true);
+		expect(s.punkt('Nicht gefunden, verloren').disabled).toBe(true);
+		expect(s.knopf('Zurückbuchen').disabled).toBe(true);
+		expect(s.knopf('Abbrechen').disabled).toBe(false);
 	});
 });

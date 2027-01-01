@@ -1,6 +1,6 @@
 <!-- @component AnliegenListe — Arbeitsliste der Bibliothek für Meldungen der Lehrkräfte aus dem Portal
      und gesuchte Bücher, ohne Ticketsystem: „Abhaken" fragt im Fenster nach einer Notiz und mailt sie der
-     Lehrkraft (NotizDialog), an einem gesuchten Buch fragt ein Menü nach dem Ausgang (GesuchtAbhaken).
+     Lehrkraft (NotizDialog), an einem gesuchten Buch nach dem Ausgang der Suche (GesuchtAbhaken).
      Wünsche legt das Portal nicht mehr an. -->
 <script>
 	import Ladekreis from '../ui/Ladekreis.svelte';
@@ -114,9 +114,7 @@
 				: { text: 'Meldung', ton: 'fehler' }}
 	>
 		{#snippet aktion()}
-			{#if gesucht}
-				<GesuchtAbhaken meldung={a} onerledigt={() => anliegen.entferne(a.id)} />
-			{:else if darfErledigen}
+			{#if gesucht || darfErledigen}
 				<Button variant="tonal" onclick={() => (abhaken = a)}>
 					<Icon name="check" />
 					Abhaken
@@ -172,13 +170,19 @@
 	{/if}
 	<ZettelLeiste {druck} beschriftung="Aktionen für die ausgewählten Meldungen" />
 	<NotizDialog
-		zeile={abhaken}
+		zeile={abhaken?.art === 'gesucht' ? null : abhaken}
 		titel={abhaken?.art === 'wunsch' ? 'Wunsch abhaken' : 'Meldung abhaken'}
 		wozu={abhaken ? inWorten(abhaken) : ''}
 		etikett="Notiz für die Mail an die Lehrkraft"
 		aktion="Erledigt & Mail senden"
 		gescheitert="Nicht abgehakt"
 		onsenden={erledigen}
+		onclose={() => (abhaken = null)}
+	/>
+	<GesuchtAbhaken
+		zeile={abhaken?.art === 'gesucht' ? abhaken : null}
+		istNochOffen={anliegen.istNochOffen}
+		onerledigt={anliegen.entferne}
 		onclose={() => (abhaken = null)}
 	/>
 </div>

@@ -26,9 +26,10 @@ const INLINE = new Set(
 	'a abbr b bdi code em i kbd mark q s small span strong sub sup time u'.split(' ')
 );
 // Der Punkt nach dem Monat gehört zum Datum, das Jahr steht im Feld dahinter. Eine Ordnungszahl
-// vor einem Wort ist kein Satzende.
+// vor einem Wort ist kein Satzende. Im Hinweis zum Verlust stehen die nächsten Sätze im Block dahinter.
 const AUSNAHMEN = [
 	'src/lib/components/leserakte/AusweisGueltigkeit.svelte: Gültig bis 31.07.',
+	'src/lib/components/leserakte/SchadenMeldenHinweis.svelte: Für {…}, {…} {…}.',
 	'src/lib/components/lmfplan/LmfPlanRahmen.svelte: {…}. Stunde'
 ];
 

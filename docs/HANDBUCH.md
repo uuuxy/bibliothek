@@ -94,7 +94,7 @@ _Ausleihe (Theke)_.
 - **Gesuchte Bücher unter Meldungen** sieht nur, wer auch _Leserdatei anzeigen_ hat, in der Liste und in
   der Zahl am Menüpunkt: Die Zeile nennt den Leser (§4.4). Ihr _Abhaken_ fragt nach dem Ausgang;
   _Gefunden_ braucht _Theke bedienen_, _Nicht gefunden_ braucht _Schaden melden_, sonst steht die Wahl
-  gesperrt im Menü.
+  gesperrt im Fenster.
 
 ---
 

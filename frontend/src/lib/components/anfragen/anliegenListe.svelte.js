@@ -31,6 +31,14 @@ export function erzeugeAnliegenListe() {
 			return abschnitte;
 		},
 		erneut: offene.erneut,
+		/**
+		 * Fragt den Server, ob die Zeile noch offen ist; false heißt, ein anderer Platz hat sie erledigt. Ohne
+		 * Antwort gilt sie als offen: Die Buchung danach nennt den Grund.
+		 * @param {string} id
+		 */
+		async istNochOffen(id) {
+			return !(await offene.laden()) || liste.some((a) => a.id === id);
+		},
 		/** @param {string} id */
 		entferne(id) {
 			offene.behalte((a) => a.id !== id);

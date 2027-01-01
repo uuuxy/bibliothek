@@ -1,114 +1,140 @@
-<!-- @component GesuchtAbhaken — „Abhaken“ an einem gesuchten Buch unter „Meldungen“. Das Buch ist
-     noch verliehen; ein Haken allein ließe offen, wo es ist. Darum fragt ein Menü nach dem Ausgang:
-     Gefunden bucht die Rückgabe über die Tür der Theke (gesuchtGefunden.js), nicht gefunden öffnet
-     „Verlust oder Schaden melden“ mit „Verloren“. Beides beendet die Ausleihe, und die Zeile geht.
-     M3 Dialogs: „A less disruptive alternative is to use a dropdown menu, which provides options
-     without interrupting a user’s experience.“ Der Dialog bleibt, wo es um Geld geht. -->
+<!-- @component GesuchtAbhaken — das Fenster hinter „Abhaken“ an einem gesuchten Buch unter „Meldungen“. Das
+     Buch ist noch verliehen; ein Haken allein ließe offen, wo es ist. Darum fragt es nach dem Ausgang:
+     Gefunden bucht die Rückgabe über die Tür der Theke (gesuchtGefunden.js), nicht gefunden meldet den
+     Verlust mit Grund und Betrag aus „Verlust oder Schaden melden“. Beides beendet die Ausleihe. -->
 <script>
-	import Button from '../ui/Button.svelte';
-	import Icon from '../ui/Icon.svelte';
-	import Menue from '../ui/Menue.svelte';
-	import SchadenMeldenDialog from '../leserakte/SchadenMeldenDialog.svelte';
+	import EingabeDialog from '../ui/EingabeDialog.svelte';
+	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
+	import Radio from '../ui/Radio.svelte';
+	import SchadenFelder from '../leserakte/SchadenFelder.svelte';
+	import SchadenMeldenHinweis from '../leserakte/SchadenMeldenHinweis.svelte';
+	import { erzeugeSchadenEingabe } from '../leserakte/schadenEingabe.svelte.js';
 	import { sendeSchadenMeldung } from '../leserakte/schadenMeldung.js';
 	import { schadenGebuchtSatz } from '../leserakte/schadenGebuchtSatz.js';
 	import { istKollegium } from '../leser/leserArt.js';
 	import { bucheGefunden } from './gesuchtGefunden.js';
+	import { erzeugeZeilenAbschluss } from './zeilenAbschluss.svelte.js';
 	import { erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
 	import { leseApiFehler } from '../../apiFetch.js';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
-	import { fehlertext } from '../../utils/fehlertext.js';
+	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
+	import { verbindeAngaben } from '../../utils/format.js';
 
-	/** @type {{ meldung: { id: string, titel_text: string, barcode_id?: string, exemplar_id?: string, leser_id?: string, leser_art?: string }, onerledigt: () => void }} */
-	let { meldung, onerledigt } = $props();
+	/** @typedef {{ id: string, titel_text: string, barcode_id?: string, exemplar_id?: string, klasse?: string, leser_id?: string, leser_name?: string, leser_art?: string }} Gesucht */
+	/** zeile: wozu das Fenster offen ist; null = zu. istNochOffen: fragt den Server nach der Zeile.
+	 * onerledigt: Die Ausleihe ist beendet.
+	 * @type {{ zeile: Gesucht | null, istNochOffen: (id: string) => Promise<boolean>, onerledigt: (id: string) => void, onclose: () => void }} */
+	let { zeile, istNochOffen, onerledigt, onclose } = $props();
 
-	// Jede Wahl geht an eine Tür mit eigenem Recht; fehlt es, steht sie gesperrt da (M3 Menus:
-	// „it should appear disabled rather than be removed“).
+	const ART = 'nicht_zurueckgegeben';
+	// Jeder Ausgang geht an eine Tür mit eigenem Recht; fehlt es, steht er gesperrt da.
 	const darfZurueck = $derived(hatRecht(authStore.currentUser, 'perform_actions'));
 	const darfVerlust = $derived(hatRecht(authStore.currentUser, 'report_damage'));
-	const eintraege = $derived([
-		{ id: 'gefunden', text: 'Gefunden, zurückbuchen', icon: 'undo', disabled: !darfZurueck },
-		{ id: 'verloren', text: 'Nicht gefunden, verloren …', icon: 'warning', disabled: !darfVerlust }
-	]);
-	// Wie die Leserakte die Zeile dem Dialog gibt: `id` ist das Exemplar, für den Vorschlag des Betrags.
-	const ausleihe = $derived({
-		id: meldung.exemplar_id ?? '',
-		ausleihe_id: meldung.id,
-		titel: meldung.titel_text,
-		barcode_id: meldung.barcode_id ?? '',
-		ohneForderung: istKollegium({ art: meldung.leser_art })
+	// M3 Radio button: „Radio buttons should always have one option pre-selected“.
+	let ausgang = $state('gefunden');
+	$effect(() => {
+		if (zeile) ausgang = darfVerlust && !darfZurueck ? 'verloren' : 'gefunden';
 	});
-	const nenneAbholfach = erzeugeAbholfachHinweis();
-	let laeuft = $state(false);
-	let verlustOffen = $state(false);
+	const verloren = $derived(ausgang === 'verloren');
 
-	/** @param {string} satz */
-	function fertig(satz) {
+	/** Wie die Leserakte die Zeile dem Dialog gibt: `id` ist das Exemplar, für den Vorschlag des Betrags.
+	 * @param {Gesucht} z */
+	const alsAusleihe = (z) => ({
+		id: z.exemplar_id ?? '',
+		ausleihe_id: z.id,
+		ohneForderung: istKollegium({ art: z.leser_art })
+	});
+	const eingabe = erzeugeSchadenEingabe(
+		() => (zeile && darfVerlust ? alsAusleihe(zeile) : null),
+		() => ART
+	);
+	let verlangt = $state(false);
+
+	const nenneAbholfach = erzeugeAbholfachHinweis();
+	const abschluss = erzeugeZeilenAbschluss(
+		() => zeile,
+		() => onclose()
+	);
+
+	/** @param {string} id @param {string} satz */
+	function beendet(id, satz) {
 		snackbars.addToast(satz, 'success');
-		onerledigt();
+		onerledigt(id);
 		uiStore.fetchOffeneAnliegen();
 	}
 
-	async function gefunden() {
-		if (laeuft) return;
-		laeuft = true;
-		try {
-			const erg = await bucheGefunden(meldung);
-			if ('fehler' in erg) return snackbars.addToast(erg.fehler, 'error');
-			void nenneAbholfach(erg.abholfach);
-			fertig(erg.satz);
-		} catch (e) {
-			snackbars.addToast(fehlertext(e), 'error');
-		} finally {
-			laeuft = false;
+	/** @param {Gesucht} z */
+	async function bucheZurueck(z) {
+		// Die Tür der Theke nimmt das Buch dem ab, der es gerade hat. Kam es inzwischen zurück, kann das
+		// schon der Nächste sein. Der Verlust unten geht an diese eine Ausleihe; dort prüft es der Server.
+		if (!(await istNochOffen(z.id))) {
+			return 'Das Buch ist inzwischen zurück oder als verloren gemeldet';
 		}
+		const erg = await bucheGefunden(z);
+		if ('fehler' in erg) return erg.fehler;
+		void nenneAbholfach(erg.abholfach);
+		beendet(z.id, erg.satz);
+		return '';
 	}
 
-	/** Liefert den Grund, wenn die Meldung scheiterte; der Dialog nennt ihn.
-	 * @param {string} grund @param {number} betrag @param {string} art */
-	async function verloren(grund, betrag, art) {
-		laeuft = true;
-		try {
-			const res = await sendeSchadenMeldung(ausleihe, meldung.leser_id ?? '', grund, betrag, art);
-			if (!res.ok) return await leseApiFehler(res, 'Fehler beim Melden');
-			verlustOffen = false;
-			fertig(schadenGebuchtSatz(ausleihe, art, betrag));
-			return '';
-		} catch {
-			return 'Netzwerkfehler beim Melden';
-		} finally {
-			laeuft = false;
-		}
+	/** @param {Gesucht} z */
+	async function meldeVerlust(z) {
+		const ausleihe = alsAusleihe(z);
+		const betrag = eingabe.gemeldeterBetrag;
+		const res = await sendeSchadenMeldung(ausleihe, z.leser_id ?? '', eingabe.grund, betrag, ART);
+		if (!res.ok) return leseApiFehler(res, 'Fehler beim Melden');
+		beendet(z.id, schadenGebuchtSatz(ausleihe, ART, betrag));
+		return '';
 	}
+
+	const schliesseAb = () =>
+		verloren
+			? abschluss.schliesseAb(meldeVerlust, 'Nicht gemeldet')
+			: abschluss.schliesseAb(bucheZurueck, 'Nicht zurückgebucht');
+	const aktion = $derived(
+		verloren
+			? { ruht: 'Verloren melden', laeuft: 'Wird gemeldet …', darf: darfVerlust && !eingabe.wartet }
+			: { ruht: 'Zurückbuchen', laeuft: 'Wird zurückgebucht …', darf: darfZurueck }
+	);
 </script>
 
-<Menue
-	etikett="Wie ist die Suche ausgegangen?"
-	{eintraege}
-	onwahl={(id) => (id === 'gefunden' ? gefunden() : (verlustOffen = true))}
+<EingabeDialog
+	open={zeile !== null}
+	titel="Gesuchtes Buch abhaken"
+	aktion={abschluss.laeuft ? aktion.laeuft : aktion.ruht}
+	gefaehrlich={verloren}
+	gueltig={!verloren || !(eingabe.grundFehlt || eingabe.betragFehlt)}
+	gesperrt={abschluss.gesperrt || !aktion.darf}
+	bind:verlangt
+	{onclose}
+	onbestaetigen={schliesseAb}
 >
-	{#snippet ausloeser({ offen, umschalten })}
-		<Button
-			variant="tonal"
-			onclick={umschalten}
-			aria-haspopup="menu"
-			aria-expanded={offen}
-			disabled={laeuft}
-		>
-			<Icon name="check" />
-			Abhaken
-			<Icon name="expand_more" class="transition-transform {offen ? 'rotate-180' : ''}" />
-		</Button>
-	{/snippet}
-</Menue>
-{#if verlustOffen}
-	<SchadenMeldenDialog
-		{ausleihe}
-		nurVerloren
-		isSubmitting={laeuft}
-		onCancel={() => (verlustOffen = false)}
-		onSubmit={verloren}
-	/>
-{/if}
+	<p class="text-sm wrap-break-word text-on-surface-variant">
+		{verbindeAngaben(
+			zeile?.titel_text,
+			`Exemplar ${aufgedruckteNummer(zeile?.barcode_id)}`,
+			zeile?.klasse && `Klasse ${zeile.klasse}`,
+			zeile?.leser_name
+		)}
+	</p>
+	<fieldset class="space-y-2">
+		<legend class="text-title-small text-on-surface">Wie ist die Suche ausgegangen?</legend>
+		<div class="flex flex-col gap-1">
+			<Radio bind:group={ausgang} value="gefunden" etikett="Gefunden" disabled={!darfZurueck} />
+			<Radio
+				bind:group={ausgang}
+				value="verloren"
+				etikett="Nicht gefunden, verloren"
+				disabled={!darfVerlust}
+			/>
+		</div>
+	</fieldset>
+	{#if verloren}
+		<SchadenMeldenHinweis art={ART} {eingabe} />
+		<Pflichthinweis />
+		<SchadenFelder {eingabe} {verlangt} />
+	{/if}
+</EingabeDialog>

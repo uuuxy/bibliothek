@@ -13,8 +13,43 @@ import {
 const angelegt = raeumtNachJedemFallAuf(test);
 
 // Ein gesuchtes Buch steht unter „Anfragen › Meldungen“, bis es zurückgebucht oder als verloren
-// gemeldet ist. „Abhaken“ fragt nach dem Ausgang (GesuchtAbhaken.svelte). Geprüft wird der ganze
-// Weg: Zeile, Menü, Tür des Servers und was danach in der Datenbank steht.
+// gemeldet ist. „Abhaken“ fragt im Fenster nach dem Ausgang (GesuchtAbhaken.svelte). Geprüft wird der
+// ganze Weg: Zeile, Fenster, Tür des Servers und was danach in der Datenbank steht.
+
+/**
+ * @param {import('@playwright/test').Page} page
+ * @param {string} nachname
+ * @returns {Promise<string>} die Kennung
+ */
+async function legeSchuelerAn(page, nachname) {
+	const res = await apiPost(page, '/api/schueler', {
+		geburtsdatum: '2012-06-15',
+		vorname: 'E2E',
+		nachname,
+		klasse: '7a',
+		barcode_id: `S-g${uniqueSuffix()}`
+	});
+	expect(res.ok(), `Schüler anlegen: ${res.status()}`).toBeTruthy();
+	const { id } = await res.json();
+	angelegt.leser.push(id);
+	return id;
+}
+
+/**
+ * Scannt das Buch an einem anderen Platz; mit Leser ist dort dessen Akte offen.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} buch
+ * @param {string} [leser]
+ * @returns {Promise<string>} was gebucht wurde
+ */
+async function scanneAnDerTheke(page, buch, leser) {
+	const res = await apiPost(page, '/api/action', {
+		query: buch,
+		active_leser_id: leser,
+		idempotency_key: crypto.randomUUID()
+	});
+	return (await res.json()).type;
+}
 
 /**
  * Legt einen Schüler mit einer Ausleihe an und meldet sie über die Tür der Leserakte als gesucht.
@@ -22,17 +57,8 @@ const angelegt = raeumtNachJedemFallAuf(test);
  */
 async function gesuchtesBuch(page) {
 	const s = uniqueSuffix();
-	const res = await apiPost(page, '/api/schueler', {
-		geburtsdatum: '2012-06-15',
-		vorname: 'E2E',
-		nachname: `Gesucht-${s}`,
-		klasse: '7a',
-		barcode_id: `S-g${s}`
-	});
-	expect(res.ok(), `Schüler anlegen: ${res.status()}`).toBeTruthy();
-	const { id: leser } = await res.json();
+	const leser = await legeSchuelerAn(page, `Gesucht-${s}`);
 	const titel = `E2E-Gesucht ${s}`;
-	angelegt.leser.push(leser);
 	angelegt.titel.push(titel);
 	seedSQL(`
 		WITH t AS (
@@ -65,19 +91,33 @@ async function zeileUnterMeldungen(page, titel) {
 	return zeile;
 }
 
+/**
+ * Klickt „Abhaken“ in der Zeile und liefert das Fenster; „Gefunden“ ist vorgewählt.
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Locator} zeile
+ */
+async function fensterZu(page, zeile) {
+	await zeile.getByRole('button', { name: 'Abhaken', exact: true }).click();
+	const fenster = page.getByRole('dialog', { name: 'Gesuchtes Buch abhaken' });
+	await expect(fenster.getByRole('radio', { name: 'Gefunden', exact: true })).toBeChecked();
+	return fenster;
+}
+
 /** @param {string} ausleihe */
 const beendet = (ausleihe) =>
 	querySQL(`SELECT rueckgabe_am IS NOT NULL FROM ausleihen WHERE id = '${ausleihe}'`);
 
 test('Gefunden: Abhaken bucht die Rückgabe, und die Zeile geht', async ({ page }) => {
 	await uiLogin(page);
-	const { ausleihe, titel } = await gesuchtesBuch(page);
+	const { ausleihe, titel, buch } = await gesuchtesBuch(page);
 	const zeile = await zeileUnterMeldungen(page, titel);
 
-	await zeile.getByRole('button', { name: 'Abhaken' }).click();
-	await page.getByRole('menuitem', { name: 'Gefunden, zurückbuchen' }).click();
+	const fenster = await fensterZu(page, zeile);
+	await expect(fenster).toContainText(`${titel} · Exemplar ${buch} · Klasse 07A · E2E Gesucht-`);
+	await fenster.getByRole('button', { name: 'Zurückbuchen', exact: true }).click();
 
 	await expect(page.getByText(`„${titel}“ zurückgebucht`)).toBeVisible();
+	await expect(fenster).toHaveCount(0);
 	await expect(zeile).toHaveCount(0);
 	expect(beendet(ausleihe), 'Die Ausleihe ist zurückgebucht.').toBe('t');
 	await page.reload();
@@ -94,6 +134,26 @@ test('Gescannt: Das Buch ist zurückgebucht, und die Zeile geht, ohne Abhaken', 
 	await scanneWieScanner(page, buch);
 	await expect(page.getByText(`„${titel}“ zurückgegeben, war bei E2E Gesucht-`)).toBeVisible();
 	await expect(zeile).toHaveCount(0);
+	expect(beendet(ausleihe), 'Die Ausleihe ist zurückgebucht.').toBe('t');
+});
+
+// Der Fokus steht beim Öffnen auf „Gefunden“, und ein Scan endet mit Enter: Er bestätigte sonst das
+// Fenster, und das gesuchte Buch wäre zurückgebucht, obwohl ein anderes in der Hand liegt.
+test('Ein Scan ins offene Fenster bucht nichts, Enter bucht die Wahl', async ({ page }) => {
+	await uiLogin(page);
+	const { ausleihe, titel } = await gesuchtesBuch(page);
+	const zeile = await zeileUnterMeldungen(page, titel);
+	const fenster = await fensterZu(page, zeile);
+	await expect(fenster.getByRole('radio', { name: 'Gefunden', exact: true })).toBeFocused();
+
+	await scanneWieScanner(page, 'B-ganz-anderes-buch');
+	await expect(page.getByText('Erst das Fenster schließen, dann scannen')).toBeVisible();
+	await expect(fenster).toBeVisible();
+	expect(beendet(ausleihe), 'Der Scan hat nichts gebucht.').toBe('f');
+
+	await page.keyboard.press('Enter');
+	await expect(page.getByText(`„${titel}“ zurückgebucht`)).toBeVisible();
+	await expect(fenster).toHaveCount(0);
 	expect(beendet(ausleihe), 'Die Ausleihe ist zurückgebucht.').toBe('t');
 });
 
@@ -123,15 +183,12 @@ test('Nicht gefunden mit 0 €: Verlust ohne Forderung, und die Zeile geht', asy
 	const { leser, ausleihe, titel } = await gesuchtesBuch(page);
 	const zeile = await zeileUnterMeldungen(page, titel);
 
-	await zeile.getByRole('button', { name: 'Abhaken' }).click();
-	await page.getByRole('menuitem', { name: 'Nicht gefunden, verloren …' }).click();
-	const dialog = page.getByRole('dialog', { name: 'Verlust oder Schaden melden' });
-	// Die Wahl fiel im Menü; der Dialog fragt sie nicht noch einmal.
-	await expect(dialog.getByText('Was ist passiert?')).toHaveCount(0);
-	await dialog.locator('#damage-reason').fill('Nicht gefunden');
-	await dialog.locator('#damage-amount').fill('0');
-	await expect(dialog.getByText(/Mit 0 € entsteht keine Forderung\./)).toBeVisible();
-	await dialog.getByRole('button', { name: 'Melden', exact: true }).click();
+	const fenster = await fensterZu(page, zeile);
+	await fenster.getByRole('radio', { name: 'Nicht gefunden, verloren', exact: true }).check();
+	await fenster.locator('#damage-reason').fill('Nicht gefunden');
+	await fenster.locator('#damage-amount').fill('0');
+	await expect(fenster.getByText(/Mit 0 € entsteht keine Forderung\./)).toBeVisible();
+	await fenster.getByRole('button', { name: 'Verloren melden', exact: true }).click();
 
 	await expect(
 		page.getByText(
@@ -144,4 +201,53 @@ test('Nicht gefunden mit 0 €: Verlust ohne Forderung, und die Zeile geht', asy
 		querySQL(`SELECT count(*) FROM schadensfaelle WHERE schueler_id = '${leser}'`),
 		'Mit 0 € entsteht keine Forderung.'
 	).toBe('0');
+});
+
+// Das Fenster hängt nicht an der Zeile: Was eingetragen ist, bleibt stehen, auch wenn das Buch derweil
+// an der Theke zurückkommt. Dann darf „Verloren melden“ keine Forderung mehr anlegen.
+test('An der Theke zurückgebucht, während das Fenster offen steht: keine Forderung', async ({
+	page
+}) => {
+	await uiLogin(page);
+	const { leser, titel, buch } = await gesuchtesBuch(page);
+	const zeile = await zeileUnterMeldungen(page, titel);
+	const fenster = await fensterZu(page, zeile);
+	await fenster.getByRole('radio', { name: 'Nicht gefunden, verloren', exact: true }).check();
+	await fenster.locator('#damage-amount').fill('12');
+
+	expect(await scanneAnDerTheke(page, buch)).toBe('rueckgabe');
+	await expect(page.locator('li', { hasText: titel })).toHaveCount(0);
+	await expect(fenster.locator('#damage-amount')).toHaveValue('12');
+
+	await fenster.getByRole('button', { name: 'Verloren melden', exact: true }).click();
+	await expect(page.getByRole('dialog', { name: 'Nicht gemeldet' })).toContainText('zurück');
+	expect(
+		querySQL(`SELECT count(*) FROM schadensfaelle WHERE schueler_id = '${leser}'`),
+		'Das Buch ist da, also keine Forderung.'
+	).toBe('0');
+});
+
+// Die Tür der Theke nimmt das Buch dem ab, der es gerade hat. Nach einer Rückgabe und einer neuen Ausleihe
+// wäre das der Nächste: Seine Ausleihe endete, und er hat das Buch noch.
+test('An der Theke zurück und neu verliehen, während das Fenster offen steht: die neue Ausleihe bleibt', async ({
+	page
+}) => {
+	await uiLogin(page);
+	const { titel, buch } = await gesuchtesBuch(page);
+	const naechster = await legeSchuelerAn(page, `Naechster-${uniqueSuffix()}`);
+	const fenster = await fensterZu(page, await zeileUnterMeldungen(page, titel));
+
+	expect(await scanneAnDerTheke(page, buch)).toBe('rueckgabe');
+	expect(await scanneAnDerTheke(page, buch, naechster)).toBe('ausleihe');
+
+	await fenster.getByRole('button', { name: 'Zurückbuchen', exact: true }).click();
+	await expect(page.getByRole('dialog', { name: 'Nicht zurückgebucht' })).toContainText(
+		'inzwischen zurück'
+	);
+	expect(
+		querySQL(
+			`SELECT count(*) FROM ausleihen WHERE schueler_id = '${naechster}' AND rueckgabe_am IS NULL`
+		),
+		'Der Nächste hat das Buch noch.'
+	).toBe('1');
 });
