@@ -27,7 +27,7 @@ test('Dialog: Fokus wandert hinein, kreist darin und kehrt zum Auslöser zurück
 	await ausloeser.click();
 	await expect(page.getByRole('dialog')).toBeVisible();
 
-	expect(await fokusImDialog(page), 'Fokus nach dem Öffnen').toBe(true);
+	await expect(page.locator('#vorname'), 'Fokus nach dem Öffnen im ersten Feld').toBeFocused();
 	for (let i = 0; i < 25; i++) {
 		await page.keyboard.press('Tab');
 		expect(await fokusImDialog(page), `Fokus nach ${i + 1}× Tab`).toBe(true);
@@ -42,15 +42,20 @@ test('Dialog: Fokus wandert hinein, kreist darin und kehrt zum Auslöser zurück
 	await expect(ausloeser, 'Fokus kehrt zum Auslöser zurück').toBeFocused();
 });
 
-// Beim Öffnen bekommt das Kreuz den Fokus (erstes Element), die Blase aber nur von der Tastatur:
-// Nach einem Mausklick hat das Kreuz keinen sichtbaren Fokus, eine Blase stünde ohne Anlass da.
+// Ein Kreuz hat nur ein Fenster ohne „Abbrechen“, hier die Kamera. Beim Öffnen bekommt es den Fokus
+// (erstes Element), die Blase aber nur von der Tastatur: Nach einem Mausklick hat das Kreuz keinen
+// sichtbaren Fokus, eine Blase stünde ohne Anlass da.
 test('Dialog: Das Kreuz zeigt seine Blase nur, wenn die Tastatur den Dialog geöffnet hat', async ({
 	page
 }) => {
 	await uiLogin(page);
-	await gehZu(page, '/berechtigungen');
-	const ausloeser = page.getByRole('button', { name: 'Benutzer anlegen', exact: true });
-	const kreuz = page.getByRole('dialog').getByRole('button', { name: 'Schließen', exact: true });
+	await gehZu(page, '/medienkatalog');
+	await page.getByRole('tab', { name: 'Titel-Verwaltung' }).click();
+	await page.getByRole('button', { name: 'Titel anlegen' }).first().click();
+	const ausloeser = page.getByRole('button', { name: 'ISBN scannen' });
+	const kreuz = page
+		.getByRole('dialog', { name: 'ISBN scannen' })
+		.getByRole('button', { name: 'Schließen', exact: true });
 	const blase = page.locator('[data-tooltip-blase]');
 
 	await ausloeser.click();

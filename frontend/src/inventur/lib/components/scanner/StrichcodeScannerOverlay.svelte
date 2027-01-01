@@ -14,7 +14,7 @@
 	}
 </script>
 
-<Dialog open={isScanning} onclose={() => (isScanning = false)}>
+<Dialog open={isScanning} onclose={() => (isScanning = false)} kreuz>
 	{#snippet header()}
 		<h3 class="dialog-titel">ISBN scannen</h3>
 	{/snippet}

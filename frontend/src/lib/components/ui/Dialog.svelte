@@ -13,7 +13,9 @@
 	 *
 	 * Props:
 	 *   open     — controls visibility
-	 *   onclose  — optional; if provided, a close button is rendered in the header bar
+	 *   onclose  — der Weg hinaus: Escape, Klick auf den Schleier und das Kreuz
+	 *   kreuz    — nur für ein Fenster ohne „Abbrechen“ oder „Schließen“ (Kamera, Meldungsliste):
+	 *              Googles einfacher Dialog hat kein Kreuz, er schließt mit seinem Textknopf.
 	 *   size     — "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "voll" (default: "md")
 	 *   header   — optional snippet: rendered inside the top bar (title area)
 	 *   children — required snippet: the modal body content
@@ -32,7 +34,7 @@
 	 *                      docs/sweeps.md, Dialogs).
 	 */
 
-	/** @type {{ open: boolean, onclose?: () => void, size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | 'voll', ebene?: 'basis' | 'darueber' | 'oberst', beschriftung?: string, beschriftetDurch?: string, header?: import('svelte').Snippet, children: import('svelte').Snippet }} */
+	/** @type {{ open: boolean, onclose?: () => void, size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | 'voll', ebene?: 'basis' | 'darueber' | 'oberst', beschriftung?: string, beschriftetDurch?: string, kreuz?: boolean, header?: import('svelte').Snippet, children: import('svelte').Snippet }} */
 	let {
 		open,
 		onclose,
@@ -40,6 +42,7 @@
 		ebene = 'basis',
 		beschriftung,
 		beschriftetDurch,
+		kreuz = false,
 		header,
 		children
 	} = $props();
@@ -113,9 +116,9 @@
 				>
 					<!-- display: contents: Die Hülle trägt nur die id, die Kopfzeile bleibt, wie sie war. -->
 					<div id={kopfId} class="contents">{@render header()}</div>
-					{#if onclose}
+					{#if kreuz}
 						<button
-							onclick={onclose}
+							onclick={() => onclose?.()}
 							class="icon-btn text-on-surface-variant"
 							aria-label="Schließen"
 							data-tip="Schließen"

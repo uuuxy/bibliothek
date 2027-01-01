@@ -95,3 +95,30 @@ describe('Dialog: Klick auf den Schleier', () => {
 		expect(await fireEvent.mouseDown(inhalt), 'im Dialog bleibt der Druck, wie er ist').toBe(true);
 	});
 });
+
+// Googles einfacher Dialog hat kein Kreuz: Er schließt mit „Abbrechen“. Nur ein Fenster ohne
+// Textknopf (Kamera, Meldungsliste) bekommt es.
+describe('Dialog: Kreuz', () => {
+	/** @param {boolean} [kreuz] */
+	const dialog = (kreuz) => {
+		const onclose = vi.fn();
+		const screen = render(Dialog, {
+			open: true,
+			onclose,
+			kreuz,
+			header: schnipsel('<h3 class="dialog-titel">Titel</h3>'),
+			children: schnipsel('<p>Inhalt</p>')
+		});
+		return { screen, onclose };
+	};
+
+	it('steht nicht von selbst da', () => {
+		expect(dialog().screen.queryByRole('button', { name: 'Schließen' })).toBeNull();
+	});
+
+	it('schließt das Fenster, das es verlangt', async () => {
+		const { screen, onclose } = dialog(true);
+		await fireEvent.click(screen.getByRole('button', { name: 'Schließen' }));
+		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+});

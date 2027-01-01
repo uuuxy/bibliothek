@@ -148,7 +148,14 @@
 	});
 </script>
 
-<Dialog open={true} onclose={onClose} size="lg" ebene="darueber" beschriftetDurch="webcam-titel">
+<Dialog
+	open={true}
+	onclose={onClose}
+	size="lg"
+	ebene="darueber"
+	beschriftetDurch="webcam-titel"
+	kreuz
+>
 	{#snippet header()}
 		<h3 id="webcam-titel" class="dialog-titel">Passbild aufnehmen</h3>
 	{/snippet}

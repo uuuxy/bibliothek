@@ -53,6 +53,7 @@
 	size="3xl"
 	ebene="darueber"
 	beschriftetDurch="nachbuch-titel"
+	kreuz
 >
 	{#snippet header()}
 		<h3 id="nachbuch-titel" class="dialog-titel">Meldungen aus dem Nachbuchen</h3>

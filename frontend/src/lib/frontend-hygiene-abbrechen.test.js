@@ -23,6 +23,10 @@ import {
 // in ui/BestaetigungsDialog. Material 3, Dialogs: „Display two text buttons next to one another".
 // Geprüft wird der Inhalt jedes <Dialog> und jede Datei mit literaler Dialog-Rolle, nur Knöpfe
 // mit sichtbarem Text. Sieht nicht: Knöpfe, die ein anderes Bauteil in den Dialog zeichnet.
+//
+// Dritte Regel: Ein Fenster schließt mit seinem Textknopf oder, wo es keinen hat, mit dem Kreuz
+// (`kreuz` an ui/Dialog), nie mit beiden. Material 3 nennt für den einfachen Dialog kein
+// Schließen-Symbol, nur für den bildschirmfüllenden („Icon (close affordance)").
 
 const SCHLIESSEND = /^(?:Abbrechen|Schließen|Bleiben)(?!\p{L})/u;
 
@@ -95,6 +99,34 @@ function schliessendeImDialog() {
 	return treffer;
 }
 
+const KREUZ = /\skreuz(?=[\s=>/]|$)/;
+
+/** Fenster ohne lesbaren Textknopf und ohne Kreuz aus ui/Dialog, mit Grund. */
+const ANDERER_WEG = new Map([
+	[
+		'src/lib/components/ui/BestaetigungsDialog.svelte',
+		'die Frage bringt ihr Wort für „Abbrechen“ mit'
+	],
+	['src/lib/components/ui/AbholfachDialog.svelte', 'ein Hinweis, er schließt mit „Verstanden“'],
+	[
+		'src/inventur/lib/components/admin/KlassensatzDialog.svelte',
+		'bildschirmfüllend, das Kreuz steht in der Ecke der Arbeitsfläche'
+	]
+]);
+
+/** Je <Dialog> der Ort, ob er das Kreuz trägt und ob ein Textknopf ihn schließt. */
+function wegeHinaus() {
+	return sammleQuelldateien(srcRoot)
+		.filter((datei) => datei.endsWith('.svelte'))
+		.flatMap((datei) =>
+			elemente(ohneKommentare(readFileSync(datei, 'utf8')), 'Dialog').map((d) => ({
+				ort: relPfad(datei),
+				kreuz: KREUZ.test(d.kopf),
+				knopf: elemente(d.inhalt, 'Button').some((k) => SCHLIESSEND.test(sichtbarerText(k.inhalt)))
+			}))
+		);
+}
+
 describe('Abbrechen ist nie gesperrt', () => {
 	it('der Detektor erkennt schließende Knöpfe und ihre Sperre', () => {
 		expect(schliesst({ kopf: '<Button variant="ghost"', inhalt: 'Abbrechen' })).toBe(true);
@@ -150,5 +182,36 @@ describe('Abbrechen ist im Dialog ein Textknopf', () => {
 			'Im Dialog ist der schließende Knopf ein <Button variant="ghost"> wie in ' +
 				'ui/BestaetigungsDialog (M3 Dialogs: „Display two text buttons next to one another").'
 		).toEqual([]);
+	});
+});
+
+describe('Ein Fenster schließt mit Textknopf oder Kreuz', () => {
+	it('der Detektor erkennt das Kreuz am Kopf', () => {
+		expect(KREUZ.test('<Dialog open={x} kreuz')).toBe(true);
+		expect(KREUZ.test('<Dialog\n\topen={x}\n\tkreuz\n')).toBe(true);
+		expect(KREUZ.test('<Dialog open={x} onclose={() => (kreuzung = false)}')).toBe(false);
+	});
+
+	it('findet die Fenster mit Textknopf und die mit Kreuz', () => {
+		const wege = wegeHinaus();
+		expect(wege.filter((w) => w.knopf).length).toBeGreaterThan(15);
+		expect(wege.filter((w) => w.kreuz).length).toBeGreaterThan(0);
+	});
+
+	it('keines hat beides, und jedes hat eines', () => {
+		const wege = wegeHinaus();
+		expect(
+			wege.filter((w) => w.kreuz && w.knopf).map((w) => w.ort),
+			'„Abbrechen“ genügt: `kreuz` am <Dialog> weglassen.'
+		).toEqual([]);
+		expect(
+			wege.filter((w) => !w.kreuz && !w.knopf && !ANDERER_WEG.has(w.ort)).map((w) => w.ort),
+			'Ohne „Abbrechen“ oder „Schließen“ braucht das Fenster das Kreuz (`kreuz` am <Dialog>).'
+		).toEqual([]);
+	});
+
+	it('jede Ausnahme ist noch eine', () => {
+		const ohne = new Set(wegeHinaus().flatMap((w) => (w.kreuz || w.knopf ? [] : [w.ort])));
+		expect([...ANDERER_WEG.keys()].filter((ort) => !ohne.has(ort))).toEqual([]);
 	});
 });
