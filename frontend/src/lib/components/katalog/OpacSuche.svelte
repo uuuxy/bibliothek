@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import Button from '../ui/Button.svelte';
 	import Icon from '../ui/Icon.svelte';
-	import LogoRelief from '../ui/LogoRelief.svelte';
+	import Wasserzeichen from '../ui/Wasserzeichen.svelte';
 	import StatusChip from '../ui/StatusChip.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import OpacAnmelden from './OpacAnmelden.svelte';
@@ -34,7 +34,7 @@
 	<OpacAnmelden {eigenes} />
 {:else}
 	<main class="min-h-screen bg-surface flex flex-col relative overflow-x-hidden">
-		<LogoRelief />
+		<Wasserzeichen />
 
 		<header
 			class="bg-surface-container-lowest border-b border-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 relative z-10"

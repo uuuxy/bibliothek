@@ -9,7 +9,7 @@
 	import OmniboxPrueflisteDialog from './OmniboxPrueflisteDialog.svelte';
 	import OmniboxRandleuchten from './OmniboxRandleuchten.svelte';
 	import OmniboxSchnellrueckgabe from './OmniboxSchnellrueckgabe.svelte';
-	import LogoRelief from '../ui/LogoRelief.svelte';
+	import Wasserzeichen from '../ui/Wasserzeichen.svelte';
 	import { omniboxStore } from '../../stores/omnibox.svelte.js';
 	import { thekenTasten } from './scanOhneFokus.js';
 	import { escapeAnDerTheke } from './thekeEscape.js';
@@ -93,17 +93,17 @@
 <OmniboxRandleuchten />
 
 <!-- Die Suchleiste ist oben angedockt und bleibt beim Scrollen stehen (Material 3): Ein Feld,
-     das man mit dem Scanner blind bedient, darf seinen Platz nicht wechseln. Der äußere
-     Container trägt nur die Positionierung für das Relief; overflow-x-clip statt -hidden,
-     weil hidden ihn zum Scrollbereich machte und die Leiste dann mit dem Inhalt wegrollte. -->
+     das man mit dem Scanner blind bedient, darf seinen Platz nicht wechseln. overflow-x-clip
+     statt -hidden: hidden machte den äußeren Container zum Scrollbereich, und die Leiste
+     rollte mit dem Inhalt weg. -->
 <div class="relative flex flex-1 flex-col w-full overflow-x-clip">
 	{#if !omniboxStore.belegt}
 		<!-- Nur im Ruhezustand: Sobald ein Konto geladen ist, füllt der Inhalt die Fläche,
 		     und ein Wasserzeichen dahinter wäre Unruhe statt Dekoration. -->
-		<LogoRelief />
+		<Wasserzeichen amFenster />
 	{/if}
 
-	<!-- relative z-10: Das Relief ist absolut positioniert und läge sonst optisch über
+	<!-- relative z-10: Das Wasserzeichen ist positioniert und läge sonst optisch über
 	     diesem Inhalt (positionierte Elemente malen über nicht-positionierte). -->
 	<div
 		class="relative z-10 w-full mx-auto flex flex-1 flex-col items-center space-y-4 justify-start"
