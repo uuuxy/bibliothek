@@ -113,10 +113,9 @@ export function erzeugeScanSchutz(gilt, beiScan) {
 		if (!scan || !gilt()) return false;
 		e.preventDefault();
 		e.stopPropagation();
-		const nimmt = vorDemScan?.feld.closest('[data-nimmt-scan]')?.getAttribute('data-nimmt-scan');
-		if (vorDemScan?.feld.isConnected && nimmt !== 'text') {
+		if (vorDemScan?.feld.isConnected && !vorDemScan.feld.closest('[data-nimmt-scan="text"]')) {
 			const { feld, wert } = vorDemScan;
-			feld.value = nimmt === undefined ? wert : erkennung.gescannt;
+			feld.value = feld.closest('[data-nimmt-scan]') ? erkennung.gescannt : wert;
 			// Die Bindung des Felds liest den Wert beim input-Ereignis.
 			feld.dispatchEvent(new Event('input', { bubbles: true }));
 		}
