@@ -55,7 +55,7 @@
 ~ reservieren, Warteliste, vormerken, Vormerkung
 @ klick vormerken
 1. Klick auf „Für Schüler reservieren“.
-2. Such den Schüler: Name oder Ausweisnummer, dann „Suchen“.
+2. Tipp den Namen oder die Ausweisnummer. Ein Teil genügt, die Schüler stehen gleich darunter.
 3. Klick auf „Auswählen“.
 = Interne Notiz: Nur für die Bibliothek, zum Beispiel „braucht es für ein Referat“.
 - Reservierung löschen: Das Symbol an der Zeile.

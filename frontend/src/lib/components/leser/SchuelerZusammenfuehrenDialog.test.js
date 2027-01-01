@@ -42,9 +42,7 @@ function offen() {
 const antwort = (liste) => ({ ok: true, status: 200, json: async () => liste });
 
 /** Microtasks durchlaufen lassen (fetch → json → Zustand → DOM). */
-const stillhalten = async () => {
-	for (let i = 0; i < 5; i++) await Promise.resolve();
-};
+const stillhalten = () => vi.advanceTimersByTimeAsync(0);
 
 /** Tippt in das Suchfeld und lässt die Entprellung (250 ms) ablaufen. */
 async function tippe(screen, text) {

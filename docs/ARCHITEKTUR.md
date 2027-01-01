@@ -632,6 +632,9 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   in `@layer utilities`), auch `space-y-*` am Behälter; was der Aufrufer bestimmen soll, setzt das
   Bauteil nicht selbst oder nur als Vorgabe in `@layer base` (der Rand in `ui/Tabelle`).
 - Suchen, Sortieren und Filtern einer gekappten Liste geschehen am Server (`ui/TabelleSortierKopf.svelte`).
+- Eine Suche, aus deren Treffern jemand einen wählt (Schüler, Datensatz, Titel), läuft beim Tippen über
+  `utils/sucheBeimTippen.svelte.js`: ab zwei Zeichen, die jüngste Anfrage gilt, ein Fehler heißt Fehler. Die
+  Theke hat ihre eigene (`stores/omniboxSuche.svelte.js`), weil dort auch der Scan in das Feld geht.
 
 *Flächen und Form*
 
@@ -2660,7 +2663,7 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   Zählung und den Zusatz zum Sachtitel im Titel statt im Untertitel; die Altersangabe der DNB wird
   gelesen und nicht gespeichert.
 - Inline-Felder in Tabellen: eine Variante `size="sm"` von `Feld` erst bei Bedienbefund.
-- **Dieselbe Regel von Hand an mehreren Stellen:** rund zehn Suchfelder entprellen je selbst
+- **Dieselbe Regel von Hand an mehreren Stellen:** rund zehn Listen entprellen ihr Suchfeld je selbst
   (`frontend-hygiene-spaete-pruefung.test.js`), rund fünfzehn Türen setzen PDF-Köpfe je selbst,
   drei Importe bauen die Dateiwahl je selbst. Anlass: ein Fehler in einer Kopie.
 - **Zwei Ordner heißen nicht nach ihrem Thema:** `frontend/src/inventur/` (Medienkatalog, `$lib`

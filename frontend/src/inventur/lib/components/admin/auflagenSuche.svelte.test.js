@@ -153,6 +153,20 @@ describe('erzeugeAuflagenSuche', () => {
 		expect(s.treffer).toEqual([]);
 	});
 
+	it('bietet ohne eigene Vorgabe nur Lernmittel an, der Titelanfang steht vorn', async () => {
+		const liste = [
+			titel('heft', 'Arbeitsheft Red Line', 2015),
+			titel('buch', 'Red Line 1', 2015),
+			titel('roman', 'Red Line', 2020, false)
+		];
+		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ (antwort(liste)));
+		const suche = erzeugeAuflagenSuche(() => []);
+		suche.suche = 'Red Line';
+		suche.tippen();
+		await vi.advanceTimersByTimeAsync(250);
+		expect(suche.treffer.map((t) => t.id)).toEqual(['buch', 'heft']);
+	});
+
 	it('fragt beide Hälften der Titel-Verwaltung ab', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ (antwort([])));
 		const s = erzeugeAuflagenSuche(() => []);

@@ -2,12 +2,13 @@
      Notiz, Auswählen. Die Liste darunter führt BuchakteVormerkungen; nach dem Anlegen lädt sie über
      `onangelegt` neu. -->
 <script>
+	import { onDestroy } from 'svelte';
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { melde } from '../../../inventur/lib/store.svelte.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { schuelerRechte } from '../leser/schuelerRechte.js';
-	import { sucheSchuelerFuerVormerkung } from './vormerkungSchuelersuche.js';
-	import { fehlertext } from '../../utils/fehlertext.js';
+	import { erzeugeSchuelersuche, MAX_TREFFER } from './vormerkungSchuelersuche.js';
+	import { formatZahl } from '../../utils/format.js';
 	import Button from '../ui/Button.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import Suchfeld from '../ui/Suchfeld.svelte';
@@ -18,13 +19,8 @@
 	let { titel, onangelegt } = $props();
 
 	let isAdding = $state(false);
-	let suche = $state('');
-	let treffer = $state.raw(/** @type {any[]} */ ([]));
-	let isSearching = $state(false);
-	let suchFehler = $state('');
-	// Wozu die letzte Suche geantwortet hat. Steht im Feld etwas anderes, ist danach noch nicht
-	// gesucht, und „Keine Schüler gefunden“ wäre geraten.
-	let gesucht = $state('');
+	const s = erzeugeSchuelersuche();
+	onDestroy(s.zuruecksetzen);
 	let notiz = $state('');
 	// Die Schülersuche läuft über die Schülerdatei (GET /api/schueler?q=), also gilt deren
 	// Recht — dasselbe, das der Server an der Route verlangt (schuelerRechte.js).
@@ -34,39 +30,11 @@
 	/** @type {string | null} */
 	let legtAn = $state(null);
 
-	// Enter im Feld sucht auch, während eine Suche läuft: Nur die jüngste schreibt.
-	let suchNr = 0;
-	async function sucheLeser() {
-		const nr = ++suchNr;
-		treffer = [];
-		suchFehler = '';
-		gesucht = '';
-		const text = suche;
-		isSearching = !!text.trim();
-		if (!isSearching) return;
-		try {
-			const gefunden = await sucheSchuelerFuerVormerkung(text);
-			if (nr !== suchNr) return;
-			treffer = gefunden;
-			gesucht = text;
-		} catch (e) {
-			if (nr === suchNr) suchFehler = fehlertext(e);
-		} finally {
-			if (nr === suchNr) isSearching = false;
-		}
-	}
-
-	// Ohne Suchtext leert sucheLeser die Treffer, und eine Antwort, die noch unterwegs ist, gilt nicht mehr.
-	function leereBeiLeeremFeld() {
-		if (!suche.trim()) sucheLeser();
-	}
-
 	/** Nach dem Anlegen und mit „Abbrechen“: Das nächste Öffnen beginnt ohne Suche und Notiz. */
 	function schliesse() {
 		isAdding = false;
-		suche = '';
 		notiz = '';
-		sucheLeser();
+		s.zuruecksetzen();
 	}
 
 	/** @param {string} studentId */
@@ -110,29 +78,16 @@
 				Die Suche nach Schülern braucht das Recht „Leserdatei anzeigen“
 			</p>
 		{:else}
-			<!-- Flex statt Raster: Die Suche trägt neben sich einen Knopf, die Notiz nicht. -->
+			<!-- Unten bündig: Nur die Notiz trägt ihr Etikett über dem Feld. -->
 			<div class="flex flex-col sm:flex-row items-end gap-4">
-				<!-- Ein Formular wie im Dialog „Neue Auflage“: Enter und der Knopf suchen, auch während eine
-				     Suche läuft (der Knopf bleibt dafür frei; sonst schickte Enter nichts ab). -->
-				<form
-					class="flex flex-1 w-full items-end gap-2"
-					onsubmit={(e) => {
-						e.preventDefault();
-						sucheLeser();
-					}}
-				>
-					<Suchfeld
-						id="student-search-input"
-						etikett="Schüler suchen"
-						bind:wert={suche}
-						oninput={leereBeiLeeremFeld}
-						platzhalter="Name oder Ausweisnummer"
-						klasse="flex-1"
-					/>
-					<Button type="submit" variant="secondary">
-						{isSearching ? 'Wird gesucht …' : 'Suchen'}
-					</Button>
-				</form>
+				<Suchfeld
+					id="student-search-input"
+					etikett="Schüler suchen"
+					bind:wert={s.suche}
+					oninput={s.tippen}
+					platzhalter="Name oder Ausweisnummer"
+					klasse="flex-1 w-full"
+				/>
 				<Feld
 					id="notiz-input"
 					etikett="Interne Notiz"
@@ -142,11 +97,18 @@
 				/>
 			</div>
 
-			{#if treffer.length > 0}
+			{#if s.treffer.length > 0}
 				<div
 					class="mt-4 border border-outline-variant rounded-xl overflow-hidden bg-surface-container-lowest"
 				>
-					{#each treffer as r, _i (_i)}
+					{#if s.treffer.length > MAX_TREFFER}
+						<p class="px-3 pt-3 pb-1 text-title-small text-on-surface-variant">
+							Schüler · {MAX_TREFFER} von {formatZahl(s.treffer.length)}
+						</p>
+					{/if}
+					<!-- Nach der Kennung: Tauscht die Liste zwischen Drücken und Loslassen, zählt der Klick nicht
+					     für das Kind, das an dieselbe Stelle rückt. -->
+					{#each s.treffer.slice(0, MAX_TREFFER) as r (r.id)}
 						<div
 							class="flex items-center justify-between p-3 border-b border-outline-variant last:border-0"
 						>
@@ -170,9 +132,9 @@
 						</div>
 					{/each}
 				</div>
-			{:else if suchFehler}
-				<p role="alert" class="text-sm text-error mt-2">{suchFehler}</p>
-			{:else if gesucht && gesucht === suche}
+			{:else if s.fehler}
+				<p role="alert" class="text-sm text-error mt-2">{s.fehler}</p>
+			{:else if s.ohneTreffer}
 				<p class="text-sm text-on-surface-variant mt-2">Keine Schüler gefunden</p>
 			{/if}
 		{/if}

@@ -1,11 +1,10 @@
 import { apiFetch, leseApiFehler } from '../../../../lib/apiFetch.js';
+import { erzeugeSucheBeimTippen } from '../../../../lib/utils/sucheBeimTippen.svelte.js';
 import { vornNachTitelanfang } from '../../titelsuche.js';
 
 /**
  * Die Suche nach einem anderen Titel in den Dialogen „Andere Auflage zuordnen" und „Titel
- * zusammenführen" — eigene Datei wie zusammenfuehrenSuche.svelte.js und nach denselben drei
- * Regeln: Nur die JÜNGSTE Anfrage schreibt die Liste; ein Fehler heißt Fehler, nicht „nichts
- * gefunden"; Zurücksetzen stoppt den Timer und entwertet die laufende Antwort.
+ * zusammenführen".
  *
  * Gesucht wird über die Tür der Titel-Verwaltung (GET /api/books?q=), zweimal: Sie liefert
  * entweder die Titel mit Exemplaren oder mit `bestand=ohne` die ohne. Beide Hälften gehören
@@ -18,79 +17,15 @@ import { vornNachTitelanfang } from '../../titelsuche.js';
  *   selbst eingeschlossen); sie sind keine Kandidaten.
  * @param {(titel: any) => boolean} [passt] welche Titel angeboten werden
  */
-export function erzeugeAuflagenSuche(bekannte, passt = istLernmittel) {
-	let suche = $state('');
-	/** @type {any[]} */
-	let treffer = $state([]);
-	let fehler = $state('');
-	// Wozu die Liste gehört. Steht im Feld schon etwas anderes, ist danach noch nicht gesucht.
-	let gesucht = $state('');
-	/** @type {ReturnType<typeof setTimeout> | undefined} */
-	let timer;
-	let nr = 0;
-
-	async function suchen() {
-		const meine = ++nr;
-		const q = suche.trim();
-		if (q.length < 2) {
-			treffer = [];
-			fehler = '';
-			gesucht = '';
-			return;
-		}
+export const erzeugeAuflagenSuche = (bekannte, passt = istLernmittel) =>
+	erzeugeSucheBeimTippen(async (q) => {
 		const pfad = `/api/books?q=${encodeURIComponent(q)}`;
-		try {
-			const [mit, ohne] = await Promise.all([apiFetch(pfad), apiFetch(`${pfad}&bestand=ohne`)]);
-			const antwort = [mit, ohne].find((a) => !a.ok) ?? null;
-			const meldung = antwort ? await leseApiFehler(antwort) : '';
-			const liste = antwort
-				? []
-				: kandidaten([await mit.json(), await ohne.json()], bekannte(), passt, q.split(/\s+/));
-			if (meine !== nr) return;
-			treffer = liste;
-			fehler = meldung;
-			gesucht = meldung ? '' : q;
-		} catch {
-			if (meine !== nr) return;
-			treffer = [];
-			gesucht = '';
-			fehler = 'Netzwerkfehler: Die Suche hat den Server nicht erreicht';
-		}
-	}
-
-	return /** @satisfies {object} */ ({
-		get suche() {
-			return suche;
-		},
-		set suche(wert) {
-			suche = wert;
-		},
-		get treffer() {
-			return treffer;
-		},
-		get fehler() {
-			return fehler;
-		},
-		/** Der Server hat zu dem geantwortet, was im Feld steht, und nichts gefunden. */
-		get ohneTreffer() {
-			return gesucht !== '' && gesucht === suche.trim() && treffer.length === 0;
-		},
-		/** Ein geleertes Feld wartet nicht: Die Treffer gehen gleich, auch die noch unterwegs sind. */
-		tippen() {
-			clearTimeout(timer);
-			if (suche.trim().length < 2) suchen();
-			else timer = setTimeout(suchen, 250);
-		},
-		zuruecksetzen() {
-			clearTimeout(timer);
-			nr++;
-			suche = '';
-			treffer = [];
-			fehler = '';
-			gesucht = '';
-		}
+		const [mit, ohne] = await Promise.all([apiFetch(pfad), apiFetch(`${pfad}&bestand=ohne`)]);
+		const abgelehnt = [mit, ohne].find((a) => !a.ok);
+		if (abgelehnt) return { treffer: [], fehler: await leseApiFehler(abgelehnt) };
+		const antworten = [await mit.json(), await ohne.json()];
+		return { treffer: kandidaten(antworten, bekannte(), passt, q.split(/\s+/)), fehler: '' };
 	});
-}
 
 /** Höchstens so viele Treffer; wer mehr braucht, tippt weiter. */
 export const AUFLAGEN_TREFFER_MAX = 20;

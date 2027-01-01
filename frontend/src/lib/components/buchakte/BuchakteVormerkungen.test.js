@@ -57,7 +57,6 @@ describe('BuchakteVormerkungen', () => {
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
 			target: { value: 'Ida' }
 		});
-		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
 		await fireEvent.click(await screen.findByRole('button', { name: 'Auswählen' }));
 
 		await waitFor(() => expect(ladeAlles).toHaveBeenCalledExactlyOnceWith('t1'));
@@ -87,7 +86,6 @@ describe('BuchakteVormerkungen', () => {
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
 			target: { value: 'Ida' }
 		});
-		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
 		await fireEvent.click(await screen.findByRole('button', { name: 'Auswählen' }));
 
 		await waitFor(() => expect(snackbars.toasts.map((t) => t.message)).toEqual([grund]));
@@ -160,7 +158,6 @@ describe('BuchakteVormerkungen', () => {
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
 			target: { value: 'Ida' }
 		});
-		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
 
 		expect(await screen.findByText('Keine Berechtigung für diese Aktion')).toBeTruthy();
 		expect(screen.queryByText('Keine Schüler gefunden')).toBeNull();
@@ -182,13 +179,12 @@ describe('BuchakteVormerkungen', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
 		await tippe('Ida');
 		expect(nichts()).toBeNull();
-		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
 		expect(await screen.findByText('Keine Schüler gefunden')).toBeTruthy();
 		await tippe('Ida Imker');
 		expect(nichts()).toBeNull();
 	});
 
-	// Enter schickt das Formular ab, auch während eine Suche läuft: Nur die jüngste schreibt.
+	// Wer weitertippt, sucht neu, während die erste Suche noch läuft: Nur die jüngste schreibt.
 	it('eine ältere Antwort überschreibt die jüngere Suche nicht', async () => {
 		/** @type {Record<string, (antwort: any) => void>} */
 		const offen = {};
@@ -205,7 +201,7 @@ describe('BuchakteVormerkungen', () => {
 		const feld = screen.getByLabelText('Schüler suchen');
 		for (const wort of ['Meier', 'Schulz']) {
 			await fireEvent.input(feld, { target: { value: wort } });
-			await fireEvent.submit(/** @type {HTMLFormElement} */ (feld.closest('form')));
+			await waitFor(() => expect(offen[wort]).toBeTruthy());
 		}
 		offen.Schulz(
 			antwort([{ id: 's2', vorname: 'Uwe', nachname: 'Schulz', klasse: '07A', barcode_id: 'A-2' }])
@@ -231,8 +227,9 @@ describe('BuchakteVormerkungen', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
 		const feld = screen.getByLabelText('Schüler suchen');
 		const sucheIda = async () => {
+			vi.mocked(apiFetch).mockClear();
 			await fireEvent.input(feld, { target: { value: 'Ida' } });
-			await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
+			await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(1));
 		};
 
 		await sucheIda();
@@ -246,7 +243,6 @@ describe('BuchakteVormerkungen', () => {
 		antworte(antwort(ida));
 		await new Promise((weiter) => setTimeout(weiter));
 		expect(screen.queryByRole('button', { name: 'Auswählen' })).toBeNull();
-		expect(screen.getByRole('button', { name: 'Suchen' })).toBeTruthy();
 	});
 
 	it('beginnt nach „Abbrechen“ leer, auch wenn die Suche danach noch antwortet', async () => {
@@ -261,7 +257,7 @@ describe('BuchakteVormerkungen', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), { target: { value: 'Ida' } });
 		await fireEvent.input(screen.getByLabelText('Interne Notiz'), { target: { value: 'Referat' } });
-		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
+		await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(1));
 		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
 		antworte(
 			antwort([{ id: 's1', vorname: 'Ida', nachname: 'Imker', klasse: '07A', barcode_id: 'A-1' }])
@@ -273,6 +269,68 @@ describe('BuchakteVormerkungen', () => {
 			/** @type {HTMLInputElement} */ (screen.getByLabelText(name)).value;
 		expect([wert('Schüler suchen'), wert('Interne Notiz')]).toEqual(['', '']);
 		expect(screen.queryByRole('button', { name: 'Auswählen' })).toBeNull();
+	});
+
+	/** @param {number} anzahl */
+	const kinder = (anzahl) =>
+		Array.from({ length: anzahl }, (_, i) => ({
+			id: `s${i}`,
+			vorname: 'Ida',
+			nachname: `Imker${i}`,
+			klasse: '07A',
+			barcode_id: `A-${i}`
+		}));
+
+	// Der Server kappt diese Suche nicht. Ohne die Zahl sähe es aus, als gäbe es das elfte Kind nicht.
+	it.each([
+		[10, null],
+		[12, 'Schüler · 10 von 12']
+	])('zeigt bei %i Treffern zehn und sagt, wenn es mehr sind', async (anzahl, satz) => {
+		vi.mocked(apiFetch).mockResolvedValue(antwort(kinder(anzahl)));
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles: () => {}
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
+		await fireEvent.input(screen.getByLabelText('Schüler suchen'), { target: { value: 'Ida' } });
+
+		expect(await screen.findAllByRole('button', { name: 'Auswählen' })).toHaveLength(10);
+		expect(screen.queryByText(/Schüler ·/)?.textContent?.trim() ?? null).toBe(satz);
+	});
+
+	// Gedrückt auf das eine Kind, losgelassen nach dem Tausch der Liste: Bliebe der Knopf stehen und
+	// gehörte jetzt dem nächsten Kind, wäre für das falsche reserviert.
+	it('gibt den Knopf eines Kindes beim Weitertippen nicht an ein anderes weiter', async () => {
+		const [ida, jan] = kinder(2);
+		vi.mocked(apiFetch).mockResolvedValue(antwort([ida, jan]));
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles: () => {}
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
+		const feld = screen.getByLabelText('Schüler suchen');
+		await fireEvent.input(feld, { target: { value: 'Im' } });
+		const [vonIda, vonJan] = await screen.findAllByRole('button', { name: 'Auswählen' });
+
+		vi.mocked(apiFetch).mockResolvedValue(antwort([jan]));
+		await fireEvent.input(feld, { target: { value: 'Imker1' } });
+		await waitFor(() => expect(vonIda.isConnected).toBe(false));
+		expect(screen.getByRole('button', { name: 'Auswählen' })).toBe(vonJan);
+	});
+
+	it('fragt nicht mehr, wenn der Reiter vor dem Ende der Wartezeit zugeht', async () => {
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles: () => {}
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
+		await fireEvent.input(screen.getByLabelText('Schüler suchen'), { target: { value: 'Ida' } });
+		screen.unmount();
+		await new Promise((weiter) => setTimeout(weiter, 300));
+		expect(apiFetch).not.toHaveBeenCalled();
 	});
 
 	it('schreibt das Datum der Vormerkung als TT.MM.JJJJ', () => {
@@ -320,7 +378,6 @@ describe('BuchakteVormerkungen: ein Auftrag zur Zeit', () => {
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
 			target: { value: 'Ida' }
 		});
-		await fireEvent.click(screen.getByRole('button', { name: 'Suchen' }));
 		const knopf = /** @type {HTMLButtonElement} */ (
 			await screen.findByRole('button', { name: 'Auswählen' })
 		);

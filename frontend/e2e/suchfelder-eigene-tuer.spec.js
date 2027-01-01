@@ -65,7 +65,6 @@ test('Vormerkungs-Schülersuche in der Buchakte fragt die Leserdatei, nicht die 
 	page.on('request', (r) => anfragen.push(r.url()));
 
 	await page.locator('#student-search-input').fill(`Vormerk${s}`);
-	await page.getByRole('button', { name: 'Suchen', exact: true }).click();
 	await expect(page.getByText(`Tuerchen Vormerk${s}`)).toBeVisible();
 
 	expect(

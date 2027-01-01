@@ -108,6 +108,22 @@ describe('Kandidatensuche beim Zusammenführen', () => {
 		expect(suche.treffer).toEqual([]);
 	});
 
+	it('schickt Leerzeichen und Umlaute verschlüsselt, und null heißt niemand', async () => {
+		vi.useFakeTimers();
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => null })
+		);
+		const suche = erzeugeKandidatenSuche(() => 'p1');
+		suche.suche = 'Anna Müller';
+		suche.tippen();
+		await vi.advanceTimersByTimeAsync(250);
+
+		expect(vi.mocked(apiFetch)).toHaveBeenLastCalledWith(
+			'/api/schueler/p1/zusammenfuehren-kandidaten?q=Anna%20M%C3%BCller'
+		);
+		expect([suche.treffer, suche.fehler, suche.ohneTreffer]).toEqual([[], '', true]);
+	});
+
 	it('liest in einer gescannten Nummer ein ß hinter der Vorsilbe als Bindestrich', async () => {
 		vi.useFakeTimers();
 		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ ({ ok: true, json: async () => [] }));

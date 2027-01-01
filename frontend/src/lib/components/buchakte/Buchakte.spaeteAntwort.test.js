@@ -184,7 +184,6 @@ describe('Buchakte: die Antwort kommt, wenn schon etwas anderes offen ist', () =
 		await fireEvent.click(screen.getByRole('tab', { name: 'Reservierungen' }));
 		await klicke('Für Schüler reservieren');
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), { target: { value: 'Ida' } });
-		await klicke('Suchen');
 		eigene['/api/vormerkungen?titel_id=A'] = spaeter;
 		await fireEvent.click(await screen.findByRole('button', { name: 'Auswählen' }));
 		await waitFor(() => expect(meldungen()).toEqual(['Erfolgreich reserviert']));

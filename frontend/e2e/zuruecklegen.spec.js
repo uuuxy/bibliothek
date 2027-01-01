@@ -74,10 +74,12 @@ test('Vorgemerktes Buch aus dem Regal: auf der Liste, irgendein Exemplar scannen
 	await gehZu(page, `/medienkatalog/buch/${titelId}`);
 	await page.getByRole('tab', { name: /^Reservierungen/ }).click();
 	await page.getByRole('button', { name: 'Für Schüler reservieren' }).click();
-	await page.locator('#student-search-input').fill(mia);
-	await page.getByRole('button', { name: 'Suchen', exact: true }).click();
-	await expect(page.getByText(`Mia Zurueck${s}`)).toBeVisible();
-	await page.getByRole('button', { name: 'Auswählen' }).click();
+	// Ein Stück vom Namen genügt: Beim Tippen stehen beide Kinder da, ohne Enter und ohne Knopf.
+	await page.getByLabel('Schüler suchen').pressSequentially(`urueck${s}`);
+	const auswaehlen = page.getByRole('button', { name: 'Auswählen' });
+	await expect(auswaehlen).toHaveCount(2);
+	const miasZeile = page.locator('div', { has: auswaehlen, hasText: `Mia Zurueck${s}` }).last();
+	await miasZeile.getByRole('button', { name: 'Auswählen' }).click();
 	await expect(page.getByText('Erfolgreich reserviert')).toBeVisible();
 	await expect(page.getByText('1 reserviert', { exact: true })).toBeVisible();
 

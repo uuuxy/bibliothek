@@ -2098,12 +2098,12 @@
 				"blick": 11.52
 			},
 			"s1": {
-				"x": 42,
+				"x": 4.03,
 				"y": 77.44,
-				"b": 7.28,
+				"b": 45.25,
 				"h": 4.62,
-				"rund": 999,
-				"blick": 45.64
+				"rund": 4,
+				"blick": 20.03
 			},
 			"s2": {
 				"x": 86.23,
@@ -2116,7 +2116,7 @@
 		},
 		"staende": [
 			[0, 0, "s0", "Für Schüler reservieren", "unten"],
-			[1, 1, "s1", "Suchen", "unten"],
+			[1, 1, "s1", "Schüler suchen", "unten"],
 			[2, 2, "s2", "Auswählen", "oben"],
 			[-1, 3, "", "", ""]
 		],
