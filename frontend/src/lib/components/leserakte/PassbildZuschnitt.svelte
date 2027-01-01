@@ -105,6 +105,7 @@
      stehen nebeneinander, weil ein Knopf keine Knöpfe enthalten darf. -->
 <div
 	bind:this={flaeche}
+	data-eingabe
 	class="relative mx-auto select-none"
 	style:aspect-ratio={bildform}
 	style:width="min(100%, calc(60vh * {bildform}))"

@@ -412,7 +412,9 @@ veraltet ist. Die Bugklassen dazu stehen in [sweeps.md](sweeps.md).
   Zurück-Knopf, bei der Buchmaske beim Wechsel des Reiters im Medienkatalog, in den
   Einstellungen beim Wechsel der Kategorie (`frontend/e2e/einstellungen-verwerfen.spec.js`), an
   der Theke bei Escape und bei der
-  Schnellrückgabe, und beim Abmelden, auch am Sperrbildschirm. An der Theke bucht bei Ungespeichertem kein Scan, und die Akte lädt bei
+  Schnellrückgabe, und beim Abmelden, auch am Sperrbildschirm. Ein Fenster (`ui/Dialog`) bleibt bei
+  einem Klick daneben offen, sobald etwas eingetragen ist (`frontend/e2e/fenster-klick-daneben.spec.js`).
+  An der Theke bucht bei Ungespeichertem kein Scan, und die Akte lädt bei
   offener Maske erst nach dem Schließen neu. Frage 8 fragt in der Frontend-Lesart
   das Gegenteil: was beim Verlassen zurück auf Anfang muss.
 - **16 · Eingabeweg.** Ein Handscanner ist eine Tastatur und tippt in das, was den Fokus hat.

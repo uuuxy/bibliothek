@@ -49,7 +49,8 @@ function zielSteht(el) {
 
 /** Eine einzige Blase für die ganze Anwendung — sichtbar sein kann ohnehin nur eine. Form nach
  * Googles plain tooltip (md.comp.plain-tooltip): inverse-surface, corner-extra-small, body small,
- * ohne Erhebung, 8 px seitlich und 4 px oben und unten. */
+ * ohne Erhebung, 8 px seitlich und 4 px oben und unten. Ein Klick geht durch sie hindurch: Nach
+ * Escape steht sie am Knopf des Fensters und deckt oft den Knopf darüber. */
 function holeBlase() {
 	if (blase?.isConnected) return blase;
 	blase = document.createElement('div');
@@ -57,7 +58,7 @@ function holeBlase() {
 	blase.setAttribute('aria-hidden', 'true');
 	blase.dataset.tooltipBlase = '';
 	blase.className =
-		'fixed m-0 w-max max-w-64 rounded-sm bg-inverse-surface px-2 py-1 text-xs text-inverse-on-surface';
+		'pointer-events-none fixed m-0 w-max max-w-64 rounded-sm bg-inverse-surface px-2 py-1 text-xs text-inverse-on-surface';
 	document.body.appendChild(blase);
 	return blase;
 }

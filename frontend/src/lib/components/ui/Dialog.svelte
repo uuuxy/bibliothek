@@ -1,6 +1,7 @@
 <script>
 	import { escapeSchliesst } from './escapeSchliesst.js';
 	import { fokusFalle } from './fokusFalle.js';
+	import { schleierSchliesst } from './schleierSchliesst.js';
 	import Icon from './Icon.svelte';
 	/**
 	 * Dialog — generic overlay container that accepts snippet render-props.
@@ -13,7 +14,8 @@
 	 *
 	 * Props:
 	 *   open     — controls visibility
-	 *   onclose  — der Weg hinaus: Escape, Klick auf den Schleier und das Kreuz
+	 *   onclose  — der Weg hinaus: Escape, das Kreuz und, solange nichts eingetragen ist, ein
+	 *              Klick neben das Fenster (schleierSchliesst.js)
 	 *   kreuz    — nur für ein Fenster ohne „Abbrechen“ oder „Schließen“ (Kamera, Meldungsliste):
 	 *              Googles einfacher Dialog hat kein Kreuz, er schließt mit seinem Textknopf.
 	 *   size     — "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "voll" (default: "md")
@@ -84,11 +86,7 @@
 			// sonst stünde er nach einem Doppelklick auf der Seite dahinter, außerhalb der Fokusfalle.
 			if (e.target === e.currentTarget) e.preventDefault();
 		}}
-		onclick={(e) => {
-			// Öffnet der erste Klick eines Doppelklicks den Dialog, trifft der zweite schon den Schleier
-			// (detail zählt die Klicks); er schlösse ihn, bevor jemand ihn lesen kann.
-			if (e.target === e.currentTarget && e.detail < 2) onclose?.();
-		}}
+		{@attach schleierSchliesst(() => onclose?.())}
 	>
 		<!-- Kein Rahmen: M3 gibt dem Dialog `container-elevation: level3` und weder
 		     outline-width noch outline-color (material-web v0.192). Die Erhebung ist die

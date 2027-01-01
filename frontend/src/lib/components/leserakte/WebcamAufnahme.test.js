@@ -40,6 +40,16 @@ const oeffne = () =>
 	render(WebcamAufnahme, { leserKennung: 's1', onCapture: vi.fn(), onClose: vi.fn() });
 
 describe('WebcamAufnahme', () => {
+	// Ohne „Abbrechen“ bleiben nur das Kreuz und Escape, und vor beiden steht die Leserakte.
+	it('schließt über das Kreuz und liegt über der Akte', async () => {
+		const onClose = vi.fn();
+		const screen = render(WebcamAufnahme, { leserKennung: 's1', onCapture: vi.fn(), onClose });
+		const fenster = screen.getByRole('dialog', { name: 'Passbild aufnehmen' });
+		expect(fenster.closest('.z-60')).not.toBeNull();
+		await fireEvent.click(screen.getByRole('button', { name: 'Schließen' }));
+		expect(onClose).toHaveBeenCalledTimes(1);
+	});
+
 	// Vor dem ersten Bild gibt es nichts aufzunehmen: Der Server bekäme ein leeres Foto.
 	it('nimmt erst auf, wenn das erste Bild da ist', async () => {
 		const screen = oeffne();
@@ -179,10 +189,16 @@ describe('WebcamAufnahme', () => {
 		vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
 			'data:image/jpeg;base64,QQ=='
 		);
-		const screen = oeffne();
+		const onClose = vi.fn();
+		const screen = render(WebcamAufnahme, { leserKennung: 's1', onCapture: vi.fn(), onClose });
 		await waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(1));
 		await erstesBild(document.body);
+		await fireEvent.pointerDown(knopf(screen));
 		await fireEvent.click(knopf(screen));
+		const schleier = /** @type {Element} */ (screen.getByRole('dialog').parentElement);
+		await fireEvent.pointerDown(schleier);
+		await fireEvent.click(schleier);
+		expect(onClose, 'Ein Klick neben das Fenster verwirft das Foto nicht').not.toHaveBeenCalled();
 		await fireEvent.click(screen.getByRole('button', { name: 'Neu aufnehmen' }));
 
 		await waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(2));

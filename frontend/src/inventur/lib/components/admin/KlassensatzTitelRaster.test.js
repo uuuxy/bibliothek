@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/svelte';
+import { createRawSnippet, mount, unmount } from 'svelte';
+import Dialog from '../../../../lib/components/ui/Dialog.svelte';
 import KlassensatzTitelRaster from './KlassensatzTitelRaster.svelte';
 
 /** @param {Record<string, any>} zusatz */
@@ -71,5 +73,33 @@ describe('Klassenzuweisung: Suche nach der ISBN', () => {
 			.filter((t) => t.includes('Green') || t.includes('Lambacher'));
 		expect(titel).toHaveLength(1);
 		expect(titel[0]).toContain('Green Line 3');
+	});
+});
+
+// Die Karten sind kein Feld; gewählt sind sie trotzdem etwas, das ein Fehlklick kosten würde.
+describe('Klassenzuweisung: Klick neben das Fenster', () => {
+	it('schließt es nicht mehr, sobald ein Titel gewählt ist', async () => {
+		const onclose = vi.fn();
+		const inhalt = createRawSnippet(() => ({
+			render: () => '<div></div>',
+			setup: (ziel) => {
+				const raster = mount(KlassensatzTitelRaster, {
+					target: ziel,
+					props: { titelListe: [buch({})] }
+				});
+				return () => unmount(raster);
+			}
+		}));
+		const { container, getByRole } = render(Dialog, { open: true, onclose, children: inhalt });
+		const schleier = /** @type {Element} */ (container.querySelector('[role="presentation"]'));
+		const daneben = async () => {
+			await fireEvent.pointerDown(schleier);
+			await fireEvent.click(schleier);
+		};
+		await daneben();
+		expect(onclose, 'nichts gewählt').toHaveBeenCalledTimes(1);
+		await fireEvent.click(getByRole('button', { name: /Natura/ }));
+		await daneben();
+		expect(onclose).toHaveBeenCalledTimes(1);
 	});
 });

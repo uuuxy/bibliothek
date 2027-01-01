@@ -11,6 +11,7 @@
 
 <svelte:element
 	this={tag}
+	data-eingabe
 	class="inline-flex h-8 items-center gap-1 rounded-md border border-outline pl-4 text-label-large text-on-surface-variant"
 >
 	{text}
