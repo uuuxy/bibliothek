@@ -240,6 +240,26 @@ describe('scanSchutz: das Enter eines Scans gilt nicht', () => {
 		baueAb();
 		feld.remove();
 	});
+
+	// „Ersatz für G-0042“: In einer Bemerkung ist die gescannte Nummer gewollt.
+	it('freier Text behält die Nummer an der Stelle des Cursors', () => {
+		const feld = document.createElement('input');
+		feld.dataset.nimmtScan = 'text';
+		feld.value = 'Ersatz für ';
+		document.body.append(feld);
+		const beiScan = vi.fn();
+		const baueAb = scanSchutz(beiScan)(feld);
+		[...'G-0042'].forEach((key, i) => {
+			druecke(feld, key, 9000 + i * 5);
+			feld.value += key;
+		});
+		const enter = druecke(feld, 'Enter', 9030);
+		expect(feld.value).toBe('Ersatz für G-0042');
+		expect(enter.defaultPrevented, 'das Enter speichert nicht').toBe(true);
+		expect(beiScan).toHaveBeenCalledWith('G-0042');
+		baueAb();
+		feld.remove();
+	});
 });
 
 // „Titel bearbeiten" hat kein <form>: Ohne diese Aktion speicherte dort nur der Klick.

@@ -153,6 +153,7 @@
 			class="col-span-4"
 			mehrzeilig
 			zeilen={2}
+			data-nimmt-scan="text"
 			bind:value={eingaben.bemerkung}
 		/>
 	</div>

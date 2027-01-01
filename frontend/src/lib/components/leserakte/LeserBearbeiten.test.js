@@ -52,18 +52,21 @@ describe('Stammdaten bearbeiten: die Meldung nach dem Speichern', () => {
 // Eine neue Karte: Klick ins Feld, Scan, Speichern. Der Scanner tippt an die Stelle des Cursors, und
 // gespeichert waren alte und neue Nummer als eine, mit der keine der beiden Karten ging.
 describe('Stammdaten bearbeiten: Scan', () => {
-	it('eine neue Karte ersetzt die Ausweisnummer, jedes andere Feld bleibt, wie es war', async () => {
-		const screen = render(LeserBearbeiten, { leser: MIA, onClose: () => {}, onSave: () => {} });
+	it('eine neue Karte ersetzt die Ausweisnummer, der Name bleibt, die Bemerkung nimmt die Nummer auf', async () => {
+		const leser = { ...MIA, bemerkung: 'Laptop ' };
+		const screen = render(LeserBearbeiten, { leser, onClose: () => {}, onSave: () => {} });
 		const nummer = /** @type {HTMLInputElement} */ (screen.getByLabelText(/^Ausweisnummer/));
 		const vorname = /** @type {HTMLInputElement} */ (screen.getByLabelText(/^Vorname/));
 
 		tippe(nummer, 'A-100002');
 		tippe(vorname, 'A-100003');
 		expect([nummer.value, vorname.value]).toEqual(['A-100002', 'Mia']);
+		tippe(screen.getByLabelText('Bemerkung'), 'G-0042');
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
 		expect(apiClient.patch).toHaveBeenCalledWith('/api/schueler/leser-1', {
-			barcode_id: 'A-100002'
+			barcode_id: 'A-100002',
+			bemerkung: 'Laptop G-0042'
 		});
 	});
 });

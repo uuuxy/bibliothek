@@ -87,8 +87,9 @@ export function erzeugeScanErkennung() {
 /**
  * Hält das Enter eines Scans an, solange `gilt` ja sagt, und ruft beiScan mit der Nummer. Das Feld,
  * in das der Scanner getippt hat, steht danach wieder wie vor dem Scan. Mit `data-nimmt-scan`, am Feld
- * oder an seinem Formular, trägt es genau die gescannte Nummer, auch wenn schon eine dastand. Für einen
- * Zuhörer in der Capture-Phase, damit das Enter abgefangen ist, bevor Feld oder Knopf es bekommen.
+ * oder an seinem Formular, trägt es genau die gescannte Nummer, auch wenn schon eine dastand; mit
+ * `data-nimmt-scan="text"` (eine Bemerkung) bleibt sie, wo der Cursor war. Für einen Zuhörer in der
+ * Capture-Phase, damit das Enter abgefangen ist, bevor Feld oder Knopf es bekommen.
  *
  * Geht ein Fenster von selbst auf, während jemand scannt, hört er auf die ganze Seite: Gezählt wird
  * auch, was vor dem Aufgehen ins Feld dahinter ging, sonst gälte der Rest des Scans als getippt.
@@ -112,9 +113,10 @@ export function erzeugeScanSchutz(gilt, beiScan) {
 		if (!scan || !gilt()) return false;
 		e.preventDefault();
 		e.stopPropagation();
-		if (vorDemScan?.feld.isConnected) {
+		const nimmt = vorDemScan?.feld.closest('[data-nimmt-scan]')?.getAttribute('data-nimmt-scan');
+		if (vorDemScan?.feld.isConnected && nimmt !== 'text') {
 			const { feld, wert } = vorDemScan;
-			feld.value = feld.closest('[data-nimmt-scan]') ? erkennung.gescannt : wert;
+			feld.value = nimmt === undefined ? wert : erkennung.gescannt;
 			// Die Bindung des Felds liest den Wert beim input-Ereignis.
 			feld.dispatchEvent(new Event('input', { bubbles: true }));
 		}

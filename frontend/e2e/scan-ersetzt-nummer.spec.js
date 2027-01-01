@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, gehZu, seedSQL, querySQL, uniqueSuffix, scanneWieScanner } from './helpers.js';
+import {
+	uiLogin,
+	gehZu,
+	menuepunkt,
+	seedSQL,
+	querySQL,
+	uniqueSuffix,
+	scanneWieScanner
+} from './helpers.js';
 
 // Der Scanner tippt an die Stelle des Cursors. Steht im Feld schon eine Nummer, waren danach alte und
 // neue eine: Die neue Karte ging nicht, das zweite Buch hieß „nie vergeben“, und das richtige Etikett
@@ -13,6 +21,7 @@ test.afterAll(() => {
 		DELETE FROM buecher_exemplare WHERE titel_id IN (SELECT id FROM buecher_titel WHERE titel LIKE 'E2E-Scan %${s}');
 		DELETE FROM buecher_titel WHERE titel LIKE 'E2E-Scan %${s}';
 		DELETE FROM leser WHERE vorname = 'Scankarte${s}';
+		DELETE FROM geraete WHERE modellname LIKE 'E2E-Scan %${s}';
 	`);
 });
 
@@ -28,11 +37,50 @@ test('eine neue Karte ersetzt die Ausweisnummer des Lesers', async ({ page }) =>
 	await nummer.click();
 	await scanneWieScanner(page, `A-2${s}`);
 	await expect(nummer).toHaveValue(`A-2${s}`);
+	// In der Bemerkung steht die Nummer im Text.
+	const bemerkung = page.getByLabel('Bemerkung');
+	await bemerkung.fill('Laptop ');
+	await scanneWieScanner(page, `G-L${s}`);
+	await expect(bemerkung).toHaveValue(`Laptop G-L${s}`);
 
 	await page.getByRole('button', { name: 'Speichern', exact: true }).click();
 	await expect
-		.poll(() => querySQL(`SELECT barcode_id FROM leser WHERE vorname = 'Scankarte${s}'`))
-		.toBe(`A-2${s}`);
+		.poll(() =>
+			querySQL(`SELECT barcode_id || ', ' || bemerkung FROM leser WHERE vorname = 'Scankarte${s}'`)
+		)
+		.toBe(`A-2${s}, Laptop G-L${s}`);
+});
+
+test('am Gerät kommen Barcode und Seriennummer per Scan, in der Notiz steht die Nummer im Text', async ({
+	page
+}) => {
+	await uiLogin(page);
+	await menuepunkt(page, 'Medienkatalog').click();
+	await page.getByRole('tab', { name: 'Geräte' }).click();
+	await page.getByRole('button', { name: 'Gerät anlegen' }).click();
+	const fenster = page.getByRole('dialog', { name: 'Gerät anlegen' });
+	await fenster.getByLabel('Modellname*').fill(titel('Tablet'));
+	for (const [name, nummer] of [
+		['Barcode*', `G-${s}`],
+		['Seriennummer', `SN1${s}`],
+		['Seriennummer', `SN2${s}`]
+	]) {
+		await fenster.getByLabel(name).click();
+		await scanneWieScanner(page, nummer);
+		await expect(fenster.getByLabel(name)).toHaveValue(nummer);
+	}
+	const notiz = fenster.getByLabel('Zustandsnotiz');
+	await notiz.fill('Ersatz für ');
+	await scanneWieScanner(page, `G-A${s}`);
+	await expect(notiz).toHaveValue(`Ersatz für G-A${s}`);
+
+	await fenster.getByRole('button', { name: 'Anlegen', exact: true }).click();
+	await expect(fenster).toHaveCount(0);
+	expect(
+		querySQL(
+			`SELECT concat_ws(', ', barcode_id, seriennummer, zustand_notiz) FROM geraete WHERE modellname = '${titel('Tablet')}'`
+		)
+	).toBe(`G-${s}, SN2${s}, Ersatz für G-A${s}`);
 });
 
 test('die Theken-Auskunft nennt beim zweiten Scan das zweite Buch', async ({ page }) => {

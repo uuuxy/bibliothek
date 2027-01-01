@@ -187,6 +187,25 @@ describe('GeraeteVerwaltung: Anlegen', () => {
 		expect(apiClient.post).not.toHaveBeenCalled();
 	});
 
+	// Die Seriennummer steht oft als Strichcode auf dem Gerät.
+	it('nimmt den Scan in der Seriennummer an, und in Zubehör und Notiz steht er im Text', async () => {
+		const screen = render(GeraeteVerwaltung);
+		const fenster = await oeffne(screen);
+		const feld = (/** @type {string} */ name) =>
+			/** @type {HTMLInputElement} */ (fenster.getByLabelText(name));
+
+		for (const nummer of ['DMPXK12345', 'F9FXK99999']) {
+			expect(tippe(feld('Seriennummer'), nummer).defaultPrevented).toBe(true);
+			expect(feld('Seriennummer').value).toBe(nummer);
+		}
+		for (const name of ['Zubehör', 'Zustandsnotiz']) {
+			await fireEvent.input(feld(name), { target: { value: 'Ersatz für ' } });
+			expect(tippe(feld(name), 'G-0042').defaultPrevented).toBe(true);
+			expect(feld(name).value).toBe('Ersatz für G-0042');
+		}
+		expect(apiClient.post).not.toHaveBeenCalled();
+	});
+
 	// „Gibt es schon“ kann das Gerät meinen, das der erste Versuch angelegt hat: Seine Antwort ging
 	// verloren, und in der Liste dahinter fehlt es noch.
 	it('lässt das Fenster nach einer Ablehnung mit den Eingaben stehen und lädt beim Schließen neu', async () => {

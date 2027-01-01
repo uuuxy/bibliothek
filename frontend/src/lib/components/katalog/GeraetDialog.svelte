@@ -103,14 +103,15 @@
 				? 'Bitte den Barcode des Geräts eintragen oder scannen, er beginnt mit G-'
 				: ''}
 		/>
-		<Feld etikett="Seriennummer" bind:value={formular.seriennummer} />
+		<Feld etikett="Seriennummer" bind:value={formular.seriennummer} data-nimmt-scan />
 		<Feld
 			etikett="Zubehör"
 			hint="Für die Checkliste, mit Komma getrennt"
 			bind:value={formular.zubehoer}
+			data-nimmt-scan="text"
 			placeholder="Ladekabel, Stift, Hülle"
 		/>
-		<Feld etikett="Zustandsnotiz" bind:value={formular.zustand_notiz} />
+		<Feld etikett="Zustandsnotiz" bind:value={formular.zustand_notiz} data-nimmt-scan="text" />
 		<div class="flex justify-end gap-2 pt-2">
 			<Button type="button" variant="ghost" onclick={schliesse}>Abbrechen</Button>
 			<Button type="submit" disabled={speichert}>

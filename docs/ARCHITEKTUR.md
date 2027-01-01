@@ -741,8 +741,10 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
 - Ein Scan hängt sich an keinen Text. In einer Maske (`ui/EingabeDialog`, Leser, Benutzer, Lieferant,
   Gerät) steht das Feld danach wie davor, und sein Enter bestätigt nichts (`scanSchutz`). Ein Feld für
   eine Nummer trägt danach genau die gescannte, auch wenn schon eine dastand und der Cursor mitten darin:
-  `data-nimmt-scan` am Feld oder an seinem Formular (Ausweisnummer, Gerät, Theken-Auskunft, Druck-Center,
-  neue Auflage). Den Barcode eines Exemplars nimmt `onscan` an `ui/EingabeDialog` und speichert gleich.
+  `data-nimmt-scan` am Feld oder an seinem Formular (Ausweisnummer, Barcode und Seriennummer eines Geräts,
+  Theken-Auskunft, Druck-Center, neue Auflage). In freiem Text (Bemerkung, Zubehör, Zustandsnotiz) ist die
+  Nummer gewollt und bleibt, wo der Cursor war: `data-nimmt-scan="text"`. Den Barcode eines Exemplars nimmt
+  `onscan` an `ui/EingabeDialog` und speichert gleich.
   Theke, Inventur und Bücherstapel leeren ihr Feld nach jedem Scan, die ISBN der Buchmaske ist danach
   markiert; in deren übrigen Feldern bleibt ein Scan stehen.
 - Schließt ein Scan sein Fenster, steht der Fokus wieder auf dem Knopf, der es geöffnet hat, und das Enter

@@ -17,7 +17,8 @@ export function tippe(ziel, text, abstand = 5) {
 		ziel.dispatchEvent(e);
 		return e;
 	};
-	const feld = ziel instanceof HTMLInputElement ? ziel : null;
+	const mehrzeilig = ziel instanceof HTMLTextAreaElement;
+	const feld = ziel instanceof HTMLInputElement || mehrzeilig ? ziel : null;
 	for (const key of text) {
 		if (druecke(key).defaultPrevented || !feld) continue;
 		// Wie im Browser ersetzt das Zeichen, was markiert ist.
@@ -27,6 +28,7 @@ export function tippe(ziel, text, abstand = 5) {
 		feld.dispatchEvent(new Event('input', { bubbles: true }));
 	}
 	const enter = druecke('Enter');
-	if (!enter.defaultPrevented && feld?.form?.checkValidity()) feld.form.requestSubmit();
+	if (!enter.defaultPrevented && !mehrzeilig && feld?.form?.checkValidity())
+		feld.form.requestSubmit();
 	return enter;
 }

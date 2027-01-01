@@ -131,7 +131,7 @@
 	</header>
 
 	<!-- ── Scrollable Body ────────────────────────────────────────────────── -->
-	<!-- scanSchutz: Nur die Ausweisnummer nimmt einen Scan an, in jedem anderen Feld hinge er am Text. -->
+	<!-- scanSchutz: Ein Scan gilt der Ausweisnummer oder der Bemerkung; an einem Namen hinge er am Text. -->
 	<div
 		bind:this={bereich}
 		{@attach scanSchutz()}
