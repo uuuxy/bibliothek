@@ -53,9 +53,10 @@ function oeffne(zeile = andorra, istNochOffen = async () => true) {
 	};
 }
 
-/** „Nicht gefunden“ gewählt, der Vorschlag des Servers ist da. @param {any} [zeile] */
-async function nichtGefunden(zeile) {
-	const s = oeffne(zeile);
+/** „Nicht gefunden“ gewählt, der Vorschlag des Servers ist da.
+ * @param {any} [zeile] @param {(id: string) => Promise<boolean>} [istNochOffen] */
+async function nichtGefunden(zeile, istNochOffen) {
+	const s = oeffne(zeile, istNochOffen);
 	await fireEvent.click(s.punkt('Nicht gefunden, verloren'));
 	await waitFor(() => expect(s.knopf('Verloren melden').disabled).toBe(false));
 	return s;
@@ -176,21 +177,49 @@ describe('GesuchtAbhaken: gefunden', () => {
 		expect(s.onerledigt).not.toHaveBeenCalled();
 		expect(snackbars.addToast).not.toHaveBeenCalled();
 	});
+});
 
-	// Gebucht träfe es den, der das Buch inzwischen hat.
-	it('bucht nichts, wenn ein anderer Platz die Zeile schon erledigt hat', async () => {
+// Das Fenster bleibt stehen, wenn ein anderer Platz die Zeile erledigt. Gebucht träfe es dann den, der das
+// Buch inzwischen hat.
+describe('GesuchtAbhaken: fragt erst, ob die Zeile noch offen ist', () => {
+	it.each([
+		['Zurückbuchen', oeffne],
+		['Verloren melden', nichtGefunden]
+	])('„%s“ bucht sonst nichts, sagt es und schließt', async (knopf, vorbereitet) => {
 		const istNochOffen = vi.fn(async () => false);
-		const s = oeffne(andorra, istNochOffen);
+		const s = await vorbereitet(andorra, istNochOffen);
 
-		await fireEvent.click(s.knopf('Zurückbuchen'));
+		await fireEvent.click(s.knopf(knopf));
 
-		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht zurückgebucht'));
-		expect(bestaetigungStore.anfrage?.text).toBe(
-			'Das Buch ist inzwischen zurück oder als verloren gemeldet'
-		);
+		await waitFor(() => expect(s.queryByRole('dialog')).toBeNull());
 		expect(istNochOffen).toHaveBeenCalledWith('a1');
 		expect(apiClient.post).not.toHaveBeenCalled();
-		expect(s.onerledigt).not.toHaveBeenCalled();
+		expect(s.onerledigt).toHaveBeenCalledWith('a1');
+		expect(snackbars.addToast).toHaveBeenCalledWith(
+			'„Andorra“ war schon zurück oder als verloren gemeldet',
+			'success'
+		);
+	});
+
+	it('meldet, was beim Klick dastand, auch wenn sich die Felder während der Frage ändern', async () => {
+		/** @type {(offen: boolean) => void} */
+		let antworte = () => {};
+		vi.mocked(apiClient.post).mockResolvedValue(serverAntwort(200, { status: 'ok' }));
+		const s = await nichtGefunden(andorra, () => new Promise((fertig) => (antworte = fertig)));
+
+		await fireEvent.click(s.knopf('Verloren melden'));
+		expect(s.knopf('Wird gemeldet …').disabled).toBe(true);
+		await fireEvent.input(s.betrag(), { target: { value: '' } });
+		await fireEvent.input(s.getByLabelText(/Grund/), { target: { value: '' } });
+		await fireEvent.click(s.punkt('Gefunden'));
+		antworte(true);
+
+		await waitFor(() => expect(s.queryByRole('dialog')).toBeNull());
+		expect(apiClient.post).toHaveBeenCalledTimes(1);
+		expect(apiClient.post).toHaveBeenCalledWith(
+			'/api/damage/report',
+			expect.objectContaining({ beschreibung: 'Verloren', betrag: 12.5 })
+		);
 	});
 });
 

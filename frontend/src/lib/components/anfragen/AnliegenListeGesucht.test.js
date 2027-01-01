@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor, within } from '@testing-library/svelte';
 import AnliegenListe from './AnliegenListe.svelte';
-import { apiClient, apiFetch } from '../../apiFetch.js';
+import { apiClient, apiFetch, leseApiFehler } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
@@ -59,9 +59,13 @@ const wunsch = {
 	erstellt_am: '2026-09-01T08:00:00Z'
 };
 
+/** Jede Abfrage der Liste bekommt diese Antwort. @param {any[]} liste */
+const antwortet = (liste) =>
+	vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ ({ ok: true, json: async () => liste }));
+
 /** @param {any[]} liste */
 function lade(liste) {
-	vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ ({ ok: true, json: async () => liste }));
+	antwortet(liste);
 	return render(AnliegenListe);
 }
 
@@ -168,8 +172,15 @@ describe('AnliegenListe: gesuchte Bücher', () => {
 // Live-Leitung. Daneben schreibt vielleicht jemand eine Notiz an eine Lehrkraft.
 describe('AnliegenListe: während sie offen steht', () => {
 	const FELD = 'Notiz für die Mail an die Lehrkraft';
-	/** Der nächste Abruf der Liste wartet, bis der Test ihn beantwortet. */
-	function abrufWartet() {
+	/** Öffnet das Fenster am gesuchten Buch. @param {ReturnType<typeof lade>} screen */
+	async function oeffneAusgang(screen) {
+		const buch = (await screen.findByRole('button', { name: 'Andorra' })).closest('li');
+		await fireEvent.click(
+			within(/** @type {HTMLElement} */ (buch)).getByRole('button', { name: 'Abhaken' })
+		);
+	}
+	/** Die nächste Abfrage wartet, bis der Test sie beantwortet. */
+	function antwortWartet() {
 		/** @type {(liste: any[]) => void} */
 		let antworte = () => {};
 		vi.mocked(apiFetch).mockImplementationOnce(
@@ -178,8 +189,12 @@ describe('AnliegenListe: während sie offen steht', () => {
 					antworte = (liste) => fertig(/** @type {any} */ ({ ok: true, json: async () => liste }));
 				})
 		);
-		const fertig = bei.action();
-		return { antworte: (/** @type {any[]} */ liste) => antworte(liste), fertig };
+		return (/** @type {any[]} */ liste) => antworte(liste);
+	}
+	/** Dasselbe für die Liste, die sich auf ein Signal hin neu holt. */
+	function abrufWartet() {
+		const antworte = antwortWartet();
+		return { antworte, fertig: bei.action() };
 	}
 
 	it('nimmt ein gescanntes Buch heraus, und eine angefangene Notiz bleibt stehen', async () => {
@@ -203,10 +218,7 @@ describe('AnliegenListe: während sie offen steht', () => {
 
 	it('das Fenster mit dem Ausgang bleibt stehen, wenn das Buch an einem anderen Platz zurückkommt', async () => {
 		const screen = lade([meldung, gesucht]);
-		const buch = (await screen.findByRole('button', { name: 'Andorra' })).closest('li');
-		await fireEvent.click(
-			within(/** @type {HTMLElement} */ (buch)).getByRole('button', { name: 'Abhaken' })
-		);
+		await oeffneAusgang(screen);
 		await fireEvent.click(screen.getByRole('radio', { name: 'Nicht gefunden, verloren' }));
 		const grund = /** @type {HTMLInputElement} */ (screen.getByLabelText(/Grund/));
 		await fireEvent.input(grund, { target: { value: 'Nirgends zu finden' } });
@@ -240,30 +252,46 @@ describe('AnliegenListe: während sie offen steht', () => {
 	});
 
 	// Die Live-Leitung kann stehen: Dann zeigt die Liste das Buch noch, das schon der Nächste hat.
-	it('„Zurückbuchen“ fragt erst nach der Zeile: Ist sie erledigt, bucht es nichts', async () => {
-		const screen = lade([gesucht]);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Abhaken' }));
-		vi.mocked(apiFetch).mockResolvedValue(
-			/** @type {any} */ ({ ok: true, json: async () => [meldung] })
-		);
+	it('„Zurückbuchen“ fragt erst nach der Zeile: Ist sie erledigt, bucht es nichts, und sie geht', async () => {
+		const screen = lade([meldung, gesucht]);
+		await oeffneAusgang(screen);
+		antwortet([meldung]);
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Zurückbuchen' }));
 
-		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht zurückgebucht'));
+		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 		expect(apiClient.post).not.toHaveBeenCalled();
+		expect(screen.queryByRole('button', { name: 'Andorra' })).toBeNull();
 	});
 
-	it('„Zurückbuchen“ bucht, wenn die Frage nach der Zeile ohne Antwort bleibt, und nennt den Grund', async () => {
-		const screen = lade([gesucht]);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Abhaken' }));
-		vi.mocked(apiFetch).mockRejectedValue(new Error('Keine Verbindung zum Server'));
-		vi.mocked(apiClient.post).mockRejectedValue(new Error('Keine Verbindung zum Server'));
+	// Die neue Ausleihe meldet die Live-Leitung, und die Liste holt sich gerade neu.
+	it('„Zurückbuchen“ hört auf die Antwort zu seiner Frage, nicht auf die Liste von vorher', async () => {
+		const screen = lade([meldung, gesucht]);
+		await oeffneAusgang(screen);
+		const frage = antwortWartet();
+		await fireEvent.click(screen.getByRole('button', { name: 'Zurückbuchen' }));
+		const abruf = abrufWartet();
+
+		frage([meldung]);
+
+		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+		expect(apiClient.post).not.toHaveBeenCalled();
+		abruf.antworte([meldung]);
+		await abruf.fertig;
+	});
+
+	it('„Zurückbuchen“ bucht nichts, wenn die Frage nach der Zeile scheitert, und nennt den Grund', async () => {
+		const screen = lade([meldung, gesucht]);
+		await oeffneAusgang(screen);
+		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ ({ ok: false, status: 500 }));
+		vi.mocked(leseApiFehler).mockResolvedValue('Fehler beim Laden der Meldungen');
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Zurückbuchen' }));
 
 		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht zurückgebucht'));
-		expect(apiClient.post).toHaveBeenCalledTimes(1);
-		expect(bestaetigungStore.anfrage?.text).toBe('Keine Verbindung zum Server');
+		expect(bestaetigungStore.anfrage?.text).toBe('Fehler beim Laden der Meldungen');
+		expect(apiClient.post).not.toHaveBeenCalled();
+		expect(screen.getByRole('dialog', { name: 'Gesuchtes Buch abhaken' })).toBeTruthy();
 	});
 
 	it('ein Abruf von vorher bringt die abgehakte Zeile nicht zurück', async () => {

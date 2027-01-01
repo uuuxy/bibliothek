@@ -220,7 +220,10 @@ test('An der Theke zurückgebucht, während das Fenster offen steht: keine Forde
 	await expect(fenster.locator('#damage-amount')).toHaveValue('12');
 
 	await fenster.getByRole('button', { name: 'Verloren melden', exact: true }).click();
-	await expect(page.getByRole('dialog', { name: 'Nicht gemeldet' })).toContainText('zurück');
+	await expect(
+		page.getByText(`„${titel}“ war schon zurück oder als verloren gemeldet`)
+	).toBeVisible();
+	await expect(fenster).toHaveCount(0);
 	expect(
 		querySQL(`SELECT count(*) FROM schadensfaelle WHERE schueler_id = '${leser}'`),
 		'Das Buch ist da, also keine Forderung.'
@@ -240,10 +243,18 @@ test('An der Theke zurück und neu verliehen, während das Fenster offen steht: 
 	expect(await scanneAnDerTheke(page, buch)).toBe('rueckgabe');
 	expect(await scanneAnDerTheke(page, buch, naechster)).toBe('ausleihe');
 
+	// Ohne Antwort auf die Frage, ob das Buch noch gesucht wird, bucht es ebenso nichts.
+	const frage = '**/api/anliegen/offen';
+	await page.route(frage, (r) => r.fulfill({ status: 500, json: { error: 'Server gestört' } }));
 	await fenster.getByRole('button', { name: 'Zurückbuchen', exact: true }).click();
-	await expect(page.getByRole('dialog', { name: 'Nicht zurückgebucht' })).toContainText(
-		'inzwischen zurück'
-	);
+	const gescheitert = page.getByRole('dialog', { name: 'Nicht zurückgebucht' });
+	await expect(gescheitert).toContainText('Server gestört');
+	await page.unroute(frage);
+	await gescheitert.getByRole('button', { name: 'Erneut versuchen', exact: true }).click();
+	await expect(
+		page.getByText(`„${titel}“ war schon zurück oder als verloren gemeldet`)
+	).toBeVisible();
+	await expect(fenster).toHaveCount(0);
 	expect(
 		querySQL(
 			`SELECT count(*) FROM ausleihen WHERE schueler_id = '${naechster}' AND rueckgabe_am IS NULL`

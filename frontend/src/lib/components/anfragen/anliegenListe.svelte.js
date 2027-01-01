@@ -1,4 +1,7 @@
 import { erzeugeLiveListe } from './liveListe.svelte.js';
+import { apiFetch, leseApiFehler } from '../../apiFetch.js';
+
+const ADRESSE = '/api/anliegen/offen';
 
 /**
  * Die offenen Meldungen der Lehrkräfte und die gesuchten Bücher als Liste, in Abschnitten. Eigene Datei
@@ -6,7 +9,7 @@ import { erzeugeLiveListe } from './liveListe.svelte.js';
  */
 export function erzeugeAnliegenListe() {
 	/** @type {ReturnType<typeof erzeugeLiveListe<any>>} */
-	const offene = erzeugeLiveListe('/api/anliegen/offen', 'offeneAnliegen');
+	const offene = erzeugeLiveListe(ADRESSE, 'offeneAnliegen');
 	const liste = $derived(offene.liste ?? []);
 	// Ein Problem soll am selben Tag erledigt werden, ein Wunsch wartet auf die Bestellung.
 	// Die Meldungen tragen keine Zwischenüberschrift: Sie stünde direkt unter der der Seite.
@@ -32,12 +35,14 @@ export function erzeugeAnliegenListe() {
 		},
 		erneut: offene.erneut,
 		/**
-		 * Fragt den Server, ob die Zeile noch offen ist; false heißt, ein anderer Platz hat sie erledigt. Ohne
-		 * Antwort gilt sie als offen: Die Buchung danach nennt den Grund.
+		 * Fragt den Server, ob die Zeile noch offen ist; false heißt, ein anderer Platz hat sie erledigt. Es gilt
+		 * diese eine Antwort, nicht die Liste: Die kann älter sein. Scheitert die Frage, wirft sie den Grund.
 		 * @param {string} id
 		 */
 		async istNochOffen(id) {
-			return !(await offene.laden()) || liste.some((a) => a.id === id);
+			const res = await apiFetch(ADRESSE);
+			if (!res.ok) throw new Error(await leseApiFehler(res));
+			return (await res.json()).some((/** @type {{ id: string }} */ a) => a.id === id);
 		},
 		/** @param {string} id */
 		entferne(id) {

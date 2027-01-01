@@ -452,13 +452,13 @@ Bewusst schlank, kein Ticketsystem (entschieden am 18.08.2026):
   Buch, nennt „Ins Abholfach legen“ den Wartenden), „Nicht gefunden, verloren“ fragt im selben Fenster
   Grund und Ersatzbetrag und meldet den Verlust wie „Verlust oder Schaden melden“ (`report_damage`).
   Eine Wahl ohne ihr Recht steht gesperrt im Fenster. Erledigt ein anderer Platz die Zeile, bleibt das
-  Fenster mit dem Eingetragenen stehen; „Zurückbuchen“ fragt darum erst nach ihr. Ohne die Frage nähme
-  die Tür der Theke das Buch dem ab, der es inzwischen ausgeliehen hat. Die Zeile verschwindet, sobald
-  das Buch zurückgebucht oder als verloren gemeldet ist, auf welchem Weg auch. Weil
-  die Zeile einen Leser nennt, sehen sie nur Konten mit `view_students`, in der Liste wie in der Zahl
-  am Menüpunkt; die Zuständigkeit gilt wie für die Meldungen. Gedruckt stehen sie bei den Meldungen,
-  die Überschrift heißt dann „Meldungen der Lehrkräfte und gesuchte Bücher“; einen Zettel gibt es
-  für sie wie für jede Meldung, ohne Klasse steht oben der Ausleiher.
+  Fenster mit dem Eingetragenen stehen; beide Ausgänge fragen darum erst nach ihr und buchen nur, wenn
+  sie noch offen ist. Sonst nähme die Tür der Theke das Buch dem ab, der es inzwischen ausgeliehen hat.
+  Die Zeile verschwindet, sobald das Buch zurückgebucht oder als verloren gemeldet ist, auf welchem Weg
+  auch. Weil die Zeile einen Leser nennt, sehen sie nur Konten mit `view_students`, in der Liste wie
+  in der Zahl am Menüpunkt; die Zuständigkeit gilt wie für die Meldungen. Gedruckt stehen sie bei den
+  Meldungen, die Überschrift heißt dann „Meldungen der Lehrkräfte und gesuchte Bücher“; einen Zettel
+  gibt es für sie wie für jede Meldung, ohne Klasse steht oben der Ausleiher.
 - Bewusst NICHT gebaut: Prioritäten, Kommentar-Threads, Genehmigungsketten,
   Deckungsprüfung — erst nachrüsten, wenn der Alltag sie vermisst.
 

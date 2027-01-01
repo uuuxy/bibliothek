@@ -24,7 +24,7 @@
 	import { verbindeAngaben } from '../../utils/format.js';
 
 	/** @typedef {{ id: string, titel_text: string, barcode_id?: string, exemplar_id?: string, klasse?: string, leser_id?: string, leser_name?: string, leser_art?: string }} Gesucht */
-	/** zeile: wozu das Fenster offen ist; null = zu. istNochOffen: fragt den Server nach der Zeile.
+	/** zeile: wozu das Fenster offen ist; null = zu. istNochOffen: fragt den Server nach ihr.
 	 * onerledigt: Die Ausleihe ist beendet.
 	 * @type {{ zeile: Gesucht | null, istNochOffen: (id: string) => Promise<boolean>, onerledigt: (id: string) => void, onclose: () => void }} */
 	let { zeile, istNochOffen, onerledigt, onclose } = $props();
@@ -68,11 +68,6 @@
 
 	/** @param {Gesucht} z */
 	async function bucheZurueck(z) {
-		// Die Tür der Theke nimmt das Buch dem ab, der es gerade hat. Kam es inzwischen zurück, kann das
-		// schon der Nächste sein. Der Verlust unten geht an diese eine Ausleihe; dort prüft es der Server.
-		if (!(await istNochOffen(z.id))) {
-			return 'Das Buch ist inzwischen zurück oder als verloren gemeldet';
-		}
 		const erg = await bucheGefunden(z);
 		if ('fehler' in erg) return erg.fehler;
 		void nenneAbholfach(erg.abholfach);
@@ -80,20 +75,31 @@
 		return '';
 	}
 
-	/** @param {Gesucht} z */
-	async function meldeVerlust(z) {
+	/** @param {Gesucht} z @param {string} grund @param {number} betrag */
+	async function meldeVerlust(z, grund, betrag) {
 		const ausleihe = alsAusleihe(z);
-		const betrag = eingabe.gemeldeterBetrag;
-		const res = await sendeSchadenMeldung(ausleihe, z.leser_id ?? '', eingabe.grund, betrag, ART);
+		const res = await sendeSchadenMeldung(ausleihe, z.leser_id ?? '', grund, betrag, ART);
 		if (!res.ok) return leseApiFehler(res, 'Fehler beim Melden');
 		beendet(z.id, schadenGebuchtSatz(ausleihe, ART, betrag));
 		return '';
 	}
 
-	const schliesseAb = () =>
-		verloren
-			? abschluss.schliesseAb(meldeVerlust, 'Nicht gemeldet')
-			: abschluss.schliesseAb(bucheZurueck, 'Nicht zurückgebucht');
+	/** Ein anderer Platz kann die Zeile erledigt haben, seit das Fenster offen steht. Darum erst die Frage:
+	 * Die Tür der Theke nähme das Buch sonst dem ab, der es inzwischen hat. */
+	function schliesseAb() {
+		const { grund, gemeldeterBetrag } = eingabe;
+		const buche = verloren
+			? (/** @type {Gesucht} */ z) => meldeVerlust(z, grund, gemeldeterBetrag)
+			: bucheZurueck;
+		return abschluss.schliesseAb(
+			async (/** @type {Gesucht} */ z) => {
+				if (await istNochOffen(z.id)) return buche(z);
+				beendet(z.id, `„${z.titel_text}“ war schon zurück oder als verloren gemeldet`);
+				return '';
+			},
+			verloren ? 'Nicht gemeldet' : 'Nicht zurückgebucht'
+		);
+	}
 	const aktion = $derived(
 		verloren
 			? { ruht: 'Verloren melden', laeuft: 'Wird gemeldet …', darf: darfVerlust && !eingabe.wartet }
