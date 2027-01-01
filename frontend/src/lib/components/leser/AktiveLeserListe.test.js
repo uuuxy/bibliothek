@@ -44,7 +44,7 @@ describe('Kopfkästchen der Leserdatei', () => {
 describe('Zeile der Leserdatei', () => {
 	it('ein Klick in die Zeile öffnet das Profil', async () => {
 		const { screen, onSelectStudent } = liste();
-		await fireEvent.click(screen.getByText('Kl. 7a'));
+		await fireEvent.click(screen.getByText('7a'));
 		expect(onSelectStudent).toHaveBeenCalledTimes(1);
 		expect(onSelectStudent).toHaveBeenCalledWith(MIA);
 	});

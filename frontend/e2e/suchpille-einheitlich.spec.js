@@ -452,6 +452,13 @@ const STARTLINIE = [
 	{ name: 'Kiosk (Omnibox)', pfad: '/kiosk', id: 'omnibox-input', reiter: false },
 	{ name: 'Medienkatalog', pfad: '/medienkatalog', id: 'katalog-suchfeld', reiter: true },
 	{ name: 'Leserdatei', pfad: '/schuelerdatei', id: 'schuelerdatei-suchfeld', reiter: true },
+	{
+		name: 'Leserdatei › Ehemalige',
+		pfad: '/schuelerdatei',
+		id: 'ehemalige-suchfeld',
+		reiter: true,
+		oeffne: 'Ehemalige'
+	},
 	{ name: 'Mahnwesen', pfad: '/mahnwesen', id: 'mahnwesen-suchfeld', reiter: true },
 	{ name: 'Mein Portal', pfad: '/kollegium-portal', id: 'portal-suchfeld', reiter: true },
 	{ name: 'Benutzer & Rechte', pfad: '/berechtigungen', id: 'benutzer-suchfeld', reiter: true },

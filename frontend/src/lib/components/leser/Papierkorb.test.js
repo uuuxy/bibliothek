@@ -238,7 +238,7 @@ describe('Papierkorb: Kollegium', () => {
 		await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(3));
 		expect(screen.getByText('Lehrkraft')).toBeTruthy();
 		expect(screen.getByText('ohne Ausweis')).toBeTruthy();
-		expect(screen.getByText('Kl. 07H1')).toBeTruthy();
+		expect(screen.getByText('07H1')).toBeTruthy();
 		expect(screen.queryByText('Klasse unbekannt')).toBeNull();
 	});
 });

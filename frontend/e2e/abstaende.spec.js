@@ -9,7 +9,7 @@
 // Anwendung (Anmeldung, Katalog) und die übrigen Abstände innerhalb der Seiten; die Skala der Abstände
 // hält frontend-hygiene-abstaende.
 import { test, expect } from '@playwright/test';
-import { uiLogin, gehZu } from './helpers.js';
+import { uiLogin, gehZu, seedSQL, uniqueSuffix, einstellungsKategorie } from './helpers.js';
 
 /** Abstand vom Rand der Arbeitsfläche bis zum Inhalt. Läuft im Browser. */
 function messeRand() {
@@ -86,4 +86,52 @@ test('Unter einer Tabelle steht der Abstand, den ihr Behälter setzt', async ({ 
 		return Math.round((t.nextElementSibling?.getBoundingClientRect().top ?? unten) - unten);
 	});
 	expect(luecke, 'space-y-4 am Abschnitt „Sommerferien“').toBe(16);
+});
+
+// Die Linie gehört unter den Abschnitt (divide-y): Steht der Abstand nur über dem nächsten, sitzen die
+// letzten Knöpfe auf ihr.
+test('„LUSD & Versetzung“: kein Abschnitt steht auf der Linie zum nächsten', async ({ page }) => {
+	await uiLogin(page);
+	await gehZu(page, '/einstellungen');
+	await einstellungsKategorie(page, 'LUSD & Versetzung').click();
+	const luecken = await page
+		.getByRole('table', { name: 'Sommerferien je Jahr' })
+		.evaluate((tabelle) => {
+			const abschnitte = [...(tabelle.closest('.divide-y')?.children ?? [])];
+			return abschnitte.slice(0, -1).map((abschnitt) => {
+				const inhalt = [...abschnitt.querySelectorAll('*')];
+				const unten = Math.max(...inhalt.map((e) => e.getBoundingClientRect().bottom));
+				return Math.round(abschnitt.getBoundingClientRect().bottom - unten);
+			});
+		});
+	expect(luecken, 'LUSD-Import und Schuljahreswechsel').toHaveLength(2);
+	expect(Math.min(...luecken)).toBeGreaterThanOrEqual(32);
+});
+
+// Ist der Text der Auswahl breiter als ihre Spalte, schiebt er sie unter das Feld daneben.
+test('Klassenleitungen: „Klasse wählen“ steht ganz da und vor der E-Mail', async ({ page }) => {
+	const s = uniqueSuffix();
+	seedSQL(`INSERT INTO schueler (barcode_id, vorname, nachname, klasse, abgaenger_jahr)
+	         VALUES ('S-KL-${s}', 'Klara', 'Spalte-${s}', '07K', 2031)`);
+	try {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await uiLogin(page);
+		await gehZu(page, '/einstellungen');
+		await einstellungsKategorie(page, 'Klassenleitungen').click();
+		const klasse = page.locator('#routing-klasse');
+		await expect(klasse).toContainText('Klasse wählen');
+		expect(
+			await klasse.evaluate((k) =>
+				[k, ...k.querySelectorAll('*')].every(
+					(e) => e.scrollWidth <= e.clientWidth || !e.clientWidth
+				)
+			),
+			'der Text ist abgeschnitten'
+		).toBe(true);
+		const links = await klasse.boundingBox();
+		const rechts = await page.locator('#routing-email').boundingBox();
+		expect(Math.round((rechts?.x ?? 0) - (links?.x ?? 0) - (links?.width ?? 0))).toBe(16);
+	} finally {
+		seedSQL(`DELETE FROM schueler WHERE barcode_id = 'S-KL-${s}'`);
+	}
 });

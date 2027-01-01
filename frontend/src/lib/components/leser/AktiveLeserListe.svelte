@@ -175,7 +175,7 @@
 								{#if istKollegium(s)}
 									<span class="text-on-surface-variant" aria-label="keine Klasse">–</span>
 								{:else}
-									{s.klasse ? `Kl. ${s.klasse}` : 'Klasse unbekannt'}
+									{s.klasse || 'Klasse unbekannt'}
 								{/if}
 							</td>
 							<!-- Eine Zahl in einer Spalte, wie in jeder Tabelle des Programms. -->

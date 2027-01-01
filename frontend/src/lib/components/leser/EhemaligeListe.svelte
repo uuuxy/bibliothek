@@ -131,7 +131,7 @@
 	});
 </script>
 
-<div class="w-full animate-fade-in flex flex-col gap-3 border-b border-outline-variant pb-5">
+<div class="mt-4 w-full animate-fade-in flex flex-col gap-3 border-b border-outline-variant pb-5">
 	<Suchpille
 		id="ehemalige-suchfeld"
 		bind:wert={suche}

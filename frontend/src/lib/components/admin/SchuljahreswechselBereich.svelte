@@ -25,8 +25,10 @@
 
 {#if darfLusd || darfVersetzen || darfEinstellen}
 	<!-- Inhalt der Einstellungs-Kategorie „LUSD & Versetzung"; Titel und Beitext kommen
-	     vom KategorieRahmen. -->
-	<div class="divide-y divide-outline-variant [&>*+*]:pt-8 [&>*+*]:mt-8">
+	     vom KategorieRahmen. divide-y zieht die Linie unter den Abschnitt, nicht über den
+	     nächsten: Der Abstand davor ist deshalb sein Innenabstand, ein Außenabstand des
+	     nächsten ließe seinen letzten Knopf auf der Linie stehen. -->
+	<div class="divide-y divide-outline-variant [&>*+*]:pt-8 [&>*:not(:last-child)]:pb-8">
 		{#if darfLusd}
 			<LusdImport {darfKarenz} {darfZuordnen} />
 		{/if}

@@ -116,7 +116,7 @@
 								{#if istKollegium(s)}
 									{leserArtText(s.art)}
 								{:else}
-									{s.klasse ? `Kl. ${s.klasse}` : 'Klasse unbekannt'}
+									{s.klasse || 'Klasse unbekannt'}
 								{/if}
 							</td>
 							<td>
