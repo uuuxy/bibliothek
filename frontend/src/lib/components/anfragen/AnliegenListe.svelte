@@ -1,20 +1,20 @@
 <!-- @component AnliegenListe — Arbeitsliste der Bibliothek für Meldungen der Lehrkräfte aus dem Portal
-     und gesuchte Bücher, ohne Ticketsystem: „Abhaken" mailt der Lehrkraft die Notiz, an einem gesuchten
-     Buch fragt es nach dem Ausgang (GesuchtAbhaken). Wünsche legt das Portal nicht mehr an. -->
+     und gesuchte Bücher, ohne Ticketsystem: „Abhaken" fragt im Fenster nach einer Notiz und mailt sie der
+     Lehrkraft (NotizDialog), an einem gesuchten Buch fragt ein Menü nach dem Ausgang (GesuchtAbhaken).
+     Wünsche legt das Portal nicht mehr an. -->
 <script>
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { apiFetch, leseApiFehler, FRIST_MAILVERSAND_MS } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
-	import { fehlertext } from '../../utils/fehlertext.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import Button from '../ui/Button.svelte';
 	import BuchZeile from '../ui/BuchZeile.svelte';
-	import NotizZeile from './NotizZeile.svelte';
+	import NotizDialog from './NotizDialog.svelte';
 	import GesuchtAbhaken from './GesuchtAbhaken.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
-	import { formatDatum } from '../../utils/format.js';
+	import { formatDatum, verbindeAngaben } from '../../utils/format.js';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { MELDUNGEN_DRUCK, gesuchtNeben } from '../../utils/meldungenDruck.js';
@@ -31,11 +31,8 @@
 
 	// Laden, Ladezustand und Ladefehler liegen in anliegenListe.svelte.js (Größen-Ratsche).
 	const anliegen = erzeugeAnliegenListe();
-	/** @type {string | null} */
-	let confirmingId = $state(null);
-	/** @type {string | null} */
-	let completingId = $state(null);
-	let notiz = $state('');
+	/** Die Meldung im Fenster hinter „Abhaken“; null = zu. @type {Anliegen | null} */
+	let abhaken = $state(null);
 
 	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
 	// Der Server liefert nach Alter gemischt, der Bildschirm die Meldungen vor den Wünschen.
@@ -44,55 +41,47 @@
 		MELDUNGEN_DRUCK
 	);
 
-	/** @param {string} id */
-	function requestConfirm(id) {
-		confirmingId = id;
-		notiz = '';
-	}
+	/** Das Fenster verdeckt die Zeile, auf die es antwortet. @param {Anliegen} a */
+	const inWorten = (a) =>
+		[
+			verbindeAngaben(a.titel_text, a.klasse && `Klasse ${a.klasse}`, a.von),
+			a.kommentar && `„${a.kommentar}“`
+		]
+			.filter(Boolean)
+			.join('\n');
 
-	/** @param {string} id */
-	async function erledigen(id) {
-		if (completingId) return;
-		completingId = id;
-		try {
-			const res = await apiFetch(`/api/anliegen/${id}/erledigen`, {
-				method: 'PUT',
-				timeoutMs: FRIST_MAILVERSAND_MS,
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ notiz })
-			});
-			if (res.status === 404) {
-				// Bereits von einem anderen Arbeitsplatz abgehakt — keine zweite Mail.
-				anliegen.entferne(id);
-				if (confirmingId === id) confirmingId = null;
-				uiStore.fetchOffeneAnliegen();
-				snackbars.addToast('Meldung war bereits erledigt', 'success');
-				return;
-			}
-			if (!res.ok)
-				throw new Error(await leseApiFehler(res, 'Meldung konnte nicht abgehakt werden'));
-			anliegen.entferne(id);
-			if (confirmingId === id) confirmingId = null;
-			uiStore.fetchOffeneAnliegen();
-			// Der Server meldet, ob die Benachrichtigung wirklich raus ist — ein
-			// Mail-Ausfall war vorher nur eine Server-Logzeile, und hier stand
-			// trotzdem „bekommt eine Mail".
-			const mail = (await res.json().catch(() => null))?.mail;
-			if (mail === 'fehlgeschlagen') {
-				snackbars.addToast(
-					'Erledigt, aber die Mail an die Lehrkraft konnte nicht versendet werden. Bitte selbst Bescheid geben.',
-					'warning'
-				);
-			} else if (mail === 'keine_adresse') {
-				snackbars.addToast('Erledigt, zum Konto ist keine Mail-Adresse hinterlegt', 'warning');
-			} else {
-				snackbars.addToast('Erledigt, die Lehrkraft bekommt eine Mail', 'success');
-			}
-		} catch (err) {
-			snackbars.addToast(fehlertext(err), 'error');
-		} finally {
-			completingId = null;
+	/** Liefert den Grund, wenn der Server ablehnt. @param {Anliegen} a @param {string} notiz */
+	async function erledigen({ id }, notiz) {
+		const res = await apiFetch(`/api/anliegen/${id}/erledigen`, {
+			method: 'PUT',
+			timeoutMs: FRIST_MAILVERSAND_MS,
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ notiz })
+		});
+		// 404: Ein anderer Arbeitsplatz hat sie schon abgehakt, und eine zweite Mail geht nicht hinaus.
+		const schonErledigt = res.status === 404;
+		if (!res.ok && !schonErledigt)
+			return leseApiFehler(res, 'Meldung konnte nicht abgehakt werden');
+		anliegen.entferne(id);
+		uiStore.fetchOffeneAnliegen();
+		if (schonErledigt) {
+			snackbars.addToast('Meldung war bereits erledigt', 'success');
+			return '';
 		}
+		// Der Server meldet, ob die Mail wirklich raus ist; sonst stünde hier „bekommt eine Mail“,
+		// und niemand gäbe selbst Bescheid.
+		const mail = (await res.json().catch(() => null))?.mail;
+		if (mail === 'fehlgeschlagen') {
+			snackbars.addToast(
+				'Erledigt, aber die Mail an die Lehrkraft konnte nicht versendet werden. Bitte selbst Bescheid geben.',
+				'warning'
+			);
+		} else if (mail === 'keine_adresse') {
+			snackbars.addToast('Erledigt, zum Konto ist keine Mail-Adresse hinterlegt', 'warning');
+		} else {
+			snackbars.addToast('Erledigt, die Lehrkraft bekommt eine Mail', 'success');
+		}
+		return '';
 	}
 </script>
 
@@ -127,25 +116,14 @@
 		{#snippet aktion()}
 			{#if gesucht}
 				<GesuchtAbhaken meldung={a} onerledigt={() => anliegen.entferne(a.id)} />
-			{:else if confirmingId !== a.id && darfErledigen}
-				<Button variant="tonal" onclick={() => requestConfirm(a.id)}>
+			{:else if darfErledigen}
+				<Button variant="tonal" onclick={() => (abhaken = a)}>
 					<Icon name="check" />
 					Abhaken
 				</Button>
 			{/if}
 		{/snippet}
 	</BuchZeile>
-	{#if confirmingId === a.id}
-		<NotizZeile
-			bind:notiz
-			etikett="Notiz für die Mail an die Lehrkraft"
-			knopf="Erledigt & Mail senden"
-			laeuft={completingId === a.id}
-			gesperrt={completingId !== null}
-			onsenden={() => erledigen(a.id)}
-			onabbrechen={() => (confirmingId = null)}
-		/>
-	{/if}
 {/snippet}
 
 <div class="space-y-6" {@attach mehrfachauswahl}>
@@ -193,4 +171,14 @@
 		{/each}
 	{/if}
 	<ZettelLeiste {druck} beschriftung="Aktionen für die ausgewählten Meldungen" />
+	<NotizDialog
+		zeile={abhaken}
+		titel={abhaken?.art === 'wunsch' ? 'Wunsch abhaken' : 'Meldung abhaken'}
+		wozu={abhaken ? inWorten(abhaken) : ''}
+		etikett="Notiz für die Mail an die Lehrkraft"
+		aktion="Erledigt & Mail senden"
+		gescheitert="Nicht abgehakt"
+		onsenden={erledigen}
+		onclose={() => (abhaken = null)}
+	/>
 </div>

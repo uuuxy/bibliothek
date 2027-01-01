@@ -61,7 +61,9 @@
 		<div class="space-y-4">
 			{@render children()}
 		</div>
-		<div class="flex justify-end gap-2">
+		<!-- Passen sie nicht nebeneinander, steht die Aktion oben (M3, Dialogs: „Stacked buttons accommodate
+		     longer button text … Confirming actions appear above dismissive actions.“). -->
+		<div class="flex flex-wrap-reverse justify-end gap-2">
 			<Button type="button" variant="ghost" onclick={onclose}>Abbrechen</Button>
 			<Button type="submit" disabled={gesperrt}>{aktion}</Button>
 		</div>

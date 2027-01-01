@@ -184,6 +184,14 @@ describe('mehrfachauswahl: Strg/Cmd+A wählt alle', () => {
 		expect([a.gewaehlt.size, b.gewaehlt.size]).toEqual([0, 5]);
 	});
 
+	it('übergeht eine verborgene Liste', () => {
+		const a = liste();
+		const b = liste();
+		a.el.getClientRects = () => /** @type {DOMRectList} */ (/** @type {unknown} */ ([]));
+		expect(strgA()).toBe(true);
+		expect([a.gewaehlt.size, b.gewaehlt.size]).toEqual([0, 5]);
+	});
+
 	it('meint bei offenem Dialog nur die Liste in ihm', () => {
 		const seite = liste();
 		const dialog = document.createElement('div');
@@ -194,5 +202,17 @@ describe('mehrfachauswahl: Strg/Cmd+A wählt alle', () => {
 		dialog.append(imDialog.el);
 		strgA();
 		expect([seite.gewaehlt.size, imDialog.gewaehlt.size]).toEqual([0, 5]);
+	});
+
+	// Ein Fenster, das aus einer Zeile aufgeht, steht oft im Element der Liste; verdeckt ist sie trotzdem.
+	it('lässt die Liste in Ruhe, aus der der offene Dialog stammt', () => {
+		const seite = liste();
+		const dialog = document.createElement('div');
+		dialog.setAttribute('aria-modal', 'true');
+		const knopf = dialog.appendChild(document.createElement('button'));
+		seite.el.append(dialog);
+		knopf.focus();
+		strgA(knopf);
+		expect(seite.gewaehlt.size).toBe(0);
 	});
 });

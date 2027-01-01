@@ -4,6 +4,7 @@ import AnliegenListe from './AnliegenListe.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { druckeListe, druckeZettel } from '../../utils/listenDruck.js';
 
 vi.mock('../../apiFetch.js', () => ({
@@ -216,79 +217,158 @@ describe('AnliegenListe: das Buch der Meldung', () => {
 	});
 });
 
-// Beim Abhaken schreibt die Bibliothek der Lehrkraft eine Notiz (NotizZeile); sie geht mit der Mail
-// hinaus. Die Zeile steht unter der Meldung, zu der sie gehört.
+// Beim Abhaken schreibt die Bibliothek der Lehrkraft eine Notiz; sie geht mit der Mail hinaus. Was das
+// Fenster selbst tut, prüft NotizDialog.test.js.
 describe('AnliegenListe: Abhaken mit Notiz', () => {
-	const ZEILEN = ['Markl Biologie 2', 'Natura 7'].map((titel_text, i) => ({
+	const ZEILEN = [
+		['meldung', 'Markl Biologie 2', 'Seiten fehlen'],
+		['meldung', 'Natura 7', ''],
+		['wunsch', 'Lambacher 7', '']
+	].map(([art, titel_text, kommentar], i) => ({
 		id: `m${i}`,
-		art: 'meldung',
+		art,
 		titel_text,
+		kommentar,
 		klasse: '8G3',
+		von: 'A. Beispiel',
 		erstellt_am: '2026-12-01T08:00:00Z'
 	}));
-	/** @type {(wert: any) => void} */
-	let antworte = () => {};
+	const FELD = 'Notiz für die Mail an die Lehrkraft';
+	/** Was der Server zurzeit an offenen Meldungen nennt. */
+	let offen = ZEILEN;
 
-	async function liste() {
-		authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
+	/** @param {any} antwort */
+	async function liste(antwort) {
+		offen = ZEILEN;
+		bestaetigungStore.antworten(null);
+		vi.mocked(snackbars.addToast).mockReset();
 		vi.mocked(apiFetch).mockReset();
 		vi.mocked(apiFetch).mockImplementation(
 			/** @type {any} */ (
-				(/** @type {string} */ url) =>
+				async (/** @type {string} */ url) =>
 					String(url).endsWith('/erledigen')
-						? new Promise((fertig) => (antworte = fertig))
-						: Promise.resolve({ ok: true, status: 200, json: async () => ZEILEN })
+						? antwort
+						: { ok: true, status: 200, json: async () => offen }
 			)
 		);
 		const s = render(AnliegenListe);
-		const [erste] = await s.findAllByRole('button', { name: 'Abhaken' });
-		await fireEvent.click(erste);
-		return s;
+		/** @param {number} i */
+		const abhaken = async (i) =>
+			fireEvent.click((await s.findAllByRole('button', { name: 'Abhaken' }))[i]);
+		const senden = () => fireEvent.click(s.getByRole('button', { name: 'Erledigt & Mail senden' }));
+		return { ...s, abhaken, senden };
 	}
-	const FELD = 'Notiz für die Mail an die Lehrkraft';
+	const erledigt = (/** @type {string} */ mail) => ({
+		ok: true,
+		status: 200,
+		json: async () => ({ mail })
+	});
 
-	it('schickt die Notiz mit, zeigt währenddessen den Ladekreis und nimmt die Zeile heraus', async () => {
-		const s = await liste();
+	it('nennt im Fenster, was die Lehrkraft geschrieben hat, und lässt den Knopf in der Zeile', async () => {
+		const s = await liste(erledigt('versendet'));
+		await s.abhaken(0);
+		const fenster = s.getByRole('dialog', { name: 'Meldung abhaken' });
+		expect(fenster.textContent).toContain(
+			'Markl Biologie 2 · Klasse 8G3 · A. Beispiel\n„Seiten fehlen“'
+		);
+		expect(s.getAllByRole('button', { name: 'Abhaken' })).toHaveLength(3);
+
+		await fireEvent.click(s.getByRole('button', { name: 'Abbrechen' }));
+		await s.abhaken(1);
+		expect(s.getByRole('dialog').textContent).toContain('Natura 7 · Klasse 8G3 · A. Beispiel');
+		expect(s.getByRole('dialog').textContent).not.toContain('„');
+	});
+
+	it('nennt einen Wunsch einen Wunsch', async () => {
+		const s = await liste(erledigt('versendet'));
+		await s.abhaken(2);
+		expect(s.getByRole('dialog', { name: 'Wunsch abhaken' }).textContent).toContain('Lambacher 7');
+	});
+
+	it.each([
+		['versendet', 'Erledigt, die Lehrkraft bekommt eine Mail', 'success'],
+		[
+			'fehlgeschlagen',
+			'Erledigt, aber die Mail an die Lehrkraft konnte nicht versendet werden. Bitte selbst Bescheid geben.',
+			'warning'
+		],
+		['keine_adresse', 'Erledigt, zum Konto ist keine Mail-Adresse hinterlegt', 'warning']
+	])('schickt die Notiz mit und sagt, was aus der Mail wurde: %s', async (mail, text, art) => {
+		const s = await liste(erledigt(mail));
+		await s.abhaken(0);
 		await fireEvent.input(s.getByLabelText(FELD), { target: { value: 'kommt im Januar' } });
-		const senden = s.getByRole('button', { name: 'Erledigt & Mail senden' });
-		await fireEvent.click(senden);
+		await s.senden();
 
+		await waitFor(() => expect(s.queryByText('Markl Biologie 2')).toBeNull());
+		await waitFor(() => expect(s.queryByRole('dialog')).toBeNull());
+		expect(s.getByText('Natura 7')).toBeTruthy();
+		expect(snackbars.addToast).toHaveBeenCalledWith(text, art);
 		const ruf = vi.mocked(apiFetch).mock.calls.find(([url]) => String(url).endsWith('/erledigen'));
 		expect(ruf?.[0]).toBe('/api/anliegen/m0/erledigen');
 		expect(JSON.parse(/** @type {any} */ (ruf?.[1]).body)).toEqual({ notiz: 'kommt im Januar' });
-		expect(senden.textContent).not.toContain('Erledigt');
-		expect(/** @type {HTMLButtonElement} */ (senden).disabled).toBe(true);
-
-		antworte({ ok: true, status: 200, json: async () => ({ mail: 'versendet' }) });
-		await waitFor(() => expect(s.queryByText('Markl Biologie 2')).toBeNull());
-		expect(s.getByText('Natura 7')).toBeTruthy();
+		// Die Zahl am Menüpunkt zählte die Zeile noch mit, die gerade verschwunden ist.
+		expect(apiFetch).toHaveBeenCalledWith('/api/anliegen/anzahl');
 	});
 
-	// Während die eine Meldung hinausgeht, kann die nächste schon geöffnet sein: Ihr Knopf wartet,
-	// zeigt aber keinen Ladekreis, und „Abbrechen" ist nie gesperrt.
-	it('sperrt an der nächsten Zeile das Senden, nicht das Abbrechen', async () => {
-		const s = await liste();
-		await fireEvent.click(s.getByRole('button', { name: 'Erledigt & Mail senden' }));
-		await fireEvent.click(s.getByRole('button', { name: 'Abhaken' }));
-
-		const senden = /** @type {HTMLButtonElement} */ (
-			s.getByRole('button', { name: 'Erledigt & Mail senden' })
-		);
-		expect(senden.disabled).toBe(true);
-		await fireEvent.click(s.getByRole('button', { name: 'Abbrechen' }));
-		expect(s.queryByLabelText(FELD)).toBeNull();
+	// Mit der Zeile verschwindet der Knopf, der den Fokus zurückbekäme; die nächste Tab-Taste begönne sonst
+	// vor der Navigation.
+	it('gibt den Fokus nach dem Abhaken an den Anfang des Inhalts', async () => {
+		const anfang = document.createElement('main');
+		anfang.id = 'hauptinhalt';
+		anfang.tabIndex = -1;
+		document.body.append(anfang);
+		try {
+			const s = await liste(erledigt('versendet'));
+			const [knopf] = await s.findAllByRole('button', { name: 'Abhaken' });
+			knopf.focus();
+			await fireEvent.click(knopf);
+			await waitFor(() => expect(document.activeElement).toBe(s.getByLabelText(FELD)));
+			await s.senden();
+			await waitFor(() => expect(document.activeElement).toBe(anfang));
+		} finally {
+			anfang.remove();
+		}
 	});
 
-	it('beginnt jede Zeile mit leerer Notiz und lässt höchstens 500 Zeichen zu', async () => {
-		const s = await liste();
-		const feld = /** @type {HTMLInputElement} */ (s.getByLabelText(FELD));
-		expect(feld.maxLength).toBe(500);
-		expect(feld.placeholder).toBe(FELD);
-		await fireEvent.input(feld, { target: { value: 'für die erste' } });
-		await fireEvent.click(s.getByRole('button', { name: 'Abbrechen' }));
-		const knoepfe = s.getAllByRole('button', { name: 'Abhaken' });
-		await fireEvent.click(knoepfe[1]);
-		expect(/** @type {HTMLInputElement} */ (s.getByLabelText(FELD)).value).toBe('');
+	// Die Liste lädt alle 30 Sekunden nach. Was jemand gerade schreibt, darf dabei nicht verschwinden; dass
+	// ein anderer Platz schneller war, sagt das Absenden.
+	it('behält das Fenster, wenn ein anderer Platz die Meldung inzwischen erledigt', async () => {
+		vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+		try {
+			const s = await liste({ ok: false, status: 404, json: async () => ({}) });
+			await s.abhaken(0);
+			await fireEvent.input(s.getByLabelText(FELD), { target: { value: 'kommt im Januar' } });
+			offen = ZEILEN.slice(1);
+			vi.advanceTimersByTime(30_000);
+			await waitFor(() => expect(s.getAllByRole('button', { name: 'Abhaken' })).toHaveLength(2));
+			expect(/** @type {HTMLInputElement} */ (s.getByLabelText(FELD)).value).toBe(
+				'kommt im Januar'
+			);
+
+			await s.senden();
+			await waitFor(() => expect(s.queryByRole('dialog')).toBeNull());
+			expect(snackbars.addToast).toHaveBeenCalledTimes(1);
+			expect(snackbars.addToast).toHaveBeenCalledWith('Meldung war bereits erledigt', 'success');
+			expect(bestaetigungStore.anfrage).toBeNull();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('lässt die Meldung stehen, wenn der Server ablehnt', async () => {
+		const s = await liste({
+			ok: false,
+			status: 503,
+			text: async () => JSON.stringify({ error: 'Datenbank nicht erreichbar' })
+		});
+		await s.abhaken(0);
+		await s.senden();
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht abgehakt'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Datenbank nicht erreichbar');
+		expect(s.getAllByRole('button', { name: 'Abhaken' })).toHaveLength(3);
+		expect(s.getByRole('dialog', { name: 'Meldung abhaken' })).toBeTruthy();
+		expect(snackbars.addToast).not.toHaveBeenCalled();
+		bestaetigungStore.antworten(null);
 	});
 });
 

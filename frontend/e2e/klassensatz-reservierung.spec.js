@@ -29,22 +29,34 @@ test('Klassensatz-Reservierung "erledigen"', async ({ page }) => {
 	await expect(page.getByText(`k8b${s}`).first()).toBeVisible();
 	await expect(page.getByText('25').first()).toBeVisible();
 
-	// 5. Klassensatz bereitstellen
+	// 5. Klassensatz bereitstellen, hier ganz mit der Tastatur: Das Fenster wartet im Feld, und
+	//    Escape schließt nur das Fenster. Der Router spränge sonst mit demselben Tastendruck an die
+	//    Theke.
 	const reservierungZeile = page
 		.locator('li')
 		.filter({ hasText: `E2E Klassensatz Buch ${s}` })
 		.first();
-	await reservierungZeile.getByRole('button', { name: 'Bereitstellen' }).click();
+	const bereitstellen = reservierungZeile.getByRole('button', { name: 'Bereitstellen' });
+	const fenster = page.getByRole('dialog', { name: 'Klassensatz bereitstellen' });
+	const notizFeld = fenster.getByLabel('Notiz für die Bereit-Mail an die Lehrkraft');
+	await bereitstellen.focus();
+	await page.keyboard.press('Enter');
+	await expect(notizFeld).toBeFocused();
+	await page.keyboard.press('Escape');
+	await expect(fenster).toHaveCount(0);
+	await expect(bereitstellen).toBeFocused();
 
-	// Notizzeile (Migration 088): steht als eigenes <li> unter der Zeile, daher über die
-	// Seite gesucht, nicht in reservierungZeile.
-	const notizFeld = page.getByLabel('Notiz für die Bereit-Mail an die Lehrkraft');
+	await page.keyboard.press('Enter');
+	await expect(notizFeld).toBeFocused();
+	await expect(fenster).toContainText('„E2E Test Notiz“');
 	await notizFeld.fill('24 von 25, eines fehlt noch');
-	await page.getByRole('button', { name: 'Bereitstellen & Mail senden' }).click();
+	await page.keyboard.press('Enter');
 
 	// 6. Verifikation: Die Reservierung verlässt die offene Liste — sichtbar bleibt sie
 	//    (in „Zuletzt bereitgestellt", Schritt 7), aber ohne Knopf „Bereitstellen“.
-	await expect(reservierungZeile.getByRole('button', { name: 'Bereitstellen' })).toHaveCount(0);
+	await expect(bereitstellen).toHaveCount(0);
+	// Mit der Zeile ist der Knopf weg, der den Fokus zurückbekäme: Er steht am Anfang des Inhalts.
+	await expect(page.locator('#hauptinhalt')).toBeFocused();
 	await expect
 		.poll(() =>
 			querySQL(`SELECT erledigt_notiz FROM klassensatz_reservierungen WHERE klasse = 'k8b${s}'`)

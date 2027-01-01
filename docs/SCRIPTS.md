@@ -636,7 +636,8 @@ python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/componen
   Schadensersatz, Zugangsbuch, die Ausleihen der Akte, `bildschirm`, `renner`, `abschliessen` und
   `titelloeschen` zeigen, was frühere Aufnahmen anlegen.
   Dann `alles.sh` fahren und nur die geänderten Karten übernehmen, mit ihren Namen als drittem
-  Argument von `uebernimm.py` (`papierkorb,zugangsbuch`). `abhaken` und `bestellen` sind dagegen
+  Argument von `uebernimm.py` (`papierkorb,zugangsbuch`); für `abschliessen` genügen davor
+  `a1.mjs reservieren` und `a1.mjs problem`. `abhaken` und `bestellen` sind dagegen
   einzeln an frischer Instanz aufgenommen, in der vollen Reihe steht dort eine Meldung mehr. Was gleich geblieben ist, kommt mit
   derselben Fassung von Pillow Byte für Byte gleich heraus; `git status` nennt danach genau die
   geänderten Bilder. Eine neue Aufnahme überschreibt die Karte in `felder.json` ganz. Was dort von Hand stand (welche

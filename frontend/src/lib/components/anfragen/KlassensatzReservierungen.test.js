@@ -3,6 +3,7 @@ import { render, fireEvent, waitFor, within } from '@testing-library/svelte';
 import KlassensatzReservierungen from './KlassensatzReservierungen.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { druckeListe } from '../../utils/listenDruck.js';
 
@@ -55,7 +56,7 @@ describe('KlassensatzReservierungen', () => {
 });
 
 // Beim Bereitstellen schickt der Server die Bereit-Mail. Scheitert sie, muss die Theke es erfahren,
-// sonst wartet die Lehrkraft vergeblich. Die Rückfrage zur Zeile schließt sich auf jedem Weg.
+// sonst wartet die Lehrkraft vergeblich. Gefragt wird in einem Fenster (NotizDialog.test.js).
 describe('KlassensatzReservierungen: Bereitstellen', () => {
 	const ZEILE = {
 		id: 'r1',
@@ -82,26 +83,66 @@ describe('KlassensatzReservierungen: Bereitstellen', () => {
 		const screen = render(KlassensatzReservierungen);
 		await fireEvent.click(await screen.findByRole('button', { name: 'Bereitstellen' }));
 		await fireEvent.click(screen.getByRole('button', { name: /Bereitstellen & Mail senden/ }));
-		await waitFor(() => expect(snackbars.addToast).toHaveBeenCalled());
 		return screen;
 	}
+	const fensterZu = (/** @type {import('@testing-library/svelte').RenderResult<any>} */ screen) =>
+		waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
-	it('warnt, wenn die Bereit-Mail nicht rausging', async () => {
-		await schliesseAb({ ok: true, status: 200, json: async () => ({ mail: 'fehlgeschlagen' }) });
-		expect(snackbars.addToast).toHaveBeenCalledWith(
-			expect.stringContaining('Bereit-Mail konnte nicht versendet werden'),
-			'warning'
-		);
+	it.each([
+		['fehlgeschlagen', 'Bereit-Mail konnte nicht versendet werden'],
+		['keine_adresse', 'Zum Konto ist keine Mail-Adresse hinterlegt']
+	])('warnt, wenn die Bereit-Mail nicht rausging: %s', async (mail, text) => {
+		const screen = await schliesseAb({ ok: true, status: 200, json: async () => ({ mail }) });
+		await fensterZu(screen);
+		expect(snackbars.addToast).toHaveBeenCalledWith(expect.stringContaining(text), 'warning');
 	});
 
-	it('meldet Erfolg, wenn die Mail rausging, und schließt die Rückfrage', async () => {
+	// Das Fenster verdeckt die Zeile: Für „24 von 25“ muss darin stehen, wie viele gewünscht und da sind.
+	it.each([
+		['mit Notiz', 'bitte bis Montag', '25 Exemplare · 30 verfügbar · „bitte bis Montag“'],
+		['ohne Notiz', '', '25 Exemplare · 30 verfügbar']
+	])('nennt im Fenster die Reservierung: %s', async (_, notiz, zweiteZeile) => {
+		vi.mocked(apiFetch).mockReset();
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({
+				ok: true,
+				status: 200,
+				json: async () => [{ ...ZEILE, angefordert_von: 'A. Beispiel', notiz }]
+			})
+		);
+		const screen = render(KlassensatzReservierungen);
+		await fireEvent.click(await screen.findByRole('button', { name: 'Bereitstellen' }));
+		const fenster = screen.getByRole('dialog', { name: 'Klassensatz bereitstellen' });
+		expect(fenster.querySelector('p')?.textContent).toBe(
+			`Natura 7 · Klasse 07A · A. Beispiel\n${zweiteZeile}`
+		);
+		expect(screen.getByRole('button', { name: 'Bereitstellen' })).toBeTruthy();
+	});
+
+	it('lässt die Reservierung stehen, wenn der Server ablehnt', async () => {
+		bestaetigungStore.antworten(null);
+		const screen = await schliesseAb({
+			ok: false,
+			status: 503,
+			text: async () => JSON.stringify({ error: 'Datenbank nicht erreichbar' })
+		});
+		await waitFor(() => expect(bestaetigungStore.anfrage?.titel).toBe('Nicht bereitgestellt'));
+		expect(bestaetigungStore.anfrage?.text).toBe('Datenbank nicht erreichbar');
+		expect(screen.getByRole('dialog', { name: 'Klassensatz bereitstellen' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Bereitstellen' })).toBeTruthy();
+		expect(snackbars.addToast).not.toHaveBeenCalled();
+		bestaetigungStore.antworten(null);
+	});
+
+	it('meldet Erfolg, wenn die Mail rausging, und schließt das Fenster', async () => {
 		const screen = await schliesseAb({
 			ok: true,
 			status: 200,
 			json: async () => ({ mail: 'versendet' })
 		});
+		await fensterZu(screen);
 		expect(snackbars.addToast).toHaveBeenCalledWith('Klassensatz bereitgestellt', 'success');
-		expect(screen.queryByRole('button', { name: /Bereitstellen & Mail senden/ })).toBeNull();
+		expect(apiFetch).toHaveBeenCalledWith('/api/reservierungen/klassensatz/anzahl');
 	});
 
 	// Die Notiz steht in der Bereit-Mail und danach in „Zuletzt bereitgestellt".
@@ -195,18 +236,19 @@ describe('KlassensatzReservierungen: Bereitstellen', () => {
 		expect(within(zweite).getByText('nur 9 frei nach 11t4')).toBeTruthy();
 	});
 
-	it('schließt die Rückfrage auch, wenn jemand anderes schon bereitgestellt hat', async () => {
+	it('schließt das Fenster auch, wenn jemand anderes schon bereitgestellt hat', async () => {
 		const screen = await schliesseAb({ ok: false, status: 404, json: async () => ({}) });
+		await fensterZu(screen);
 		expect(snackbars.addToast).toHaveBeenCalledWith(
 			'Der Klassensatz war schon bereitgestellt',
 			'success'
 		);
-		expect(screen.queryByRole('button', { name: /Bereitstellen & Mail senden/ })).toBeNull();
+		expect(screen.queryByText('Natura 7')).toBeNull();
 		// Die Zahl am Menüpunkt zählte die Zeile noch mit, die gerade verschwunden ist.
 		expect(apiFetch).toHaveBeenCalledWith('/api/reservierungen/klassensatz/anzahl');
 	});
 
-	it('schließt die Rückfrage mit „Abbrechen“, ohne etwas zu schicken', async () => {
+	it('schließt das Fenster mit „Abbrechen“, ohne etwas zu schicken', async () => {
 		vi.mocked(apiFetch).mockReset();
 		vi.mocked(apiFetch).mockResolvedValue(
 			/** @type {any} */ ({ ok: true, status: 200, json: async () => [ZEILE] })
@@ -221,12 +263,12 @@ describe('KlassensatzReservierungen: Bereitstellen', () => {
 		).toEqual([]);
 	});
 
-	// Während die Antwort zur ersten Zeile unterwegs ist, kann schon die zweite gefragt sein. Die
-	// späte Antwort schließt nur die Rückfrage ihrer eigenen Zeile.
+	// Während die Antwort zur ersten Zeile unterwegs ist, kann das Fenster schon zur zweiten offen sein.
+	// Die späte Antwort schließt nur das ihrer eigenen Zeile.
 	it.each([
 		['Erfolg', { ok: true, status: 200, json: async () => ({ mail: 'versendet' }) }],
 		['schon bereitgestellt', { ok: false, status: 404, json: async () => ({}) }]
-	])('lässt die Rückfrage einer anderen Zeile stehen: %s', async (_, antwort) => {
+	])('lässt das Fenster einer anderen Zeile stehen: %s', async (_, antwort) => {
 		/** @type {(wert: any) => void} */
 		let antworte = () => {};
 		vi.mocked(snackbars.addToast).mockReset();
@@ -247,6 +289,7 @@ describe('KlassensatzReservierungen: Bereitstellen', () => {
 		const [erste] = await screen.findAllByRole('button', { name: 'Bereitstellen' });
 		await fireEvent.click(erste);
 		await fireEvent.click(screen.getByRole('button', { name: /Bereitstellen & Mail senden/ }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
 
 		const buttons = screen.getAllByRole('button', { name: 'Bereitstellen' });
 		await fireEvent.click(buttons[buttons.length - 1]);
@@ -259,7 +302,13 @@ describe('KlassensatzReservierungen: Bereitstellen', () => {
 		antworte(antwort);
 
 		await waitFor(() => expect(snackbars.addToast).toHaveBeenCalled());
-		expect(screen.getByRole('button', { name: /Bereitstellen & Mail senden/ })).toBeTruthy();
+		expect(screen.getByRole('dialog').textContent).toContain('Klasse 08B');
+		await waitFor(() =>
+			expect(
+				screen.getByRole('button', { name: /Bereitstellen & Mail senden/ }),
+				'danach ist sie an der Reihe'
+			).toHaveProperty('disabled', false)
+		);
 	});
 });
 

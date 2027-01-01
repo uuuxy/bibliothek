@@ -345,7 +345,8 @@ keine Zahl.
   (`utils/klassensatzSchlange.js`); die Antwort auf eine neue Reservierung nennt, wer beim
   Speichern davor stand (`davor`): Wer reserviert hat, nachdem das Portal die Warteschlange geladen
   hat, steht so trotzdem in der Bestätigung.
-  „Bereitstellen“ (Recht `handle_requests`, wie die Liste selbst) beendet den Vorgang nach der physischen Übergabe — die Ausleihe selbst
+  „Bereitstellen“ (Recht `handle_requests`, wie die Liste selbst) fragt im Fenster nach einer Notiz für
+  die Bereit-Mail (wie „Abhaken“, §4.4) und beendet den Vorgang nach der physischen Übergabe — die Ausleihe selbst
   läuft über die normalen Wege (Theke je Schüler oder Lehrer-Handapparat).
   „Liste drucken" druckt die offenen Reservierungen in derselben Reihenfolge, je Zeile ein
   Kästchen zum Abhaken mit dem Stift.
@@ -426,7 +427,9 @@ Bewusst schlank, kein Ticketsystem (entschieden am 18.08.2026):
 - Die Bibliothek arbeitet die Liste unter Anfragen → Meldungen in
   Ruhe ab: Meldungen stehen über den Wünschen, je die ältesten zuerst. **Abhaken**
   (Recht `handle_reports`, wie die Liste selbst) schließt das Anliegen und schickt der Lehrkraft automatisch eine Mail — mit der
-  optionalen Notiz („bestellt, kommt Anfang September"). Ein Doppelklick von zwei
+  optionalen Notiz („bestellt, kommt Anfang September"). Nach der Notiz fragt ein kleines Fenster
+  (`anfragen/NotizDialog`); es nennt Buch, Klasse, Lehrkraft und ihren Text, denn es verdeckt die Zeile.
+  Scheitert das Absenden, bleibt es mit der Notiz offen. Ein Doppelklick von zwei
   Arbeitsplätzen löst keine zweite Mail aus (gleiches Muster wie die
   Klassensatz-Bereit-Mail).
 - Die Lehrkraft sieht ihre Meldungen samt Status und Erledigungs-Notiz im Portal, unter der

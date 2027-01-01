@@ -33,12 +33,13 @@ const sichtbar = (liste) => liste.isConnected && liste.getClientRects().length >
  * Dialog nur in ihm. Bei zwei Kandidaten keine, dann bleibt es beim Browser.
  */
 function gemeinteListe() {
-	const offen = [...listen].filter(sichtbar);
-	const mitFokus = offen.find((l) => l.contains(document.activeElement));
-	if (mitFokus) return mitFokus;
+	// Vor dem Fokus: Das Fenster einer Zeile steht im Element der Liste, und die ist dahinter verdeckt.
 	const offenerDialog = [...document.querySelectorAll('[aria-modal="true"]')].at(-1);
-	const kandidaten = offenerDialog ? offen.filter((l) => offenerDialog.contains(l)) : offen;
-	return kandidaten.length === 1 ? kandidaten[0] : null;
+	const kandidaten = [...listen].filter(
+		(l) => sichtbar(l) && (!offenerDialog || offenerDialog.contains(l))
+	);
+	const mitFokus = kandidaten.find((l) => l.contains(document.activeElement));
+	return mitFokus ?? (kandidaten.length === 1 ? kandidaten[0] : null);
 }
 
 /**

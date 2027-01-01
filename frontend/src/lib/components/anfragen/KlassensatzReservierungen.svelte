@@ -3,10 +3,10 @@
      PUT /api/reservierungen/klassensatz/{id}/erledigen bereitgestellt. Reservieren sperrt
      keinen Bestand (Warteschlangen-Modell): Die Liste ist die Reihenfolge, und der Chip
      zieht wie das Portal die Reservierungen desselben Titels davor ab
-     (utils/klassensatzSchlange.js). Flaches Edge-to-Edge-Listen-Design, kein Modal.
+     (utils/klassensatzSchlange.js). Flaches Edge-to-Edge-Listen-Design.
 
-     Die Theke kann beim Bereitstellen eine Notiz für die Bereit-Mail schreiben, dasselbe
-     Muster wie AnliegenListe: „24 von 30, Rest bei der 8a" steht sonst in keiner Mail. -->
+     „Bereitstellen“ fragt im Fenster nach einer Notiz für die Bereit-Mail, wie „Abhaken“ in
+     AnliegenListe (NotizDialog). -->
 <script>
 	import { onMount } from 'svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
@@ -14,13 +14,13 @@
 	import { erzeugeKlassensatzListe } from './klassensatzListe.svelte.js';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
-	import { fehlertext } from '../../utils/fehlertext.js';
 	import Button from '../ui/Button.svelte';
 	import BuchZeile from '../ui/BuchZeile.svelte';
 	import KlassensatzErledigte from './KlassensatzErledigte.svelte';
-	import NotizZeile from './NotizZeile.svelte';
+	import NotizDialog from './NotizDialog.svelte';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import Icon from '../ui/Icon.svelte';
+	import { anzahlText, verbindeAngaben } from '../../utils/format.js';
 	import { hatRecht } from '../../menue.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { KLASSENSATZ_DRUCK } from '../../utils/klassensatzDruck.js';
@@ -40,78 +40,65 @@
 	const vorgaenger = $derived(vorgaengerJeReservierung(reservierungen.offene));
 	// Auf das Blatt kommt, was die Liste zeigt, in ihrer Reihenfolge; abgehakt wird mit dem Stift.
 	const druck = erzeugeDruckAuswahl(() => reservierungen.offene, KLASSENSATZ_DRUCK);
-	/** @type {string | null} */
-	let confirmingId = $state(null);
-	/** @type {string | null} */
-	let completingId = $state(null);
-	let notiz = $state('');
+	/** Die Reservierung im Fenster hinter „Bereitstellen“; null = zu. @type {KlassensatzReservierung | null} */
+	let bereitstellen = $state(null);
 
 	onMount(reservierungen.laden);
 
-	/** @param {string} id */
-	function requestConfirm(id) {
-		confirmingId = id;
-		notiz = '';
-	}
+	/** Das Fenster verdeckt die Zeile, auf die es antwortet. @param {KlassensatzReservierung} r */
+	const inWorten = (r) =>
+		[
+			verbindeAngaben(r.titel_name, `Klasse ${r.klasse}`, r.angefordert_von),
+			verbindeAngaben(
+				anzahlText(r.anzahl, 'Exemplar', 'Exemplare'),
+				verfuegbarChip(r, vorgaenger.get(r.id) ?? [])?.text,
+				r.notiz && `„${r.notiz}“`
+			)
+		].join('\n');
 
-	function cancelConfirm() {
-		confirmingId = null;
-	}
-
-	/** @param {string} id */
-	async function completeReservierung(id) {
-		if (completingId) return;
-		completingId = id;
-		const notizText = notiz.trim();
-		try {
-			const res = await apiFetch(`/api/reservierungen/klassensatz/${id}/erledigen`, {
-				method: 'PUT',
-				// Der Server verschickt dabei die Mail an die Lehrkraft.
-				timeoutMs: FRIST_MAILVERSAND_MS,
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ notiz })
-			});
-			if (res.status === 404) {
-				// Bereits anderweitig erledigt (z. B. zweiter Admin) — lokal genauso entfernen
-				reservierungen.entferne(id);
-				if (confirmingId === id) confirmingId = null;
-				uiStore.fetchPendingReservierungen();
-				snackbars.addToast('Der Klassensatz war schon bereitgestellt', 'success');
-				return;
-			}
-			if (!res.ok)
-				throw new Error(await leseApiFehler(res, 'Klassensatz konnte nicht bereitgestellt werden'));
-			// Kein Reload: Die Zeile wandert lokal samt Notiz in „Zuletzt bereitgestellt".
-			// Vorher wurde sie entfernt — die Zusage war bis zum nächsten Laden unauffindbar.
-			const heute = new Date().toLocaleDateString('de-DE', { dateStyle: 'medium' });
-			reservierungen.stelleBereit(id, {
-				erledigt: true,
-				erledigt_notiz: notizText,
-				erledigt_am: heute
-			});
-			if (confirmingId === id) confirmingId = null;
-			// Der Server meldet, ob die Bereit-Mail wirklich raus ist — ein Mail-Ausfall
-			// war vorher nur eine Server-Logzeile, die Lehrkraft wartete vergeblich.
-			const mail = (await res.json().catch(() => null))?.mail;
-			if (mail === 'fehlgeschlagen') {
-				snackbars.addToast(
-					'Bereitgestellt, aber die Bereit-Mail konnte nicht versendet werden. Bitte die Lehrkraft selbst benachrichtigen.',
-					'warning'
-				);
-			} else if (mail === 'keine_adresse') {
-				snackbars.addToast(
-					'Bereitgestellt. Zum Konto ist keine Mail-Adresse hinterlegt, bitte die Lehrkraft selbst benachrichtigen.',
-					'warning'
-				);
-			} else {
-				snackbars.addToast('Klassensatz bereitgestellt', 'success');
-			}
+	/** Liefert den Grund, wenn der Server ablehnt. @param {KlassensatzReservierung} r @param {string} notiz */
+	async function stelleBereit({ id }, notiz) {
+		const res = await apiFetch(`/api/reservierungen/klassensatz/${id}/erledigen`, {
+			method: 'PUT',
+			// Der Server verschickt dabei die Mail an die Lehrkraft.
+			timeoutMs: FRIST_MAILVERSAND_MS,
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ notiz })
+		});
+		if (res.status === 404) {
+			// Bereits anderweitig erledigt (z. B. zweiter Admin) — lokal genauso entfernen
+			reservierungen.entferne(id);
 			uiStore.fetchPendingReservierungen();
-		} catch (err) {
-			snackbars.addToast(fehlertext(err), 'error');
-		} finally {
-			completingId = null;
+			snackbars.addToast('Der Klassensatz war schon bereitgestellt', 'success');
+			return '';
 		}
+		if (!res.ok) return leseApiFehler(res, 'Klassensatz konnte nicht bereitgestellt werden');
+		// Kein Reload: Die Zeile wandert lokal samt Notiz in „Zuletzt bereitgestellt“, sonst wäre
+		// die Zusage bis zum nächsten Laden unauffindbar.
+		const heute = new Date().toLocaleDateString('de-DE', { dateStyle: 'medium' });
+		reservierungen.stelleBereit(id, {
+			erledigt: true,
+			erledigt_notiz: notiz.trim(),
+			erledigt_am: heute
+		});
+		// Der Server meldet, ob die Bereit-Mail wirklich raus ist; ohne sie wartete die Lehrkraft
+		// vergeblich.
+		const mail = (await res.json().catch(() => null))?.mail;
+		if (mail === 'fehlgeschlagen') {
+			snackbars.addToast(
+				'Bereitgestellt, aber die Bereit-Mail konnte nicht versendet werden. Bitte die Lehrkraft selbst benachrichtigen.',
+				'warning'
+			);
+		} else if (mail === 'keine_adresse') {
+			snackbars.addToast(
+				'Bereitgestellt. Zum Konto ist keine Mail-Adresse hinterlegt, bitte die Lehrkraft selbst benachrichtigen.',
+				'warning'
+			);
+		} else {
+			snackbars.addToast('Klassensatz bereitgestellt', 'success');
+		}
+		uiStore.fetchPendingReservierungen();
+		return '';
 	}
 </script>
 
@@ -128,33 +115,20 @@
 		chip={verfuegbarChip(r, vorgaenger.get(r.id) ?? [])}
 	>
 		{#snippet aktion()}
-			{#if confirmingId !== r.id}
-				{#if darfErledigen}
-					<Button variant="tonal" onclick={() => requestConfirm(r.id)}>
-						<Icon name="check" />
-						Bereitstellen
-					</Button>
-				{/if}
+			{#if darfErledigen}
+				<Button variant="tonal" onclick={() => (bereitstellen = r)}>
+					<Icon name="check" />
+					Bereitstellen
+				</Button>
 			{/if}
 		{/snippet}
 	</BuchZeile>
-	{#if confirmingId === r.id}
-		<NotizZeile
-			bind:notiz
-			etikett="Notiz für die Bereit-Mail an die Lehrkraft"
-			knopf="Bereitstellen & Mail senden"
-			laeuft={completingId === r.id}
-			gesperrt={completingId !== null}
-			onsenden={() => completeReservierung(r.id)}
-			onabbrechen={cancelConfirm}
-		/>
-	{/if}
 {/snippet}
 
 <div class="space-y-6">
 	<div class="flex flex-wrap items-start justify-between gap-3">
 		<!-- Der Reiter nennt die Seite schon, wie in Meldungen; was der Knopf „Bereitstellen“ tut, sagt
-		     die Zeile, die er öffnet. -->
+		     das Fenster, das er öffnet. -->
 		<h2 class="sr-only">Klassensätze</h2>
 		<p class="min-w-0 flex-1 text-sm text-on-surface-variant">
 			Von Lehrkräften angefragte Klassensätze, die älteste zuerst
@@ -196,4 +170,14 @@
 
 	<KlassensatzErledigte erledigte={reservierungen.liste.filter((r) => r.erledigt)} />
 	<ZettelLeiste {druck} beschriftung="Aktionen für die ausgewählten Reservierungen" />
+	<NotizDialog
+		zeile={bereitstellen}
+		titel="Klassensatz bereitstellen"
+		wozu={bereitstellen ? inWorten(bereitstellen) : ''}
+		etikett="Notiz für die Bereit-Mail an die Lehrkraft"
+		aktion="Bereitstellen & Mail senden"
+		gescheitert="Nicht bereitgestellt"
+		onsenden={stelleBereit}
+		onclose={() => (bereitstellen = null)}
+	/>
 </div>

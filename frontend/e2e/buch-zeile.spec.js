@@ -57,9 +57,14 @@ test.describe.serial('Listenzeile mit Buch', () => {
 		return { ...z, rechts: z.rechts - rand };
 	}
 
-	for (const { name, reiter, aktion } of [
-		{ name: 'Reservierung', reiter: /^Klassensätze/, aktion: 'Bereitstellen' },
-		{ name: 'Meldung', reiter: /^Meldungen/, aktion: 'Abhaken' }
+	for (const { name, reiter, aktion, fenster } of [
+		{
+			name: 'Reservierung',
+			reiter: /^Klassensätze/,
+			aktion: 'Bereitstellen',
+			fenster: 'Klassensatz bereitstellen'
+		},
+		{ name: 'Meldung', reiter: /^Meldungen/, aktion: 'Abhaken', fenster: 'Meldung abhaken' }
 	]) {
 		/** @param {import('@playwright/test').Page} page @param {number} width */
 		async function liste(page, width) {
@@ -75,12 +80,12 @@ test.describe.serial('Listenzeile mit Buch', () => {
 				titel: li.getByText(TITEL, { exact: true }),
 				bild: li.getByRole('button', { name: /^Cover von/ }),
 				knopf: li.getByRole('button', { name: aktion }),
-				feld: page.getByRole('textbox', { name: /^Notiz für die .*Mail an die Lehrkraft$/ })
+				fenster: page.getByRole('dialog', { name: fenster })
 			};
 		}
 
 		test(`${name}, breit: Cover, Text und Knopf in einer Zeile`, async ({ page }) => {
-			const { titel, bild, knopf, feld } = await liste(page, 1280);
+			const { li, titel, bild, knopf, fenster } = await liste(page, 1280);
 			const [t, b, k] = [await lage(titel), await lage(bild), await lage(knopf)];
 			expect(t.x, 'der Text steht rechts vom Cover').toBeGreaterThan(b.rechts);
 			expect(k.x, 'der Knopf steht rechts vom Text').toBeGreaterThan(t.rechts);
@@ -89,15 +94,21 @@ test.describe.serial('Listenzeile mit Buch', () => {
 				'der Knopf steht auf der Höhe des Covers, auch an einer hohen Zeile'
 			).toBeLessThanOrEqual(1);
 
-			// Die Notizzeile gehört zu ihrer Zeile: Das Feld beginnt, wo der Text beginnt.
+			// Das Fenster nennt die Zeile, die es verdeckt; die Liste dahinter rückt nicht.
+			const davor = await lage(li);
 			await knopf.click();
-			expect(Math.abs((await lage(feld)).x - t.x), 'Feld unter dem Text').toBeLessThanOrEqual(1);
+			await expect(fenster).toContainText(`${TITEL} · Klasse k8b${s} · `);
+			expect(await lage(li), 'die Liste bleibt, wie sie war').toEqual(davor);
+			// Strg+A kreuzt nicht die Zeilen dahinter an, auch wenn der Fokus auf einem Knopf steht.
+			await fenster.getByRole('button', { name: 'Abbrechen' }).focus();
+			await page.keyboard.press('ControlOrMeta+a');
+			await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
 		});
 
 		test(`${name}, schmal: Der Knopf steht unter dem Text, nichts ragt hinaus`, async ({
 			page
 		}) => {
-			const { li, titel, bild, knopf, feld } = await liste(page, 390);
+			const { li, titel, bild, knopf, fenster } = await liste(page, 390);
 			const [z, t, b, k] = [
 				await innen(li),
 				await lage(titel),
@@ -112,11 +123,20 @@ test.describe.serial('Listenzeile mit Buch', () => {
 			);
 
 			await knopf.click();
+			const feld = fenster.getByRole('textbox', {
+				name: /^Notiz für die .*Mail an die Lehrkraft$/
+			});
 			expect((await lage(feld)).width, 'das Notizfeld hat Platz').toBeGreaterThan(150);
-			const knopfSenden = page.getByRole('button', { name: /Mail senden$/ });
+			const knopfSenden = fenster.getByRole('button', { name: /Mail senden$/ });
 			const senden = await lage(knopfSenden);
-			expect(senden.rechts, 'das Senden ragt nicht hinaus').toBeLessThanOrEqual(z.rechts + 1);
-			for (const b of [page.getByRole('button', { name: 'Abbrechen' }), knopfSenden])
+			expect(senden.rechts, 'das Senden ragt nicht hinaus').toBeLessThanOrEqual(
+				(await innen(fenster.locator('form'))).rechts + 1
+			);
+			const abbrechen = fenster.getByRole('button', { name: 'Abbrechen' });
+			expect(senden.y, 'zu breit für eine Zeile: das Senden steht oben').toBeLessThanOrEqual(
+				(await lage(abbrechen)).y
+			);
+			for (const b of [abbrechen, knopfSenden])
 				expect(
 					await b.evaluate((el) => el.scrollHeight - el.clientHeight),
 					'der Text des Knopfs steht in einer Zeile'
