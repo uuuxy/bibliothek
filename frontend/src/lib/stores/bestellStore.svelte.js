@@ -7,7 +7,6 @@ import {
 	apiClient,
 	apiGet,
 	apiPost,
-	apiPut,
 	apiDelete,
 	leseApiFehler,
 	FRIST_MAILVERSAND_MS
@@ -23,6 +22,9 @@ import { bestellMeldung, topfSatz } from '../components/bestellungen/bestellMeld
 /** @typedef {{ id: string, name: string, email: string, customerNumber: string, ist_hauptlieferant?: boolean, kundennummer_schultraeger?: string, nachlass_land?: number, nachlass_schultraeger?: number, nachlass_je_topf?: Record<string, number> }} Supplier */
 /** @typedef {{ id: string, titel: string, autor: string, isbn: string, verlag: string, cover_url: string, menge: number, preis: number, preis_vorschlag: number, ist_lernmittel: boolean, mittel: Mittel }} CartItem */
 /** @typedef {{ mittel: Mittel, label: string, traeger: string, items: CartItem[], menge: number, summe: number, satz: number | null, netto: number }} Warenkorbgruppe */
+
+/** Warum eine Anfrage scheitert; leer, wenn der Server sie annimmt. @param {Promise<Response>} anfrage */
+const grundAus = (anfrage) => anfrage.then((res) => (res.ok ? '' : leseApiFehler(res)), fehlertext);
 
 class BestellStore {
 	/** @type {Supplier[]} */
@@ -233,28 +235,25 @@ class BestellStore {
 		});
 	}
 
-	/**
-	 * Legt einen Lieferanten an, in den Namen der Anfrage wie beim Ändern (lieferantFormular.js):
-	 * kundennummer_schultraeger ist das zweite Kundenkonto für die Schülerbücherei, leer dieselbe
-	 * Nummer (Migration 109); die beiden Sätze sind Prozent Nachlass je Topf (Migration 212). Ein
-	 * Fehler geht an den Aufrufer, die Meldung zeigt apiFetch: Das Formular behält dann die
-	 * Eingabe (LieferantAnlegen.svelte).
-	 * @param {Omit<Supplier, 'id'>} lieferant
-	 */
+	/** Wirft mit dem Grund, wenn es scheitert: Ihn zeigt das Fenster. @param {Omit<Supplier, 'id'>} lieferant */
 	async addSupplier(lieferant) {
-		if (!lieferant.name || !lieferant.email || !lieferant.customerNumber) return;
-		// Auch nach einem Fehler neu laden: Ging nur die Antwort verloren, steht er schon in der Liste.
-		await apiPost('/api/lieferanten', lieferant).finally(() => this.loadSuppliers());
+		const vorher = this.suppliers.map((s) => s.id);
+		const grund = await grundAus(apiClient.post('/api/lieferanten', lieferant));
+		await this.loadSuppliers();
+		// Ging nur die Antwort verloren, steht er jetzt in der Liste, und ein zweiter Versuch legte
+		// ihn noch einmal an.
+		const neu = this.suppliers.filter((s) => !vorher.includes(s.id));
+		if (grund && !neu.some((s) => s.name === lieferant.name.trim())) throw new Error(grund);
+		snackbars.addToast('Lieferant angelegt', 'success');
 	}
 
 	/**
-	 * Schickt die geänderten Felder eines Lieferanten (lieferantFormular.js). Der Server schreibt
-	 * nur, was der Rumpf nennt. Ein Fehler geht an den Aufrufer wie beim Anlegen; die Zeile
-	 * bleibt dann offen.
+	 * Schickt nur die geänderten Felder, der Server schreibt, was der Rumpf nennt; wirft wie addSupplier.
 	 * @param {string} id @param {Record<string, any>} aenderung
 	 */
 	async editSupplier(id, aenderung) {
-		await apiPut(`/api/lieferanten/${id}`, aenderung);
+		const grund = await grundAus(apiClient.put(`/api/lieferanten/${id}`, aenderung));
+		if (grund) throw new Error(grund);
 		await this.loadSuppliers();
 		snackbars.addToast('Lieferant aktualisiert', 'success');
 	}

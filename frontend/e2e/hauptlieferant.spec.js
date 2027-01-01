@@ -22,7 +22,7 @@ import { uiLogin, querySQL, uniqueSuffix, einstellungsKategorie } from './helper
 async function zuLieferanten(page) {
 	await page.goto('/einstellungen');
 	await einstellungsKategorie(page, 'Lieferanten').click();
-	await page.getByRole('heading', { name: 'Lieferant anlegen' }).waitFor();
+	await page.getByRole('button', { name: 'Lieferant anlegen' }).waitFor();
 }
 
 /** @param {string} name */
@@ -37,15 +37,18 @@ function flagInDB(name) {
  * @param {boolean} alsHaupt
  */
 async function lieferantAnlegen(page, name, s, alsHaupt) {
-	await page.getByLabel('Name').fill(name);
-	await page.getByLabel('E-Mail').fill(`h${s}@example.invalid`);
-	await page.getByLabel('Kundennummer*', { exact: true }).fill(`K-${s}`);
+	await page.getByRole('button', { name: 'Lieferant anlegen' }).click();
+	const fenster = page.getByRole('dialog', { name: 'Lieferant anlegen' });
+	await fenster.getByLabel('Name*', { exact: true }).fill(name);
+	await fenster.getByLabel('E-Mail*', { exact: true }).fill(`h${s}@example.invalid`);
+	await fenster.getByLabel('Kundennummer*', { exact: true }).fill(`K-${s}`);
 	if (alsHaupt) {
 		// Ein Zustand, kein Auswahlpunkt: Die Oberfläche zeigt hier einen M3-Schalter
 		// (role="switch"), kein Häkchen.
-		await page.getByRole('switch', { name: 'Hauptlieferant der Schule' }).click();
+		await fenster.getByRole('switch', { name: 'Hauptlieferant der Schule' }).click();
 	}
-	await page.getByRole('button', { name: 'Lieferanten speichern' }).click();
+	await fenster.getByRole('button', { name: 'Anlegen', exact: true }).click();
+	await expect(fenster).toHaveCount(0);
 }
 
 // Der Testlieferant heisst absichtlich mit "Z": Die Liste kommt sonst mit ORDER BY name,
@@ -76,9 +79,10 @@ test('Hauptlieferant: gespeichert, angezeigt, beim Bestellen vorausgewählt', as
 	//    der Schalter früher immer auf „aus", weil die Bearbeiten-Maske ihn nicht aus dem
 	//    Datensatz übernahm.
 	await zeile.getByRole('button', { name: 'Bearbeiten' }).click();
-	const bearbeiten = page.locator('tr', { hasText: /Speichern/ });
-	await bearbeiten.locator('input[type="email"]').fill(`neu${s}@example.invalid`);
+	const bearbeiten = page.getByRole('dialog', { name: 'Lieferant bearbeiten' });
+	await bearbeiten.getByLabel('E-Mail*', { exact: true }).fill(`neu${s}@example.invalid`);
 	await bearbeiten.getByRole('button', { name: 'Speichern' }).click();
+	await expect(bearbeiten).toHaveCount(0);
 	await expect
 		.poll(() => flagInDB(name), {
 			timeout: 5000,

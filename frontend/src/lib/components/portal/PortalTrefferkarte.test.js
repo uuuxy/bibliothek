@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/svelte';
+import { render, fireEvent } from '@testing-library/svelte';
 import PortalTrefferkarte from './PortalTrefferkarte.svelte';
 
 // Die Abzeichen am Treffer sagen, ob ein Klassensatz reichen kann. Die Obergrenze der
@@ -11,8 +11,9 @@ const zu = { open: false, worum: '', klasse: '', text: '', sending: false };
 /**
  * @param {Record<string, any>} book
  * @param {string} [success]
+ * @param {Record<string, any>} [props]
  */
-const aufbau = (book, success = '') =>
+const aufbau = (book, success = '', props = {}) =>
 	render(PortalTrefferkarte, {
 		treffer: { id: 't1', titel: 'Natura 2', ...book },
 		formular: { open: false, success, anzahl: 1 },
@@ -22,7 +23,8 @@ const aufbau = (book, success = '') =>
 		onsenden: vi.fn(),
 		onmelden: vi.fn(),
 		onmeldungsenden: vi.fn(),
-		onmeldungabbrechen: vi.fn()
+		onmeldungabbrechen: vi.fn(),
+		...props
 	});
 
 describe('PortalTrefferkarte', () => {
@@ -36,6 +38,21 @@ describe('PortalTrefferkarte', () => {
 		expect(
 			s.getByText('✓ Reservierungsanfrage gesendet, dein Satz ist nach 8a an der Reihe')
 		).toBeTruthy();
+	});
+	// Nach dem Absenden geht das Formular zu, und der Fokus stünde sonst auf der leeren Seite.
+	it.each([
+		{ gesendet: true, danach: /^Problem melden/ },
+		{ gesendet: false, danach: 'Absenden' }
+	])('lässt den Fokus nach dem Melden richtig stehen: $gesendet', async ({ gesendet, danach }) => {
+		const onmeldungsenden = vi.fn(async () => gesendet);
+		const meldung = { ...zu, open: true, text: 'Seiten fehlen' };
+		const s = aufbau({ gesamt: 30, verfuegbar: 30 }, '', { meldung, onmeldungsenden });
+		const absenden = s.getByRole('button', { name: 'Absenden' });
+		absenden.focus();
+		await fireEvent.click(absenden);
+		await new Promise((fertig) => setTimeout(fertig, 0));
+		expect(onmeldungsenden).toHaveBeenCalledTimes(1);
+		expect(document.activeElement).toBe(s.getByRole('button', { name: danach }));
 	});
 	it('nennt neben dem Bestand im Haus, was bestellt ist', () => {
 		const s = aufbau({ gesamt: 10, verfuegbar: 10, im_zulauf: 20 });

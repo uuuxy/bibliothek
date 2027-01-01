@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { uiLogin, seedSQL, querySQL, uniqueSuffix, einstellungsKategorie } from './helpers.js';
 
-// Die Zeile der Lieferantentabelle füllt ihre Maske aus der Liste, und die lädt beim Öffnen der
+// Das Fenster „Lieferant bearbeiten“ füllt seine Maske aus der Liste, und die lädt beim Öffnen der
 // Seite. Macht ein anderer Platz inzwischen einen anderen Händler zum Hauptlieferanten, nahm das
 // Korrigieren einer E-Mail ihm das Merkmal wieder: Die Maske schickte ihren alten Stand mit.
 // Sie schickt nur, was sie seit dem Öffnen geändert hat. Den Hauptlieferanten von vor dem Lauf
@@ -26,10 +26,10 @@ test('Lieferant bearbeiten: das Speichern nimmt einem anderen Händler nicht das
 	await uiLogin(page);
 	await page.goto('/einstellungen');
 	await einstellungsKategorie(page, 'Lieferanten').click();
-	await page.getByRole('heading', { name: 'Lieferant anlegen' }).waitFor();
+	await page.getByRole('button', { name: 'Lieferant anlegen' }).waitFor();
 	await page.locator('tr', { hasText: alt }).getByRole('button', { name: 'Bearbeiten' }).click();
-	const maske = page.locator('tr', { hasText: /Speichern/ });
-	const mail = maske.locator('input[type="email"]');
+	const maske = page.getByRole('dialog', { name: 'Lieferant bearbeiten' });
+	const mail = maske.getByLabel('E-Mail*', { exact: true });
 	await expect(mail).toHaveValue(`alt${s}@example.invalid`);
 
 	// Ein anderer Platz macht den zweiten Händler zum Hauptlieferanten, während die Maske offen ist.

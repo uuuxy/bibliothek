@@ -406,9 +406,7 @@ test('Statistik: beliebteste Titel', async ({ page }) => {
 	await expect(feld).toHaveValue(`Zz${s}`);
 });
 
-// Maske und Bericht stehen über der Liste, aus der sie aufgehen. Der Browser hält beim Einfügen fest,
-// was gerade im Bild ist: Ohne den Sprung nach oben sähe der Klick aus, als täte er nichts.
-test('Geräte: Maske eines Geräts', async ({ page }) => {
+test('Geräte: Fenster eines Geräts', async ({ page }) => {
 	seedSQL(`INSERT INTO geraete (modellname, barcode_id)
 		SELECT 'Zz${s} ' || to_char(n, 'FM00'), 'G-${s}-' || n FROM generate_series(1, ${ANZAHL}) n;`);
 	await uiLogin(page);
@@ -417,14 +415,15 @@ test('Geräte: Maske eines Geräts', async ({ page }) => {
 	const modell = page.getByRole('textbox', { name: /^Modellname/ });
 	await stehtWiederDa(page, knopf(page, `${NAME} bearbeiten`), async () => {
 		await expect(modell).toHaveValue(NAME);
-		await expect(modell).toBeInViewport();
+		await knopf(page, 'Abbrechen').click();
 		await knopf(page, `Zz${s} 54 bearbeiten`).click();
 		await expect(modell).toHaveValue(`Zz${s} 54`);
-		await expect(modell).toBeInViewport();
 		await knopf(page, 'Abbrechen').click();
 	});
 });
 
+// Der Bericht steht über der Liste, aus der er aufgeht. Der Browser hält beim Einfügen fest, was gerade
+// im Bild ist: Ohne den Sprung nach oben sähe der Klick aus, als täte er nichts.
 test('Inventur: Fehlbestand einer früheren Inventur', async ({ page }) => {
 	seedSQL(`WITH lauf AS (
 			INSERT INTO inventur_sessions

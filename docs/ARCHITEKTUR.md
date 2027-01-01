@@ -699,7 +699,7 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   schließt nur bei `lauf.nochOffen()`, sonst nimmt die Antwort zur ersten Klasse das Fenster der
   zweiten weg. Dasselbe gilt für eine Maske oder Zeile ohne Dialog: Bevor die Antwort sie schließt
   oder etwas hineinschreibt, steht der Vergleich, ob noch derselbe Datensatz offen ist
-  (`AdminBuchAktionen`, `AbgangsjahrFeld`, `Lieferanten`). Ein Vorgang von Sekunden (LUSD-Import,
+  (`AdminBuchAktionen`, `AbgangsjahrFeld`). Ein Vorgang von Sekunden (LUSD-Import,
   Schuljahreswechsel) nennt seinen Ausgang auch, wenn seine Seite inzwischen verlassen ist.
 - Wartet ein Klick erst und sendet oder fragt dann, gilt `nochOffen()` auch davor: Sonst legt
   „Speichern“ nach „Verwerfen“ den Titel doch an (`BuchFormular`), und „Titel öffnen?“ steht über der
@@ -739,12 +739,14 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
 - Enter speichert eine Maske ohne `<form>` über `enterSpeichert` (`scanErkennung.js`); ein Feld,
   das Enter selbst braucht, ruft `preventDefault`, und das Enter eines Scans speichert nie.
 - Ein Scan hängt sich an keinen Text. In einer Maske (`ui/EingabeDialog`, Leser, Benutzer, Lieferant,
-  Status eines Exemplars) steht das Feld danach wie davor, und sein Enter bestätigt nichts (`scanSchutz`).
-  Ein Feld für eine Nummer trägt danach genau die gescannte, auch wenn schon eine dastand und der Cursor
-  mitten darin: `data-nimmt-scan` am Feld oder an seinem Formular (Ausweisnummer, Theken-Auskunft,
-  Druck-Center, neue Auflage).
+  Gerät) steht das Feld danach wie davor, und sein Enter bestätigt nichts (`scanSchutz`). Ein Feld für
+  eine Nummer trägt danach genau die gescannte, auch wenn schon eine dastand und der Cursor mitten darin:
+  `data-nimmt-scan` am Feld oder an seinem Formular (Ausweisnummer, Gerät, Theken-Auskunft, Druck-Center,
+  neue Auflage). Den Barcode eines Exemplars nimmt `onscan` an `ui/EingabeDialog` und speichert gleich.
   Theke, Inventur und Bücherstapel leeren ihr Feld nach jedem Scan, die ISBN der Buchmaske ist danach
   markiert; in deren übrigen Feldern bleibt ein Scan stehen.
+- Schließt ein Scan sein Fenster, steht der Fokus wieder auf dem Knopf, der es geöffnet hat, und das Enter
+  des nächsten Scans drückte ihn: Der Schutz steht deshalb auch um diese Knöpfe (`BuchakteExemplare`).
   Container-Lauscher hängen mit `on` aus `svelte/events`.
 - Vorschläge zeigt `ui/VorschlagFeld`, nicht `<datalist>`: die Liste von `ui/Select` unter dem Feld,
   höchstens 320 px; bei leerem Feld bleibt sie zu, bis jemand tippt, Pfeil abwärts drückt oder den Pfeil

@@ -2,25 +2,18 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('../apiFetch.js', async (original) => ({
 	.../** @type {any} */ (await original()),
-	apiClient: { post: vi.fn(), patch: vi.fn() },
+	apiClient: { post: vi.fn(), put: vi.fn(), patch: vi.fn() },
 	apiGet: vi.fn(async () => []),
 	apiPost: vi.fn(async () => ({})),
-	apiPut: vi.fn(async () => ({})),
 	apiDelete: vi.fn(async () => ({}))
 }));
 vi.mock('./snackbars.svelte.js', () => ({
 	snackbars: { addToast: vi.fn() }
 }));
 
-import {
-	apiClient,
-	apiDelete,
-	apiGet,
-	apiPost,
-	apiPut,
-	FRIST_MAILVERSAND_MS
-} from '../apiFetch.js';
+import { apiClient, apiDelete, apiGet, apiPost, FRIST_MAILVERSAND_MS } from '../apiFetch.js';
 import { bestellStore } from './bestellStore.svelte.js';
+import { serverAntwort } from '../serverAntwort.js';
 import { warenkorb } from './warenkorb.svelte.js';
 import { snackbars } from './snackbars.svelte.js';
 
@@ -484,26 +477,31 @@ describe('bestellStore: „Barcodes mitschicken“', () => {
 	});
 });
 
-// Ging die Antwort auf das Anlegen verloren, stand der Lieferant schon am Server, die Liste zeigte
-// ihn nicht, und ein zweiter Versuch legte ihn noch einmal an.
+// Ging die Antwort auf das Anlegen verloren, steht der Lieferant schon am Server. Hieße es „nicht
+// angelegt“, legte ein zweiter Versuch ihn noch einmal an.
 describe('bestellStore.addSupplier', () => {
+	const NEU = { name: 'Neu ', email: 'n@example.invalid', customerNumber: 'K1' };
+	const ALT = { id: 'l0', name: 'Neu', email: 'alt@example.invalid', customerNumber: 'K0' };
 	beforeEach(() => {
 		resetStore();
-		apiPostMock.mockReset();
+		vi.mocked(snackbars.addToast).mockClear();
 		vi.mocked(apiGet).mockReset();
+		bestellStore.suppliers = [ALT];
+		vi.mocked(apiClient.post).mockRejectedValueOnce(new Error('Keine Verbindung zum Server'));
 	});
 
-	it('lädt die Liste auch nach einem Fehler neu und gibt den Fehler weiter', async () => {
-		apiPostMock.mockRejectedValueOnce(new Error('Keine Verbindung zum Server'));
-		vi.mocked(apiGet).mockResolvedValueOnce([
-			{ id: 'l1', name: 'Neu', email: 'n@example.invalid', customerNumber: 'K1' }
-		]);
+	it('meldet den Erfolg, wenn nur die Antwort verloren ging', async () => {
+		vi.mocked(apiGet).mockResolvedValueOnce([ALT, { ...NEU, id: 'l1', name: 'Neu' }]);
+		await bestellStore.addSupplier(NEU);
+		expect(bestellStore.suppliers.map((s) => s.id)).toEqual(['l0', 'l1']);
+		expect(snackbars.addToast).toHaveBeenCalledWith('Lieferant angelegt', 'success');
+	});
 
-		await expect(
-			bestellStore.addSupplier({ name: 'Neu', email: 'n@example.invalid', customerNumber: 'K1' })
-		).rejects.toThrow('Keine Verbindung zum Server');
-
-		expect(bestellStore.suppliers.map((s) => s.name)).toEqual(['Neu']);
+	// Ein Namensvetter von vorher ist nicht der neue.
+	it('wirft mit dem Grund, wenn er nach dem Neuladen nicht dasteht', async () => {
+		vi.mocked(apiGet).mockResolvedValueOnce([ALT]);
+		await expect(bestellStore.addSupplier(NEU)).rejects.toThrow('Keine Verbindung zum Server');
+		expect(snackbars.addToast).not.toHaveBeenCalledWith('Lieferant angelegt', 'success');
 	});
 });
 
@@ -963,35 +961,40 @@ describe('bestellStore Töpfe (Lernmittelfreiheit / Schülerbücherei)', () => {
 	});
 });
 
-// Lehnt der Server einen Lieferanten ab, behält das Formular die Eingabe und die bearbeitete
-// Zeile bleibt offen (Lieferanten.svelte). Dafür muss der Fehler beim Aufrufer ankommen; die
-// Meldung zeigt apiFetch.
+// Lehnt der Server einen Lieferanten ab, bleibt sein Fenster mit den Eingaben stehen und zeigt den
+// Grund (LieferantDialog.svelte). Dafür muss der Satz des Servers beim Aufrufer ankommen.
 describe('bestellStore: Lieferant anlegen und ändern', () => {
 	beforeEach(() => {
 		resetStore();
 		vi.mocked(snackbars.addToast).mockClear();
+		vi.mocked(apiClient.put).mockReset();
 		vi.mocked(apiGet).mockReset();
 		vi.mocked(apiGet).mockImplementation(async () => []);
 	});
+	const NEU = { name: 'Neu', email: 'neu@example.org', customerNumber: 'K-1' };
 
-	it('gibt einen abgelehnten Lieferanten an den Aufrufer weiter', async () => {
-		apiPostMock.mockRejectedValueOnce(new Error('abgelehnt'));
-		await expect(
-			bestellStore.addSupplier({ name: 'Neu', email: 'neu@example.org', customerNumber: 'K-1' })
-		).rejects.toThrow('abgelehnt');
-		vi.mocked(apiPut).mockRejectedValueOnce(new Error('abgelehnt'));
-		await expect(bestellStore.editSupplier('s1', { name: 'Neu' })).rejects.toThrow('abgelehnt');
-		expect(snackbars.addToast).not.toHaveBeenCalledWith('Lieferant aktualisiert', 'success');
+	it('gibt den Grund der Ablehnung an den Aufrufer weiter und meldet selbst nichts', async () => {
+		const grund = '„neu“ ist keine E-Mail-Adresse';
+		vi.mocked(apiClient.post).mockResolvedValueOnce(serverAntwort(400, { error: grund }));
+		await expect(bestellStore.addSupplier(NEU)).rejects.toThrow(grund);
+		vi.mocked(apiClient.put).mockResolvedValueOnce(serverAntwort(400, { error: grund }));
+		await expect(bestellStore.editSupplier('s1', { name: 'Neu' })).rejects.toThrow(grund);
+		expect(snackbars.addToast).not.toHaveBeenCalled();
 	});
 
-	it('lädt nach dem Anlegen die Liste neu', async () => {
-		apiPostMock.mockResolvedValueOnce({});
-		await bestellStore.addSupplier({
-			name: 'Neu',
-			email: 'neu@example.org',
-			customerNumber: 'K-1'
-		});
-		expect(apiGet).toHaveBeenCalledWith('/api/lieferanten');
+	it('meldet das Anlegen und das Ändern und lädt danach die Liste neu', async () => {
+		vi.mocked(apiClient.post).mockResolvedValueOnce(serverAntwort(201, {}));
+		await bestellStore.addSupplier(NEU);
+		vi.mocked(apiClient.put).mockResolvedValueOnce(serverAntwort(200, {}));
+		await bestellStore.editSupplier('s1', { name: 'Neu' });
+
+		expect(vi.mocked(apiClient.post).mock.calls).toEqual([['/api/lieferanten', NEU]]);
+		expect(vi.mocked(apiClient.put).mock.calls).toEqual([['/api/lieferanten/s1', { name: 'Neu' }]]);
+		expect(vi.mocked(apiGet).mock.calls).toEqual([['/api/lieferanten'], ['/api/lieferanten']]);
+		expect(vi.mocked(snackbars.addToast).mock.calls).toEqual([
+			['Lieferant angelegt', 'success'],
+			['Lieferant aktualisiert', 'success']
+		]);
 	});
 
 	// Die Tür antwortet mit 204 und ohne Meldung; ohne eigene verschwand die Zeile still.

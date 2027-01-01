@@ -415,6 +415,28 @@ describe('Problem melden im Portal', () => {
 		expect(text.value).toBe('fehlt im Katalog');
 	});
 
+	// An beiden Formularen steht „Abbrechen“ an derselben Stelle, und der Knopf am Treffer behält
+	// seinen Namen.
+	it.each([
+		['Klassensatz reservieren', 'Anfrage senden'],
+		[`Problem melden zu ${TITEL}`, 'Absenden']
+	])('„%s“: „Abbrechen“ steht neben „%s“ und führt zurück', async (name, absenden) => {
+		const screen = portalMitTreffer();
+		await suche(screen);
+		const knopf = screen.getByRole('button', { name });
+		await fireEvent.click(knopf);
+		expect(knopf.getAttribute('aria-expanded')).toBe('true');
+		expect(screen.getByRole('button', { name })).toBe(knopf);
+
+		const abbrechen = screen.getByRole('button', { name: 'Abbrechen' });
+		expect(abbrechen.nextElementSibling?.textContent?.trim()).toBe(absenden);
+		abbrechen.focus();
+		await fireEvent.click(abbrechen);
+		await vi.waitFor(() => expect(document.activeElement).toBe(knopf));
+		expect(knopf.getAttribute('aria-expanded')).toBe('false');
+		expect(screen.queryByRole('button', { name: 'Abbrechen' })).toBeNull();
+	});
+
 	// Verschwindet ein Treffer beim Weitertippen und kommt wieder, ist seine Meldung zu, die
 	// Eingabe bleibt. Offen zöge sie den Fokus aus dem Suchfeld.
 	it('schließt die Meldung am Treffer, wenn er beim Weitersuchen verschwindet', async () => {

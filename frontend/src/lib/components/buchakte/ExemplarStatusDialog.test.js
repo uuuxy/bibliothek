@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
-import ExemplarStatusBearbeiten from './ExemplarStatusBearbeiten.svelte';
+import ExemplarStatusDialog from './ExemplarStatusDialog.svelte';
 import { apiClient } from '../../apiFetch.js';
 import { melde } from '../../../inventur/lib/store.svelte.js';
+import { nichtGespeichert } from '../../stores/bestaetigung.svelte.js';
 import { tippe } from '../../utils/scanTippen.js';
 
 vi.mock('../../apiFetch.js', () => ({
@@ -11,8 +12,9 @@ vi.mock('../../apiFetch.js', () => ({
 }));
 
 vi.mock('../../../inventur/lib/store.svelte.js', () => ({ melde: vi.fn() }));
+vi.mock('../../stores/bestaetigung.svelte.js', () => ({ nichtGespeichert: vi.fn() }));
 
-// Der Status, mit dem der Editor öffnet, kommt aus den zwei Merkmalen des Exemplars
+// Der Status, mit dem das Fenster öffnet, kommt aus den zwei Merkmalen des Exemplars
 // (ausleihbar, ausgesondert) und nicht aus dem Wortlaut der Notiz: Wer an einem gesperrten
 // Exemplar nur die Notiz oder den Wertverlust ändert, sondert es sonst aus.
 
@@ -20,7 +22,7 @@ const ERFOLG = /** @type {any} */ ({ ok: true, json: async () => ({}) });
 
 /** @param {any} ex */
 async function oeffneUndSpeichere(ex) {
-	const screen = render(ExemplarStatusBearbeiten, { props: { ex, onDone: () => {} } });
+	const screen = render(ExemplarStatusDialog, { props: { ex, onclose: () => {} } });
 	// ui/Select ist ein Knopf mit der Rolle combobox; er zeigt die gewählte Zeile als Text.
 	const gewaehlt = (
 		screen.getByRole('combobox', { name: 'Status des Exemplars' }).textContent || ''
@@ -36,7 +38,7 @@ beforeEach(() => {
 
 // Ob das Exemplar nach dem Speichern zum Bestand zählt, steht in der Antwort des Servers.
 // Die Karte benennt den Zustand danach und rechnet die Regel nicht selbst nach.
-describe('Status-Editor: nach dem Speichern', () => {
+describe('Status-Fenster: nach dem Speichern', () => {
 	const zurueckgeholt = () => ({
 		id: 'ex-4',
 		ist_ausleihbar: false,
@@ -82,6 +84,18 @@ describe('Status-Editor: nach dem Speichern', () => {
 		expect(vi.mocked(melde)).toHaveBeenCalledTimes(1);
 	});
 
+	it('fragt ohne Antwort des Servers, ob es noch einmal versuchen soll', async () => {
+		vi.mocked(apiClient.put).mockRejectedValueOnce(new Error('offline'));
+		vi.mocked(nichtGespeichert).mockResolvedValueOnce(true);
+		await oeffneUndSpeichere(zurueckgeholt());
+
+		await vi.waitFor(() => expect(apiClient.put).toHaveBeenCalledTimes(2));
+		expect(nichtGespeichert).toHaveBeenCalledExactlyOnceWith(
+			'Netzwerkfehler beim Speichern',
+			'Nicht gespeichert'
+		);
+	});
+
 	it('lässt im_bestand stehen, wenn die Antwort das Feld nicht nennt', async () => {
 		const ex = zurueckgeholt();
 		await oeffneUndSpeichere(ex);
@@ -91,7 +105,7 @@ describe('Status-Editor: nach dem Speichern', () => {
 	});
 });
 
-describe('Status-Editor: der Status beim Öffnen', () => {
+describe('Status-Fenster: der Status beim Öffnen', () => {
 	it('lässt ein gesperrtes Exemplar gesperrt, auch wenn die Notiz „verloren“ enthält', async () => {
 		const { gewaehlt, koerper } = await oeffneUndSpeichere({
 			id: 'ex-1',
@@ -154,7 +168,7 @@ describe('Status-Editor: der Status beim Öffnen', () => {
 			ist_ausgesondert: false,
 			zustand_notiz: 'in Reparatur'
 		};
-		const screen = render(ExemplarStatusBearbeiten, { props: { ex, onDone: () => {} } });
+		const screen = render(ExemplarStatusDialog, { props: { ex, onclose: () => {} } });
 		await fireEvent.click(screen.getByRole('combobox', { name: 'Status des Exemplars' }));
 		await fireEvent.click(screen.getByRole('option', { name: 'Verfügbar' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
@@ -167,10 +181,10 @@ describe('Status-Editor: der Status beim Öffnen', () => {
 	// Ohne den Stand beim Öffnen schriebe ein Dialog, der seit einer Schadensmeldung an einem
 	// anderen Platz offen stand, „Verfügbar" über die Aussonderung.
 	it('schickt den Status beim Öffnen mit, auch wenn ein anderer gewählt ist', async () => {
-		const screen = render(ExemplarStatusBearbeiten, {
+		const screen = render(ExemplarStatusDialog, {
 			props: {
 				ex: { id: 'ex-5', ist_ausleihbar: true, ist_ausgesondert: false, zustand_notiz: '' },
-				onDone: () => {}
+				onclose: () => {}
 			}
 		});
 		await fireEvent.click(screen.getByRole('combobox', { name: 'Status des Exemplars' }));
@@ -187,7 +201,7 @@ describe('Status-Editor: der Status beim Öffnen', () => {
 
 // Den Hinweis zeigt die Theke, sobald das Exemplar gescannt wird. Er ist kein Zustand: „Verfügbar“ und
 // „Verloren“ lassen ihn stehen.
-describe('Status-Editor: Hinweis beim Scannen', () => {
+describe('Status-Fenster: Hinweis beim Scannen', () => {
 	const mitCD = () => ({
 		id: 'ex-8',
 		ist_ausleihbar: true,
@@ -198,11 +212,11 @@ describe('Status-Editor: Hinweis beim Scannen', () => {
 
 	/** @param {any} ex @param {string} text */
 	async function trageEin(ex, text) {
-		const screen = render(ExemplarStatusBearbeiten, { props: { ex, onDone: () => {} } });
+		const screen = render(ExemplarStatusDialog, { props: { ex, onclose: () => {} } });
 		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText('Hinweis beim Scannen'));
 		expect(feld.value).toBe(ex.hinweis ?? '');
 		await fireEvent.input(feld, { target: { value: text } });
-		await fireEvent.keyDown(feld, { key: 'Enter' });
+		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
 		await vi.waitFor(() => expect(apiClient.put).toHaveBeenCalledTimes(1));
 		return vi.mocked(apiClient.put).mock.calls[0][1];
 	}
@@ -222,7 +236,7 @@ describe('Status-Editor: Hinweis beim Scannen', () => {
 	// Die Titelmaske kann ihn inzwischen für alle Exemplare gesetzt haben.
 	it('schickt einen unberührten nicht mit', async () => {
 		const ex = mitCD();
-		const screen = render(ExemplarStatusBearbeiten, { props: { ex, onDone: () => {} } });
+		const screen = render(ExemplarStatusDialog, { props: { ex, onclose: () => {} } });
 		ex.hinweis = '2 CDs';
 		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
 		expect(vi.mocked(apiClient.put).mock.calls[0][1]).not.toHaveProperty('hinweis');
@@ -242,7 +256,7 @@ describe('Status-Editor: Hinweis beim Scannen', () => {
 
 // Enter speichert in jedem Feld. Ein Scan ins offene Feld hinge an der Notiz; im Wertverlust
 // machte er das Feld ungültig, und gespeichert würde 0.
-describe('Status-Editor: Scan', () => {
+describe('Status-Fenster: Scan', () => {
 	const gesperrt = () => ({
 		id: 'ex-9',
 		ist_ausleihbar: false,
@@ -257,8 +271,8 @@ describe('Status-Editor: Scan', () => {
 		['Hinweis beim Scannen', '1 CD'],
 		['Wertverlust', '20']
 	])('ein Scan in „%s“ ändert das Feld nicht und speichert nichts', (etikett, wert) => {
-		const screen = render(ExemplarStatusBearbeiten, {
-			props: { ex: gesperrt(), onDone: () => {} }
+		const screen = render(ExemplarStatusDialog, {
+			props: { ex: gesperrt(), onclose: () => {} }
 		});
 		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText(etikett));
 		expect(tippe(feld, '9783060130764').defaultPrevented).toBe(true);
@@ -267,13 +281,34 @@ describe('Status-Editor: Scan', () => {
 	});
 
 	it('wer tippt, speichert mit Enter', async () => {
-		const screen = render(ExemplarStatusBearbeiten, {
-			props: { ex: gesperrt(), onDone: () => {} }
+		const screen = render(ExemplarStatusDialog, {
+			props: { ex: gesperrt(), onclose: () => {} }
 		});
 		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText('Notiz zum Status'));
 		tippe(feld, ', geklebt', 120);
 		await vi.waitFor(() => expect(apiClient.put).toHaveBeenCalledTimes(1));
 		const [, koerper] = vi.mocked(apiClient.put).mock.calls[0];
 		expect(koerper.zustand_notiz).toBe('Rücken lose, geklebt');
+	});
+
+	it('beginnt beim Status, nicht bei der Notiz darunter', async () => {
+		const screen = render(ExemplarStatusDialog, {
+			props: { ex: gesperrt(), onclose: () => {} }
+		});
+		expect(screen.getByRole('dialog', { name: 'Status ändern' })).toBeTruthy();
+		const status = screen.getByRole('combobox', { name: 'Status des Exemplars' });
+		await vi.waitFor(() => expect(document.activeElement).toBe(status));
+	});
+
+	// Die Pfeile am Feld gehen in Fünferschritten; eingetragen werden darf jede ganze Zahl.
+	it('nimmt auch einen Wertverlust zwischen den Fünferschritten', async () => {
+		const screen = render(ExemplarStatusDialog, {
+			props: { ex: gesperrt(), onclose: () => {} }
+		});
+		await fireEvent.input(screen.getByLabelText('Wertverlust'), { target: { value: '37' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+		await vi.waitFor(() => expect(apiClient.put).toHaveBeenCalledTimes(1));
+		const [, koerper] = vi.mocked(apiClient.put).mock.calls[0];
+		expect(koerper.zustand_abwertung_prozent).toBe(37);
 	});
 });

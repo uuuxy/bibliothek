@@ -57,19 +57,22 @@ describe('BuchakteVormerkungen', () => {
 		await fireEvent.input(screen.getByLabelText('Schüler suchen'), {
 			target: { value: 'Ida' }
 		});
+		await fireEvent.input(screen.getByLabelText('Interne Notiz'), { target: { value: 'eilt' } });
 		await fireEvent.click(await screen.findByRole('button', { name: 'Auswählen' }));
 
 		await waitFor(() => expect(ladeAlles).toHaveBeenCalledExactlyOnceWith('t1'));
 		expect(apiClient.post).toHaveBeenCalledWith('/api/vormerkungen', {
 			titel_id: 't1',
 			schueler_id: 's1',
-			notiz: ''
+			notiz: 'eilt'
 		});
 		expect(snackbars.toasts.map((t) => t.message)).toContain('Erfolgreich reserviert');
+		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 
-	// Abgelehnt ist nichts angelegt: Der Satz des Servers steht da, und die Akte bleibt, wie sie ist.
-	it('nennt den Grund, wenn der Server ablehnt, und lädt nichts neu', async () => {
+	// Der Satz des Servers steht im Fenster; mit der nächsten Suche meint er niemanden mehr. Die Akte
+	// lädt erst beim Schließen neu: Vielleicht steht die Reservierung schon, und ihr fehlt die Zeile.
+	it('nennt den Grund, wenn der Server ablehnt, und lädt beim Schließen neu', async () => {
 		vi.mocked(apiFetch).mockResolvedValue(
 			antwort([{ id: 's1', vorname: 'Ida', nachname: 'Imker', klasse: '07A', barcode_id: 'A-1' }])
 		);
@@ -88,8 +91,59 @@ describe('BuchakteVormerkungen', () => {
 		});
 		await fireEvent.click(await screen.findByRole('button', { name: 'Auswählen' }));
 
-		await waitFor(() => expect(snackbars.toasts.map((t) => t.message)).toEqual([grund]));
+		const fenster = screen.getByRole('dialog', { name: 'Für Schüler reservieren' });
+		expect((await within(fenster).findByRole('alert')).textContent).toBe(grund);
+		expect(snackbars.toasts).toEqual([]);
 		expect(ladeAlles).not.toHaveBeenCalled();
+
+		// Auch der nächste Versuch beginnt ohne den Satz des letzten.
+		vi.mocked(apiClient.post).mockReturnValueOnce(new Promise(() => {}));
+		await fireEvent.click(screen.getByRole('button', { name: 'Auswählen' }));
+		expect(within(fenster).queryByRole('alert')).toBeNull();
+
+		await fireEvent.input(screen.getByLabelText('Schüler suchen'), { target: { value: 'Jan' } });
+		expect(within(fenster).queryByRole('alert')).toBeNull();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+		expect(ladeAlles).toHaveBeenCalledExactlyOnceWith('t1');
+	});
+
+	it('lädt nichts neu, wenn jemand nur hineinsieht', async () => {
+		const ladeAlles = vi.fn();
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(ladeAlles).not.toHaveBeenCalled();
+	});
+
+	// „Abbrechen“ ist auch beim Speichern nicht gesperrt; was danach ankommt, sagt die Meldung unten.
+	it('meldet eine Ablehnung nach „Abbrechen“ unten auf der Seite', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(
+			antwort([{ id: 's1', vorname: 'Ida', nachname: 'Imker', klasse: '07A', barcode_id: 'A-1' }])
+		);
+		/** @type {(antwort: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiClient.post).mockReturnValue(new Promise((ja) => (antworte = ja)));
+		const screen = render(BuchakteVormerkungen, {
+			vormerkungen: [],
+			titel: { id: 't1' },
+			ladeAlles: vi.fn()
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Für Schüler reservieren' }));
+		await fireEvent.input(screen.getByLabelText('Schüler suchen'), { target: { value: 'Ida' } });
+		await fireEvent.click(await screen.findByRole('button', { name: 'Auswählen' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Abbrechen' }));
+		expect(screen.queryByRole('dialog')).toBeNull();
+
+		antworte(serverAntwort(409, { error: 'bereits reserviert' }));
+		await waitFor(() =>
+			expect(snackbars.toasts.map((t) => t.message)).toEqual(['bereits reserviert'])
+		);
 	});
 
 	// M3, Tabs: „Text labels should clearly and succinctly describe the content within the

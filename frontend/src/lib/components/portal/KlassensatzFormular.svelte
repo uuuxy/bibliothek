@@ -6,8 +6,8 @@
 	import Feld from '../ui/Feld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
 
-	/** @type {{ formular: any, reichtNicht: boolean, rechnerischFrei: number | null, warteschlange: { klasse: string }[], onsenden: () => Promise<void> }} */
-	let { formular, reichtNicht, rechnerischFrei, warteschlange, onsenden } = $props();
+	/** @type {{ formular: any, reichtNicht: boolean, rechnerischFrei: number | null, warteschlange: { klasse: string }[], onsenden: () => Promise<void>, onabbrechen: () => void }} */
+	let { formular, reichtNicht, rechnerischFrei, warteschlange, onsenden, onabbrechen } = $props();
 
 	// „Abbrechen“, ein anderer Reiter oder eine neue Suche nimmt das Formular weg: Eine Absage, die
 	// danach kommt, sähe hier niemand. Am offenen Formular steht sie schon.
@@ -51,7 +51,8 @@
 	{#if formular.error}
 		<p role="alert" class="text-xs text-error">{formular.error}</p>
 	{/if}
-	<div class="flex justify-end">
+	<div class="flex justify-end gap-2">
+		<Button variant="secondary" onclick={onabbrechen}>Abbrechen</Button>
 		<Button onclick={senden} disabled={formular.loading}>
 			{formular.loading ? 'Wird gesendet …' : 'Anfrage senden'}
 		</Button>

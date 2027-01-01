@@ -10,6 +10,18 @@ vi.mock('../../apiFetch.js', async (original) => ({
 import { apiClient, apiFetch } from '../../apiFetch.js';
 import ExemplarKarte from './ExemplarKarte.svelte';
 import { serverAntwort } from '../../serverAntwort.js';
+import { tippe } from '../../utils/scanTippen.js';
+
+/** Wie in der Buchakte ein Zustand: Die Karte zeigt, was das Fenster gespeichert hat. */
+function platzhalter() {
+	const ex = $state({
+		id: 'e1',
+		barcode_id: 'AUTO-000123',
+		ist_ausleihbar: true,
+		ist_verfuegbar: true
+	});
+	return ex;
+}
 
 // Was nicht zum Bestand zählt, heißt nicht „Gesperrt". Ein ausgesondertes Exemplar hat keinen
 // Papierkorb: Die Tür weist es als schon ausgebucht ab.
@@ -49,7 +61,7 @@ describe('Exemplarkarte: Zustand', () => {
 	});
 });
 
-// Auf einem alten Etikett steht nur die kurze Nummer. Karte, Kästchen und das Feld hinter dem
+// Auf einem alten Etikett steht nur die kurze Nummer. Karte, Kästchen und das Fenster hinter dem
 // Stift nennen sie, damit die Karte zu dem Buch in der Hand passt.
 describe('Exemplarkarte: Nummer eines alten Etiketts', () => {
 	it('nennt überall die gedruckte Nummer', async () => {
@@ -72,10 +84,10 @@ describe('Exemplarkarte: Nummer eines alten Etiketts', () => {
 // Ein Helfer darf den Bestand lesen. Stift und Papierkorb brächten ihm nur eine Ablehnung des Servers.
 describe('Exemplarkarte: Knöpfe nach Rechten', () => {
 	const ex = { id: 'e1', barcode_id: 'B-1', ist_ausleihbar: true, ist_verfuegbar: true };
-	const karte = (/** @type {Record<string, boolean>} */ rechte) =>
+	const karte = (/** @type {Record<string, boolean>} */ rechte, gewaehlt = false) =>
 		render(ExemplarKarte, {
 			ex,
-			gewaehlt: false,
+			gewaehlt,
 			...rechte,
 			onToggleSelect: vi.fn(),
 			onDelete: vi.fn()
@@ -106,12 +118,12 @@ describe('Exemplarkarte: Knöpfe nach Rechten', () => {
 	// das Kästchen. Ohne beide Rechte gibt es nichts, wofür man auswählt.
 	it('bietet das Kästchen an, wer ändern oder löschen darf', () => {
 		const kaestchen = (/** @type {any} */ k) =>
-			k.queryByRole('checkbox', { name: 'Exemplar B-1 auswählen' }) !== null;
-		expect(kaestchen(karte({ darfLoeschen: true }))).toBe(true);
+			k.queryByRole('checkbox', { name: 'Exemplar B-1 auswählen' })?.checked;
+		expect(kaestchen(karte({ darfLoeschen: true }))).toBe(false);
 		cleanup();
-		expect(kaestchen(karte({ darfBearbeiten: true }))).toBe(true);
+		expect(kaestchen(karte({ darfBearbeiten: true }, true))).toBe(true);
 		cleanup();
-		expect(kaestchen(karte({}))).toBe(false);
+		expect(kaestchen(karte({}))).toBeUndefined();
 	});
 });
 
@@ -122,7 +134,7 @@ describe('Exemplarkarte: abgelehnter Barcode', () => {
 
 	const karte = () =>
 		render(ExemplarKarte, {
-			ex: { id: 'e1', barcode_id: 'AUTO-000123', ist_ausleihbar: true, ist_verfuegbar: true },
+			ex: platzhalter(),
 			gewaehlt: false,
 			darfBearbeiten: true,
 			darfLoeschen: true,
@@ -133,9 +145,8 @@ describe('Exemplarkarte: abgelehnter Barcode', () => {
 	/** @param {ReturnType<typeof karte>} k */
 	async function trageEin(k) {
 		await fireEvent.click(k.getByRole('button', { name: 'Barcode scannen' }));
-		const feld = /** @type {HTMLInputElement} */ (k.getByLabelText('Barcode des Exemplars'));
-		await fireEvent.input(feld, { target: { value: 'B-0041873' } });
-		await fireEvent.keyDown(feld, { key: 'Enter' });
+		const feld = /** @type {HTMLInputElement} */ (k.getByLabelText('Barcode'));
+		tippe(feld, 'B-0041873');
 		return feld;
 	}
 
@@ -161,7 +172,7 @@ describe('Exemplarkarte: abgelehnter Barcode', () => {
 		const k = karte();
 		await trageEin(k);
 
-		await waitFor(() => expect(k.queryByLabelText('Barcode des Exemplars')).toBeNull());
+		await waitFor(() => expect(k.queryByLabelText('Barcode')).toBeNull());
 		expect(k.container.textContent).toContain('B-0041873');
 		expect(k.container.textContent).not.toContain(grund);
 	});
@@ -172,7 +183,7 @@ describe('Exemplarkarte: abgelehnter Barcode', () => {
 describe('Exemplarkarte: leerer Barcode', () => {
 	const karte = () =>
 		render(ExemplarKarte, {
-			ex: { id: 'e1', barcode_id: 'AUTO-000123', ist_ausleihbar: true, ist_verfuegbar: true },
+			ex: platzhalter(),
 			gewaehlt: false,
 			darfBearbeiten: true,
 			darfLoeschen: true,
@@ -191,7 +202,8 @@ describe('Exemplarkarte: leerer Barcode', () => {
 	it('nennt am Feld, was fehlt, statt den Klick zu schlucken', async () => {
 		const k = karte();
 		await fireEvent.click(k.getByRole('button', { name: 'Barcode scannen' }));
-		const feld = k.getByLabelText('Barcode des Exemplars');
+		expect(k.getByRole('dialog', { name: 'Barcode scannen' })).toBeTruthy();
+		const feld = k.getByLabelText('Barcode');
 		const speichern = k.getByRole('button', { name: 'Speichern' });
 		speichern.focus();
 		await fireEvent.click(speichern);
@@ -214,7 +226,7 @@ describe('Exemplarkarte: leerer Barcode', () => {
 		);
 		const k = karte();
 		await fireEvent.click(k.getByRole('button', { name: 'Barcode scannen' }));
-		const feld = /** @type {HTMLInputElement} */ (k.getByLabelText('Barcode des Exemplars'));
+		const feld = /** @type {HTMLInputElement} */ (k.getByLabelText('Barcode'));
 		await fireEvent.input(feld, { target: { value: 'B-0041873' } });
 		await fireEvent.click(k.getByRole('button', { name: 'Speichern' }));
 		await waitFor(() => expect(beschreibung(feld)).toBe('schon vergeben'));
@@ -241,7 +253,7 @@ describe('Exemplarkarte: zweiter Scan während des Speicherns', () => {
 			/** @type {any} */ (new Promise((r) => (antworte = r)))
 		);
 		const k = render(ExemplarKarte, {
-			ex: { id: 'e1', barcode_id: 'AUTO-000123', ist_ausleihbar: true, ist_verfuegbar: true },
+			ex: platzhalter(),
 			gewaehlt: false,
 			darfBearbeiten: true,
 			darfLoeschen: true,
@@ -249,31 +261,29 @@ describe('Exemplarkarte: zweiter Scan während des Speicherns', () => {
 			onDelete: () => {}
 		});
 		await fireEvent.click(k.getByRole('button', { name: 'Barcode scannen' }));
-		const feld = k.getByLabelText('Barcode des Exemplars');
-		await fireEvent.input(feld, { target: { value: 'B-0041873' } });
-		await fireEvent.keyDown(feld, { key: 'Enter' });
+		const feld = k.getByLabelText('Barcode');
+		tippe(feld, 'B-0041873');
+		tippe(feld, 'B-0041873');
 
-		await fireEvent.input(feld, { target: { value: 'B-0041873B-0041873' } });
-		await fireEvent.keyDown(feld, { key: 'Enter' });
-		await fireEvent.click(k.getByRole('button', { name: 'Speichern' }));
-
+		const knopf = await k.findByRole('button', { name: 'Wird gespeichert …' });
+		expect(knopf.hasAttribute('disabled')).toBe(true);
 		expect(apiClient.put).toHaveBeenCalledTimes(1);
 		expect(apiClient.put).toHaveBeenCalledWith('/api/buecher/exemplare/e1/barcode', {
 			barcode: 'B-0041873'
 		});
-		expect(k.getByRole('button', { name: 'Speichern' }).hasAttribute('disabled')).toBe(true);
 
 		antworte({ ok: true });
-		await waitFor(() => expect(k.queryByLabelText('Barcode des Exemplars')).toBeNull());
+		await waitFor(() => expect(k.queryByLabelText('Barcode')).toBeNull());
 		expect(k.container.textContent).toContain('B-0041873');
 		expect(k.container.textContent).not.toContain('B-0041873B-0041873');
 	});
 
-	// Lehnt der Server ab, ist der Knopf wieder frei: Die Sperre gilt nur, solange gespeichert wird.
-	it('gibt das Speichern nach einer Ablehnung wieder frei', async () => {
+	// Lehnt der Server ab, ist das Speichern wieder frei und die Nummer markiert: Angehängt hieße das
+	// Exemplar „B-0041873B-0041874“.
+	it('ersetzt nach einer Ablehnung die Nummer durch die des nächsten Scans', async () => {
 		vi.mocked(apiClient.put).mockResolvedValue(serverAntwort(409, { error: 'schon vergeben' }));
 		const k = render(ExemplarKarte, {
-			ex: { id: 'e1', barcode_id: 'AUTO-000123', ist_ausleihbar: true, ist_verfuegbar: true },
+			ex: platzhalter(),
 			gewaehlt: false,
 			darfBearbeiten: true,
 			darfLoeschen: true,
@@ -281,13 +291,11 @@ describe('Exemplarkarte: zweiter Scan während des Speicherns', () => {
 			onDelete: () => {}
 		});
 		await fireEvent.click(k.getByRole('button', { name: 'Barcode scannen' }));
-		const feld = k.getByLabelText('Barcode des Exemplars');
-		await fireEvent.input(feld, { target: { value: 'B-0041873' } });
-		await fireEvent.keyDown(feld, { key: 'Enter' });
+		const feld = /** @type {HTMLInputElement} */ (k.getByLabelText('Barcode'));
+		tippe(feld, 'B-0041873');
 		await waitFor(() => expect(feld.getAttribute('aria-invalid')).toBe('true'));
 
-		await fireEvent.input(feld, { target: { value: 'B-0041874' } });
-		await fireEvent.keyDown(feld, { key: 'Enter' });
+		tippe(feld, 'B-0041874');
 
 		expect(apiClient.put).toHaveBeenCalledTimes(2);
 		expect(apiClient.put).toHaveBeenLastCalledWith('/api/buecher/exemplare/e1/barcode', {

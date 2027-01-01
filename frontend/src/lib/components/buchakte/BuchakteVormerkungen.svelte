@@ -3,7 +3,7 @@
 	import { vormerkungStand } from '../../utils/vormerkungStand.js';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
-	import BuchakteVormerken from './BuchakteVormerken.svelte';
+	import BuchakteVormerkenDialog from './BuchakteVormerkenDialog.svelte';
 	import { loescheVormerkung, loeschtVormerkung } from '../../utils/vormerkungLoeschen.js';
 	import Icon from '../ui/Icon.svelte';
 	import Button from '../ui/Button.svelte';
@@ -13,6 +13,7 @@
 	let { vormerkungen = $bindable(), titel: angabe, ladeAlles } = $props();
 	// Der Reiter gehört zu einem Titel: Was hier noch läuft, meint nie den, der inzwischen dasteht.
 	const titel = untrack(() => angabe);
+	let reserviert = $state(false);
 
 	// Eine Vormerkung hält ein Exemplar fest, im Abholfach oder im Regal. Fällt sie weg oder kommt eine
 	// hinzu, ändern sich die Zahlen im Kopf und manchmal eine andere Vormerkung: Die Akte lädt neu.
@@ -28,7 +29,13 @@
 
 <!-- Ohne eigene Überschrift: Der Reiter nennt den Inhalt, wie bei den anderen Reitern der Akte. -->
 <div class="space-y-6 pt-4">
-	<BuchakteVormerken {titel} onangelegt={ladeNeu} />
+	<!-- Vorn bei der Liste wie „<Sache> anlegen“ (ARCHITEKTUR 5.3), das Plus als Symbol. -->
+	<div class="flex">
+		<Button onclick={() => (reserviert = true)}>
+			<Icon name="add" />
+			Für Schüler reservieren
+		</Button>
+	</div>
 
 	{#if vormerkungen.length === 0}
 		<SuchZustand symbol="schedule" titel="Keine Reservierungen von Schülern" />
@@ -78,3 +85,7 @@
 		</Tabelle>
 	{/if}
 </div>
+
+{#if reserviert}
+	<BuchakteVormerkenDialog {titel} onclose={() => (reserviert = false)} {ladeNeu} />
+{/if}

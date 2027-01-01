@@ -3,8 +3,8 @@
 	 * @component LieferantenKategorie
 	 * Händler, Kundennummern, Hauptlieferant: Stammdaten, die einmal im Jahr angefasst
 	 * werden. Das ist Konfiguration, keine Tagesarbeit, also gehört es zu den Einstellungen
-	 * und nicht ins Bestellwesen. Die Kategorie trägt keinen Speichern-Knopf, jede Zeile
-	 * speichert sich selbst (Lieferanten).
+	 * und nicht ins Bestellwesen. Die Kategorie trägt keinen Speichern-Knopf, gespeichert
+	 * wird im Fenster eines Lieferanten (LieferantDialog).
 	 */
 	import { onMount } from 'svelte';
 	import KategorieRahmen from '../KategorieRahmen.svelte';
@@ -31,6 +31,7 @@
 	{#if darfLesen}
 		<Lieferanten
 			suppliers={bestellStore.suppliers}
+			laedt={bestellStore.nichtGeladen.lieferanten === undefined}
 			ladefehler={bestellStore.nichtGeladen.lieferanten}
 			onErneut={() => bestellStore.loadSuppliers()}
 			onAddSupplier={(lieferant) => bestellStore.addSupplier(lieferant)}

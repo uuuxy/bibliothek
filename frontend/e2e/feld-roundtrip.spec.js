@@ -238,8 +238,9 @@ test.describe.serial('Round-Trip-Sonde migrierter Felder', () => {
 		await page.goto(`/medienkatalog/buch/${id}`);
 		await page.getByRole('tab', { name: /^Exemplare/ }).click();
 		await page.getByRole('button', { name: 'Barcode zuweisen oder ändern' }).first().click();
-		await page.getByLabel('Barcode des Exemplars').fill(`RT-NEU-${s}`);
-		await page.getByRole('button', { name: 'Speichern' }).first().click();
+		const fenster = page.getByRole('dialog', { name: 'Barcode ändern' });
+		await fenster.getByLabel('Barcode', { exact: true }).fill(`RT-NEU-${s}`);
+		await fenster.getByRole('button', { name: 'Speichern' }).click();
 		await expect
 			.poll(() =>
 				querySQL(`SELECT count(*) FROM buecher_exemplare WHERE barcode_id = 'RT-NEU-${s}'`)

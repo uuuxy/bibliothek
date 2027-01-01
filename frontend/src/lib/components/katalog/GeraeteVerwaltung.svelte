@@ -1,16 +1,11 @@
 <script>
 	import { onMount } from 'svelte';
-	import { beginntOben } from '../../actions/beginntOben.js';
-	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { erzeugeGeraeteListe } from './geraeteListe.svelte.js';
-	import { snackbars } from '../../stores/snackbars.svelte.js';
-	import { leeresGeraetFormular, geraetFormularAus, geraetNutzlast } from './geraetFormular.js';
 	import Button from '../ui/Button.svelte';
-	import GeraetFelder from './GeraetFelder.svelte';
+	import GeraetDialog from './GeraetDialog.svelte';
 	import { anzahlText } from '../../utils/format.js';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
-	import { rollstandBehalten } from '../ui/rollstandBehalten.svelte.js';
 	import StatusChip from '../ui/StatusChip.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
 	import Icon from '../ui/Icon.svelte';
@@ -30,58 +25,10 @@
 
 	// Laden, Ladezustand und Ladefehler liegen in geraeteListe.svelte.js (Größen-Ratsche).
 	const geraete = erzeugeGeraeteListe();
-	let formularOffen = $state(false);
-	/** @type {string | null} */
-	let bearbeiteId = $state(null);
-	/** @type {any} */
-	let formular = $state(leeresGeraetFormular());
-	let speichert = $state(false);
-
-	// Die Maske steht über der Liste: Wer unten ein Gerät bearbeitet, sähe sie sonst nicht.
-	rollstandBehalten(() => formularOffen);
+	// Das offene Fenster und sein Gerät; ohne Gerät legt es eins an.
+	let fenster = $state.raw(/** @type {{ geraet: any } | null} */ (null));
 
 	onMount(geraete.lade);
-
-	function oeffneAnlegen() {
-		bearbeiteId = null;
-		formular = leeresGeraetFormular();
-		formularOffen = true;
-	}
-
-	/** @param {any} g */
-	function oeffneBearbeiten(g) {
-		bearbeiteId = g.id;
-		formular = geraetFormularAus(g);
-		formularOffen = true;
-	}
-
-	function schliesseFormular() {
-		formularOffen = false;
-		bearbeiteId = null;
-	}
-
-	async function speichere() {
-		// Nach „Abbrechen" kann schon ein anderes Formular offen stehen; die Antwort schließt nur ihres.
-		const [id, gesendet] = [bearbeiteId, formular];
-		speichert = true;
-		try {
-			// Ein vorhandenes Gerät schickt nur das Geänderte (geraetFormular.js).
-			const res = id
-				? await apiClient.put(`/api/geraete/${id}`, geraetNutzlast(gesendet, true))
-				: await apiClient.post('/api/geraete', geraetNutzlast(gesendet, false));
-			if (res.ok) {
-				snackbars.addToast(id ? 'Gerät gespeichert' : 'Gerät angelegt', 'success');
-				if (formular === gesendet) schliesseFormular();
-				geraete.lade();
-			} else {
-				snackbars.addToast(await leseApiFehler(res, 'Speichern fehlgeschlagen'), 'error');
-			}
-		} catch {
-			snackbars.addToast('Netzwerkfehler', 'error');
-		} finally {
-			speichert = false;
-		}
-	}
 </script>
 
 <div class="space-y-6 pt-2">
@@ -96,30 +43,13 @@
 				bestätigt
 			</p>
 		</div>
-		<!-- Bei offenem Formular ist dessen Knopf die eine gefüllte Aktion; ein Klick hier
-		     leerte außerdem still, was dort schon steht. -->
-		{#if darfBearbeiten && !formularOffen}
-			<Button variant="primary" onclick={oeffneAnlegen}>
+		{#if darfBearbeiten}
+			<Button variant="primary" onclick={() => (fenster = { geraet: null })}>
 				<Icon name="add" />
 				Gerät anlegen
 			</Button>
 		{/if}
 	</div>
-
-	{#if formularOffen}
-		<div
-			{@attach beginntOben(() => bearbeiteId)}
-			class="rounded-xl border border-outline-variant p-4"
-		>
-			<GeraetFelder bind:formular barcodeFest={bearbeiteId != null} />
-			<div class="mt-4 flex justify-end gap-2">
-				<Button variant="secondary" onclick={schliesseFormular}>Abbrechen</Button>
-				<Button variant="primary" onclick={speichere} disabled={speichert}>
-					{bearbeiteId ? 'Speichern' : 'Anlegen'}
-				</Button>
-			</div>
-		</div>
-	{/if}
 
 	<!-- Laden, Fehler und leere Liste wie auf den übrigen Verwaltungsseiten (AnliegenListe,
 	     BestellHistorie). -->
@@ -167,7 +97,7 @@
 								<Button
 									variant="symbol"
 									size="sm"
-									onclick={() => oeffneBearbeiten(g)}
+									onclick={() => (fenster = { geraet: g })}
 									data-tip="Bearbeiten"
 									aria-label="{g.modellname} bearbeiten"
 								>
@@ -190,3 +120,7 @@
 		</ul>
 	{/if}
 </div>
+
+{#if fenster}
+	<GeraetDialog geraet={fenster.geraet} onclose={() => (fenster = null)} ladeNeu={geraete.lade} />
+{/if}

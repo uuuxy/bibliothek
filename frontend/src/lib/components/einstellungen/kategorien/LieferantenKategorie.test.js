@@ -3,6 +3,7 @@ import { render, cleanup, waitFor } from '@testing-library/svelte';
 import LieferantenKategorie from './LieferantenKategorie.svelte';
 import { apiGet } from '../../../apiFetch.js';
 import { authStore } from '../../../stores/authStore.svelte.js';
+import { bestellStore } from '../../../stores/bestellStore.svelte.js';
 
 vi.mock('../../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
@@ -40,5 +41,20 @@ describe('LieferantenKategorie nach Rechten', () => {
 
 		expect(screen.queryByText(SATZ)).toBeNull();
 		await waitFor(() => expect(apiGet).toHaveBeenCalledWith('/api/lieferanten'));
+	});
+
+	it('sagt erst mit der Antwort, dass es keine Lieferanten gibt', async () => {
+		melde(['manage_suppliers', 'view_orders']);
+		bestellStore.nichtGeladen = {};
+		/** @type {(liste: any[]) => void} */
+		let antworte = () => {};
+		vi.mocked(apiGet).mockReturnValue(new Promise((fertig) => (antworte = fertig)));
+		const screen = render(LieferantenKategorie);
+		expect(screen.getByRole('progressbar', { name: 'Lieferanten laden' })).toBeTruthy();
+		expect(screen.queryByText('Keine Lieferanten angelegt')).toBeNull();
+
+		antworte([]);
+		await waitFor(() => expect(screen.getByText('Keine Lieferanten angelegt')).toBeTruthy());
+		expect(screen.queryByRole('progressbar')).toBeNull();
 	});
 });

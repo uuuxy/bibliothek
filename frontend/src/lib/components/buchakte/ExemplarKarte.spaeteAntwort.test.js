@@ -11,11 +11,11 @@ vi.mock('../../apiFetch.js', async (importOriginal) => ({
 import { apiClient, apiFetch } from '../../apiFetch.js';
 import { serverAntwort } from '../../serverAntwort.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
+import { tippe } from '../../utils/scanTippen.js';
 import ExemplarKarte from './ExemplarKarte.svelte';
 
-// Status und Barcode eines Exemplars werden in der Karte geändert. „Abbrechen“ und Escape sind beim
-// Speichern nicht gesperrt: Was danach ankommt, sagt die Snackbar, und ein neu geöffneter Editor
-// bleibt offen.
+// Status und Barcode eines Exemplars ändert ein Fenster. „Abbrechen“ und Escape sind beim Speichern
+// nicht gesperrt: Was danach ankommt, sagt die Snackbar, und ein neu geöffnetes Fenster bleibt offen.
 
 /** @type {(wert?: any) => void} */
 let gib = () => {};
@@ -25,8 +25,7 @@ const meldungen = () => snackbars.toasts.map((t) => [t.message, t.type]);
 const klicke = (/** @type {string} */ name) =>
 	fireEvent.click(screen.getByRole('button', { name }));
 const statusFeld = () => screen.queryByRole('combobox', { name: 'Status des Exemplars' });
-const barcodeFeld = () =>
-	/** @type {HTMLInputElement} */ (screen.queryByLabelText('Barcode des Exemplars'));
+const barcodeFeld = () => /** @type {HTMLInputElement} */ (screen.queryByLabelText('Barcode'));
 
 function karte() {
 	const onAbholfach = vi.fn();
@@ -69,7 +68,7 @@ describe('Exemplarkarte: der Status, dessen Antwort nach „Abbrechen“ kommt',
 		);
 	});
 
-	it('lässt einen neu geöffneten Editor offen und nennt den Wartenden trotzdem', async () => {
+	it('lässt ein neu geöffnetes Fenster offen und nennt den Wartenden trotzdem', async () => {
 		const onAbholfach = karte();
 		await klicke('Status ändern');
 		await klicke('Speichern');
@@ -87,9 +86,11 @@ describe('Exemplarkarte: der Status, dessen Antwort nach „Abbrechen“ kommt',
 		karte();
 		await klicke('Status ändern');
 		const notiz = screen.getByLabelText('Notiz zum Status');
-		await fireEvent.keyDown(notiz, { key: 'Enter' });
-		await fireEvent.keyDown(notiz, { key: 'Enter' });
-		await klicke('Speichern');
+		tippe(notiz, ' am Rand', 120);
+		tippe(notiz, '', 120);
+		const knopf = await screen.findByRole('button', { name: 'Wird gespeichert …' });
+		expect(/** @type {HTMLButtonElement} */ (knopf).disabled).toBe(true);
+		await fireEvent.click(knopf);
 		expect(apiClient.put).toHaveBeenCalledTimes(1);
 
 		gib(serverAntwort(500, { error: 'Nicht gespeichert' }));

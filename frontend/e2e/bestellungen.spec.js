@@ -11,10 +11,12 @@ test('Lieferant anlegen und Berichte-Validierung', async ({ page }) => {
 	await einstellungsKategorie(page, 'Lieferanten').click();
 
 	const name = `E2E-Buchhandlung-${uniqueSuffix()}`;
-	await page.locator('#n').fill(name);
-	await page.locator('#e').fill('e2e@example.com');
-	await page.locator('#c').fill('K-4711');
-	await page.getByRole('button', { name: 'Lieferanten speichern' }).click();
+	await page.getByRole('button', { name: 'Lieferant anlegen' }).click();
+	const fenster = page.getByRole('dialog', { name: 'Lieferant anlegen' });
+	await fenster.getByLabel('Name*', { exact: true }).fill(name);
+	await fenster.getByLabel('E-Mail*', { exact: true }).fill('e2e@example.com');
+	await fenster.getByLabel('Kundennummer*', { exact: true }).fill('K-4711');
+	await fenster.getByRole('button', { name: 'Anlegen', exact: true }).click();
 
 	// Der neue Lieferant erscheint in der Verwaltung
 	await expect(page.getByText(name)).toBeVisible();

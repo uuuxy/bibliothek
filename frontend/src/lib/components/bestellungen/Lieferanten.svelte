@@ -2,26 +2,33 @@
 	import Tabelle from '../ui/Tabelle.svelte';
 	import TabelleSortierKopf, { naechsteSortierung, ordne } from '../ui/TabelleSortierKopf.svelte';
 	import { ORDNUNG } from '../../utils/listenDruck.js';
-	import LieferantAnlegen from './LieferantAnlegen.svelte';
+	import LieferantDialog from './LieferantDialog.svelte';
 	import LieferantZeile from './LieferantZeile.svelte';
+	import Button from '../ui/Button.svelte';
+	import Icon from '../ui/Icon.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
+	import Ladekreis from '../ui/Ladekreis.svelte';
+	import SuchZustand from '../ui/SuchZustand.svelte';
 	import { loeschenBestaetigen } from '../../stores/bestaetigung.svelte.js';
 
-	// ladefehler: der Grund, wenn die Lieferanten nicht kamen. „Keine Lieferanten angelegt" hieße
-	// sonst, es gebe keine, und lüde zum doppelten Anlegen ein. Eine Liste von vorhin bleibt stehen.
+	// laedt: Die erste Antwort steht noch aus. ladefehler: der Grund, wenn die Lieferanten nicht kamen.
+	// „Keine Lieferanten angelegt" hieße sonst beide Male, es gebe keine, und lüde zum doppelten
+	// Anlegen ein. Eine Liste von vorhin bleibt stehen.
 	// Ohne onErneut zeigt LadeFehler keinen Knopf.
 	/**
 	 * @type {{
 	 *   suppliers: import('../../stores/bestellStore.svelte.js').Supplier[],
+	 *   laedt?: boolean,
 	 *   ladefehler?: string,
 	 *   onErneut?: () => void,
-	 *   onAddSupplier: (lieferant: Omit<import('../../stores/bestellStore.svelte.js').Supplier, 'id'>) => Promise<any>,
+	 *   onAddSupplier: (lieferant: any) => Promise<any>,
 	 *   onEditSupplier: (id: string, aenderung: Record<string, any>) => Promise<any>,
 	 *   onRemoveSupplier: (id: string) => Promise<any>
 	 * }}
 	 */
 	let {
 		suppliers,
+		laedt = false,
 		ladefehler = '',
 		onErneut,
 		onAddSupplier,
@@ -36,8 +43,10 @@
 		ordne(suppliers, sortierung, { lieferant: (a, b) => ORDNUNG.compare(a.name, b.name) })
 	);
 
-	/** @type {string|null} */
-	let bearbeiteteKennung = $state(null);
+	// Das offene Fenster und sein Lieferant; ohne Lieferant legt es einen an.
+	let fenster = $state.raw(
+		/** @type {{ lieferant: typeof suppliers[number] | null } | null} */ (null)
+	);
 
 	/** @type {string|null} */
 	let loeschtKennung = $state(null);
@@ -57,41 +66,27 @@
 			loeschtKennung = null;
 		}
 	}
-
-	// Die Zeile schließt erst, wenn gespeichert ist; sonst gingen die Änderungen mit ihr. Eine
-	// andere, die jemand bis zur Antwort geöffnet hat, bleibt offen.
-	/** @param {string} id @param {Record<string, any>} aenderung die seit dem Öffnen geänderten Felder */
-	async function speichereAenderung(id, aenderung) {
-		try {
-			await onEditSupplier(id, aenderung);
-		} catch {
-			return;
-		}
-		if (bearbeiteteKennung === id) bearbeiteteKennung = null;
-	}
 </script>
 
-<!-- Formular und Tabelle untereinander: Die Maske steht in den Einstellungen in der
-     Detail-Spalte neben der Kategorienliste, max-w-4xl. Drei Spalten nebeneinander
-     quetschten dort die Tabelle: Spaltenköpfe stießen zusammen, „Hauptlieferant" wurde
-     abgeschnitten, ein Scrollbalken erschien. -->
-<div class="flex flex-col gap-10">
-	<LieferantAnlegen {onAddSupplier} />
-
-	<!-- min-w-0 + eigener Scrollbereich: Ohne beides schiebt ein langer Lieferantenname die
-	     Tabelle über ihre Rasterzelle hinaus (Raster-Kinder haben min-width:auto und
-	     schrumpfen nicht unter ihren Inhalt). Bei 1700 px Fensterbreite stand die Tabelle mit
-	     1072 px in einer 909-px-Zelle, und "Bearbeiten" lag außerhalb des Fensters. -->
-	<div class="space-y-4 min-w-0">
-		<h2 class="text-title-medium text-on-surface border-b border-outline-variant pb-3">
-			Aktive Lieferanten
-		</h2>
-		{#if ladefehler && !suppliers.length}
-			<LadeFehler titel="Lieferanten nicht geladen" text={ladefehler} onerneut={onErneut} />
-		{:else if !suppliers.length}
-			<div class="py-12 text-center text-on-surface-variant text-base">
-				Keine Lieferanten angelegt
-			</div>
+<!-- min-w-0 + eigener Scrollbereich: Ohne beides schiebt ein langer Lieferantenname die
+     Tabelle über ihre Rasterzelle hinaus (Raster-Kinder haben min-width:auto und
+     schrumpfen nicht unter ihren Inhalt). Bei 1700 px Fensterbreite stand die Tabelle mit
+     1072 px in einer 909-px-Zelle, und "Bearbeiten" lag außerhalb des Fensters. -->
+<div class="min-w-0 space-y-4">
+	{#if ladefehler && !suppliers.length}
+		<!-- Ohne die Liste kein „Lieferant anlegen“: Der Händler steht womöglich schon darin. -->
+		<LadeFehler titel="Lieferanten nicht geladen" text={ladefehler} onerneut={onErneut} />
+	{:else if laedt && !suppliers.length}
+		<div class="flex justify-center py-16">
+			<Ladekreis etikett="Lieferanten laden" size="lg" />
+		</div>
+	{:else}
+		<Button onclick={() => (fenster = { lieferant: null })}>
+			<Icon name="add" />
+			Lieferant anlegen
+		</Button>
+		{#if !suppliers.length}
+			<SuchZustand symbol="local_shipping" titel="Keine Lieferanten angelegt" />
 		{:else}
 			<div class="overflow-x-auto">
 				<Tabelle beschriftung="Lieferanten">
@@ -109,23 +104,25 @@
 					</thead>
 					<tbody>
 						{#each geordnet as s (s.id)}
-							<!-- {#key}: Der Bearbeiten-Zustand beginnt mit den Werten der Zeile —
-							     nicht mit denen eines früheren Bearbeitens. -->
-							{#key bearbeiteteKennung === s.id}
-								<LieferantZeile
-									{s}
-									bearbeiten={bearbeiteteKennung === s.id}
-									loescht={loeschtKennung === s.id}
-									onEdit={(z) => (bearbeiteteKennung = z.id)}
-									onRemove={loesche}
-									onSave={(aenderung) => speichereAenderung(s.id, aenderung)}
-									onCancel={() => (bearbeiteteKennung = null)}
-								/>
-							{/key}
+							<LieferantZeile
+								{s}
+								loescht={loeschtKennung === s.id}
+								onEdit={(lieferant) => (fenster = { lieferant })}
+								onRemove={loesche}
+							/>
 						{/each}
 					</tbody>
 				</Tabelle>
 			</div>
 		{/if}
-	</div>
+	{/if}
 </div>
+
+{#if fenster}
+	<LieferantDialog
+		lieferant={fenster.lieferant}
+		{onAddSupplier}
+		{onEditSupplier}
+		onclose={() => (fenster = null)}
+	/>
+{/if}

@@ -3,8 +3,10 @@
      das Umbenennen eines Schlagworts. M3 sieht für eine Eingabe, die ein- bis zweimal im Jahr
      vorkommt, einen Dialog vor („Dialogs … ask for a decision", Formulare dagegen für das,
      was man ständig ausfüllt).
-     Ein Formular: Enter bestätigt, das eines Scans nicht; Escape und „Abbrechen" schließen
-     (Dialog.svelte trägt escapeSchliesst). Der Fokus liegt beim Öffnen im ersten Feld. Die Aktion bleibt bedienbar:
+     Ein Formular: Enter bestätigt, das eines Scans nicht. Wo der Scan die Eingabe ist (der
+     Barcode eines Exemplars), bekommt onscan die Nummer. Escape und „Abbrechen" schließen
+     (Dialog.svelte trägt escapeSchliesst). Der Fokus liegt beim Öffnen im ersten Feld, auch
+     wenn es eine Auswahl ist. Die Aktion bleibt bedienbar:
      Ist die Eingabe nicht gültig, setzt der Klick verlangt, und das Feld nennt den Grund, wie
      in BuchFormular (M3 Dialogs: „Errors about the dialog fields should always appear inline
      where they occur"). Gesperrt ist sie nur, solange keine Wahl getroffen ist oder gesendet
@@ -16,7 +18,7 @@
 	import Button from './Button.svelte';
 	import { scanSchutz } from '../../utils/scanErkennung.js';
 
-	/** @type {{ open: boolean, titel: string, aktion: string, gueltig: boolean, gesperrt?: boolean, gefaehrlich?: boolean, verlangt?: boolean, onclose: () => void, onbestaetigen: () => void, children: import('svelte').Snippet }} */
+	/** @type {{ open: boolean, titel: string, aktion: string, gueltig: boolean, gesperrt?: boolean, gefaehrlich?: boolean, verlangt?: boolean, onscan?: (nummer: string) => void, onclose: () => void, onbestaetigen: () => void, children: import('svelte').Snippet }} */
 	let {
 		open,
 		titel,
@@ -25,6 +27,7 @@
 		gesperrt = false,
 		gefaehrlich = false,
 		verlangt = $bindable(false),
+		onscan,
 		onclose,
 		onbestaetigen,
 		children
@@ -39,7 +42,11 @@
 	$effect(() => {
 		if (!open) return;
 		verlangt = false;
-		tick().then(() => formular?.querySelector('input')?.focus());
+		tick().then(() =>
+			/** @type {HTMLElement | null | undefined} */ (
+				formular?.querySelector('input, [role="combobox"]')
+			)?.focus()
+		);
 	});
 
 	/** Der Klick führt zum ersten Feld, das einen Fehler nennt. @param {SubmitEvent} e */
@@ -56,8 +63,15 @@
 </script>
 
 <Dialog {open} {onclose} size="sm" beschriftetDurch={titelId}>
-	<!-- Ein Scan in ein offenes Feld wäre sonst die Eingabe und sein Enter die Bestätigung. -->
-	<form bind:this={formular} onsubmit={absenden} {@attach scanSchutz()} class="space-y-6 p-6">
+	<!-- Ein Scan in ein offenes Feld wäre sonst die Eingabe und sein Enter die Bestätigung.
+	     novalidate: Was fehlt, nennt das Feld und keine Blase des Browsers. -->
+	<form
+		bind:this={formular}
+		onsubmit={absenden}
+		novalidate
+		{@attach scanSchutz((nummer) => onscan?.(nummer))}
+		class="space-y-6 p-6"
+	>
 		<h2 id={titelId} class="dialog-titel">{titel}</h2>
 		<div class="space-y-4">
 			{@render children()}

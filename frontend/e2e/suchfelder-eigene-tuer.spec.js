@@ -59,6 +59,10 @@ test('Vormerkungs-Schülersuche in der Buchakte fragt die Leserdatei, nicht die 
 	await gehZu(page, `/medienkatalog/buch/${titelId}`);
 	await page.getByRole('tab', { name: /^Reservierungen/ }).click();
 	await page.getByRole('button', { name: 'Für Schüler reservieren' }).click();
+	await expect(
+		page.locator('#student-search-input'),
+		'tippen oder scannen ohne Klick'
+	).toBeFocused();
 
 	/** @type {string[]} */
 	const anfragen = [];

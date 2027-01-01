@@ -39,18 +39,22 @@
 	} = $props();
 
 	/** @type {HTMLButtonElement | undefined} */
+	let satzKnopf = $state();
+	/** @type {HTMLButtonElement | undefined} */
 	let meldeKnopf = $state();
 
-	// Schließt das Formular, geht der Fokus zurück auf den Knopf, der es geöffnet hat.
-	async function schliesseMeldung() {
+	/** Der Fokus geht zurück auf den Knopf, der das Formular öffnete. @param {HTMLElement} [knopf] */
+	const zurueckAuf = (knopf) => tick().then(() => knopf?.focus());
+	function schliesseSatz() {
+		ontoggle();
+		zurueckAuf(satzKnopf);
+	}
+	function schliesseMeldung() {
 		onmeldungabbrechen();
-		await tick();
-		meldeKnopf?.focus();
+		zurueckAuf(meldeKnopf);
 	}
 	async function sendeMeldung() {
-		if (!(await onmeldungsenden())) return;
-		await tick();
-		meldeKnopf?.focus();
+		if (await onmeldungsenden()) zurueckAuf(meldeKnopf);
 	}
 
 	// Verschwindet der Treffer beim Weitersuchen, schließt seine Meldung, die Eingabe bleibt:
@@ -143,19 +147,19 @@
 		</div>
 
 		<!-- Zwei Aktionen in zwei Gewichten: die häufige tonal, die seltene als Textknopf; der
-		     gefüllte Knopf bleibt dem Absenden im Formular, „Abbrechen“ steht umrandet. Die
+		     gefüllte Knopf bleibt dem Absenden im Formular, daneben „Abbrechen“ umrandet. Die
 		     Bestätigung ersetzt den Knopf nicht: Wer den Titel für die 8a reserviert hat, braucht
 		     ihn direkt danach für die 8b. -->
 		<div class="ml-auto flex max-w-full shrink-0 flex-col items-end gap-2">
 			<div class="flex flex-wrap items-center justify-end gap-1">
-				<Button variant={formular.open ? 'secondary' : 'tonal'} size="sm" onclick={ontoggle}>
-					{#if formular.open}
-						Abbrechen
-					{:else if formular.success}
-						Weitere Klasse reservieren
-					{:else}
-						Klassensatz reservieren
-					{/if}
+				<Button
+					variant="tonal"
+					size="sm"
+					bind:element={satzKnopf}
+					aria-expanded={formular.open}
+					onclick={ontoggle}
+				>
+					{formular.success ? 'Weitere Klasse reservieren' : 'Klassensatz reservieren'}
 				</Button>
 				<Button
 					variant="ghost"
@@ -179,7 +183,14 @@
 
 	{#if formular.open}
 		<div class="border-t border-outline-variant bg-surface-container-low px-4 py-4">
-			<KlassensatzFormular {formular} {reichtNicht} {rechnerischFrei} {warteschlange} {onsenden} />
+			<KlassensatzFormular
+				{formular}
+				{reichtNicht}
+				{rechnerischFrei}
+				{warteschlange}
+				{onsenden}
+				onabbrechen={schliesseSatz}
+			/>
 		</div>
 	{:else if meldung.open}
 		<div class="border-t border-outline-variant bg-surface-container-low px-4 py-4">
