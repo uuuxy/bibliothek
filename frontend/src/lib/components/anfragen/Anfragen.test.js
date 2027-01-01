@@ -1,15 +1,22 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
+import { tick } from 'svelte';
 
 vi.mock('../../apiFetch.js', async (importOriginal) => ({
 	.../** @type {any} */ (await importOriginal()),
 	apiFetch: vi.fn()
 }));
+vi.mock('../../utils/audio.js', () => ({ spieleErfolgston: vi.fn(), spieleFehlerton: vi.fn() }));
 
-import { apiFetch } from '../../apiFetch.js';
+import { apiClient, apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
+import { abholfachStore } from '../../stores/abholfach.svelte.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
+import { spieleFehlerton } from '../../utils/audio.js';
+import { tippe } from '../../utils/scanTippen.js';
 import { appState, beginneAnfragenVorn } from '../../../inventur/lib/store.svelte.js';
+import AbholfachDialog from '../ui/AbholfachDialog.svelte';
 import Anfragen from './Anfragen.svelte';
 
 const ZAHLEN = {
@@ -109,6 +116,55 @@ describe('Anfragen: die Zahlen an den Reitern', () => {
 		expect(
 			screen.getAllByRole('tab').map((r) => r.querySelector('[aria-hidden="true"]')?.textContent)
 		).toEqual(['6', '3', '1']);
+	});
+});
+
+// Der Fokus steht nach dem Wechsel auf dem Reiter: Sein Enter wählte nur den Reiter noch einmal.
+describe('Anfragen: ein Scan', () => {
+	it.each(['Reservierungen', 'Klassensätze', 'Meldungen'])('zählt unter „%s“', async (name) => {
+		const post = vi
+			.spyOn(apiClient, 'post')
+			.mockResolvedValue(Response.json({ type: 'rueckgabe', book: { titel: 'Momo' } }));
+		const seite = seiteMit(['manage_vormerkungen', 'handle_requests', 'handle_reports']);
+		const reiter = screen.getByRole('tab', { name });
+		await fireEvent.click(reiter);
+
+		tippe(reiter, 'B-10001');
+		await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+		expect(post).toHaveBeenCalledWith('/api/action', expect.objectContaining({ query: 'B-10001' }));
+
+		seite.unmount();
+		tippe(document.body, 'B-10002');
+		expect(post, 'die nächste Seite hat ihre eigene Regel').toHaveBeenCalledTimes(1);
+		post.mockRestore();
+	});
+});
+
+// Das nächste Buch kommt oft, bevor jemand „Verstanden“ drückt. Das Fenster nennt dann weiter das Kind von
+// davor; ohne die Meldung käme das Buch in dessen Fach.
+describe('Anfragen: ein Scan, während „Ins Abholfach legen“ offen steht', () => {
+	it('bucht nichts, sagt es mit einem Fehlerton und einer Meldung, und das Fenster bleibt', async () => {
+		const post = vi
+			.spyOn(apiClient, 'post')
+			.mockImplementation(async () =>
+				Response.json({ type: 'abholfach', has_vormerkung: true, vormerkung_user: 'Mia, 06B' })
+			);
+		render(AbholfachDialog);
+		seiteMit(['manage_vormerkungen']);
+		tippe(document.body, 'B-10001');
+		const fenster = await screen.findByRole('dialog', { name: 'Ins Abholfach legen' });
+
+		tippe(document.body, 'B-10002');
+		await tick();
+		expect(post).toHaveBeenCalledTimes(1);
+		expect(spieleFehlerton).toHaveBeenCalledTimes(1);
+		expect(snackbars.toasts.map((t) => t.message)).toEqual([
+			'Das Buch ist nicht gebucht: Erst das Fenster schließen, dann scannen'
+		]);
+		expect(fenster.isConnected).toBe(true);
+
+		abholfachStore.verwirf();
+		post.mockRestore();
 	});
 });
 

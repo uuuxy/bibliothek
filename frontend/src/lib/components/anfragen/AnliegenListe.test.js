@@ -46,10 +46,15 @@ describe('AnliegenListe', () => {
 				text: async () => JSON.stringify({ error: 'Datenbank nicht erreichbar' })
 			})
 		);
-		const { findByText, queryByText } = render(AnliegenListe);
+		const { findByText, queryByText, getByRole } = render(AnliegenListe);
+		expect(getByRole('progressbar', { name: 'Meldungen laden' })).toBeTruthy();
 
 		expect(await findByText('Datenbank nicht erreichbar')).toBeTruthy();
 		expect(queryByText('Keine offenen Meldungen')).toBeNull();
+
+		vi.mocked(apiFetch).mockResolvedValue(/** @type {any} */ ({ ok: true, json: async () => [] }));
+		await fireEvent.click(getByRole('button', { name: 'Erneut versuchen' }));
+		expect(await findByText('Keine offenen Meldungen')).toBeTruthy();
 	});
 
 	it('leer bleibt leer', async () => {

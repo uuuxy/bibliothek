@@ -6,7 +6,8 @@ import {
 	seedSQL,
 	querySQL,
 	uniqueSuffix,
-	raeumtNachJedemFallAuf
+	raeumtNachJedemFallAuf,
+	scanneWieScanner
 } from './helpers.js';
 
 const angelegt = raeumtNachJedemFallAuf(test);
@@ -48,7 +49,7 @@ async function gesuchtesBuch(page) {
 		grund: 'Sagt, er habe es abgegeben'
 	});
 	expect(gemeldet.ok(), `Als gesucht melden: ${gemeldet.status()}`).toBeTruthy();
-	return { leser, ausleihe, titel };
+	return { leser, ausleihe, titel, buch: `B-g${s}` };
 }
 
 /**
@@ -83,6 +84,17 @@ test('Gefunden: Abhaken bucht die Rückgabe, und die Zeile geht', async ({ page 
 	await page.getByRole('tab', { name: /^Meldungen/ }).click();
 	await expect(page.getByText('Meldungen der Lehrkräfte aus „Mein Portal“')).toBeVisible();
 	await expect(page.getByRole('listitem').filter({ hasText: titel })).toHaveCount(0);
+});
+
+test('Gescannt: Das Buch ist zurückgebucht, und die Zeile geht, ohne Abhaken', async ({ page }) => {
+	await uiLogin(page);
+	const { ausleihe, titel, buch } = await gesuchtesBuch(page);
+	const zeile = await zeileUnterMeldungen(page, titel);
+
+	await scanneWieScanner(page, buch);
+	await expect(page.getByText(`„${titel}“ zurückgegeben, war bei E2E Gesucht-`)).toBeVisible();
+	await expect(zeile).toHaveCount(0);
+	expect(beendet(ausleihe), 'Die Ausleihe ist zurückgebucht.').toBe('t');
 });
 
 // Die Buchakte baut die Seite ab; der Weg zurück führt an die Stelle, von der man kam.

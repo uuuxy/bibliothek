@@ -11,12 +11,13 @@
 	import Button from '../ui/Button.svelte';
 	import Icon from '../ui/Icon.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
-	import { erzeugeAbholfachListe, platzTeile } from './abholfachListe.svelte.js';
+	import { erzeugeLiveListe } from './liveListe.svelte.js';
+	import { platzTeile } from './platzTeile.js';
 
 	/** @typedef {{ id: string, barcode_id: string, titel: string, isbn?: string, cover_url?: string, signatur?: string, standort?: string }} NichtAbgeholtesExemplar */
 
-	/** @type {ReturnType<typeof erzeugeAbholfachListe<NichtAbgeholtesExemplar>>} */
-	const buecher = erzeugeAbholfachListe('/api/vormerkungen/nicht-abgeholt', 'zurueckzustellen');
+	/** @type {ReturnType<typeof erzeugeLiveListe<NichtAbgeholtesExemplar>>} */
+	const buecher = erzeugeLiveListe('/api/vormerkungen/nicht-abgeholt', 'zurueckzustellen');
 	const nenneAbholfach = erzeugeAbholfachHinweis();
 	/** Bücher, deren Abhaken läuft: Das nächste lässt sich schon vor der Antwort abhaken. */
 	const laeuft = new SvelteSet();

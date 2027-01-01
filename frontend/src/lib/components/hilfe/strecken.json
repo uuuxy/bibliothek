@@ -2467,7 +2467,7 @@
 	"zuruecklegen": {
 		"b": 1116,
 		"h": 660,
-		"bilder": ["s-zuruecklegen-1", "s-zuruecklegen-2", "s-zuruecklegen-3", "s-zuruecklegen-4"],
+		"bilder": ["s-zuruecklegen-1", "s-zuruecklegen-2", "s-zuruecklegen-3"],
 		"stellen": {
 			"s0": {
 				"x": 2.15,
@@ -2479,35 +2479,35 @@
 			},
 			"s1": {
 				"x": 2.15,
-				"y": 3.64,
-				"b": 64.52,
-				"h": 7.27,
-				"rund": 999,
+				"y": 19.55,
+				"b": 95.7,
+				"h": 12.12,
+				"rund": 4,
 				"blick": 18.15
 			},
 			"s2": {
-				"x": 27.06,
-				"y": 19.7,
-				"b": 40.14,
-				"h": 60.61,
+				"x": 24.19,
+				"y": 31.52,
+				"b": 45.88,
+				"h": 36.97,
 				"rund": 28,
-				"blick": 47.13
+				"blick": 40.19
 			},
 			"s3": {
-				"x": 40.57,
-				"y": 68.79,
-				"b": 13.13,
-				"h": 6.06,
+				"x": 58.37,
+				"y": 59.39,
+				"b": 9.55,
+				"h": 5.45,
 				"rund": 999,
-				"blick": 47.13
+				"blick": 63.15
 			}
 		},
 		"staende": [
 			[0, 0, "s0", "Dieses Buch holen", "unten"],
-			[1, 1, "s1", "Buch scannen", "unten"],
-			[2, 2, "s2", "Für wen ist es?", "unten"],
-			[2, 2, "s3", "Verstanden", "unten"],
-			[-1, 3, "", "", ""]
+			[1, 0, "s1", "Buch scannen", "unten"],
+			[2, 1, "s2", "Für wen ist es?", "unten"],
+			[2, 1, "s3", "Verstanden", "unten"],
+			[-1, 2, "", "", ""]
 		],
 		"ende": "Das Buch liegt im Abholfach bereit und steht nicht mehr auf der Liste."
 	},

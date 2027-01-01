@@ -2,7 +2,6 @@
      und gesuchte Bücher, ohne Ticketsystem: „Abhaken" mailt der Lehrkraft die Notiz, an einem gesuchten
      Buch fragt es nach dem Ausgang (GesuchtAbhaken). Wünsche legt das Portal nicht mehr an. -->
 <script>
-	import { onMount } from 'svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
 	import { apiFetch, leseApiFehler, FRIST_MAILVERSAND_MS } from '../../apiFetch.js';
@@ -44,8 +43,6 @@
 		() => anliegen.abschnitte.flatMap((g) => g.liste),
 		MELDUNGEN_DRUCK
 	);
-
-	onMount(anliegen.laden);
 
 	/** @param {string} id */
 	function requestConfirm(id) {
@@ -174,7 +171,7 @@
 		<div class="flex justify-center py-16"><Ladekreis etikett="Meldungen laden" size="lg" /></div>
 	{:else if anliegen.ladefehler}
 		<LadeFehler
-			onerneut={anliegen.laden}
+			onerneut={anliegen.erneut}
 			titel="Meldungen nicht geladen"
 			text={anliegen.ladefehler}
 		/>

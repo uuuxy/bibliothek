@@ -5,20 +5,23 @@
 > Bücher, die Schüler reserviert haben und die im Regal stehen, die älteste Reservierung zuerst.
 @ klick zuruecklegen
 1. Hol das Buch aus dem Regal. Jedes Exemplar passt, auf die Nummer kommt es nicht an.
-2. Scanne es unter „Ausleihe“. Ist dort noch eine Akte offen, drück vorher Escape.
-3. Im roten Fenster steht, für wen es ist. Leg es ins Abholfach und klick auf „Verstanden“.
+2. Scanne es, ohne die Seite zu wechseln.
+3. Im Fenster steht, für wen es ist. Leg es ins Abholfach und klick auf „Verstanden“.
 - Verfügbar: So viele stehen dafür im Regal, etwa „9 verfügbar“.
+! Das Buch ist nicht gebucht: Das Fenster vom Buch davor war noch offen. Klick auf „Verstanden“ und scanne das Buch noch einmal.
+! Dieses Buchexemplar ist aktuell nicht ausgeliehen: Auf dieses Buch wartet niemand. Sieh nach, ob es der Titel aus der Liste ist.
 ! Du findest das Buch nicht: Setz das Exemplar in der Buchakte auf „Verloren“ (Kapitel Medienkatalog, „Buchakte: Exemplare“). Die Reservierung bleibt, und das Kind bekommt das nächste, das zurückkommt.
 * Bleibt das Buch im Regal, geht es dem Kind nicht verloren: Das letzte gibt die Theke niemand anderem.
+* Ein Scan zählt auf der ganzen Seite, auch unter „Klassensätze“ und „Meldungen“. Ausgeliehen wird hier nichts, auch wenn unter „Ausleihe“ noch eine Akte offen ist. Ein Ausweis öffnet dort die Akte.
 ## Zurück ins Regal | Anfragen › Reservierungen | manage_vormerkungen
 ~ nicht abgeholt, liegen geblieben, Abholfach, zurückstellen, Reservierung gelöscht, Vormerkung gelöscht
 > Bücher im Abholfach, die niemand abgeholt hat oder deren Reservierung gelöscht ist. Gibt es keine, ist die Liste nicht da.
 @ klick zurueckinsregal
 1. Stell das Buch aus dem Abholfach zurück ins Regal.
 2. Klick auf „Im Regal“. Die Zeile ist weg.
-* Statt zu klicken, kannst du das Buch auch unter „Ausleihe“ scannen, ohne offene Akte.
+* Statt zu klicken, kannst du das Buch auch scannen.
 * Reserviert es vorher ein anderes Kind, bleibt es im Abholfach: Die Zeile verschwindet, und das Buch liegt gleich für dieses Kind bereit.
-* Zwei gleiche Bücher im Abholfach: Scanne eins davon. Kommt das rote Fenster, bleibt dieses liegen, und das andere kommt ins Regal.
+* Zwei gleiche Bücher im Abholfach: Scanne eins davon. Kommt ein Fenster, bleibt dieses liegen, und das andere kommt ins Regal.
 ## Klassensätze bereitstellen | Anfragen › Klassensätze | handle_requests
 ~ Reservierung, Klassensatz-Reservierung, Lehrer, Klassensatz bereitstellen
 > Was Lehrkräfte reserviert haben, die älteste zuerst. Reservieren sperrt keinen Bestand.
@@ -38,4 +41,4 @@
 3. Klick auf „Erledigt & Mail senden“. Die Lehrkraft bekommt die Mail.
 - Liste drucken: Die offenen Meldungen, zum Abhaken mit dem Stift.
 - Zettel drucken: Hak die Kästchen der Meldungen an, die du zurücklegst. Je Meldung kommt ein Blatt mit der Klasse, ohne Klasse mit dem Namen, für den Stapel. Solange etwas angehakt ist, ist „Liste drucken“ weg.
-* Gesuchte Bücher stehen mit in der Liste. Ihr „Abhaken“ fragt, wie die Suche ausging: „Gefunden, zurückbuchen“ bucht die Rückgabe wie an der Theke, „Nicht gefunden, verloren …“ meldet den Verlust. Trägt die Schule ihn, trag 0 € ein, dann entsteht keine Forderung. Wird das Buch an der Theke gescannt, geht die Zeile von selbst. Der Name öffnet die Leserakte, der Titel die Buchakte.
+* Gesuchte Bücher stehen mit in der Liste. Ihr „Abhaken“ fragt, wie die Suche ausging: „Gefunden, zurückbuchen“ bucht die Rückgabe wie an der Theke, „Nicht gefunden, verloren …“ meldet den Verlust. Trägt die Schule ihn, trag 0 € ein, dann entsteht keine Forderung. Scannst du das Buch, hier oder unter „Ausleihe“, geht die Zeile von selbst. Der Name öffnet die Leserakte, der Titel die Buchakte.

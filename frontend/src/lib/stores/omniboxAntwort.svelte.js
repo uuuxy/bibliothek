@@ -16,7 +16,8 @@ import {
 	vorbesitzerName,
 	wartetJemandAnderes
 } from '../utils/nichtAusgeliehen.js';
-import { istKollegium, leserMitKlasse } from '../components/leser/leserArt.js';
+import { rueckgabeSatz, rueckkehrTeile } from '../utils/rueckgabeSaetze.js';
+import { istKollegium } from '../components/leser/leserArt.js';
 
 /**
  * @param {{
@@ -70,11 +71,7 @@ export function erzeugeOmniboxAntwort({
 			spieleErfolgston();
 			leuchteRand('green');
 			// In der Schnellrückgabe erscheint kein Konto: Die Meldung nennt, bei wem das Buch war.
-			melde(
-				leseSchnellrueckgabe() && daten.student
-					? `„${titel}“ zurückgegeben, war bei ${leserMitKlasse(daten.student)}`
-					: `„${titel}“ erfolgreich zurückgegeben`
-			);
+			melde(rueckgabeSatz(titel, leseSchnellrueckgabe() && daten.student));
 		}
 		zeigeVormerkung(daten);
 		if (reloadProfileCb) reloadProfileCb();
@@ -91,13 +88,6 @@ export function erzeugeOmniboxAntwort({
 	const zeigeVormerkung = (d) =>
 		d.has_vormerkung &&
 		setzeVormerkungHinweis({ titel: d.vormerkung_titel || d.book?.titel, user: d.vormerkung_user });
-
-	// Die Rückkehr eines abgeschriebenen Buches: `message` sagt, was der Server erledigt hat
-	// (Erfolg), `aufsicht_informieren`, was ein Mensch noch tun muss (Warnung).
-	const rueckkehrTeile = (daten) => [
-		{ text: daten.message, typ: /** @type {const} */ ('success') },
-		{ text: daten.aufsicht_informieren, typ: /** @type {const} */ ('warning') }
-	];
 
 	// Der Scan holt ein abgeschriebenes Buch zurück oder legt eins aus dem Regal ins Abholfach
 	// („abholfach“). Bei offener Akte wollte die Theke es ausleihen.

@@ -2,11 +2,12 @@
 // nach einem Klick auf einem Reiter, einem Knopf oder nirgends, bekommt das Scanfeld das Zeichen
 // — eine Regel für die ganze Seite statt eines Rückrufs je Knopf. Steht er in einer Rückfrage,
 // drückt das Enter des Scans dort keinen Knopf. Bücherstapel und Inventur nehmen dieselbe Regel für
-// ihr Feld (holeScansInsFeld).
+// ihr Feld (holeScansInsFeld), „Anfragen“ hat keins und bekommt die Nummer (nimmScansAn).
 
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { leerlaufSperre } from '../../stores/leerlaufSperre.svelte.js';
 import { erzeugeScanErkennung, erzeugeScanSchutz } from '../../utils/scanErkennung.js';
+import { escapeIstBelegt } from '../ui/escapeSchliesst.js';
 
 // Menüs und Auswahllisten springen beim Tippen zum passenden Eintrag. Die Trefferliste der Theke gehört
 // dagegen zum Scanfeld und bleibt nach einer Suche offen: Ein Klick daneben oder der Fokus auf einem
@@ -118,6 +119,26 @@ export function holeScansInsFeld(scanfeld, scanInsFenster, eigenesFenster = () =
 	const beiTaste = (e) => {
 		if (!haeltAn(e)) tasteInsScanfeld(e, () => true, scanfeld);
 	};
+	window.addEventListener('keydown', beiTaste, true);
+	return () => window.removeEventListener('keydown', beiTaste, true);
+}
+
+/**
+ * Für eine Seite, auf der man scannt, ohne dass ein Scanfeld dasteht, als Inhalt eines $effect: Der
+ * Scan geht als Nummer an beiScan, wo auch immer der Fokus steht. Sein Enter drückt keinen Knopf, und
+ * ein Feld, in das er getippt wurde, steht danach wieder wie davor. Am Sperrbildschirm zählt keiner.
+ * @param {(nummer: string) => void} beiScan
+ * @param {() => void} scanInsFenster sagt, dass der Scan nicht zählt, weil ein Fenster offen steht
+ * @returns {() => void} beendet das Zuhören
+ */
+export function nimmScansAn(beiScan, scanInsFenster) {
+	const beiTaste = erzeugeScanSchutz(
+		() => !leerlaufSperre.gesperrt,
+		(nummer) => {
+			if (bestaetigungStore.anfrage || escapeIstBelegt()) scanInsFenster();
+			else beiScan(nummer);
+		}
+	);
 	window.addEventListener('keydown', beiTaste, true);
 	return () => window.removeEventListener('keydown', beiTaste, true);
 }

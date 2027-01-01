@@ -118,6 +118,22 @@ describe('scanErkennung: Scanner oder Mensch', () => {
 		expect(tippe(erkennung, [...zeichen('B-00123', 5), ENTER(5)])).toBe(true);
 		expect(tippe(erkennung, [ENTER(5)], 2000)).toBe(false);
 	});
+
+	// Die Seite „Anfragen“ hat kein Scanfeld, aus dem sie die Nummer läse (scanOhneFokus.js).
+	it('nennt die Nummer des letzten Scans, Getipptes davor und danach nicht', () => {
+		const erkennung = erzeugeScanErkennung();
+		tippe(erkennung, [
+			...zeichen('ab', 300),
+			{ key: 'B', nach: 2000 },
+			...zeichen('-00123', 5),
+			ENTER(5)
+		]);
+		expect(erkennung.gescannt).toBe('B-00123');
+		tippe(erkennung, [...zeichen('7688700012351', 5), ENTER(5)], 9000);
+		expect(erkennung.gescannt).toBe('7688700012351');
+		tippe(erkennung, [...zeichen('geheimesPasswort', 90), ENTER(90)], 20000);
+		expect(erkennung.gescannt).toBe('');
+	});
 });
 
 /** @param {Element} ziel @param {string} key @param {number} zeit */

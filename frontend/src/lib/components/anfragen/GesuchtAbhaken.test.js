@@ -55,7 +55,7 @@ afterEach(() => abholfachStore.verwirf());
 describe('GesuchtAbhaken', () => {
 	it('bucht „Gefunden“ als Rückgabe an der Tür der Theke, ohne Leser', async () => {
 		vi.mocked(apiClient.post).mockResolvedValue(
-			antwort(200, { type: 'rueckgabe', book: { titel: 'Andorra' } })
+			antwort(200, { type: 'rueckgabe', book: { titel: 'Andorra (Schulausgabe)' } })
 		);
 		const { screen, onerledigt } = oeffne();
 
@@ -66,7 +66,10 @@ describe('GesuchtAbhaken', () => {
 		expect(url).toBe('/api/action');
 		expect(rumpf).toMatchObject({ query: '4000000000108' });
 		expect(rumpf).not.toHaveProperty('active_leser_id');
-		expect(snackbars.addToast).toHaveBeenCalledWith('„Andorra“ zurückgebucht', 'success');
+		expect(snackbars.addToast, 'der Titel, den der Server bucht').toHaveBeenCalledWith(
+			'„Andorra (Schulausgabe)“ zurückgebucht',
+			'success'
+		);
 		expect(abholfachStore.offen).toBe(false);
 	});
 

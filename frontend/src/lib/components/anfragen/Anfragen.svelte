@@ -7,9 +7,11 @@
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
+	import { nimmScansAn } from '../omnibox/scanOhneFokus.js';
 	import Reiter from '../ui/Reiter.svelte';
 	import AnliegenListe from './AnliegenListe.svelte';
 	import { ANFRAGEN_REITER } from './anfragenReiter.js';
+	import { erzeugeAnfragenScan } from './anfragenScan.js';
 	import FuerSchuelerZuruecklegen from './FuerSchuelerZuruecklegen.svelte';
 	import KlassensatzReservierungen from './KlassensatzReservierungen.svelte';
 	import ZurueckInsRegal from './ZurueckInsRegal.svelte';
@@ -36,6 +38,9 @@
 			? appState.anfragenReiter
 			: (reiter[0]?.id ?? '')
 	);
+
+	const scan = erzeugeAnfragenScan();
+	$effect(() => nimmScansAn(scan.scanne, scan.scanInsFenster));
 </script>
 
 <Seitenrahmen>

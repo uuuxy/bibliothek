@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, fireEvent, within } from '@testing-library/svelte';
+import { render, fireEvent, waitFor, within } from '@testing-library/svelte';
 import AnliegenListe from './AnliegenListe.svelte';
 import { apiFetch } from '../../apiFetch.js';
 import { authStore } from '../../stores/authStore.svelte.js';
@@ -14,6 +14,14 @@ vi.mock('../../apiFetch.js', () => ({
 }));
 vi.mock('../../stores/snackbars.svelte.js', () => ({
 	snackbars: { addToast: vi.fn(), ausweichen: new Map() }
+}));
+/** Was die Liste auf ein Signal hin tut. @type {Record<string, () => unknown>} */
+let bei = {};
+vi.mock('../../liveEvents.js', () => ({
+	abonniereNeuladen: (/** @type {string} */ name, /** @type {() => unknown} */ holeNeu) => {
+		bei[name] = holeNeu;
+		return () => delete bei[name];
+	}
 }));
 
 // Ein gesuchtes Buch steht unter „Meldungen“ zwischen den Meldungen der Lehrkräfte. Name und Titel
@@ -55,6 +63,7 @@ function lade(liste) {
 }
 
 beforeEach(() => {
+	bei = {};
 	vi.mocked(apiFetch).mockReset();
 	authStore.currentUser = /** @type {any} */ ({ rolle: 'admin', permissions: ['*'] });
 });
@@ -98,5 +107,61 @@ describe('AnliegenListe: gesuchte Bücher', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Andorra' }));
 		expect(appState.activeBookId).toBe('t1');
 		expect(uiStore.activeTab).toBe('book_detail');
+	});
+});
+
+// Gescannt wird ein gesuchtes Buch auf dieser Seite (anfragenScan.js) oder an der Theke; beides meldet die
+// Live-Leitung. Daneben schreibt vielleicht jemand eine Notiz an eine Lehrkraft.
+describe('AnliegenListe: während sie offen steht', () => {
+	const FELD = 'Notiz für die Mail an die Lehrkraft';
+	/** Der nächste Abruf der Liste wartet, bis der Test ihn beantwortet. */
+	function abrufWartet() {
+		/** @type {(liste: any[]) => void} */
+		let antworte = () => {};
+		vi.mocked(apiFetch).mockImplementationOnce(
+			() =>
+				new Promise((fertig) => {
+					antworte = (liste) => fertig(/** @type {any} */ ({ ok: true, json: async () => liste }));
+				})
+		);
+		const fertig = bei.action();
+		return { antworte: (/** @type {any[]} */ liste) => antworte(liste), fertig };
+	}
+
+	it('nimmt ein gescanntes Buch heraus, und eine angefangene Notiz bleibt stehen', async () => {
+		const screen = lade([meldung, gesucht]);
+		await screen.findByRole('button', { name: 'Andorra' });
+		await fireEvent.click(screen.getAllByRole('button', { name: 'Abhaken' })[0]);
+		const feld = /** @type {HTMLInputElement} */ (screen.getByLabelText(FELD));
+		await fireEvent.input(feld, { target: { value: 'kommt im Januar' } });
+
+		const abruf = abrufWartet();
+		await Promise.resolve();
+		expect(screen.getByLabelText(FELD), 'kein Ladekreis statt der Liste').toBe(feld);
+		abruf.antworte([meldung]);
+		await abruf.fertig;
+
+		await waitFor(() => expect(screen.queryByRole('button', { name: 'Andorra' })).toBeNull());
+		expect(screen.getByLabelText(FELD)).toBe(feld);
+		expect(feld.value).toBe('kommt im Januar');
+		expect(uiStore.offeneAnliegen, 'die Zahl am Reiter').toBe(1);
+	});
+
+	it('ein Abruf von vorher bringt die abgehakte Zeile nicht zurück', async () => {
+		const screen = lade([meldung, gesucht]);
+		await fireEvent.click((await screen.findAllByRole('button', { name: 'Abhaken' }))[0]);
+
+		const abruf = abrufWartet();
+		vi.mocked(apiFetch).mockResolvedValue(
+			/** @type {any} */ ({ ok: true, json: async () => ({ mail: 'versendet', anzahl: 1 }) })
+		);
+		await fireEvent.click(screen.getByRole('button', { name: 'Erledigt & Mail senden' }));
+		await waitFor(() => expect(screen.queryByText('Mathematik 8')).toBeNull());
+
+		abruf.antworte([meldung, gesucht]);
+		await abruf.fertig;
+		await Promise.resolve();
+		expect(screen.queryByText('Mathematik 8')).toBeNull();
+		expect(screen.getByRole('button', { name: 'Andorra' })).toBeTruthy();
 	});
 });

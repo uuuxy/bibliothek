@@ -1,16 +1,13 @@
-import { apiFetch, leseApiFehler } from '../../apiFetch.js';
+import { erzeugeLiveListe } from './liveListe.svelte.js';
 
 /**
- * Die offenen Meldungen der Lehrkräfte als Liste, in Abschnitten. Eigene Datei aus demselben Grund wie
- * klassensatzListe.svelte.js: Die Ansicht steht an der Größen-Ratsche (200 Zeilen), und das
- * Laden hat mit dem Abhaken und dem Druck nichts zu tun. Leer heißt leer — ein Ladefehler
- * heißt Ladefehler.
+ * Die offenen Meldungen der Lehrkräfte und die gesuchten Bücher als Liste, in Abschnitten. Eigene Datei
+ * aus demselben Grund wie klassensatzListe.svelte.js: Die Ansicht steht an der Größen-Ratsche (200 Zeilen).
  */
 export function erzeugeAnliegenListe() {
-	/** @type {any[]} */
-	let liste = $state([]);
-	let laedt = $state(true);
-	let ladefehler = $state('');
+	/** @type {ReturnType<typeof erzeugeLiveListe<any>>} */
+	const offene = erzeugeLiveListe('/api/anliegen/offen', 'offeneAnliegen');
+	const liste = $derived(offene.liste ?? []);
 	// Ein Problem soll am selben Tag erledigt werden, ein Wunsch wartet auf die Bestellung.
 	// Die Meldungen tragen keine Zwischenüberschrift: Sie stünde direkt unter der der Seite.
 	const abschnitte = $derived(
@@ -20,42 +17,23 @@ export function erzeugeAnliegenListe() {
 		].filter((g) => g.liste.length > 0)
 	);
 
-	async function laden() {
-		laedt = true;
-		try {
-			const res = await apiFetch('/api/anliegen/offen');
-			if (res.ok) {
-				liste = (await res.json()) || [];
-				ladefehler = '';
-			} else {
-				liste = [];
-				ladefehler = await leseApiFehler(res);
-			}
-		} catch {
-			liste = [];
-			ladefehler = 'Die Meldungen konnten nicht geladen werden: Server nicht erreichbar';
-		} finally {
-			laedt = false;
-		}
-	}
-
 	return /** @satisfies {object} */ ({
 		get liste() {
 			return liste;
 		},
 		get laedt() {
-			return laedt;
+			return !offene.liste && !offene.ladefehler;
 		},
 		get ladefehler() {
-			return ladefehler;
+			return offene.ladefehler;
 		},
 		get abschnitte() {
 			return abschnitte;
 		},
-		laden,
+		erneut: offene.erneut,
 		/** @param {string} id */
 		entferne(id) {
-			liste = liste.filter((/** @type {any} */ a) => a.id !== id);
+			offene.behalte((a) => a.id !== id);
 		}
 	});
 }

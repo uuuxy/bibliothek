@@ -1,17 +1,19 @@
 <!-- @component FuerSchuelerZuruecklegen — die Bücher, die Schüler reserviert haben und die im Regal
-     stehen: Jemand holt sie und scannt sie an der Theke, dann liegen sie im Abholfach. Zurückgelegt
-     wird irgendein Exemplar; eine Nummer nennt die Liste nicht, sonst suchte jemand danach. -->
+     stehen: Jemand holt sie und scannt sie, hier (anfragenScan.js) oder an der Theke, dann liegen sie im
+     Abholfach. Zurückgelegt wird irgendein Exemplar; eine Nummer nennt die Liste nicht, sonst suchte
+     jemand danach. -->
 <script>
 	import { formatDatum } from '../../utils/format.js';
 	import BuchZeile from '../ui/BuchZeile.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import LadeFehler from '../ui/LadeFehler.svelte';
-	import { erzeugeAbholfachListe, platzTeile } from './abholfachListe.svelte.js';
+	import { erzeugeLiveListe } from './liveListe.svelte.js';
+	import { platzTeile } from './platzTeile.js';
 
 	/** @typedef {{ id: string, titel: string, isbn?: string, cover_url?: string, signatur?: string, standort?: string, klasse: string, schueler_name: string, erstellt_am: string, verfuegbar: number }} VormerkungImRegal */
 
-	/** @type {ReturnType<typeof erzeugeAbholfachListe<VormerkungImRegal>>} */
-	const vormerkungen = erzeugeAbholfachListe('/api/vormerkungen/zuruecklegen', 'zurueckzulegen');
+	/** @type {ReturnType<typeof erzeugeLiveListe<VormerkungImRegal>>} */
+	const vormerkungen = erzeugeLiveListe('/api/vormerkungen/zuruecklegen', 'zurueckzulegen');
 
 	/** @param {VormerkungImRegal} v */
 	const neben = (v) =>
@@ -34,8 +36,7 @@
 		<p class="text-sm text-on-surface-variant">Zurzeit gibt es nichts zurückzulegen</p>
 	{:else}
 		<p class="text-sm text-on-surface-variant">
-			Hol das Buch aus dem Regal und scanne es an der Theke ohne offene Akte, dann liegt es für das
-			Kind bereit
+			Hol das Buch aus dem Regal und scanne es, dann liegt es für das Kind bereit
 		</p>
 		<ul class="divide-y divide-outline-variant">
 			{#each vormerkungen.liste as v (v.id)}

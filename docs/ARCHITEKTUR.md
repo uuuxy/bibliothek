@@ -616,7 +616,8 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   und Tests laden nur `stores/omnibox.svelte.js` (`frontend-hygiene-omnibox-teile.test.js`), ein
   Zustand lebt in genau einem Teil, die anderen bekommen Funktionen, kein geteiltes Objekt; den
   Ausweis-Merker ohne Netz setzt ein eigener Setter, weil sein Setzen die wartenden Scans verwirft.
-  An `/api/action` schickt nur `omniboxBuchung` (`frontend-hygiene-action-endpunkt.test.js`).
+  An `/api/action` schickt außer `omniboxBuchung` nur `anfragen/ohneAkte.js`, immer ohne offene Akte
+  (`frontend-hygiene-action-endpunkt.test.js`).
 - Ein Objektliteral mit Gettern trägt `/** @satisfies {object} */`, sonst meldet svelte-check
   keinen Zugriff auf einen fehlenden Namen (`frontend-hygiene-geschlossene-typen.test.js`).
 - Verhalten hängt mit `{@attach …}` am Element (`lib/actions/`, `ui/escapeSchliesst.js`,
@@ -989,7 +990,9 @@ Vermerk löschen, denn jede spätere Bewegung stempelt neu.
 Ein vorgemerktes Buch aus dem Regal nimmt denselben Weg ins Abholfach (`legeFuerWartendenZurueck`): mit
 dem Scan ohne offene Akte, weil es niemand ausgeliehen hat (`verarbeiteFreiesExemplar`), und mit dem Scan
 bei offener Akte, wenn für diesen Leser keins übrig ist (`verarbeiteFreiesAmLeser`). Wie viele übrig sind,
-sagt eine Zuordnung (`repository.sqlVorgemerktImRegal`, [FACHKONZEPT.md](FACHKONZEPT.md) §4.1).
+sagt eine Zuordnung (`repository.sqlVorgemerktImRegal`, [FACHKONZEPT.md](FACHKONZEPT.md) §4.1). Ein Scan
+auf der Seite „Anfragen“ nennt dem Server nie eine Akte (`anfragen/ohneAkte.js`); die Theke behält ihre
+beim Seitenwechsel, und mit ihr ginge das Buch an diesen Leser.
 
 ---
 

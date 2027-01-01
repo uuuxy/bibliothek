@@ -33,13 +33,18 @@ function istZeichen(e) {
  * keydown ohne Taste; beides zählt nie als Scan, eine gehaltene Taste auch nicht.
  */
 export function erzeugeScanErkennung() {
-	let zeichen = 0;
+	let text = '';
 	let letzte = 0;
 	let begonnen = false;
+	let gescannt = '';
 	return /** @satisfies {object} */ ({
 		/** Hat die letzte Taste eine neue Folge begonnen? Dann steht das Feld noch wie davor. */
 		get begonnen() {
 			return begonnen;
+		},
+		/** Was der Scan enthielt, dessen Enter zuletzt kam. */
+		get gescannt() {
+			return gescannt;
 		},
 		/**
 		 * @param {KeyboardEvent} e
@@ -51,16 +56,17 @@ export function erzeugeScanErkennung() {
 			const schnell = e.timeStamp - letzte <= SCAN_HOECHSTABSTAND_MS;
 			letzte = e.timeStamp;
 			if (e.key === 'Enter') {
-				const scan = zeichen >= SCAN_MINDESTZEICHEN && schnell && !e.repeat;
-				zeichen = 0;
+				const scan = text.length >= SCAN_MINDESTZEICHEN && schnell && !e.repeat;
+				gescannt = scan ? text : '';
+				text = '';
 				return scan;
 			}
 			if (!istZeichen(e) || e.repeat) {
-				zeichen = 0;
-			} else if (schnell && zeichen > 0) {
-				zeichen++;
+				text = '';
+			} else if (schnell && text) {
+				text += e.key;
 			} else {
-				zeichen = 1;
+				text = e.key;
 				begonnen = true;
 			}
 			return false;
@@ -69,15 +75,15 @@ export function erzeugeScanErkennung() {
 }
 
 /**
- * Hält das Enter eines Scans an, solange `gilt` ja sagt, und ruft beiScan. Das Feld, in das der
- * Scanner getippt hat, steht danach wieder wie vor dem Scan; eines mit `data-nimmt-scan` (eine
- * Ausweisnummer) behält die gescannte Nummer. Für einen Zuhörer in der Capture-Phase, damit das
- * Enter abgefangen ist, bevor Feld oder Knopf es bekommen.
+ * Hält das Enter eines Scans an, solange `gilt` ja sagt, und ruft beiScan mit der Nummer. Das Feld,
+ * in das der Scanner getippt hat, steht danach wieder wie vor dem Scan; eines mit `data-nimmt-scan`
+ * (eine Ausweisnummer) behält die gescannte Nummer. Für einen Zuhörer in der Capture-Phase, damit
+ * das Enter abgefangen ist, bevor Feld oder Knopf es bekommen.
  *
  * Geht ein Fenster von selbst auf, während jemand scannt, hört er auf die ganze Seite: Gezählt wird
  * auch, was vor dem Aufgehen ins Feld dahinter ging, sonst gälte der Rest des Scans als getippt.
  * @param {() => boolean} gilt
- * @param {() => void} beiScan
+ * @param {(nummer: string) => void} beiScan
  * @returns {(e: KeyboardEvent) => boolean} true, wenn die Taste angehalten ist
  */
 export function erzeugeScanSchutz(gilt, beiScan) {
@@ -102,7 +108,7 @@ export function erzeugeScanSchutz(gilt, beiScan) {
 			vorDemScan.feld.dispatchEvent(new Event('input', { bubbles: true }));
 		}
 		vorDemScan = null;
-		beiScan();
+		beiScan(erkennung.gescannt);
 		return true;
 	};
 }

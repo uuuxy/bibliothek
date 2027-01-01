@@ -1,6 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { istTippzeichen, nimmtTastenAn, tasteInsScanfeld, thekenTasten } from './scanOhneFokus.js';
+import {
+	istTippzeichen,
+	nimmScansAn,
+	nimmtTastenAn,
+	tasteInsScanfeld,
+	thekenTasten
+} from './scanOhneFokus.js';
+import { bestaetigen, bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
+import { leerlaufSperre } from '../../stores/leerlaufSperre.svelte.js';
 import { tippe as tippeMitEnter } from '../../utils/scanTippen.js';
+import { escapeSchliesst } from '../ui/escapeSchliesst.js';
 
 // Die Theke lenkt ein getipptes Zeichen ins Scanfeld, wenn es sonst ins Leere fiele. Wo die
 // Tastatur einem anderen gehört — Feld, Dialog, offenes Menü, laufende Buchung —, bleibt sie
@@ -289,5 +298,83 @@ describe('thekenTasten: ein Scan bei offener Rückfrage', () => {
 		knopf.focus();
 		druecke(knopf, 'B', 1000);
 		expect(document.activeElement).toBe(feld);
+	});
+});
+
+// „Anfragen“ hat kein Scanfeld. Den Weg im Browser prüft e2e/zuruecklegen.spec.js.
+describe('nimmScansAn: eine Seite ohne Scanfeld', () => {
+	const beiScan = vi.fn();
+	const scanInsFenster = vi.fn();
+	/** @type {(() => void)[]} */
+	let danach = [];
+	/** @param {string} id */
+	const element = (id) => /** @type {HTMLInputElement} */ (document.getElementById(id));
+	/** Wie ein Dialog, solange er offen steht. */
+	const oeffneFenster = () => danach.push(escapeSchliesst(() => {})());
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		document.body.innerHTML = '<button id="knopf">Im Regal</button><input id="notiz" />';
+		element('knopf').focus();
+		danach = [nimmScansAn(beiScan, scanInsFenster)];
+	});
+	afterEach(() => {
+		for (const raeumeAuf of danach) raeumeAuf();
+		leerlaufSperre.gesperrt = false;
+		bestaetigungStore.antworten(false);
+		document.body.innerHTML = '';
+	});
+
+	it('reicht jede Nummer weiter, und ihr Enter drückt den Knopf mit dem Fokus nicht', () => {
+		expect(tippeMitEnter(element('knopf'), 'B-10001').defaultPrevented).toBe(true);
+		expect(tippeMitEnter(document.body, '7688700012351').defaultPrevented).toBe(true);
+		expect(beiScan.mock.calls).toEqual([['B-10001'], ['7688700012351']]);
+		expect(scanInsFenster).not.toHaveBeenCalled();
+	});
+
+	it('lässt Enter und Getipptes beim Knopf', () => {
+		expect(tippeMitEnter(element('knopf'), '').defaultPrevented).toBe(false);
+		expect(tippeMitEnter(element('knopf'), 'B-10001', 120).defaultPrevented).toBe(false);
+		expect(beiScan).not.toHaveBeenCalled();
+	});
+
+	it('zählt auch mit dem Cursor in einem Feld, und dort steht danach, was vorher dastand', () => {
+		element('notiz').value = '24 von 30';
+		element('notiz').focus();
+		expect(tippeMitEnter(element('notiz'), 'B-10001').defaultPrevented).toBe(true);
+		expect(element('notiz').value).toBe('24 von 30');
+		expect(beiScan.mock.calls).toEqual([['B-10001']]);
+	});
+
+	it('am Sperrbildschirm zählt kein Scan, auch nicht über einem offenen Fenster', () => {
+		leerlaufSperre.gesperrt = true;
+		tippeMitEnter(element('knopf'), 'B-10001');
+		oeffneFenster();
+		tippeMitEnter(element('knopf'), 'B-10001');
+		expect(beiScan).not.toHaveBeenCalled();
+		expect(scanInsFenster).not.toHaveBeenCalled();
+	});
+
+	it('in einem offenen Fenster zählt er nicht, und das Feld darin steht wieder wie davor', () => {
+		oeffneFenster();
+		element('notiz').value = 'Bitte abholen';
+		element('notiz').focus();
+		expect(tippeMitEnter(element('notiz'), 'B-10001').defaultPrevented).toBe(true);
+		expect(element('notiz').value).toBe('Bitte abholen');
+		expect(scanInsFenster).toHaveBeenCalledTimes(1);
+		expect(beiScan).not.toHaveBeenCalled();
+	});
+
+	it('bei einer Rückfrage zählt er nicht, auch bevor ihr Fenster gezeichnet ist', () => {
+		void bestaetigen({ titel: 'Reservierung löschen?' });
+		tippeMitEnter(element('knopf'), 'B-10001');
+		expect(scanInsFenster).toHaveBeenCalledTimes(1);
+		expect(beiScan).not.toHaveBeenCalled();
+	});
+
+	it('hört nach dem Verlassen der Seite nicht mehr zu', () => {
+		danach.pop()?.();
+		expect(tippeMitEnter(element('knopf'), 'B-10001').defaultPrevented).toBe(false);
+		expect(beiScan).not.toHaveBeenCalled();
 	});
 });

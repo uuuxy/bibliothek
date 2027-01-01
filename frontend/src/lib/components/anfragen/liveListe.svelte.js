@@ -5,18 +5,19 @@ import { uiStore } from '../../stores/uiStore.svelte.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 
 /**
- * Eine Liste der Bücher, die ins Abholfach sollen (FuerSchuelerZuruecklegen) oder von dort zurück
- * (ZurueckInsRegal). Im Aufbau der Ansicht aufrufen: Sie lädt sich und hält sich aktuell, denn gescannt
- * wird an der Theke, oft an einem anderen Platz als dem mit dieser Liste.
+ * Eine Liste der Seite „Anfragen“, aus der ein Scan eine Zeile nimmt: Bücher, die ins Abholfach sollen
+ * (FuerSchuelerZuruecklegen) oder von dort zurück (ZurueckInsRegal), und die Meldungen mit den gesuchten
+ * Büchern (anliegenListe.svelte.js). Im Aufbau der Ansicht aufrufen: Sie lädt sich und hält sich aktuell,
+ * denn gescannt wird oft an einem anderen Platz als dem mit dieser Liste.
  * @template T
  * @param {string} adresse
- * @param {'zurueckzulegen' | 'zurueckzustellen'} zahl - ihre Zahl in der Seitenleiste (uiStore)
+ * @param {'zurueckzulegen' | 'zurueckzustellen' | 'offeneAnliegen'} zahl - ihre Zahl in der Seitenleiste (uiStore)
  */
-export function erzeugeAbholfachListe(adresse, zahl) {
+export function erzeugeLiveListe(adresse, zahl) {
 	/** Null, bis die erste Antwort da ist. @type {T[] | null} */
 	let liste = $state(null);
 	let ladefehler = $state('');
-	/** Es gilt der jüngste Abruf: Eine ältere Antwort nennte ein Buch, das schon weggelegt ist. */
+	/** Es gilt der jüngste Abruf: Eine ältere Antwort nennte eine Zeile, die schon erledigt ist. */
 	let abruf = 0;
 
 	/** Liefert false, wenn die Antwort nicht kam; die Live-Leitung holt sie dann nach. */
@@ -36,7 +37,7 @@ export function erzeugeAbholfachListe(adresse, zahl) {
 			uiStore[zahl] = neu.length;
 			return true;
 		} catch (err) {
-			// Scheitert nur das Auffrischen, bleibt die Liste stehen: Danach wird gerade geholt.
+			// Scheitert nur das Auffrischen, bleibt die Liste stehen: Danach wird gerade gearbeitet.
 			if (meiner === abruf && !liste) ladefehler = fehlertext(err);
 			return false;
 		}
@@ -65,15 +66,14 @@ export function erzeugeAbholfachListe(adresse, zahl) {
 		erneut() {
 			ladefehler = '';
 			void laden();
+		},
+		/**
+		 * Nimmt heraus, was hier erledigt wurde; ein Abruf, der schon läuft, brächte es zurück.
+		 * @param {(zeile: T) => boolean} bleibt
+		 */
+		behalte(bleibt) {
+			abruf++;
+			liste = liste?.filter(bleibt) ?? null;
 		}
 	});
 }
-
-/**
- * Wo das Exemplar steht oder hingehört, für die Zeile unter dem Titel.
- * @param {{ signatur?: string, standort?: string }} e
- */
-export const platzTeile = (e) => [
-	e.signatur && `Signatur ${e.signatur}`,
-	e.standort && `Standort ${e.standort}`
-];

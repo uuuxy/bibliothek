@@ -87,6 +87,8 @@ _Ausleihe (Theke)_.
 
 ## Anfragen
 
+- **Scannen** braucht hier _Theke bedienen_ wie an der Ausleihe, ohne das Recht sagt es die Meldung. Ohne
+  Netz wird nichts für später gemerkt: Ist der Server zurück, scannt man das Buch noch einmal.
 - **Meldungen ohne Buch:** Ein Symbol statt des Covers heißt, zur Meldung ist kein Buch gespeichert (ohne
   Treffer der Suche gemeldet, oder der Titel ist gelöscht).
 - **Gesuchte Bücher unter Meldungen** sieht nur, wer auch _Leserdatei anzeigen_ hat, in der Liste und in

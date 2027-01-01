@@ -202,3 +202,43 @@ test('Nicht abgeholt: auf der Liste, bis jemand es zurückstellt, scannt oder vo
 	await expect(zeile).toHaveCount(0);
 	expect(imAbholfach(titelId)).toBe(buch(1));
 });
+
+test('Scan auf der Seite „Anfragen“: Das Buch liegt bereit, ohne Seitenwechsel und trotz offener Akte', async ({
+	page
+}) => {
+	const { s, titel, titelId, mia, ben, buch } = legeAn(3);
+	seedSQL(`
+		INSERT INTO vormerkungen (titel_id, schueler_id)
+		SELECT '${titelId}', id FROM leser WHERE barcode_id = '${mia}';
+	`);
+	await uiLogin(page);
+	await scanneWieScanner(page, ben);
+	await expect(page.getByText(`Ben Zurueck${s}`).first()).toBeVisible();
+	await menuepunkt(page, 'Anfragen').click();
+	const zeile = page.locator('#hauptinhalt li').filter({ hasText: titel });
+	await expect(zeile).toHaveCount(1);
+
+	await scanneWieScanner(page, buch(1));
+	const fenster = page.getByRole('dialog', { name: 'Ins Abholfach legen' });
+	await expect(fenster).toContainText(`für Mia Zurueck${s}, 07A`);
+	expect(imAbholfach(titelId)).toBe(buch(1));
+	expect(verliehenAn(buch(1)), 'Bens Akte steht an der Ausleihe noch offen').toBe('');
+	await expect(zeile, 'mit dem Scan ist die Zeile weg').toHaveCount(0);
+
+	await scanneWieScanner(page, buch(2));
+	await expect(fenster, 'ein Scan schließt das Fenster nicht').toBeVisible();
+	await expect(
+		page.getByText('Das Buch ist nicht gebucht: Erst das Fenster schließen')
+	).toBeVisible();
+	await fenster.getByRole('button', { name: 'Verstanden' }).click();
+	await expect(fenster).toHaveCount(0);
+
+	await scanneWieScanner(page, buch(2));
+	await expect(page.getByText('Dieses Buchexemplar ist aktuell nicht ausgeliehen')).toBeVisible();
+	await expect(page).toHaveURL(/\/anfragen$/);
+
+	await scanneWieScanner(page, mia);
+	await expect(page.getByText('Für Mia liegt im Abholfach bereit')).toBeVisible();
+	await scanneWieScanner(page, buch(1));
+	await expect.poll(() => verliehenAn(buch(1))).toBe(mia);
+});
