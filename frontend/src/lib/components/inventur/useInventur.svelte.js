@@ -7,6 +7,14 @@ import { spieleErfolgston, spieleFehlerton } from '../../utils/audio.js';
 import { erzeugeScanReihe } from '../../utils/scanReihe.svelte.js';
 import { useInventurAbschluss } from './useInventurAbschluss.svelte.js';
 
+/** Der Scan traf die Rückfrage vor dem Abschluss. Der Scanner piept trotzdem, und das Buch gälte
+ * unbemerkt als Verlust. */
+function scanInsFenster() {
+	spieleFehlerton();
+	const grund = 'Das Buch ist nicht gezählt: Erst das Fenster schließen, dann scannen';
+	snackbars.addToast(grund, 'error');
+}
+
 /** Hook für die Inventur. Der Fortschritt hängt an einer session_id (inventur_sessions); mehrere
  * Inventuren laufen parallel, ohne sich zu überschreiben. */
 export function useInventur() {
@@ -55,14 +63,6 @@ export function useInventur() {
 		if (!barcode) return;
 		barcodeEingabe = '';
 		return reihe.reiheEin(barcode, focusInput);
-	}
-
-	// Der Scan traf die Rückfrage vor dem Abschluss. Der Scanner piept trotzdem, und das Buch gälte
-	// unbemerkt als Verlust.
-	function scanInsFenster() {
-		spieleFehlerton();
-		const grund = 'Das Buch ist nicht gezählt: Erst das Fenster schließen, dann scannen';
-		snackbars.addToast(grund, 'error');
 	}
 
 	// Zurück zum Startschirm; ein Fehlbestand bleibt stehen. Beide Listen kommen neu vom Server, die

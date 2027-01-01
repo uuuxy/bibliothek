@@ -101,12 +101,10 @@ export function erzeugeOmniboxEingabe({
 				return false;
 			}
 			// Nur ein Text behält seine Liste: Über einer Nummer verdeckte sie die Meldung.
-			if (!nummer) {
-				wartet = '';
-				if (gesucht && suche.trefferAnzahl === 0) {
-					wackle();
-					melde(`Kein Leser und kein Buch passt zu „${q}“`, 'warning');
-				}
+			if (!nummer) wartet = '';
+			if (!nummer && gesucht && suche.trefferAnzahl === 0) {
+				wackle();
+				melde(`Kein Leser und kein Buch passt zu „${q}“`, 'warning');
 			}
 		}
 		if (nummer) throw new Error(satzZurUnbekanntenNummer(q));

@@ -98,7 +98,7 @@ test('Die aufgeklappte Navigation liegt über der Leiste mit der Auswahl', async
 	await uiLogin(page);
 	await gehZu(page, '/schuelerdatei');
 	await page.getByRole('searchbox', { name: 'Leser suchen' }).fill(`Auswahl${s}`);
-	await page.getByRole('checkbox', { name: new RegExp(`Auswahl${s}`) }).click({ force: true });
+	await page.getByRole('checkbox', { name: new RegExp(`Auswahl${s}`) }).check();
 	const auswahl = page.getByRole('region', { name: /Aktionen für die ausgewählten/ });
 	await expect(auswahl).toBeVisible();
 
