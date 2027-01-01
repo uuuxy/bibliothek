@@ -24,16 +24,22 @@
 <!-- Solide Fläche statt Milchglas: Die Liste schwebt über Inhalt und muss von ihm
      getrennt sein, sonst steht Text auf Text. Ein flacher Schatten leistet das
      (Material-3-Elevation 2). Gruppen brauchen keine eigenen Wrapper: Die Überschrift ist
-     ein Geschwister der Zeilen, kein Elternteil. M3-Listen kennen keine Gruppenüberschrift; sie
-     steht in title-small wie die Abschnittsüberschrift der Navigationsleiste. -->
+     ein Geschwister der Zeilen, kein Elternteil. Sie steht in title-small wie die
+     Abschnittsüberschrift der Navigationsleiste; ab der zweiten Gruppe liegt darüber die Linie aus
+     ui/Menue, damit Leser und Bücher nicht ineinander laufen. Die Liste wird höchstens zwei Drittel
+     des Fensters hoch (M3 Search, Docked container: „max: 2/3 of screen height“). -->
 <div
 	id="omnibox-dropdown"
 	role="listbox"
 	aria-label="Suchergebnisse"
-	class="absolute top-full left-0 right-0 mt-2 z-50 max-h-[60vh] overflow-y-auto overscroll-contain bg-surface-container rounded-sm shadow-level2 py-2"
+	class="@container absolute top-full left-0 right-0 mt-2 z-50 max-h-[66vh] overflow-y-auto overscroll-contain bg-surface-container rounded-sm shadow-level2 py-2"
 >
 	{#each gruppen as gruppe (gruppe.art)}
-		<div class="px-4 pt-3 pb-2 text-title-small text-on-surface-variant">
+		<div
+			class="px-4 pb-2 text-title-small text-on-surface-variant {gruppe.ab > 0
+				? 'mt-2 border-t border-outline-variant pt-5'
+				: 'pt-3'}"
+		>
 			{gruppenTitel(gruppe)}
 		</div>
 		{#each gruppe.zeilen as zeile, i (i)}

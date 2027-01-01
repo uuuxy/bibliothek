@@ -1,4 +1,5 @@
 <script>
+	import LeserAvatar from '../leser/LeserAvatar.svelte';
 	import { leserArtText, istKollegium } from '../leser/leserArt.js';
 
 	let { leser, index, gewaehlt, onSelect } = $props();
@@ -14,10 +15,10 @@
 	const ausweis = $derived(leser.barcode_id || 'ohne Ausweis');
 </script>
 
-<!-- Ausgerichtete Spalten statt Fließtext: Art/Klasse und Ausweisnummer standen vorher
-     direkt hinter dem Namen und damit in jeder Zeile an anderer Stelle. Bei
-     namensgleichen Lesern (Hoffmann/Hofmann) ist genau das Untereinander die
-     Entscheidungshilfe. Zeilenhöhe 48px wie die Scanleiste — ein Raster, nicht zwei. -->
+<!-- Ausgerichtete Spalten statt Fließtext: Bei namensgleichen Lesern (Hoffmann/Hofmann) ist das
+     Untereinander von Klasse und Ausweisnummer die Entscheidungshilfe. In einer schmalen Liste
+     rutschen beide unter den Namen, sonst bliebe ihm kein Platz. Der Kreis sagt „Mensch“, wo
+     darunter Bücher stehen (TitelTreffer). Zeilenhöhe 48 px wie die Scanleiste. -->
 <div
 	id="dropdown-item-{index}"
 	role="option"
@@ -26,7 +27,7 @@
 		? ''
 		: `, Klasse ${leser.klasse}`}, Ausweis {ausweis}"
 	tabindex="-1"
-	class="m3-state grid grid-cols-[minmax(0,1fr)_6rem_11rem_10rem] items-center gap-4 px-4 h-12 cursor-pointer text-on-surface {gewaehlt
+	class="m3-state grid grid-cols-[2rem_minmax(0,1fr)] @xl:grid-cols-[2rem_minmax(0,13rem)_6rem_minmax(0,1fr)] items-center gap-x-4 px-4 py-2 min-h-12 cursor-pointer text-on-surface {gewaehlt
 		? 'bg-on-surface/8'
 		: ''}"
 	onclick={() => onSelect(index)}
@@ -37,13 +38,10 @@
 		}
 	}}
 >
+	<LeserAvatar {leser} farbig />
 	<span class="truncate font-medium">{leser.vorname} {leser.nachname}</span>
-	<span class="text-sm truncate text-on-surface-variant">{mitte}</span>
-	<span class="text-sm truncate text-on-surface-variant {leser.barcode_id ? '' : 'italic'}">
-		{ausweis}
-	</span>
-	<!-- Leere vierte Spalte: Sie gehört den Büchern, dort steht der Bestand. Ohne sie wären
-	     die Spalten der beiden Gruppen um 10rem gegeneinander versetzt; das Raster ist der
-	     Grund, warum man hier untereinander lesen kann. -->
-	<span></span>
+	<div class="col-start-2 flex gap-x-4 @xl:contents text-sm text-on-surface-variant">
+		<span class="truncate">{mitte}</span>
+		<span class="truncate {leser.barcode_id ? '' : 'italic'}">{ausweis}</span>
+	</div>
 </div>

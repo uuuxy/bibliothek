@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, render } from '@testing-library/svelte';
+import { fireEvent, render, within } from '@testing-library/svelte';
 import OmniboxTreffer from './OmniboxTreffer.svelte';
 
 // Der Server schickt je Gruppe höchstens zehn Zeilen. Nur der Zusatz „von N“ sagt, dass es mehr
@@ -14,6 +14,8 @@ const zeige = (/** @type {object} */ treffer, /** @type {object} */ rest = {}) =
 		onSelect: vi.fn(),
 		...rest
 	});
+
+const text = (/** @type {Element} */ zeile) => zeile.textContent?.replace(/\s+/g, ' ').trim();
 
 describe('OmniboxTreffer: Überschrift der Gruppe', () => {
 	it('nennt die Gesamtzahl, wenn die Liste gekappt ist', () => {
@@ -33,7 +35,7 @@ describe('OmniboxTreffer: Überschrift der Gruppe', () => {
 });
 
 // Wer den Treffer liest, geht zum Platz des Buchs: Er nennt alle Signaturen der Exemplare, die
-// häufigste zuerst. In der Spalte steht bei zweien nur der Anfang, die Sprechblase nennt beide.
+// häufigste zuerst. Passt die Zeile unter dem Titel nicht, nennt die Sprechblase sie ganz.
 describe('OmniboxTreffer: Signaturen eines Titels', () => {
 	const titel = { id: 't', titel: 'Andorra', autor: 'Max Frisch', signatur: 'Pa / Fri' };
 
@@ -48,8 +50,8 @@ describe('OmniboxTreffer: Signaturen eines Titels', () => {
 				}
 			]
 		});
-		const spalte = screen.getByText('KS 11 / Fri · Pa / Fri');
-		expect(spalte.getAttribute('data-tip')).toBe('KS 11 / Fri · Pa / Fri');
+		const zeile = screen.getByText('KS 11 / Fri · Pa / Fri · Max Frisch');
+		expect(zeile.getAttribute('data-tip')).toBe('KS 11 / Fri · Pa / Fri · Max Frisch');
 		expect(screen.getByRole('option').getAttribute('aria-label')).toBe(
 			'Buch: Andorra von Max Frisch, Signatur KS 11 / Fri · Pa / Fri, 4 von 6 verfügbar'
 		);
@@ -57,7 +59,43 @@ describe('OmniboxTreffer: Signaturen eines Titels', () => {
 
 	it('bleibt bei der des Titels, wenn alle Exemplare darunter stehen', () => {
 		const screen = zeige({ books: [{ ...titel, bestand: 6, verfuegbar: 4 }] });
-		expect(screen.getByText('Pa / Fri')).toBeTruthy();
+		expect(screen.getByText('Pa / Fri · Max Frisch')).toBeTruthy();
+	});
+});
+
+// Viele Titel haben keine Signatur oder keinen Autor; der Server lässt das Feld dann weg.
+describe('OmniboxTreffer: Titel, zu dem Angaben fehlen', () => {
+	const titel = { id: 't', titel: 'Vom Wald', bestand: 1, verfuegbar: 1 };
+
+	it('zeigt unter dem Titel nur, was da ist', () => {
+		const ohneSignatur = zeige({ books: [{ ...titel, autor: 'Max Frisch' }] });
+		expect(ohneSignatur.getByText('Max Frisch')).toBeTruthy();
+		ohneSignatur.unmount();
+		const ohneAutor = zeige({ books: [{ ...titel, signatur: 'Nat' }] });
+		expect(ohneAutor.getByText('Nat')).toBeTruthy();
+	});
+
+	it('bleibt ohne beides bei einer Zeile und erfindet keinen Autor', () => {
+		const zeile = zeige({ books: [titel] }).getByRole('option');
+		expect(text(zeile)).toBe('Vom Wald 1 von 1 verfügbar');
+		expect(zeile.querySelectorAll('p')).toHaveLength(1);
+		expect(zeile.getAttribute('aria-label')).toBe(
+			'Buch: Vom Wald, Signatur keine, 1 von 1 verfügbar'
+		);
+	});
+});
+
+// Rollt die Überschrift der Gruppe aus der Liste, sagt das Zeichen vorn weiter, was da steht.
+describe('OmniboxTreffer: Zeichen vor der Zeile', () => {
+	it('sind beim Leser die Initialen und beim Buch das Symbol', () => {
+		const screen = zeige({
+			students: [{ id: 's', vorname: 'Mia', nachname: 'Sommer', klasse: '07A' }],
+			books: [{ id: 't', titel: 'Sommer am See' }]
+		});
+		const [leserZeile, buchZeile] = screen.getAllByRole('option');
+		expect(within(leserZeile).getByText('MS')).toBeTruthy();
+		expect(leserZeile.querySelector('[data-icon]')).toBeNull();
+		expect(buchZeile.querySelector('[data-icon="menu_book"]')).toBeTruthy();
 	});
 });
 
@@ -77,9 +115,7 @@ describe('OmniboxTreffer: ein einzelnes Buch', () => {
 	it('nennt Titel, Signatur und die gedruckte Nummer', () => {
 		const screen = zeige({ exemplare: [exemplar] });
 		expect(screen.getByText('Exemplare · 1')).toBeTruthy();
-		expect(screen.getByRole('option').textContent?.replace(/\s+/g, ' ').trim()).toBe(
-			'Andorra Pa / Fri Max Frisch 1984'
-		);
+		expect(text(screen.getByRole('option'))).toBe('Andorra Pa / Fri · Max Frisch 1984');
 		expect(screen.getByRole('option').getAttribute('aria-label')).toBe(
 			'Exemplar: Andorra von Max Frisch, Signatur Pa / Fri, Barcode 1984'
 		);
@@ -87,8 +123,8 @@ describe('OmniboxTreffer: ein einzelnes Buch', () => {
 
 	it('nennt die eigene Signatur des Buchs vor der seines Titels', () => {
 		const screen = zeige({ exemplare: [{ ...exemplar, signatur: 'KS 11 / Fri' }] });
-		expect(screen.getByText('KS 11 / Fri')).toBeTruthy();
-		expect(screen.queryByText('Pa / Fri')).toBeNull();
+		expect(screen.getByText('KS 11 / Fri · Max Frisch')).toBeTruthy();
+		expect(screen.queryByText(/Pa \/ Fri/)).toBeNull();
 	});
 
 	it('meldet beim Klick den Platz in der ganzen Liste und markiert genau eine Zeile', async () => {

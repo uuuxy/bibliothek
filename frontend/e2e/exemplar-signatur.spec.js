@@ -113,6 +113,8 @@ test('Signatur: Kachel und Theken-Treffer nennen alle Signaturen der Exemplare',
 	const treffer = page.getByRole('option', {
 		name: `Buch: ${titel} von Frisch, Max, Signatur ${alle}, 3 von 3 verfügbar`
 	});
-	await treffer.getByText(alle, { exact: true }).hover();
-	await expect(blase).toHaveText(alle);
+	// Auf einem schmalen Handy passen Signaturen und Autor nicht ganz unter den Titel.
+	await page.setViewportSize({ width: 360, height: 800 });
+	await treffer.getByText(`${alle} · Frisch, Max`, { exact: true }).hover();
+	await expect(blase).toHaveText(`${alle} · Frisch, Max`);
 });
