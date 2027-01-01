@@ -29,7 +29,7 @@
 - Liste drucken: Druckt, wer das Buch hat.
 * „Überfällig“ steht an Büchern, deren Frist vorbei ist. „ohne Frist“ heißt Dauerleihe.
 ## Buchakte: Exemplare | Buchakte › Exemplare | view_books
-~ einzelnes Buch, Barcode, Etikett, Zustand, Signatur, Standort, Eigentum, Hinweis, CD, Buch wegwerfen
+~ einzelnes Buch, Barcode, Etikett, Signatur, Standort, Eigentum, Buch wegwerfen
 > Jede Zeile ist ein einzelnes Buch im Regal, mit Nummer, Stand, Eigentum und Ersatzwert.
 @ karte exemplarliste
 - Etikett im Druck-Center drucken: Legt das Etikett dieses Exemplars zum Drucken bereit. {edit_copies}
@@ -42,14 +42,20 @@
 - Standort ändern: Für die gewählten Exemplare. „Standort entfernen“ löscht ihn. {edit_copies}
 - Eigentum ändern: Land, Schulträger, ohne Topf (Spende) oder Vorgabe, mit Grund. {edit_copies}
 - Löschen: Löscht die gewählten Exemplare. {delete_copies}
-= Status: Verfügbar, Gesperrt (defekt oder nicht für die Ausleihe) oder Verloren.
-= Notiz: Was mit dem Buch ist, zum Beispiel „Einband lose“.
-= Hinweis beim Scannen: Erscheint an der Theke, sobald dieses Buch gescannt wird, zum Beispiel „CD fehlt“.
-= Wertverlust: In Prozent. Mindert jeden künftigen Ersatzbetrag, das Buch bleibt im Verkehr.
 = Signatur: Nur wenn das Buch eine eigene trägt, etwa im Klassensatz-Regal. Sonst gilt die des Titels.
 = Standort: Nur wenn das Buch nicht an seinem Platz nach der Signatur steht.
 = Eigentum: Wem das Buch gehört, Land oder Schulträger. Bei einer Spende steht „ohne Topf“. „Vorgabe aus Bestellung oder Titel“ heißt, das Programm entscheidet. Danach richten sich Etikett, Zugangsbuch, Abgangsbuch und Schadensersatz.
 = Grund der Änderung: Steht im Protokoll.
+= Ersatzwert heute: Was ein Ersatz kosten würde.
+## Buchakte: Status ändern | Buchakte › Exemplare › Status ändern | view_books+edit_copies
+~ Exemplar sperren, gesperrt, defekt, kaputt, verloren, Zustand, Notiz, Hinweis an der Theke, CD fehlt
+@ karte exemplarstatus
+1. Klick am Exemplar auf den Stift „Status ändern“. Er steht neben dem Status.
+2. Trag ein, was gilt, und klick auf „Speichern“.
+= Status: Verfügbar, Gesperrt (defekt oder nicht für die Ausleihe) oder Verloren.
+= Notiz zum Status: Was mit dem Buch ist, zum Beispiel „Einband lose“. Das Feld steht da, wenn „Gesperrt“ oder „Verloren“ gewählt ist.
+= Hinweis beim Scannen: Erscheint an der Theke, sobald dieses Buch gescannt wird, zum Beispiel „CD fehlt“.
+= Wertverlust: In Prozent. Mindert jeden künftigen Ersatzbetrag, das Buch bleibt im Verkehr.
 = Ersatzwert heute: Was ein Ersatz kosten würde, mit Rechenweg.
 ## Buchakte: Reservierungen | Buchakte › Reservierungen | view_books+manage_vormerkungen
 ~ reservieren, Warteliste, vormerken, Vormerkung
@@ -162,11 +168,16 @@
 > Alle Geräte mit Nummer, Zubehör und Stand: im Schrank, verliehen, defekt oder gesperrt, verloren.
 @ karte geraete
 - Gerät anlegen: Öffnet die Felder für ein neues Gerät. {manage_devices}
-- Gerät bearbeiten: Der Stift ändert die Angaben. Die Nummer bleibt. {manage_devices}
+- Gerät bearbeiten: Der Stift ändert die Angaben. {manage_devices}
 - Defekt melden: Das Gerät lässt sich nicht mehr ausleihen. {manage_devices}
 - Wieder freigeben: Nach der Reparatur oder wenn es wieder auftaucht. {manage_devices}
+## Gerät anlegen oder ändern | Medienkatalog › Geräte › Gerät anlegen | view_books+manage_devices
+~ neues Gerät, Laptop, Tablet, Beamer
+@ karte geraetanlegen
+1. Klick auf „Gerät anlegen“ oder an der Zeile auf den Stift.
+2. Füll die Felder aus und klick auf „Anlegen“ oder „Speichern“.
 = Modellname: Zum Beispiel iPad 9. Gen.
-= Barcode: Beginnt mit G-.
+= Barcode: Beginnt mit G-. Tipp oder scanne ihn. Ist das Gerät einmal angelegt, bleibt er.
 = Seriennummer: Steht am Gerät.
 = Zubehör: Für die Checkliste an der Theke, mit Komma getrennt.
 = Zustandsnotiz: Zum Beispiel „Kratzer auf dem Display“.

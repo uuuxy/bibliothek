@@ -667,6 +667,10 @@ python3 scripts/hilfe/uebernimm.py /tmp/hilfe-aufnahme frontend/src/lib/componen
   LDAP_BIND_DN=CN=Dienst LDAP_BIND_PASSWORT=geheim LDAP_BASIS_DN=DC=schule LDAP_FILTER=(uid=%s)"` vor
   `frisch.sh`. Das Kapitel „Schülerkonto“ braucht keinen: Was die Anmeldung und die Türen dahinter
   antworten, gibt `a5.mjs` vor.
+  Nur für diese eine Karte: Mit Verzeichnisdienst heißt das Feld der Anmeldung „E-Mail oder
+  Benutzername“, und `anmelden` und `sperre` finden ihre Stelle nicht.
+- Steht ein Fenster im Bild, nimmt `k.mjs` die ganze Seite auf und schneidet danach zu. Ein Ausschnitt
+  schon bei der Aufnahme spiegelt am Rand die Unschärfe hinter dem Fenster, und Buchstaben stehen doppelt.
 - Belegt ein anderes Programm den Datenbank-Port 55483, stellt `INSTANZ_DBPORT` ihn um
   (`INSTANZ_DBPORT=55485 bash scripts/hilfe/frisch.sh alles`); sonst scheitert der Container mit
   Exit 125.

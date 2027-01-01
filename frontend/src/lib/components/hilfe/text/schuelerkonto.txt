@@ -1,5 +1,15 @@
 # Schülerkonto | schuelerkonto | person
 > Schüler melden sich im Katalog an, sehen ihre eigenen Bücher, verlängern sie und reservieren selbst
+## Katalog | Adresse unter Einstellungen › Erreichbarkeit & Alarme | -
+~ OPAC, Schüler, Handy, Katalog, neue Bücher, wann kommt ein Buch zurück, öffentlicher Katalog
+> Hier suchen Schüler nach Titel, Autor, Schlagwort, Reihe, Sprache oder ISBN und sehen, ob das Buch da ist.
+@ karte opac
+@ kopf Das sehen Schüler
+- Neu eingetroffen: Die neuesten Bücher der Bücherei mit Cover, dieselben wie am Monitor im Flur. Was aus LMF-Mitteln bezahlt ist, steht nicht dabei. Sobald jemand sucht, stehen dort die Treffer.
+- Zurück bis: Ist kein Exemplar da, der Tag, bis zu dem das nächste zurück sein soll. Ist er vorbei, steht nur „Ausgeliehen“ da.
+- Reserviert: Verliehen ist keins, aber was da ist, liegt für andere zurück.
+* Keine Schulbücher und keine Namen. Wer ein Buch hat, sieht hier niemand.
+* Ist das Schülerkonto eingeschaltet, beginnt der Katalog mit der Anmeldung und geht nur für Schüler auf. Ist es aus, öffnet er für alle ohne Anmeldung.
 ## Eigene Bücher ansehen | Katalog › Deine Ausleihen | -
 ~ Schülerkonto, Schüler, Übersicht, eigene Ausleihen ansehen, Schulportal, Anmeldung, anmelden, einloggen, Katalog, zu Hause, zuhause
 > Der Katalog beginnt mit der Anmeldung. Danach sucht ein Kind darin und sieht, was es ausgeliehen hat und bis wann.

@@ -10,7 +10,7 @@
 - Verfügbar: So viele stehen dafür im Regal, etwa „9 verfügbar“.
 ! Das Buch ist nicht gebucht: Das Fenster vom Buch davor war noch offen. Klick auf „Verstanden“ und scanne das Buch noch einmal.
 ! Dieses Buchexemplar ist aktuell nicht ausgeliehen: Auf dieses Buch wartet niemand. Sieh nach, ob es der Titel aus der Liste ist.
-! Du findest das Buch nicht: Setz das Exemplar in der Buchakte auf „Verloren“ (Kapitel Medienkatalog, „Buchakte: Exemplare“). Die Reservierung bleibt, und das Kind bekommt das nächste, das zurückkommt.
+! Du findest das Buch nicht: Setz das Exemplar in der Buchakte auf „Verloren“ (Kapitel Medienkatalog, „Buchakte: Status ändern“). Die Reservierung bleibt, und das Kind bekommt das nächste, das zurückkommt.
 * Bleibt das Buch im Regal, geht es dem Kind nicht verloren: Das letzte gibt die Theke niemand anderem.
 * Ein Scan zählt auf der ganzen Seite, auch unter „Klassensätze“ und „Meldungen“. Ausgeliehen wird hier nichts, auch wenn unter „Ausleihe“ noch eine Akte offen ist. Ein Ausweis öffnet dort die Akte.
 ## Zurück ins Regal | Anfragen › Reservierungen | manage_vormerkungen
