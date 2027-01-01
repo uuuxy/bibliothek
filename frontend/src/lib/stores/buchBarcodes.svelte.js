@@ -168,20 +168,6 @@ class BuchBarcodes {
 		if (anlauf !== this.#anlauf) return;
 		this.starteAbgleich();
 	}
-
-	/** Nur fuer Tests: Speicher und Ablage leeren. */
-	async _leeren() {
-		this.stoppeZeitgeber();
-		this.#nummern = new Set();
-		this.#stand = '';
-		this.anzahl = 0;
-		this.geholtAm = 0;
-		try {
-			await (await db()).delete(STORE, SCHLUESSEL);
-		} catch {
-			/* egal */
-		}
-	}
 }
 
 export const buchBarcodes = new BuchBarcodes();

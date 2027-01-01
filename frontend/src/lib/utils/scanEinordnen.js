@@ -79,10 +79,10 @@ export function mitVereinheitlichterNummer(rumpf) {
 }
 
 /** Die Vorsilben eines Ausweises — dieselbe Menge wie im Server-Switch. */
-export const AUSWEIS_VORSILBEN = ['A-', 'S-', 'L-'];
+const AUSWEIS_VORSILBEN = ['A-', 'S-', 'L-'];
 
 /** Vorsilben, die ein Buch auch ohne Barcode-Liste eindeutig machen. */
-export const BUCH_VORSILBEN = ['B-', 'LMF-'];
+const BUCH_VORSILBEN = ['B-', 'LMF-'];
 
 /** Die Form eines Schülerausweises aus der bisherigen Bibliothekssoftware: „B" und elf Ziffern, die Nummer des Kartenherstellers. */
 const ALTER_AUSWEIS = /^B\d{11}$/;

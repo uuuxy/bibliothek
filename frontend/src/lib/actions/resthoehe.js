@@ -91,7 +91,7 @@ export function scrollbereich(node) {
  * Kleiner wird das Element nicht: Bleibt darunter weniger Platz, etwa in einem kurzen Fenster
  * mit Hinweisbändern über der Liste, behält es diese Höhe, und die Seite scrollt um den Rest.
  */
-export const MINDESTHOEHE = 240;
+const MINDESTHOEHE = 240;
 
 /**
  * Die Rechnung ohne Dokument. Kanten in Fensterkoordinaten.

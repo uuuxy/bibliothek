@@ -406,7 +406,7 @@ steht im Kopfkommentar der Datei.
 | Ratsche | Sieht nicht |
 | ------- | ----------- |
 | `hygiene-quellen.js` (Sammler) | Überspringt `.test.js`, deshalb liegen alle Bestandslisten dort; eine Liste in einer normalen `.js` wird unsichtbar. |
-| `frontend-hygiene.test.js` (Verwaiste) | Namens-Vorkommen: Ein Dateiname in Kommentar, Route oder e2e-Spec zählt als Import; nur `export function`, keine `export const`-Pfeile, keine Default-Exports. |
+| `frontend-hygiene.test.js` (Verwaiste) | Namens-Vorkommen: Ein Dateiname in Kommentar, Route oder e2e-Spec zählt als Import; nur `export function`, keine `export const`-Pfeile, keine Default-Exports. Keine Option eines Bauteils, die kein Aufrufer setzt, und keine Methode eines Speichers ohne Aufrufer. |
 | `frontend-hygiene-farben.test.js` | Nur literale Klassen; eine zusammengesetzte Klasse, ein Farbwert in `style`, in einer `.css`-Datei oder in einem SVG-Attribut nicht. Die Farben der Ausweiskarte (`designer/kartenFarben.js`) sind Werte und nicht gemeint. |
 | `frontend-hygiene-icons.test.js` | Datei-granular; SVG in CSS und `data:`-URIs. Namen nur an `<Icon name="…">` und losen Werten `icon:`/`symbol:` (sonst prüft svelte-check den Typ `IconName`, wo er angegeben ist). Ob die Schrift jedes Icon zeichnet, folgt aus `.namen.txt`, nicht aus der Datei; Testdateien und `e2e/` nicht. Eine zu kleine Hülle nur am direkten HTML-Elternelement mit `size-`, `w-` oder `h-` aus der Skala. |
 | `frontend-hygiene-felder.test.js` | Nur literale `<input>`- und `<textarea>`-Tags; die gerenderte Höhe misst `control-hoehen.spec.js`. |

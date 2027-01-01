@@ -6,7 +6,9 @@
 	import { fehlertext } from '../../../../lib/utils/fehlertext.js';
 	import { kamerafehlertext } from '../../../../lib/utils/kamerafehler.js';
 
-	let { onDecode, onStatusChange, showControls = true, scanning = $bindable(false) } = $props();
+	let { onDecode, onStatusChange, showControls = true } = $props();
+
+	let scanning = $state(false);
 
 	/** @type {HTMLVideoElement|null} */
 	let videoEl = $state(null);

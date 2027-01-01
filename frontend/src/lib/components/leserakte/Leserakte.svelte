@@ -25,8 +25,6 @@
 	 * @property {() => void} onDeselect - Callback when profile is closed
 	 * @property {(barcode: string) => void} [onReturnClick] - Callback for returning a book
 	 * @property {(zielId: string) => void} [onMerged] - Nach dem Zusammenführen: der Aufrufer hängt seinen aktiven Schüler auf das Ziel um
-	 * @property {import('svelte').Snippet} [leftActions] - Optional slot for left card actions
-	 * @property {import('svelte').Snippet} [rightTop] - Optional slot for right content top
 	 * @property {'ausleihen'|'gebuehren'|'stammdaten'} [startReiter] - Reiter, der beim Öffnen oben liegt
 	 */
 	/** @type {Props} */
@@ -35,8 +33,6 @@
 		onDeselect,
 		onReturnClick = undefined,
 		onMerged = undefined,
-		leftActions,
-		rightTop,
 		startReiter = 'ausleihen'
 	} = $props();
 
@@ -87,7 +83,6 @@
 				timestamp={st.fotoStand}
 				bind:showWebcam={st.kameraOffen}
 				{onDeselect}
-				{leftActions}
 				{offen}
 				onLock={rechte.sperren ? () => (st.sperreOffen = true) : undefined}
 				onEdit={rechte.bearbeiten ? () => (st.bearbeitenOffen = true) : undefined}
@@ -125,7 +120,6 @@
 							{onReturnClick}
 							onDamageClick={rechte.schadenMelden ? st.oeffneSchaden : undefined}
 							onChanged={() => st.ladeNeu()}
-							{rightTop}
 						/>
 					{:else if st.aktiverReiter === 'gebuehren'}
 						<LeserakteGebuehren

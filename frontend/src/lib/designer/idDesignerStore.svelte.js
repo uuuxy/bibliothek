@@ -243,7 +243,7 @@ function defaultBackElements() {
 // Kennungen aus kartenFarben.js. Als Konstante, damit Store-Initialisierung und
 // resetDesign() nicht auseinanderlaufen können.
 export const FRONT_THEME_DEFAULT = HINTERGRUND_VORDERSEITE;
-export const BACK_THEME_DEFAULT = HINTERGRUND_RUECKSEITE;
+const BACK_THEME_DEFAULT = HINTERGRUND_RUECKSEITE;
 
 /**
  * Central store — all fields are deeply reactive via Svelte 5 $state.

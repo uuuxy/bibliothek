@@ -1,6 +1,6 @@
 import { ORDNUNG } from '../../lib/utils/listenDruck.js';
 
-export const faecherReihenfolge = [
+const faecherReihenfolge = [
 	'mathe',
 	'deutsch',
 	'englisch',

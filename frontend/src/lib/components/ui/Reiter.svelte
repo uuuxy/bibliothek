@@ -16,27 +16,19 @@
 	 *   Label: M3 gibt dem Reiter `title-small` (14/20 px, Gewicht 500, Laufweite 0,1 px);
 	 *   die Klasse `text-title-small` aus theme-mass.css trägt alle vier Werte.
 	 *
-	 *   Indikator: primary-navigation-tab hat 3 px und `shape (3px 3px 0 0)`,
-	 *   secondary-navigation-tab 2 px ohne shape.
-	 *
-	 * Zwei Ränge, wie M3 sie kennt: `primaer` (Bereiche einer Seite, Indikator in
-	 * Primärfarbe) und `sekundaer` (Unteransichten desselben Inhalts, unter einer
-	 * Primärleiste; gewählter Text in on-surface statt primary, Indikator ohne Rundung).
-	 * Zwei Leisten im selben Stil übereinander ließen die Rangfolge unsichtbar.
+	 *   Indikator: primary-navigation-tab hat 3 px und `shape (3px 3px 0 0)`.
 	 *
 	 * @prop {{ id: string, label: string, anzahl?: number, beschreibung?: string, steuert?: string }[]} reiter
 	 *   `steuert` = aria-controls (ids der Inhaltsflächen); der Reiter selbst heißt tab-<id>.
 	 * @prop {string} aktiv
 	 * @prop {(id: string) => void} onwahl
 	 * @prop {string} etikett - Name der Leiste für Screenreader.
-	 * @prop {'primaer'|'sekundaer'} [variante]
 	 * @prop {string} [klasse] - zusätzliche Klassen der Leiste (z. B. justify-center).
 	 */
 	import Zaehlerpille from './Zaehlerpille.svelte';
 
-	/** @type {{ reiter: { id: string, label: string, anzahl?: number, beschreibung?: string, steuert?: string }[], aktiv: string, onwahl: (id: string) => void, etikett: string, variante?: 'primaer'|'sekundaer', klasse?: string }} */
-	let { reiter, aktiv, onwahl, etikett, variante = 'primaer', klasse = '' } = $props();
-	const sekundaer = $derived(variante === 'sekundaer');
+	/** @type {{ reiter: { id: string, label: string, anzahl?: number, beschreibung?: string, steuert?: string }[], aktiv: string, onwahl: (id: string) => void, etikett: string, klasse?: string }} */
+	let { reiter, aktiv, onwahl, etikett, klasse = '' } = $props();
 </script>
 
 <!-- no-print: Eine Reiterleiste ist Bedienung. Auf einer Ausweiskarte schöbe sie die Karte
@@ -55,12 +47,8 @@
 			aria-selected={gewaehlt}
 			aria-controls={r.steuert}
 			onclick={() => onwahl(r.id)}
-			class="relative shrink-0 cursor-pointer text-title-small whitespace-nowrap transition-colors {sekundaer
-				? 'pb-2.5'
-				: 'pb-3'} {gewaehlt
-				? sekundaer
-					? 'text-on-surface'
-					: 'text-primary'
+			class="relative shrink-0 cursor-pointer pb-3 text-title-small whitespace-nowrap transition-colors {gewaehlt
+				? 'text-primary'
 				: 'text-on-surface-variant hover:text-on-surface'}"
 		>
 			{r.label}
@@ -68,11 +56,7 @@
 				<Zaehlerpille anzahl={r.anzahl} beschreibung={r.beschreibung} klasse="ml-2" />
 			{/if}
 			{#if gewaehlt}
-				<span
-					class="absolute inset-x-0 bottom-0 bg-primary {sekundaer
-						? 'h-0.5'
-						: 'h-0.75 rounded-t-[3px]'}"
-				></span>
+				<span class="absolute inset-x-0 bottom-0 h-0.75 rounded-t-[3px] bg-primary"></span>
 			{/if}
 		</button>
 	{/each}

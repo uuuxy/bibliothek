@@ -25,7 +25,6 @@
 	 *   platzhalter: string,
 	 *   etikett: string,
 	 *   autofokus?: boolean,
-	 *   disabled?: boolean,
 	 *   element?: HTMLInputElement,
 	 *   oninput?: (e: Event) => void,
 	 *   onfocus?: (e: FocusEvent) => void,
@@ -35,7 +34,7 @@
 	 *   onscan?: (code: string) => void
 	 * }}
 	 * element: bind:this-Ersatz für Aufrufer, die den Fokus selbst setzen (Inventur-Scan
-	 * nach jedem Treffer). disabled: während ein Scan verarbeitet wird.
+	 * nach jedem Treffer).
 	 *
 	 * Wo sie hingehört: Jede Seite hat genau eine Suche, und die ist diese Pille — ganz oben im
 	 * Inhalt, höchstens 720 px breit (max-w-suche). Filter, Auswahlfelder und Knöpfe stehen in
@@ -49,7 +48,6 @@
 		platzhalter,
 		etikett,
 		autofokus = false,
-		disabled = false,
 		element = $bindable(),
 		oninput,
 		onfocus,
@@ -115,7 +113,6 @@
 		data-form-type="other"
 		bind:this={feld}
 		bind:value={wert}
-		{disabled}
 		{oninput}
 		{onfocus}
 		{onblur}

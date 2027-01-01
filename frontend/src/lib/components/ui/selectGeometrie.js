@@ -11,7 +11,7 @@ export const ZEILE = 48;
 export const LISTE_MAX = 320;
 
 /** Was die Trennlinie vor der letzten Zeile dazunimmt: 1 px und je 8 px darüber und darunter. */
-export const TRENNLINIE = 17;
+const TRENNLINIE = 17;
 
 /**
  * @param {HTMLElement} ausloeser

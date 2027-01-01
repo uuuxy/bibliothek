@@ -22,8 +22,6 @@
 	 *   id?: string,
 	 *   klasse?: string,
 	 *   oninput?: (e: Event) => void,
-	 *   onfocus?: (e: FocusEvent) => void,
-	 *   onblur?: (e: FocusEvent) => void,
 	 *   nachlaufend?: import('svelte').Snippet,
 	 *   kamera?: boolean,
 	 *   autofokus?: boolean,
@@ -37,8 +35,6 @@
 		id = undefined,
 		klasse = '',
 		oninput,
-		onfocus,
-		onblur,
 		nachlaufend,
 		kamera = false,
 		autofokus = false,
@@ -88,8 +84,6 @@
 		bind:this={feld}
 		bind:value={wert}
 		{oninput}
-		{onfocus}
-		{onblur}
 		aria-label={etikett}
 		placeholder={platzhalter}
 		class="h-9 w-full rounded-sm border border-outline bg-surface-container-lowest hover:border-on-surface pl-9 {nachlaufend ||

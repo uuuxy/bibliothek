@@ -23,8 +23,8 @@
 
 	/** @typedef {import('./lusdVorschauRubriken.js').LusdPreviewResult} LusdPreviewResult */
 
-	/** @type {{ onImported?: (result: LusdPreviewResult) => void, darfKarenz?: boolean, darfZuordnen?: boolean }} */
-	let { onImported = () => {}, darfKarenz = false, darfZuordnen = false } = $props();
+	/** @type {{ darfKarenz?: boolean, darfZuordnen?: boolean }} */
+	let { darfKarenz = false, darfZuordnen = false } = $props();
 
 	let gewaehlteDatei = $state(/** @type {File | null} */ (null));
 	let stage = $state(/** @type {'upload' | 'preview' | 'done'} */ ('upload'));
@@ -111,7 +111,6 @@
 			importErgebnis = await submitLusdFile('/api/lusd/import', confirmGraduates);
 			stage = 'done';
 			snackbars.addToast('LUSD-Import erfolgreich übernommen', 'success');
-			onImported(/** @type {LusdPreviewResult} */ (importErgebnis));
 		} catch (err) {
 			gebremst = /** @type {any} */ (err).status === 409 ? gesendet : null;
 			lauf.fehler(`LUSD-Import: ${fehlertext(err)}`, () => (fehler = fehlertext(err)));

@@ -36,8 +36,6 @@ class BescheideStore {
 	]);
 	/** Die Zahl am Reiter: was bei der Schule liegt. */
 	beiDerSchule = $derived(this.ausstehend.length + this.liste.filter(liegtBeiDerSchule).length);
-	/** Rückgabe nach der Übergabe: die Aufsicht ist zu informieren. */
-	zuInformieren = $derived(this.liste.filter((b) => b.rueckgabe_nach_uebergabe).length);
 
 	/** Der jüngste Abruf. Geladen wird bei jedem Besuch und nach jeder Übergabe; kommt eine
 	 *  ältere Antwort zuletzt an, stünde sonst der Stand vor der Übergabe da. */

@@ -2570,6 +2570,7 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 - **Das Feld „Auflage“** trägt aus der bisherigen Bibliothekssoftware auch Heftnummern; keine Suche vergleicht es.
 - **Stand-Merker der Barcode-Liste** rechnet mit dem Beginn der Transaktion (nachgestellt hinter
   dem Build-Tag `raster`); heute schreibt nur ein kurzer Einzelbefehl.
+- **Die Sicht `view_buecher_bestand`** liest kein Code. Anlass: die nächste Migration; sie entfernt die Sicht mit.
 - **Eine ausgeschiedene `A-`-Nummer** lässt sich von Hand wieder eintragen, ohne Hinweis.
 - **Anmeldungen stehen nicht im Protokoll;** das wären neue Personendaten des Personals.
 - **Ausleihe und Rückgabe stempeln den Beginn ihrer Transaktion;** im Lasttest überlappten so

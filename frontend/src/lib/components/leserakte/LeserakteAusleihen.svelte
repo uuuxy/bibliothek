@@ -15,8 +15,7 @@
 	 *   fehlendeListen?: { name: string, grund: string }[],
 	 *   onReturnClick?: (barcode: string) => void,
 	 *   onDamageClick?: (buch: any) => void,
-	 *   onChanged: () => void,
-	 *   rightTop?: import('svelte').Snippet
+	 *   onChanged: () => void
 	 * }}
 	 */
 	let {
@@ -25,12 +24,10 @@
 		fehlendeListen = [],
 		onReturnClick = undefined,
 		onDamageClick = undefined,
-		onChanged,
-		rightTop
+		onChanged
 	} = $props();
 </script>
 
-{@render rightTop?.()}
 <div class="col-span-1 md:col-span-1 relative flex flex-col gap-6 h-full min-h-100 animate-fade-in">
 	<ListenNichtGeladen listen={fehlendeListen} onErneut={onChanged} />
 
