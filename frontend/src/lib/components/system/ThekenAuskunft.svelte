@@ -7,6 +7,7 @@
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { normalisiereScan } from '../../utils/scanEinordnen.js';
 	import { gescannteNummer } from '../../utils/altsoftwareEtikett.js';
+	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import Tabelle from '../ui/Tabelle.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import Button from '../ui/Button.svelte';
@@ -31,22 +32,26 @@
 	};
 	const aktionsText = { CHECKOUT: 'Ausleihe', RETURN: 'Rückgabe' };
 
-	/** @param {SubmitEvent} event */
+	// Gezeigt wird die Antwort auf die letzte Nummer: Der nächste Scan wartet nicht auf die vorige.
+	let suchlauf = 0;
+	/** @param {SubmitEvent} [event] */
 	async function nachschlagen(event) {
-		event.preventDefault();
+		event?.preventDefault();
 		const wert = normalisiereScan(barcode);
 		if (!wert) return;
+		const lauf = ++suchlauf;
 		laedt = true;
 		fehler = null;
 		auskunft = null;
 		try {
 			const res = await apiFetch(`/api/audit/tresen-auskunft?barcode=${encodeURIComponent(wert)}`);
 			if (!res.ok) throw new Error(await leseApiFehler(res, 'Auskunft fehlgeschlagen'));
-			auskunft = await res.json();
+			const antwort = await res.json();
+			if (lauf === suchlauf) auskunft = antwort;
 		} catch (err) {
-			fehler = fehlertext(err);
+			if (lauf === suchlauf) fehler = fehlertext(err);
 		} finally {
-			laedt = false;
+			if (lauf === suchlauf) laedt = false;
 		}
 	}
 </script>
@@ -61,7 +66,12 @@
 	</div>
 
 	<!-- Werkzeugleisten-Form (Feld ohne label → aria-label Pflicht, siehe Feld.svelte). -->
-	<form onsubmit={nachschlagen} class="flex items-center gap-3">
+	<form
+		onsubmit={nachschlagen}
+		data-nimmt-scan
+		{@attach scanSchutz(() => nachschlagen())}
+		class="flex items-center gap-3"
+	>
 		<Feld
 			bind:value={barcode}
 			feld="w-72"

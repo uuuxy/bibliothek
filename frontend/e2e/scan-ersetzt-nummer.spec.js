@@ -1,0 +1,77 @@
+import { test, expect } from '@playwright/test';
+import { uiLogin, gehZu, seedSQL, querySQL, uniqueSuffix, scanneWieScanner } from './helpers.js';
+
+// Der Scanner tippt an die Stelle des Cursors. Steht im Feld schon eine Nummer, waren danach alte und
+// neue eine: Die neue Karte ging nicht, das zweite Buch hieß „nie vergeben“, und das richtige Etikett
+// kam nicht auf den Bogen. Nur der Browser setzt den Cursor und die Zeichen wie am Arbeitsplatz.
+
+const s = uniqueSuffix().slice(-7).toUpperCase();
+const titel = (/** @type {string} */ name) => `E2E-Scan ${name} ${s}`;
+
+test.afterAll(() => {
+	seedSQL(`
+		DELETE FROM buecher_exemplare WHERE titel_id IN (SELECT id FROM buecher_titel WHERE titel LIKE 'E2E-Scan %${s}');
+		DELETE FROM buecher_titel WHERE titel LIKE 'E2E-Scan %${s}';
+		DELETE FROM leser WHERE vorname = 'Scankarte${s}';
+	`);
+});
+
+test('eine neue Karte ersetzt die Ausweisnummer des Lesers', async ({ page }) => {
+	seedSQL(`
+		INSERT INTO schueler (vorname, nachname, klasse, barcode_id, abgaenger_jahr, geburtsdatum)
+		VALUES ('Scankarte${s}', 'E2E', '07G', 'A-1${s}', 2031, '2013-05-06');
+	`);
+	await uiLogin(page);
+	await scanneWieScanner(page, `A-1${s}`);
+	await page.getByRole('button', { name: 'Bearbeiten', exact: true }).click();
+	const nummer = page.getByLabel(/^Ausweisnummer/);
+	await nummer.click();
+	await scanneWieScanner(page, `A-2${s}`);
+	await expect(nummer).toHaveValue(`A-2${s}`);
+
+	await page.getByRole('button', { name: 'Speichern', exact: true }).click();
+	await expect
+		.poll(() => querySQL(`SELECT barcode_id FROM leser WHERE vorname = 'Scankarte${s}'`))
+		.toBe(`A-2${s}`);
+});
+
+test('die Theken-Auskunft nennt beim zweiten Scan das zweite Buch', async ({ page }) => {
+	seedSQL(`
+		WITH t AS (INSERT INTO buecher_titel (titel, autor) VALUES ('${titel('Eins')}', 'F'), ('${titel('Zwei')}', 'F') RETURNING id, titel)
+		INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar)
+		SELECT id, CASE WHEN titel = '${titel('Eins')}' THEN 'B-SE1${s}' ELSE 'B-SE2${s}' END, true FROM t;
+	`);
+	await uiLogin(page);
+	await gehZu(page, '/system-logs');
+	await page.getByRole('tab', { name: 'Theken-Auskunft' }).click();
+	const feld = page.getByLabel('Buch-Barcode');
+	await feld.click();
+	await scanneWieScanner(page, `B-SE1${s}`);
+	await expect(page.getByText(titel('Eins'))).toBeVisible();
+
+	await scanneWieScanner(page, `B-SE2${s}`);
+	await expect(page.getByText(titel('Zwei'))).toBeVisible();
+	await expect(feld).toHaveValue(`B-SE2${s}`);
+});
+
+test('nach einer fremden Nummer kommt das richtige Etikett auf den Bogen', async ({ page }) => {
+	seedSQL(`
+		INSERT INTO buecher_titel (titel, autor) VALUES ('${titel('Bogen')}', 'F');
+		INSERT INTO buecher_exemplare (titel_id, barcode_id)
+		SELECT t.id, 'B-SB' || n || '${s}' FROM buecher_titel t, generate_series(1, 6) n
+		WHERE t.titel = '${titel('Bogen')}';
+	`);
+	await uiLogin(page);
+	await gehZu(page, '/druck-center');
+	await page.getByRole('searchbox', { name: 'Titel im Katalog suchen' }).fill(titel('Bogen'));
+	await page.getByRole('button', { name: new RegExp(titel('Bogen')) }).click();
+	await page.getByRole('checkbox', { name: 'Alle 6 Exemplare' }).uncheck();
+	const feld = page.getByRole('searchbox', { name: 'Exemplar nach Nummer suchen' });
+	await feld.click();
+	await scanneWieScanner(page, `B-FREMD${s}`);
+	await expect(page.getByText(/^Kein Exemplar dieses Titels passt zu/)).toBeVisible();
+
+	await scanneWieScanner(page, `B-SB5${s}`);
+	await expect(page.getByText('Exemplare auswählen: 1 von 6')).toBeVisible();
+	await expect(feld).toHaveValue('');
+});

@@ -4,7 +4,8 @@ import {
 	erzeugeScanErkennung,
 	scanSchutz,
 	SCAN_HOECHSTABSTAND_MS,
-	SCAN_MINDESTZEICHEN
+	SCAN_MINDESTZEICHEN,
+	SCAN_RUHE_MS
 } from './scanErkennung.js';
 
 /**
@@ -40,7 +41,7 @@ const ENTER = (/** @type {number} */ nach) => ({ key: 'Enter', nach });
 // jeder zählte als Fehlversuch, nach fünf war das Konto an diesem Rechner 15 Minuten gesperrt.
 describe('scanErkennung: Scanner oder Mensch', () => {
 	it('die Grenzen stehen fest', () => {
-		expect([SCAN_MINDESTZEICHEN, SCAN_HOECHSTABSTAND_MS]).toEqual([6, 50]);
+		expect([SCAN_MINDESTZEICHEN, SCAN_HOECHSTABSTAND_MS, SCAN_RUHE_MS]).toEqual([6, 50, 300]);
 	});
 
 	it.each([
@@ -51,8 +52,8 @@ describe('scanErkennung: Scanner oder Mensch', () => {
 		expect(tippe(erzeugeScanErkennung(), [...zeichen(nummer, 5), ENTER(5)])).toBe(true);
 	});
 
-	it('ein Scanner mit 40 ms je Zeichen: Scan', () => {
-		expect(tippe(erzeugeScanErkennung(), [...zeichen('7688700012351', 40), ENTER(40)])).toBe(true);
+	it.each([40, 50])('ein Scanner mit %i ms je Zeichen: Scan', (ms) => {
+		expect(tippe(erzeugeScanErkennung(), [...zeichen('7688700012351', ms), ENTER(ms)])).toBe(true);
 	});
 
 	it('Umschalttasten zwischen den Zeichen unterbrechen den Scan nicht', () => {
@@ -99,13 +100,15 @@ describe('scanErkennung: Scanner oder Mensch', () => {
 		expect(tippe(erzeugeScanErkennung(), [...gehalten, ENTER(30)])).toBe(false);
 	});
 
-	it('ein Kürzel in der Folge bricht sie ab', () => {
+	it('ein Kürzel oder eine andere Taste in der Folge bricht sie ab', () => {
 		const folge = [
 			...zeichen('B-00', 5),
 			{ key: 'v', nach: 5, ctrlKey: true },
 			...zeichen('123', 5)
 		];
 		expect(tippe(erzeugeScanErkennung(), [...folge, ENTER(5)])).toBe(false);
+		const mitTab = [...zeichen('B-00123', 5), { key: 'Tab', nach: 5 }, ENTER(5)];
+		expect(tippe(erzeugeScanErkennung(), mitTab)).toBe(false);
 	});
 
 	it('erst langsam getippt, dann ein Scan hinterher: Scan', () => {
@@ -116,7 +119,7 @@ describe('scanErkennung: Scanner oder Mensch', () => {
 	it('nach einem Scan beginnt die Zählung neu', () => {
 		const erkennung = erzeugeScanErkennung();
 		expect(tippe(erkennung, [...zeichen('B-00123', 5), ENTER(5)])).toBe(true);
-		expect(tippe(erkennung, [ENTER(5)], 2000)).toBe(false);
+		expect(tippe(erkennung, [ENTER(5)], 1040), 'ein zweites Enter gleich danach').toBe(false);
 	});
 
 	// Die Seite „Anfragen“ hat kein Scanfeld, aus dem sie die Nummer läse (scanOhneFokus.js).
@@ -133,6 +136,19 @@ describe('scanErkennung: Scanner oder Mensch', () => {
 		expect(erkennung.gescannt).toBe('7688700012351');
 		tippe(erkennung, [...zeichen('geheimesPasswort', 90), ENTER(90)], 20000);
 		expect(erkennung.gescannt).toBe('');
+	});
+
+	// Ohne ihren Anfang wäre es eine andere Nummer, und „Barcode ändern“ speicherte sie.
+	it.each([120, 300])('nennt die ganze Nummer, auch wenn der Scanner %i ms stockte', (ms) => {
+		const erkennung = erzeugeScanErkennung();
+		const folge = [
+			{ key: '7', nach: 2000 },
+			...zeichen('68', 5),
+			{ key: '8', nach: ms },
+			...zeichen('700012351', 5)
+		];
+		expect(tippe(erkennung, [...folge, ENTER(5)])).toBe(true);
+		expect(erkennung.gescannt).toBe('7688700012351');
 	});
 });
 
@@ -191,6 +207,38 @@ describe('scanSchutz: das Enter eines Scans gilt nicht', () => {
 
 		baueAb();
 		form.remove();
+	});
+
+	// Der Scanner tippt an die Stelle des Cursors. Wer vorher in das Feld klickt, hätte sonst alte und
+	// neue Nummer darin als eine.
+	it.each([
+		['am Ende', 7],
+		['mittendrin', 3]
+	])('ein Nummernfeld trägt danach genau die gescannte Nummer, Cursor %s', (_wo, cursor) => {
+		const feld = document.createElement('input');
+		feld.dataset.nimmtScan = '';
+		document.body.append(feld);
+		const beiScan = vi.fn();
+		const baueAb = scanSchutz(beiScan)(feld);
+		// Wer außen auf die Eingabe hört, erfährt den neuen Wert auch.
+		const aussen = vi.fn();
+		document.body.addEventListener('input', aussen, { once: true });
+		const [alt, neu] = ['B-00123', '7688700012351'];
+		feld.value = alt;
+		let stelle = cursor;
+		[...neu].forEach((key, i) => {
+			// Nach dem dritten Zeichen stockt der Scanner kurz.
+			druecke(feld, key, 9000 + i * 5 + (i > 2 ? 120 : 0));
+			feld.setRangeText(key, stelle, stelle, 'end');
+			stelle++;
+		});
+		expect(feld.value).toBe(alt.slice(0, cursor) + neu + alt.slice(cursor));
+		druecke(feld, 'Enter', 9190);
+		expect(feld.value).toBe(neu);
+		expect(aussen).toHaveBeenCalledTimes(1);
+		expect(beiScan).toHaveBeenCalledWith(neu);
+		baueAb();
+		feld.remove();
 	});
 });
 

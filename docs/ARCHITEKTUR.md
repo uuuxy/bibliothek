@@ -737,11 +737,14 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   die Hülle der Symbole ab, und käme sie erst mit dem Fehler, baute Svelte das Feld neu und nähme ihm
   den Fokus. Dann erscheint das Fehlersymbol im Feld (`frontend/e2e/feld-fehlersymbol.spec.js`).
 - Enter speichert eine Maske ohne `<form>` über `enterSpeichert` (`scanErkennung.js`); ein Feld,
-  das Enter selbst braucht, ruft `preventDefault`, und das Enter eines Scans speichert nie. Wo Enter
-  abschickt oder speichert (`ui/EingabeDialog`, „Benutzer bearbeiten“, „Lieferant anlegen“, der Status
-  eines Exemplars), bestätigt es nichts, und das Feld steht wie vor dem Scan (`scanSchutz`); ein
-  Feld mit `data-nimmt-scan` (Ausweisnummer) behält ihn. Ohne den Schutz sind nur die Masken, die einen
-  Scan erwarten (Theke, Inventur, Etikett, Auskunft, neue Auflage, Barcode eines Exemplars).
+  das Enter selbst braucht, ruft `preventDefault`, und das Enter eines Scans speichert nie.
+- Ein Scan hängt sich an keinen Text. In einer Maske (`ui/EingabeDialog`, Leser, Benutzer, Lieferant,
+  Status eines Exemplars) steht das Feld danach wie davor, und sein Enter bestätigt nichts (`scanSchutz`).
+  Ein Feld für eine Nummer trägt danach genau die gescannte, auch wenn schon eine dastand und der Cursor
+  mitten darin: `data-nimmt-scan` am Feld oder an seinem Formular (Ausweisnummer, Theken-Auskunft,
+  Druck-Center, neue Auflage).
+  Theke, Inventur und Bücherstapel leeren ihr Feld nach jedem Scan, die ISBN der Buchmaske ist danach
+  markiert; in deren übrigen Feldern bleibt ein Scan stehen.
   Container-Lauscher hängen mit `on` aus `svelte/events`.
 - Vorschläge zeigt `ui/VorschlagFeld`, nicht `<datalist>`: die Liste von `ui/Select` unter dem Feld,
   höchstens 320 px; bei leerem Feld bleibt sie zu, bis jemand tippt, Pfeil abwärts drückt oder den Pfeil

@@ -67,6 +67,8 @@ describe('KontoBearbeitenDialog: Scan', () => {
 		const feld = /** @type {HTMLInputElement} */ (k.getByLabelText('Ausweisnummer'));
 		tippe(feld, 'L-00042');
 		expect(feld.value).toBe('L-00042');
+		tippe(feld, 'L-00043');
+		expect(feld.value, 'eine neue Karte').toBe('L-00043');
 		expect(speichereKonto).not.toHaveBeenCalled();
 	});
 

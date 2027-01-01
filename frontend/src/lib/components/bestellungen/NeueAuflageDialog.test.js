@@ -10,6 +10,7 @@ vi.mock('../../stores/snackbars.svelte.js', () => ({ snackbars: { addToast: vi.f
 import { apiClient } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
+import { tippe } from '../../utils/scanTippen.js';
 import NeueAuflageDialog from './NeueAuflageDialog.svelte';
 
 // „Neue Auflage bestellen": Die ISBN holt den Titel über
@@ -77,6 +78,21 @@ describe('NeueAuflageDialog', () => {
 		expect(onbestellt.mock.calls[0][0]).toMatchObject({ id: 'neu', ist_lernmittel: true });
 		expect(onbestellt.mock.calls[0][1]).toBe(4);
 		expect(onschliessen).toHaveBeenCalledTimes(1);
+	});
+
+	it('sucht nach dem falschen Buch das nächste, das jemand scannt', async () => {
+		const { screen } = await bisZumVorschlag();
+		vi.mocked(apiClient.post).mockResolvedValueOnce(
+			/** @type {any} */ (antwort({ ...neu, titel: 'Das richtige Buch' }))
+		);
+		tippe(
+			/** @type {HTMLInputElement} */ (screen.getByLabelText('ISBN der neuen Auflage')),
+			'9783120000033'
+		);
+		expect(apiClient.post).toHaveBeenLastCalledWith('/api/buecher/aus-isbn', {
+			isbn: '9783120000033'
+		});
+		expect(await screen.findByText('Das richtige Buch')).toBeTruthy();
 	});
 
 	// „Zuordnen und bestellen“ gilt der Nummer im Feld, nicht der zuletzt gesuchten.

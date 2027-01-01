@@ -15,6 +15,7 @@ import { apiFetch } from '../../apiFetch.js';
 import { etikettenStore } from '../../stores/etiketten.svelte.js';
 import EtikettBarcodeSchritt from './EtikettBarcodeSchritt.svelte';
 import { serverAntwort } from '../../serverAntwort.js';
+import { tippe } from '../../utils/scanTippen.js';
 
 const apiFetchMock = vi.mocked(apiFetch);
 const KEIN_EXEMPLAR = 'Zu diesem Titel gibt es kein Exemplar, das ein Etikett bekommen kann';
@@ -141,5 +142,30 @@ describe('Druck-Center, Schritt 2: Zahlen im Kopf der Liste', () => {
 		await waitFor(() => expect(k.getByText('Der eine Treffer')).toBeTruthy());
 		expect(k.queryByText('Alle 2 Exemplare')).toBeNull();
 		etikettenStore.exemplarSuche = '';
+	});
+});
+
+// Eine Nummer, die nicht zum Titel gehört, bleibt als Suche stehen. Hinge sich der nächste Scan daran,
+// fände auch er nichts, und so ginge es mit jedem weiteren Buch des Stapels.
+describe('Druck-Center, Schritt 2: ein Scan nach dem anderen', () => {
+	it('nach einer fremden Nummer kommt das richtige Buch auf den Bogen', async () => {
+		const nummern = [1, 2, 3, 4, 5, 6].map((n) => ({ barcode_id: `B-000000${n}` }));
+		apiFetchMock.mockResolvedValueOnce(
+			/** @type {any} */ ({ ok: true, json: async () => nummern })
+		);
+		await etikettenStore.waehleTitel({ id: 't1', titel: 'Titel', autor: '' });
+		const k = render(EtikettBarcodeSchritt);
+		etikettenStore.setzeSichtbare(false);
+		const feld = /** @type {HTMLInputElement} */ (
+			k.getByRole('searchbox', { name: 'Exemplar nach Nummer suchen' })
+		);
+		const gewaehlt = () =>
+			etikettenStore.vorhandeneExemplare.filter((e) => e.checked).map((e) => e.barcode_id);
+
+		tippe(feld, 'B-0009999');
+		expect([feld.value, gewaehlt()]).toEqual(['B-0009999', []]);
+		tippe(feld, 'B-0000005');
+		await waitFor(() => expect(feld.value).toBe(''));
+		expect(gewaehlt()).toEqual(['B-0000005']);
 	});
 });

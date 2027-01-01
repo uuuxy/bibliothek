@@ -15,6 +15,12 @@ export const SCAN_MINDESTZEICHEN = 6;
  */
 export const SCAN_HOECHSTABSTAND_MS = 50;
 
+/**
+ * Nach so langer Ruhe beginnt eine neue Nummer. Stockt ein Scanner kürzer, gehört der Rest noch zu
+ * ihr; wer vorher getippt hat, braucht länger, bis er den Scanner am Etikett hat.
+ */
+export const SCAN_RUHE_MS = 300;
+
 // Umschalttasten begleiten Großbuchstaben und Sonderzeichen, auch beim Scanner.
 const UMSCHALTTASTEN = new Set(['Shift', 'CapsLock', 'Alt', 'AltGraph', 'Control', 'Meta']);
 
@@ -34,11 +40,13 @@ function istZeichen(e) {
  */
 export function erzeugeScanErkennung() {
 	let text = '';
+	// So viele Zeichen kamen zuletzt im Abstand eines Scanners hintereinander.
+	let folge = 0;
 	let letzte = 0;
 	let begonnen = false;
 	let gescannt = '';
 	return /** @satisfies {object} */ ({
-		/** Hat die letzte Taste eine neue Folge begonnen? Dann steht das Feld noch wie davor. */
+		/** Hat die letzte Taste eine neue Nummer begonnen? Dann steht das Feld noch wie davor. */
 		get begonnen() {
 			return begonnen;
 		},
@@ -53,22 +61,24 @@ export function erzeugeScanErkennung() {
 		taste(e) {
 			begonnen = false;
 			if (UMSCHALTTASTEN.has(e.key)) return false;
-			const schnell = e.timeStamp - letzte <= SCAN_HOECHSTABSTAND_MS;
+			const abstand = e.timeStamp - letzte;
+			const schnell = abstand <= SCAN_HOECHSTABSTAND_MS;
 			letzte = e.timeStamp;
 			if (e.key === 'Enter') {
-				const scan = text.length >= SCAN_MINDESTZEICHEN && schnell && !e.repeat;
+				const scan = folge >= SCAN_MINDESTZEICHEN && schnell && !e.repeat;
 				gescannt = scan ? text : '';
 				text = '';
+				folge = 0;
 				return scan;
 			}
 			if (!istZeichen(e) || e.repeat) {
 				text = '';
-			} else if (schnell && text) {
-				text += e.key;
-			} else {
-				text = e.key;
-				begonnen = true;
+				folge = 0;
+				return false;
 			}
+			begonnen = !text || abstand > SCAN_RUHE_MS;
+			text = begonnen ? e.key : text + e.key;
+			folge = schnell && !begonnen ? folge + 1 : 1;
 			return false;
 		}
 	});
@@ -76,9 +86,9 @@ export function erzeugeScanErkennung() {
 
 /**
  * Hält das Enter eines Scans an, solange `gilt` ja sagt, und ruft beiScan mit der Nummer. Das Feld,
- * in das der Scanner getippt hat, steht danach wieder wie vor dem Scan; eines mit `data-nimmt-scan`
- * (eine Ausweisnummer) behält die gescannte Nummer. Für einen Zuhörer in der Capture-Phase, damit
- * das Enter abgefangen ist, bevor Feld oder Knopf es bekommen.
+ * in das der Scanner getippt hat, steht danach wieder wie vor dem Scan. Mit `data-nimmt-scan`, am Feld
+ * oder an seinem Formular, trägt es genau die gescannte Nummer, auch wenn schon eine dastand. Für einen
+ * Zuhörer in der Capture-Phase, damit das Enter abgefangen ist, bevor Feld oder Knopf es bekommen.
  *
  * Geht ein Fenster von selbst auf, während jemand scannt, hört er auf die ganze Seite: Gezählt wird
  * auch, was vor dem Aufgehen ins Feld dahinter ging, sonst gälte der Rest des Scans als getippt.
@@ -92,7 +102,7 @@ export function erzeugeScanSchutz(gilt, beiScan) {
 	let vorDemScan = null;
 	return (e) => {
 		const scan = erkennung.taste(e);
-		// Beim ersten Zeichen einer Folge steht das Feld noch wie davor: Der Tastendruck kommt
+		// Beim ersten Zeichen einer Nummer steht das Feld noch wie davor: Der Tastendruck kommt
 		// vor dem Einsetzen.
 		if (erkennung.begonnen) {
 			const ziel = e.target;
@@ -102,10 +112,11 @@ export function erzeugeScanSchutz(gilt, beiScan) {
 		if (!scan || !gilt()) return false;
 		e.preventDefault();
 		e.stopPropagation();
-		if (vorDemScan?.feld.isConnected && !('nimmtScan' in vorDemScan.feld.dataset)) {
-			vorDemScan.feld.value = vorDemScan.wert;
+		if (vorDemScan?.feld.isConnected) {
+			const { feld, wert } = vorDemScan;
+			feld.value = feld.closest('[data-nimmt-scan]') ? erkennung.gescannt : wert;
 			// Die Bindung des Felds liest den Wert beim input-Ereignis.
-			vorDemScan.feld.dispatchEvent(new Event('input', { bubbles: true }));
+			feld.dispatchEvent(new Event('input', { bubbles: true }));
 		}
 		vorDemScan = null;
 		beiScan(erkennung.gescannt);
@@ -116,15 +127,13 @@ export function erzeugeScanSchutz(gilt, beiScan) {
 /**
  * `{@attach scanSchutz(beiScan)}` an einer Maske, die Enter abschickt: Das Enter eines Scans schickt
  * sie nicht ab und drückt keinen Knopf darin (erzeugeScanSchutz).
- * @param {() => void} [beiScan]
+ * @param {(nummer: string) => void} [beiScan]
+ * @param {() => boolean} [gilt] sagt beim Enter, ob es angehalten wird
  * @returns {(node: HTMLElement) => () => void}
  */
-export function scanSchutz(beiScan) {
+export function scanSchutz(beiScan, gilt = () => true) {
 	return (node) => {
-		const beiTaste = erzeugeScanSchutz(
-			() => true,
-			() => beiScan?.()
-		);
+		const beiTaste = erzeugeScanSchutz(gilt, (nummer) => beiScan?.(nummer));
 		node.addEventListener('keydown', beiTaste, true);
 		return () => node.removeEventListener('keydown', beiTaste, true);
 	};

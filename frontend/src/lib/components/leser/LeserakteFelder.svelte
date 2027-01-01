@@ -13,9 +13,8 @@
      Die Art steht zuerst: An ihr hängt, welche Felder überhaupt leben. Die LUSD-ID steht bei den
      Schuldaten, nicht bei den persönlichen Daten: Sie ist keine Angabe über die Person,
      sondern die Kennung der Schulverwaltung. Die Ausweisnummer steht als Letztes im
-     Abschnitt, denn bei einem Kollegen ist sie das einzige bediente Feld. Beim Anlegen (`neu`,
-     LeserBearbeiten ohne Leser) ist jede Art wählbar; LUSD-ID und Abgangsjahr folgen danach,
-     die Ausweisnummer vergibt der Server, wenn sie leer bleibt. -->
+     Abschnitt, denn bei einem Kollegen ist sie das einzige bediente Feld. Beim Anlegen (`neu`) ist
+     jede Art wählbar; LUSD-ID und Abgangsjahr folgen danach, eine leere Nummer vergibt der Server. -->
 <script>
 	import Feld from '../ui/Feld.svelte';
 	import Datumsfeld from '../ui/Datumsfeld.svelte';
@@ -186,6 +185,7 @@
 				etikett="Ausweisnummer"
 				aria-required={neu ? undefined : pflicht}
 				bind:value={eingaben.barcode_id}
+				data-nimmt-scan
 				feld="font-mono"
 				ungueltig={!!fehler.barcode_id}
 				hint={fehler.barcode_id || (neu ? 'Wird automatisch vergeben, wenn leer' : undefined)}

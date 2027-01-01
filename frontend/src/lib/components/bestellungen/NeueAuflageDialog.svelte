@@ -11,6 +11,7 @@
 <script>
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
+	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import Dialog from '../ui/Dialog.svelte';
 	import Button from '../ui/Button.svelte';
 	import Suchfeld from '../ui/Suchfeld.svelte';
@@ -133,6 +134,8 @@
 
 		<form
 			class="space-y-2"
+			data-nimmt-scan
+			{@attach scanSchutz(() => suchen())}
 			onsubmit={(e) => {
 				e.preventDefault();
 				suchen();

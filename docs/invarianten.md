@@ -311,7 +311,7 @@ und die Fragen sonst nur verstreut in den Durchgangs-Protokollen stünden.
 13. **Bedeutungswechsel unter gleichem Namen** — hat dieser Name seit gestern eine andere Bedeutung, und wer liest ihn noch in der alten?
 14. **Datenlage** — was steht in den Zeilen, auf die der Pfad trifft, gemessen am echten Bestand und nicht an der Seed-Datenbank? Trägt die neue Regel jede Form, die dort vorkommt?
 15. **Ungespeichertes** — was steht nur im Browser (getippt, gewählt, eingereiht), und was nimmt es weg: die Sperre, das Ende der Anmeldung, ein Wechsel der Ansicht, ein Neuladen, eine Rückfrage? Bleibt es stehen, oder sagt das Programm es vorher?
-16. **Eingabeweg** — wohin geht ein Scan (Zeichenfolge und Enter), wenn dieser Bildschirm oder Dialog offen ist: in welches Feld, auf welchen Knopf? Hört ein Feld, in das gescannt wird, auf das Enter?
+16. **Eingabeweg** — wohin geht ein Scan (Zeichenfolge und Enter), wenn dieser Bildschirm oder Dialog offen ist: in welches Feld, auf welchen Knopf? Ersetzt er, was im Feld schon steht, auch nach einem Klick hinein? Hört ein Feld, in das gescannt wird, auf das Enter?
 17. **Ausfall** — wovon hängt der Pfad ab, das fehlen kann (Mailserver, Netz, Datenbank, Katalogdienste), und was kann die Person an der Theke dann noch tun? Macht der Pfad eine Tür zu: Wie kommt man in jedem dieser Fälle wieder hinein?
 18. **Veralteter Stand** — zwischen Laden und Speichern liegt Zeit. Was schreibt der Pfad zurück, das die Person nicht angefasst hat, und was überschreibt er damit, wenn inzwischen ein anderer Arbeitsplatz, ein Import oder ein Hintergrundlauf gespeichert hat?
 19. **Spur** — hinterlässt der Pfad einen Eintrag, an dem sich später ablesen lässt, wer was wann geändert hat? Steht darin genug, um die Änderung zu erklären, und kein Personenbezug, den die Tilgung nicht kennt?
@@ -427,9 +427,11 @@ veraltet ist. Die Bugklassen dazu stehen in [sweeps.md](sweeps.md).
   Ansicht (`frontend/src/lib/components/ui/AbholfachDialog.theke.test.js`), und im Passwortfeld gilt
   ein Scan nicht als Passwort (`frontend/src/lib/utils/scanErkennung.js`,
   `frontend/e2e/sperre-scan.spec.js`). In einem Eingabe-Dialog bleibt er ohne Wirkung
-  (`frontend/src/lib/components/ui/EingabeDialog.test.js`). Hält die
-  Akte ungespeicherte Stammdaten, bucht die Theke keinen Scan; ein Scan in ein Feld der Maske
-  bleibt dort (`frontend/e2e/theke-stammdaten-offen.spec.js`).
+  (`frontend/src/lib/components/ui/EingabeDialog.test.js`). Ein Feld für eine Nummer trägt danach genau
+  die gescannte, auch wenn schon eine dastand (`frontend/e2e/scan-ersetzt-nummer.spec.js`). Hält die
+  Akte ungespeicherte Stammdaten, bucht die Theke keinen Scan (`frontend/e2e/theke-stammdaten-offen.spec.js`);
+  ein Scan in ihre Maske gilt der Ausweisnummer, wenn der Cursor dort steht, sonst bleibt er ohne Wirkung
+  (`frontend/src/lib/components/leserakte/LeserBearbeiten.test.js`).
 - **17 · Ausfall.** Das Speichern eines Titels fragt keinen Katalogdienst
   (`internal/api/katalog/speichern_ohne_katalogdienste_pg_test.go`). Ohne Netz wird nicht gesperrt, und ein
   Ausfall des Mailservers zählt nicht als Fehlversuch und sperrt niemanden aus (Migration 155).

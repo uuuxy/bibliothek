@@ -8,6 +8,7 @@ vi.mock('../../apiFetch.js', () => ({
 
 import { apiClient } from '../../apiFetch.js';
 import LeserBearbeiten from './LeserBearbeiten.svelte';
+import { tippe } from '../../utils/scanTippen.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
@@ -45,6 +46,25 @@ describe('Stammdaten bearbeiten: die Meldung nach dem Speichern', () => {
 		expect(snackbars.toasts.map((t) => [t.message, t.type])).toEqual([
 			['Änderungen gespeichert', 'success']
 		]);
+	});
+});
+
+// Eine neue Karte: Klick ins Feld, Scan, Speichern. Der Scanner tippt an die Stelle des Cursors, und
+// gespeichert waren alte und neue Nummer als eine, mit der keine der beiden Karten ging.
+describe('Stammdaten bearbeiten: Scan', () => {
+	it('eine neue Karte ersetzt die Ausweisnummer, jedes andere Feld bleibt, wie es war', async () => {
+		const screen = render(LeserBearbeiten, { leser: MIA, onClose: () => {}, onSave: () => {} });
+		const nummer = /** @type {HTMLInputElement} */ (screen.getByLabelText(/^Ausweisnummer/));
+		const vorname = /** @type {HTMLInputElement} */ (screen.getByLabelText(/^Vorname/));
+
+		tippe(nummer, 'A-100002');
+		tippe(vorname, 'A-100003');
+		expect([nummer.value, vorname.value]).toEqual(['A-100002', 'Mia']);
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
+		expect(apiClient.patch).toHaveBeenCalledWith('/api/schueler/leser-1', {
+			barcode_id: 'A-100002'
+		});
 	});
 });
 

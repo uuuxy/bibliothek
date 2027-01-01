@@ -11,6 +11,7 @@
 	import { useLeserakteFormular } from './useLeserakteFormular.svelte.js';
 	import { useLeserAnlage } from './useLeserAnlage.svelte.js';
 	import { leserArtText } from '../leser/leserArt.js';
+	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import Icon from '../ui/Icon.svelte';
 
 	// Die Klasse wird gewählt, nicht getippt, damit kein Tippfehler eine Klasse anlegt.
@@ -130,7 +131,12 @@
 	</header>
 
 	<!-- ── Scrollable Body ────────────────────────────────────────────────── -->
-	<div bind:this={bereich} class="@container flex-1 overflow-y-auto px-8 py-6 space-y-8">
+	<!-- scanSchutz: Nur die Ausweisnummer nimmt einen Scan an, in jedem anderen Feld hinge er am Text. -->
+	<div
+		bind:this={bereich}
+		{@attach scanSchutz()}
+		class="@container flex-1 overflow-y-auto px-8 py-6 space-y-8"
+	>
 		<!-- Die Felder enden an der Breite der Masken (max-w-maske) wie in der Buchmaske; Kopf
 		     und Bildlauf bleiben breit. Haben zwei Masken von mindestens 616 px Platz (@7xl),
 		     stehen die Kontaktdaten rechts daneben, und die Seite passt ohne Scrollen ins Fenster
