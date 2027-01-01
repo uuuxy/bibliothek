@@ -166,11 +166,16 @@
 			transform: none;
 		}
 	}
+	/* Ohne „forwards“: Solange die Deckkraft an einer Animation hängt, zeichnet der Schleier eines
+	   Fensters darin nur den eigenen Zweig unscharf, und die Schrift dahinter bleibt scharf stehen.
+	   `isolate` hält die Ebenen der Seite auch danach unter der aufgeklappten Navigation. */
 	:global(.animate-fade-in) {
-		animation: fadeIn 400ms cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+		isolation: isolate;
+		animation: fadeIn 400ms cubic-bezier(0.05, 0.7, 0.1, 1);
 	}
 	:global(.animate-slide-up) {
-		animation: slideUp 400ms cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+		isolation: isolate;
+		animation: slideUp 400ms cubic-bezier(0.05, 0.7, 0.1, 1);
 	}
 
 	@media print {

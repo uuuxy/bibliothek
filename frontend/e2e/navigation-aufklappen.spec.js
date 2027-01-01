@@ -4,7 +4,7 @@
 // liegt oben und trägt Erhebung statt Rahmen (e2e/m3-bauform.spec.js). Nach der Wahl eines Ziels
 // ist der Inhalt wieder frei.
 import { test, expect } from '@playwright/test';
-import { uiLogin, gehZu, menuepunkt } from './helpers.js';
+import { uiLogin, gehZu, menuepunkt, seedSQL, uniqueSuffix } from './helpers.js';
 
 /** Lage jedes Navigationsziels: Oberkante und Mitte des Symbols. Läuft im Browser. */
 const LAGE = () =>
@@ -82,6 +82,37 @@ test('Eingeklappte Navigation: klappt unter der Maus über dem Inhalt auf, ohne 
 	await expect(leiste.getByText('Mahnwesen', { exact: true })).toBeVisible();
 	await page.mouse.move(700, 450);
 	await expect(leiste.getByText('Mahnwesen', { exact: true })).toHaveCount(0);
+});
+
+// Die Leiste mit der Auswahl trägt dieselbe Ebene wie die aufgeklappte Navigation und steht im DOM
+// dahinter; darunter bleibt sie nur, weil jede Seite ihre Ebenen für sich behält (App.svelte, isolate).
+test('Die aufgeklappte Navigation liegt über der Leiste mit der Auswahl', async ({ page }) => {
+	const s = uniqueSuffix();
+	seedSQL(`
+		INSERT INTO leser (barcode_id, vorname, nachname, klasse, art, abgaenger_jahr)
+		VALUES ('E2E-NAV-${s}', 'Nele', 'Auswahl${s}', '07A', 'schueler',
+			EXTRACT(YEAR FROM CURRENT_DATE)::int + 5);
+	`);
+	// So schmal, dass die aufgeklappte Navigation (256 px) den Anfang der Leiste trifft.
+	await page.setViewportSize({ width: 760, height: 900 });
+	await uiLogin(page);
+	await gehZu(page, '/schuelerdatei');
+	await page.getByRole('searchbox', { name: 'Leser suchen' }).fill(`Auswahl${s}`);
+	await page.getByRole('checkbox', { name: new RegExp(`Auswahl${s}`) }).click({ force: true });
+	const auswahl = page.getByRole('region', { name: /Aktionen für die ausgewählten/ });
+	await expect(auswahl).toBeVisible();
+
+	await page.mouse.move(32, 300);
+	const navigation = page.locator('aside:has(nav) > div');
+	await expect.poll(async () => (await navigation.boundingBox())?.width).toBe(256);
+	const pille = await auswahl.locator('> div').boundingBox();
+	if (!pille) throw new Error('Die Leiste mit der Auswahl hat keine Fläche');
+	expect(pille.x, 'die Navigation reicht nicht bis zur Leiste').toBeLessThan(240);
+	const oben = await navigation.evaluate(
+		(el, [x, y]) => el.contains(document.elementFromPoint(x, y)),
+		[250, pille.y + pille.height / 2]
+	);
+	expect(oben, 'die Leiste mit der Auswahl verdeckt die Navigation').toBe(true);
 });
 
 // Ein Dialog liegt über der Navigation, eingeklappt wie ausgeklappt: Über den Inhalt hebt sich

@@ -23,6 +23,12 @@ const BEZIER = /cubic-bezier\(([^)]*)\)/g;
 const SVELTE_UEBERGANG =
 	/\b(?:transition|in|out):(?:fade|fly|slide|scale|blur)\b(=\{\{[^}]*\}\})?/g;
 const SVELTE_KURVEN = /from ['"]svelte\/easing['"]/g;
+// Keyframes, die auf voller Deckkraft enden. Der Wert gilt danach auch ohne `forwards`; mit ihm
+// zeichnet der Schleier eines Fensters darin die Seite dahinter nur halb unscharf
+// (e2e/fenster-hintergrund.spec.js). Blind für element.animate(…, { fill }) aus JavaScript.
+const EINBLENDUNG =
+	/@keyframes\s+([\w-]+)\s*\{(?:[^{}]*\{[^{}]*\})*?[^{}]*(?:\bto|100%)\s*\{[^{}]*\bopacity:\s*1\b/g;
+const ANIMATION = /\banimation:([^;}]*)/g;
 
 /** @param {string} werte */
 function normiert(werte) {
@@ -55,5 +61,22 @@ describe('Bewegung läuft auf Kurven von Material 3', () => {
 			if (fremd.length) treffer.push(`${relPfad(datei)}: ${fremd.join(', ')}`);
 		}
 		expect(treffer, 'Kurve von Material 3 nehmen (siehe M3_KURVEN)').toEqual([]);
+	});
+
+	it('hält nach einer Einblendung nichts an der Animation fest', () => {
+		const einblendungen = [];
+		const treffer = [];
+		for (const datei of [...sammleQuelldateien(srcRoot), ...cssDateien()]) {
+			const code = ohneKommentare(readFileSync(datei, 'utf8'));
+			const namen = [...code.matchAll(EINBLENDUNG)].map((m) => m[1]);
+			einblendungen.push(...namen);
+			for (const [, angabe] of code.matchAll(ANIMATION)) {
+				const worte = angabe.trim().split(/[\s,]+/);
+				if (namen.some((n) => worte.includes(n)) && /\b(?:forwards|both)\b/.test(angabe))
+					treffer.push(`${relPfad(datei)}: ${angabe.trim()}`);
+			}
+		}
+		expect(einblendungen, 'keine Einblendung gefunden, die Suche greift nicht').not.toEqual([]);
+		expect(treffer, '`forwards` und `both` an einer Einblendung weglassen').toEqual([]);
 	});
 });
