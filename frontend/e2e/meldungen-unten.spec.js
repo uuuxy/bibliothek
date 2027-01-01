@@ -136,6 +136,8 @@ test('Eine Meldung rückt über die Leiste der Leserdatei, die unten am Rand kle
 		await uiLogin(page);
 		await gehZu(page, '/schuelerdatei');
 		await page.getByRole('searchbox', { name: 'Leser suchen' }).fill(vorname);
+		// Erst die gefilterte Liste: Wechselt sie nach dem Anhaken, steht die Leiste kurz woanders.
+		await expect(page.getByText('Treffer: 25', { exact: true })).toBeVisible();
 		await page
 			.getByRole('checkbox', { name: `${vorname} Probe1 für den Ausweisdruck auswählen` })
 			.check();
