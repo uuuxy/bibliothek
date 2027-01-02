@@ -2,7 +2,7 @@
 // Die Listen der Statistik für den Druck: die Fächer der Bestands-Analysen und die Titel eines
 // Fachs.
 
-import { formatZahl } from './format.js';
+import { formatZahl, verbindeAngaben } from './format.js';
 import { signaturenDerZeile } from './exemplarSignaturen.js';
 import { statistikSatz } from '../components/statistik/statistikAbruf.svelte.js';
 
@@ -64,12 +64,16 @@ export function baueFaecherListe(faecher, filter) {
  * @param {string} fach
  * @param {FachTitel[]} titel bereits gefiltert, in der Ordnung der Seite
  * @param {StatistikFilter} filter
+ * @param {string} suche Suchwort der Seite
  * @returns {import('./listenDruck.js').Liste}
  */
-export function baueFachTitelListe(fach, titel, filter) {
+export function baueFachTitelListe(fach, titel, filter, suche) {
 	return {
 		titel: fachName(fach),
-		nebenzeile: fachSatz(fach, filter),
+		nebenzeile: verbindeAngaben(
+			fachSatz(fach, filter),
+			suche.trim() ? `Suche: ${suche.trim()}` : ''
+		),
 		spalten: [
 			{ kopf: 'Titel' },
 			{ kopf: 'Autor' },

@@ -85,7 +85,7 @@
 	);
 
 	function drucke() {
-		druckeListe(baueFachTitelListe(fach ?? '', gefiltert, filter));
+		druckeListe(baueFachTitelListe(fach ?? '', gefiltert, filter, auswahl.suche));
 	}
 </script>
 

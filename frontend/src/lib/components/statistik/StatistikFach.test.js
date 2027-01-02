@@ -162,6 +162,18 @@ describe('Seite eines Fachs', () => {
 		expect(seite.getByText('Titel 60')).toBeTruthy();
 	});
 
+	it('druckt die Treffer der Suche und nennt das Suchwort', async () => {
+		antworte({ fach_titel: TITEL });
+		zeigeFach('Biologie');
+		await seite.findByText('Bio Band 2');
+		await fireEvent.input(seite.getByLabelText('Titel oder Autor suchen'), {
+			target: { value: 'Band 4' }
+		});
+		await fireEvent.click(seite.getByRole('button', { name: 'Liste drucken' }));
+		expect(gedruckt().zeilen).toHaveLength(1);
+		expect(gedruckt().nebenzeile).toContain('Suche: Band 4');
+	});
+
 	it('nennt den Lesefehler statt eines leeren Fachs', async () => {
 		antworte({ fach_titel: [], nicht_gelesen: ['fach_titel'] });
 		zeigeFach('Biologie');
