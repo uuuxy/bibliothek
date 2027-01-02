@@ -47,12 +47,14 @@
 	// Löscht ein anderer Platz eine Vormerkung des Lesers, meldet der Server das über die
 	// Live-Leitung; der Hinweis nennt dann nur noch, was laut Warteliste bereitliegt. Hinzu kommt
 	// nichts: Was er beim Scan nennt, wählt der Server enger aus (LadeAbholbereiteTitel).
-	onMount(() =>
-		ladeAkteBeiAenderung(
+	// Auf einer anderen Seite hört er nicht mit und fragt deshalb, sobald er wieder dasteht.
+	onMount(() => {
+		if (omniboxStore.abholbereit.length > 0) void gleicheAbholfachAb();
+		return ladeAkteBeiAenderung(
 			() => (omniboxStore.abholbereit.length > 0 ? omniboxStore.aktiverLeser?.id : undefined),
 			gleicheAbholfachAb
-		)
-	);
+		);
+	});
 
 	async function gleicheAbholfachAb() {
 		const id = omniboxStore.aktiverLeser?.id;

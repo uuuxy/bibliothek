@@ -41,12 +41,19 @@ afterEach(() => {
 	authStore.currentUser = null;
 });
 
-/** Ida an der Theke, für sie liegen „Momo“ und „Krabat“ im Abholfach. @param {string[]} rechte */
-async function idaAnDerTheke(rechte) {
+const MOMO = { titel: 'Momo', status: 'abholbereit' };
+const KRABAT = { titel: 'Krabat', status: 'abholbereit' };
+
+/**
+ * Ida an der Theke, für sie liegen „Momo“ und „Krabat“ im Abholfach.
+ * @param {string[]} rechte @param {any[]} [warteliste] was die Warteliste beim Öffnen der Seite sagt
+ * @param {any[]} [abholbereit] was ihr Ausweis-Scan nannte
+ */
+async function idaAnDerTheke(rechte, warteliste = [MOMO, KRABAT], abholbereit = [MOMO, KRABAT]) {
 	authStore.currentUser = /** @type {any} */ ({ rolle: 'mitarbeiter', permissions: rechte });
-	const fach = [{ titel: 'Momo' }, { titel: 'Krabat' }];
+	vi.mocked(apiFetch).mockResolvedValue(serverAntwort(200, warteliste));
 	vi.mocked(apiClient.post).mockResolvedValue(
-		serverAntwort(200, { type: 'student', student: IDA, abholbereit: fach })
+		serverAntwort(200, { type: 'student', student: IDA, abholbereit })
 	);
 	omniboxStore.eingabe = 'A-1';
 	await omniboxStore.fuehreAktionAus(null, vi.fn());
@@ -56,15 +63,26 @@ async function idaAnDerTheke(rechte) {
 describe('Abholfach-Hinweis: Änderungen von anderen Plätzen', () => {
 	it('nimmt heraus, was laut Warteliste nicht mehr bereitliegt', async () => {
 		await idaAnDerTheke(['manage_vormerkungen']);
-		vi.mocked(apiFetch).mockResolvedValue(
-			serverAntwort(200, [{ titel: 'Krabat', status: 'abholbereit' }])
-		);
+		vi.mocked(apiFetch).mockClear();
+		vi.mocked(apiFetch).mockResolvedValue(serverAntwort(200, [KRABAT]));
 
 		expect(leitung.offeneId()).toBe(IDA.id);
 		expect(await leitung.ladeNeu()).toBe(true);
 
 		expect(apiFetch).toHaveBeenCalledWith('/api/vormerkungen?schueler_id=l-1');
-		expect(omniboxStore.abholbereit).toEqual([{ titel: 'Krabat' }]);
+		expect(omniboxStore.abholbereit).toEqual([KRABAT]);
+	});
+
+	// Auf einer anderen Seite hört der Hinweis nicht mit, und was dort geschah, meldet niemand nach.
+	it('fragt die Warteliste, sobald die Ausleihe wieder dasteht', async () => {
+		await idaAnDerTheke(['manage_vormerkungen'], [KRABAT]);
+		await vi.waitFor(() => expect(omniboxStore.abholbereit).toEqual([KRABAT]));
+	});
+
+	it('fragt nicht, wenn für den Leser nichts bereitliegt', async () => {
+		vi.mocked(apiFetch).mockClear();
+		await idaAnDerTheke(['manage_vormerkungen'], [], []);
+		expect(apiFetch).not.toHaveBeenCalled();
 	});
 
 	it('lässt den Hinweis stehen, wenn die Warteliste nicht kam, und holt sie nach', async () => {
