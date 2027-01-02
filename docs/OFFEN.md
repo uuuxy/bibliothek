@@ -1,6 +1,6 @@
 # Offene Arbeit
 
-Stand: 30.12.2026
+Stand: 02.01.2027
 
 Oben der Fahrplan, je Punkt eine Zeile mit Kästchen, das Wichtigste zuerst. Die Nummer bleibt fest,
 andere Dokumente nennen sie; Einzelheiten stehen darunter nur, wo die Zeile nicht reicht, Handgriffe im
@@ -18,6 +18,10 @@ zuständigen Dokument. Einen zweiten Ort für Offenes gibt es nicht.
 - [ ] Die Vertretung holt eine Sicherung an einem fremden Ziel zurück, allein mit dem
   [PFLEGEKONZEPT.md](PFLEGEKONZEPT.md). (7.4)
 - [ ] Den vorbereiteten Text an den Support von GitHub schicken.
+- [ ] In Handybreite (360 bis 412 px) verdeckt ein Knopf den Text: „Speichern“ die Überschrift samt Namen in
+  „Schüler bearbeiten“ und „Schüler anlegen“ (`LeserBearbeiten.svelte`), „Nicht doppelt“ einen Namen unter
+  Leserdatei › „Vielleicht doppelt“; in der Auswahl „Gesamt / Bibliothek / Lernmittel“ der Statistiken liegen
+  bei 360 px die Wörter übereinander. Ab 480 px stimmt es.
 - [ ] Ab dem 20. Oktober 2027: Node 27, nach der Regel „immer die aktive LTS“
   ([PFLEGEKONZEPT.md](PFLEGEKONZEPT.md), Abschnitt 4).
 
