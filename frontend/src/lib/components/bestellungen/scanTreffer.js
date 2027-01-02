@@ -1,41 +1,29 @@
+import { isbnFormen, normalisiereIsbn } from '../../utils/isbnFormen.js';
+
 /**
- * Welcher Suchtreffer gehört zu einem gescannten Code — und ist er eindeutig genug, um ihn
- * ohne Rückfrage zu übernehmen?
+ * Welches Buch der Trefferliste gescannt wurde, oder null: Dann wählt der Mensch in der Liste, denn beim
+ * Bestellen wird nicht geraten.
  *
- * Getrennt von BestellSuche.svelte, weil hier nichts angezeigt wird: Es ist eine Entscheidung
- * über Zahlen, und sie ist der Unterschied zwischen „der Scan spart einen Handgriff" und
- * „der Scan legt das falsche Buch in die Bestellung".
+ *  1. Der Treffer mit der gescannten Nummer, in beiden Längen der ISBN. Steht das Buch im Katalog, gilt der
+ *     Katalog: Kennt die DNB es auch, nennt die Suche es zweimal. Zwei Ausgaben sind nicht eindeutig.
+ *  2. Trägt keiner die Nummer, der einzige Treffer zu einer ISBN: Nach ihr sucht die DNB genau. Zu einem
+ *     Etikett nennt sie fremde Bücher, manchmal genau eines, und übernommen stünde es im Katalog.
  *
- * Die Regel, in dieser Reihenfolge:
- *
- *  1. Genau EIN Treffer, dessen ISBN dem Scan entspricht → der ist gemeint. Verglichen
- *     werden nur die Ziffern: Auf dem Buch steht `978-3-06-013076-4`, der Scanner liefert
- *     `9783060130764`, und die DNB antwortet mal mit, mal ohne Bindestriche.
- *  2. Kein ISBN-Treffer, aber insgesamt genau ein Suchtreffer → auch der ist gemeint.
- *  3. Alles andere (nichts gefunden, mehrere Kandidaten) → null, und der Mensch entscheidet
- *     an der Trefferliste. Bei zwei Ausgaben desselben Titels wäre eine automatische Wahl
- *     geraten, und geraten wird beim Bestellen nicht.
- *
- * Die Prüfziffer wird NICHT nachgerechnet: Ein Scanner, der eine ISBN falsch liest, liefert
- * eine Nummer, die es nicht gibt — dann fällt der Fall ohnehin auf Regel 3.
+ * Die Prüfziffer rechnet hier niemand nach: Eine falsch gelesene Nummer findet nichts.
  *
  * @param {string} code Der gescannte Code
- * @param {Array<{isbn?: string}> | undefined} treffer Ergebnis der Titelsuche
+ * @param {Array<{isbn?: string, source?: string}> | undefined} treffer Ergebnis der Titelsuche
  * @returns {any} der eindeutige Treffer oder null
  */
 export function scanTreffer(code, treffer) {
 	const liste = Array.isArray(treffer) ? treffer : [];
-	const ziffern = (/** @type {string | null | undefined} */ v) =>
-		String(v ?? '').replace(/\D/g, '');
-	const gescannt = ziffern(code);
-
-	if (gescannt !== '') {
-		const perIsbn = liste.filter((t) => ziffern(t.isbn) !== '' && ziffern(t.isbn) === gescannt);
-		if (perIsbn.length === 1) return perIsbn[0];
-		if (perIsbn.length > 1) return null;
-	}
-
-	return liste.length === 1 ? liste[0] : null;
+	const formen = isbnFormen(code);
+	const nummern = [normalisiereIsbn(code), ...formen].filter(Boolean);
+	const mitNummer = liste.filter((t) => nummern.includes(normalisiereIsbn(t.isbn)));
+	const imKatalog = mitNummer.filter((t) => t.source === 'local');
+	const gemeint = imKatalog.length > 0 ? imKatalog : mitNummer;
+	if (gemeint.length > 0) return gemeint.length === 1 ? gemeint[0] : null;
+	return formen.length > 0 && liste.length === 1 ? liste[0] : null;
 }
 
 /**

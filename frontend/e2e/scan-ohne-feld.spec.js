@@ -56,9 +56,18 @@ test('in der Akte der Leserdatei sagt das Programm, dass der Scan nicht zählt',
 	).toBe('0');
 });
 
-test('beim Bestellen geht der Scan in die Suche, nicht an „+“ und nicht in die Menge', async ({
+test('beim Bestellen legt ein Scan das Buch auf die Karte, statt „+“ zu drücken, und ein zweiter verdrängt es nicht', async ({
 	page
 }) => {
+	// So antwortet die Tür auf ein Buch, das die Schule hat und die DNB kennt; der Stack fragte sonst die
+	// echte DNB. Die Liste der Tür prüft internal/api/bestellung/bestellsuche_pg_test.go.
+	await page.route('**/api/bestellungen/suche', (route) => {
+		const isbn = route.request().postDataJSON().query;
+		const name = isbn === ISBN_IM_KORB ? titel('im Korb') : titel('das nächste');
+		const vonDNB = { titel: name, autor: '', isbn, source: 'dnb', is_duplicate: true };
+		const imKatalog = { ...vonDNB, id: titelId(isbn), source: 'local', is_duplicate: false };
+		return route.fulfill({ json: [imKatalog, vonDNB] });
+	});
 	await uiLogin(page);
 	const korb = await apiPost(page, '/api/warenkorb', {
 		titel_id: titelId(ISBN_IM_KORB),
@@ -66,25 +75,32 @@ test('beim Bestellen geht der Scan in die Suche, nicht an „+“ und nicht in d
 		mittel: 'land'
 	});
 	expect(korb.ok(), await korb.text()).toBeTruthy();
-	const menge = () =>
-		querySQL(`SELECT menge FROM warenkorb WHERE titel_id = '${titelId(ISBN_IM_KORB)}'`);
+	const imWarenkorb = (/** @type {string} */ isbn) =>
+		querySQL(`SELECT menge FROM warenkorb WHERE titel_id = '${titelId(isbn)}'`);
 
 	await page.goto('/bestellungen');
 	const zeile = page.getByRole('listitem').filter({ hasText: titel('im Korb') });
 	await zeile.getByRole('button', { name: 'Menge erhöhen' }).click();
-	await expect.poll(menge).toBe('2');
+	await expect.poll(() => imWarenkorb(ISBN_IM_KORB)).toBe('2');
 
-	const suche = page.getByRole('searchbox', { name: 'Titel suchen & hinzufügen' });
 	await scanneWieScanner(page, ISBN_NAECHSTES);
-	await expect(suche).toHaveValue(ISBN_NAECHSTES);
-	const treffer = page.getByRole('button', { name: titel('das nächste') });
-	await expect(treffer).toBeVisible();
-	expect(menge(), 'das Enter hat „+“ nicht noch einmal gedrückt').toBe('2');
-
-	await treffer.click();
 	const anzahl = page.getByLabel('Menge', { exact: true });
+	await expect(anzahl).toHaveValue('1');
+	await expect(page.getByText(titel('das nächste'))).toBeVisible();
+	expect(imWarenkorb(ISBN_IM_KORB), 'das Enter hat „+“ nicht noch einmal gedrückt').toBe('2');
+
 	await anzahl.fill('30');
 	await scanneWieScanner(page, ISBN_IM_KORB);
-	await expect(suche).toHaveValue(ISBN_IM_KORB);
+	await expect(
+		page.getByText('Der Scan zählt nicht: Erst „In den Warenkorb“ oder „Abbrechen“ wählen')
+	).toBeVisible();
 	await expect(anzahl).toHaveValue('30');
+
+	await page.getByRole('button', { name: 'In den Warenkorb' }).click();
+	await expect.poll(() => imWarenkorb(ISBN_NAECHSTES)).toBe('30');
+	await expect(anzahl).toHaveCount(0);
+
+	// Der Fokus stand auf dem Knopf, den es nicht mehr gibt: Auch dann zählt der nächste Scan.
+	await scanneWieScanner(page, ISBN_IM_KORB);
+	await expect(anzahl).toHaveValue('1');
 });

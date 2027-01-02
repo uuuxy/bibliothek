@@ -1,6 +1,7 @@
 <script>
 	import Suchfeld from '../ui/Suchfeld.svelte';
 	import { nimmScansAn } from '../omnibox/scanOhneFokus.js';
+	import { lehneScanAb } from '../../utils/scanSchutz.js';
 	import { scanUebernehmen } from './scanTreffer.js';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import { apiPost } from '../../apiFetch.js';
@@ -49,13 +50,20 @@
 	}
 
 	// Hier scannt man Buch um Buch: Die Nummer gilt der Suche, auch wenn der Fokus noch auf „+“ im
-	// Warenkorb steht oder der Cursor in der Menge. Der Fokus holt das Feld ins Bild.
-	$effect(() =>
-		nimmScansAn((isbn) => {
-			document.getElementById('book')?.focus();
-			void bestellStore.sucheSofort(isbn);
-		})
-	);
+	// Warenkorb steht oder der Cursor in der Menge. Solange die Karte offen ist, zählt kein weiterer
+	// Scan: Ihr Buch wäre fort, und im Warenkorb stünde es nicht.
+	/** @param {string} nummer */
+	function nimmScan(nummer) {
+		if (gewaehlterTitel || resolvingDnb) {
+			// Die Kamera schreibt ihre Nummer ins Feld, bevor sie fragt.
+			if (bestellStore.searchQuery === nummer) bestellStore.resetSearch();
+			lehneScanAb('Der Scan zählt nicht: Erst „In den Warenkorb“ oder „Abbrechen“ wählen');
+			return;
+		}
+		document.getElementById('book')?.focus(); // holt das Feld ins Bild
+		void scanUebernehmen(nummer, bestellStore, waehleTitel);
+	}
+	$effect(() => nimmScansAn(nimmScan));
 </script>
 
 <!-- Der Lieferant steht in der Zusammenfassung, neben dem Knopf, der an ihn bestellt. -->
@@ -66,7 +74,7 @@
 		</label>
 		<Suchfeld
 			kamera
-			onscan={(code) => scanUebernehmen(code, bestellStore, waehleTitel)}
+			onscan={nimmScan}
 			autofokus
 			id="book"
 			bind:wert={bestellStore.searchQuery}

@@ -16,6 +16,26 @@ describe('scanTreffer', () => {
 		expect(scanTreffer('9783060130764', liste)?.titel).toBe('Richtig');
 	});
 
+	// So antwortet die Suche auf jedes Buch, das die Schule schon hat und die DNB kennt.
+	it('nimmt den Titel des Katalogs, wenn die DNB dasselbe Buch noch einmal nennt', () => {
+		const vonDNB = { ...buch('978-3-06-013076-4', 'Aus der DNB'), source: 'dnb' };
+		expect(scanTreffer('9783060130764', [buch('9783060130764'), vonDNB])?.source).toBe('local');
+		const andererSatz = { ...buch('9783060999999', 'Der Band davor'), source: 'dnb' };
+		expect(scanTreffer('9783060130764', [andererSatz, vonDNB])?.titel).toBe('Aus der DNB');
+		expect(scanTreffer('9783060130764', [vonDNB, vonDNB])).toBeNull();
+	});
+
+	// Ein Spiel oder ein Film trägt eine EAN, die keine ISBN ist.
+	it('erkennt auch eine Nummer, die nicht mit 978 beginnt', () => {
+		const liste = [buch('9783060999999', 'Falsch'), buch('4006381333931', 'Spiel')];
+		expect(scanTreffer('4006381333931', liste)?.titel).toBe('Spiel');
+	});
+
+	it('erkennt das Buch auch, wenn sein Satz die ISBN zehnstellig nennt', () => {
+		const liste = [buch('9783060999999', 'Falsch'), buch('3-06-013076-0', 'Richtig')];
+		expect(scanTreffer('9783060130764', liste)?.titel).toBe('Richtig');
+	});
+
 	it('nimmt den einzigen Treffer, auch wenn er keine ISBN trägt', () => {
 		expect(scanTreffer('9783060130764', [buch('', 'Einziger')])?.titel).toBe('Einziger');
 	});
@@ -34,12 +54,12 @@ describe('scanTreffer', () => {
 		expect(scanTreffer('9783060130764', undefined)).toBeNull();
 	});
 
-	it('nimmt bei einem Code ohne Ziffern trotzdem den einzigen Treffer', () => {
-		// Ein Ausweis- oder Etikettencode („B12345678901") ist keine ISBN. Ein einziger
-		// Treffer bleibt trotzdem eindeutig.
-		expect(scanTreffer('B12345678901', [buch('9783060130764', 'Einziger')])?.titel).toBe(
-			'Einziger'
-		);
+	// Zu „B-45781“ nennt die DNB genau ein Buch, ein fremdes: Übernommen stünde es im Katalog.
+	it('übernimmt zu einem Etikett oder Ausweis nichts, auch nicht den einzigen Treffer', () => {
+		const fremd = { ...buch('978-3-319-45781-9', 'Advances on Mechanics'), source: 'dnb' };
+		expect(scanTreffer('B-45781', [fremd])).toBeNull();
+		expect(scanTreffer('20010037', [buch('9783200100374', 'Ein Stück der ISBN')])).toBeNull();
+		expect(scanTreffer('SCHULE', [buch('', 'Ohne ISBN')])).toBeNull();
 	});
 });
 

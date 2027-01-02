@@ -561,6 +561,13 @@ Die Software verwaltet Bedarfe und Lieferungen:
   `internal/api/bestellung/warenkorb_pg_test.go`, `internal/repository/warenkorb_pg_test.go`,
   `internal/api/katalog/titel_zusammenfuehren_signal_pg_test.go`,
   `frontend/src/lib/stores/warenkorb.test.js`, `frontend/src/lib/stores/bestellStore.test.js`.
+- **Scannen beim Bestellen:** Ein Scan der ISBN legt das Buch gleich auf die Karte vor dem Warenkorb, mit
+  Handscanner und Kamera; zu prüfen bleiben Signatur, Art und Menge. Kennen Katalog und DNB das Buch, gilt
+  der Titel des Katalogs. Bei mehreren Ausgaben und bei einem Etikett statt der ISBN bleibt die Trefferliste
+  stehen: Zu einer Etikettnummer nennt die DNB fremde Bücher, und übernommen stünde eines davon im Katalog.
+  Solange die Karte offen ist, zählt kein weiterer Scan; ihr Buch wäre fort, ohne im Warenkorb zu stehen.
+  Belegt: `frontend/src/lib/components/bestellungen/scanTreffer.test.js`,
+  `frontend/src/lib/components/bestellungen/BestellSuche.scan.test.js`, `frontend/e2e/scan-ohne-feld.spec.js`.
 - **Barcodes mitschicken:** Ein Haken je Bestellung, keiner am einzelnen Buch. Vorbelegt ist er nur
   beim Hauptlieferanten, weil er die Bücher selbst beklebt; wer bei einem anderen Händler Etiketten
   mitschicken will, setzt ihn von Hand. Eine Wahl von Hand gilt für diesen Lieferanten, bis die
@@ -1923,8 +1930,9 @@ der Auftrag 403, und nichts wird gespeichert.
 ### 18.1 Kamera als Barcode-Scanner
 
 Der Handscanner ist der Normalfall. Zusätzlich kann die Kamera des Geräts scannen
-(`ThekenKamera.svelte`, Bibliothek `html5-qrcode`, wird erst beim Einschalten geladen) —
-gedacht für Laptops oder Tablets ohne Scanner. Ein-/Ausschalter neben dem Omnibox-Feld.
+(`ThekenKamera.svelte`), gedacht für Laptops oder Tablets ohne Scanner. Sie liest mit dem Erkenner des
+Browsers; hat er keinen, lädt beim Einschalten `html5-qrcode` nach (`barcodeErkennung.js`). Der Schalter
+sitzt im Omnibox-Feld und in den Suchfeldern von Medienkatalog, Bücherstapel, Leserdatei und Bestellungen.
 
 ### 18.2 Passbild per Webcam
 

@@ -753,9 +753,10 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   gleich.
 - Steht der Cursor in keinem Feld, holen sich Theke, Inventur und Bücherstapel den Scan in ihr Feld
   (`thekenTasten`, `holeScansInsFeld`). „Anfragen“ und die Titelsuche beim Bestellen bekommen die Nummer
-  (`nimmScansAn`), auch aus einem fremden Feld. Auf jeder anderen Seite sagt `meldeUebrigeScans` am Rahmen der
-  Anwendung, dass der Scan nicht zählt. Eine neue Seite, auf der man scannt, nimmt `holeScansInsFeld` oder
-  `nimmScansAn`.
+  (`nimmScansAn`), auch aus einem fremden Feld; welches Buch beim Bestellen gemeint ist, sagt
+  `bestellungen/scanTreffer.js`, für die Kamera ebenso. Auf jeder anderen Seite sagt `meldeUebrigeScans` am
+  Rahmen der Anwendung, dass der Scan nicht zählt. Eine neue Seite, auf der man scannt, nimmt
+  `holeScansInsFeld` oder `nimmScansAn`.
 - Ein Feld, das mit Enter sucht oder bucht, trägt `scanErsetzt`: Die Nummer ersetzt, was dasteht, und das
   Enter geht weiter (Theke, `ui/Suchpille`, `ui/Suchfeld`, ISBN, Nummern im Druck-Center). Theke, Inventur
   und Bücherstapel leeren ihr Feld nach jedem Scan, die ISBN der Buchmaske ist danach markiert.

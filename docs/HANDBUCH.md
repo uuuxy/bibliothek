@@ -70,8 +70,10 @@ _Ausleihe (Theke)_.
   zählt er bei offenem Fenster auch in einer Bemerkung nicht.
 - **Auf den übrigen Seiten** zählt ein Scan nur mit dem Cursor in einem Feld; sonst sagen Ton und
   Meldung, dass er nicht zählt. Das gilt auch für die Akte in der Leserdatei: Gebucht wird unter
-  _Ausleihe_. Beim Zusammenstellen einer Bestellung geht er in die Titelsuche, wo auch immer der Cursor
-  steht.
+  _Ausleihe_.
+- **Beim Zusammenstellen einer Bestellung** legt ein Scan der ISBN das Buch gleich auf die Karte vor dem
+  Warenkorb, wo auch immer der Cursor steht. Solange dort eines steht, zählt kein weiterer: erst _In den
+  Warenkorb_ oder _Abbrechen_. Ist das Buch nicht eindeutig, bleibt die Trefferliste zum Antippen stehen.
 - Steht in _Stammdaten bearbeiten_ etwas Ungespeichertes, bucht die Theke keinen Scan („Nicht
   gebucht: Erst die Eingaben in der Maske speichern oder verwerfen, dann erneut scannen.“), und
   Escape fragt vorher (_Verwerfen und weiter_).

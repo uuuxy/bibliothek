@@ -3,7 +3,7 @@
 ## Bestellen | Bestellungen › Bestellungen | view_orders+create_orders
 ~ Buch bestellen, Warenkorb, Nachbestellen, Händler
 @ klick bestellen
-1. Such unter „Titel suchen & hinzufügen“. Gefunden wird im eigenen Bestand und in der DNB („Vorhanden“ oder „Neu“).
+1. Scanne die ISBN oder such unter „Titel suchen & hinzufügen“. Gefunden wird im eigenen Bestand und in der DNB („Vorhanden“ oder „Neu“).
 2. Trag im Fenster Signatur und Schlagworte ein, wähl die Art des Buchs und die Menge und klick auf „In den Warenkorb“.
 3. Wähl rechts in der „Zusammenfassung“ den Lieferanten.
 4. Klick auf „Bestellung auslösen“. Bei mehreren Töpfen heißt der Knopf „… Bestellungen auslösen“.
