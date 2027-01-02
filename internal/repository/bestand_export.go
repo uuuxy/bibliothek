@@ -15,11 +15,14 @@ const ExportSchlagwortTrenner = " | "
 // (z. B. Verbindung weg), endet der Stream mit diesem Fehler.
 //
 // Signatur und Schlagworte stehen am Titel und wiederholen sich je Exemplar; die Schlagworte
-// teilen sich eine Zelle (exportSchlagwortTrenner), alphabetisch wie in der Buchmaske. Das
+// teilen sich eine Zelle (ExportSchlagwortTrenner), alphabetisch wie in der Buchmaske. Das
 // Eigentum ist das des Exemplars nach ExemplarTopfSQL, dieselbe Regel wie am
 // Etikett. Standort und Hinweis beim Scannen stehen am Exemplar. Eine Zeile ohne Exemplar hat weder sie
 // noch Eigentum. Die LMF-Nummer ist das alte Etikett eines Lernmittels (lmf_barcode): Bis es
 // überklebt ist, trägt das Buch nur sie, und nur über sie fände ein anderes Programm es.
+//
+// Auch ein bestelltes Exemplar hat seine Zeile, denn seine Nummer ist schon vergeben; dass es noch
+// nicht da ist, sagt seine zustand_notiz („Im Zulauf - …“).
 func (a *TitelAbfragen) LadeTitelFuerCSVExport(ctx context.Context, kopf func() error, schreibe func(zeile []string) error) error {
 	abfrage := `
 		SELECT

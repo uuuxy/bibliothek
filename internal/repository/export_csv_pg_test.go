@@ -79,6 +79,10 @@ func TestBestandslisteNenntDieAngabenAmExemplar(t *testing.T) {
 	exemplar(roman, "B1", "", bestellungLand, "", false)
 	exemplar(roman, "B2", "", "", "", false)
 	titel("C ohne Exemplar", "R 11", false)
+	if _, err := pool.Exec(ctx, `INSERT INTO buecher_exemplare (titel_id, barcode_id, ist_ausleihbar, bestellstatus, zustand_notiz)
+		VALUES ($1, $2, false, 'im_zulauf', 'Im Zulauf - Händler')`, titel("D bestellt", "", false), "B-D1-"+marke); err != nil {
+		t.Fatalf("bestelltes Exemplar anlegen: %v", err)
+	}
 
 	// A1 trägt noch das alte LMF-Etikett; seine Nummer bleibt neben der kurzen am Exemplar. Dazu ein
 	// Hinweis für die Theke.
@@ -106,26 +110,28 @@ func TestBestandslisteNenntDieAngabenAmExemplar(t *testing.T) {
 		t.Fatalf("Export: %v", err)
 	}
 
-	// Spalten: Titel, Barcode, Signatur, Schlagworte, Eigentum, Standort, LMF-Nummer, Hinweis.
+	// Spalten: Titel, Barcode, Zustand, Signatur, Schlagworte, Eigentum, Standort, LMF-Nummer, Hinweis.
 	var ist []string
 	for _, z := range zeilen {
 		if len(z) != 14 {
 			t.Fatalf("Zeile hat %d Spalten, erwartet 14: %q", len(z), z)
 		}
-		ist = append(ist, strings.Join([]string{z[0], z[6], z[8], z[9], z[10], z[11], z[12], z[13]}, " ; "))
+		ist = append(ist, strings.Join([]string{z[0], z[6], z[7], z[8], z[9], z[10], z[11], z[12], z[13]}, " ; "))
 	}
 	woerter := wortA + " | " + wortG
 	soll := []string{
 		// Ohne Vermerk und ohne Bestellung entscheidet der Titel: Lernmittel gehört dem Land.
 		// Neben der kurzen Nummer steht die des alten Etiketts, das noch am Buch klebt.
-		marke + " A Schulbuch ; B-A1-" + marke + " ; LMF Ma 8 ; " + woerter + " ; Land ; LMF ; LMF-" + marke + " ; 1 CD",
+		marke + " A Schulbuch ; B-A1-" + marke + " ;  ; LMF Ma 8 ; " + woerter + " ; Land ; LMF ; LMF-" + marke + " ; 1 CD",
 		// Was am Exemplar steht, geht dem Titel vor. Das ausgesonderte dritte Exemplar fehlt.
-		marke + " A Schulbuch ; B-A2-" + marke + " ; LMF Ma 8 ; " + woerter + " ; Schulträger ; Bibliothek, Regal 3B ;  ; ",
+		marke + " A Schulbuch ; B-A2-" + marke + " ;  ; LMF Ma 8 ; " + woerter + " ; Schulträger ; Bibliothek, Regal 3B ;  ; ",
 		// Der Topf der Bestellung geht dem Titel vor. Ein Exemplar ohne Standort hat keinen.
-		marke + " B Roman ; B-B1-" + marke + " ;  ;  ; Land ;  ;  ; ",
-		marke + " B Roman ; B-B2-" + marke + " ;  ;  ; Schulträger ;  ;  ; ",
+		marke + " B Roman ; B-B1-" + marke + " ;  ;  ;  ; Land ;  ;  ; ",
+		marke + " B Roman ; B-B2-" + marke + " ;  ;  ;  ; Schulträger ;  ;  ; ",
 		// Ein Titel ohne Exemplar hat seine Zeile, kein Eigentum und nichts, was am Exemplar steht.
-		marke + " C ohne Exemplar ;  ; R 11 ;  ;  ;  ;  ; ",
+		marke + " C ohne Exemplar ;  ;  ; R 11 ;  ;  ;  ;  ; ",
+		// Bestellt und noch nicht da: Die Zeile sagt es im Zustand.
+		marke + " D bestellt ; B-D1-" + marke + " ; Im Zulauf - Händler ;  ;  ; Schulträger ;  ;  ; ",
 	}
 	if !slices.Equal(ist, soll) {
 		t.Errorf("Bestandsliste:\n ist:\n  %s\n soll:\n  %s", strings.Join(ist, "\n  "), strings.Join(soll, "\n  "))

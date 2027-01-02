@@ -575,8 +575,8 @@ Dokuments.
    „Schulträger", wie auf dem Etikett; der Standort ist der des Exemplars, ohne Eintrag bleibt
    die Zelle leer. Die LMF-Nummer ist die des alten Etiketts eines Lernmittels: Bis es
    überklebt ist, findet ein anderes Programm das Buch nur über sie. Die Liste führt auch
-   bestellte, noch nicht eingetroffene Exemplare (Zustand „Im Zulauf …") und Titel ohne
-   Exemplar (Zeile ohne Barcode). Leser und Ausleihen gibt das
+   bestellte, noch nicht eingetroffene Exemplare (Zustand „Im Zulauf - …" oder „Bestellt ohne
+   Vorab-Barcode - …", dahinter der Lieferant) und Titel ohne Exemplar (Zeile ohne Barcode). Leser und Ausleihen gibt das
    Programm nicht in einer Form aus, die ein anderes Programm einliest (entschieden am
    01.10.2026): Schüler kommen in jedem Programm aus der LUSD, das Kollegium meldet sich neu
    an, und gewechselt wird zum Schuljahresende, wenn die Lernmittel zurück sind.
