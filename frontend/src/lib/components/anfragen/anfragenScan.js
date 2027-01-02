@@ -52,8 +52,10 @@ export function erzeugeAnfragenScan() {
 		// Die Akte zu einem Ausweis und die Zubehörliste eines Geräts gibt es nur an der Ausleihe: Sie
 		// bekommt den Scan (App.svelte wechselt dorthin).
 		if (type === 'student' || type === 'geraet_check') {
-			// Auch dort ohne Akte: Das Gerät ginge sonst an den Leser, der noch offen steht.
+			// Auch dort ohne Akte: Das Gerät ginge sonst an den Leser, der noch offen steht. Seine nicht
+			// gebuchten Nummern gehen mit, wie bei „Akte schließen“.
 			if (type === 'geraet_check') {
+				omniboxStore.rueckmeldung.vergissNichtGebucht();
 				omniboxStore.aktiverLeser = null;
 				omniboxStore.offlineAusweis = '';
 			}

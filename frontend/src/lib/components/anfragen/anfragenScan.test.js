@@ -208,6 +208,16 @@ describe('Scan auf der Seite „Anfragen“: was nur an der Ausleihe geht', () =
 		await scanne('G-10001');
 		expect([omniboxStore.aktiverLeser, omniboxStore.offlineAusweis]).toEqual([null, '']);
 	});
+
+	// Blieben sie stehen, bekäme sie der nächste Leser: „bitte erneut scannen“.
+	it('mit der Akte gehen auch die Nummern, die für sie nicht gebucht sind', async () => {
+		omniboxStore.aktiverLeser = { id: 'l-1', ...MIA };
+		omniboxStore.rueckmeldung.nenneNichtGebucht(['B-10002']);
+		expect(omniboxStore.rueckmeldung.fehler).toContain('B-10002');
+		server({ type: 'geraet_check', geraet: { modellname: 'Beamer' } });
+		await scanne('G-10001');
+		expect(omniboxStore.rueckmeldung.fehler).toBe('');
+	});
 });
 
 describe('Scan auf der Seite „Anfragen“: mehrere', () => {
