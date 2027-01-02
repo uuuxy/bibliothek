@@ -32,7 +32,7 @@ func TestLMFTexte_GoUndJavaScriptSagenDasselbe(t *testing.T) {
 		{repository.LMFTerminRueckgabe, "rueckgabe"},
 		{repository.LMFTerminAusgabe, "ausgabe"},
 	} {
-		muster := regexp.MustCompile(`\{ wert: '` + f.jsWert + `', label: '([^']+)' \}`)
+		muster := regexp.MustCompile(`\{ wert: '` + f.jsWert + `', label: '([^']+)'[, ]`)
 		treffer := muster.FindStringSubmatch(js)
 		if treffer == nil {
 			t.Fatalf("ARTEN-Eintrag %q in lmfplanDienst.js nicht gefunden — Form geändert? "+
