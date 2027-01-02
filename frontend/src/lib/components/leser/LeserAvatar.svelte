@@ -7,6 +7,8 @@
   dem Führen der Liste zu tun hat.
 -->
 <script>
+	import { initialen } from '../leserakte/avatarKachel.js';
+
 	/**
 	 * `farbig` für eine Liste auf getöntem Grund, in der auch anderes steht (Trefferliste der Theke):
 	 * Der graue Kreis hätte dort die Farbe des Grunds. Die Rollen nennt M3 für das Bild einer
@@ -32,7 +34,7 @@
 				: 'bg-surface-container text-on-surface-variant font-medium text-sm'}"
 			aria-hidden="true"
 		>
-			{leser.vorname.charAt(0)}{leser.nachname.charAt(0)}
+			{initialen(leser)}
 		</div>
 	{/if}
 </div>

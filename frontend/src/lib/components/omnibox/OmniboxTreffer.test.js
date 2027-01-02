@@ -97,6 +97,13 @@ describe('OmniboxTreffer: Zeichen vor der Zeile', () => {
 		expect(leserZeile.querySelector('[data-icon]')).toBeNull();
 		expect(buchZeile.querySelector('[data-icon="menu_book"]')).toBeTruthy();
 	});
+
+	it('schreibt die Initialen groß wie der Kopf der Akte', () => {
+		const screen = zeige({
+			students: [{ id: 's', vorname: 'Mia', nachname: 'von Berg', klasse: '07A' }]
+		});
+		expect(within(screen.getByRole('option')).getByText('MV')).toBeTruthy();
+	});
 });
 
 // Zu einer getippten Nummer von einem alten Etikett steht das Buch selbst in der Liste, mit der

@@ -1,5 +1,5 @@
-// Initialen-Kachel als Passbild-Ersatz (LeserakteKopf). Eine leere graue Box liest
-// sich wie „kaputt"; fehlt das Foto, stehen dort die Initialen des Lesers.
+// Initialen als Passbild-Ersatz (LeserakteKopf, LeserAvatar) und als Kürzel des Kontos
+// (SeitenleisteFuss). Eine leere graue Box liest sich wie „kaputt".
 
 /** @param {{ vorname?: string, nachname?: string }} p */
 export const initialen = (p) =>

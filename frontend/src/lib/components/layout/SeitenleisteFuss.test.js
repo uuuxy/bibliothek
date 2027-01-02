@@ -17,4 +17,14 @@ describe('SeitenleisteFuss eingeklappt', () => {
 		).not.toBeNull();
 		expect(screen.getByText('Erika Muster · Administrator')).toBeTruthy();
 	});
+
+	// Ein Konto aus dem Schulverzeichnis trägt den Namen so, wie er dort steht.
+	it.each([
+		['erika', 'von Muster', 'EV'],
+		['', 'Muster', 'M']
+	])('schreibt das Kürzel zu „%s %s“ als „%s“', (vorname, nachname, kuerzel) => {
+		const benutzer = { vorname, nachname, rolle: 'admin' };
+		const screen = render(SeitenleisteFuss, { collapsed: true, benutzer, onLogout: () => {} });
+		expect(screen.getByText(kuerzel)).toBeTruthy();
+	});
 });

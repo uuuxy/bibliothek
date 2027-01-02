@@ -12,13 +12,10 @@
 	import Switch from '../ui/Switch.svelte';
 	import { darstellung } from '../../stores/darstellung.svelte.js';
 	import { rollenName } from '../benutzer/benutzerRollen.js';
+	import { initialen } from '../leserakte/avatarKachel.js';
 
 	/** @type {{ collapsed: boolean, benutzer: any, onLogout: () => void }} */
 	let { collapsed, benutzer, onLogout } = $props();
-
-	const initialen = $derived(
-		benutzer ? benutzer.vorname[0] + (benutzer.nachname ? benutzer.nachname[0] : '') : 'U'
-	);
 
 	// Eine Aussage, zwei Darstellungen — der Text steht deshalb nur einmal hier.
 	// Was internal/jobs/cron_dsgvo.go (FuehreBearbeiterAnonymisierungAus) jede Nacht tut.
@@ -32,7 +29,7 @@
 			class="bg-surface-container-highest text-on-surface-variant flex h-8 w-8 cursor-default items-center justify-center rounded-full text-label-medium"
 			data-tip="{benutzer?.vorname} {benutzer?.nachname} · {rollenName(benutzer?.rolle)}"
 		>
-			<span aria-hidden="true">{initialen}</span><span class="sr-only">
+			<span aria-hidden="true">{initialen(benutzer ?? {})}</span><span class="sr-only">
 				{benutzer?.vorname}
 				{benutzer?.nachname} · {rollenName(benutzer?.rolle)}
 			</span>
