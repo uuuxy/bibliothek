@@ -104,3 +104,69 @@ describe('Der geladene Leser an der Theke', () => {
 		await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/api/schueler/l-1'));
 	});
 });
+
+// „Ladekabel vom Laptop fehlt noch“ muss sehen, wer gleich ausleiht, nicht erst, wer die Stammdaten
+// aufschlägt.
+describe('Die Bemerkung zum Leser', () => {
+	/** Was der Server zu den Lesern weiß; eine offene Zusage steht für eine Akte, die noch lädt. @type {Record<string, any>} */
+	let akten;
+	beforeEach(() => {
+		akten = {};
+		vi.mocked(apiFetch).mockImplementation(async (pfad) => {
+			const id = /^\/api\/schueler\/([^/]+)$/.exec(String(pfad))?.[1];
+			const koerper = id
+				? { ...AUS_DEM_SCAN, entliehene_buecher: [], ...(await akten[id]), id }
+				: [];
+			return /** @type {any} */ ({ ok: true, status: 200, json: async () => koerper });
+		});
+	});
+	const zeile = () => document.querySelector('[role="status"]');
+
+	it('steht über der Akte, mit ihren Absätzen', async () => {
+		akten = { 'l-1': { bemerkung: 'Ladekabel vom Laptop fehlt noch\nMutter holt es ab' } };
+		melde(['perform_actions', 'view_students']);
+		const screen = render(OmniboxAktiverLeser);
+
+		const text = await screen.findByText(/^Bemerkung: Ladekabel/);
+		expect(text.textContent).toBe('Bemerkung: Ladekabel vom Laptop fehlt noch\nMutter holt es ab');
+		expect(text.className).toContain('whitespace-pre-line');
+		expect(zeile()?.querySelector('[data-icon]')?.getAttribute('data-icon')).toBe('info');
+		const kopf = screen.getByRole('heading', { name: 'Hanna Beispiel' });
+		expect(text.compareDocumentPosition(kopf) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	});
+
+	it('fehlt ohne Bemerkung und ohne das Recht an der Akte', async () => {
+		melde(['perform_actions', 'view_students']);
+		const screen = render(OmniboxAktiverLeser);
+		expect(await screen.findByRole('heading', { name: 'Hanna Beispiel' })).toBeTruthy();
+		expect(zeile()).toBeNull();
+		cleanup();
+
+		akten = { 'l-1': { bemerkung: 'Ladekabel fehlt' } };
+		melde(['perform_actions']);
+		render(OmniboxAktiverLeser);
+		expect(zeile()).toBeNull();
+	});
+
+	it('geht mit dem Leser: Der nächste trägt nie die Bemerkung des vorigen', async () => {
+		/** @type {(a: any) => void} */
+		let zweite = () => {};
+		akten = {
+			'l-1': { bemerkung: 'Ladekabel fehlt' },
+			'l-2': new Promise((fertig) => (zweite = fertig))
+		};
+		melde(['perform_actions', 'view_students']);
+		const screen = render(OmniboxAktiverLeser);
+		expect(await screen.findByText('Bemerkung: Ladekabel fehlt')).toBeTruthy();
+
+		omniboxStore.aktiverLeser = { ...AUS_DEM_SCAN, id: 'l-2', vorname: 'Tom' };
+		await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/api/schueler/l-2'));
+		expect(zeile(), 'solange Toms Akte lädt').toBeNull();
+
+		zweite({ vorname: 'Tom', bemerkung: 'Brille im Sekretariat' });
+		expect(await screen.findByText('Bemerkung: Brille im Sekretariat')).toBeTruthy();
+
+		omniboxStore.aktiverLeser = null;
+		await waitFor(() => expect(zeile()).toBeNull());
+	});
+});

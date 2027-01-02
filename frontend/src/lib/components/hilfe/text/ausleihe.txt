@@ -164,6 +164,14 @@
 * In der Schnellrückgabe steht nur der Hinweis zum letzten Buch da. Mit dem nächsten Scan ist er weg.
 * Ohne Netz zeigt die Theke keinen Hinweis.
 * Für alle Exemplare trägst du den Hinweis unter „Titel bearbeiten“ ein.
+## Bemerkung zum Leser | Ausleihe | perform_actions+view_students
+~ Notiz, Vermerk, Hinweis zum Schüler, Hinweis zum Leser, orange Zeile
+> Steht in der Akte eine Bemerkung, zum Beispiel „Ladekabel vom Laptop fehlt noch“, zeigt die Theke sie in einer orangen Zeile über der Akte.
+1. Scanne den Ausweis oder ein Buch, das zurückkommt. Die Akte geht auf. Kommt die Zeile „Bemerkung: …“, lies sie.
+2. Scanne weiter. Die Zeile hält nichts an und bleibt, solange die Akte offen ist.
+- Erledigt: Klick in der Akte auf „Bearbeiten“, leere das Feld „Bemerkung“ und speichere. {edit_students}
+- Neu eintragen: An derselben Stelle. Schreib nichts hinein, was das Kind nicht lesen soll, denn es steht davor. {edit_students}
+* In der Schnellrückgabe geht keine Akte auf, dort steht die Zeile nicht.
 ## Die Warnzeilen bei Schulbüchern | Ausleihe | perform_actions
 ~ orange, zweimal, falsche Auflage, Klasse
 > Passt ein Schulbuch nicht zum Kind, blitzt die Theke orange, und über der Akte steht eine Zeile. Ausgeliehen ist das Buch trotzdem.

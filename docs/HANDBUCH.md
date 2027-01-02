@@ -79,6 +79,8 @@ _Ausleihe (Theke)_.
 - Nach einem unbekannten Ausweis ist das Konto davor noch geöffnet.
 - Die **Schnellrückgabe** endet auch, wenn sich die Theke von selbst leert.
 - Die Warnzeile zu einer anderen Auflage kommt nur bei zusammengefassten Auflagen (§18.6).
+- Die **Bemerkung** aus der Akte steht an der Theke nur mit _Leserdatei anzeigen_, Helfer sehen sie
+  nicht. Auch eine alte steht da: Ist sie erledigt, leert man das Feld unter _Bearbeiten_ (§18.6).
 - Nach dem **Sperrbildschirm** geht es mit dem eigenen Passwort weiter, auch nach dem Neuladen und
   wenn der Mailserver nicht erreichbar ist. Ein Scan am Sperrbildschirm zählt nicht als falsches
   Passwort.

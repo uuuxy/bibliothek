@@ -24,9 +24,9 @@
 	}
 </script>
 
-<!-- Hinweise zu nicht ausgeliehenem Buch, Abholfach, Schulbuch und Exemplar; der letzte steht in der
-     Schnellrückgabe auch ohne Leser da. -->
-<OmniboxThekeHinweise />
+<!-- Hinweise zu nicht ausgeliehenem Buch, Abholfach, Schulbuch, Exemplar und Leser; der zum Exemplar
+     steht in der Schnellrückgabe auch ohne Leser da. Die Bemerkung trägt nur die Akte. -->
+<OmniboxThekeHinweise bemerkung={profil?.bemerkung() ?? ''} />
 {#if leser}
 	{#if darfAkte}
 		<Leserakte

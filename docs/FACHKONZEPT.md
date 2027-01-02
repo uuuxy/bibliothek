@@ -2091,6 +2091,15 @@ verschwindet von selbst. Belegt: `internal/repository/buch_in_klasse_pg_test.go`
 `internal/api/theke/auflagen_theke_pg_test.go`, `frontend/src/lib/stores/omniboxAusgabeHinweise.test.js`,
 `frontend/e2e/auflagen-theke.spec.js`.
 
+**Bemerkung zum Leser** (entschieden): Trägt die Akte eine Bemerkung (§12.3), steht sie an der Theke als
+Zeile über dem Konto, solange es offen ist, mit demselben Symbol wie der Hinweis am Exemplar. „Ladekabel
+vom Laptop fehlt noch“ muss sehen, wer gleich ausleiht, nicht erst, wer die Stammdaten aufschlägt. Sie
+hält nichts an und verlangt keinen Klick. Der Text kommt aus der Akte, die die Theke ohnehin lädt; ohne
+`view_students`, ab Werk bei Helfern, gibt es deshalb auch die Zeile nicht. Auch eine alte Bemerkung
+steht da, etwa eine aus der bisherigen Bibliothekssoftware: Erledigtes löscht man in der Akte. Belegt:
+`frontend/src/lib/components/omnibox/OmniboxAktiverLeser.test.js`,
+`frontend/e2e/bemerkung-theke.spec.js`.
+
 ---
 
 ## 19. Barrierefreiheit

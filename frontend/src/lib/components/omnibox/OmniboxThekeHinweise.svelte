@@ -21,6 +21,7 @@
 	 *    Die Meldung unten sagt es auch, aber dort ist es nach Sekunden weg, und zu tun ist es
 	 *    weiter; M3: „Snackbars communicate messages that […] don’t require user action“.
 	 * 5. Hinweis am Exemplar (dieselbe Liste): „1 CD hinten im Buch“, bei Ausleihe und Rückgabe.
+	 * 6. Bemerkung zum Leser aus seiner Akte, solange sie dasteht.
 	 */
 	import { onMount } from 'svelte';
 	import Icon from '../ui/Icon.svelte';
@@ -32,9 +33,16 @@
 	import { ladeAkteBeiAenderung } from '../leserakte/leserakteLive.js';
 
 	/** @type {Record<string, import('../ui/iconNamen.js').IconName>} */
-	const SYMBOL = { auflagen: 'library_books', hinweis: 'info' };
+	const SYMBOL = { auflagen: 'library_books', hinweis: 'info', bemerkung: 'info' };
+
+	/** @type {{ bemerkung?: string }} */
+	let { bemerkung = '' } = $props();
 
 	const leser = $derived(omniboxStore.aktiverLeser);
+	const hinweise = $derived([
+		...omniboxStore.ausgabeHinweise,
+		...(bemerkung ? [{ exemplar: '', art: 'bemerkung', text: `Bemerkung: ${bemerkung}` }] : [])
+	]);
 
 	// Löscht ein anderer Platz eine Vormerkung des Lesers, meldet der Server das über die
 	// Live-Leitung; der Hinweis nennt dann nur noch, was laut Warteliste bereitliegt. Hinzu kommt
@@ -80,13 +88,13 @@
 	</div>
 {/if}
 
-{#each omniboxStore.ausgabeHinweise as hinweis (hinweis.exemplar + hinweis.art)}
+{#each hinweise as hinweis (hinweis.exemplar + hinweis.art)}
 	<div
 		class="bg-warning-container text-on-warning-container no-print mb-2 flex w-full max-w-xl items-center space-x-2 rounded-lg p-3 text-xs"
 		role="status"
 	>
 		<Icon name={SYMBOL[hinweis.art] ?? 'warning'} />
-		<span>{hinweis.text}</span>
+		<span class="min-w-0 wrap-break-word whitespace-pre-line">{hinweis.text}</span>
 	</div>
 {/each}
 

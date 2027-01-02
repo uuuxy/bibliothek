@@ -14,6 +14,7 @@
 - Gesuchtes Buch: Scannt es jemand an der Theke, ist die Meldung dazu unter Anfragen › Meldungen weg. {handle_reports}
 - Ersatzbetrag: Das Programm rechnet ihn aus dem Preis und bei Schulbüchern auch aus dem Alter. Du kannst ihn ändern. {report_damage}
 - Hinweis am Buch: Trägt ein Buch einen Hinweis, zum Beispiel „1 CD hinten im Buch“, zeigt ihn die Theke beim Ausleihen und bei der Rückgabe.
+- Bemerkung zum Leser: Steht in der Akte eine, zeigt die Theke sie, sobald die Akte aufgeht. {view_students}
 - Warnzeile bei Schulbüchern: Hat das Kind das Buch schon, hat es sonst niemand in der Klasse oder ist es eine andere Auflage, blitzt die Theke orange. Ausgeliehen ist es trotzdem.
 - Offene Akte: Schließt sich nach 5 Minuten ohne Eingabe. Einstellbar unter Einstellungen › Datenschutz & Sitzung.
 - Sperrbildschirm: Kommt nach 15 Minuten ohne Eingabe (einstellbar) und spätestens 10 Stunden nach der letzten Passworteingabe. Was nicht gespeichert ist, bleibt erhalten. War das Programm länger als die 15 Minuten geschlossen, fragt es beim Öffnen nach dem Passwort.

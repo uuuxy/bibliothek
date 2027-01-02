@@ -114,7 +114,7 @@
 = LDAP-Kennung: Steht bei Lehrkraft, LiV und Sekretariat: der Name für die Anmeldung. Eingetragen und geändert wird er unter Benutzer & Rechte.
 = Eltern E-Mail: E-Mail der Eltern.
 = Telefon: Bei Schülern das der Eltern.
-= Bemerkung: Nur für die Bibliothek.
+= Bemerkung: Nur für die Bibliothek. Erscheint an der Theke über der Akte.
 ## Akte: Doppelter Datensatz | Akte › Stammdaten & Adresse › Mit anderem Datensatz zusammenführen | view_students+merge_students
 ~ doppelt, zweimal, zusammenführen
 @ klick datensatz

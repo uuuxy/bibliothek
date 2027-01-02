@@ -154,6 +154,7 @@
 			mehrzeilig
 			zeilen={2}
 			data-nimmt-scan="text"
+			hint="Erscheint an der Theke über der Akte"
 			bind:value={eingaben.bemerkung}
 		/>
 	</div>

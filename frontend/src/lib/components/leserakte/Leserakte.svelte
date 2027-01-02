@@ -52,6 +52,8 @@
 	});
 
 	export const ladeNeu = st.ladeNeu;
+	// Die Theke zeigt sie über der Akte; solange eine andere lädt, gilt die vorige nicht mehr.
+	export const bemerkung = () => (st.laedt ? '' : (st.akte?.bemerkung ?? ''));
 
 	// Vom Bediener gesetztes Ablaufjahr für genau diesen Ausdruck; null = Vorschlag des Servers.
 	// Nicht gespeichert, beim Wechsel des Lesers fällt es zurück.

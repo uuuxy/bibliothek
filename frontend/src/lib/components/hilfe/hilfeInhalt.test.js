@@ -34,7 +34,7 @@ describe('Inhalt der Hilfe', () => {
 		expect(KAPITEL.map((k) => [k.id, k.blaetter.length])).toEqual([
 			['start', 9],
 			['suchen', 10],
-			['kiosk', 19],
+			['kiosk', 20],
 			['anfragen', 4],
 			['media_catalog', 18],
 			['druck-center', 4],
@@ -406,6 +406,7 @@ describe('Suche in der Hilfe', () => {
 		['Wann drucke ich das Zugangsbuch?', 'Das Schuljahr: was wann dran ist'],
 		['Bestandskartei', 'Schulbuch-Bestand'],
 		['wie viele Schulbücher', 'Schulbuch-Bestand'],
+		['Notiz zum Schüler', 'Bemerkung zum Leser'],
 		['LUSD Spalten', 'LUSD-Datei einlesen'],
 		['zu viele neue Schüler', 'LUSD-Datei einlesen'],
 		['Ausweis verloren', 'Ausweis verloren oder kaputt'],
