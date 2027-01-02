@@ -6,6 +6,7 @@ import { appState } from '../../../inventur/lib/store.svelte.js';
 import { abholfachStore, erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
+import { omniboxStore } from '../../stores/omnibox.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { istAnderesKonto } from '../../stores/thekeLeeren.js';
 import { gescannteNummer } from '../../utils/altsoftwareEtikett.js';
@@ -16,8 +17,8 @@ import { meldungAusTeilen } from '../../utils/format.js';
 import { rueckgabeSatz, rueckkehrTeile } from '../../utils/rueckgabeSaetze.js';
 import { normalisiereScan } from '../../utils/scanEinordnen.js';
 import { erzeugeScanReihe } from '../../utils/scanReihe.svelte.js';
-import { satzZurUnbekanntenNummer } from '../../utils/unbekannteNummer.js';
 import { lehneScanAb } from '../../utils/scanSchutz.js';
+import { satzZurUnbekanntenNummer } from '../../utils/unbekannteNummer.js';
 import { bucheOhneAkte } from './ohneAkte.js';
 
 /** Im Aufbau der Seite aufrufen: Ihre Scans gehören dem Konto, das dann angemeldet ist. */
@@ -51,6 +52,11 @@ export function erzeugeAnfragenScan() {
 		// Die Akte zu einem Ausweis und die Zubehörliste eines Geräts gibt es nur an der Ausleihe: Sie
 		// bekommt den Scan (App.svelte wechselt dorthin).
 		if (type === 'student' || type === 'geraet_check') {
+			// Auch dort ohne Akte: Das Gerät ginge sonst an den Leser, der noch offen steht.
+			if (type === 'geraet_check') {
+				omniboxStore.aktiverLeser = null;
+				omniboxStore.offlineAusweis = '';
+			}
 			appState.triggerStudentScan = nummer;
 			return;
 		}

@@ -13,6 +13,7 @@ import { apiClient } from '../../apiFetch.js';
 import { abholfachStore, erzeugeAbholfachHinweis } from '../../stores/abholfach.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { bestaetigen, bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
+import { omniboxStore } from '../../stores/omnibox.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { spieleErfolgston, spieleFehlerton } from '../../utils/audio.js';
 import { erzeugeAnfragenScan } from './anfragenScan.js';
@@ -63,6 +64,9 @@ afterEach(() => {
 	abholfachStore.verwirf();
 	snackbars.toasts = [];
 	appState.triggerStudentScan = '';
+	omniboxStore.aktiverLeser = null;
+	omniboxStore.offlineAusweis = '';
+	omniboxStore.stoppeZeitgeber();
 });
 
 describe('Scan auf der Seite „Anfragen“: gebucht', () => {
@@ -192,6 +196,17 @@ describe('Scan auf der Seite „Anfragen“: was nur an der Ausleihe geht', () =
 		await scanne(nummer);
 		expect(appState.triggerStudentScan).toBe(nummer);
 		expect(meldung()).toBeUndefined();
+	});
+
+	// Dort zählte der Scan sonst für den, dessen Akte noch offen steht, und das Gerät ginge an ihn.
+	it.each([
+		['der offenen Akte', () => (omniboxStore.aktiverLeser = { id: 'l-1', ...MIA })],
+		['dem ohne Netz gemerkten Ausweis', () => (omniboxStore.offlineAusweis = 'S-10001')]
+	])('ein Gerät geht nicht an den Leser aus %s', async (_name, oeffne) => {
+		oeffne();
+		server({ type: 'geraet_check', geraet: { modellname: 'Beamer' } });
+		await scanne('G-10001');
+		expect([omniboxStore.aktiverLeser, omniboxStore.offlineAusweis]).toEqual([null, '']);
 	});
 });
 
