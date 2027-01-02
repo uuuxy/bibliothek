@@ -262,10 +262,12 @@ describe('Wer findet was in der Hilfe', () => {
 				.find((x) => x.titel === 'Das Schuljahr: was wann dran ist')
 				?.eintraege.map((e) => e.name);
 		expect(zeilen(admin)?.length).toBe(13);
-		expect(zeilen({ rolle: 'helfer', permissions: ['view_orders'] })).toEqual([
-			'1. November',
-			'Frühjahr'
-		]);
+		// Eine Aufgabe sieht, wer sie erledigen darf: bestellen, bestellte Exemplare löschen.
+		const mit = (/** @type {string[]} */ ...permissions) =>
+			zeilen({ rolle: 'helfer', permissions: ['view_orders', ...permissions] });
+		expect(mit('create_orders')).toEqual(['Frühjahr']);
+		expect(mit('view_books', 'delete_copies')).toEqual(['1. November']);
+		expect(mit()).toBeUndefined();
 		expect(zeilen(abWerk('MITARBEITER'))).toContain('Die LUSD hat die neuen Klassen');
 		expect(zeilen({ rolle: 'helfer', permissions: ['perform_actions'] })).toBeUndefined();
 		expect(zeilen(abWerk('KOLLEGIUM'))).toBeUndefined();
