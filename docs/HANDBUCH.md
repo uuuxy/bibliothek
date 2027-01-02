@@ -66,7 +66,8 @@ _Ausleihe (Theke)_.
   getippt ist. Nur ein offenes Fenster und ein Feld, in dem gerade getippt wird, behalten die Tastatur.
 - **In einem Fenster oder einer Maske** drückt ein Scan keinen Knopf und hängt sich an keinen Text. Ist das
   Feld für eine Nummer oder eine Bemerkung gedacht, nimmt es ihn an; sonst sagen Ton und Meldung, dass er
-  nicht zählt und was zu tun ist.
+  nicht zählt und was zu tun ist. Im Bücherstapel und unter _Anfragen_ gilt jeder Scan einem Buch: Dort
+  zählt er bei offenem Fenster auch in einer Bemerkung nicht.
 - Steht in _Stammdaten bearbeiten_ etwas Ungespeichertes, bucht die Theke keinen Scan („Nicht
   gebucht: Erst die Eingaben in der Maske speichern oder verwerfen, dann erneut scannen.“), und
   Escape fragt vorher (_Verwerfen und weiter_).

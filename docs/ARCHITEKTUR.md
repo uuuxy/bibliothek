@@ -746,7 +746,9 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   Cursor mitten darin: `data-nimmt-scan` am Feld oder an seinem Formular (Ausweisnummer, ISBN, Barcode und
   Seriennummer eines Geräts, Theken-Auskunft, jedes Suchfeld). In freiem Text (Bemerkung, Grund, Notiz,
   Hinweis beim Scannen, Zubehör) ist die Nummer gewollt und bleibt, wo der Cursor war:
-  `data-nimmt-scan="text"`. Den Barcode eines Exemplars nimmt `onscan` an `ui/EingabeDialog` und speichert
+  `data-nimmt-scan="text"`. Nicht im Bücherstapel und unter „Anfragen“: Dort scannt man Bücher hintereinander,
+  und die Seite meldet bei offenem Fenster jeden Scan als nicht gezählt, auch den in einen Grund
+  (`omnibox/scanOhneFokus.js`). Den Barcode eines Exemplars nimmt `onscan` an `ui/EingabeDialog` und speichert
   gleich.
 - Ein Feld, das mit Enter sucht oder bucht, trägt `scanErsetzt`: Die Nummer ersetzt, was dasteht, und das
   Enter geht weiter (Theke, `ui/Suchpille`, `ui/Suchfeld`, ISBN, Nummern im Druck-Center). Theke, Inventur

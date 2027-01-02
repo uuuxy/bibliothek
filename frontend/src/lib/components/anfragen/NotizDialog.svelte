@@ -1,7 +1,8 @@
 <!-- @component NotizDialog — das Fenster hinter „Abhaken“ an einer Meldung und „Bereitstellen“ an einem
      Klassensatz. Die Notiz steht in der Mail an die Lehrkraft: „24 von 30, Rest bei der 8a“ oder
      „bestellt, kommt Anfang September“ erspart die Rückfrage im Flur. Das Fenster verdeckt die Zeile,
-     deshalb nennt es sie noch einmal. -->
+     deshalb nennt es sie noch einmal. Einen Scan nimmt die Notiz nicht an: Unter „Anfragen“ gilt er
+     einem Buch. -->
 <script>
 	import EingabeDialog from '../ui/EingabeDialog.svelte';
 	import Feld from '../ui/Feld.svelte';
