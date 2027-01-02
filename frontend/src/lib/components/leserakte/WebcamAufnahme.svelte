@@ -4,8 +4,7 @@
      die Hilfslinien gehören zum Bild. Der Sucher zeigt das ganze Kamerabild und hell den
      Ausschnitt, mit dem der Zuschnitt beginnt: „Foto aufnehmen“ hält das Bild an, die Kamera geht
      aus, und gespeichert wird erst der Rahmen aus PassbildZuschnitt. Der erste Fokus liegt auf
-     „Schließen" im Kopf und nicht auf der Aufnahme: An der Theke tippt der Handscanner blind und
-     endet mit Enter; das schließt die Aufnahme, statt ein Foto zu machen. -->
+     „Schließen" im Kopf und nicht auf der Aufnahme. Das Enter eines Scans hält Dialog.svelte an. -->
 <script>
 	import Icon from '../ui/Icon.svelte';
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';

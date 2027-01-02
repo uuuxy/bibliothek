@@ -1,9 +1,15 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, seedSQL, oeffneSchuelerProfil, uniqueSuffix } from './helpers.js';
+import {
+	uiLogin,
+	seedSQL,
+	oeffneSchuelerProfil,
+	uniqueSuffix,
+	scanneWieScanner
+} from './helpers.js';
 
 // Die Aufnahme des Passbilds geht aus der Leserakte auf, auch an der Theke. Der Handscanner
-// tippt blind und endet mit Enter: Läge der Fokus auf „Speichern“, ersetzte ein gescanntes Buch
-// das vorhandene Foto. Der erste Fokus liegt deshalb auf „Schließen" im Kopf des Dialogs und im
+// tippt blind und endet mit Enter: Drückte es „Speichern“, ersetzte ein gescanntes Buch das
+// vorhandene Foto. ui/Dialog hält es an; der erste Fokus liegt auf „Schließen" im Kopf und im
 // Zuschnitt auf dem Rahmen.
 
 /**
@@ -65,10 +71,12 @@ test('Passbild: ein Scan bei offener Aufnahme nimmt kein Foto auf', async ({ pag
 		await expect(dialog.getByRole('button', { name: 'Schließen' })).toBeFocused();
 
 		// Blind getippt wie vom Handscanner, ohne Klick ins Fenster.
-		await page.keyboard.type('B-12345', { delay: 20 });
-		await page.keyboard.press('Enter');
+		await scanneWieScanner(page, 'B-12345');
 
-		await expect(dialog, 'der Scan schließt die Aufnahme').toBeHidden();
+		await expect(
+			page.getByText('Der Scan zählt nicht: Erst das Fenster schließen, dann scannen')
+		).toBeVisible();
+		await expect(dialog, 'der Scan drückt „Schließen“ nicht').toBeVisible();
 		expect(uploads, 'der Scan darf kein Foto hochladen').toEqual([]);
 	} finally {
 		aufraeumen();

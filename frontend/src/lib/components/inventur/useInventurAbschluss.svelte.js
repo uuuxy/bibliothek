@@ -97,7 +97,7 @@ export function useInventurAbschluss({ lauf, fb, warteAufScans, zurueckZumStart 
 						text: nichtsGescanntText(lauf.stand.erwartet),
 						aktion: 'Verwerfen',
 						// Wie „Verwerfen“ in der Übersicht (InventurLaeufe): Der Fokus steht auf
-						// „Abbrechen“, ein Scan mit Enter verwirft also nichts.
+						// „Abbrechen“, ein Enter verwirft also nichts.
 						gefaehrlich: true
 					}
 				: {

@@ -6,8 +6,7 @@
      your photo from a corner“). Er beginnt am hellen Ausschnitt des Suchers, behält die Form des
      Passbilds und bleibt im Bild (passbildAusschnitt.js). Wie im Sucher steht das Bild in beiden
      Designs dunkel mit hellen Linien; nur der Fokusring folgt der Seite, weil er über das Bild
-     hinausreicht. Der erste Fokus liegt auf dem Rahmen: Das Enter des Handscanners löst dort
-     nichts aus. -->
+     hinausreicht. Der erste Fokus liegt auf dem Rahmen; ein Enter löst dort nichts aus. -->
 <script>
 	import { onMount } from 'svelte';
 	import Button from '../ui/Button.svelte';

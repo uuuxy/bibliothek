@@ -29,9 +29,8 @@
 	let fehler = $state('');
 
 	// Der erste Fokus steht auf „Abbrechen", wie im BestaetigungsDialog bei einer gefährlichen
-	// Frage: Ein Handscanner tippt blind und schickt nach jedem Scan ein Enter. Stünde der
-	// Fokus auf der Aktion, höbe ein Scan bei offenem Dialog die Sperre auf oder überginge den
-	// Hinweis. M3 lässt den Fokus auf das erste Element fallen; im Standard-Aufbau steht dort
+	// Frage: Ein Enter aus Versehen hebt die Sperre nicht auf und übergeht den Hinweis nicht; das eines
+	// Scans hält scanOhneFokus.js an. M3 lässt den Fokus auf das erste Element fallen; im Standard-Aufbau steht dort
 	// die abbrechende Aktion, im gestapelten hier die bestätigende.
 	/** @type {HTMLButtonElement | undefined} */
 	let abbruchKnopf = $state();

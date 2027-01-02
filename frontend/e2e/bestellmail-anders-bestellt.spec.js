@@ -31,8 +31,7 @@ test('„Auf anderem Weg bestellt" entfernt den Hinweis nach der Rückfrage', as
 			expect(a.height, 'gleiche Höhe').toBe(e.height);
 		}
 
-		// Der Fokus steht auf „Abbrechen": Ein Enter, etwa aus dem Handscanner, lässt alles, wie
-		// es ist.
+		// Der Fokus steht auf „Abbrechen": Ein Enter lässt alles, wie es ist.
 		await anders.click();
 		const dialog = page.getByRole('dialog');
 		await expect(dialog.getByRole('heading', { name: 'Auf anderem Weg bestellt?' })).toBeVisible();
