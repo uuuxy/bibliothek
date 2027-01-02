@@ -1,57 +1,38 @@
-import { apiFetch, leseApiFehler } from '../../apiFetch.js';
+import { erzeugeLiveListe } from './liveListe.svelte.js';
+
+/** @param {any} r */
+const istOffen = (r) => !r.erledigt;
 
 /**
- * Die Klassensatz-Reservierungen als Liste — eigene Datei, weil die Ansicht an der
- * Größen-Ratsche steht (200 Zeilen) und das Laden mit den Dialogen daneben nichts zu tun
- * hat. Dieselbe Auslagerung wie schuelerSuche, klassenVorschlaege und geraeteListe.
- *
- * „Keine offenen Klassensatz-Reservierungen" heißt: niemand wartet. Nach einem
- * gescheiterten Abruf stünde derselbe Satz da, und wer auf Bücher für eine
- * Unterrichtsstunde mit Termin wartet, wartete weiter; deshalb ein eigener Fehlerzustand.
+ * Die Klassensatz-Reservierungen als Liste. Eigene Datei, weil die Ansicht an der Größen-Ratsche steht
+ * (200 Zeilen). Der Server nennt auch die bereitgestellten; zu tun und im Menü gezählt sind die offenen.
  */
 export function erzeugeKlassensatzListe() {
-	/** @type {any[]} */
-	let liste = $state([]);
-	let laedt = $state(true);
-	let ladefehler = $state('');
-
-	async function laden() {
-		laedt = true;
-		try {
-			const res = await apiFetch('/api/reservierungen/klassensatz');
-			if (!res.ok) throw new Error(await leseApiFehler(res));
-			liste = (await res.json()) || [];
-			ladefehler = '';
-		} catch (err) {
-			// Leer heißt leer — ein Ladefehler heißt Ladefehler.
-			liste = [];
-			ladefehler =
-				err instanceof Error && err.message
-					? err.message
-					: 'Die Reservierungen konnten nicht geladen werden';
-		} finally {
-			laedt = false;
-		}
-	}
+	/** @type {ReturnType<typeof erzeugeLiveListe<any>>} */
+	const alle = erzeugeLiveListe(
+		'/api/reservierungen/klassensatz',
+		'pendingReservierungen',
+		(zeilen) => zeilen.filter(istOffen).length
+	);
+	const liste = $derived(alle.liste ?? []);
 
 	return /** @satisfies {object} */ ({
 		get liste() {
 			return liste;
 		},
-		/** GET liefert die ganze Historie (erledigt + offen); die Arbeitsliste zeigt die offenen. */
 		get offene() {
-			return liste.filter((/** @type {any} */ r) => !r.erledigt);
+			return liste.filter(istOffen);
 		},
 		get laedt() {
-			return laedt;
+			return !alle.liste && !alle.ladefehler;
 		},
 		get ladefehler() {
-			return ladefehler;
+			return alle.ladefehler;
 		},
-		laden,
+		erneut: alle.erneut,
 		/** @param {string} id */
 		entferne(id) {
-			liste = liste.filter((/** @type {any} */ r) => r.id !== id);
+			alle.behalte((r) => r.id !== id);
 		},
 		/**
 		 * Die Zeile rückt mit ihren neuen Feldern an den Anfang: „Zuletzt bereitgestellt“ nennt
@@ -59,9 +40,10 @@ export function erzeugeKlassensatzListe() {
 		 * @param {string} id @param {Record<string, any>} felder
 		 */
 		stelleBereit(id, felder) {
-			const r = liste.find((/** @type {any} */ x) => x.id === id);
-			if (!r) return;
-			liste = [{ ...r, ...felder }, ...liste.filter((/** @type {any} */ x) => x.id !== id)];
+			alle.aendere((zeilen) => {
+				const r = zeilen.find((x) => x.id === id);
+				return r ? [{ ...r, ...felder }, ...zeilen.filter((x) => x.id !== id)] : zeilen;
+			});
 		}
 	});
 }

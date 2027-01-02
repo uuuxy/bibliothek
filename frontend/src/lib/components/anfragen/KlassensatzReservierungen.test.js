@@ -5,6 +5,7 @@ import { apiFetch } from '../../apiFetch.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { authStore } from '../../stores/authStore.svelte.js';
+import { uiStore } from '../../stores/uiStore.svelte.js';
 import { druckeListe } from '../../utils/listenDruck.js';
 
 vi.mock('../../apiFetch.js', () => ({
@@ -309,6 +310,55 @@ describe('KlassensatzReservierungen: Bereitstellen', () => {
 				'danach ist sie an der Reihe'
 			).toHaveProperty('disabled', false)
 		);
+	});
+});
+
+// Die Zahl am Reiter und im Menü läuft weiter; ohne das Nachladen stünde eine neue Reservierung
+// nur in ihr und nicht in der Liste darunter.
+describe('KlassensatzReservierungen: andere Plätze', () => {
+	const ZEILE = { id: 'r1', titel_name: 'Natura 7', klasse: '07A', anzahl: 25, erledigt: false };
+	const FERTIG = { ...ZEILE, id: 'r0', klasse: '05C', erledigt: true };
+	/** @param {any[]} zeilen @returns {any} */
+	const antwort = (zeilen) => ({ ok: true, status: 200, json: async () => zeilen });
+	const knoepfe = (/** @type {import('@testing-library/svelte').RenderResult<any>} */ screen) =>
+		screen.queryAllByRole('button', { name: 'Bereitstellen' }).length;
+
+	beforeEach(() => {
+		vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+		vi.mocked(apiFetch).mockReset();
+	});
+	afterEach(() => vi.useRealTimers());
+
+	it('lädt jede halbe Minute neu und zählt für das Menü nur die offenen', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(antwort([ZEILE, FERTIG]));
+		const screen = render(KlassensatzReservierungen);
+		await waitFor(() => expect(knoepfe(screen)).toBe(1));
+		expect(uiStore.pendingReservierungen).toBe(1);
+
+		vi.mocked(apiFetch).mockResolvedValue(antwort([ZEILE, { ...ZEILE, id: 'r2' }, FERTIG]));
+		vi.advanceTimersByTime(30_000);
+		await waitFor(() => expect(knoepfe(screen)).toBe(2));
+		expect(uiStore.pendingReservierungen).toBe(2);
+	});
+
+	// Der Abruf ging vor dem Bereitstellen los und nennt die Zeile noch offen.
+	it('holt eine hier bereitgestellte Zeile nicht zurück', async () => {
+		/** @type {(wert: any) => void} */
+		let antworte = () => {};
+		vi.mocked(apiFetch).mockResolvedValue(antwort([ZEILE]));
+		const screen = render(KlassensatzReservierungen);
+		await fireEvent.click(await screen.findByRole('button', { name: 'Bereitstellen' }));
+		vi.mocked(apiFetch).mockImplementation((url) => {
+			if (/\/(erledigen|anzahl)$/.test(String(url))) return Promise.resolve(antwort([]));
+			return new Promise((fertig) => (antworte = fertig));
+		});
+		vi.advanceTimersByTime(30_000);
+		await fireEvent.click(screen.getByRole('button', { name: 'Bereitstellen & Mail senden' }));
+		await screen.findByRole('button', { name: 'Zuletzt bereitgestellt: 1' });
+
+		antworte(antwort([ZEILE]));
+		await new Promise((weiter) => setTimeout(weiter));
+		expect(knoepfe(screen)).toBe(0);
 	});
 });
 

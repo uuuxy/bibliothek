@@ -5,15 +5,16 @@ import { uiStore } from '../../stores/uiStore.svelte.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 
 /**
- * Eine Liste der Seite „Anfragen“, aus der ein Scan eine Zeile nimmt: Bücher, die ins Abholfach sollen
- * (FuerSchuelerZuruecklegen) oder von dort zurück (ZurueckInsRegal), und die Meldungen mit den gesuchten
- * Büchern (anliegenListe.svelte.js). Im Aufbau der Ansicht aufrufen: Sie lädt sich und hält sich aktuell,
- * denn gescannt wird oft an einem anderen Platz als dem mit dieser Liste.
+ * Eine Liste der Seite „Anfragen“: Bücher, die ins Abholfach sollen (FuerSchuelerZuruecklegen) oder von
+ * dort zurück (ZurueckInsRegal), die Meldungen mit den gesuchten Büchern (anliegenListe.svelte.js) und die
+ * Klassensätze (klassensatzListe.svelte.js). Im Aufbau der Ansicht aufrufen: Sie lädt sich und hält sich
+ * aktuell, denn gescannt und reserviert wird oft an einem anderen Platz als dem mit dieser Liste.
  * @template T
  * @param {string} adresse
- * @param {'zurueckzulegen' | 'zurueckzustellen' | 'offeneAnliegen'} zahl - ihre Zahl in der Seitenleiste (uiStore)
+ * @param {'zurueckzulegen' | 'zurueckzustellen' | 'offeneAnliegen' | 'pendingReservierungen'} zahl - ihre Zahl in der Seitenleiste (uiStore)
+ * @param {(liste: T[]) => number} [zaehle] - was sie zählt, wenn nicht jede Zeile
  */
-export function erzeugeLiveListe(adresse, zahl) {
+export function erzeugeLiveListe(adresse, zahl, zaehle = (zeilen) => zeilen.length) {
 	/** Null, bis die erste Antwort da ist. @type {T[] | null} */
 	let liste = $state(null);
 	let ladefehler = $state('');
@@ -34,13 +35,22 @@ export function erzeugeLiveListe(adresse, zahl) {
 			if (meiner !== abruf) return true;
 			liste = neu;
 			ladefehler = '';
-			uiStore[zahl] = neu.length;
+			uiStore[zahl] = zaehle(neu);
 			return true;
 		} catch (err) {
 			// Scheitert nur das Auffrischen, bleibt die Liste stehen: Danach wird gerade gearbeitet.
 			if (meiner === abruf && !liste) ladefehler = fehlertext(err);
 			return false;
 		}
+	}
+
+	/**
+	 * Zieht nach, was hier erledigt wurde; ein Abruf, der schon läuft, brächte den alten Stand zurück.
+	 * @param {(zeilen: T[]) => T[]} wie
+	 */
+	function aendere(wie) {
+		abruf++;
+		if (liste) liste = wie(liste);
 	}
 
 	onMount(() => {
@@ -67,13 +77,10 @@ export function erzeugeLiveListe(adresse, zahl) {
 			ladefehler = '';
 			void laden();
 		},
-		/**
-		 * Nimmt heraus, was hier erledigt wurde; ein Abruf, der schon läuft, brächte es zurück.
-		 * @param {(zeile: T) => boolean} bleibt
-		 */
+		aendere,
+		/** @param {(zeile: T) => boolean} bleibt */
 		behalte(bleibt) {
-			abruf++;
-			liste = liste?.filter(bleibt) ?? null;
+			aendere((zeilen) => zeilen.filter(bleibt));
 		}
 	});
 }

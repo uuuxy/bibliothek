@@ -8,7 +8,6 @@
      „Bereitstellen“ fragt im Fenster nach einer Notiz für die Bereit-Mail, wie „Abhaken“ in
      AnliegenListe (NotizDialog). -->
 <script>
-	import { onMount } from 'svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import { apiFetch, FRIST_MAILVERSAND_MS, leseApiFehler } from '../../apiFetch.js';
 	import { erzeugeKlassensatzListe } from './klassensatzListe.svelte.js';
@@ -42,8 +41,6 @@
 	const druck = erzeugeDruckAuswahl(() => reservierungen.offene, KLASSENSATZ_DRUCK);
 	/** Die Reservierung im Fenster hinter „Bereitstellen“; null = zu. @type {KlassensatzReservierung | null} */
 	let bereitstellen = $state(null);
-
-	onMount(reservierungen.laden);
 
 	/** Das Fenster verdeckt die Zeile, auf die es antwortet. @param {KlassensatzReservierung} r */
 	const inWorten = (r) =>
@@ -152,7 +149,7 @@
 		</div>
 	{:else if reservierungen.ladefehler}
 		<LadeFehler
-			onerneut={reservierungen.laden}
+			onerneut={reservierungen.erneut}
 			titel="Reservierungen nicht geladen"
 			text={reservierungen.ladefehler}
 		/>

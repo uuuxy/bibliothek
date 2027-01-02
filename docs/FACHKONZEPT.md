@@ -241,8 +241,9 @@ etwas geändert hat; ohne zu zählen melden der kleinere Bestand (genau zu zähl
 drei Schichten zu reichen) und die Übernahme aus der LUSD (sie ändert Klassen, Namen, Fristen und
 Vormerkungen auf einmal). Die Meldung nennt weder Namen noch Buch.
 
-- **Wer nachlädt:** die offene Leserakte (Theke und Leserdatei), die Mahnliste, die Abgängerliste,
-  „Für Schüler zurücklegen“ und „Zurück ins Regal“ (§4.1), diese beiden auch alle 30 Sekunden wie ihre Zahl im Menü; die Mahnliste
+- **Wer nachlädt:** die offene Leserakte (Theke und Leserdatei), die Mahnliste, die Abgängerliste und die
+  Listen unter „Anfragen“ („Für Schüler zurücklegen“, „Zurück ins Regal“, „Klassensätze“, „Meldungen“;
+  `anfragen/liveListe.svelte.js`), diese auch alle 30 Sekunden wie ihre Zahl im Menü; die Mahnliste
   nicht nach einer Ausleihe, sie macht nichts überfällig. Nennt die Meldung einen Leser,
   lädt nur seine Akte; trifft der Vorgang mehrere (Klasse, Plan, Mahndruck, Titel, Abholfach), jede offene,
   ebenso nach der Rückkehr eines Verlusts, deren Leser die Tür nicht kennt. Die Mahnliste lädt die
