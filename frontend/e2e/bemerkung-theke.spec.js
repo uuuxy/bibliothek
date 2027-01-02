@@ -40,6 +40,8 @@ test('Die Bemerkung steht über der Akte, hält keinen Scan an und geht mit dem 
 
 	await scanneWieScanner(page, buch);
 	await expect.poll(offen, 'das Buch geht ohne Klick hinaus').toBe('1');
+	// Bis zur Antwort gilt dieselbe Nummer als Doppelscan, die Rückgabe unten fiele sonst weg.
+	await expect(page.getByText(`„${titel}“ ausgeliehen an Nele`)).toBeVisible();
 	await expect(zeile).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(name).toBeHidden();

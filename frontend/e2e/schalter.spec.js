@@ -12,7 +12,7 @@ test.use({ reducedMotion: 'reduce' });
  * Lage und Farbe des Griffs, gemessen von der Außenkante der Spur.
  * @param {import('@playwright/test').Locator} schalter
  */
-const miss = (schalter) =>
+const messe = (schalter) =>
 	schalter.evaluate((el) => {
 		const spur = el.getBoundingClientRect();
 		const griff = /** @type {HTMLElement} */ (el.querySelector('[data-griff]'));
@@ -24,6 +24,10 @@ const miss = (schalter) =>
 			farbe: getComputedStyle(griff).backgroundColor
 		};
 	});
+
+/** Svelte zeichnet die Änderung einen Takt nach dem Ereignis: Gemessen wird, bis es stimmt.
+ * @param {import('@playwright/test').Locator} schalter @param {string} [wann] */
+const gemessen = (schalter, wann) => expect.poll(() => messe(schalter), { message: wann });
 
 /**
  * Der Wert einer Farbrolle so, wie der Browser ihn als Hintergrund ausgibt.
@@ -47,24 +51,24 @@ test('Der Griff sitzt, wächst und färbt sich wie in Material 3', async ({ page
 	await expect(schalter).toHaveAttribute('aria-checked', 'false');
 	const ausUeberfahren = await rolle(page, '--color-on-surface-variant');
 
-	expect(await miss(schalter)).toMatchObject({ spur: '52 × 32', mitte: '16, 16', groesse: 16 });
+	await gemessen(schalter).toMatchObject({ spur: '52 × 32', mitte: '16, 16', groesse: 16 });
 
 	await schalter.hover();
-	expect((await miss(schalter)).farbe, 'aus, überfahren').toBe(ausUeberfahren);
+	await gemessen(schalter, 'aus, überfahren').toMatchObject({ farbe: ausUeberfahren });
 	await page.mouse.down();
-	expect(await miss(schalter), 'aus, gedrückt').toMatchObject({ mitte: '16, 16', groesse: 28 });
+	await gemessen(schalter, 'aus, gedrückt').toMatchObject({ mitte: '16, 16', groesse: 28 });
 	await page.mouse.up();
 
 	await expect(schalter).toHaveAttribute('aria-checked', 'true');
 	// Erst nach dem Umschalten lesen: primary-container hat im dunklen Schema einen eigenen Wert.
 	const anUeberfahren = await rolle(page, '--color-primary-container');
-	expect((await miss(schalter)).farbe, 'an, überfahren').toBe(anUeberfahren);
+	await gemessen(schalter, 'an, überfahren').toMatchObject({ farbe: anUeberfahren });
 
 	await page.mouse.move(0, 0);
-	expect(await miss(schalter), 'an').toMatchObject({ mitte: '36, 16', groesse: 24 });
+	await gemessen(schalter, 'an').toMatchObject({ mitte: '36, 16', groesse: 24 });
 
 	await schalter.hover();
 	await page.mouse.down();
-	expect(await miss(schalter), 'an, gedrückt').toMatchObject({ mitte: '36, 16', groesse: 28 });
+	await gemessen(schalter, 'an, gedrückt').toMatchObject({ mitte: '36, 16', groesse: 28 });
 	await page.mouse.up();
 });
