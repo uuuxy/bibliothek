@@ -161,7 +161,7 @@
 		{/if}
 	</div>
 
-	<div class="flex justify-end gap-2 px-6 pb-6">
+	<div class="flex flex-wrap-reverse justify-end gap-2 px-6 pb-6">
 		<Button variant="ghost" onclick={() => (open = false)}>Abbrechen</Button>
 		<Button onclick={zuordnen} disabled={!gewaehlt || laeuft}>
 			{laeuft ? 'Wird zugeordnet …' : 'Zuordnen'}

@@ -134,9 +134,9 @@
 					     outline-variant, Barcode als getönte Chip-Form, Zustand über StatusChip. Zwei
 					     Ansichten desselben Exemplars sollen nicht zwei Farbsprachen sprechen. -->
 						<div
-							class="flex items-center justify-between p-3 rounded-lg border border-outline-variant"
+							class="flex items-center justify-between gap-3 p-3 rounded-lg border border-outline-variant"
 						>
-							<div class="flex items-center gap-3">
+							<div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
 								<span
 									class="rounded-md px-2 py-0.5 font-mono text-label-medium whitespace-nowrap bg-primary-container text-on-primary-container"
 								>

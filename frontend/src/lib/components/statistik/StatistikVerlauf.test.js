@@ -56,7 +56,7 @@ describe('StatistikVerlauf: das Vorjahr', () => {
 
 	it('nennt in der Tabelle Vorjahr und Unterschied', () => {
 		const { container } = render(StatistikVerlauf, { daten: DATEN });
-		const zeilen = [...container.querySelectorAll('table.sr-only tbody tr')].map((z) =>
+		const zeilen = [...container.querySelectorAll('.sr-only table tbody tr')].map((z) =>
 			[...z.querySelectorAll('td')].map((td) => td.textContent?.trim())
 		);
 		expect(zeilen).toEqual([
@@ -69,7 +69,7 @@ describe('StatistikVerlauf: das Vorjahr', () => {
 		const { container } = render(StatistikVerlauf, {
 			daten: [{ monat: '2026-08', ausleihen: 4100, rueckgaben: 1200, ausleihen_vorjahr: 3900 }]
 		});
-		const zellen = [...container.querySelectorAll('table.sr-only tbody td')];
+		const zellen = [...container.querySelectorAll('.sr-only table tbody td')];
 		expect(zellen.map((td) => td.textContent)).toEqual([
 			'Aug 2026',
 			'4.100',

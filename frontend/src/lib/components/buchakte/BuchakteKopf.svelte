@@ -111,8 +111,11 @@
 			{/if}
 		</div>
 
-		<!-- Zahlenreihe wie „E-Book | 544 Seiten": Wert oben, Bedeutung darunter, Trennlinien. -->
-		<dl class="mt-6 flex divide-x divide-outline-variant">
+		<!-- Zahlenreihe wie „E-Book | 544 Seiten": Wert oben, Bedeutung darunter, Trennlinien. Im
+		     schmalen Fenster passen nicht alle nebeneinander: Sie brechen um, ohne Linien. -->
+		<dl
+			class="mt-6 flex divide-x divide-outline-variant max-sm:flex-wrap max-sm:gap-x-6 max-sm:gap-y-3 max-sm:divide-x-0 max-sm:*:px-0"
+		>
 			<div class="pr-6">
 				<dd class="text-lg font-semibold tabular-nums text-on-surface">
 					{zahlen.verfuegbar} von {zahlen.bestand}

@@ -87,7 +87,7 @@
 <!-- Aktionszeile nach M3: rechtsbündig, Textknopf (verwerfen) vor gefülltem Knopf
      (bestätigen), Beschriftung in Satzschreibung. -->
 <footer
-	class="flex items-center justify-end gap-2 border-t border-outline-variant bg-surface-container-lowest p-4 sm:p-6"
+	class="flex flex-wrap-reverse items-center justify-end gap-2 border-t border-outline-variant bg-surface-container-lowest p-4 sm:p-6"
 >
 	<Button variant="ghost" onclick={() => oncancel()}>Abbrechen</Button>
 	<Button

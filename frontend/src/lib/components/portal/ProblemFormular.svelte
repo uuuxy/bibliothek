@@ -68,7 +68,7 @@
 		maxlength={1000}
 		placeholder="z. B. falsche Auflage bekommen, Seiten fehlen"
 	/>
-	<div class="flex justify-end gap-2">
+	<div class="flex flex-wrap-reverse justify-end gap-2">
 		<Button variant="secondary" onclick={onabbrechen}>Abbrechen</Button>
 		<Button onclick={onsenden} disabled={formular.sending || !vollstaendig}>
 			{formular.sending ? 'Wird gesendet …' : 'Absenden'}

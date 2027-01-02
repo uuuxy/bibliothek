@@ -177,7 +177,7 @@
 				<span class="text-xs text-on-surface-variant">
 					Hat der Händler anders zugesagt? Hier nachtragen:
 				</span>
-				<div class="flex items-center gap-1">
+				<div class="flex flex-wrap items-center gap-1">
 					<Button variant="ghost" size="sm" disabled={laeuft} onclick={() => nachtragen('klein')}>
 						Kleine Etiketten
 					</Button>

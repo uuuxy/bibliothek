@@ -64,8 +64,10 @@
 			{#each geraete.liste as g (g.id)}
 				<!-- Ohne view_students schickt der Server den Namen als leeren Text: verliehen bleibt es. -->
 				{const verliehen = $derived(g.ausgeliehen_an != null)}
-				<li class="flex items-center justify-between gap-4 py-4">
-					<div class="min-w-0 flex-1">
+				<!-- Im schmalen Fenster stehen Zustand und Knöpfe unter dem Namen (M3 Buttons: „end-aligned
+				     below … information in a compact window“). -->
+				<li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
+					<div class="min-w-0 flex-1 max-sm:basis-full">
 						<p class="truncate text-body-medium-emphasized text-on-surface">{g.modellname}</p>
 						<p class="mt-0.5 text-xs text-on-surface-variant">
 							{g.barcode_id}{#if g.seriennummer}&nbsp;· SN {g.seriennummer}{/if}
@@ -92,7 +94,7 @@
 					     um, den ein Symbol allein nicht sagt. 16 px Abstand für die Trefferfläche. -->
 					<!-- Ein verlorenes Gerät hat nur „Wieder freigeben“: Taucht es auf, holt der Knopf es zurück. -->
 					{#if darfBearbeiten}
-						<div class="flex shrink-0 items-center gap-4">
+						<div class="ml-auto flex shrink-0 items-center gap-4">
 							{#if !g.ist_ausgesondert}
 								<Button
 									variant="symbol"

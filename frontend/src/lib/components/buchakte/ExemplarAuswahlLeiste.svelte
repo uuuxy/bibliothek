@@ -57,9 +57,15 @@
 		     „Löschen“ auf der roten Fläche; die drei Änderungen öffnen erst einen Dialog und stehen
 		     umrandet wie in der Auswahl der Bestandstabelle. Ihre Türen verlangen edit_copies. -->
 		{#if darfBearbeiten}
-			<Button variant="secondary" onclick={() => (offen = 'signatur')}>Signatur ändern</Button>
-			<Button variant="secondary" onclick={() => (offen = 'standort')}>Standort ändern</Button>
-			<Button variant="secondary" onclick={() => (offen = 'eigentum')}>Eigentum ändern</Button>
+			<Button variant="secondary" onclick={() => (offen = 'signatur')}>
+				<span>Signatur <span class="@max-md:sr-only">ändern</span></span>
+			</Button>
+			<Button variant="secondary" onclick={() => (offen = 'standort')}>
+				<span>Standort <span class="@max-md:sr-only">ändern</span></span>
+			</Button>
+			<Button variant="secondary" onclick={() => (offen = 'eigentum')}>
+				<span>Eigentum <span class="@max-md:sr-only">ändern</span></span>
+			</Button>
 		{/if}
 		{#if darfLoeschen}
 			<Button variant="danger" onclick={onloeschen} disabled={loeschtAlle}>

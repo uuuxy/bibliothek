@@ -75,7 +75,7 @@
 					{/if}
 				</fieldset>
 				<SchadenFelder {eingabe} {verlangt} />
-				<div class="flex gap-3 justify-end pt-4">
+				<div class="flex flex-wrap-reverse gap-3 justify-end pt-4">
 					<Button variant="ghost" onclick={onCancel}>Abbrechen</Button>
 					<!-- Rot nur, wo die Ausleihe endet; die Suche bucht nichts (M3 Buttons). -->
 					<Button

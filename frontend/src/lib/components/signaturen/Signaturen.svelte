@@ -117,7 +117,7 @@
 		<!-- Zwei Bereiche, getrennt durch eine Haarlinie: senkrecht, sobald Platz ist, sonst
 		     waagerecht. Nebeneinander rollt jeder für sich bis zum Rand der Seite. -->
 		<div
-			class="grid divide-y divide-outline-variant border-t border-outline-variant lg:grid-cols-[minmax(20rem,2fr)_minmax(0,3fr)] lg:divide-x lg:divide-y-0"
+			class="grid grid-cols-1 divide-y divide-outline-variant border-t border-outline-variant lg:grid-cols-[minmax(20rem,2fr)_minmax(0,3fr)] lg:divide-x lg:divide-y-0"
 		>
 			<div class="py-2 lg:pr-4">
 				{#if gefiltert.length === 0}
@@ -133,7 +133,7 @@
 								type="button"
 								aria-current={aktiv || undefined}
 								onclick={() => (appState.systematikSignatur = s.signatur)}
-								class="m3-state flex h-12 w-full cursor-pointer items-center gap-4 rounded-2xl px-3 text-left {aktiv
+								class="m3-state flex h-12 w-full cursor-pointer items-center gap-4 rounded-2xl px-3 text-left max-sm:gap-3 max-sm:px-2 {aktiv
 									? 'bg-secondary-container text-on-secondary-container'
 									: 'text-on-surface'}"
 								{@attach aktiv && insBild}

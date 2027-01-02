@@ -50,7 +50,7 @@
 
 <!-- KPI-Kachel: Zahl groß und dünn, Label fett (M3-Typografie); Fläche = „filled card" (Gate: e2e/m3-bauform.spec.js). -->
 {#snippet kpi(label, value, hint, valueClass, status = /** @type {'warn' | null} */ (null))}
-	<div class="{FLAECHE} p-5 flex flex-col justify-between gap-3 text-left">
+	<div class="{FLAECHE} p-4 sm:p-5 flex flex-col justify-between gap-3 text-left">
 		<span class="text-sm font-medium text-on-surface-variant">{label}</span>
 		<span
 			class="text-4xl font-light tracking-tight tabular-nums leading-none flex items-center gap-2 {valueClass}"
@@ -66,7 +66,7 @@
 <!-- Skeleton in der Geometrie des fertigen Layouts: beim Filterwechsel springt nichts. -->
 {#snippet skeleton()}
 	<div class="flex-1 min-h-0 flex flex-col gap-4 animate-pulse" aria-hidden="true">
-		<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 			{#each [0, 1, 2, 3] as i (i)}<div class="h-40 {FLAECHE}"></div>{/each}
 		</div>
 		<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -81,8 +81,8 @@
      so hoch wie ihr Inhalt, und es rollt der Hauptbereich der Anwendung. -->
 <div class="flex-1 min-h-0 flex flex-col gap-4">
 	<!-- Filterleiste: kompakt in EINER Zeile, direkt auf der grauen Fläche. -->
-	<div class="shrink-0 flex flex-wrap items-center justify-end gap-x-6 gap-y-3">
-		<div class="flex items-center gap-2">
+	<div class="shrink-0 flex flex-wrap items-center gap-x-6 gap-y-3 sm:justify-end">
+		<div class="flex flex-wrap items-center gap-2 max-sm:w-full">
 			<span class="text-sm font-medium text-on-surface-variant">Bestand</span>
 			<Segmente
 				etikett="Bestand filtern"
@@ -103,13 +103,14 @@
 			text="Die Kennzahlen konnten nicht abgerufen werden"
 		/>
 	{:else if kennzahlen}
-		<!-- 1) KPI-Reihe: vier gleichwertige Kacheln in EINEM durchgehenden 4er-Grid. -->
+		<!-- 1) KPI-Reihe: vier gleichwertige Kacheln in EINEM durchgehenden 4er-Grid, im schmalen Fenster
+		     untereinander: Zu zweit wäre „21,74 %“ abgeschnitten. -->
 		{#if abruf.fehlt('kennzahlen')}
 			<div class="shrink-0 h-40 {FLAECHE} flex items-center justify-center">
 				<LadeFehler knapp titel="Kennzahlen nicht geladen" />
 			</div>
 		{:else}
-			<div class="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-4">
+			<div class="shrink-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 				{@render kpi(
 					'Gesamtbestand',
 					num(kennzahlen.loss_stats.gesamt_bestand),
@@ -143,21 +144,21 @@
 		<!-- 2) Asymmetrische Reihe: Chart (2 Spalten) + Mahnungs-Widget (1 Spalte).
 			     Beide Cards teilen sich exakt dieselbe feste Höhe → die Reihe kippt nie. -->
 		<div class="shrink-0 grid grid-cols-1 lg:grid-cols-3 gap-4">
-			<div class="lg:col-span-2 {FLAECHE} p-5 h-72 flex flex-col">
+			<div class="lg:col-span-2 {FLAECHE} p-4 sm:p-5 h-72 flex flex-col">
 				<StatistikVerlauf
 					daten={kennzahlen.monats_trend ?? []}
 					nichtGelesen={abruf.fehlt('monats_trend')}
 				/>
 			</div>
 			<!-- Überfälligkeit NEUTRAL (kein Rot-Alarm): Analyse-Kontext, kein Einsatzleitstand. -->
-			<div class="{FLAECHE} p-5 h-72 flex flex-col">
+			<div class="{FLAECHE} p-4 sm:p-5 h-72 flex flex-col">
 				<UeberfaelligQuote medientyp={auswahl.medientyp} />
 			</div>
 		</div>
 
 		<!-- 3) Bestands-Analysen: EINE Card, Segmented Control schaltet Renner ↔ Ladenhüter.
 			     flex-1: füllt die Resthöhe bis zum Viewport-Rand aus. -->
-		<div class="flex-1 min-h-0 {FLAECHE} p-5 flex flex-col">
+		<div class="flex-1 min-h-0 {FLAECHE} p-4 sm:p-5 flex flex-col">
 			<StatistikAnalysen
 				renner={kennzahlen.popular_titles ?? []}
 				ladenhueter={kennzahlen.shelf_warmers ?? []}

@@ -109,9 +109,9 @@
 	<!-- Der Kopf ist das einzige stehende Band der Maske: Schließen, Überschrift und die eine Aktion
 	     für die ganze Seite. Alles Weitere steht rechts, damit die Höhe den Feldern bleibt.
 	     „Speichern" steht am rechten Rand (Material 3, Dialogs: „Buttons are aligned to the trailing
-	     edge of the dialog"); die Meldungen erscheinen unten und liegen nicht über ihm. -->
+	     edge of the dialog"), die Meldungen unten. Im schmalen Fenster steht die Überschrift darunter. -->
 	<div
-		class="h-14 px-4 border-b border-outline-variant flex items-center gap-2 bg-surface-container-lowest sticky top-0 z-10"
+		class="h-14 px-4 border-b border-outline-variant flex items-center gap-2 bg-surface-container-lowest sticky top-0 z-10 max-sm:h-auto max-sm:flex-wrap max-sm:py-2"
 	>
 		<!-- M3 Icon button, Standard: Symbol in on-surface-variant, die Rückmeldung beim
 		     Zeigen kommt aus dem State-Layer aller Knöpfe (komponenten.css). -->
@@ -123,7 +123,7 @@
 		>
 			<Icon name="close" groesse={24} />
 		</button>
-		<h2 class="min-w-0 truncate text-xl text-on-surface">
+		<h2 class="min-w-0 truncate text-xl text-on-surface max-sm:order-last max-sm:basis-full">
 			{formular.id ? 'Titel bearbeiten' : 'Titel anlegen'}
 		</h2>
 		<Button onclick={speichern} class="ml-auto shrink-0 px-5">Speichern</Button>
@@ -136,7 +136,7 @@
 	<!-- Ein anderer Titel in derselben Maske (nach dem Zusammenführen) baut den Inhalt neu auf:
 	     Felder, Auflagen und Exemplare laden beim Aufbau. -->
 	{#key formular}
-		<div class="flex-1 p-6 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-x-6">
+		<div class="flex-1 p-6 max-sm:px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-x-6">
 			<!-- Die Felder enden an der Breite der Masken (max-w-maske): In einem breiten Fenster
 		     laufen Textfelder sonst über die ganze Spalte. Die Exemplare darunter nutzen die Breite. -->
 			<div class="max-w-maske space-y-8 lg:col-start-1">

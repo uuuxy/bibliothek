@@ -179,7 +179,7 @@
 		{/if}
 	</div>
 
-	<div class="flex justify-end gap-2 px-6 pb-6">
+	<div class="flex flex-wrap-reverse justify-end gap-2 px-6 pb-6">
 		<Button variant="ghost" onclick={onschliessen}>Abbrechen</Button>
 		{#if gefunden}
 			<Button onclick={zuordnen} disabled={schonDabei || laeuft}>

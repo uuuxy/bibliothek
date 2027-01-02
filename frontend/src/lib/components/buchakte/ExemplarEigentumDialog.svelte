@@ -124,7 +124,7 @@
 			hint={grundFehlt ? 'Bitte den Grund der Änderung eintragen' : ''}
 		/>
 
-		<div class="flex justify-end gap-2 pt-2">
+		<div class="flex flex-wrap-reverse justify-end gap-2 pt-2">
 			<Button variant="ghost" onclick={onclose}>Abbrechen</Button>
 			<Button onclick={speichern} disabled={gesperrt}>
 				{sendet ? 'Wird gespeichert …' : 'Eigentum ändern'}

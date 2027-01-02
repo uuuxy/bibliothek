@@ -13,10 +13,10 @@
      „Floating toolbars shouldn't exceed the edge of the window or pane", die Leiste gehört
      mittig unter ihre Liste. `fixed` zentrierte sie über dem Fenster, also auch über der Navigation.
 
-     Die Aktionen kommen als children; das X hebt die Markierung auf. Sie richten sich nach der
-     Breite der Spalte (@container), M3 Toolbars: „Floating toolbars shouldn’t exceed the edge of the
-     window or pane“. Die Meldungen der Anwendung stehen über der Leiste, wenn sie unten ankommt
-     (actions/meldungenWeichenAus.js). -->
+     Die Aktionen kommen als children und richten sich nach der Breite der Spalte (@container); das
+     X hebt die Markierung auf. Was nicht in eine Zeile passt, steht darunter; im schmalen Fenster
+     sind es drei, und die volle Rundung schnitte dort in den Text. Die Meldungen der Anwendung
+     stehen über der Leiste, wenn sie unten ankommt (actions/meldungenWeichenAus.js). -->
 <script>
 	import Icon from './Icon.svelte';
 	import Button from './Button.svelte';
@@ -37,11 +37,11 @@
 	aria-label={beschriftung}
 >
 	<div
-		class="pointer-events-auto flex h-16 max-w-full items-center gap-2 rounded-full bg-surface-container pr-3 pl-6 text-on-surface shadow-level2"
+		class="pointer-events-auto flex min-h-16 max-w-full flex-wrap items-center gap-x-6 gap-y-2 rounded-full max-sm:rounded-3xl bg-surface-container py-3 pr-3 pl-6 text-on-surface shadow-level2"
 		{@attach meldungenWeichenAus()}
 	>
 		<span class="text-sm whitespace-nowrap" aria-live="polite">{satz}</span>
-		<div class="ml-4 flex items-center gap-2">
+		<div class="flex flex-wrap items-center gap-2">
 			{@render children()}
 			<Button
 				variant="symbol"

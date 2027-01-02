@@ -8,7 +8,7 @@
 	let { formular = $bindable() } = $props();
 </script>
 
-<div class="grid grid-cols-2 gap-4">
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 	<Feld
 		id="buch-bestand"
 		etikett="Aktueller Bestand"

@@ -132,7 +132,7 @@ describe('Statistik: Der Zeitraum steht bei den Listen, für die er gilt', () =>
 		antworte([]);
 		const screen = render(Statistik);
 		const karte = /** @type {HTMLElement} */ (
-			(await screen.findByText('Bestands-Analysen')).closest('div.p-5')
+			(await screen.findByText('Bestands-Analysen')).closest('div.p-4')
 		);
 		const zeitraum = () => within(karte).queryByRole('group', { name: 'Zeitraum filtern' });
 		expect(screen.getAllByRole('group', { name: 'Zeitraum filtern' })).toEqual([zeitraum()]);

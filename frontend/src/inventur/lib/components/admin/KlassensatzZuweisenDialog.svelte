@@ -111,7 +111,7 @@
 			{/if}
 		</div>
 
-		<div class="flex justify-end gap-2">
+		<div class="flex flex-wrap-reverse justify-end gap-2">
 			<Button variant="ghost" onclick={onClose}>Abbrechen</Button>
 			<Button onclick={weiseZu} disabled={speichert}>
 				{speichert ? 'Wird gespeichert …' : 'Zuweisen'}

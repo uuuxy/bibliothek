@@ -64,7 +64,7 @@
 	<!-- Kopf: Titel + Legende (Legende immer vorhanden → Identität nie farb-only) -->
 	<div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
 		<h3 class="text-title-medium text-on-surface-variant">Aktivität pro Monat</h3>
-		<div class="flex items-center gap-4 text-body-small-emphasized">
+		<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-body-small-emphasized">
 			<span class="flex items-center gap-1.5 text-on-surface-variant">
 				<span class="w-2.5 h-2.5 rounded-sm" style="background:{FARBE_AUSLEIHEN}"></span>Ausleihen
 			</span>
@@ -135,31 +135,34 @@
 			{/if}
 		</div>
 
-		<!-- Barrierefreier Table-View (visuell versteckt): identisch zu den Balken -->
-		<table class="sr-only">
-			<caption>
-				Ausleihen und Rückgaben je Monat, letzte 12 Monate, mit den Ausleihen des Vorjahrs
-			</caption>
-			<thead>
-				<tr>
-					<th>Monat</th>
-					<th>Ausleihen</th>
-					<th>Rückgaben</th>
-					<th>Ausleihen im Vorjahr</th>
-					<th>Differenz</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each daten as d, _i (_i)}
+		<!-- Barrierefreier Table-View (visuell versteckt): identisch zu den Balken. Im eigenen Kasten:
+		     Eine Tabelle wird nie schmaler als ihr Text, auch versteckt machte sie die Seite zu breit. -->
+		<div class="sr-only">
+			<table>
+				<caption>
+					Ausleihen und Rückgaben je Monat, letzte 12 Monate, mit den Ausleihen des Vorjahrs
+				</caption>
+				<thead>
 					<tr>
-						<td>{monatKurz(d.monat)} {jahr(d.monat)}</td>
-						<td>{formatZahl(d.ausleihen)}</td>
-						<td>{formatZahl(d.rueckgaben)}</td>
-						<td>{formatZahl(d.ausleihen_vorjahr)}</td>
-						<td>{differenz.format(d.ausleihen - d.ausleihen_vorjahr)}</td>
+						<th>Monat</th>
+						<th>Ausleihen</th>
+						<th>Rückgaben</th>
+						<th>Ausleihen im Vorjahr</th>
+						<th>Differenz</th>
 					</tr>
-				{/each}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					{#each daten as d, _i (_i)}
+						<tr>
+							<td>{monatKurz(d.monat)} {jahr(d.monat)}</td>
+							<td>{formatZahl(d.ausleihen)}</td>
+							<td>{formatZahl(d.rueckgaben)}</td>
+							<td>{formatZahl(d.ausleihen_vorjahr)}</td>
+							<td>{differenz.format(d.ausleihen - d.ausleihen_vorjahr)}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	{/if}
 </div>

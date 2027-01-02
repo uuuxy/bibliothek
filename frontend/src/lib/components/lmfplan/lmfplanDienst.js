@@ -28,12 +28,12 @@ import { anzahlText } from '../../utils/format.js';
  *  Schülern; eingangsjahrgaenge aus der Einstellung. */
 /** @typedef {{ plan: { id: string, art: string, erster_tag: string, startstunde: number, letzter_tag: string, letzte_stunde: number, stunden_je_tag: number, freie_tage: FreierTag[], veroeffentlicht_am?: string | null, aktualisiert_am: string } | null, zeilen: PlanPlatz[], ausgelassen: string[], vorbei: boolean, vorschlag?: { quelle: 'vorjahr' | 'regel', zeilen: PlanZeile[], ausgelassen: string[], rahmen?: RahmenVorgabe }, klassen: string[], ausgelassen_regel?: string[], eingangsjahrgaenge?: number[], sommerferien?: Sommerferien }} PlanStand */
 
-/** Die zwei Pläne, mit den Worten, die sagen, was passiert: „Rückgabe" und „Ausgabe" allein
- *  sind unklar, es sind zwei verschiedene Dinge zu verschiedenen Zeiten. Dieselben Titel
- *  schreibt das PDF (internal/api/lernmittel/lmf_termine.go, lmfArtTitel). */
+/** Die zwei Pläne, mit den Worten, die sagen, was passiert: „Rückgabe" und „Ausgabe" allein sind
+ *  unklar. Dieselben Titel schreibt das PDF (internal/api/lernmittel/lmf_termine.go, lmfArtTitel).
+ *  `kurz` steht, wo beide nicht nebeneinander passen, mit den Worten des Monitors (monitorTakt). */
 export const ARTEN = /** @type {const} */ ([
-	{ wert: 'rueckgabe', label: 'Büchertausch vor den Sommerferien' },
-	{ wert: 'ausgabe', label: 'Bücherausgabe nach den Sommerferien' }
+	{ wert: 'rueckgabe', label: 'Büchertausch vor den Sommerferien', kurz: 'Büchertausch' },
+	{ wert: 'ausgabe', label: 'Bücherausgabe nach den Sommerferien', kurz: 'Bücherausgabe' }
 ]);
 
 /** „5 und 7", „5, 7 und 11".

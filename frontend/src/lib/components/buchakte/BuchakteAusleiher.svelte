@@ -45,7 +45,7 @@
 	/>
 {:else}
 	<!-- Filters -->
-	<div class="flex gap-3 mb-4">
+	<div class="flex flex-wrap gap-3 mb-4">
 		<Select
 			bind:value={filterKlasse}
 			options={availableKlassen.map((/** @type {string} */ k) => ({ value: k, label: k }))}
@@ -56,7 +56,7 @@
 			bind:wert={filterName}
 			platzhalter="Name eingeben …"
 			etikett="Nach Name filtern"
-			klasse="flex-1 max-w-xs"
+			klasse="flex-1 max-w-xs max-sm:max-w-none max-sm:basis-full"
 		/>
 		{#if gefilterteAusleiher.length !== ausleiher.length}
 			<span class="text-xs text-on-surface-variant self-center">

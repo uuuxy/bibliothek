@@ -10,6 +10,8 @@ export const monatKurz = (ym) => MONATE_KURZ[Number(ym.split('-')[1]) - 1] ?? ym
 export const jahr = (ym) => ym.split('-')[0];
 
 export const M = { top: 10, right: 8, bottom: 22, left: 44 };
+/** Platz für einen Monatsnamen samt Abstand zum nächsten (11 px Schrift). */
+const NAME_BREIT = 26;
 
 /** „Schöne" Schrittweite (1/2/5·10ⁿ), nie unter 1: Ausleihen sind ganze Zahlen. @param {number} max */
 function niceStep(max) {
@@ -43,6 +45,9 @@ export function verlaufGeometrie(daten, VBW, VBH) {
 	const barW = Math.min(18, groupW * 0.22);
 	const gap = 3; // 2px+ Surface-Gap zwischen benachbarten Balken (Mark-Spec)
 	const pairW = barW * 2 + gap;
+	// Ist ein Monat schmaler als sein Name, steht nur jeder zweite oder dritte da, der jüngste immer
+	// (Material, Data visualization: „Don’t overload the chart with numerous axis labels“).
+	const namenSchritt = Math.ceil(NAME_BREIT / groupW);
 	const groups = daten.map((d, i) => {
 		const cx = M.left + groupW * (i + 0.5);
 		const x1 = cx - pairW / 2;
@@ -54,6 +59,7 @@ export function verlaufGeometrie(daten, VBW, VBH) {
 			cx,
 			groupX: M.left + groupW * i,
 			groupW,
+			mitName: (daten.length - 1 - i) % namenSchritt === 0,
 			barA: { x: x1, y: yA, h: baselineY - yA, w: barW },
 			barR: { x: x1 + barW + gap, y: yR, h: baselineY - yR, w: barW },
 			vorjahrY: y(d.ausleihen_vorjahr)

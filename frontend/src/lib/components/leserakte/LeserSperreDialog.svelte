@@ -122,7 +122,7 @@
 		{/if}
 	</div>
 
-	<div class="px-6 pb-6 flex justify-end gap-2">
+	<div class="px-6 pb-6 flex flex-wrap-reverse justify-end gap-2">
 		<Button variant="ghost" onclick={() => (open = false)}>Abbrechen</Button>
 		<Button variant={gesperrt ? 'success' : 'danger-solid'} onclick={bestaetige} disabled={laeuft}>
 			{#if laeuft}

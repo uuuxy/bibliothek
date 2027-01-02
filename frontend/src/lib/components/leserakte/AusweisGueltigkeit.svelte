@@ -43,7 +43,7 @@
 	}
 </script>
 
-<div class="flex flex-col gap-1.5">
+<div class="flex flex-col gap-1.5 max-sm:w-full">
 	<!-- Ein Feld mit Präfix „Gültig bis 31.07." und Zurücksetzen-Knopf im Feld (Snippets
 	     von ui/Feld). Fehlendes Jahr ist ungültig: Eine Karte ohne Ablaufdatum wird an der
 	     Ausleihe abgewiesen, das ist ein Fehler, keine Warnung. -->
@@ -56,7 +56,7 @@
 		oninput={uebernehmen}
 		aria-label="Ablaufjahr des Ausweises"
 		ungueltig={fehlt}
-		feld="w-64 pl-36"
+		feld="w-64 pl-36 max-sm:w-full"
 	>
 		{#snippet vorlaufend()}
 			<Icon name="calendar_clock" />

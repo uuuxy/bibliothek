@@ -81,7 +81,7 @@
 				<span class="min-w-0 truncate">{vermerk}</span>
 			{:else}
 				<span
-					class="text-on-surface-variant opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+					class="text-on-surface-variant opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 max-sm:min-w-0 max-sm:truncate"
 				>
 					Besonderheit eintragen
 				</span>

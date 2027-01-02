@@ -13,7 +13,7 @@
 	const auswahl = $derived(appState.statistikAuswahl);
 </script>
 
-<div class="me-4 flex items-center gap-2">
+<div class="flex flex-wrap items-center gap-2 max-sm:w-full sm:me-4">
 	<span class="text-sm font-medium text-on-surface-variant">Zeitraum</span>
 	<Segmente
 		etikett="Zeitraum filtern"

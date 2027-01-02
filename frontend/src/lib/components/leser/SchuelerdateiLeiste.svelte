@@ -52,7 +52,7 @@
 		etikett="Leser suchen"
 	/>
 
-	<div class="flex items-center gap-4">
+	<div class="flex flex-wrap items-center gap-x-4 gap-y-3">
 		<!-- 36 px wie jedes Bedienelement; die Breite steht hier, weil `class` in Select die
 		     Standardbreite w-full ersetzt (sonst zöge das Feld die ganze Zeile). -->
 		<Select

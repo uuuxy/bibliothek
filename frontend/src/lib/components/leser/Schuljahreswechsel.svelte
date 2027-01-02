@@ -172,14 +172,14 @@
 		</div>
 
 		{#if !awaitingConfirmation}
-			<div class="flex justify-end gap-3">
+			<div class="flex flex-wrap-reverse justify-end gap-3">
 				<Button variant="secondary" onclick={reset}>Abbrechen</Button>
 				<Button onclick={() => (awaitingConfirmation = true)} disabled={laedt}>
 					Klassen hochzählen
 				</Button>
 			</div>
 		{:else}
-			<div class="flex justify-end gap-3">
+			<div class="flex flex-wrap-reverse justify-end gap-3">
 				<Button variant="secondary" onclick={() => (awaitingConfirmation = false)}>
 					Abbrechen
 				</Button>

@@ -41,7 +41,9 @@
 		<div class="space-y-4">
 			{#each bescheide as b (b.id)}
 				{const stand = $derived(bescheidStatus(b, datum))}
-				<div class="border-b border-outline-variant py-4 flex items-start justify-between gap-4">
+				<div
+					class="border-b border-outline-variant py-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+				>
 					<div class="flex flex-col gap-1">
 						<h4 class="font-mono text-on-surface text-title-medium">{b.referenznummer}</h4>
 						<span class="text-sm text-on-surface-variant">
@@ -60,7 +62,7 @@
 							/>
 						</div>
 					</div>
-					<Button variant="secondary" onclick={() => nachdruck(b)}>
+					<Button variant="secondary" class="self-end sm:self-auto" onclick={() => nachdruck(b)}>
 						<Icon name="print" />
 						Nachdruck
 					</Button>

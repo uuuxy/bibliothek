@@ -2667,11 +2667,16 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
   bleibt es bei den Symbolen und ihrem `title`.
 - **Ein Balken für jeden Bildlauf,** überall dieselbe Pille (`e2e/bildlauf-einheitlich.spec.js`).
 - **Lange Listen und schmale Fenster:** In „Titel bearbeiten“ gibt es keine Suche in den
-  Exemplaren; unter 1066 px wird der Titel in der Leserakte schmal; Autor und Nummer stehen dort nur
-  in der Sprechblase. Anlass: Tablet oder Fenster unter 1280 px.
-- **Schmale Breiten:** `ui/AuswahlLeiste` hat kein Überlaufmenü. Die Leiste in „Suche & Filter“ lässt
+  Exemplaren; unter 1066 px wird der Titel in der Leserakte schmal, unter 448 px Spaltenbreite bekommt
+  er eine eigene Zeile über Rückgabe und Knöpfen; Autor und Nummer stehen dort nur in der Sprechblase.
+  Anlass: Tablet oder Fenster unter 1280 px.
+- **Schmale Breiten:** `ui/AuswahlLeiste` hat kein Überlaufmenü, sie bricht um; unter 448 px heißen ihre
+  Knöpfe „Signatur“, „Standort“, „Eigentum“ und „Zum Klassensatz“ ohne das Verb. `ui/Button` wächst unter
+  600 px mit einem Namen, der länger ist als die Zeile. Die Leiste in „Suche & Filter“ lässt
   unter 768 px Spaltenbreite die Beschriftung von „Schlagwort hinzufügen“ weg, unter 576 px „Alle
-  auswählen“ und unter 448 px die Beschriftung des Druckknopfs; die Sprechblase nennt beide.
+  auswählen“ und unter 448 px die Beschriftung des Druckknopfs; die Sprechblase nennt beide. Der Kopf des
+  LMF-Plans zeigt unter 448 px die Symbole statt „Als PDF“ und „Plan verwerfen“, weil er beim Rollen stehen
+  bleibt, und unter 624 px „Büchertausch“ und „Bücherausgabe“ statt der langen Namen.
 - **Die Ausleih-Quittung der Leserakte** erscheint nur beim Druck über den Browser.
 - **Browser-Gates** öffnen die Planer-Dialoge nicht, messen nur wenige gefüllte Zustände, kein
   Screenreader-Durchgang, und der Ausweis-Designer geht nur per Maus; ob eine Erklärung zur

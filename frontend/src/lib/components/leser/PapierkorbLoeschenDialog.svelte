@@ -23,7 +23,7 @@
 			für ein Löschverlangen der Eltern; ohne Verlangen räumt die nächtliche Frist den Papierkorb von
 			selbst.
 		</p>
-		<div class="flex justify-end gap-2 pt-2">
+		<div class="flex flex-wrap-reverse justify-end gap-2 pt-2">
 			<Button variant="ghost" onclick={onClose}>Abbrechen</Button>
 			<Button variant="danger-solid" onclick={onConfirm} disabled={laeuft}>
 				{laeuft ? 'Wird gelöscht …' : 'Endgültig löschen'}

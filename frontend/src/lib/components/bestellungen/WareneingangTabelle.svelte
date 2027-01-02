@@ -61,12 +61,12 @@
 </script>
 
 <div {@attach mehrfachauswahl}>
-	<div class="flex items-center justify-between mb-3">
+	<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-3">
 		<h3 class="text-title-medium text-on-surface-variant">
 			{anzahlText(totalItems, 'Exemplar', 'Exemplare')} erwartet
 		</h3>
 		{#if incomingShipments.length > 0}
-			<Button variant="ghost" size="sm" onclick={toggleAll} data-auswahl-alle>
+			<Button variant="ghost" size="sm" class="ml-auto" onclick={toggleAll} data-auswahl-alle>
 				{alleGewaehlt ? 'Auswahl aufheben' : 'Alle auswählen'}
 			</Button>
 		{/if}

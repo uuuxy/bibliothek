@@ -58,14 +58,13 @@
 </script>
 
 <div class="border-outline-variant flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-	<div class="flex flex-wrap items-center gap-3">
+	<div class="flex flex-wrap items-center gap-3 max-sm:w-full">
 		<Segmente
 			optionen={MODI}
 			wert={druckArt}
 			onwahl={(v) => onDruckArt(/** @type {'card'|'etikett'} */ (v))}
 			etikett="Druckart"
 			disabled={gesperrt}
-			klasse="shrink-0"
 		/>
 
 		{#if druckArt === 'etikett'}

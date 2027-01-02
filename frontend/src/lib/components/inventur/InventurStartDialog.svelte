@@ -174,7 +174,7 @@
 			</div>
 		{/if}
 
-		<div class="flex justify-end gap-2 pt-2">
+		<div class="flex flex-wrap-reverse justify-end gap-2 pt-2">
 			<Button variant="ghost" onclick={onClose}>Abbrechen</Button>
 			<Button onclick={starte} disabled={ohneAuswahl || startet}>
 				{#if startet}

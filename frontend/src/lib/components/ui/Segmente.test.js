@@ -48,6 +48,21 @@ describe('Segmente', () => {
 		expect(unsichtbar).toHaveLength(optionen.length - 1);
 	});
 
+	// Welche der zwei Fassungen zu sehen ist, entscheidet die Breite (e2e/handybreite.spec.js).
+	it('heißt auch mit einer Kurzform nach dem ganzen Text', () => {
+		const { getByRole, getByText } = render(Segmente, {
+			optionen: [
+				{ wert: 'vor', text: 'Büchertausch vor den Sommerferien', kurz: 'Büchertausch' },
+				{ wert: 'nach', text: 'Bücherausgabe nach den Sommerferien', kurz: 'Bücherausgabe' }
+			],
+			wert: 'vor',
+			onwahl: () => {},
+			etikett: 'Art des Plans'
+		});
+		expect(getByRole('button', { name: 'Bücherausgabe nach den Sommerferien' })).toBeTruthy();
+		expect(getByText('Bücherausgabe')).toBeTruthy();
+	});
+
 	// M3 nennt 40 dp bei Dichte 0 („Each step down in density removes 4dp"); das Haus steht wie
 	// jedes Bedienelement auf Dichte -1 (e2e/control-hoehen.spec.js).
 	it('ist 36 px hoch und voll gerundet — Segmented Button bei Dichte -1', () => {

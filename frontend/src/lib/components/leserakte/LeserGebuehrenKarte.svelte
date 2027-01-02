@@ -13,15 +13,12 @@
 	import BescheidDialog from '../mahnwesen/BescheidDialog.svelte';
 
 	/**
-	 * Gebühren/Schäden eines Schülers mit den beiden Erledigungs-Wegen:
-	 * "Bezahlt" (Barzahlung an der Theke) und "Stornieren" (Erlass, mit Pflicht-Grund).
-	 * Beide nur mit dem Recht „Forderungen verwalten“ — das Backend erzwingt manage_claims
-	 * unabhängig davon. Den Bescheid erstellt, wer issue_notices hat.
+	 * Gebühren und Schäden eines Schülers: „Bezahlt“ (bar an der Theke) und „Stornieren“ (Erlass mit
+	 * Grund) nur mit „Forderungen verwalten“, was das Backend unabhängig davon erzwingt (manage_claims).
 	 *
-	 * „Bescheid erstellen" steht hier, weil die Forderung hier entsteht: „Verlust oder Schaden
-	 * melden" beendet die Ausleihe, und das Kind fällt damit aus der Mahnliste. Derselbe
-	 * Dialog wie im Mahnwesen; er entscheidet selbst, welche Forderung auf den Brief des
-	 * Landes darf.
+	 * „Bescheid erstellen“ (issue_notices) steht hier, weil „Verlust oder Schaden melden“ die Ausleihe
+	 * beendet und das Kind damit aus der Mahnliste fällt. Derselbe Dialog wie im Mahnwesen; er
+	 * entscheidet selbst, welche Forderung auf den Brief des Landes darf.
 	 * @type {{ schuelerId?: string, gebuehren: any[], rechte?: { forderungen?: boolean, bescheidErstellen?: boolean }, onChanged: () => void }}
 	 */
 	let { schuelerId = '', gebuehren = [], rechte = {}, onChanged } = $props();
@@ -43,8 +40,7 @@
 	);
 
 	function schliesseStorno() {
-		// Zustand vollständig zurücksetzen — ein stehen gebliebener Grund würde
-		// beim nächsten Fall als vorausgefüllte Begründung durchrutschen.
+		// Ein stehen gebliebener Grund stünde beim nächsten Fall schon im Feld.
 		stornoFall = null;
 		stornoGrund = '';
 		stornoVerlangt = false;
@@ -74,9 +70,8 @@
 		laeuft = true;
 		try {
 			const res = await apiClient.post(url, stornoFall ? { grund: stornoGrund.trim() } : {});
-			// Auch nach einem Fehler-STATUS neu laden (nur bei Netzwerkfehler nicht):
-			// 409 heisst am Mehrplatz-System "eine Kollegin war schneller" — die Akte
-			// muss danach den echten Zustand zeigen, nicht den veralteten Knopf.
+			// Auch nach einer Absage neu laden: 409 heißt, ein anderer Platz war schneller, und die
+			// Akte muss danach den echten Zustand zeigen, nicht den veralteten Knopf.
 			onChanged?.();
 			if (res.ok) snackbars.addToast(erfolgsMeldung, 'success');
 			else scheitert(await leseApiFehler(res, 'Aktion fehlgeschlagen'));
@@ -92,13 +87,15 @@
 
 {#if gebuehren.length > 0}
 	<div class="w-full pt-2">
-		<div class="flex items-center justify-between pb-3 border-b border-outline-variant mb-6">
+		<div
+			class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-3 border-b border-outline-variant mb-6"
+		>
 			<!-- „Gebühren & Schäden" heißt der Reiter; die Liste darunter nennt, was sie zählt. -->
 			<h3 class="text-title-medium text-on-surface-variant">
 				{anzahlText(gebuehren.length, 'Forderung', 'Forderungen')}
 			</h3>
 			{#if bescheidMoeglich}
-				<Button variant="tonal" onclick={() => (bescheidOffen = true)}>
+				<Button variant="tonal" class="ml-auto" onclick={() => (bescheidOffen = true)}>
 					<Icon name="description" />
 					Bescheid erstellen
 				</Button>
@@ -107,7 +104,10 @@
 
 		<div class="space-y-4">
 			{#each gebuehren as f (f.id)}
-				<div class="border-b border-outline-variant py-4 flex items-start justify-between gap-4">
+				<!-- Im schmalen Fenster stehen die Knöpfe unter den Angaben, sonst lägen sie auf dem Titel. -->
+				<div
+					class="border-b border-outline-variant py-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+				>
 					<div class="flex flex-col gap-1 min-w-0">
 						<h4 class="text-on-surface truncate text-title-medium">
 							{f.titel || f.beschreibung}
@@ -135,7 +135,7 @@
 					</div>
 
 					{#if rechte.forderungen && !f.ist_bezahlt}
-						<div class="flex items-center gap-2 shrink-0">
+						<div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
 							<Button
 								variant="tonal"
 								onclick={() => erledige(`/api/schadensfaelle/${f.id}/bezahlt`, 'Zahlung verbucht')}
@@ -188,7 +188,7 @@
 				hint={grundFehlt ? 'Bitte den Stornierungsgrund eintragen' : ''}
 			/>
 
-			<div class="flex justify-end gap-2 mt-6">
+			<div class="flex flex-wrap-reverse justify-end gap-2 mt-6">
 				<Button variant="ghost" onclick={schliesseStorno}>Abbrechen</Button>
 				<Button variant="danger" onclick={storniere} disabled={laeuft}>
 					<Icon name="receipt_long" />

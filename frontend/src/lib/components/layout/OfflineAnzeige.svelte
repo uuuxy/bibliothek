@@ -31,9 +31,8 @@
 	// Hinter der Sperre erreicht kein Klick das Band (sperrSchild.js), und nach einem Start in die Sperre
 	// sind die Rechte des Kontos noch nicht bekannt.
 	let gesperrt = $derived(leerlaufSperre.gesperrt);
-	// Die Liste der Meldungen darf `view_students` sehen; die Zahl gehört jeder Theken-Rolle.
-	// Ein Helfer sieht also, dass etwas offen ist, und holt jemanden; das ist besser als eine
-	// Meldung, die niemandem auffällt.
+	// Die Liste der Meldungen darf `view_students` sehen; die Zahl gehört jeder Theken-Rolle:
+	// Ein Helfer sieht so, dass etwas offen ist, und holt jemanden.
 	let darfMeldungenSehen = $derived(hatRecht(authStore.currentUser, 'view_students'));
 	// Eingespieltes bucht der Abgleich unter dem nächsten Konto mit Buchungsrecht. Einspielen darf daher
 	// nur, wer selbst an der Theke buchen darf, nicht die Anmeldemaske und kein Konto ohne das Recht.
@@ -106,14 +105,17 @@
 		role="status"
 		aria-live="polite"
 	>
-		<div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-1.5">
+		<!-- Der Satz steht ganz da, er sagt, was zu tun ist; im schmalen Fenster über den Knöpfen. -->
+		<div
+			class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-x-3 gap-y-1.5 px-4 py-1.5"
+		>
 			{#if haengt}
 				<Icon name="warning" />
 			{:else}
 				<Icon name="cloud_off" />
 			{/if}
 
-			<p class="min-w-0 flex-1 truncate text-body-medium-emphasized">
+			<p class="min-w-0 flex-1 basis-60 text-body-medium-emphasized">
 				{#if offlineSync.warteschlangeFehler}
 					Warteschlange nicht lesbar: Offline-Scans werden auf diesem Rechner NICHT gespeichert.
 					Bitte an einem anderen Rechner weiterarbeiten.

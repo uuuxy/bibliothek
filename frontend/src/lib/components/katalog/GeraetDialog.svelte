@@ -110,7 +110,7 @@
 			placeholder="Ladekabel, Stift, Hülle"
 		/>
 		<Feld etikett="Zustandsnotiz" bind:value={formular.zustand_notiz} data-nimmt-scan="text" />
-		<div class="flex justify-end gap-2 pt-2">
+		<div class="flex flex-wrap-reverse justify-end gap-2 pt-2">
 			<Button type="button" variant="ghost" onclick={schliesse}>Abbrechen</Button>
 			<Button type="submit" disabled={speichert}>
 				{speichert ? 'Wird gespeichert …' : geraet ? 'Speichern' : 'Anlegen'}

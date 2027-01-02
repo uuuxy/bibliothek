@@ -176,7 +176,7 @@
 		<p class="text-xs text-on-surface-variant">
 			Alle anderen Lieferanten bekommen einfach nur die Bestellmail
 		</p>
-		<div class="flex justify-end gap-2 pt-2">
+		<div class="flex flex-wrap-reverse justify-end gap-2 pt-2">
 			<Button type="button" variant="ghost" onclick={onclose}>Abbrechen</Button>
 			<Button type="submit" disabled={speichert}>
 				{speichert ? 'Wird gespeichert …' : lieferant ? 'Speichern' : 'Anlegen'}

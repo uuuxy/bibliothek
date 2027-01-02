@@ -40,7 +40,7 @@
 			<!-- Dauerleihe (Kollegium): keine Frist, nie überfällig — wie in der Akte. -->
 			{const dauerleihe = $derived(!!b.ist_dauerleihe)}
 			{const ueberfaellig = $derived(istUeberfaellig(b))}
-			<li class="px-5 py-3.5 flex items-center justify-between group">
+			<li class="px-5 py-3.5 flex items-center justify-between group max-sm:px-0">
 				<div class="flex items-center gap-3 min-w-0">
 					<div
 						class="w-9 h-9 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-label-medium shrink-0"
@@ -55,12 +55,14 @@
 										appState.triggerStudentScan = b.schueler_barcode;
 										onBack();
 									}}
-									class="text-body-medium-emphasized text-on-surface hover:underline text-left cursor-pointer truncate block rounded"
+									class="text-body-medium-emphasized text-on-surface hover:underline text-left cursor-pointer min-w-0 wrap-break-word sm:truncate block rounded"
 								>
 									{@render leser(b)}
 								</button>
 							{:else}
-								<p class="text-body-medium-emphasized text-on-surface truncate">
+								<p
+									class="min-w-0 text-body-medium-emphasized text-on-surface wrap-break-word sm:truncate"
+								>
 									{@render leser(b)}
 								</p>
 							{/if}
@@ -69,7 +71,9 @@
 							{/if}
 						</div>
 						<p class="text-xs text-on-surface-variant font-mono mt-0.5">
-							Exemplar: {aufgedruckteNummer(b.exemplar_barcode)}
+							Exemplar: <span class="whitespace-nowrap">
+								{aufgedruckteNummer(b.exemplar_barcode)}
+							</span>
 						</p>
 					</div>
 				</div>

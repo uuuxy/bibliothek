@@ -57,7 +57,7 @@
 			Legt je Zeile einer CSV- oder Excel-Datei einen Titel mit seinen Exemplaren an
 		</p>
 
-		<div class="flex items-center gap-4">
+		<div class="flex flex-wrap items-center gap-x-4 gap-y-3">
 			<input
 				bind:this={dateiFeld}
 				type="file"

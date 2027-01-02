@@ -91,7 +91,7 @@
 			/>
 
 			<!-- pt-4: Die Knopfzeile steht auf der Höhe des Schließen-Knopfs der linken Spalte. -->
-			<div class="lg:col-span-1 space-y-6 flex flex-col h-full px-6 pt-4 pb-4">
+			<div class="lg:col-span-1 space-y-6 flex flex-col h-full px-6 pt-4 pb-4 max-sm:px-4">
 				{#if rechte.einsehen}
 					<LeserakteAktionen
 						leser={st.akte}

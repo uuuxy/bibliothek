@@ -18,10 +18,8 @@ zuständigen Dokument. Einen zweiten Ort für Offenes gibt es nicht.
 - [ ] Die Vertretung holt eine Sicherung an einem fremden Ziel zurück, allein mit dem
   [PFLEGEKONZEPT.md](PFLEGEKONZEPT.md). (7.4)
 - [ ] Den vorbereiteten Text an den Support von GitHub schicken.
-- [ ] In Handybreite (360 bis 412 px) verdeckt ein Knopf den Text: „Speichern“ die Überschrift samt Namen in
-  „Schüler bearbeiten“ und „Schüler anlegen“ (`LeserBearbeiten.svelte`), „Nicht doppelt“ einen Namen unter
-  Leserdatei › „Vielleicht doppelt“; in der Auswahl „Gesamt / Bibliothek / Lernmittel“ der Statistiken liegen
-  bei 360 px die Wörter übereinander. Ab 480 px stimmt es.
+- [x] In Handybreite liegt kein Knopf mehr auf Text, und nichts ragt aus seiner Karte oder dem Fenster
+  (`e2e/handybreite.spec.js`).
 - [ ] Ab dem 20. Oktober 2027: Node 27, nach der Regel „immer die aktive LTS“
   ([PFLEGEKONZEPT.md](PFLEGEKONZEPT.md), Abschnitt 4).
 

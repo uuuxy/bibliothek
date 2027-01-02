@@ -52,11 +52,13 @@
 	// Seitlich Googles Token (material-components-android, m3_comp_button_*_leading_space):
 	// extra small 12 dp, small 16 dp („Small button padding … Use 16dp"); md ist small bei
 	// Dichte -1, die Dichte nimmt nur Höhe.
+	// max-sm: Im schmalen Fenster ist mancher Name länger als die Zeile. Dort wächst der Knopf mit
+	// ihm, sonst stünde die zweite Zeile oben und unten heraus.
 	const sizes = {
 		// M3 kennt keinen Knopf unter label-large (14 px).
-		sm: 'h-8 px-3 text-label-large',
-		md: 'h-9 px-4 text-label-large',
-		lg: 'h-10 px-4 text-label-large'
+		sm: 'h-8 px-3 text-label-large max-sm:h-auto max-sm:min-h-8 max-sm:py-1',
+		md: 'h-9 px-4 text-label-large max-sm:h-auto max-sm:min-h-9 max-sm:py-1',
+		lg: 'h-10 px-4 text-label-large max-sm:h-auto max-sm:min-h-10 max-sm:py-1'
 	};
 	// Ein Symbolknopf ist quadratisch ohne den Innenabstand eines Knopfs mit Text, M3 Icon
 	// buttons: Container „extra small“ 32 dp mit Icon 20 dp, Breite „Default“.

@@ -36,11 +36,11 @@
 	const veroeffentlicht = $derived(laufend && Boolean(stand.plan.veroeffentlicht_am));
 </script>
 
-<div class="sticky top-0 z-10 -mt-6 bg-surface-container-lowest pt-6 pb-3">
+<div class="@container sticky top-0 z-10 -mt-6 bg-surface-container-lowest pt-6 pb-3">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<Segmente
 			etikett="Art des Plans"
-			optionen={ARTEN.map((a) => ({ wert: a.wert, text: a.label }))}
+			optionen={ARTEN.map((a) => ({ wert: a.wert, text: a.label, kurz: a.kurz }))}
 			wert={art}
 			onwahl={onart}
 		/>
@@ -48,18 +48,28 @@
 		     neue Art, entschiede seine Sperre aber am alten Plan, und der Bestätigungsdialog
 		     zeigte dessen Datum. -->
 		{#if !ladeFehler && !laedt}
-			<div class="flex items-center gap-2">
-				<Button variant="secondary" onclick={onpdf} disabled={speichert}>
+			<div class="flex flex-wrap items-center gap-2 max-sm:w-full">
+				<!-- Im schmalen Fenster bleiben die Symbole: Der Kopf bleibt beim Rollen stehen, mit
+				     jedem Wort nähme er dort eine Zeile mehr. -->
+				<Button
+					variant="secondary"
+					class="@max-md:px-2"
+					data-tip="Als PDF"
+					onclick={onpdf}
+					disabled={speichert}
+				>
 					<Icon name="download" />
-					Als PDF
+					<span class="@max-md:sr-only">Als PDF</span>
 				</Button>
 				<Button
 					variant="secondary"
+					class="@max-md:px-2"
+					data-tip="Plan verwerfen"
 					onclick={onverwerfen}
 					disabled={!stand?.plan || stand.vorbei || speichert}
 				>
 					<Icon name="delete" />
-					Plan verwerfen
+					<span class="@max-md:sr-only">Plan verwerfen</span>
 				</Button>
 				{#if laufend && !veroeffentlicht}
 					<!-- Umrandet: In der Werkzeugzeile trägt allein „Plan speichern“ Gewicht (M3 Toolbars:
@@ -69,7 +79,9 @@
 						Veröffentlichen
 					</Button>
 				{/if}
-				<Button onclick={onspeichern} disabled={speichert}>Plan speichern</Button>
+				<Button class="max-sm:ml-auto" onclick={onspeichern} disabled={speichert}>
+					Plan speichern
+				</Button>
 			</div>
 		{/if}
 	</div>

@@ -86,57 +86,61 @@
 	{@attach scanSchutz()}
 >
 	<!-- ── Header ─────────────────────────────────────────────────────────── -->
+	<!-- Im schmalen Fenster steht der Titel unter Zurück und „Speichern“: Dazwischen passt er nicht
+	     (M3 App bars: „Don’t truncate the headline text“, „Don’t wrap text in a small app bar“). -->
 	<header
-		class="shrink-0 flex items-center justify-between gap-4 px-8 py-5 border-b border-outline-variant"
+		class="shrink-0 flex items-center gap-4 px-8 py-5 border-b border-outline-variant max-sm:flex-wrap max-sm:px-4"
 	>
-		<div class="flex items-center gap-4 min-w-0">
-			<!-- M3, App bars: „A back arrow, which returns to the previous screen“, derselbe
-			     Symbolknopf wie in Buchakte, Statistik, Bestellung und Einstellungen. -->
-			<Button
-				variant="symbol"
-				class="shrink-0"
-				onclick={zurueck}
-				aria-label="Zurück"
-				data-tip="Zurück"
-			>
-				<Icon name="arrow_back" />
-			</Button>
+		<!-- M3, App bars: „A back arrow, which returns to the previous screen“, derselbe
+		     Symbolknopf wie in Buchakte, Statistik, Bestellung und Einstellungen. -->
+		<Button
+			variant="symbol"
+			class="shrink-0"
+			onclick={zurueck}
+			aria-label="Zurück"
+			data-tip="Zurück"
+		>
+			<Icon name="arrow_back" />
+		</Button>
 
-			<div class="min-w-0">
-				<!-- Der Titel nennt die Art statt fest „Schüler": Hier wird jeder Leser bearbeitet,
-				     auch eine Lehrkraft, und beim Anlegen die gewählte Art. -->
-				<h2 class="text-xl text-on-surface leading-tight">
-					{#if leser}{leserArtText(leser.art)} bearbeiten{:else}{leserArtText(eingaben.art)} anlegen{/if}
-				</h2>
-				{#if leser}
-					<p class="text-sm text-on-surface-variant font-medium mt-0.5">
-						{leser.vorname}
-						{leser.nachname}{leser.barcode_id ? ` · ${leser.barcode_id}` : ''}
-					</p>
-				{/if}
-			</div>
+		<div class="min-w-0 flex-1 max-sm:order-last max-sm:basis-full">
+			<!-- Der Titel nennt die Art statt fest „Schüler": Hier wird jeder Leser bearbeitet,
+			     auch eine Lehrkraft, und beim Anlegen die gewählte Art. -->
+			<h2 class="text-xl text-on-surface leading-tight">
+				{#if leser}{leserArtText(leser.art)} bearbeiten{:else}{leserArtText(eingaben.art)} anlegen{/if}
+			</h2>
+			{#if leser}
+				<p class="text-sm text-on-surface-variant font-medium mt-0.5">
+					{leser.vorname}
+					{leser.nachname}{leser.barcode_id ? ` · ${leser.barcode_id}` : ''}
+				</p>
+			{/if}
 		</div>
 
-		<div class="flex items-center gap-3 shrink-0">
-			<Button
-				size="lg"
-				onclick={leser ? speichere : anlage.legeAn}
-				disabled={speichert}
-				class="px-6"
-			>
-				{#if speichert}
-					<Ladekreis size="sm" farbe="aktuell" />
-					Wird gespeichert …
-				{:else}
-					<Icon name="check" />
-					Speichern
-				{/if}
-			</Button>
-		</div>
+		<Button
+			size="lg"
+			onclick={leser ? speichere : anlage.legeAn}
+			disabled={speichert}
+			class="ml-auto shrink-0 px-6"
+		>
+			{#if speichert}
+				<!-- Im schmalen Fenster bleibt das Wort: Mit dem längeren rutschte der Knopf beim Speichern
+				     in eine eigene Zeile. -->
+				<Ladekreis size="sm" farbe="aktuell" />
+				<span class="max-sm:hidden">Wird gespeichert …</span>
+				<span class="sm:hidden">Speichern</span>
+			{:else}
+				<Icon name="check" />
+				Speichern
+			{/if}
+		</Button>
 	</header>
 
 	<!-- ── Scrollable Body ────────────────────────────────────────────────── -->
-	<div bind:this={bereich} class="@container flex-1 overflow-y-auto px-8 py-6 space-y-8">
+	<div
+		bind:this={bereich}
+		class="@container flex-1 overflow-y-auto px-8 py-6 space-y-8 max-sm:px-4"
+	>
 		<!-- Die Felder enden an der Breite der Masken (max-w-maske) wie in der Buchmaske; Kopf
 		     und Bildlauf bleiben breit. Haben zwei Masken von mindestens 616 px Platz (@7xl),
 		     stehen die Kontaktdaten rechts daneben, und die Seite passt ohne Scrollen ins Fenster

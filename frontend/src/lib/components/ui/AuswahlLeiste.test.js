@@ -18,8 +18,9 @@ describe('AuswahlLeiste: Form nach M3', () => {
 			getByRole('region', { name: 'Ausgewählte Zeilen' }).firstElementChild
 		);
 		expect(leiste.className.split(/\s+/)).toEqual(
-			expect.arrayContaining(['h-16', 'rounded-full', 'bg-surface-container', 'gap-2'])
+			expect.arrayContaining(['min-h-16', 'rounded-full', 'bg-surface-container'])
 		);
-		expect(getByRole('button', { name: 'Auswahl aufheben' })).toBeTruthy();
+		const aktionen = getByRole('button', { name: 'Auswahl aufheben' }).parentElement;
+		expect(aktionen?.className.split(/\s+/)).toContain('gap-2');
 	});
 });

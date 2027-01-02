@@ -51,7 +51,7 @@
 	{#if formular.error}
 		<p role="alert" class="text-xs text-error">{formular.error}</p>
 	{/if}
-	<div class="flex justify-end gap-2">
+	<div class="flex flex-wrap-reverse justify-end gap-2">
 		<Button variant="secondary" onclick={onabbrechen}>Abbrechen</Button>
 		<Button onclick={senden} disabled={formular.loading}>
 			{formular.loading ? 'Wird gesendet …' : 'Anfrage senden'}

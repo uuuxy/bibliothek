@@ -16,7 +16,8 @@
 
 	let gewaehlteKennung = $state(/** @type {string|null} */ (null));
 	let side = $state(/** @type {"front"|"back"} */ ('front'));
-	let zoom = $state(150);
+	// Im schmalen Fenster beginnt die Vorschau so klein, dass die ganze Karte zu sehen ist.
+	let zoom = $state(window.innerWidth < 600 ? 80 : 150);
 	// Cache-Buster für die Barcode-Bilder des Testdrucks.
 	let timestamp = $state(Date.now());
 
@@ -132,7 +133,7 @@
 		</div>
 	{/if}
 
-	<div class="flex items-center justify-end gap-3 text-body-medium-emphasized min-h-4">
+	<div class="flex flex-wrap items-center justify-end gap-3 text-body-medium-emphasized min-h-4">
 		{#if ablage.ladekreis}
 			<Ladekreis size="sm" etikett="Ausweis-Design lädt" />
 		{:else if ablage.zustand === 'saving'}

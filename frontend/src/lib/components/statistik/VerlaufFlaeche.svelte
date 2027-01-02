@@ -54,15 +54,17 @@
 		{/if}
 		<path d={barPath(g.barA)} fill={farben.ausleihen} />
 		<path d={barPath(g.barR)} fill={farben.rueckgaben} />
-		<text
-			x={g.cx}
-			y={baselineY + 16}
-			text-anchor="middle"
-			class="fill-on-surface-variant"
-			style="font-size:11px"
-		>
-			{monatKurz(g.monat)}
-		</text>
+		{#if g.mitName}
+			<text
+				x={g.cx}
+				y={baselineY + 16}
+				text-anchor="middle"
+				class="fill-on-surface-variant"
+				style="font-size:11px"
+			>
+				{monatKurz(g.monat)}
+			</text>
+		{/if}
 	{/each}
 
 	<!-- Das Vorjahr trägt die Farbe der Ausleihen: dieselbe Größe, ein Jahr früher. Die Striche

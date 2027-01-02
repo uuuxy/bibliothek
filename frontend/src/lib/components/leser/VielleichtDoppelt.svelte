@@ -18,13 +18,15 @@
 <ul class="w-full space-y-3 animate-fade-in">
 	{#each doppelt.paare as p (p.a.id + p.b.id)}
 		<li
-			class="rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 flex items-center justify-between gap-4"
+			class="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
 		>
 			<div class="min-w-0 space-y-3">
 				<ZusammenfuehrenKandidat kandidat={p.a} rahmenlos />
 				<ZusammenfuehrenKandidat kandidat={p.b} rahmenlos />
 			</div>
-			<div class="flex items-center gap-2 shrink-0">
+			<!-- Im schmalen Fenster rechts unter den Namen; passen beide nicht nebeneinander, steht
+			     „Zusammenführen“ oben (M3 Dialogs: „Confirming actions appear above dismissive actions“). -->
+			<div class="flex shrink-0 flex-wrap-reverse items-center justify-end gap-2">
 				<Button variant="ghost" onclick={() => doppelt.nichtDoppelt(p)}>Nicht doppelt</Button>
 				<Button
 					variant="tonal"

@@ -175,7 +175,7 @@
 				     Leiste Gewicht (M3 Toolbars: „Avoid emphasizing more than one action at a time“). -->
 				<Button variant="secondary" onclick={ordneKlasseZu}>
 					<Icon name="menu_book" />
-					Zum Klassensatz hinzufügen
+					<span>Zum Klassensatz <span class="@max-md:sr-only">hinzufügen</span></span>
 				</Button>
 			{/if}
 			{#if onDelete}

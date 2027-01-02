@@ -39,6 +39,10 @@
 		const frist = daten?.neues_rueckgabe_datum ?? daten?.rueckgabe_frist;
 		if (frist) book.rueckgabe_frist = frist;
 	}
+
+	// Im schmalen Behälter steht der Titel über Rückgabe und Aktion: Daneben bliebe ihm keine Breite.
+	const ZEILE = '@max-md:flex @max-md:flex-wrap @max-md:border-b @max-md:border-outline-variant';
+	const ZELLE = '@max-md:content-center @max-md:border-b-0! @max-md:px-0!';
 </script>
 
 <!-- Eine Zeile je Buch (M3 Lists: „If the text doesn't fit on one line, it can wrap or be
@@ -50,11 +54,23 @@
 <div class="@container">
 	<Tabelle beschriftung="Ausleihen">
 		<thead>
-			<tr>
-				<TabelleSortierKopf {sortierung} {onsortiere} spalte="titel" text="Titel" class="w-full" />
+			<tr class={ZEILE}>
+				<TabelleSortierKopf
+					{sortierung}
+					{onsortiere}
+					spalte="titel"
+					text="Titel"
+					class="w-full {ZELLE}"
+				/>
 				<th class="hidden @4xl:table-cell">Barcode</th>
-				<TabelleSortierKopf {sortierung} {onsortiere} spalte="rueckgabe" text="Rückgabe" />
-				<th class="text-right">Aktion</th>
+				<TabelleSortierKopf
+					{sortierung}
+					{onsortiere}
+					spalte="rueckgabe"
+					text="Rückgabe"
+					class="grow {ZELLE}"
+				/>
+				<th class="text-right {ZELLE}">Aktion</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -63,10 +79,10 @@
 				{const ueberfaellig = $derived(istUeberfaellig(book))}
 				{const ausleiheId = $derived(book.ausleihe_id || book.id)}
 				{const nummer = $derived(aufgedruckteNummer(book.barcode_id))}
-				<tr>
+				<tr class={ZEILE}>
 					<!-- max-w-0 mit w-full: Die Zelle nimmt den Rest der Breite, und der Titel kürzt
 					     sich, statt die Tabelle zu weiten. -->
-					<td class="w-full max-w-0">
+					<td class="w-full max-w-0 @max-md:max-w-none {ZELLE}">
 						<div class="flex items-center gap-3">
 							<!-- Ein Gerät hat kein Cover: Es zeigt das Symbol der Geräteverwaltung. -->
 							<ZeilenBild
@@ -77,9 +93,11 @@
 							/>
 							<!-- Abgeschnitten statt überlappend: Reicht die Breite nicht einmal für das
 							     Kennzeichen, ragt es nicht in die Spalte daneben. -->
-							<div class="flex min-w-0 items-center gap-3 overflow-hidden">
+							<div
+								class="flex min-w-0 items-center gap-3 overflow-hidden @max-md:flex-wrap @max-md:gap-y-1"
+							>
 								<span
-									class="min-w-0 truncate text-body-medium-emphasized"
+									class="min-w-0 truncate text-body-medium-emphasized @max-md:whitespace-normal"
 									data-tip={[book.titel, book.autor, nummer].filter(Boolean).join(' · ')}
 								>
 									{book.titel}
@@ -102,12 +120,12 @@
 						</div>
 					</td>
 					<td class="hidden whitespace-nowrap tabular-nums @4xl:table-cell">{nummer}</td>
-					<td class="whitespace-nowrap">
+					<td class="grow whitespace-nowrap {ZELLE}">
 						<AusleiheRueckgabe ausleihe={book} {ueberfaellig} darfAendern={darfFristAendern} />
 					</td>
 					<!-- Symbole ohne Text: Die Spalte bleibt schmal, die Sprechblase nennt die Aktion,
 					     und nach dem Klick sagt die Meldung, was geschehen ist. -->
-					<td class="text-right whitespace-nowrap">
+					<td class="text-right whitespace-nowrap {ZELLE}">
 						<div class="flex items-center justify-end gap-1">
 							<!-- Eine Dauerleihe hat keine Frist, die sich verlängern ließe. -->
 							{#if darfFristAendern && !book.ist_dauerleihe}

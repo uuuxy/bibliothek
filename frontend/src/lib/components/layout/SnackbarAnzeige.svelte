@@ -91,7 +91,8 @@
 			] ?? flaechen.info}"
 		>
 			<Icon name={symbol} />
-			<span class="wrap-break-word w-full">{toast.message}</span>
+			<!-- min-w-0: Ein langes Wort bricht um, statt „Schließen“ aus der Meldung zu schieben. -->
+			<span class="wrap-break-word w-full min-w-0">{toast.message}</span>
 			{#if toast.aktion}
 				<!-- M3-Snackbar: genau eine Folgehandlung, textbetont und rechts neben der
 				     Meldung. Sie schließt den Toast selbst — die Meldung hat ihren Zweck

@@ -33,7 +33,7 @@
 		</p>
 		<!-- „Abbrechen" bleibt bedienbar, auch solange gelöscht wird: Es schließt den Dialog wie
 		     Escape. Die Anfrage läuft zu Ende, ihr Ergebnis steht dann auf der Seite. -->
-		<div class="flex justify-end gap-2 pt-2">
+		<div class="flex flex-wrap-reverse justify-end gap-2 pt-2">
 			<Button variant="ghost" onclick={onclose}>Abbrechen</Button>
 			<Button variant="danger-solid" onclick={loescheKonto} disabled={loescht}>
 				{#if loescht}<Ladekreis size="sm" farbe="aktuell" />{/if}

@@ -59,7 +59,7 @@
      sie darf leer bleiben. -->
 <div class="space-y-5">
 	<Pflichthinweis />
-	<div class="grid grid-cols-2 gap-4">
+	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 		<IsbnFeld bind:formular bind:wirdGescannt {abfrage} />
 		<!-- Wie ui/Feld mit Beschriftung: drei Zeilen im Subgrid, damit die Nachbarn fluchten. -->
 		<div class="row-span-3 grid grid-rows-subgrid gap-y-1.5">
@@ -88,7 +88,7 @@
 		bind:value={formular.author}
 	/>
 
-	<div class="grid grid-cols-2 gap-4">
+	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 		<Feld id="buch-verlag" etikett="Verlag" bind:value={formular.verlag} />
 		<Feld
 			id="buch-jahr"
@@ -100,7 +100,7 @@
 
 	<!-- Über beide findet die Suche den Titel. Die Schreibweise der Sprache ordnet die Datenbank
 	     (sprachen_normalform). -->
-	<div class="grid grid-cols-2 gap-4">
+	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 		<Feld id="buch-reihe" etikett="Reihe" bind:value={formular.reihe} />
 		<Feld id="buch-sprache" etikett="Sprache" bind:value={formular.sprache} />
 	</div>
@@ -108,7 +108,7 @@
 	<!-- Auflage und Listenpreis beschreiben diese Ausgabe. Die Auflage unterscheidet zwei gleich
 	     heißende Schulbücher; der Listenpreis ist, was ein Ersatz heute kostet. Leer heißt dort
 	     „nicht erfasst": Dann rechnet der Schadensersatz mit dem Kaufpreis, eine 0 ergäbe 0,00 €. -->
-	<div class="grid grid-cols-2 gap-4">
+	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 		<Feld
 			id="buch-auflage"
 			etikett="Auflage"

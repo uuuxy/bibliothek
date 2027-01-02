@@ -50,7 +50,7 @@
 </script>
 
 {#if bearbeitet}
-	<div class="flex items-center gap-1.5">
+	<div class="flex items-center gap-1.5 @max-md:flex-wrap">
 		<Datumsfeld
 			bind:value={neuesDatum}
 			aria-label="Rückgabedatum"

@@ -55,9 +55,9 @@
 		etikett="Abgänger suchen"
 	/>
 
-	<div class="flex items-center justify-between gap-4">
+	<div class="flex flex-wrap items-center justify-between gap-4">
 		{#if !laedt && gesamt > 0}
-			<div class="flex items-center gap-3 min-w-0">
+			<div class="flex flex-wrap items-center gap-3 min-w-0">
 				<label class="text-sm font-medium text-on-surface-variant shrink-0" for="grad-klasse">
 					Klasse
 				</label>
@@ -72,11 +72,9 @@
 				/>
 				<span class="text-xs text-on-surface-variant shrink-0">{gefiltert} Abgänger</span>
 			</div>
-		{:else}
-			<div></div>
 		{/if}
 
-		<div class="flex items-center space-x-4 shrink-0">
+		<div class="flex flex-wrap items-center gap-4 sm:ml-auto">
 			<Button
 				variant="secondary"
 				onclick={onDrucken}

@@ -222,7 +222,7 @@
 
 				<LusdVorschau ergebnis={vorschau} gewaehlt={gewaehltePaare} {darfKarenz} {darfZuordnen} />
 
-				<div class="flex justify-end gap-3 pt-2">
+				<div class="flex flex-wrap-reverse justify-end gap-3 pt-2">
 					<Button variant="secondary" onclick={resetFlow}>Andere Datei wählen</Button>
 					{#if gebremst === wahl}
 						<Button

@@ -85,7 +85,7 @@
 		     Text darunter gibt es nur, wenn sie an verschiedenen Orten stehen (Material 3, Text
 		     fields: „Supporting text conveys additional information about the input field, such
 		     as how it will be used"). -->
-		<div class="grid grid-cols-2 gap-4">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<SignaturFeld bind:formular {verlangt} />
 			<VorschlagFeld
 				id="buch-standort"
@@ -102,13 +102,13 @@
 				data-nimmt-scan="text"
 				hint={wertAufteilung(formular.hinweise, formular.stockGesehen, 'hinweis') ||
 					'Gilt für alle Exemplare und erscheint an der Theke, sobald eines gescannt wird'}
-				class="col-span-2"
+				class="sm:col-span-2"
 			/>
 		</div>
 
 		<!-- Auswahlfelder wie ui/Feld mit Beschriftung: drei Zeilen im Subgrid, damit die
 		     Nachbarn einer Zeile fluchten. -->
-		<div class="grid grid-cols-2 gap-4">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<div class="row-span-3 grid grid-rows-subgrid gap-y-1.5">
 				<label for="buch-fach" class={BESCHRIFTUNG}>Fach</label>
 				<Select
@@ -136,7 +136,7 @@
 
 		<!-- Bei einem Lernmittel ist die Spanne der Unterricht, kein Lesealter, und bei einem
 		     Mehrjahresband die Laufzeit beim Kind: Die Zahl kommt aus „bis". -->
-		<div class="grid grid-cols-2 gap-4">
+		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<Feld
 				id="buch-jahrgang-von"
 				etikett={formular.istLernmittel

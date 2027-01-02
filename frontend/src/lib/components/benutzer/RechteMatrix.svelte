@@ -70,7 +70,7 @@
 							<p class="text-sm text-on-surface-variant leading-relaxed font-medium">{item.desc}</p>
 						</div>
 
-						<div class="flex items-center gap-8 md:gap-12 shrink-0">
+						<div class="flex flex-wrap items-center gap-x-8 gap-y-3 md:gap-x-12 shrink-0">
 							<!-- Admin (Read-only) -->
 							<div class="flex items-center gap-3">
 								<span

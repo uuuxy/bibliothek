@@ -165,7 +165,7 @@
 			</div>
 		{/if}
 
-		<div class="flex justify-end gap-2 pt-2">
+		<div class="flex flex-wrap-reverse justify-end gap-2 pt-2">
 			<Button variant="ghost" onclick={onclose}>Abbrechen</Button>
 			<Button onclick={erstellen} disabled={formular.gesperrt}>
 				{#if formular.sendet}<Ladekreis size="sm" farbe="aktuell" />{/if}
