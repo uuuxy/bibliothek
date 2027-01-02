@@ -280,7 +280,7 @@ describe('Menü-Sichtbarkeit', () => {
 	});
 
 	it('zeigt „Berichte“ genau dann, wenn einer seiner Reiter aufgeht', () => {
-		// Die Bücher hängen an view_stock_books wie ihre vier Routen (internal/api/routen_katalog.go),
+		// Die Nachweise hängen an view_stock_books wie ihre sechs Routen (internal/api/routen_katalog.go),
 		// die Bestellberichte an view_orders, die Statistiken an view_stats wie ihre: über die
 		// Verteilungen der drei Rechte geprüft.
 		const berichte = allePunkte.find((i) => i.id === 'berichte');
@@ -288,6 +288,7 @@ describe('Menü-Sichtbarkeit', () => {
 		expect(BERICHTE_REITER.map((r) => [r.id, r.recht])).toEqual([
 			['zugangsbuch', 'view_stock_books'],
 			['abgangsbuch', 'view_stock_books'],
+			['schulbuchbestand', 'view_stock_books'],
 			['bestellberichte', 'view_orders'],
 			['statistiken', 'view_stats']
 		]);

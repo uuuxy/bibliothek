@@ -980,7 +980,7 @@ Häkchen ändert. Zusammen bleibt, was getrennt nichts schützt:
 
    **Ein Helfer braucht ein Postfach auf dem Schul-Mailserver oder ein LDAP-Konto** (§12.1); einen Code- oder Barcode-Anmeldeweg gibt es nicht. Wer eine Hilfskraft aufnimmt, lässt zuerst das Postfach anlegen und trägt die Person dann unter System → Benutzer & Rechte mit der Rolle „Helfer“ ein.
 
-   Erteilt sind genau drei Rechte (`internal/db/rechte_vorgabe.go`): `perform_actions` (Scannen, Ausleihe, Rückgabe), `view_books` (Katalog) und `view_stock_books` (Zugangs- und Abgangsbuch). Erreichbar sind damit Ausleihe, Medienkatalog, Klassensätze, unter Berichte das Zugangs- und das Abgangsbuch, und die Hilfe. Die Pflege-Aktionen auf diesen Seiten hängen an eigenen Rechten (`edit_books`, `edit_copies`, `delete_books` …) und bleiben dem Helfer verborgen. In der Titel-Verwaltung öffnet ihm ein Titel die Buchakte statt der Maske. Nach dem Scan eines Ausweises zeigt die Theke, was die Antwort des Servers trägt: Name, Klasse, Ausweisnummer und Sperre. Die Akte mit Ausleihen und Gebühren bleibt zu, und die Akte eines Titels zeigt nur die Exemplare (`view_students` öffnet beides, `manage_vormerkungen` die Warteliste). Gebucht wird trotzdem, jede Buchung nennt eine kurze Meldung.
+   Erteilt sind genau drei Rechte (`internal/db/rechte_vorgabe.go`): `perform_actions` (Scannen, Ausleihe, Rückgabe), `view_books` (Katalog) und `view_stock_books` (Zugangsbuch, Abgangsbuch, Schulbuch-Bestand). Erreichbar sind damit Ausleihe, Medienkatalog, Klassensätze, unter Berichte diese drei Nachweise, und die Hilfe. Die Pflege-Aktionen auf diesen Seiten hängen an eigenen Rechten (`edit_books`, `edit_copies`, `delete_books` …) und bleiben dem Helfer verborgen. In der Titel-Verwaltung öffnet ihm ein Titel die Buchakte statt der Maske. Nach dem Scan eines Ausweises zeigt die Theke, was die Antwort des Servers trägt: Name, Klasse, Ausweisnummer und Sperre. Die Akte mit Ausleihen und Gebühren bleibt zu, und die Akte eines Titels zeigt nur die Exemplare (`view_students` öffnet beides, `manage_vormerkungen` die Warteliste). Gebucht wird trotzdem, jede Buchung nennt eine kurze Meldung.
 
    **Welche Seiten eine Rolle erreicht, entscheidet `darfSehen()` in `frontend/src/lib/menue.js` — und nur diese Funktion.** Der Router fragt dieselbe; eine zweite Liste liefe beim nächsten Wechsel eines Rechts auseinander, und ein Menüpunkt führte beim Klick wortlos an die Theke zurück. Wer eine Rolle oder ein Recht ändert, fasst deshalb `menue.js` an und sonst nichts. Abgesichert durch `e2e/menue-fuehrt-irgendwohin.spec.js`, das für Helfer, Mitarbeiter und Lehrkraft jeden sichtbaren Menüpunkt anklickt.
 
@@ -1464,6 +1464,23 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   `internal/api/katalog/abgangsdatum_pg_test.go`, `internal/repository/titel_loeschen_bestand_pg_test.go`,
   `internal/repository/eigentum_bestandsbuch_pg_test.go`, `internal/api/system/statistik_verlust_pg_test.go`,
   `internal/api/aussondern_protokoll_pg_test.go`, `frontend/e2e/abgangsbuch.spec.js`.
+- **Schulbuch-Bestand** (Menüpunkt „Berichte“, entschieden): der Ausdruck der Bestandskartei. Der
+  Leitfaden Lernmittelfreiheit verlangt ihn „mindestens jeweils zum 15.3. und 15.9. eines Jahres“,
+  aufzubewahren „bis zum jeweils nächsten“ (11.5), mit Stand, Aussonderungen, Ausleihe und Rücklauf
+  (11.3). Blatt und Bildschirm zeigen je Fach die Schulbücher mit Exemplaren, verliehen und verfügbar,
+  so wie es heute ist, darunter die Aussonderungen. Gezählt wird wie in „Mein Portal → Schulbücher“
+  (`repository.LadeLernmittelTitel`): nur, was im Bestand ist, ein bestellter Titel ohne Exemplar fehlt.
+  Was weder verliehen noch verfügbar ist (gesperrt, vorgemerkt, im Abholfach), steht als Zahl dabei,
+  damit die Summe aufgeht. Die Aussonderungen sind die Zeilen des Abgangsbuchs, aber nur Schulbücher,
+  auch gelöschte, ohne Trennung nach Topf; ob ein gelöschtes eines war, trägt seine Zeile
+  (`geloeschte_exemplare.ist_lernmittel`, ohne diese Angabe der Topf des Landes). Sie beginnen mit dem
+  Halbjahr zum nächstgelegenen Stichtag (`schulzeit.NachweisBeginn`): Wer erst nach dem 15.3. druckt,
+  bekommt das vergangene Halbjahr mit, nicht nur die Tage seither. Einen Zeitraum wählt hier niemand;
+  für andere gibt es das Abgangsbuch, und nur dort steht die Zahl der Abgänge ohne Datum: Seit das
+  Programm das Datum selbst setzt, kommt keiner mehr dazu. Das Blatt trägt keine Titelbilder, es ist ein
+  Nachweis zum Abheften. Recht `view_stock_books`. Belegt: `internal/api/katalog/schulbuchbestand_tuer_pg_test.go`,
+  `internal/pdf/schulbuchbestand_test.go`, `internal/pkg/schulzeit/halbjahr_test.go`,
+  `frontend/e2e/schulbuch-bestand.spec.js`.
 
 ---
 

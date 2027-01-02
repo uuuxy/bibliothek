@@ -22,6 +22,10 @@ const (
 	exemplareNachTitel exemplareNach = "e.titel_id"
 )
 
+// sqlGeloeschtIstLernmittel sagt, ob ein gelöschtes Exemplar (Alias g) ein Schulbuch war. Vor Migration
+// 185 trägt die Zeile die Art des Titels nicht; dann gilt ihr Topf.
+const sqlGeloeschtIstLernmittel = `COALESCE(g.ist_lernmittel, g.topf = 'land')`
+
 // loescheExemplareMitBuchzeile löscht die gewählten Exemplare und legt für jedes, das im Bestand
 // war, die Zeile der Bestandsbücher an. Löschen und Anlegen sind eine Anweisung (DELETE …
 // RETURNING in einer schreibenden CTE): Genau die Zeilen, die fallen, bekommen ihre Buchzeile,

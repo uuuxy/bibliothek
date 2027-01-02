@@ -1,6 +1,6 @@
 # Benutzerhandbuch
 
-Stand: 2026-12-31. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
+Stand: 2027-01-02. Die Bedienung steht in der Hilfe im Programm, Menüpunkt _Hilfe_: je Aufgabe ein
 Blatt mit den Schritten, den Meldungen und dem Recht, das sie verlangt. Sie öffnet beim Kapitel der
 Seite, von der man kommt, und zeigt jedem die Blätter zu dem, was er darf. Gebucht wird dort nichts,
 auch ein Scan nicht; zurück führt ein Klick auf den vorigen Menüpunkt, das Konto an der Theke ist dann
@@ -351,11 +351,14 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
   auch danach. Was nicht auf dem Blatt steht, nennt es als Zahl darunter. Bücher ohne Bestellung und
   ohne Eigentumsangabe stehen im Zugangsbuch unter „ohne Zuordnung“, weil nicht belegt ist, aus
   welchem Geld sie bezahlt wurden (§13).
+- Der **Schulbuch-Bestand** gilt für den Tag, an dem man ihn öffnet; einen früheren Stand gibt es nicht.
+  Gedruckt wird er zum 15.3. und 15.9. Die Aussonderungen darunter beginnen mit dem Halbjahr zum
+  nächsten Stichtag, nach einem verspäteten Ausdruck fehlt also nichts (§13).
 - Die **Bestellberichte** stehen in Blöcken je Topf mit eigener Summe und der Gesamtsumme darunter.
   Mit Preisen nennt jede Zeile Einzelpreis, Nachlass und den Betrag danach; zusammen ergeben die
   Zeilen die Summe der Bestellung. Ohne Preise im Bestellwesen zählen die Blätter Exemplare statt
   Euro. (§7)
-- Die **Statistiken** sind der vierte Reiter. Überfällige Geräte stehen im Mahnwesen, nicht in der
+- Die **Statistiken** sind der letzte Reiter. Überfällige Geräte stehen im Mahnwesen, nicht in der
   Verteilung nach Dauer. Ein **Ladenhüter** hat ein Exemplar im Bestand und keine offene Ausleihe.
   Auf der Karte stehen acht; alle stehen in der Titel-Verwaltung, sobald sie nach „Zuletzt geliehen“
   geordnet ist.
@@ -402,7 +405,7 @@ Bestellung, ein Schlagwort beim Eintragen. (§13)
 ## Benutzer & Rechte
 
 - **Vier Rollen: Admin, Leitung, Mitarbeit, Helfer.** Helfer sehen die Theke ohne Leserakten und
-  lesend den Bestand (Medienkatalog, Klassensätze, Zugangs- und Abgangsbuch), Mitarbeitende den
+  lesend den Bestand (Medienkatalog, Klassensätze, unter Berichte die drei Nachweise), Mitarbeitende den
   Thekenbetrieb, Admins alles. Die Leitung darf alles außer Benutzer & Rechte, dem
   Verwaltungsprotokoll und den Rechten der Einstellungen; unter _Einstellungen_ bedient sie LUSD & Versetzung, Datenverwaltung,
   LMF-Aktionen und Lieferanten. Der Grund: Wer Konten ändert, ändert
@@ -500,7 +503,7 @@ jeder Mail steht er im Postfach als Absender.
 
 **Tabellen ordnen:** Ein Klick auf einen Spaltenkopf ordnet die Tabelle nach dieser Spalte, ein
 zweiter dreht die Reihenfolge um; der Pfeil am Kopf zeigt, wonach sie steht. Ohne Pfeil gilt die
-Reihenfolge der Seite, etwa die dringendsten zuerst. Ausweisnummer und Barcode ordnen nicht, sie
+Reihenfolge der Seite, etwa die dringendsten zuerst. Ausweisnummer, Barcode und ISBN ordnen nicht, sie
 findet die Suche. Im Zugangs- und Abgangsbuch ordnet nur das Datum, auf- oder absteigend, und bei den
 Büchern einer Signatur ordnen Signatur, Titel und Autor, nicht die beiden Zahlen. Wo die
 Reihenfolge selbst die Sache ist (Reservierungen, LMF-Plan, Protokolle), ordnet kein Kopf. Ausdrucke

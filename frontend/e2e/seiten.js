@@ -1,7 +1,7 @@
 // Die Seiten der Navigation (src/lib/routenTabelle.js) für die messenden Gates.
 //
-// „Berichte“ ohne Zugangs- und Abgangsbuch, über die Adresse ihres dritten Reiters: Die Liste der
-// Bücher ist am Entwicklungsrechner 67.000 Zeilen lang, und schon das erste Messen dauert dort
+// „Berichte“ ohne Zugangs- und Abgangsbuch, über die Adresse des Reiters „Bestellberichte“: Die Liste
+// der Bücher ist am Entwicklungsrechner 67.000 Zeilen lang, und schon das erste Messen dauert dort
 // länger als das Warten auf Ruhe. Symbolknöpfe und Textfelder stehen dort nur im Rahmen der
 // Anwendung und im Zeitraum (zwei Datumsfelder fester Breite).
 export const SEITEN = /** @type {const} */ ([

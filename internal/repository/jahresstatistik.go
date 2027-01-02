@@ -44,8 +44,7 @@ func LadeJahresstatistik(ctx context.Context, db Datenbank, von, bis time.Time) 
 			JOIN buecher_titel t ON t.id = e.titel_id
 			WHERE `+sqlWarImBestand+`
 			UNION ALL
-			-- Vor Migration 185 trägt die Zeile die Art des Titels nicht; dann gilt ihr Topf.
-			SELECT COALESCE(g.ist_lernmittel, g.topf = 'land'), g.zugang_am, true, g.abgang_am, g.grund
+			SELECT `+sqlGeloeschtIstLernmittel+`, g.zugang_am, true, g.abgang_am, g.grund
 			FROM geloeschte_exemplare g
 		), bestand AS (
 			SELECT lernmittel,

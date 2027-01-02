@@ -25,7 +25,7 @@ Das Antwort-Gate prüft auch den Kopf: Eine Antwort ab Stufe 1
 muss `Cache-Control: no-store` tragen, damit der Browser sie nicht ablegt
 (`pruefeKeinAblegen`), ebenso eine Route der Stufe 0, deren Adresse eine
 Personenkennung trägt (`adresseTraegtPersonendaten`, zurzeit `GET /api/barcode`).
-Stand: 29.12.2026. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
+Stand: 02.01.2027. Erhoben am 19.08.2026, alle 6 Abschnitte Handler für Handler und
 stichprobenartig am laufenden System belegt; neue und geänderte Routen sind danach am Code
 nachgetragen, die übrigen Zeilen nicht erneut erhoben.
 
@@ -156,6 +156,8 @@ ausschließlich hinter `view_students`/`disclose_student_data`.
 | `PUT /api/buecher/exemplare/{id}/status`             | edit_copies         | 1     | Exemplar-Status und Hinweis beim Scannen (Freitext, mit altem und neuem Wert im Protokoll); bekommt ein Wartender das Exemplar, nennt der Hinweis aufs Abholfach Name und Klasse |
 | `GET /api/bestand/abgangsbuch`                       | view_stock_books    | 0     | Abgänge eines Zeitraums: Datum, Exemplar-Nummer, Titel, Signatur, Grund — kein Leser, auch nicht bei Grund „Verlust"                                                                                           |
 | `GET /api/bestand/abgangsbuch/pdf`                   | view_stock_books    | 0     | dasselbe als Blatt zum Abheften                                                                                                                                                                                |
+| `GET /api/bestand/schulbuecher`                      | view_stock_books    | 0     | Bestand der Schulbücher je Fach und die Aussonderungen des Halbjahres: Titel, ISBN, Zahl der Exemplare, verliehen, verfügbar — kein Leser                                                                      |
+| `GET /api/bestand/schulbuecher/pdf`                  | view_stock_books    | 0     | dasselbe als Blatt zum Abheften                                                                                                                                                                                |
 | `GET /api/bestand/zugangsbuch`                       | view_stock_books    | 0     | Zugänge eines Zeitraums: Datum, Exemplar-Nummer, Titel, Signatur, Lieferant — kein Leser                                                                                                                       |
 | `GET /api/bestand/zugangsbuch/pdf`                   | view_stock_books    | 0     | dasselbe als Blatt zum Abheften                                                                                                                                                                                |
 | `POST /api/ausleihen/{ausleihe_id}/verlaengern`      | extend_loans        | 1     | Sperrstatus; Freitext-Grund nur mit view_students                                                                                                                                                              |

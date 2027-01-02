@@ -205,7 +205,7 @@ Route in [PII_MATRIX.de.md](PII_MATRIX.de.md). Sicherheitsrelevant daran:
   der Admin-Zeile, nicht abgeschrieben. `manage_users` fehlt, weil man mit ihm die E-Mail-Adresse eines
   Kontos ändert und die Anmeldung eine Person allein an ihrer E-Mail erkennt: Die Rechtevergabe wäre
   der Weg in jedes Konto.
-- `helfer` scannt, leiht aus, nimmt zurück und liest den Katalog mit Zugangs- und Abgangsbuch, ohne
+- `helfer` scannt, leiht aus, nimmt zurück und liest den Katalog und die Bestandsnachweise, ohne
   Schülerlisten und Mahnwesen.
 - `kollegium` hat genau ein Recht, `create_reservations`; die Suche im Portal hängt daran und fasst
   keine Personendaten an, „Deine Ausleihen“ zeigt nur die der angemeldeten Person: Die Tür nimmt

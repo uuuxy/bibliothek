@@ -1,5 +1,5 @@
-<!-- @component BestandsbuchAbschnitt — ein Topf eines Bestandsbuchs: Überschrift mit Zahl,
-     Tabelle und „Mehr laden".
+<!-- @component BestandsbuchAbschnitt — ein Topf eines Bestandsbuchs oder die Aussonderungen im
+     Schulbuch-Bestand: Überschrift mit Zahl, Tabelle und „Mehr laden".
 
      Der Bildschirm zeichnet zuerst 50 Zeilen, wie die Katalogsuche: Ein Zeitraum kann
      Zehntausende Zugänge haben, etwa am Tag eines Listenimports, und sie alle zu zeichnen hält
@@ -23,7 +23,7 @@
 
 	/**
 	 * @type {{
-	 *   abschnitt: { topf: string, titel: string, exemplare: number, zeilen: any[] },
+	 *   abschnitt: { titel: string, exemplare: number, zeilen: any[] },
 	 *   spalten: {kopf: string, feld: string, klasse?: string}[],
 	 *   buchname: string,
 	 *   nichts: import('svelte').Snippet

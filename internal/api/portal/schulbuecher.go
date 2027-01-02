@@ -65,7 +65,7 @@ func (t *Tueren) SchulbuecherExport() http.HandlerFunc {
 		if gewaehlt {
 			ueberschrift = pdf.FachAnzeige(fachName)
 		}
-		datei, err := pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(titel), ueberschrift, filterKlartext(filter), schule)
+		datei, err := pdf.ErzeugeSchulbuecher(tuer.SchulbuecherAus(titel), ueberschrift, filterKlartext(filter), schule)
 		if err != nil {
 			apierrors.AntworteFehler(w, http.StatusInternalServerError, fmt.Errorf("pdf der schulbücher erzeugen: %w", err))
 			return
@@ -115,27 +115,6 @@ func lernmittelFilterParam(r *http.Request) repository.LernmittelFilter {
 		f.Jahrgang = j
 	}
 	return f
-}
-
-// schulbuecherFuerPDF füllt die Zeilen des Blatts aus den Zeilen der Abfrage: dieselben Bücher
-// und Zahlen wie auf dem Bildschirm.
-func schulbuecherFuerPDF(titel []repository.LernmittelTitel) []pdf.Schulbuch {
-	zeilen := make([]pdf.Schulbuch, 0, len(titel))
-	for _, buch := range titel {
-		var auflagen []pdf.SchulbuchAuflage
-		for _, auflage := range buch.AuflagenBestand {
-			auflagen = append(auflagen, pdf.SchulbuchAuflage{
-				Auflage: auflage.Auflage, Erscheinungsjahr: auflage.Erscheinungsjahr, Gesamt: auflage.Gesamt,
-			})
-		}
-		zeilen = append(zeilen, pdf.Schulbuch{
-			Titel: buch.Titel, Autor: buch.Autor, Fach: buch.Fach, CoverURL: buch.CoverURL, ISBN: buch.ISBN,
-			JahrgangVon: buch.JahrgangVon, JahrgangBis: buch.JahrgangBis, Zweig: buch.Zweig,
-			Gezaehlt: buch.Gezaehlt, Gesamt: buch.Gesamt, Verliehen: buch.Verliehen,
-			Verfuegbar: buch.Verfuegbar, ImZulauf: buch.ImZulauf, Auflagen: auflagen,
-		})
-	}
-	return zeilen
 }
 
 // dateinamenTeil macht aus einem Fachnamen einen Dateinamen-Bestandteil.

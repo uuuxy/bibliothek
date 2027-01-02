@@ -112,6 +112,8 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 		{http.MethodGet, "/api/bestand/zugangsbuch/pdf", "view_books", "view_stock_books", http.StatusOK, ""},
 		{http.MethodGet, "/api/bestand/abgangsbuch", "view_books", "view_stock_books", http.StatusOK, ""},
 		{http.MethodGet, "/api/bestand/abgangsbuch/pdf", "view_books", "view_stock_books", http.StatusOK, ""},
+		{http.MethodGet, "/api/bestand/schulbuecher", "view_books", "view_stock_books", http.StatusOK, ""},
+		{http.MethodGet, "/api/bestand/schulbuecher/pdf", "view_books", "view_stock_books", http.StatusOK, ""},
 		{http.MethodGet, "/api/exemplare/etiketten-offen", "edit_books", "edit_copies", http.StatusOK, ""},
 		{http.MethodGet, "/api/exemplare/etiketten-offen/anzahl", "edit_books", "edit_copies", http.StatusOK, ""},
 		{http.MethodPost, "/api/exemplare/etiketten-gedruckt", "edit_books", "edit_copies", http.StatusBadRequest, ""},

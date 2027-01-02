@@ -1,6 +1,6 @@
 # Wegweiser — wo steht was
 
-Stand: 29.12.2026
+Stand: 02.01.2027
 
 Eine Seite für den Einstieg in den Code: der Weg einer Anfrage, vom Menüpunkt zum Ordner und
 für häufige Änderungen die Stelle. Warum etwas so gebaut ist, steht in
@@ -39,7 +39,7 @@ die Beschreibung ihres Themas, die übrigen Dateien des Ordners je eine Sache.
 | Medienkatalog, Klassensätze             | `components/katalog/Medienkatalog.svelte`, `components/leser/Schulklassen.svelte`                                                                       | `internal/api/katalog/katalog.go`           |
 | Buchakte                                | `components/buchakte/Buchakte.svelte`                                                                                                                   | `internal/api/katalog/katalog.go`           |
 | Systematik & Schlagworte                | `components/systematik/Systematik.svelte`, `components/signaturen/Signaturen.svelte`                                                                    | `internal/api/katalog/katalog.go`           |
-| Berichte: Zugangs- und Abgangsbuch      | `components/berichte/Berichte.svelte`, `components/bestand/Bestandsbuch.svelte`                                                                         | `internal/api/katalog/katalog.go`           |
+| Berichte: Zugangs-, Abgangsbuch, Schulbuch-Bestand | `components/berichte/Berichte.svelte`, `components/bestand/Bestandsbuch.svelte`, `components/bestand/SchulbuchBestand.svelte` | `internal/api/katalog/katalog.go`           |
 | Berichte: Bestellberichte               | `components/berichte/Berichte.svelte`, `components/bestellungen/BestellBerichte.svelte`                                                                 | `internal/api/bestellung/bestellung.go`     |
 | Berichte: Statistiken                   | `components/berichte/Berichte.svelte`, `components/statistik/Statistik.svelte`                                                                          | `internal/api/system/system.go`             |
 | Druck-Center                            | `components/etiketten/DruckCenter.svelte`                                                                                                               | `internal/api/druck/druck.go`               |

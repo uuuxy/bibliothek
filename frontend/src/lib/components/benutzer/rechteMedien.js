@@ -95,7 +95,7 @@ export const rechteSystematikUndInventur = {
 		{
 			key: 'view_stock_books',
 			label: 'Zugangs- und Abgangsbuch ansehen',
-			desc: 'Nachsehen und drucken, welche Exemplare in einem Zeitraum dazukamen und welche weggingen, mit Lieferant und Grund. Öffnet den Menüpunkt „Berichte“ mit diesen beiden Reitern.'
+			desc: 'Nachsehen und drucken, welche Exemplare in einem Zeitraum dazukamen und welche weggingen, mit Lieferant und Grund, dazu den Bestand der Schulbücher. Öffnet den Menüpunkt „Berichte“ mit diesen drei Reitern.'
 		}
 	]
 };

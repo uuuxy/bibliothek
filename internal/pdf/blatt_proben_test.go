@@ -33,6 +33,7 @@ var blattErzeuger = map[string]func(t *testing.T, anzahl int) []blattProbe{
 	"ErzeugeMahnbriefe":         probeMahnbriefe,
 	"ErzeugeMahnliste":          probeMahnliste,
 	"ErzeugeRechnung":           probeRechnung,
+	"ErzeugeSchulbuchbestand":   probeSchulbuchbestand,
 	"ErzeugeSchulbuecher":       probeSchulbuecher,
 	"ErzeugeZettel":             probeZettel,
 	"ErzeugeZugangsbuch":        probeZugangsbuch,
@@ -236,6 +237,27 @@ func probeSchulbuecher(t *testing.T, anzahl int) []blattProbe {
 			roh: mussDrucken(t)(ErzeugeSchulbuecher(buecher, "Mathematik", "Jahrgang 10", testSchule()))})
 	}
 	return proben
+}
+
+func probeSchulbuchbestand(t *testing.T, anzahl int) []blattProbe {
+	t.Helper()
+	b := Schulbuchbestand{Tag: probeTag, AnzahlTitel: anzahl, Exemplare: 1234567, Verliehen: 1234567, Verfuegbar: 1234567, Uebrige: 1234}
+	for i := range anzahl {
+		if i%4 == 0 {
+			b.Faecher = append(b.Faecher, SchulbuchFach{Titel: umlautText + " " + umlautText, Exemplare: 1234567})
+		}
+		fach := &b.Faecher[len(b.Faecher)-1]
+		fach.Zeilen = append(fach.Zeilen, Schulbuch{Titel: probeTitel(i), ISBN: "9783127330716", JahrgangVon: 10, JahrgangBis: 13,
+			Gesamt: 1200, Verliehen: 1096, Verfuegbar: 104, Auflagen: []SchulbuchAuflage{{Auflage: "12. Auflage", Erscheinungsjahr: 2024, Gesamt: 1100},
+				{Auflage: "11. Auflage", Erscheinungsjahr: 2018, Gesamt: 100}}})
+		b.Aussonderungen.Zeilen = append(b.Aussonderungen.Zeilen, AbgangsZeile{Datum: probeTag, Titel: probeTitel(i), Signatur: "Ma 9 Wege",
+			GrundText: "Aussortiert", Anzahl: 3, Barcodes: probeBarcode(i)})
+	}
+	b.Aussonderungen.Titel = "Aussonderungen seit dem 16.03.2026"
+	ohne := b
+	ohne.Aussonderungen.Zeilen = nil
+	return []blattProbe{{roh: mussDrucken(t)(ErzeugeSchulbuchbestand(b, testSchule()))},
+		{name: "ohne Aussonderung", roh: mussDrucken(t)(ErzeugeSchulbuchbestand(ohne, testSchule()))}}
 }
 
 func probeListe(t *testing.T, anzahl int) []blattProbe {

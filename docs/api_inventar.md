@@ -1,17 +1,15 @@
 # API-Inventar (generiert)
 
-> Generiert von `scripts/api_inventar.sh` am 2026-12-31. Nicht von Hand editieren.
+> Generiert von `scripts/api_inventar.sh` am 2027-01-02. Nicht von Hand editieren.
 
 ## Go-Routen ohne Frontend-Aufrufer
 
 (SSE `/events`, Dashboards und Public-Endpoints können legitim ohne SPA-Aufrufer sein — vor dem Löschen prüfen!)
 
 - `DELETE /api/public/schuelerkonto/vormerkungen/{id}`
-- `GET /api/vormerkungen/nicht-abgeholt/anzahl`
 - `POST /api/public/schuelerkonto/anmelden`
 - `POST /api/public/schuelerkonto/ausleihen/{ausleihe_id}/verlaengern`
 - `POST /api/public/schuelerkonto/vormerkungen`
-- `POST /api/vormerkungen/nicht-abgeholt/{id}/zurueckgestellt`
 
 ## Frontend-Aufrufe ohne Go-Route (Geister-Aufrufe = Bugs!)
 
@@ -21,7 +19,7 @@
 - `/api/public/`
 - `/api/schadensfaelle/{id}/`
 
-## Alle registrierten Routen (262)
+## Alle registrierten Routen (264)
 
 - `/`
 - `/favicon.ico`
@@ -75,6 +73,8 @@
 - `GET /api/bescheide/{id}/pdf`
 - `GET /api/bestand/abgangsbuch`
 - `GET /api/bestand/abgangsbuch/pdf`
+- `GET /api/bestand/schulbuecher`
+- `GET /api/bestand/schulbuecher/pdf`
 - `GET /api/bestand/zugangsbuch`
 - `GET /api/bestand/zugangsbuch/pdf`
 - `GET /api/bestellhistorie`

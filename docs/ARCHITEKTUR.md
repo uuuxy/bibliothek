@@ -1,6 +1,6 @@
 # arc42-Architekturdokumentation — Bibliothek (Schulbibliotheks-Software)
 
-Stand: 31.12.2026 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
+Stand: 02.01.2027 · Gliederung nach [arc42](https://arc42.org) (Template 8.2, deutsch) · jedes
 Kapitel nennt seinen eigenen Stand
 
 ---
@@ -1356,7 +1356,7 @@ Der Rückweg steht in [resilience_and_recovery.md](resilience_and_recovery.md).
 
 ## 8. Querschnittliche Konzepte
 
-Stand: 29.12.2026
+Stand: 02.01.2027
 
 Was hier steht, gilt quer über alle Bausteine; wer es anfasst, ändert das System an vielen
 Stellen zugleich.
@@ -1657,6 +1657,7 @@ an der Schule sind (`leseclubFrist`, `IstAbschlussklasse`); das Mahnwesen wird n
 | Bescheid                         | `internal/pdf/bescheid.go`                            | Nennt das Konto, eigene Nummernfolge                                   |
 | Etiketten, Ausweise              | `internal/pdf/etikett_*.go`, `internal/pkg/strichcode` | Aufschrift nach Art des Lesers; Gültigkeit nur beim Schülerausweis    |
 | Zugangs- und Abgangsbuch         | `internal/pdf/abgangsbuch.go`, `zugangsbuch.go`       | Nach Topf getrennt; nennt, was es nicht weiß („ohne Zuordnung“)        |
+| Schulbuch-Bestand                | `internal/pdf/schulbuchbestand.go`                    | Stand von heute je Fach, darunter die Aussonderungen aus dem Abgangsbuch |
 | DSGVO-Auskunft                   | `internal/auskunft/blatt*.go`                         | Aus derselben Antwort wie die abgerufene Auskunft                      |
 | Barcodebogen für den Händler     | `internal/api/bestellung/bestellbestaetigung_etiketten.go` | Für Händler, die selbst etikettieren                              |
 | Listen vom Bildschirm, Zettel    | `internal/pdf/liste.go`, `zettel.go`                  | Auswahl, Reihenfolge und Wortlaut schickt die Seite (`utils/listenDruck.js`) |
@@ -2416,7 +2417,7 @@ Deploy ist ein geordneter Abriss von höchstens 10 s.
 
 ## 11. Risiken und technische Schulden
 
-Stand: 31.12.2026
+Stand: 02.01.2027
 
 Kein Arbeitsplan: Was zu tun ist, steht nur in [OFFEN.md](OFFEN.md). Hier stehen Risiken aus der
 Bauweise und in 11.5 bekannte Grenzen. Bewertet nach Auswirkung und Sichtbarkeit; ein Risiko,
@@ -2683,8 +2684,7 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 
 #### Bewusst nicht entschieden
 
-Bundle-Splitting · API-Versionierung · Mandanten (RLS) · Trennlinien-Durchgang · Ausdruck der
-Bestandskartei zum 15.3. und 15.9. (Leitfaden Lernmittelfreiheit, 11.5) · ein
+Bundle-Splitting · API-Versionierung · Mandanten (RLS) · Trennlinien-Durchgang · ein
 Schüler wird Lehrkraft (die Datenbank verbietet es) · Schlagwortliste drucken und als Datei
 tauschen · Verweise für Autoren · Statistik nach Zweigen.
 
@@ -2692,7 +2692,7 @@ tauschen · Verweise für Autoren · Statistik nach Zweigen.
 
 ## 12. Glossar
 
-Stand: 28.12.2026
+Stand: 02.01.2027
 
 Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 
@@ -2743,6 +2743,7 @@ Wo ein Begriff im Code anders heißt als in der Oberfläche, steht beides.
 | Regaladresse, Signatur | Teil der Aufschrift vor „ / “; trägt einen Namen („Kri“ heißt „Krimi“)      | `internal/repository/signatur_praefix.go`, `signatur_namen` |
 | Schlagwort, Verweis    | Freies Wort am Titel; eine Schreibweise, die auf ein Schlagwort umleitet    | `schlagworte`, `schlagworte.verweis_auf`                |
 | Schnellrückgabe        | Theke nimmt nur zurück, bis ein Ausweis kommt                               | `OmniboxSchnellrueckgabe.svelte`                        |
+| Schulbuch-Bestand      | Bestandskartei der Schulbücher, gedruckt zum 15.3. und 15.9.                | `internal/api/katalog/schulbuchbestand.go`, `internal/pdf/schulbuchbestand.go` |
 | Standort               | Wo ein Exemplar abweichend steht                                            | `buecher_exemplare.standort`                            |
 | Systematik             | Im Menü Signaturen und Fächer; in der bisherigen Bibliothekssoftware die Gruppen, aus denen die Signatur entsteht; im Code die Fächer, auch „Sachgruppe“ | `components/systematik/Systematik.svelte`, `internal/api/katalog/systematik.go` |
 | Theke                  | Der Arbeitsplatz mit Scanner; im Code und in der Adresse „kiosk“            | `components/omnibox/Omnibox.svelte`, `stores/thekeLeeren.js`                     |

@@ -57,17 +57,20 @@ func abgangsbuchBlatt(antwort abgangsbuchAntwort) pdf.Abgangsbuch {
 		AusKatalogGeloescht: antwort.AusKatalogGeloescht,
 	}
 	for _, abschnitt := range antwort.Abschnitte {
-		zeilen := make([]pdf.AbgangsZeile, 0, len(abschnitt.Zeilen))
-		for _, z := range abschnitt.Zeilen {
-			zeilen = append(zeilen, pdf.AbgangsZeile{
-				Datum: z.Datum, Titel: z.Titel, Signatur: z.Signatur, GrundText: z.GrundText,
-				Anzahl: z.Anzahl, Barcodes: z.Barcodes,
-			})
-		}
-		blatt.Abschnitte = append(blatt.Abschnitte,
-			pdf.AbgangsAbschnitt{Titel: abschnitt.Titel, Exemplare: abschnitt.Exemplare, Zeilen: zeilen})
+		blatt.Abschnitte = append(blatt.Abschnitte, abgangsAbschnittBlatt(abschnitt.Titel, abschnitt.Exemplare, abschnitt.Zeilen))
 	}
 	return blatt
+}
+
+func abgangsAbschnittBlatt(titel string, exemplare int, abgaenge []bestandsbuch.Abgang) pdf.AbgangsAbschnitt {
+	zeilen := make([]pdf.AbgangsZeile, 0, len(abgaenge))
+	for _, z := range abgaenge {
+		zeilen = append(zeilen, pdf.AbgangsZeile{
+			Datum: z.Datum, Titel: z.Titel, Signatur: z.Signatur, GrundText: z.GrundText,
+			Anzahl: z.Anzahl, Barcodes: z.Barcodes,
+		})
+	}
+	return pdf.AbgangsAbschnitt{Titel: titel, Exemplare: exemplare, Zeilen: zeilen}
 }
 
 // ladeAbgangsbuchAntwort lädt das Abgangsbuch des Zeitraums der Anfrage, fertig in Abschnitte

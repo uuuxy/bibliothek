@@ -31,6 +31,8 @@ type AbgangsZeile struct {
 	// Schulträger bezahlt hat, als Abgang des Landes ab, obwohl sein Etikett den Schulträger
 	// nennt.
 	Topf string `json:"topf"`
+	// IstLernmittel: Der Titel ist ein Schulbuch, gleich welchem Topf das Exemplar gehört.
+	IstLernmittel bool `json:"ist_lernmittel"`
 }
 
 // Abgangsbuch bündelt Zeitraum, Zeilen und die beiden Zahlen, die sagen, was nicht in der Liste
@@ -83,17 +85,18 @@ func LadeAbgangsbuch(ctx context.Context, q Datenbank, von, bis time.Time) (Abga
 	// Die gelöschten Exemplare stehen mit ihrer Zeile aus geloeschte_exemplare darin
 	// (loescheExemplareMitBuchzeile), am Tag ihres Abgangs.
 	rows, err := q.Query(ctx, `
-		SELECT datum, barcode, titel, signatur, grund, topf FROM (
+		SELECT datum, barcode, titel, signatur, grund, topf, ist_lernmittel FROM (
 			SELECT e.ausgesondert_am AS datum, e.barcode_id AS barcode, t.titel AS titel,
 			       COALESCE(`+sqlExemplarSignatur("e", "t")+`, '') AS signatur, COALESCE(e.aussonderung_grund, '') AS grund,
-			       `+ExemplarTopfSQL+` AS topf
+			       `+ExemplarTopfSQL+` AS topf, t.ist_lernmittel AS ist_lernmittel
 			FROM buecher_exemplare e
 			JOIN buecher_titel t ON t.id = e.titel_id
 			`+ExemplarTopfJoin+`
 			WHERE `+sqlIstAbgang+`
 			  AND e.ausgesondert_am >= $1 AND e.ausgesondert_am < $2
 			UNION ALL
-			SELECT g.abgang_am, g.barcode, g.titel, g.signatur, g.grund, g.topf
+			SELECT g.abgang_am, g.barcode, g.titel, g.signatur, g.grund, g.topf,
+			       `+sqlGeloeschtIstLernmittel+`
 			FROM geloeschte_exemplare g
 			WHERE g.abgang_am >= $1 AND g.abgang_am < $2
 		) abgang
@@ -107,7 +110,7 @@ func LadeAbgangsbuch(ctx context.Context, q Datenbank, von, bis time.Time) (Abga
 
 	for rows.Next() {
 		var z AbgangsZeile
-		if err := rows.Scan(&z.Datum, &z.Barcode, &z.Titel, &z.Signatur, &z.Grund, &z.Topf); err != nil {
+		if err := rows.Scan(&z.Datum, &z.Barcode, &z.Titel, &z.Signatur, &z.Grund, &z.Topf, &z.IstLernmittel); err != nil {
 			return buch, err
 		}
 		z.Datum = z.Datum.In(loc)

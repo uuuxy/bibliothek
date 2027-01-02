@@ -142,7 +142,7 @@ export const menueGruppen = [
 			{ id: 'graduates', label: 'Abgänger', icon: 'academic-cap', permission: 'view_graduates' },
 			{ id: 'orders', label: 'Bestellungen', icon: 'shopping-bag', permission: 'view_orders' },
 			{ id: 'inventory', label: 'Inventur', icon: 'clipboard', permission: 'inventory_scan' },
-			// Die Auswertungen, die nichts ändern: Zugangsbuch, Abgangsbuch, Bestellberichte und
+			// Die Auswertungen, die nichts ändern: Zugangsbuch, Abgangsbuch, Schulbuch-Bestand, Bestellberichte und
 			// Statistiken. Hier und nicht unter „System“: Die Gruppe ist beim Laden zugeklappt
 			// (Seitenleiste.svelte), und ihr Name kündigt weder Zahl noch Nachweis an.
 			{ id: 'berichte', label: 'Berichte', icon: 'file-text', permissions: BERICHTE_RECHTE }

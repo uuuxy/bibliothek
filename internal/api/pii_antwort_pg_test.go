@@ -404,11 +404,13 @@ func bauePIIAufrufe(w kanarienWelt) map[string]piiAufruf {
 		// Auflagen eines Schulbuchs: Stufe 0, Titel und Bestandszahlen. Der
 		// Titel der Kanarienwelt ist verliehen; wer ihn hat, darf hier nicht auftauchen.
 		"GET /api/buecher/titel/{id}/auflagen": {URL: "/api/buecher/titel/" + w.titelID + "/auflagen"},
-		// Zugangs- und Abgangsbuch: Stufe 0. Sie nennen Exemplare, keine Leser, auch nicht beim
-		// Grund „Verlust", obwohl dort ein Schüler dahintersteht. Ohne Zeitraum gilt das laufende
-		// Halbjahr, in dem die Exemplare der Kanarienwelt angelegt werden.
+		// Zugangs- und Abgangsbuch, Schulbuch-Bestand: Stufe 0. Sie nennen Exemplare, keine Leser, auch
+		// nicht beim Grund „Verlust", obwohl dort ein Schüler dahintersteht. Ohne Zeitraum gilt das
+		// laufende Halbjahr, in dem die Exemplare der Kanarienwelt angelegt werden.
 		"GET /api/bestand/abgangsbuch":                       {URL: "/api/bestand/abgangsbuch"},
 		"GET /api/bestand/abgangsbuch/pdf":                   {URL: "/api/bestand/abgangsbuch/pdf"},
+		"GET /api/bestand/schulbuecher":                      {URL: "/api/bestand/schulbuecher"},
+		"GET /api/bestand/schulbuecher/pdf":                  {URL: "/api/bestand/schulbuecher/pdf"},
 		"GET /api/bestand/zugangsbuch":                       {URL: "/api/bestand/zugangsbuch"},
 		"GET /api/bestand/zugangsbuch/pdf":                   {URL: "/api/bestand/zugangsbuch/pdf"},
 		"GET /api/exemplare/etiketten-offen":                 {URL: "/api/exemplare/etiketten-offen"},

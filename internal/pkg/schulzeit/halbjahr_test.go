@@ -60,3 +60,28 @@ func TestVorigesHalbjahr_Raender(t *testing.T) {
 		}
 	}
 }
+
+// Der Nachweis gehört zu dem Stichtag, der am nächsten liegt: Der Ausdruck am Tag danach deckt noch das
+// Halbjahr ab, das am Stichtag endete.
+func TestNachweisBeginn_GehoertZumNaechstenStichtag(t *testing.T) {
+	faelle := []struct{ tag, beginn string }{
+		{"2027-03-15", "2026-09-16"}, // am Stichtag
+		{"2027-03-16", "2026-09-16"}, // am Tag danach
+		{"2027-06-10", "2026-09-16"}, // der 15.3. liegt näher als der 15.9.
+		{"2027-06-20", "2027-03-16"},
+		{"2027-09-15", "2027-03-16"},
+		{"2027-09-16", "2027-03-16"},
+		{"2026-12-10", "2026-03-16"}, // der 15.9. liegt näher als der 15.3.
+		{"2026-12-20", "2026-09-16"},
+		{"2027-01-02", "2026-09-16"}, // über den Jahreswechsel
+	}
+	for _, f := range faelle {
+		tag, err := time.ParseInLocation("2006-01-02", f.tag, Zone())
+		if err != nil {
+			t.Fatalf("Testdatum %s: %v", f.tag, err)
+		}
+		if beginn := NachweisBeginn(tag.Add(10 * time.Hour)).Format("2006-01-02"); beginn != f.beginn {
+			t.Errorf("NachweisBeginn(%s) = %s, erwartet %s", f.tag, beginn, f.beginn)
+		}
+	}
+}

@@ -24,6 +24,13 @@ vi.mock('../../apiFetch.js', async (original) => ({
 						nicht_gelesen: []
 					};
 				}
+				if (url === '/api/bestand/schulbuecher') {
+					return {
+						anzahl_titel: 0,
+						faecher: [],
+						aussonderungen: { titel: 'Aussonderungen', exemplare: 0, zeilen: [] }
+					};
+				}
 				return { von: '2026-03-16', bis: '2026-09-15', abschnitte: [], gesamt: 0 };
 			}
 		};
@@ -100,10 +107,15 @@ describe('Berichte', () => {
 		}
 	);
 
-	it('trägt drei Reiter und beginnt mit dem Zugangsbuch', async () => {
+	it('trägt vier Reiter und beginnt mit dem Zugangsbuch', async () => {
 		render(Berichte);
 		expect(screen.getByRole('tablist', { name: 'Berichte' })).toBeTruthy();
-		expect(reiter()).toEqual(['Zugangsbuch', 'Abgangsbuch', 'Bestellberichte']);
+		expect(reiter()).toEqual([
+			'Zugangsbuch',
+			'Abgangsbuch',
+			'Schulbuch-Bestand',
+			'Bestellberichte'
+		]);
 		expect(gewaehlt()).toEqual(['Zugangsbuch']);
 		await waitFor(() => expect(gerufen).toContain('/api/bestand/zugangsbuch'));
 		expect(druckAdresse()).toMatch(/^\/api\/bestand\/zugangsbuch\/pdf/);
@@ -117,6 +129,11 @@ describe('Berichte', () => {
 		expect(druckAdresse()).toMatch(/^\/api\/bestand\/abgangsbuch\/pdf/);
 		expect(screen.queryByText('Bestellbericht erstellen')).toBeNull();
 
+		await waehle('Schulbuch-Bestand');
+		expect(gewaehlt()).toEqual(['Schulbuch-Bestand']);
+		await waitFor(() => expect(gerufen).toContain('/api/bestand/schulbuecher'));
+		expect(druckAdresse()).toBe('/api/bestand/schulbuecher/pdf');
+
 		await waehle('Bestellberichte');
 		expect(gewaehlt()).toEqual(['Bestellberichte']);
 		expect(screen.getByText('Bestellbericht erstellen')).toBeTruthy();
@@ -125,18 +142,24 @@ describe('Berichte', () => {
 
 	// Der Server gibt die Bestellberichte nur mit view_orders her, die Bücher nur mit view_stock_books; ein
 	// Reiter ohne sein Recht erntete 403 (frontend/e2e/rundgang-rechte.spec.js).
-	it('ohne view_orders stehen nur die zwei Bücher da, wie beim Helfer ab Werk', () => {
+	it('ohne view_orders stehen nur die drei Nachweise da, wie beim Helfer ab Werk', () => {
 		meldeAn(['view_stock_books']);
 		render(Berichte);
-		expect(reiter()).toEqual(['Zugangsbuch', 'Abgangsbuch']);
+		expect(reiter()).toEqual(['Zugangsbuch', 'Abgangsbuch', 'Schulbuch-Bestand']);
 	});
 
 	// Die Statistiken hängen an view_stats wie ihre Route (GET /api/statistiken); der Helfer hat das
 	// Recht ab Werk nicht.
-	it('trägt mit view_stats die Statistiken als vierten Reiter', async () => {
+	it('trägt mit view_stats die Statistiken als letzten Reiter', async () => {
 		meldeAn(['view_stock_books', 'view_orders', 'view_stats']);
 		render(Berichte);
-		expect(reiter()).toEqual(['Zugangsbuch', 'Abgangsbuch', 'Bestellberichte', 'Statistiken']);
+		expect(reiter()).toEqual([
+			'Zugangsbuch',
+			'Abgangsbuch',
+			'Schulbuch-Bestand',
+			'Bestellberichte',
+			'Statistiken'
+		]);
 		await waehle('Statistiken');
 		expect(gewaehlt()).toEqual(['Statistiken']);
 		await waitFor(() =>

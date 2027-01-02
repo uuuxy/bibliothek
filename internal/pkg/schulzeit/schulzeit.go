@@ -101,6 +101,17 @@ func VorigesHalbjahr(t time.Time) (von, bis time.Time) {
 	return Halbjahr(anfang.AddDate(0, 0, -1))
 }
 
+// NachweisBeginn liefert den ersten Tag des Halbjahres, das zu dem Stichtag gehört, dem t am nächsten
+// liegt: Wer den Bestand ein paar Tage nach dem 15.3. druckt, weist das Halbjahr nach, das an ihm
+// endete, und nicht das gerade begonnene.
+func NachweisBeginn(t time.Time) time.Time {
+	von, bis := Halbjahr(t)
+	if t.Sub(von) < bis.Sub(t) {
+		von, _ = VorigesHalbjahr(t)
+	}
+	return von
+}
+
 // SchuljahrBeginn liefert den 1. August des Schuljahres, in dem t liegt (Hessen: 1. August bis
 // 31. Juli), am Kalendertag der Schule, gleich in welcher Zone t ankommt. Es ist die eine Grenze
 // des Schuljahres für LMF-Plan, Stichtage, Bescheid, Statistik, Ausweis, Abgangsjahr und den

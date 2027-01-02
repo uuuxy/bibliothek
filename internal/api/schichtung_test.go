@@ -90,6 +90,7 @@ var dateienOhneTuer = []string{
 	"theke/theke.go",
 	"theke/theken_leser.go",
 	"tuer/briefkopf.go",
+	"tuer/schulbuecher.go",
 	"tuer/tuer.go",
 	"tuer/verwaltung_protokoll.go",
 }

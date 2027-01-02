@@ -3,9 +3,10 @@
 
 /** @type {{ id: string, label: string, recht: string }[]} */
 export const BERICHTE_REITER = [
-	// GET /api/bestand/zugangsbuch, GET /api/bestand/abgangsbuch
+	// GET /api/bestand/zugangsbuch, /abgangsbuch und /schulbuecher
 	{ id: 'zugangsbuch', label: 'Zugangsbuch', recht: 'view_stock_books' },
 	{ id: 'abgangsbuch', label: 'Abgangsbuch', recht: 'view_stock_books' },
+	{ id: 'schulbuchbestand', label: 'Schulbuch-Bestand', recht: 'view_stock_books' },
 	// GET /api/bestellhistorie/bericht
 	{ id: 'bestellberichte', label: 'Bestellberichte', recht: 'view_orders' },
 	// GET /api/statistiken

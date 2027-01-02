@@ -2,7 +2,6 @@ package katalog
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"time"
 
@@ -143,6 +142,14 @@ func kuerzeAufTopf[T any](r *http.Request, abschnitte []topfAbschnitt[T], gesamt
 // und Abgangsbuch unterscheiden sich nur im Namen, im Zeitraum und in zeichne.
 func (t *Tueren) antworteBestandsbuchBlatt(ctx context.Context, w http.ResponseWriter, name string,
 	von, bis time.Time, zeichne func(pdf.SchuleInfo) ([]byte, error)) error {
+	zeitraum := von.Format(tuer.DatumsformatISO) + "_bis_" + bis.Format(tuer.DatumsformatISO)
+	return t.antworteNachweisBlatt(ctx, w, name, zeitraum, zeichne)
+}
+
+// antworteNachweisBlatt druckt einen Nachweis mit dem Kopf der Schule und zeigt ihn im Tab; stand ist der
+// Tag oder der Zeitraum im Dateinamen.
+func (t *Tueren) antworteNachweisBlatt(ctx context.Context, w http.ResponseWriter, name, stand string,
+	zeichne func(pdf.SchuleInfo) ([]byte, error)) error {
 	einst, err := repository.NewEinstellungsAbfragen(t.DB.Pool).Lade(ctx)
 	if err != nil {
 		return apierrors.Internal(tuer.MeldungEinstellungenUnlesbar, err)
@@ -151,7 +158,6 @@ func (t *Tueren) antworteBestandsbuchBlatt(ctx context.Context, w http.ResponseW
 	if err != nil {
 		return apierrors.Internal(name+" konnte nicht gedruckt werden", err)
 	}
-	dateiname := fmt.Sprintf("%s_%s_bis_%s.pdf", name, von.Format(tuer.DatumsformatISO), bis.Format(tuer.DatumsformatISO))
-	tuer.AntworteDatei(w, tuer.ContentTypePDF, tuer.Zeigen, dateiname, blatt)
+	tuer.AntworteDatei(w, tuer.ContentTypePDF, tuer.Zeigen, name+"_"+stand+".pdf", blatt)
 	return nil
 }

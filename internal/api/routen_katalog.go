@@ -115,10 +115,13 @@ func (s *Server) registriereKatalogRouten(mux *http.ServeMux, katalogAbfragen *r
 	mux.Handle("PUT /api/exemplare/signatur", s.verlangeRecht("edit_copies")(s.katalog().ExemplarSignaturSetzen()))
 
 	// Abgangs- und Zugangsbuch: welche Exemplare in einem Zeitraum aus dem Bestand gingen oder
-	// hineinkamen. Ein eigenes Recht neben view_books: Die Nachweise nennen Lieferanten, Mittelherkunft
-	// und Abgangsgrund, und wer ein Buch sucht, braucht sie nicht.
+	// hineinkamen; dazu der Bestand der Schulbücher zum Stichtag. Ein eigenes Recht neben view_books:
+	// Die Nachweise nennen Lieferanten, Mittelherkunft und Abgangsgrund, und wer ein Buch sucht,
+	// braucht sie nicht.
 	mux.Handle("GET /api/bestand/abgangsbuch", s.verlangeRecht("view_stock_books")(s.katalog().Abgangsbuch()))
 	mux.Handle("GET /api/bestand/abgangsbuch/pdf", s.verlangeRecht("view_stock_books")(s.katalog().AbgangsbuchPDF()))
+	mux.Handle("GET /api/bestand/schulbuecher", s.verlangeRecht("view_stock_books")(s.katalog().Schulbuchbestand()))
+	mux.Handle("GET /api/bestand/schulbuecher/pdf", s.verlangeRecht("view_stock_books")(s.katalog().SchulbuchbestandPDF()))
 	mux.Handle("GET /api/bestand/zugangsbuch", s.verlangeRecht("view_stock_books")(s.katalog().Zugangsbuch()))
 	mux.Handle("GET /api/bestand/zugangsbuch/pdf", s.verlangeRecht("view_stock_books")(s.katalog().ZugangsbuchPDF()))
 

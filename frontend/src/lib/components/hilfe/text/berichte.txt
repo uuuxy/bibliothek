@@ -13,6 +13,12 @@
 ## Abgangsbuch | Berichte › Abgangsbuch | view_stock_books
 ~ ausgesondert, gelöscht, Abgang
 > Wie das Zugangsbuch, mit Grund. Vorbelegt ist das laufende Schulhalbjahr.
+## Schulbuch-Bestand | Berichte › Schulbuch-Bestand | view_stock_books
+~ Schulbücher, Lernmittel, LMF, Bestandskartei, Stichtag, 15. März, 15. September, Anzahl, wie viele
+> Alle Schulbücher nach Fach, mit Stückzahl, verliehen und verfügbar, so wie es heute ist. Darunter steht, was ausgesondert wurde.
+- Ausdrucken: Öffnet das Blatt. Druck es zum 15. März und zum 15. September und heb es auf, bis das nächste gedruckt ist.
+- Exemplare: Was im Bestand ist, Bestelltes noch nicht. Ist eins weder verliehen noch verfügbar, ist es gesperrt, reserviert oder liegt im Abholfach.
+- Aussonderungen seit dem …: Alle Schulbücher, die in diesem Halbjahr ausgesondert oder gelöscht wurden. Druckst du erst nach dem Stichtag, ist das Halbjahr davor noch dabei. Andere Zeiträume zeigt das Abgangsbuch.
 ## Bestellberichte | Berichte › Bestellberichte | view_orders
 ~ Monatsbericht, Jahresbericht, Abrechnung
 @ klick bestellbericht

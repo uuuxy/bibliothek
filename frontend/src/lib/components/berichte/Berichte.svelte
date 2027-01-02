@@ -1,15 +1,15 @@
-<!-- @component Berichte — Zugangsbuch, Abgangsbuch, Bestellberichte und Statistiken unter einem
-     Menüpunkt.
+<!-- @component Berichte — Zugangsbuch, Abgangsbuch, Schulbuch-Bestand, Bestellberichte und Statistiken
+     unter einem Menüpunkt.
 
      Das gemeinsame Thema der Reiter: Jeder zeigt eine Auswertung und ändert dabei nichts; die
-     ersten drei erzeugen dazu ein Blatt für jemand anderen. Die Statistiken stehen hier und nicht
+     ersten vier erzeugen dazu ein Blatt für jemand anderen. Die Statistiken stehen hier und nicht
      als eigener Menüpunkt, weil man sie im täglichen Betrieb kaum braucht. Bei seinem Vorgang
      bleibt, was eine Folgeaktion hat: der Fehlbestandsbericht (Knöpfe „Gefunden“ und Löschen) in
      der Inventur, die Mahnungen im Mahnwesen.
 
-     Zugangs- und Abgangsbuch stehen nicht im Medienkatalog: Fachlich ist es der Bestand, aber ein
-     Nachweis, den jemand ein- bis zweimal im Jahr zum Stichtag (15.3./15.9.) ausdruckt und
-     abheftet, lenkt im täglichen Weg nur ab. Die Bestellberichte stehen nicht im Bestellwesen,
+     Zugangs- und Abgangsbuch und der Schulbuch-Bestand stehen nicht im Medienkatalog: Fachlich ist es
+     der Bestand, aber ein Nachweis, den jemand ein- bis zweimal im Jahr zum Stichtag (15.3./15.9.)
+     ausdruckt und abheftet, lenkt im täglichen Weg nur ab. Die Bestellberichte stehen nicht im Bestellwesen,
      dessen Reiter alle Arbeit am Bestellen sind.
 
      Die Spaltenbeschreibungen stehen hier, weil sie zum Buch gehören und nicht zum Bauteil:
@@ -20,7 +20,9 @@
 	import { appState } from '../../../inventur/lib/store.svelte.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
+	import { ABGANG_SPALTEN } from '../bestand/abgangSpalten.js';
 	import Bestandsbuch from '../bestand/Bestandsbuch.svelte';
+	import SchulbuchBestand from '../bestand/SchulbuchBestand.svelte';
 	import BestellBerichte from '../bestellungen/BestellBerichte.svelte';
 	import Seitenrahmen from '../layout/Seitenrahmen.svelte';
 	import Reiter from '../ui/Reiter.svelte';
@@ -65,15 +67,10 @@
 			{darfLogs}
 			buchname="Abgangsbuch"
 			wortSingular="Abgang"
-			spalten={[
-				{ kopf: 'Abgang', feld: 'datum', klasse: 'whitespace-nowrap' },
-				{ kopf: 'Titel', feld: 'titel' },
-				{ kopf: 'Signatur', feld: 'signatur', klasse: 'whitespace-nowrap' },
-				{ kopf: 'Grund', feld: 'grund_text', klasse: 'whitespace-nowrap' },
-				{ kopf: 'Anzahl', feld: 'anzahl', klasse: 'whitespace-nowrap tabular-nums' },
-				{ kopf: 'Barcodes', feld: 'barcodes', klasse: 'font-mono min-w-48' }
-			]}
+			spalten={ABGANG_SPALTEN}
 		/>
+	{:else if aktiv === 'schulbuchbestand'}
+		<SchulbuchBestand />
 	{:else if aktiv === 'bestellberichte'}
 		<BestellBerichte />
 	{:else if aktiv === 'statistiken'}

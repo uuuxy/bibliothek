@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"bibliothek/internal/api/tuer"
 	"bibliothek/internal/pdf"
 	"bibliothek/internal/pdftest"
 	"bibliothek/internal/pgtest"
@@ -182,7 +183,7 @@ func TestLernmittelJeFach_ZaehltNurSchulbuecher(t *testing.T) {
 	if alle, err = abfragen.LadeLernmittelTitel(ctx, "", true, repository.LernmittelFilter{}); err != nil {
 		t.Fatal(err)
 	}
-	doc, err := pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(alle), "", "Jahrgang 7", pdf.SchuleInfo{})
+	doc, err := pdf.ErzeugeSchulbuecher(tuer.SchulbuecherAus(alle), "", "Jahrgang 7", pdf.SchuleInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -205,7 +206,7 @@ func TestLernmittelJeFach_ZaehltNurSchulbuecher(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	docOhne, err := pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(nurOhneFach), "ohne Fach", "", pdf.SchuleInfo{})
+	docOhne, err := pdf.ErzeugeSchulbuecher(tuer.SchulbuecherAus(nurOhneFach), "ohne Fach", "", pdf.SchuleInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,7 +219,7 @@ func TestLernmittelJeFach_ZaehltNurSchulbuecher(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	doc, err = pdf.ErzeugeSchulbuecher(schulbuecherFuerPDF(nurMathe), "Mathematik", "", pdf.SchuleInfo{})
+	doc, err = pdf.ErzeugeSchulbuecher(tuer.SchulbuecherAus(nurMathe), "Mathematik", "", pdf.SchuleInfo{})
 	if err != nil {
 		t.Fatal(err)
 	}

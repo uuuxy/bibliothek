@@ -44,7 +44,7 @@ describe('Inhalt der Hilfe', () => {
 			['graduates', 2],
 			['orders', 6],
 			['inventory', 5],
-			['berichte', 6],
+			['berichte', 7],
 			['system-logs', 3],
 			['schuljahr', 5],
 			['systematik', 3],
@@ -261,7 +261,7 @@ describe('Wer findet was in der Hilfe', () => {
 				.flatMap((k) => k.blaetter)
 				.find((x) => x.titel === 'Das Schuljahr: was wann dran ist')
 				?.eintraege.map((e) => e.name);
-		expect(zeilen(admin)?.length).toBe(11);
+		expect(zeilen(admin)?.length).toBe(13);
 		expect(zeilen({ rolle: 'helfer', permissions: ['view_orders'] })).toEqual([
 			'1. November',
 			'Frühjahr'
@@ -404,6 +404,8 @@ describe('Suche in der Hilfe', () => {
 		['Was ist wann dran?', 'Das Schuljahr: was wann dran ist'],
 		['Schuljahresende', 'Das Schuljahr: was wann dran ist'],
 		['Wann drucke ich das Zugangsbuch?', 'Das Schuljahr: was wann dran ist'],
+		['Bestandskartei', 'Schulbuch-Bestand'],
+		['wie viele Schulbücher', 'Schulbuch-Bestand'],
 		['LUSD Spalten', 'LUSD-Datei einlesen'],
 		['zu viele neue Schüler', 'LUSD-Datei einlesen'],
 		['Ausweis verloren', 'Ausweis verloren oder kaputt'],
