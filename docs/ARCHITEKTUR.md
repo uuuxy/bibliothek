@@ -2607,6 +2607,10 @@ Anlass, bei dem gebaut würde. Tritt er ein, kommt der Schritt nach [OFFEN.md](O
 - **Die Sperrprüfung liest aus dem Pool,** während die Ausleihe ihre Transaktion offen hat; bei
   50 Verbindungen ohne Wirkung.
 - **Rate-Limiter** räumen erst ab 5.000 Einträgen.
+- **Eine verspätete Antwort der alten Anmeldung** kann eine neue beenden: Kommt ein 401 zu einer
+  Anfrage von vor dem Abmelden erst nach der nächsten Anmeldung an, steht wieder die Anmeldung da
+  (`meldeSitzungsverlust` in `apiFetch.js` kennt die Anmeldung der Anfrage nicht). Gesehen nur mit
+  künstlich verzögerten Antworten (250 ms). Anlass: eine gemeldete Abmeldung gleich nach dem Anmelden.
 - **Katalogdienste** in einer Anfrage, die die Oberfläche nach 10 s aufgibt (`aus-isbn`,
   „Cover herunterladen“).
 - **Der Medienkatalog lädt die ganze Titelliste** (gekappt bei 50.000), je Sicht eine für
