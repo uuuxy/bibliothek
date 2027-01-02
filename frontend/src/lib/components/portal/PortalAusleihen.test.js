@@ -67,6 +67,18 @@ describe('PortalAusleihen', () => {
 		]);
 	});
 
+	// Beide Angaben schickt der Server mit. Eine Ausleihe an das Kollegium hat keine Frist, und ob die
+	// Bibliothek das Buch sucht, steht in der Akte.
+	it('setzt kein „Überfällig“ und kein „Gesucht“ an die Zeile', async () => {
+		serverLiefert([
+			ausleihe({ rueckgabe_frist: '2026-09-01T00:00:00+02:00' }),
+			ausleihe({ titel: 'Anton', gesucht_seit: '2026-12-15T10:00:00+01:00' })
+		]);
+		render(PortalAusleihen);
+
+		expect(await zeilentexte()).toEqual(['Tschick seit 17.08.2026', 'Anton seit 17.08.2026']);
+	});
+
 	it('zeigt ein Gerät mit seinem Symbol statt eines Covers', async () => {
 		serverLiefert([ausleihe({ titel: 'Tablet 3', ist_geraet: true, isbn: '', cover_url: '' })]);
 		render(PortalAusleihen);

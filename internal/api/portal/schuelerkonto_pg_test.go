@@ -123,6 +123,7 @@ func kontoZeilen(t *testing.T, rec *httptest.ResponseRecorder) (name, klasse str
 			Titel          string    `json:"titel"`
 			IstGeraet      bool      `json:"ist_geraet"`
 			RueckgabeFrist time.Time `json:"rueckgabe_frist"`
+			GesuchtSeit    time.Time `json:"gesucht_seit"`
 
 			Verlaengerbarkeit string `json:"verlaengerbarkeit"`
 			Verlaengerungen   int    `json:"verlaengerungen"`
@@ -144,7 +145,11 @@ func kontoZeilen(t *testing.T, rec *httptest.ResponseRecorder) (name, klasse str
 		t.Fatalf("Schülerkonto = %d, %v", rec.Code, err)
 	}
 	for _, a := range konto.Ausleihen {
-		ausleihen = append(ausleihen, a.Titel+" "+a.BarcodeID)
+		zeile := a.Titel + " " + a.BarcodeID
+		if !a.GesuchtSeit.IsZero() {
+			zeile += " gesucht"
+		}
+		ausleihen = append(ausleihen, zeile)
 	}
 	for _, v := range konto.Vormerkungen {
 		vormerkungen = append(vormerkungen, v.Titel+" "+v.Status)
@@ -162,7 +167,11 @@ func TestSchuelerkonto_AnmeldenSehenVormerkenLoeschen(t *testing.T) {
 	f.legeVerliehenAn(t, "Später fällig", f.mia, jetzt.AddDate(0, 0, 20))
 	eigenes := f.legeVerliehenAn(t, "Bald fällig", f.mia, jetzt.AddDate(0, 0, 2))
 	// Zuletzt ausgeliehen, aber weder zuerst noch zuletzt fällig.
-	f.legeVerliehenAn(t, "Dazwischen fällig", f.mia, jetzt.AddDate(0, 0, 9))
+	gesucht := f.legeVerliehenAn(t, "Dazwischen fällig", f.mia, jetzt.AddDate(0, 0, 9))
+	if _, err := f.pool.Exec(t.Context(), `UPDATE ausleihen SET gesucht_seit = now()
+		WHERE exemplar_id IN (SELECT id FROM buecher_exemplare WHERE titel_id = $1)`, gesucht); err != nil {
+		t.Fatalf("als gesucht melden: %v", err)
+	}
 	zurueck := f.legeVerliehenAn(t, "Schon zurück", f.mia, jetzt.AddDate(0, 0, 1))
 	if _, err := f.pool.Exec(t.Context(), `UPDATE ausleihen SET rueckgabe_am = now()
 		WHERE exemplar_id IN (SELECT id FROM buecher_exemplare WHERE titel_id = $1)`, zurueck); err != nil {
@@ -187,7 +196,7 @@ func TestSchuelerkonto_AnmeldenSehenVormerkenLoeschen(t *testing.T) {
 	if name != "Mia Muster" || klasse != "07A" {
 		t.Errorf("angemeldet ist %q, Klasse %q, erwartet Mia Muster, 07A", name, klasse)
 	}
-	if diff := cmp.Diff([]string{"Bald fällig BC-Bald fällig", "Dazwischen fällig BC-Dazwischen fällig", "Später fällig BC-Später fällig"}, ausleihen); diff != "" {
+	if diff := cmp.Diff([]string{"Bald fällig BC-Bald fällig", "Dazwischen fällig BC-Dazwischen fällig gesucht", "Später fällig BC-Später fällig"}, ausleihen); diff != "" {
 		t.Errorf("Ausleihen (-erwartet +ist):\n%s", diff)
 	}
 	if len(vormerkungen) != 0 {
@@ -298,6 +307,8 @@ func TestSchuelerkonto_Verlaengern(t *testing.T) {
 		{"überfällig", lege("Spät", "", ueberfaellig), ueberfaellig, http.StatusConflict,
 			"Dieses Buch ist überfällig. Bitte bring es in die Bibliothek."},
 		{"gesucht", lege("Gesucht", `UPDATE ausleihen SET gesucht_seit = now() WHERE id = $1`, inZehnTagen), inZehnTagen,
+			http.StatusConflict, "Dieses Buch lässt sich nur an der Theke verlängern"},
+		{"gesucht, Frist vorbei", lege("Gesucht und spät", `UPDATE ausleihen SET gesucht_seit = now() WHERE id = $1`, ueberfaellig), ueberfaellig,
 			http.StatusConflict, "Dieses Buch lässt sich nur an der Theke verlängern"},
 		{"in der Abschlussklasse", lege("Zuletzt", inDieAbschlussklasse, hinterDenFerien), hinterDenFerien,
 			http.StatusConflict, "Vor den Sommerferien geht es nicht länger"},

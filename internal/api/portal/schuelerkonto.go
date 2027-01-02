@@ -84,6 +84,9 @@ type schuelerAusleihe struct {
 	CoverURL       string    `json:"cover_url,omitempty"`
 	IstGeraet      bool      `json:"ist_geraet"`
 	RueckgabeFrist time.Time `json:"rueckgabe_frist"`
+	// GesuchtSeit ist gesetzt, solange die Bibliothek das Buch sucht; die Seite nennt es dann nicht
+	// überfällig.
+	GesuchtSeit *time.Time `json:"gesucht_seit,omitempty"`
 	// Verlaengerbarkeit sagt, ob der Schüler sie selbst verlängern kann, und sonst den Grund. Sie
 	// fehlt, wenn die Einstellung das Verlängern der Theke überlässt.
 	Verlaengerbarkeit service.Verlaengerbarkeit `json:"verlaengerbarkeit,omitempty"`
@@ -94,7 +97,7 @@ type schuelerAusleihe struct {
 func schuelerAusleiheAus(a service.EigeneAusleihe) schuelerAusleihe {
 	return schuelerAusleihe{
 		AusleiheID: a.AusleiheID, BarcodeID: a.BarcodeID, Titel: a.Titel, ISBN: a.ISBN, CoverURL: a.CoverURL,
-		IstGeraet: a.IstGeraet, RueckgabeFrist: a.RueckgabeFrist,
+		IstGeraet: a.IstGeraet, RueckgabeFrist: a.RueckgabeFrist, GesuchtSeit: a.GesuchtSeit,
 		Verlaengerbarkeit: a.Verlaengerbarkeit, Verlaengerungen: a.Verlaengerungen, NochVerlaengerbar: a.NochVerlaengerbar,
 	}
 }

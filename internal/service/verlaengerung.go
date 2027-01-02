@@ -190,9 +190,12 @@ func beurteileVerlaengern(l repository.LaufendeAusleihe, schueler *repository.Le
 	switch {
 	case l.IstLernmittel:
 		a.Verlaengerbarkeit = VerlaengernSchulbuch
+	case l.GesuchtSeit != nil:
+		// Vor der Frist geprüft: Nach seiner Angabe ist das Buch zurück, er kann es nicht noch einmal bringen.
+		a.Verlaengerbarkeit = VerlaengernNurTheke
 	case l.RueckgabeFrist.Before(jetzt):
 		a.Verlaengerbarkeit = VerlaengernUeberfaellig
-	case l.IstGeraet, l.GesuchtSeit != nil, PruefeSperreAmLeser(schueler, false) != nil:
+	case l.IstGeraet, PruefeSperreAmLeser(schueler, false) != nil:
 		a.Verlaengerbarkeit = VerlaengernNurTheke
 	case l.AndererWartet:
 		a.Verlaengerbarkeit = VerlaengernAndererWartet

@@ -98,7 +98,11 @@ describe('Deine Ausleihen: Verlängern', () => {
 			ausleihe('Atlas', 'nur_theke'),
 			ausleihe('Emil', 'schuljahr_ende'),
 			ausleihe('Pippi', 'ueberfaellig', { rueckgabe_frist: '2020-02-03T22:59:59Z' }),
-			ausleihe('Einstellung 0')
+			ausleihe('Einstellung 0'),
+			ausleihe('Lotta', 'nur_theke', {
+				rueckgabe_frist: '2020-02-03T22:59:59Z',
+				gesucht_seit: '2020-02-05T09:00:00Z'
+			})
 		]);
 		expect(zeilen(seite)).toEqual([
 			'Momo Barcode B-Momo · Zurück bis 13.01.2027 · noch 2-mal verlängerbar Verlängern',
@@ -108,7 +112,8 @@ describe('Deine Ausleihen: Verlängern', () => {
 			'Atlas Barcode B-Atlas · Zurück bis 13.01.2027 · nur an der Theke verlängerbar',
 			'Emil Barcode B-Emil · Zurück bis 13.01.2027 · länger geht es vor den Ferien nicht',
 			'Pippi Barcode B-Pippi · Zurück bis 03.02.2020 Überfällig',
-			'Einstellung 0 Barcode B-Einstellung 0 · Zurück bis 13.01.2027'
+			'Einstellung 0 Barcode B-Einstellung 0 · Zurück bis 13.01.2027',
+			'Lotta Barcode B-Lotta · Zurück bis 03.02.2020 · nur an der Theke verlängerbar Gesucht'
 		]);
 		expect(seite.getAllByRole('button', { name: /verlängern$/ })).toHaveLength(1);
 		// Ohne die geschützten Zeichen bräche die Zeile am Handy nach „Barcode“ oder „noch 2-“ um.

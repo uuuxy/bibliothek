@@ -102,6 +102,8 @@ func TestLadeEigeneAusleihen_NenntDenGrund(t *testing.T) {
 	f.aendere(t, `UPDATE ausleihen SET verlaengerungen = 2 WHERE id = $1`, lege("zweimal verlängert", frist))
 	f.aendere(t, `UPDATE ausleihen SET verlaengerungen = 5 WHERE id = $1`, lege("fünfmal an der Theke", frist))
 	f.aendere(t, `UPDATE ausleihen SET gesucht_seit = now() WHERE id = $1`, lege("gesucht", frist))
+	f.aendere(t, `UPDATE ausleihen SET gesucht_seit = now() WHERE id = $1`,
+		lege("gesucht, Frist vorbei", testdaten.FristEnde(2031, time.February, 4)))
 	f.aendere(t, `UPDATE buecher_titel SET ist_lernmittel = true WHERE titel = 'Schulbuch' AND $1 <> ''`, lege("Schulbuch", frist))
 	lege("überfällig", testdaten.FristEnde(2031, time.February, 4))
 	lege("heute fällig", testdaten.FristEnde(2031, time.February, 5))
@@ -124,13 +126,15 @@ func TestLadeEigeneAusleihen_NenntDenGrund(t *testing.T) {
 		"zweimal verlängert":   {VerlaengernHoechstzahl, 0},
 		"fünfmal an der Theke": {VerlaengernHoechstzahl, 0},
 		"gesucht":              {VerlaengernNurTheke, 2},
-		"Tablet":               {VerlaengernNurTheke, 2},
-		"Schulbuch":            {VerlaengernSchulbuch, 2},
-		"überfällig":           {VerlaengernUeberfaellig, 2},
-		"Tom wartet":           {VerlaengernAndererWartet, 2},
-		"Mia wartet selbst":    {VerlaengernMoeglich, 2},
-		"liegt für Tom bereit": {VerlaengernMoeglich, 2},
-		"Gero wartet gesperrt": {VerlaengernMoeglich, 2},
+		// Nach Angabe des Kindes ist es zurück: „Bitte bring es in die Bibliothek“ wäre der falsche Satz.
+		"gesucht, Frist vorbei": {VerlaengernNurTheke, 2},
+		"Tablet":                {VerlaengernNurTheke, 2},
+		"Schulbuch":             {VerlaengernSchulbuch, 2},
+		"überfällig":            {VerlaengernUeberfaellig, 2},
+		"Tom wartet":            {VerlaengernAndererWartet, 2},
+		"Mia wartet selbst":     {VerlaengernMoeglich, 2},
+		"liegt für Tom bereit":  {VerlaengernMoeglich, 2},
+		"Gero wartet gesperrt":  {VerlaengernMoeglich, 2},
 	}
 	if diff := cmp.Diff(erwartet, f.urteile(t, verlaengernJetzt)); diff != "" {
 		t.Errorf("Urteile (-erwartet +ist):\n%s", diff)

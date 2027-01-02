@@ -7,7 +7,7 @@
 	 *
 	 * @typedef {{ ausleihe_id: string, barcode_id?: string, titel: string, isbn?: string,
 	 *   cover_url?: string, ist_geraet: boolean, ausgeliehen_am?: string, rueckgabe_frist?: string,
-	 *   verlaengerbarkeit?: string, verlaengerungen?: number, noch_verlaengerbar?: number }} Ausleihe
+	 *   gesucht_seit?: string, verlaengerbarkeit?: string, verlaengerungen?: number, noch_verlaengerbar?: number }} Ausleihe
 	 * @prop {Ausleihe[]} ausleihen
 	 * @prop {boolean} [mitFrist] - nennt den Barcode und den Tag der Rückgabe statt des Tags der
 	 *   Ausleihe; ohne, weil Ausleihen an das Kollegium keine Frist haben und sich sonst kein
@@ -69,9 +69,19 @@
 		return liste;
 	});
 
-	/** @param {Ausleihe} a */
-	const istZuSpaet = (a) =>
-		mitFrist && istUeberfaellig({ rueckgabe_frist: a.rueckgabe_frist ?? '' });
+	/** Ein gesuchtes Buch ist nach Angabe des Schülers zurück und heißt nicht überfällig, wie auf dem
+	 * Kontoauszug. @param {Ausleihe} a */
+	const stand = (a) => {
+		if (!mitFrist) return undefined;
+		if (a.gesucht_seit)
+			return {
+				text: 'Gesucht',
+				ton: 'warten',
+				tip: `Die Bibliothek sucht es seit ${formatDatum(a.gesucht_seit)}`
+			};
+		if (istUeberfaellig({ rueckgabe_frist: a.rueckgabe_frist ?? '' }))
+			return { text: 'Überfällig', ton: 'fehler' };
+	};
 </script>
 
 <ul class="w-full max-w-3xl divide-y divide-outline-variant">
@@ -97,7 +107,7 @@
 			isbn={ausleihe.isbn}
 			symbol={ausleihe.ist_geraet ? 'devices' : ''}
 			neben={anzahl > 1 ? `${anzahl} Stück · ${angabe}` : angabe}
-			chip={istZuSpaet(ausleihe) ? { text: 'Überfällig', ton: 'fehler' } : undefined}
+			chip={stand(ausleihe)}
 			aktion={laesstSichVerlaengern(ausleihe) ? verlaengern : undefined}
 		/>
 	{/each}
