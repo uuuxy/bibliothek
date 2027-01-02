@@ -42,6 +42,12 @@
 		bleibt = 'dieser';
 	}
 
+	// Wer weitertippt, sucht einen anderen Datensatz; die Wahl gilt dann nicht mehr.
+	function tippen() {
+		anderer = null;
+		s.tippen();
+	}
+
 	const anfrage = erzeugeDialogAnfrage(() => open);
 
 	async function bestaetigen() {
@@ -102,7 +108,7 @@
 					bind:wert={s.suche}
 					platzhalter="Anderen Datensatz nach Name, Klasse oder Ausweisnummer suchen …"
 					etikett="Anderen Datensatz suchen"
-					oninput={s.tippen}
+					oninput={tippen}
 				/>
 				{#if s.fehler}
 					<p role="alert" class="text-body-small-emphasized text-error">{s.fehler}</p>

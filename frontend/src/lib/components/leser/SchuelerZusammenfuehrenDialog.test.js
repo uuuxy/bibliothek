@@ -134,6 +134,23 @@ describe('SchuelerZusammenfuehrenDialog: welcher Datensatz bleibt', () => {
 });
 
 describe('SchuelerZusammenfuehrenDialog: Kandidatensuche', () => {
+	// Wer weitertippt, sucht einen anderen; „Zusammenführen“ nähme sonst weiter den ersten.
+	it('nimmt die Wahl beim Weitertippen zurück und zeigt die neuen Treffer', async () => {
+		vi.mocked(apiFetch)
+			.mockResolvedValueOnce(/** @type {any} */ (antwort([KANDIDAT('k2', 'Neu')])))
+			.mockResolvedValueOnce(/** @type {any} */ (antwort([KANDIDAT('k3', 'Schulz')])));
+		const screen = oeffne();
+		await tippe(screen, 'Neu');
+		await stillhalten();
+		await fireEvent.click(screen.getByRole('button', { name: /Neu/ }));
+		expect(screen.getByText('Welcher Datensatz bleibt?')).toBeTruthy();
+
+		await tippe(screen, 'Schulz');
+		await stillhalten();
+		expect(screen.queryByText('Welcher Datensatz bleibt?')).toBeNull();
+		expect(screen.getByRole('button', { name: /Schulz/ })).toBeTruthy();
+	});
+
 	it('lässt eine späte Antwort auf die ältere Eingabe die Liste nicht mehr überschreiben', async () => {
 		const langsam = offen();
 		const schnell = offen();
