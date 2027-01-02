@@ -15,7 +15,13 @@ vi.mock('../../liveEvents.js', () => ({
 	}
 }));
 
+vi.mock('../../utils/listenDruck.js', async (importOriginal) => ({
+	.../** @type {any} */ (await importOriginal()),
+	druckeListe: vi.fn()
+}));
+
 import { apiFetch } from '../../apiFetch.js';
+import { druckeListe } from '../../utils/listenDruck.js';
 import { uiStore } from '../../stores/uiStore.svelte.js';
 import FuerSchuelerZuruecklegen from './FuerSchuelerZuruecklegen.svelte';
 
@@ -39,6 +45,8 @@ const antwort = (koerper, status = 200) =>
 	/** @type {any} */ ({ ok: status < 400, status, json: async () => koerper });
 const zeilen = () =>
 	screen.queryAllByRole('listitem').map((z) => z.textContent?.replace(/\s+/g, ' ').trim());
+const druckknopf = () =>
+	/** @type {HTMLButtonElement} */ (screen.getByRole('button', { name: 'Liste drucken' }));
 const satz = () =>
 	screen.queryByText('Hol das Buch aus dem Regal und scanne es, dann liegt es für das Kind bereit');
 
@@ -168,6 +176,26 @@ describe('FuerSchuelerZuruecklegen', () => {
 		await bei.action();
 		expect(await screen.findByText('Keine Berechtigung')).toBeTruthy();
 		expect(screen.queryByText(/Mia Muster/)).toBeNull();
+	});
+
+	it('druckt, was die Liste gerade zeigt, und erst, wenn etwas darin steht', async () => {
+		vi.mocked(apiFetch).mockResolvedValue(antwort([]));
+		render(FuerSchuelerZuruecklegen);
+		expect(druckknopf().disabled, 'solange sie lädt').toBe(true);
+		await screen.findByText('Zurzeit gibt es nichts zurückzulegen');
+		expect(druckknopf().disabled, 'eine leere Liste ist kein Blatt').toBe(true);
+
+		vi.mocked(apiFetch).mockResolvedValue(antwort([MIA, { ...TOM, signatur: 'B' }]));
+		await bei.action();
+		await waitFor(() => expect(druckknopf().disabled).toBe(false));
+		await fireEvent.click(druckknopf());
+		expect(druckeListe).toHaveBeenCalledOnce();
+		const { titel, zeilen: gedruckt } = vi.mocked(druckeListe).mock.calls[0][0];
+		expect(titel).toBe('Für Schüler zurücklegen');
+		expect(gedruckt).toEqual([
+			{ zellen: ['A', 'Momo', '', '06B'] },
+			{ zellen: ['B', 'Momo', '', '09C'] }
+		]);
 	});
 
 	it('hört nach dem Verlassen nicht weiter zu', async () => {

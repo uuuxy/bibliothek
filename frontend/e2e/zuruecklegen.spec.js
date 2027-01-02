@@ -7,6 +7,7 @@ import {
 	querySQL,
 	raeumtNachJedemFallAuf,
 	scanneWieScanner,
+	gedruckteListe,
 	uniqueSuffix
 } from './helpers.js';
 
@@ -243,4 +244,33 @@ test('Scan auf der Seite „Anfragen“: Das Buch liegt bereit, ohne Seitenwechs
 	await expect(page.getByText('Für Mia liegt im Abholfach bereit')).toBeVisible();
 	await scanneWieScanner(page, buch(1));
 	await expect.poll(() => verliehenAn(buch(1))).toBe(mia);
+});
+
+test('Liste drucken: fürs Regal nach Signatur, mit der Klasse statt dem Namen', async ({
+	page
+}) => {
+	const [aelter, neuer] = [legeAn(1), legeAn(1)];
+	seedSQL(`
+		UPDATE buecher_titel SET signatur = 'E2E ZA' WHERE id = '${neuer.titelId}';
+		INSERT INTO vormerkungen (titel_id, schueler_id, erstellt_am)
+		SELECT v.titel::uuid, l.id, now() - v.alter::interval
+		FROM (VALUES ('${aelter.titelId}', '${aelter.mia}', '2 days'), ('${neuer.titelId}', '${neuer.ben}', '1 day')) v (titel, ausweis, alter)
+		JOIN leser l ON l.barcode_id = v.ausweis;
+	`);
+	await uiLogin(page);
+	await menuepunkt(page, 'Anfragen').click();
+	const eigene = page.locator('#hauptinhalt li').filter({ hasText: 'E2E Zurücklegen' });
+	await expect(eigene, 'am Bildschirm die älteste zuerst').toHaveText([
+		new RegExp(aelter.titel),
+		new RegExp(neuer.titel)
+	]);
+
+	const liste = await gedruckteListe(page, page.getByRole('button', { name: 'Liste drucken' }));
+	expect(liste.titel).toBe('Für Schüler zurücklegen');
+	const auf = liste.zeilen.flatMap((z) => ('zellen' in z ? [z.zellen] : []));
+	expect(auf.filter((z) => z[0].startsWith('E2E Z'))).toEqual([
+		['E2E ZA', neuer.titel, '', '07B'],
+		['E2E ZL', aelter.titel, '', '07A']
+	]);
+	expect(JSON.stringify(liste), 'kein Name').not.toContain('Zurueck');
 });

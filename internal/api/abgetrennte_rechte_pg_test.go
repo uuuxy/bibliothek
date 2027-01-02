@@ -175,6 +175,15 @@ func TestAbgetrennteRechte_VerlangenIhrRecht(t *testing.T) {
 			t.Errorf("mit %s: GET /api/exemplare/standorte = %d %s, erwartet %d", recht, rec.Code, rec.Body.String(), erwartet)
 		}
 	}
+	// Die Liste „Für Schüler zurücklegen“ druckt, wer sie sieht. Der leere Rumpf scheitert erst hinter dem Recht.
+	for recht, erwartet := range map[string]int{
+		"manage_vormerkungen": http.StatusBadRequest, "perform_actions": http.StatusForbidden,
+	} {
+		tuertest.SetzeGenauEinRecht(t, pool, &srv.Rechte, recht)
+		if rec := rufe(http.MethodPost, "/api/print/liste", ""); rec.Code != erwartet {
+			t.Errorf("mit %s: POST /api/print/liste = %d %s, erwartet %d", recht, rec.Code, rec.Body.String(), erwartet)
+		}
+	}
 	// Ein Speichern über Felder beider Rechte verlangt beide.
 	for _, recht := range []string{"manage_school_settings", "manage_settings"} {
 		tuertest.SetzeGenauEinRecht(t, pool, &srv.Rechte, recht)

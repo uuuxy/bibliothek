@@ -1,6 +1,7 @@
 // utils/listenDruck.js
 // Druckt eine Liste oder Zettel, wie die Seite sie zeigt: Ausleiher eines Titels, Mahnliste,
-// Fehlbestand einer Inventur, Bücherliste, Fächer der Statistik, Klassensätze und Meldungen.
+// Fehlbestand einer Inventur, Bücherliste, Fächer der Statistik, Reservierungen, Klassensätze und
+// Meldungen.
 //
 // Die Seite liefert Überschrift, Spalten und Zeilen; das Blatt setzt der Server
 // (internal/pdf/liste.go), damit es Kopf, Schrift und Fußzeile mit allen anderen teilt.

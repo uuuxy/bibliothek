@@ -8,6 +8,7 @@
 2. Scanne es, ohne die Seite zu wechseln.
 3. Im Fenster steht, für wen es ist. Leg es ins Abholfach und klick auf „Verstanden“.
 - Verfügbar: So viele stehen dafür im Regal, etwa „9 verfügbar“.
+- Liste drucken: Zum Mitnehmen ans Regal, nach Signatur geordnet, mit Kästchen zum Abhaken. Statt des Namens steht die Klasse darauf. Scanne die Bücher danach hier.
 ! Das Buch ist nicht gebucht: Das Fenster vom Buch davor war noch offen. Klick auf „Verstanden“ und scanne das Buch noch einmal.
 ! Dieses Buchexemplar ist aktuell nicht ausgeliehen: Auf dieses Buch wartet niemand. Sieh nach, ob es der Titel aus der Liste ist.
 ! Du findest das Buch nicht: Setz das Exemplar in der Buchakte auf „Verloren“ (Kapitel Medienkatalog, „Buchakte: Status ändern“). Die Reservierung bleibt, und das Kind bekommt das nächste, das zurückkommt.

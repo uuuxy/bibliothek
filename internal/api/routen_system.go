@@ -74,10 +74,10 @@ func (s *Server) registriereSystemRouten(mux *http.ServeMux, protokollAbfragen *
 	mux.Handle("POST /api/admin/mahnungen/bulk-print", s.verlangeRecht("send_dunning")(s.mahnwesen().MahnbriefeDrucken()))
 	mux.Handle("GET /api/print/kontoauszug/{schueler_id}", s.verlangeRecht("view_students")(s.leser().KontoauszugPDF()))
 	// Eine Liste, wie eine Seite sie zeigt: Medienkatalog (view_books), Ausleiher eines Titels
-	// (view_students), Mahnwesen, Statistik, Fehlbestand der Inventur, Klassensätze und Meldungen. Das
-	// Recht der Seite genügt; aus der Datenbank kommt nur der Kopf der Schule. Zettel für
-	// zurückgelegte Stapel drucken nur die beiden letzten.
-	mux.Handle("POST /api/print/liste", s.verlangeRecht("view_books", "view_students", "view_dunning", "view_stats", "manage_inventory", "handle_requests", "handle_reports")(s.druck().Liste()))
+	// (view_students), Mahnwesen, Statistik, Fehlbestand der Inventur, Reservierungen der Schüler,
+	// Klassensätze und Meldungen. Das Recht der Seite genügt; aus der Datenbank kommt nur der Kopf der
+	// Schule. Zettel für zurückgelegte Stapel drucken nur die beiden letzten.
+	mux.Handle("POST /api/print/liste", s.verlangeRecht("view_books", "view_students", "view_dunning", "view_stats", "manage_inventory", "manage_vormerkungen", "handle_requests", "handle_reports")(s.druck().Liste()))
 	mux.Handle("GET /api/print/jahresstatistik", s.verlangeRecht("view_stats")(s.system().JahresstatistikPDF()))
 	mux.Handle("POST /api/print/zettel", s.verlangeRecht("handle_requests", "handle_reports")(s.druck().Zettel()))
 
