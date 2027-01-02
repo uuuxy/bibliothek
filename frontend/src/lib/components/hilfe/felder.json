@@ -2641,42 +2641,42 @@
 		"bild": {
 			"name": "k-statistik",
 			"b": 1114,
-			"h": 681
+			"h": 701
 		},
 		"stellen": {
 			"Gesamt, Bibliothek, Lernmittel": {
 				"x": 40.84,
-				"y": 9.1,
+				"y": 8.85,
 				"b": 33.38,
-				"h": 4.99,
+				"h": 4.85,
 				"ecke": "rechts"
 			},
 			"Jahresstatistik drucken": {
 				"x": 76.46,
-				"y": 8.95,
+				"y": 8.71,
 				"b": 21.47,
-				"h": 5.28,
+				"h": 5.14,
 				"ecke": "rechts"
 			},
 			"Aktivität pro Monat": {
 				"x": 3.95,
-				"y": 42.75,
+				"y": 44.33,
 				"b": 12.56,
-				"h": 3.52,
+				"h": 3.43,
 				"ecke": "rechts"
 			},
 			"Überfällige Ausleihen": {
 				"x": 68.82,
-				"y": 42.75,
+				"y": 44.33,
 				"b": 27.23,
-				"h": 3.52,
+				"h": 3.43,
 				"ecke": "rechts"
 			},
 			"Alle, Schuljahr, Monat": {
 				"x": 9.94,
-				"y": 92.81,
+				"y": 93,
 				"b": 31.94,
-				"h": 4.99,
+				"h": 4.85,
 				"ecke": "rechts"
 			}
 		}
