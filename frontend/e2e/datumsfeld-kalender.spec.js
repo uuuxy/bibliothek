@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, gehZu, einstellungsKategorie } from './helpers.js';
+import {
+	uiLogin,
+	gehZu,
+	einstellungsKategorie,
+	raeumtNachJedemFallAuf,
+	scanneWieScanner,
+	seedSQL,
+	uniqueSuffix
+} from './helpers.js';
 
 // Das Datumsfeld nach M3 (Docked date picker) im echten Browser, auf der Seite „Leser anlegen“:
 // Was die Komponententests in jsdom nicht sehen, ist die Lage (der Kalender steht mit
@@ -106,4 +114,40 @@ test('Datumsfeld auf der Seite: Ein Klick auf freie Fläche über dem Inhalt sch
 	const { x, y } = /** @type {{ x: number, y: number }} */ (punkt);
 	await page.mouse.click(x, y);
 	await expect(kalender).toHaveCount(0);
+});
+
+const angelegt = raeumtNachJedemFallAuf(test);
+
+// Klappt er nach oben auf, reicht der Kalender bis an den Fensterrand. Dort steht an der Theke die
+// Suche und lag über Monat und Jahr.
+test('An der Theke liegt der Kalender der Rückgabefrist über der Suche', async ({ page }) => {
+	const s = uniqueSuffix();
+	const ausweis = `S-KAL-${s}`;
+	const titel = [1, 2, 3].map((n) => `E2E-Kalender-${s}-${n}`);
+	angelegt.titel.push(...titel);
+	const id = crypto.randomUUID();
+	angelegt.leser.push(id);
+	seedSQL(`
+		INSERT INTO leser (id, barcode_id, vorname, nachname, klasse, art, abgaenger_jahr)
+			VALUES ('${id}', '${ausweis}', 'Kim', 'Kalender${s}', '08a', 'schueler',
+				EXTRACT(YEAR FROM CURRENT_DATE)::int + 3);
+		WITH t AS (INSERT INTO buecher_titel (titel) VALUES ('${titel.join("'), ('")}') RETURNING id, titel),
+		     e AS (INSERT INTO buecher_exemplare (titel_id, barcode_id)
+		           SELECT id, 'B-KAL-' || right(titel, 1) || '-${s}' FROM t RETURNING id)
+		INSERT INTO ausleihen (exemplar_id, schueler_id, rueckgabe_frist)
+			SELECT id, '${id}', CURRENT_DATE + 20 FROM e;
+	`);
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await uiLogin(page);
+	await scanneWieScanner(page, ausweis);
+	await page.getByRole('button', { name: 'Rückgabedatum bearbeiten' }).nth(1).click();
+	await page.getByRole('button', { name: 'Kalender öffnen' }).click();
+	const kalender = page.getByRole('dialog', { name: 'Datum wählen' });
+	const oben = (await kalender.boundingBox())?.y ?? -1;
+	expect(oben, 'Der Kalender reicht in dieser Lage nicht bis unter die Suche').toBeLessThan(40);
+
+	const monat = kalender.getByRole('grid');
+	const vorher = await monat.getAttribute('aria-label');
+	await kalender.getByRole('button', { name: 'Nächster Monat' }).click({ timeout: 3000 });
+	await expect(monat).not.toHaveAttribute('aria-label', vorher ?? '');
 });

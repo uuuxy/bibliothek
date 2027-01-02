@@ -1,10 +1,8 @@
 <!--
   @component Kalender
-  Der aufgeklappte Kalender des Datumsfelds, M3 Docked date picker: Monat und Jahr je mit Pfeilen
-  und Menü, darunter die Tage, unten Abbrechen und OK. Rollen und Tastatur wie in Googles Angular
-  Material (datepicker): ein Dialog mit einem Raster (role="grid", aus <div>, weil Tabellen hier
-  aus ui/Tabelle kommen); Pfeile, Pos1, Ende, Bild auf und ab, mit Umschalt oder Alt ein Jahr.
-  Enter übernimmt den Tag, M3 (Date pickers): „Closes the calendar and saves the selected date“.
+  Der Kalender des Datumsfelds (M3 Docked date picker), Rollen und Tastatur wie in Googles Angular
+  Material: ein Dialog mit einem Raster aus <div>, weil Tabellen hier aus ui/Tabelle kommen. Er steht
+  in der obersten Ebene des Browsers (popover), sonst läge er an der Theke unter der stehenden Suche.
 -->
 <script>
 	import { onMount, tick, untrack } from 'svelte';
@@ -125,8 +123,10 @@
 	role="dialog"
 	aria-label="Datum wählen"
 	tabindex="-1"
+	popover={'showPopover' in HTMLElement.prototype ? 'manual' : undefined}
+	{@attach (el) => el.showPopover?.()}
 	style="position:fixed; left:{box.left}px; top:{box.top}px; z-index:60;"
-	class="w-90 rounded-2xl bg-surface-container-high shadow-level3"
+	class="w-90 overflow-visible rounded-2xl bg-surface-container-high text-on-surface shadow-level3"
 	onkeydown={dialogTaste}
 	onfocusout={(e) => {
 		const nach = /** @type {Node | null} */ (e.relatedTarget);

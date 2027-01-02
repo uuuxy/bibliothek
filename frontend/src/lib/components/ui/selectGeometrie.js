@@ -26,7 +26,7 @@ export function berechneBox(ausloeser, anzahl, mitLinie = false) {
 
 /**
  * Wo eine Fläche der Höhe hoehe am Auslöser aufgeht. Mit breite (der Kalender ist breiter als
- * sein Feld) bleibt sie auch rechts im Fenster.
+ * sein Feld) bleibt sie auch rechts im Fenster; ist das Fenster kaum breiter als sie, steht sie mittig.
  * @param {HTMLElement} ausloeser
  * @param {number} hoehe
  * @param {number} [breite]
@@ -41,9 +41,10 @@ export function lageUnter(ausloeser, hoehe, breite) {
 	// Passt sie auf keiner Seite, rückt sie ins Fenster und deckt das Feld zum Teil, wie das
 	// Menü (menueGeometrie.js); sonst lägen die letzten Einträge unter dem Fensterrand.
 	const unten = Math.min(r.bottom + 4, Math.max(8, window.innerHeight - hoehe - 8));
+	const frei = window.innerWidth - (breite ?? 0);
 	return {
 		left:
-			breite === undefined ? r.left : Math.max(8, Math.min(r.left, window.innerWidth - breite - 8)),
+			breite === undefined ? r.left : Math.max(Math.min(8, frei / 2), Math.min(r.left, frei - 8)),
 		top: nachOben ? Math.max(8, r.top - hoehe - 4) : unten,
 		breite: breite ?? r.width
 	};
