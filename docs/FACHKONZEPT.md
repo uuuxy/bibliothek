@@ -61,7 +61,9 @@ Medienkatalog, im Bücherstapel, in der Theken-Auskunft, in der Inventur und im 
 (`service.KandidatenZurNummer`, immer als letzter Versuch, damit jeder Scan bucht wie ohne sie). Tragen zwei
 Exemplare dieselbe, etwa aus zwei Bibliotheken, wählt an der Theke ein Mensch; die Theken-Auskunft zeigt
 beide, und die übrigen Felder finden keins. Von Hand lässt sie sich keinem zweiten Exemplar geben (409);
-ist ein Exemplar unter der kurzen Nummer selbst gespeichert, gilt das auch für ihren Strichcode.
+ist ein Exemplar unter der kurzen Nummer selbst gespeichert, gilt das auch für ihren Strichcode. Zwei
+verschiedene Strichcodes mit derselben gedruckten Nummer nimmt die Buchakte an: Der Scan trifft jedes
+Buch für sich.
 
 **Ablauflogik:**
 
