@@ -354,8 +354,8 @@ Forderung bezahlt oder storniert buchen, danach löscht das System von selbst (�
   ohne Eigentumsangabe stehen im Zugangsbuch unter „ohne Zuordnung“, weil nicht belegt ist, aus
   welchem Geld sie bezahlt wurden (§13).
 - Der **Schulbuch-Bestand** gilt für den Tag, an dem man ihn öffnet; einen früheren Stand gibt es nicht.
-  Gedruckt wird er zum 15.3. und 15.9. Die Aussonderungen darunter beginnen mit dem Halbjahr zum
-  nächsten Stichtag, nach einem verspäteten Ausdruck fehlt also nichts (§13).
+  Gedruckt wird er am 15.3. und 15.9. oder kurz danach. Die Aussonderungen darunter beginnen mit dem
+  Halbjahr zum nächsten Stichtag, nach einem verspäteten Ausdruck fehlt also nichts (§13).
 - Die **Bestellberichte** stehen in Blöcken je Topf mit eigener Summe und der Gesamtsumme darunter.
   Mit Preisen nennt jede Zeile Einzelpreis, Nachlass und den Betrag danach; zusammen ergeben die
   Zeilen die Summe der Bestellung. Ohne Preise im Bestellwesen zählen die Blätter Exemplare statt

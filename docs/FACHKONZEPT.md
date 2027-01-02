@@ -1476,12 +1476,13 @@ Das System bietet umfassende Werkzeuge zur Pflege des Buchkatalogs:
   auch gelöschte, ohne Trennung nach Topf; ob ein gelöschtes eines war, trägt seine Zeile
   (`geloeschte_exemplare.ist_lernmittel`, ohne diese Angabe der Topf des Landes). Sie beginnen mit dem
   Halbjahr zum nächstgelegenen Stichtag (`schulzeit.NachweisBeginn`): Wer erst nach dem 15.3. druckt,
-  bekommt das vergangene Halbjahr mit, nicht nur die Tage seither. Einen Zeitraum wählt hier niemand;
-  für andere gibt es das Abgangsbuch, und nur dort steht die Zahl der Abgänge ohne Datum: Seit das
-  Programm das Datum selbst setzt, kommt keiner mehr dazu. Das Blatt trägt keine Titelbilder, es ist ein
-  Nachweis zum Abheften. Recht `view_stock_books`. Belegt: `internal/api/katalog/schulbuchbestand_tuer_pg_test.go`,
-  `internal/pdf/schulbuchbestand_test.go`, `internal/pkg/schulzeit/halbjahr_test.go`,
-  `frontend/e2e/schulbuch-bestand.spec.js`.
+  bekommt das vergangene Halbjahr mit, nicht nur die Tage seither; wer davor druckt, dem fehlen die
+  Tage bis zum Stichtag, deshalb nennt die Hilfe den Tag selbst oder danach. Einen Zeitraum wählt hier
+  niemand; für andere gibt es das Abgangsbuch, und nur dort steht die Zahl der Abgänge ohne Datum:
+  Seit das Programm das Datum selbst setzt, kommt keiner mehr dazu. Das Blatt trägt keine Titelbilder,
+  es ist ein Nachweis zum Abheften. Recht `view_stock_books`. Belegt:
+  `internal/api/katalog/schulbuchbestand_tuer_pg_test.go`, `internal/pdf/schulbuchbestand_test.go`,
+  `internal/pkg/schulzeit/halbjahr_test.go`, `frontend/e2e/schulbuch-bestand.spec.js`.
 
 ---
 
