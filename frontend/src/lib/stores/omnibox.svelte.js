@@ -20,10 +20,7 @@ import { erzeugeOmniboxEingabe } from './omniboxEingabe.svelte.js';
 
 // Meldungen gehen an die gemeinsamen snackbars (SnackbarAnzeige.svelte): kein zweiter Meldungsweg.
 // Auf Modulebene, weil sie nichts aus dem Store einfängt (sonarjs S7721).
-/**
- * @param {string} message
- * @param {import('./snackbars.svelte.js').ToastTyp} [type='success']
- */
+/** @param {string} message @param {import('./snackbars.svelte.js').ToastTyp} [type='success'] */
 function melde(message, type = 'success') {
 	snackbars.addToast(message, type);
 }
@@ -45,20 +42,15 @@ export function erzeugeOmniboxStore() {
 	// Was für den geladenen Leser im Abholfach liegt. Jeder Scan, der einen Leser lädt, überschreibt
 	// es (?? []), sonst bliebe der Hinweis des vorigen stehen; die Ausleihe eines Titels nimmt ihn weg.
 	let abholbereit = $state(/** @type {{titel: string, bereitgestellt_bis?: string}[]} */ ([]));
-	/**
-	 * Geräte-Scan mit Zubehör: Der Server unterbricht mit type=geraet_check und
-	 * wartet auf die Bestätigung der Checkliste. Hier liegt die Anfrage, bis der
-	 * Dialog bestätigt (erneuter Versand mit confirmed_checklist) oder abbricht.
-	 * overrideBlock: Der Scan war schon ein Übergehen (Sperr-Dialog) — die Bestätigung
-	 * schickt es mit, sonst hielte die Sperre den zweiten Versand wieder auf.
-	 * @type {{query: string, geraet: any, overrideBlock: boolean} | null}
-	 */
+	// Geräte-Scan mit Zubehör: Der Server unterbricht mit type=geraet_check und wartet auf die
+	// Checkliste. Hier liegt die Anfrage, bis der Dialog bestätigt (erneuter Versand mit
+	// confirmed_checklist) oder abbricht. overrideBlock: Der Scan war schon ein Übergehen
+	// (Sperr-Dialog); ohne es hielte die Sperre den zweiten Versand wieder auf.
+	/** @type {{query: string, geraet: any, overrideBlock: boolean} | null} */
 	let prueflisteAnfrage = $state(null);
-	/**
-	 * Der Sperr-Dialog. art ist das Merkmal X-Sperre: „uebergehbar" (Hinweis — einmalig
-	 * übergehen) oder „leser" (Sperre am Leser — aufheben).
-	 * @type {{message: string, query: string, art: 'uebergehbar' | 'leser'} | null}
-	 */
+	// Der Sperr-Dialog. art ist das Merkmal X-Sperre: „uebergehbar" (Hinweis — einmalig
+	// übergehen) oder „leser" (Sperre am Leser — aufheben).
+	/** @type {{message: string, query: string, art: 'uebergehbar' | 'leser'} | null} */
 	let sperrHinweis = $state(null);
 	// Eine Rückfrage, die ein Mensch beantwortet: Sperre, Vormerkung, Zubehör.
 	const rueckfrageOffen = () => !!(sperrHinweis || vormerkungHinweis || prueflisteAnfrage);
@@ -73,6 +65,12 @@ export function erzeugeOmniboxStore() {
 		melde
 	});
 
+	// Ein anderer Leser oder keiner: Die Rückfrage zum vorigen gäbe dessen Buch sonst dem neuen.
+	function vergissVorigen() {
+		hinweise.leereZuBuechern();
+		sperrHinweis = prueflisteAnfrage = null;
+	}
+
 	// Nimmt einen Titel aus dem Hinweis zum Abholfach: nach seiner Ausleihe (omniboxAntwort) und
 	// nach dem Löschen seiner Vormerkung (utils/vormerkungLoeschen.js, OmniboxThekeHinweise).
 	/** @param {string} titel */
@@ -86,7 +84,7 @@ export function erzeugeOmniboxStore() {
 		ladeLeser: (leser, fach) => {
 			schnellrueckgabe = false;
 			if (leser?.id !== aktiverLeser?.id) {
-				hinweise.leereZuBuechern();
+				vergissVorigen();
 				// Wird nur der gemerkte Ausweis aufgelöst, bleibt es dasselbe Konto.
 				if (!ohneNetz.offlineAusweis) rueckmeldung.streicheVorDemScan(!!aktiverLeser?.id);
 			}
@@ -108,7 +106,7 @@ export function erzeugeOmniboxStore() {
 		beendeSchnellrueckgabe: () => (schnellrueckgabe = false),
 		entferneLeser: () => {
 			aktiverLeser = null;
-			hinweise.leereZuBuechern();
+			vergissVorigen();
 		},
 		streicheVorDemScan: rueckmeldung.streicheVorDemScan,
 		leuchteBildschirm,
@@ -281,7 +279,7 @@ export function erzeugeOmniboxStore() {
 		set aktiverLeser(v) {
 			verwirfWartende();
 			if (v) schnellrueckgabe = false;
-			if (v?.id !== aktiverLeser?.id) hinweise.leereZuBuechern();
+			if (v?.id !== aktiverLeser?.id) vergissVorigen();
 			aktiverLeser = v;
 		},
 		get schnellrueckgabe() {

@@ -25,7 +25,7 @@ const BESTAND = {
 	'src/lib/stores/leerlaufSperre.svelte.js': 377,
 	'src/lib/stores/mahnwesen.svelte.js': 210,
 	'src/lib/stores/offlineSync.svelte.js': 226,
-	'src/lib/stores/omnibox.svelte.js': 363,
+	'src/lib/stores/omnibox.svelte.js': 361,
 	'src/lib/components/leserakte/useLeserakte.svelte.js': 283
 };
 

@@ -65,6 +65,26 @@ function scanne(store, data, scan) {
 beforeEach(() => vi.clearAllMocks());
 
 describe('Theke: ein Leser wird geladen', () => {
+	// „Sperre aufheben“, „Einmalig ignorieren“ und „Alles vollständig“ gehen an den Leser, der dasteht.
+	// Die Rückfrage zum vorigen gäbe dessen Buch sonst dem neuen.
+	it.each([
+		['Rückfrage zur Sperre', 'sperrHinweis', { message: 'Gesperrt', query: 'B-1', art: 'leser' }],
+		['Zubehörliste', 'prueflisteAnfrage', { query: 'G-1', geraet: {}, overrideBlock: false }]
+	])('schließt die %s des vorigen', async (_name, feld, rueckfrage) => {
+		const store = /** @type {any} */ (neuerStore(IDA));
+		store[feld] = rueckfrage;
+		await scanne(store, { type: 'student', student: OLE }, 'A-2');
+		expect(store.aktiverLeser.id).toBe(OLE.id);
+		expect(store[feld]).toBeNull();
+	});
+
+	it('schließt sie auch, wenn die Akte des vorigen zugeht', () => {
+		const store = neuerStore(IDA);
+		store.sperrHinweis = { message: 'Gesperrt', query: 'B-1', art: 'uebergehbar' };
+		store.aktiverLeser = null;
+		expect(store.sperrHinweis).toBeNull();
+	});
+
 	it('zeigt den Leser und sein Abholfach, blitzt grün und gibt den Ton', async () => {
 		const store = neuerStore();
 
