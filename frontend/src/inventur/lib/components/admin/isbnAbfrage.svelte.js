@@ -114,17 +114,17 @@ export function erzeugeIsbnAbfrage(maske, dnbVorschlag) {
 	}
 
 	/**
-	 * Fragt zu der ISBN, die beim Beginn im Formular steht. Ändert sie sich unterwegs, endet
-	 * der Durchlauf ohne Angaben; der Ablauf fragt dann mit der neuen.
+	 * Fragt zu der ISBN, die beim Beginn im Formular steht. Ändert sie sich unterwegs, endet der
+	 * Durchlauf ohne Frage und ohne Angaben; der Ablauf fragt dann mit der neuen.
 	 * @param {any} formular
 	 * @returns {Promise<boolean>} ob die Maske nach einem vorhandenen Titel gefragt hat
 	 */
 	async function durchlauf(formular) {
 		const isbn = formular.isbn;
 		if (formular !== uebernommenIn || isbn !== uebernommenZu) nimmZurueck(formular);
-		if (!formular.id && (await frageWennVergeben(isbn, () => maske() === formular))) return true;
-		const gilt = maske() === formular && formular.isbn === isbn;
-		if (gilt && (aufWunsch || !formular.title)) await holeAngaben(formular);
+		const gilt = () => maske() === formular && formular.isbn === isbn;
+		if (!formular.id && (await frageWennVergeben(isbn, gilt))) return true;
+		if (gilt() && (aufWunsch || !formular.title)) await holeAngaben(formular);
 		return false;
 	}
 

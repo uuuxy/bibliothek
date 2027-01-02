@@ -89,18 +89,19 @@ export async function speichereMitFrage(formular, nochOffen) {
  * nicht erst beim Speichern, wenn alles eingetragen ist. Lässt sich der Katalog nicht fragen,
  * geht es mit einer Meldung weiter; das Speichern prüft dieselbe Regel noch einmal.
  * @param {string} isbn
- * @param {() => boolean} nochOffen ob die Maske noch offen ist; sonst fragt und meldet sie nichts
+ * @param {() => boolean} gilt ob die Maske noch offen ist und diese ISBN trägt; sonst fragt und
+ *   meldet sie nichts
  * @returns {Promise<boolean>} ob die Maske gefragt hat
  */
-export async function frageWennVergeben(isbn, nochOffen) {
+export async function frageWennVergeben(isbn, gilt) {
 	let treffer;
 	try {
 		treffer = await vorhandenerTitel(isbn);
 	} catch {
-		if (nochOffen()) melde('Ob es diese ISBN schon gibt, ließ sich nicht prüfen', 'warning');
+		if (gilt()) melde('Ob es diese ISBN schon gibt, ließ sich nicht prüfen', 'warning');
 		return false;
 	}
-	if (!treffer || !nochOffen()) return false;
+	if (!treffer || !gilt()) return false;
 	await frageVorhandenenOeffnen(treffer.meldung, treffer.vorhanden);
 	return true;
 }

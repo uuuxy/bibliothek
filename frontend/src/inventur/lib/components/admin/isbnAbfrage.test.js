@@ -278,6 +278,31 @@ describe('isbnAbfrage: Eingaben, während die Abfrage läuft', () => {
 		expect(abfragenZu(B)).toBe(1);
 	});
 
+	// Ihr Fenster ginge mitten im Scan auf: Sein Enter drückte „Abbrechen“, und im Feld bliebe der Anfang
+	// der zweiten Nummer.
+	it('fragt nicht mehr nach dem vorhandenen Titel zur ersten ISBN', async () => {
+		/** @type {(antwort: any) => void} */
+		let gib = () => {};
+		const sonst = /** @type {any} */ (vi.mocked(apiFetch).getMockImplementation());
+		vi.mocked(apiFetch).mockImplementation((url) =>
+			String(url).includes(`vorhanden?isbn=${A}`) ? new Promise((ja) => (gib = ja)) : sonst(url)
+		);
+		const formular = neueMaske();
+		const abfrage = erzeugeIsbnAbfrage(
+			() => formular,
+			() => undefined
+		);
+
+		const lauf = abfrage.nachschlagen(false);
+		await vi.waitFor(() => expect(apiFetch).toHaveBeenCalled());
+		formular.isbn = B;
+		gib(antwort(200, { vorhanden: { id: 't1', title: 'Buch A' }, meldung: 'Gibt es schon.' }));
+		await lauf;
+
+		expect(bestaetigen).not.toHaveBeenCalled();
+		expect(formular).toMatchObject({ isbn: B, title: 'Buch B' });
+	});
+
 	it('eine geleerte ISBN bekommt die Angaben nicht', async () => {
 		const gibFrei = haltAn();
 		const formular = neueMaske();
