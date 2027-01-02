@@ -63,25 +63,36 @@ func TestListe_SetztJedeSpalteNachIhrerArt(t *testing.T) {
 
 // Eine Zwischenüberschrift am Fuß einer Seite gehörte sonst scheinbar zu nichts.
 func TestListe_GruppeStehtBeiIhrerErstenZeile(t *testing.T) {
-	umgebrochen := 0
-	for davor := range 45 {
-		l := Liste{Titel: "Probe", Spalten: []ListenSpalte{{Kopf: "Titel"}}}
-		for i := range davor {
-			l.Zeilen = append(l.Zeilen, ListenZeile{Zellen: []string{fmt.Sprintf("davor %d", i)}})
+	for _, erste := range []string{"Tintenherz", "Tintenherz\n1. Auflage\n2. Auflage\n3. Auflage"} {
+		umgebrochen := 0
+		for davor := range 45 {
+			l := Liste{Titel: "Probe", Spalten: []ListenSpalte{{Kopf: "Titel"}}}
+			for i := range davor {
+				l.Zeilen = append(l.Zeilen, ListenZeile{Zellen: []string{fmt.Sprintf("davor %d", i)}})
+			}
+			l.Zeilen = append(l.Zeilen, ListenZeile{Gruppe: "Regal Physik"}, ListenZeile{Zellen: []string{erste}})
+			_, seiten := druckeListe(t, l)
+			letzte := seiten[len(seiten)-1]
+			gruppe, da := letzte.finde("Regal Physik")
+			if !da || gruppe.y > letzte.mussStehen(t, "Tintenherz").y {
+				t.Errorf("nach %d Zeilen steht die Gruppe nicht über ihrer ersten Zeile %q", davor, erste)
+			}
+			if _, da := letzte.finde("davor "); !da && davor > 0 {
+				umgebrochen++
+			}
 		}
-		l.Zeilen = append(l.Zeilen, ListenZeile{Gruppe: "Regal Physik"}, ListenZeile{Zellen: []string{"Tintenherz"}})
-		_, seiten := druckeListe(t, l)
-		letzte := seiten[len(seiten)-1]
-		if gruppe := letzte.mussStehen(t, "Regal Physik"); gruppe.y > letzte.mussStehen(t, "Tintenherz").y {
-			t.Errorf("nach %d Zeilen steht die Gruppe unter ihrer ersten Zeile", davor)
-		}
-		if _, da := letzte.finde("davor "); !da && davor > 0 {
-			umgebrochen++
+		if umgebrochen == 0 {
+			t.Errorf("mit %q stand die Gruppe nie am Fuß einer Seite: Die Probe prüft nichts", erste)
 		}
 	}
-	if umgebrochen == 0 {
-		t.Error("die Gruppe stand nie am Fuß einer Seite: Die Probe prüft nichts")
-	}
+}
+
+// Eine Zeile, die auf keine Seite passt, beginnt gleich unter ihrer Zwischenüberschrift.
+func TestListe_GruppeVorEinerZeileUeberMehrereSeiten(t *testing.T) {
+	_, seiten := druckeListe(t, Liste{Titel: "Probe", Spalten: []ListenSpalte{{Kopf: "Titel"}}, Zeilen: []ListenZeile{
+		{Gruppe: "Regal Physik"}, {Zellen: []string{"Tintenherz" + strings.Repeat("\nAuflage", 90)}}}})
+	seiten[0].mussStehen(t, "Regal Physik")
+	seiten[0].mussStehen(t, "Tintenherz")
 }
 
 func TestListe_HebtSummeUndKennzahlHervor(t *testing.T) {

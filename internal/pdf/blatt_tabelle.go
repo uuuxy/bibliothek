@@ -275,10 +275,10 @@ func (t tabelle) zeichneStueck(p *gofpdf.Fpdf, tr func(string) string, zellen []
 }
 
 // zeichneGruppe setzt eine Zwischenüberschrift zwischen zwei Zeilen. Sie steht nie allein am Fuß einer
-// Seite.
-func (t tabelle) zeichneGruppe(p *gofpdf.Fpdf, tr func(string) string, text string) {
+// Seite: Die Zeile danach passt mit darauf.
+func (t tabelle) zeichneGruppe(p *gofpdf.Fpdf, tr func(string) string, text string, danach []tabellenZelle) {
 	const luft, hoehe = 3.0, 7.0
-	if p.GetY()+luft+hoehe+2*t.mindesthoehe() > tabellenEnde-t.darunter {
+	if p.GetY()+luft+hoehe+t.platzFuer(p, tr, luft+hoehe, danach) > tabellenEnde-t.darunter {
 		t.beginneSeite(p, tr)
 	}
 	_, breite := satzspiegel(p)
@@ -286,6 +286,31 @@ func (t tabelle) zeichneGruppe(p *gofpdf.Fpdf, tr func(string) string, text stri
 	p.SetFont(pdfzeichen.Schrift, "B", 10)
 	p.CellFormat(breite, hoehe, tr(pdfzeichen.KuerzeAufZelle(p, tr, text, breite)), "", 1, "L", false, 0, "")
 	zeichneTrennlinie(p, farbeOutlineVariant, 0.15, p.GetY())
+}
+
+// zeichneAbschnitt setzt eine Überschrift und darunter die Tabelle mit ihren Zeilen. Überschrift und
+// Spaltenköpfe stehen nie allein am Fuß einer Seite: Die erste Zeile passt mit darauf.
+func (t tabelle) zeichneAbschnitt(p *gofpdf.Fpdf, tr func(string) string, titel string, zeilen [][]tabellenZelle) {
+	platz := tabellenKopf + t.platzFuer(p, tr, abschnittKopfHoehe, zeilen[0])
+	zeichneAbschnittKopf(p, tr, titel, max(4*tabellenZeile, platz))
+	t.beginne(p, tr)
+	for _, z := range zeilen {
+		t.zeichneZeile(p, tr, z...)
+	}
+}
+
+// platzFuer ist die Höhe, die unter einer Überschrift frei sein muss, damit die Zeile danach auf
+// derselben Seite steht. Für eine Zeile, die auf keine Seite passt, genügt ihr Anfang: zeichneZeile teilt sie.
+func (t tabelle) platzFuer(p *gofpdf.Fpdf, tr func(string) string, ueberschrift float64, zeile []tabellenZelle) float64 {
+	_, oben, _, _ := p.GetMargins()
+	aufNeuerSeite := t.passendeLinien(oben + ueberschrift + tabellenKopf)
+	platz := 2 * t.mindesthoehe()
+	for _, linien := range t.linien(p, tr, zeile) {
+		if len(linien) <= aufNeuerSeite {
+			platz = max(platz, t.zeilenhoehe(len(linien)))
+		}
+	}
+	return platz
 }
 
 // zeichneStrichcode setzt eine Nummer als Bild und darunter die Ziffern, die auf dem Buch gedruckt sind

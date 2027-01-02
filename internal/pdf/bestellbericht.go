@@ -124,6 +124,10 @@ func zeichneBerichtBestellKopf(p *gofpdf.Fpdf, tr func(string) string, o Bestell
 	p.Ln(0.5)
 }
 
+// berichtBestellBlock ist der Platz, den eine Bestellung am Fuß einer Seite braucht: Kopf, Spaltenköpfe
+// und ihre ersten Zeilen stehen auf derselben Seite, und der Name des Topfs steht über ihnen.
+const berichtBestellBlock = 40.0
+
 // zeichneBerichtPositionen setzt die Titelzeilen einer Bestellung. Der Betrag einer Zeile ist der
 // nach dem Nachlass der Bestellung, je Zeile gerundet wie ihre Summe: Die Spalte geht in der Summe
 // auf.
@@ -183,10 +187,6 @@ func zeichneBerichtDetailliste(p *gofpdf.Fpdf, tr func(string) string, toepfe []
 		zeichneLeerSatz(p, tr, "Keine Bestellungen im gewählten Zeitraum.")
 		return
 	}
-	// Die Überschrift bleibt mit dem ersten Topf und seiner ersten Bestellung zusammen.
-	if p.GetY() > berichtUmbruchAbY-50 {
-		p.AddPage()
-	}
 	zeichneBerichtAbschnitt(p, tr, "Bestellungen im Detail")
 
 	for _, topf := range toepfe {
@@ -194,10 +194,9 @@ func zeichneBerichtDetailliste(p *gofpdf.Fpdf, tr func(string) string, toepfe []
 		if len(topf.Bestellungen) == 0 {
 			continue
 		}
-		zeichneAbschnittKopf(p, tr, topf.Beschriftung, 8.5+4*tabellenZeile)
+		zeichneAbschnittKopf(p, tr, topf.Beschriftung, berichtBestellBlock)
 		for _, o := range topf.Bestellungen {
-			// Kopf, Spaltenköpfe und zwei Zeilen einer Bestellung stehen auf derselben Seite.
-			if p.GetY() > berichtUmbruchAbY-32 {
+			if p.GetY()+berichtBestellBlock > tabellenEnde {
 				p.AddPage()
 			}
 			zeichneBerichtBestellKopf(p, tr, o)

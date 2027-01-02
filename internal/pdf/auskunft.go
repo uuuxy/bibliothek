@@ -31,16 +31,19 @@ func NewAuskunftBlatt(schule SchuleInfo, titel, nebenzeile, name, klasse string)
 	return b
 }
 
+// auskunftEintrag ist der Platz unter einer Überschrift, in den ein Eintrag mit drei Nebenzeilen passt.
+const auskunftEintrag = 3 * tabellenZeile
+
 // ZeichneAbschnitt setzt die Überschrift eines Abschnitts.
 func (b *AuskunftBlatt) ZeichneAbschnitt(titel string) {
 	b.p.Ln(6)
-	zeichneAbschnittKopf(b.p, b.tr, titel, 2*tabellenZeile)
+	zeichneAbschnittKopf(b.p, b.tr, titel, auskunftEintrag)
 }
 
 // ZeichneUnterabschnitt setzt eine Zwischenüberschrift innerhalb eines Abschnitts.
 func (b *AuskunftBlatt) ZeichneUnterabschnitt(titel string) {
 	p, tr := b.p, b.tr
-	if p.GetY()+10+2*tabellenZeile > tabellenEnde {
+	if p.GetY()+10+auskunftEintrag > tabellenEnde {
 		p.AddPage()
 	}
 	p.Ln(4)

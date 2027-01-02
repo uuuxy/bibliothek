@@ -94,7 +94,11 @@ func zeichneListe(p *gofpdf.Fpdf, tr func(string) string, l Liste) {
 	t.beginne(p, tr)
 	for _, z := range l.Zeilen {
 		if z.Gruppe != "" {
-			t.zeichneGruppe(p, tr, z.Gruppe)
+			var danach []tabellenZelle
+			if len(zeilen) > 0 {
+				danach = zeilen[0]
+			}
+			t.zeichneGruppe(p, tr, z.Gruppe, danach)
 			continue
 		}
 		t.zeichneZeile(p, tr, zeilen[0]...)

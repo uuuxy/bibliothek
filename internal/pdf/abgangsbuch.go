@@ -96,14 +96,12 @@ func abgangsbuchAbschnitt(p *gofpdf.Fpdf, tr func(string) string, abschnitt Abga
 		return 0
 	}
 
-	zeichneAbschnittKopf(p, tr, abschnitt.Titel, 4*tabellenZeile)
-
-	t := tabelle{spalten: abgangSpalten}
-	t.beginne(p, tr)
-	for _, z := range zeilen {
-		t.zeichneZeile(p, tr, textZellen(
-			z.Datum.Format(datumsformat), z.Titel, z.Signatur, z.GrundText, betrag.Ganzzahl(z.Anzahl), z.Barcodes)...)
+	zellen := make([][]tabellenZelle, len(zeilen))
+	for i, z := range zeilen {
+		zellen[i] = textZellen(
+			z.Datum.Format(datumsformat), z.Titel, z.Signatur, z.GrundText, betrag.Ganzzahl(z.Anzahl), z.Barcodes)
 	}
+	tabelle{spalten: abgangSpalten}.zeichneAbschnitt(p, tr, abschnitt.Titel, zellen)
 
 	p.Ln(2)
 	zeichneSummenband(p, tr, "Summe "+abschnitt.Titel, "", exemplarText(abschnitt.Exemplare))
