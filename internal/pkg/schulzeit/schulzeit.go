@@ -103,10 +103,10 @@ func VorigesHalbjahr(t time.Time) (von, bis time.Time) {
 
 // NachweisBeginn liefert den ersten Tag des Halbjahres, das zu dem Stichtag gehört, dem t am nächsten
 // liegt: Wer den Bestand ein paar Tage nach dem 15.3. druckt, weist das Halbjahr nach, das an ihm
-// endete, und nicht das gerade begonnene.
+// endete, und nicht das gerade begonnene. Gewechselt wird drei Monate nach dem Stichtag um Mitternacht.
 func NachweisBeginn(t time.Time) time.Time {
-	von, bis := Halbjahr(t)
-	if t.Sub(von) < bis.Sub(t) {
+	von, _ := Halbjahr(t)
+	if t.Before(von.AddDate(0, 3, 0)) {
 		von, _ = VorigesHalbjahr(t)
 	}
 	return von

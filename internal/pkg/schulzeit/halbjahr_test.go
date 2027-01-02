@@ -85,3 +85,15 @@ func TestNachweisBeginn_GehoertZumNaechstenStichtag(t *testing.T) {
 		}
 	}
 }
+
+// Am selben Tag beginnt der Nachweis immer gleich: Sonst zeigten Seite und Blatt in der Mitte zwischen
+// zwei Stichtagen verschiedene Halbjahre, je nach Uhrzeit.
+func TestNachweisBeginn_HaengtNichtAnDerUhrzeit(t *testing.T) {
+	for tag := time.Date(2026, time.January, 1, 0, 0, 0, 0, Zone()); tag.Year() < 2029; tag = tag.AddDate(0, 0, 1) {
+		morgens, abends := NachweisBeginn(tag), NachweisBeginn(TagesEnde(tag))
+		if !morgens.Equal(abends) {
+			t.Errorf("am %s beginnt er morgens am %s, abends am %s", tag.Format("2006-01-02"),
+				morgens.Format("2006-01-02"), abends.Format("2006-01-02"))
+		}
+	}
+}
