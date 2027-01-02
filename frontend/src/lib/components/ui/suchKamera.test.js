@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/svelte';
+import { snackbars } from '../../stores/snackbars.svelte.js';
+import { scanSchutz } from '../../utils/scanSchutz.js';
+import { tippe } from '../../utils/scanTippen.js';
 import Suchfeld from './Suchfeld.svelte';
 import Suchpille from './Suchpille.svelte';
 
@@ -98,5 +101,43 @@ describe('Übergabe eines erkannten Codes', () => {
 		screen.getByRole('button', { name: KNOPF }).click();
 		await waitFor(() => expect(gescannt).toEqual([GESCANNT]), { timeout: 4000 });
 		expect(oninput).not.toHaveBeenCalled();
+	});
+});
+
+// Die Nummer bleibt nach der Suche stehen. Der nächste Scan hing sich an: „A-10001S-10008“, und die Liste
+// war leer.
+describe('Handscanner in den Suchbauteilen', () => {
+	/** @param {any} Bauteil @param {Record<string, any>} [weitere] */
+	function suchfeld(Bauteil, weitere = {}) {
+		const suche = render(Bauteil, { ...PROPS, id: 'p', ...weitere });
+		const feld = /** @type {HTMLInputElement} */ (suche.getByLabelText('Suche'));
+		return { suche, feld };
+	}
+	/** @type {[string, any][]} */
+	const BAUTEILE = [
+		['Suchpille', Suchpille],
+		['Suchfeld', Suchfeld]
+	];
+
+	it.each(BAUTEILE)('%s: der zweite Scan ersetzt den ersten', (_name, Bauteil) => {
+		/** @type {string[]} */
+		const gesucht = [];
+		const oninput = (/** @type {any} */ e) => gesucht.push(e.target.value);
+		const { feld } = suchfeld(Bauteil, { oninput });
+		tippe(feld, 'A-10001');
+		tippe(feld, 'S-10008');
+		expect(feld.value).toBe('S-10008');
+		expect(gesucht.at(-1)).toBe('S-10008');
+	});
+
+	// „Für Schüler reservieren“: Der Ausweis wird in die Suche des Fensters gescannt (ui/Dialog).
+	it.each(BAUTEILE)('%s: im Fenster zählt der Scan, niemand weist ihn ab', (_name, Bauteil) => {
+		snackbars.toasts = [];
+		const { suche, feld } = suchfeld(Bauteil);
+		const baueAb = scanSchutz()(suche.container);
+		tippe(feld, 'S-10008');
+		baueAb();
+		expect(feld.value).toBe('S-10008');
+		expect(snackbars.toasts).toEqual([]);
 	});
 });

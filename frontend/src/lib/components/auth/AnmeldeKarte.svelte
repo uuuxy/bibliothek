@@ -19,7 +19,7 @@
 	import Feld from '../ui/Feld.svelte';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import logoUrl from '../../../assets/logo.png';
-	import { scanSchutz } from '../../utils/scanErkennung.js';
+	import { scanSchutz } from '../../utils/scanSchutz.js';
 
 	/** @type {{ untertitel: string, name: string, passwort: string, namensfeld: import('svelte').ComponentProps<typeof Feld>, passwortId: string, passwortFehlt: boolean, laeuft: boolean, fehler: string | null, onsubmit: (e: SubmitEvent) => void, onscan: () => void, davor?: import('svelte').Snippet, children?: import('svelte').Snippet }} */
 	let {

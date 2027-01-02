@@ -2,6 +2,7 @@
 	import Icon from './Icon.svelte';
 	import { fokussiereSuche } from './suchfokus.js';
 	import { tick } from 'svelte';
+	import { scanErsetzt } from '../../utils/scanSchutz.js';
 
 	/**
 	 * Die Suchpille — ein Bauteil für alle Suchfelder, die das Werkzeug einer Seite sind
@@ -116,6 +117,8 @@
 		{oninput}
 		{onfocus}
 		{onblur}
+		data-nimmt-scan
+		{@attach scanErsetzt}
 		aria-label={etikett}
 		placeholder={platzhalter}
 		class="h-full flex-1 min-w-0 bg-transparent border-none outline-none focus:ring-0 px-3 text-on-surface placeholder:text-on-surface-variant text-base [&::-webkit-search-cancel-button]:appearance-none"

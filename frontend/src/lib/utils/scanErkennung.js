@@ -84,62 +84,6 @@ export function erzeugeScanErkennung() {
 	});
 }
 
-/**
- * Hält das Enter eines Scans an, solange `gilt` ja sagt, und ruft beiScan mit der Nummer. Das Feld,
- * in das der Scanner getippt hat, steht danach wieder wie vor dem Scan. Mit `data-nimmt-scan`, am Feld
- * oder an seinem Formular, trägt es genau die gescannte Nummer, auch wenn schon eine dastand; mit
- * `data-nimmt-scan="text"` (eine Bemerkung) bleibt sie, wo der Cursor war. Für einen Zuhörer in der
- * Capture-Phase, damit das Enter abgefangen ist, bevor Feld oder Knopf es bekommen.
- *
- * Geht ein Fenster von selbst auf, während jemand scannt, hört er auf die ganze Seite: Gezählt wird
- * auch, was vor dem Aufgehen ins Feld dahinter ging, sonst gälte der Rest des Scans als getippt.
- * @param {() => boolean} gilt
- * @param {(nummer: string) => void} beiScan
- * @returns {(e: KeyboardEvent) => boolean} true, wenn die Taste angehalten ist
- */
-export function erzeugeScanSchutz(gilt, beiScan) {
-	const erkennung = erzeugeScanErkennung();
-	/** @type {{ feld: HTMLInputElement | HTMLTextAreaElement, wert: string } | null} */
-	let vorDemScan = null;
-	return (e) => {
-		const scan = erkennung.taste(e);
-		// Beim ersten Zeichen einer Nummer steht das Feld noch wie davor: Der Tastendruck kommt
-		// vor dem Einsetzen.
-		if (erkennung.begonnen) {
-			const ziel = e.target;
-			const istFeld = ziel instanceof HTMLInputElement || ziel instanceof HTMLTextAreaElement;
-			vorDemScan = istFeld ? { feld: ziel, wert: ziel.value } : null;
-		}
-		if (!scan || !gilt()) return false;
-		e.preventDefault();
-		e.stopPropagation();
-		if (vorDemScan?.feld.isConnected && !vorDemScan.feld.closest('[data-nimmt-scan="text"]')) {
-			const { feld, wert } = vorDemScan;
-			feld.value = feld.closest('[data-nimmt-scan]') ? erkennung.gescannt : wert;
-			// Die Bindung des Felds liest den Wert beim input-Ereignis.
-			feld.dispatchEvent(new Event('input', { bubbles: true }));
-		}
-		vorDemScan = null;
-		beiScan(erkennung.gescannt);
-		return true;
-	};
-}
-
-/**
- * `{@attach scanSchutz(beiScan)}` an einer Maske, die Enter abschickt: Das Enter eines Scans schickt
- * sie nicht ab und drückt keinen Knopf darin (erzeugeScanSchutz).
- * @param {(nummer: string) => void} [beiScan]
- * @param {() => boolean} [gilt] sagt beim Enter, ob es angehalten wird
- * @returns {(node: HTMLElement) => () => void}
- */
-export function scanSchutz(beiScan, gilt = () => true) {
-	return (node) => {
-		const beiTaste = erzeugeScanSchutz(gilt, (nummer) => beiScan?.(nummer));
-		node.addEventListener('keydown', beiTaste, true);
-		return () => node.removeEventListener('keydown', beiTaste, true);
-	};
-}
-
 // Die einzeiligen Felder, aus denen Enter ein Formular abschickt (HTML Standard, 4.10.22.2
 // „Implicit submission"). Mehrzeilige Felder, Kästchen und Knöpfe nutzen Enter selbst.
 const EINZEILIG = new Set([

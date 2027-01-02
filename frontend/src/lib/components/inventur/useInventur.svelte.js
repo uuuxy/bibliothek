@@ -2,17 +2,15 @@ import { scanne, deuteScanErgebnis } from './inventurApi.js';
 import { useFehlbestand } from './useFehlbestand.svelte.js';
 import { useFruehereInventuren } from './useFruehereInventuren.svelte.js';
 import { useInventurlauf } from './useInventurlauf.svelte.js';
-import { snackbars } from '../../stores/snackbars.svelte.js';
 import { spieleErfolgston, spieleFehlerton } from '../../utils/audio.js';
 import { erzeugeScanReihe } from '../../utils/scanReihe.svelte.js';
+import { lehneScanAb } from '../../utils/scanSchutz.js';
 import { useInventurAbschluss } from './useInventurAbschluss.svelte.js';
 
 /** Der Scan traf die Rückfrage vor dem Abschluss. Der Scanner piept trotzdem, und das Buch gälte
  * unbemerkt als Verlust. */
 function scanInsFenster() {
-	spieleFehlerton();
-	const grund = 'Das Buch ist nicht gezählt: Erst das Fenster schließen, dann scannen';
-	snackbars.addToast(grund, 'error');
+	lehneScanAb('Das Buch ist nicht gezählt: Erst das Fenster schließen, dann scannen');
 }
 
 /** Hook für die Inventur. Der Fortschritt hängt an einer session_id (inventur_sessions); mehrere

@@ -254,8 +254,8 @@ describe('Status-Fenster: Hinweis beim Scannen', () => {
 	});
 });
 
-// Enter speichert in jedem Feld. Ein Scan ins offene Feld hinge an der Notiz; im Wertverlust
-// machte er das Feld ungültig, und gespeichert würde 0.
+// Enter speichert in jedem Feld, das eines Scans nicht. „Ersatz für B-40001“: In freiem Text ist die Nummer
+// gewollt. Im Wertverlust machte sie das Feld ungültig, und gespeichert würde 0.
 describe('Status-Fenster: Scan', () => {
 	const gesperrt = () => ({
 		id: 'ex-9',
@@ -267,10 +267,10 @@ describe('Status-Fenster: Scan', () => {
 	});
 
 	it.each([
-		['Notiz zum Status', 'Rücken lose'],
-		['Hinweis beim Scannen', '1 CD'],
+		['Notiz zum Status', 'Rücken lose9783060130764'],
+		['Hinweis beim Scannen', '1 CD9783060130764'],
 		['Wertverlust', '20']
-	])('ein Scan in „%s“ ändert das Feld nicht und speichert nichts', (etikett, wert) => {
+	])('nach einem Scan in „%s“ steht dort „%s“, und gespeichert ist nichts', (etikett, wert) => {
 		const screen = render(ExemplarStatusDialog, {
 			props: { ex: gesperrt(), onclose: () => {} }
 		});

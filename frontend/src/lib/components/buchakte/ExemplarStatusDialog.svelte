@@ -106,9 +106,9 @@
 		class="w-full"
 	/>
 	{#if eingabe.status !== 'Verfügbar'}
-		<Feld bind:value={eingabe.notiz} etikett="Notiz zum Status" />
+		<Feld bind:value={eingabe.notiz} etikett="Notiz zum Status" data-nimmt-scan="text" />
 	{/if}
-	<Feld bind:value={eingabe.hinweis} etikett="Hinweis beim Scannen" />
+	<Feld bind:value={eingabe.hinweis} etikett="Hinweis beim Scannen" data-nimmt-scan="text" />
 	<!-- Immer sichtbar, auch bei „Verfügbar": Der Abschlag ist eine Eigenschaft des Buchs, kein
 	     Status. 0 heißt „kein Schaden erfasst". -->
 	<Feld

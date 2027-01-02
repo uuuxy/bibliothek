@@ -92,6 +92,7 @@
 	<Feld
 		id="lmf-freier-tag-grund"
 		etikett="Grund"
+		data-nimmt-scan="text"
 		bind:value={grund}
 		placeholder="z. B. Pädagogischer Tag"
 	/>

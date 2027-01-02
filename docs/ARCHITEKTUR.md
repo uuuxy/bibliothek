@@ -738,15 +738,21 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   den Fokus. Dann erscheint das Fehlersymbol im Feld (`frontend/e2e/feld-fehlersymbol.spec.js`).
 - Enter speichert eine Maske ohne `<form>` über `enterSpeichert` (`scanErkennung.js`); ein Feld,
   das Enter selbst braucht, ruft `preventDefault`, und das Enter eines Scans speichert nie.
-- Ein Scan hängt sich an keinen Text. In einer Maske (`ui/EingabeDialog`, Leser, Benutzer, Lieferant,
-  Gerät) steht das Feld danach wie davor, und sein Enter bestätigt nichts (`scanSchutz`). Ein Feld für
-  eine Nummer trägt danach genau die gescannte, auch wenn schon eine dastand und der Cursor mitten darin:
-  `data-nimmt-scan` am Feld oder an seinem Formular (Ausweisnummer, Barcode und Seriennummer eines Geräts,
-  Theken-Auskunft, Druck-Center, neue Auflage). In freiem Text (Bemerkung, Zubehör, Zustandsnotiz) ist die
-  Nummer gewollt und bleibt, wo der Cursor war: `data-nimmt-scan="text"`. Den Barcode eines Exemplars nimmt
-  `onscan` an `ui/EingabeDialog` und speichert gleich.
-  Theke, Inventur und Bücherstapel leeren ihr Feld nach jedem Scan, die ISBN der Buchmaske ist danach
-  markiert; in deren übrigen Feldern bleibt ein Scan stehen.
+- Ein Scan hängt sich an keinen Text und drückt keinen Knopf (`utils/scanSchutz.js`; ob es einer war, sagt
+  `scanErkennung.js`). `scanSchutz` liegt an jedem Fenster (`ui/Dialog`) und an den Masken ohne Fenster
+  (Leser, Buch): Das Enter ist angehalten, das Feld steht wie davor, und Fehlerton und Meldung sagen, in
+  welches Feld der Scan gehört oder dass erst das Fenster zu muss.
+- Ein Feld für eine Nummer trägt nach dem Scan genau die gescannte, auch wenn schon eine dastand und der
+  Cursor mitten darin: `data-nimmt-scan` am Feld oder an seinem Formular (Ausweisnummer, ISBN, Barcode und
+  Seriennummer eines Geräts, Theken-Auskunft, jedes Suchfeld). In freiem Text (Bemerkung, Grund, Notiz,
+  Hinweis beim Scannen, Zubehör) ist die Nummer gewollt und bleibt, wo der Cursor war:
+  `data-nimmt-scan="text"`. Den Barcode eines Exemplars nimmt `onscan` an `ui/EingabeDialog` und speichert
+  gleich.
+- Ein Feld, das mit Enter sucht oder bucht, trägt `scanErsetzt`: Die Nummer ersetzt, was dasteht, und das
+  Enter geht weiter (Theke, `ui/Suchpille`, `ui/Suchfeld`, ISBN, Nummern im Druck-Center). Theke, Inventur
+  und Bücherstapel leeren ihr Feld nach jedem Scan, die ISBN der Buchmaske ist danach markiert.
+- Menüs, Auswahllisten, `ui/Kalender` und die Design-Vorlagen klappen an ihrem Feld oder Knopf auf und
+  haben keinen Schutz: Ein Scan wählt dort höchstens einen Eintrag.
 - Schließt ein Scan sein Fenster, steht der Fokus wieder auf dem Knopf, der es geöffnet hat, und das Enter
   des nächsten Scans drückte ihn: Der Schutz steht deshalb auch um diese Knöpfe (`BuchakteExemplare`).
   Container-Lauscher hängen mit `on` aus `svelte/events`.

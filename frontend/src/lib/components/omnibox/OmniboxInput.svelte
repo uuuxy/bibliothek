@@ -1,6 +1,7 @@
 <script>
 	import Icon from '../ui/Icon.svelte';
 	import { tastaturNavigation } from '../../actions/tastaturNavigation.js';
+	import { scanErsetzt } from '../../utils/scanSchutz.js';
 
 	let {
 		eingabe = $bindable(),
@@ -45,6 +46,7 @@
 		: undefined}
 	bind:value={eingabe}
 	oninput={onInput}
+	{@attach scanErsetzt}
 	{@attach tastaturNavigation(() => ({
 		totalItems: trefferAnzahl,
 		isOpen: trefferlisteOffen,

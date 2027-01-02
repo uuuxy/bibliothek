@@ -128,4 +128,26 @@ test.describe.serial('Theke: eine Nummer, die niemand kennt', () => {
 		await expect(liste).toHaveCount(0);
 		await expect(page.getByRole('heading', { name: new RegExp(`Ausweis${s}`) })).toHaveCount(0);
 	});
+
+	// Ein Name ist angetippt, dann kommt doch die Karte unter den Scanner. Hinge die Nummer am Text,
+	// fände die Theke weder Ausweis noch Buch.
+	test('ein Scan hinter angefangenem Text zählt: Der Ausweis öffnet, das Buch geht an den Leser', async ({
+		page
+	}) => {
+		const { feld, meldung } = await anDerTheke(page);
+		expect(offeneAusleihen()).toBe('0');
+		for (const [anfang, nummer] of [
+			['Zwi', `S-UNB-${s}`],
+			['Unb', BUCH]
+		]) {
+			await tippeVonHand(page, anfang);
+			// So lange braucht eine Hand mindestens von der Tastatur zum Scanner (scanErkennung.js, 300 ms).
+			await page.waitForTimeout(400);
+			await scanneWieScanner(page, nummer);
+			await expect(page.getByRole('heading', { name: new RegExp(`Bea.*${NAME}`) })).toBeVisible();
+			await expect(feld).toHaveValue('');
+		}
+		await expect.poll(offeneAusleihen, { message: 'das Buch ist nicht ausgeliehen' }).toBe('1');
+		await expect(meldung).toHaveCount(0);
+	});
 });

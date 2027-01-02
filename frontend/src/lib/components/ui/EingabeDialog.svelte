@@ -16,7 +16,6 @@
 	import { tick } from 'svelte';
 	import Dialog from './Dialog.svelte';
 	import Button from './Button.svelte';
-	import { scanSchutz } from '../../utils/scanErkennung.js';
 
 	/** @type {{ open: boolean, titel: string, aktion: string, gueltig: boolean, gesperrt?: boolean, gefaehrlich?: boolean, verlangt?: boolean, onscan?: (nummer: string) => void, onclose: () => void, onbestaetigen: () => void, children: import('svelte').Snippet }} */
 	let {
@@ -62,16 +61,9 @@
 	}
 </script>
 
-<Dialog {open} {onclose} size="sm" beschriftetDurch={titelId}>
-	<!-- Ein Scan in ein offenes Feld wäre sonst die Eingabe und sein Enter die Bestätigung.
-	     novalidate: Was fehlt, nennt das Feld und keine Blase des Browsers. -->
-	<form
-		bind:this={formular}
-		onsubmit={absenden}
-		novalidate
-		{@attach scanSchutz((nummer) => onscan?.(nummer))}
-		class="space-y-6 p-6"
-	>
+<Dialog {open} {onclose} {onscan} size="sm" beschriftetDurch={titelId}>
+	<!-- novalidate: Was fehlt, nennt das Feld und keine Blase des Browsers. -->
+	<form bind:this={formular} onsubmit={absenden} novalidate class="space-y-6 p-6">
 		<h2 id={titelId} class="dialog-titel">{titel}</h2>
 		<div class="space-y-4">
 			{@render children()}

@@ -6,7 +6,8 @@
 
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { leerlaufSperre } from '../../stores/leerlaufSperre.svelte.js';
-import { erzeugeScanErkennung, erzeugeScanSchutz } from '../../utils/scanErkennung.js';
+import { erzeugeScanErkennung } from '../../utils/scanErkennung.js';
+import { erzeugeScanSchutz } from '../../utils/scanSchutz.js';
 import { escapeIstBelegt } from '../ui/escapeSchliesst.js';
 
 // Menüs und Auswahllisten springen beim Tippen zum passenden Eintrag. Die Trefferliste der Theke gehört

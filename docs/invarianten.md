@@ -428,12 +428,13 @@ veraltet ist. Die Bugklassen dazu stehen in [sweeps.md](sweeps.md).
   `frontend/e2e/theke-scan-reihe.spec.js`) und schließt den Hinweis „Ins Abholfach legen“ in keiner
   Ansicht (`frontend/src/lib/components/ui/AbholfachDialog.theke.test.js`), und im Passwortfeld gilt
   ein Scan nicht als Passwort (`frontend/src/lib/utils/scanErkennung.js`,
-  `frontend/e2e/sperre-scan.spec.js`). In einem Eingabe-Dialog bleibt er ohne Wirkung
-  (`frontend/src/lib/components/ui/EingabeDialog.test.js`). Ein Feld für eine Nummer trägt danach genau
-  die gescannte, auch wenn schon eine dastand (`frontend/e2e/scan-ersetzt-nummer.spec.js`). Hält die
+  `frontend/e2e/sperre-scan.spec.js`). In einem Fenster drückt er keinen Knopf, und Ton und Meldung sagen,
+  dass er nicht zählt (`frontend/src/lib/components/ui/Dialog.test.js`,
+  `frontend/src/lib/utils/scanSchutz.test.js`). Ein Feld für eine Nummer und jedes Suchfeld trägt danach
+  genau die gescannte, auch wenn schon eine dastand (`frontend/e2e/scan-ersetzt-nummer.spec.js`). Hält die
   Akte ungespeicherte Stammdaten, bucht die Theke keinen Scan (`frontend/e2e/theke-stammdaten-offen.spec.js`);
-  ein Scan in ihre Maske gilt der Ausweisnummer, wenn der Cursor dort steht, sonst bleibt er ohne Wirkung
-  (`frontend/src/lib/components/leserakte/LeserBearbeiten.test.js`).
+  ein Scan in ihre Maske gilt der Ausweisnummer oder der Bemerkung, wenn der Cursor dort steht, sonst sagt
+  eine Meldung, dass er nicht zählt (`frontend/src/lib/components/leserakte/LeserBearbeiten.test.js`).
 - **17 · Ausfall.** Das Speichern eines Titels fragt keinen Katalogdienst
   (`internal/api/katalog/speichern_ohne_katalogdienste_pg_test.go`). Ohne Netz wird nicht gesperrt, und ein
   Ausfall des Mailservers zählt nicht als Fehlversuch und sperrt niemanden aus (Migration 155).

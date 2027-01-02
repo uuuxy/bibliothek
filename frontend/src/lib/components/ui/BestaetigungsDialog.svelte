@@ -8,10 +8,10 @@
 
      Fokus: Beim Öffnen steht er auf dem linken Knopf, „Abbrechen“ (M3, Dialogs, Accessibility:
      „focus should automatically land on the first interactive element“), auch unter einer Auswahl
-     von Gründen. Enter und das Enter eines Scans lösen so nichts aus; confirm() bestätigte per
-     Enter immer, auch das Löschen von 300 Büchern. Bei „Ist es dasselbe Medium?“ antworten beide
-     Knöpfe (`zweiAntworten`): Der Fokus steht auf der Überschrift, Enter öffnet nicht und legt
-     nichts an.
+     von Gründen. Enter löst so nichts aus; confirm() bestätigte per Enter immer, auch das Löschen
+     von 300 Büchern. Das Enter eines Scans hält schon Dialog.svelte an. Bei „Ist es dasselbe
+     Medium?“ antworten beide Knöpfe (`zweiAntworten`): Der Fokus steht auf der Überschrift, Enter
+     öffnet nicht und legt nichts an.
      Escape und Klick auf den Hintergrund schließen ohne Antwort (Dialog.svelte): Für
      bestaetigen ist das „nein", fragen unterscheidet es vom zweiten Knopf.
 

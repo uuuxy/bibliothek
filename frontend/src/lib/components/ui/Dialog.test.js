@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
+import { snackbars } from '../../stores/snackbars.svelte.js';
+import { tippe } from '../../utils/scanTippen.js';
 import Dialog from './Dialog.svelte';
 
 /** @param {string} html */
@@ -120,5 +122,32 @@ describe('Dialog: Kreuz', () => {
 		const { screen, onclose } = dialog(true);
 		await fireEvent.click(screen.getByRole('button', { name: 'Schließen' }));
 		expect(onclose).toHaveBeenCalledTimes(1);
+	});
+});
+
+// In „Endgültig löschen?“ drückte das Enter eines Scans den Knopf mit dem Fokus: „Abbrechen“, und die Frage
+// war ungelesen weg, oder „Löschen“.
+describe('Dialog: Scan', () => {
+	/** @param {(nummer: string) => void} [onscan] */
+	function oeffne(onscan) {
+		snackbars.toasts = [];
+		const children = schnipsel('<p><button>Löschen</button></p>');
+		return render(Dialog, { open: true, onscan, children }).getByRole('button');
+	}
+
+	it('drückt keinen Knopf, und eine Meldung sagt, dass er nicht zählt', () => {
+		const knopf = oeffne();
+		expect(tippe(knopf, 'B-40001').defaultPrevented).toBe(true);
+		expect(snackbars.toasts.map((t) => [t.message, t.type])).toEqual([
+			['Der Scan zählt nicht: Erst das Fenster schließen, dann scannen', 'error']
+		]);
+		expect(tippe(knopf, '').defaultPrevented, 'Enter von Hand').toBe(false);
+	});
+
+	it('ist er die Eingabe, bekommt onscan die Nummer', () => {
+		const onscan = vi.fn();
+		expect(tippe(oeffne(onscan), 'B-40001').defaultPrevented).toBe(true);
+		expect(onscan).toHaveBeenCalledWith('B-40001');
+		expect(snackbars.toasts).toEqual([]);
 	});
 });

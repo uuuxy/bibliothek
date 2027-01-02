@@ -12,6 +12,8 @@
 	import { erzeugeDnbSchlagwortVorschlag } from '../../../../lib/utils/dnbSchlagwortVorschlag.svelte.js';
 	import { erzeugeIsbnAbfrage } from './isbnAbfrage.svelte.js';
 	import { enterSpeichert } from '../../../../lib/utils/scanErkennung.js';
+	import { scanSchutz } from '../../../../lib/utils/scanSchutz.js';
+	import { escapeIstBelegt } from '../../../../lib/components/ui/escapeSchliesst.js';
 	import { etikettenStore } from '../../../../lib/stores/etiketten.svelte.js';
 	import { uiStore } from '../../../../lib/stores/uiStore.svelte.js';
 	import { darfVerwerfen } from '../../../../lib/stores/verlassenSchutz.svelte.js';
@@ -21,10 +23,8 @@
 	import Icon from '../../../../lib/components/ui/Icon.svelte';
 	import TitelLoeschen from '../../../../lib/components/buchakte/TitelLoeschen.svelte';
 
-	/**
-	 * onAssignClass, onDelete und onZusammengefuehrt kommen nur mit dem Recht ihrer Tür
-	 * (TitelVerwaltung) — ohne Recht gibt es die Knöpfe nicht.
-	 */
+	/** onAssignClass, onDelete und onZusammengefuehrt kommen nur mit dem Recht ihrer Tür
+	 * (TitelVerwaltung) — ohne Recht gibt es die Knöpfe nicht. */
 	let {
 		formular = $bindable(),
 		onClose,
@@ -38,6 +38,7 @@
 
 	/** Die Kamera der Maske; das Kamerasymbol im ISBN-Feld schaltet sie ein. */
 	let wirdGescannt = $state(false);
+	const scanHaeltAn = () => !escapeIstBelegt() && document.activeElement?.id !== 'buch-isbn';
 
 	// Der Schlagwort-Vorschlag der DNB: Die ISBN-Abfrage holt ihn nach einem Treffer dazu; bei
 	// einem Titel ohne Schlagworte kommt er von selbst, sonst holt ihn der Knopf darunter.
@@ -55,10 +56,8 @@
 		rechteDesReiters('labels').every((recht) => hatRecht(authStore.currentUser, recht))
 	);
 
-	/**
-	 * Öffnet das Druck-Center mit diesem Titel; seine Exemplare sind dort angehakt. Erst fragt der
-	 * Verlassen-Schutz nach Ungespeichertem: Wer bleibt, findet das Druck-Center, wie es war.
-	 */
+	/** Öffnet das Druck-Center mit diesem Titel; seine Exemplare sind dort angehakt. Erst fragt der
+	 * Verlassen-Schutz nach Ungespeichertem: Wer bleibt, findet das Druck-Center, wie es war. */
 	async function etikettenDrucken() {
 		if (!(await darfVerwerfen())) return;
 		etikettenStore.leereDruckauftrag();
@@ -98,13 +97,14 @@
 	}
 </script>
 
-<!-- Enter speichert wie „Speichern", außer im ISBN-Feld, im Feld der Schlagworte und am Ende
-     eines Scans (enterSpeichert). Die Maske geht ohne Ausblenden: Solange es liefe, stünde sie über
-     der Liste, und die läge um ihre Höhe daneben. -->
+<!-- Enter speichert wie „Speichern", außer im ISBN-Feld und im Feld der Schlagworte (enterSpeichert).
+     Einen Scan nehmen ISBN und Hinweis an, ein Fenster darüber regelt seine selbst (scanSchutz). Die Maske
+     geht ohne Ausblenden: Solange es liefe, stünde sie über der Liste, und die läge um ihre Höhe daneben. -->
 <div
 	class="flex flex-col w-full my-4"
 	in:fade={{ duration: 400, easing: emphasizedDecelerate }}
 	{@attach enterSpeichert(speichern)}
+	{@attach scanSchutz(undefined, scanHaeltAn)}
 >
 	<!-- Der Kopf ist das einzige stehende Band der Maske: Schließen, Überschrift und die eine Aktion
 	     für die ganze Seite. Alles Weitere steht rechts, damit die Höhe den Feldern bleibt.

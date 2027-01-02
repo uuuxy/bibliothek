@@ -181,6 +181,7 @@
 				id="storno-grund"
 				etikett="Stornierungsgrund"
 				bind:value={stornoGrund}
+				data-nimmt-scan="text"
 				placeholder="z. B. Buch wiedergefunden, Kulanzentscheidung …"
 				aria-required="true"
 				ungueltig={grundFehlt}

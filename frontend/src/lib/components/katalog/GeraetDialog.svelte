@@ -6,7 +6,6 @@
 	import { tick, untrack } from 'svelte';
 	import { apiClient, leseApiFehler } from '../../apiFetch.js';
 	import { snackbars } from '../../stores/snackbars.svelte.js';
-	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import { leeresGeraetFormular, geraetFormularAus, geraetNutzlast } from './geraetFormular.js';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import Dialog from '../ui/Dialog.svelte';
@@ -78,10 +77,9 @@
 	{#snippet header()}
 		<h3 id="geraet-titel" class="dialog-titel">{geraet ? 'Gerät bearbeiten' : 'Gerät anlegen'}</h3>
 	{/snippet}
-	<!-- Ein Scan in ein Feld hinge sich an dessen Text, und sein Enter speicherte ihn. Nur der
-	     Barcode nimmt ihn an, statt des „G-“, das dort schon steht; gespeichert wird auch er erst
-	     mit dem Knopf. -->
-	<form bind:this={maske} onsubmit={speichere} {@attach scanSchutz()} class="space-y-4 p-6">
+	<!-- data-nimmt-scan: Der Barcode nimmt einen Scan an, statt des „G-“, das dort schon steht;
+	     gespeichert wird auch er erst mit dem Knopf. -->
+	<form bind:this={maske} onsubmit={speichere} class="space-y-4 p-6">
 		<Pflichthinweis />
 		<Feld
 			etikett="Modellname"

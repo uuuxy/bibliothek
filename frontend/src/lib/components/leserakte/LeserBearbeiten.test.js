@@ -69,6 +69,16 @@ describe('Stammdaten bearbeiten: Scan', () => {
 			bemerkung: 'Laptop G-0042'
 		});
 	});
+
+	// Nach einem Klick auf „Speichern“ oder mit der Tab-Taste steht der Fokus auf dem Knopf.
+	it.each(['Speichern', 'Zurück'])('auf „%s“ drückt ein Scan den Knopf nicht', (name) => {
+		const screen = render(LeserBearbeiten, { leser: MIA, onClose: () => {}, onSave: () => {} });
+		const enter = tippe(screen.getByRole('button', { name }), 'A-100002');
+		expect(enter.defaultPrevented).toBe(true);
+		expect(snackbars.toasts.map((t) => t.message)).toEqual([
+			'Der Scan zählt nicht: Erst in das Feld „Ausweisnummer“ klicken, dann scannen'
+		]);
+	});
 });
 
 // „Zurück" schloss die Maske samt allem Getippten, ebenso ein Wechsel der Seite (docs/OFFEN.md

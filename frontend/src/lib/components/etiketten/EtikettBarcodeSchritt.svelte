@@ -12,7 +12,6 @@
 	import Kaestchen from '../ui/Kaestchen.svelte';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
 	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
-	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import Suchfeld from '../ui/Suchfeld.svelte';
 	import { formatZahl } from '../../utils/format.js';
 
@@ -80,8 +79,6 @@
 					<!-- Als Formular, damit die Eingabetaste zählt: Ein Handscanner schickt sie nach
 					     der Nummer, und das Exemplar steht dann auf dem Bogen. -->
 					<form
-						data-nimmt-scan
-						{@attach scanSchutz(() => etikettenStore.uebernimmNummer())}
 						onsubmit={(e) => {
 							e.preventDefault();
 							etikettenStore.uebernimmNummer();

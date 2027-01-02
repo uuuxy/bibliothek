@@ -110,6 +110,7 @@
 				id="sperre-grund"
 				bind:value={reason}
 				etikett="Grund der Sperre"
+				data-nimmt-scan="text"
 				aria-required="true"
 				ungueltig={grundFehlt}
 				hint={grundFehlt ? 'Bitte den Grund der Sperre eintragen' : ''}

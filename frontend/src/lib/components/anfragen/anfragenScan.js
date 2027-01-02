@@ -9,7 +9,7 @@ import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { snackbars } from '../../stores/snackbars.svelte.js';
 import { istAnderesKonto } from '../../stores/thekeLeeren.js';
 import { gescannteNummer } from '../../utils/altsoftwareEtikett.js';
-import { spieleErfolgston, spieleFehlerton } from '../../utils/audio.js';
+import { spieleErfolgston } from '../../utils/audio.js';
 import { hinweisAmBuch } from '../../utils/ausgabeHinweise.js';
 import { fehlertext } from '../../utils/fehlertext.js';
 import { meldungAusTeilen } from '../../utils/format.js';
@@ -17,13 +17,8 @@ import { rueckgabeSatz, rueckkehrTeile } from '../../utils/rueckgabeSaetze.js';
 import { normalisiereScan } from '../../utils/scanEinordnen.js';
 import { erzeugeScanReihe } from '../../utils/scanReihe.svelte.js';
 import { satzZurUnbekanntenNummer } from '../../utils/unbekannteNummer.js';
+import { lehneScanAb } from '../../utils/scanSchutz.js';
 import { bucheOhneAkte } from './ohneAkte.js';
-
-/** @param {string} grund */
-function lehneAb(grund) {
-	snackbars.addToast(grund, 'error');
-	spieleFehlerton();
-}
 
 /** Im Aufbau der Seite aufrufen: Ihre Scans gehören dem Konto, das dann angemeldet ist. */
 export function erzeugeAnfragenScan() {
@@ -40,10 +35,10 @@ export function erzeugeAnfragenScan() {
 			const erg = await bucheOhneAkte(nummer, `${nichtGebucht}: Server antwortet nicht`);
 			// Eine späte Antwort nennte nach dem Abmelden neben der Anmeldemaske einen Namen.
 			if (istAnderesKonto(konto, authStore.currentUser)) return;
-			if ('fehler' in erg) lehneAb(erg.fehler);
+			if ('fehler' in erg) lehneScanAb(erg.fehler);
 			else zeige(erg.antwort, erg.abholfach, nummer);
 		} catch (e) {
-			lehneAb(`${nichtGebucht}: ${fehlertext(e)}`);
+			lehneScanAb(`${nichtGebucht}: ${fehlertext(e)}`);
 		} finally {
 			unterwegs.delete(nummer);
 		}
@@ -52,7 +47,7 @@ export function erzeugeAnfragenScan() {
 	/** @param {any} antwort @param {import('../../stores/abholfach.svelte.js').ImAbholfach[]} abholfach @param {string} nummer */
 	function zeige(antwort, abholfach, nummer) {
 		const { type, book, geraet, student } = antwort;
-		if (type === 'search_results') return lehneAb(satzZurUnbekanntenNummer(nummer));
+		if (type === 'search_results') return lehneScanAb(satzZurUnbekanntenNummer(nummer));
 		// Die Akte zu einem Ausweis und die Zubehörliste eines Geräts gibt es nur an der Ausleihe: Sie
 		// bekommt den Scan (App.svelte wechselt dorthin).
 		if (type === 'student' || type === 'geraet_check') {
@@ -89,7 +84,7 @@ export function erzeugeAnfragenScan() {
 			// „Ins Abholfach legen“ gibt den Fehlerton selbst, mehr nicht (ui/AbholfachDialog). Hinter
 			// einer Rückfrage wartet es noch und bleibt still.
 			if (abholfachStore.offen && !bestaetigungStore.anfrage) snackbars.addToast(grund, 'error');
-			else lehneAb(grund);
+			else lehneScanAb(grund);
 		}
 	});
 }

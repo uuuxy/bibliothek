@@ -110,6 +110,26 @@ describe('Feld-Hygiene', () => {
 		expect(fehlend, 'Feld mit min/max/step, aber ohne type="number"').toEqual([]);
 	});
 
+	// „Ersatz für B-40001“: In einem Grund, einer Notiz oder Bemerkung ist eine gescannte Nummer gewollt.
+	// Ohne die Marke weist der Schutz des Fensters sie ab (utils/scanSchutz.js).
+	it('freier Text nimmt einen Scan an', () => {
+		const FREIER_TEXT = /etikett="[^"]*(?:grund|notiz|bemerkung|hinweis|zubehör)/i;
+		const felder = sammleQuelldateien(srcRoot)
+			// „Mein Portal“ hat kein Fenster und keine Maske mit diesem Schutz.
+			.filter((f) => f.endsWith('.svelte') && !relPfad(f).includes('/components/portal/'))
+			.flatMap((f) =>
+				readFileSync(f, 'utf8')
+					.split(/<Feld\b/)
+					.slice(1)
+					.map((rest) => rest.slice(0, rest.search(/\/>|^\s*>/m)))
+					.filter((kopf) => FREIER_TEXT.test(kopf))
+					.map((kopf) => ({ pfad: relPfad(f), kopf }))
+			);
+		expect(felder.length, 'sonst wäre der Test wertlos grün').toBeGreaterThanOrEqual(12);
+		const ohne = felder.filter(({ kopf }) => !kopf.includes('data-nimmt-scan="text"'));
+		expect(ohne).toEqual([]);
+	});
+
 	it('erkennt ein Textfeld und verwechselt es nicht mit Schaltern', () => {
 		// Gegenprobe am DETEKTOR, nicht am Bestand — feste Beispiele, unabhängig vom Baum.
 		const trefferMuss = [

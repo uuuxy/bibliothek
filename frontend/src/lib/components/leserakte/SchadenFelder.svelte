@@ -15,6 +15,7 @@
 	etikett="Grund"
 	aria-required="true"
 	bind:value={eingabe.grund}
+	data-nimmt-scan="text"
 	placeholder="z. B. Wasserschaden, Verloren …"
 	ungueltig={grundFehlt}
 	hint={grundFehlt ? 'Bitte den Grund eintragen' : ''}

@@ -50,6 +50,7 @@
 - Auf deutsche Tastatur stellen: Wie das geht, steht in der Anleitung deines Scanners; findest du sie nicht, frag den Hersteller. Bei Datalogic zum Beispiel: Scanne auf den Seiten 17 und 18 der [Kurzanleitung von Datalogic (PDF, öffnet in neuem Tab)](https://www.datalogic.com/upload/marketlit/manuals/quickscan/820072414.pdf#page=25) nacheinander „ENTER/EXIT PROGRAMMING MODE“, „Country Mode = Germany“ und noch einmal „ENTER/EXIT PROGRAMMING MODE“. Geklappt hat es, wenn er einen hohen und vier tiefe Töne gibt und neu startet.
 - Kamera-Scanner am Mobilgerät: Das Kamera-Symbol im Suchfeld schaltet die Kamera des Geräts ein. Noch einmal klicken schaltet sie aus.
 ! Der Scanner tippt ins Leere: Klick einmal ins Suchfeld und scanne noch einmal.
+! Der Scan zählt nicht: Ein Fenster oder eine Maske ist noch offen. Schließ sie, oder klick in das Feld, das die Meldung nennt. Dann scanne noch einmal.
 ! Der Scanner tippt ß statt Bindestrich: Er steht noch auf amerikanischer Tastatur. Das Programm liest die Nummer trotzdem, andere Programme nicht. Stell ihn um wie unter „Auf deutsche Tastatur stellen“.
 ! Kamera wird gestartet …: Der Browser fragt, ob er die Kamera benutzen darf. Erlaube es.
 ## Mehrere Zeilen auswählen | in jeder Liste mit Kästchen | -

@@ -99,6 +99,7 @@
 				id="buch-hinweis"
 				etikett="Hinweis beim Scannen"
 				bind:value={formular.hinweis}
+				data-nimmt-scan="text"
 				hint={wertAufteilung(formular.hinweise, formular.stockGesehen, 'hinweis') ||
 					'Gilt für alle Exemplare und erscheint an der Theke, sobald eines gescannt wird'}
 				class="col-span-2"

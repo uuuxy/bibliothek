@@ -8,7 +8,6 @@
 	import Select from '../ui/Select.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import Pflichthinweis from '../ui/Pflichthinweis.svelte';
-	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import { AUSWAHLEN, BEREICHE, angeboten } from './benutzerFormular.js';
 	import { authStore } from '../../stores/authStore.svelte.js';
 
@@ -80,9 +79,9 @@
 			{istAenderung ? 'Benutzer bearbeiten' : 'Benutzer anlegen'}
 		</h3>
 	{/snippet}
-	<!-- Ein Scan in ein Feld hinge sich an dessen Text, und sein Enter speicherte ihn. Nur die
-	     Ausweisnummer nimmt ihn an; gespeichert wird auch sie erst mit dem Knopf. -->
-	<form onsubmit={pruefeUndSpeichere} {@attach scanSchutz()} class="p-6 space-y-4">
+	<!-- data-nimmt-scan: Nur die Ausweisnummer nimmt einen Scan an; gespeichert wird auch sie erst mit
+	     dem Knopf. -->
+	<form onsubmit={pruefeUndSpeichere} class="p-6 space-y-4">
 		<Pflichthinweis />
 		<div class="grid grid-cols-2 gap-4">
 			{#each [['vorname', 'Vorname'], ['nachname', 'Nachname']] as [id, etikett] (id)}

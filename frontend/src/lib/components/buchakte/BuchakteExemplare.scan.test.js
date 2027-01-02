@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { authStore } from '../../stores/authStore.svelte.js';
 import { apiClient } from '../../apiFetch.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
 import { tippe } from '../../utils/scanTippen.js';
 import BuchakteExemplare from './BuchakteExemplare.svelte';
 
@@ -48,6 +49,9 @@ describe('Exemplare der Buchakte: ein Scan nach dem anderen', () => {
 		expect(document.activeElement).toBe(stift());
 
 		expect(tippe(stift(), 'B-0041874').defaultPrevented).toBe(true);
+		expect(snackbars.toasts.map((t) => t.message)).toEqual([
+			'Der Scan zählt nicht: Erst am Exemplar den Barcode wählen, dann scannen'
+		]);
 		expect(tippe(stift(), '').defaultPrevented, 'Enter von Hand').toBe(false);
 		expect(apiClient.put).toHaveBeenCalledTimes(1);
 	});

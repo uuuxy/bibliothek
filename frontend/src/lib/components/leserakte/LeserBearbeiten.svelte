@@ -11,7 +11,7 @@
 	import { useLeserakteFormular } from './useLeserakteFormular.svelte.js';
 	import { useLeserAnlage } from './useLeserAnlage.svelte.js';
 	import { leserArtText } from '../leser/leserArt.js';
-	import { scanSchutz } from '../../utils/scanErkennung.js';
+	import { scanSchutz } from '../../utils/scanSchutz.js';
 	import Icon from '../ui/Icon.svelte';
 
 	// Die Klasse wird gewählt, nicht getippt, damit kein Tippfehler eine Klasse anlegt.
@@ -78,8 +78,13 @@
 </script>
 
 <!-- Full Page View (Replaces the side sheet) -->
-<!-- no-print wie das Raster der Akte: Gedruckt wird aus der offenen Akte nur die Ausleih-Quittung. -->
-<div class="no-print w-full h-full bg-surface-container-lowest flex flex-col animate-fade-in">
+<!-- no-print wie das Raster der Akte: Gedruckt wird aus der offenen Akte nur die Ausleih-Quittung.
+     scanSchutz: Ein Scan gilt der Ausweisnummer oder der Bemerkung; an einem Namen hinge er am Text, und
+     auf „Speichern“ oder „Zurück“ drückte sein Enter den Knopf. -->
+<div
+	class="no-print w-full h-full bg-surface-container-lowest flex flex-col animate-fade-in"
+	{@attach scanSchutz()}
+>
 	<!-- ── Header ─────────────────────────────────────────────────────────── -->
 	<header
 		class="shrink-0 flex items-center justify-between gap-4 px-8 py-5 border-b border-outline-variant"
@@ -131,12 +136,7 @@
 	</header>
 
 	<!-- ── Scrollable Body ────────────────────────────────────────────────── -->
-	<!-- scanSchutz: Ein Scan gilt der Ausweisnummer oder der Bemerkung; an einem Namen hinge er am Text. -->
-	<div
-		bind:this={bereich}
-		{@attach scanSchutz()}
-		class="@container flex-1 overflow-y-auto px-8 py-6 space-y-8"
-	>
+	<div bind:this={bereich} class="@container flex-1 overflow-y-auto px-8 py-6 space-y-8">
 		<!-- Die Felder enden an der Breite der Masken (max-w-maske) wie in der Buchmaske; Kopf
 		     und Bildlauf bleiben breit. Haben zwei Masken von mindestens 616 px Platz (@7xl),
 		     stehen die Kontaktdaten rechts daneben, und die Seite passt ohne Scrollen ins Fenster

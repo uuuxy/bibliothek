@@ -11,7 +11,8 @@ import {
 
 // Der Scanner tippt an die Stelle des Cursors. Steht im Feld schon eine Nummer, waren danach alte und
 // neue eine: Die neue Karte ging nicht, das zweite Buch hieß „nie vergeben“, und das richtige Etikett
-// kam nicht auf den Bogen. Nur der Browser setzt den Cursor und die Zeichen wie am Arbeitsplatz.
+// kam nicht auf den Bogen. Steht der Fokus auf einem Knopf, drückte das Enter ihn. Nur der Browser setzt
+// Cursor, Fokus und Zeichen wie am Arbeitsplatz.
 
 const s = uniqueSuffix().slice(-7).toUpperCase();
 const titel = (/** @type {string} */ name) => `E2E-Scan ${name} ${s}`;
@@ -20,7 +21,7 @@ test.afterAll(() => {
 	seedSQL(`
 		DELETE FROM buecher_exemplare WHERE titel_id IN (SELECT id FROM buecher_titel WHERE titel LIKE 'E2E-Scan %${s}');
 		DELETE FROM buecher_titel WHERE titel LIKE 'E2E-Scan %${s}';
-		DELETE FROM leser WHERE vorname = 'Scankarte${s}';
+		DELETE FROM leser WHERE vorname IN ('Scankarte${s}', 'Scaneins${s}', 'Scanzwei${s}');
 		DELETE FROM geraete WHERE modellname LIKE 'E2E-Scan %${s}';
 	`);
 });
@@ -122,4 +123,41 @@ test('nach einer fremden Nummer kommt das richtige Etikett auf den Bogen', async
 	await scanneWieScanner(page, `B-SB5${s}`);
 	await expect(page.getByText('Exemplare auswählen: 1 von 6')).toBeVisible();
 	await expect(feld).toHaveValue('');
+});
+
+// Gesucht wird per Scan oft mehrmals hintereinander, ohne das Feld zu leeren. Die Löschfrage am Ende ist
+// der Fall, in dem ein gedrückter Knopf am meisten kostet.
+test('die Leserdatei findet beim zweiten Scan den zweiten, und ein Scan vor der Löschfrage löscht nichts', async ({
+	page
+}) => {
+	seedSQL(`
+		INSERT INTO schueler (vorname, nachname, klasse, barcode_id, abgaenger_jahr, geburtsdatum)
+		VALUES ('Scaneins${s}', 'E2E', '07G', 'A-E${s}', 2031, '2013-05-06'),
+		       ('Scanzwei${s}', 'E2E', '07G', 'A-Z${s}', 2031, '2013-05-07');
+	`);
+	await uiLogin(page);
+	await gehZu(page, '/schuelerdatei');
+	const feld = page.getByRole('searchbox', { name: 'Leser suchen' });
+	await feld.click();
+	const profil = (/** @type {string} */ name) =>
+		page.getByRole('button', { name: new RegExp(`Profil von ${name}${s} `) });
+	await scanneWieScanner(page, `A-E${s}`);
+	await expect(profil('Scaneins')).toBeVisible();
+	await scanneWieScanner(page, `A-Z${s}`);
+	await expect(feld).toHaveValue(`A-Z${s}`);
+	await expect(profil('Scanzwei')).toBeVisible();
+
+	await profil('Scanzwei').click();
+	await page.getByRole('tab', { name: 'Stammdaten & Adresse' }).click();
+	await page.getByRole('button', { name: 'Schüler archivieren oder löschen' }).click();
+	const frage = page.getByRole('dialog');
+	await frage.getByRole('button', { name: 'In den Papierkorb' }).focus();
+	await scanneWieScanner(page, `A-E${s}`);
+	await expect(
+		page.getByText('Der Scan zählt nicht: Erst das Fenster schließen, dann scannen')
+	).toBeVisible();
+	await expect(frage).toBeVisible();
+	expect(
+		querySQL(`SELECT count(*) FROM leser WHERE vorname = 'Scanzwei${s}' AND deleted_at IS NULL`)
+	).toBe('1');
 });

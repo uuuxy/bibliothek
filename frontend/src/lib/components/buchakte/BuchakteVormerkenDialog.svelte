@@ -96,6 +96,7 @@
 				id="notiz-input"
 				etikett="Interne Notiz"
 				bind:value={notiz}
+				data-nimmt-scan="text"
 				placeholder="z. B. Braucht es dringend für Referat"
 			/>
 

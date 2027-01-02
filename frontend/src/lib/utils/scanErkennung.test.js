@@ -2,7 +2,6 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import {
 	enterSpeichert,
 	erzeugeScanErkennung,
-	scanSchutz,
 	SCAN_HOECHSTABSTAND_MS,
 	SCAN_MINDESTZEICHEN,
 	SCAN_RUHE_MS
@@ -159,108 +158,6 @@ function druecke(ziel, key, zeit) {
 	ziel.dispatchEvent(e);
 	return e;
 }
-
-describe('scanSchutz: das Enter eines Scans gilt nicht', () => {
-	it('hält das Enter an, bevor Feld und Formular es bekommen, und ruft beiScan', () => {
-		const form = document.createElement('form');
-		const feld = document.createElement('input');
-		form.append(feld);
-		document.body.append(form);
-		const beiScan = vi.fn();
-		const amFeld = vi.fn();
-		feld.addEventListener('keydown', amFeld);
-		const baueAb = scanSchutz(beiScan)(form);
-
-		// Halb getipptes Passwort, dann der Scan: Der Browser setzt jedes Zeichen nach seinem
-		// Tastendruck ein.
-		feld.value = 'gehe';
-		const eingaben = vi.fn();
-		feld.addEventListener('input', eingaben);
-		[...'B-00123'].forEach((key, i) => {
-			druecke(feld, key, 1000 + i * 5);
-			feld.value += key;
-		});
-		const enter = druecke(feld, 'Enter', 1040);
-		expect(beiScan).toHaveBeenCalledTimes(1);
-		expect(enter.defaultPrevented).toBe(true);
-		expect(amFeld).toHaveBeenCalledTimes(7);
-		expect(feld.value).toBe('gehe');
-		expect(eingaben).toHaveBeenCalledTimes(1);
-
-		// Großbuchstabe mitten im Scan: Die Umschalttaste beginnt keine neue Folge, sonst
-		// bliebe das erste Zeichen des Scans im Feld stehen.
-		druecke(feld, 'a', 2000);
-		feld.value += 'a';
-		druecke(feld, 'Shift', 2003);
-		[...'B-00123'].forEach((key, i) => {
-			druecke(feld, key, 2006 + i * 5);
-			feld.value += key;
-		});
-		druecke(feld, 'Enter', 2045);
-		expect(beiScan).toHaveBeenCalledTimes(2);
-		expect(feld.value).toBe('gehe');
-		amFeld.mockClear();
-
-		const getippt = druecke(feld, 'Enter', 5000);
-		expect(getippt.defaultPrevented).toBe(false);
-		expect(amFeld).toHaveBeenCalledTimes(1);
-
-		baueAb();
-		form.remove();
-	});
-
-	// Der Scanner tippt an die Stelle des Cursors. Wer vorher in das Feld klickt, hätte sonst alte und
-	// neue Nummer darin als eine.
-	it.each([
-		['am Ende', 7],
-		['mittendrin', 3]
-	])('ein Nummernfeld trägt danach genau die gescannte Nummer, Cursor %s', (_wo, cursor) => {
-		const feld = document.createElement('input');
-		feld.dataset.nimmtScan = '';
-		document.body.append(feld);
-		const beiScan = vi.fn();
-		const baueAb = scanSchutz(beiScan)(feld);
-		// Wer außen auf die Eingabe hört, erfährt den neuen Wert auch.
-		const aussen = vi.fn();
-		document.body.addEventListener('input', aussen, { once: true });
-		const [alt, neu] = ['B-00123', '7688700012351'];
-		feld.value = alt;
-		let stelle = cursor;
-		[...neu].forEach((key, i) => {
-			// Nach dem dritten Zeichen stockt der Scanner kurz.
-			druecke(feld, key, 9000 + i * 5 + (i > 2 ? 120 : 0));
-			feld.setRangeText(key, stelle, stelle, 'end');
-			stelle++;
-		});
-		expect(feld.value).toBe(alt.slice(0, cursor) + neu + alt.slice(cursor));
-		druecke(feld, 'Enter', 9190);
-		expect(feld.value).toBe(neu);
-		expect(aussen).toHaveBeenCalledTimes(1);
-		expect(beiScan).toHaveBeenCalledWith(neu);
-		baueAb();
-		feld.remove();
-	});
-
-	// „Ersatz für G-0042“: In einer Bemerkung ist die gescannte Nummer gewollt.
-	it('freier Text behält die Nummer an der Stelle des Cursors', () => {
-		const feld = document.createElement('input');
-		feld.dataset.nimmtScan = 'text';
-		feld.value = 'Ersatz für ';
-		document.body.append(feld);
-		const beiScan = vi.fn();
-		const baueAb = scanSchutz(beiScan)(feld);
-		[...'G-0042'].forEach((key, i) => {
-			druecke(feld, key, 9000 + i * 5);
-			feld.value += key;
-		});
-		const enter = druecke(feld, 'Enter', 9030);
-		expect(feld.value).toBe('Ersatz für G-0042');
-		expect(enter.defaultPrevented, 'das Enter speichert nicht').toBe(true);
-		expect(beiScan).toHaveBeenCalledWith('G-0042');
-		baueAb();
-		feld.remove();
-	});
-});
 
 // „Titel bearbeiten" hat kein <form>: Ohne diese Aktion speicherte dort nur der Klick.
 describe('enterSpeichert: Enter in einem einzeiligen Feld speichert die Maske', () => {

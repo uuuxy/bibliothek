@@ -5,12 +5,12 @@
 
 import { erzeugeAuswahl } from '../../inventur/lib/components/admin/bestandstabelleAuswahl.svelte.js';
 import { erkenneExemplar, satzZumExemplar } from '../../inventur/lib/exemplarImKatalog.svelte.js';
-import { melde } from '../../inventur/lib/store.svelte.js';
 import { gescannteNummer } from '../utils/altsoftwareEtikett.js';
-import { spieleErfolgston, spieleFehlerton } from '../utils/audio.js';
+import { spieleErfolgston } from '../utils/audio.js';
 import { fehlertext } from '../utils/fehlertext.js';
 import { normalisiereScan } from '../utils/scanEinordnen.js';
 import { erzeugeScanReihe } from '../utils/scanReihe.svelte.js';
+import { lehneScanAb } from '../utils/scanSchutz.js';
 import { satzZurUnbekanntenNummer } from '../utils/unbekannteNummer.js';
 
 /**
@@ -20,12 +20,6 @@ import { satzZurUnbekanntenNummer } from '../utils/unbekannteNummer.js';
  *   im_bestand: boolean
  * }} Stapelbuch
  */
-
-/** @param {string} grund */
-function lehneAb(grund) {
-	melde(grund, 'error');
-	spieleFehlerton();
-}
 
 function erzeugeBuecherstapel() {
 	let buecher = $state.raw(/** @type {Stapelbuch[]} */ ([]));
@@ -53,7 +47,7 @@ function erzeugeBuecherstapel() {
 			if (meiner !== stapelNr) return;
 			grund = `„${gescannteNummer(nummer)}“ ist nicht im Stapel: ${fehlertext(e)}`;
 		}
-		lehneAb(grund);
+		lehneScanAb(grund);
 	}
 
 	// Das zuletzt gescannte Buch liegt oben, auch wenn es schon im Stapel war. Was keinen Haken mehr
@@ -88,7 +82,7 @@ function erzeugeBuecherstapel() {
 		},
 		/** Der Scan traf ein offenes Fenster. Der Scanner piept trotzdem, und das Buch fehlte unbemerkt. */
 		scanInsFenster() {
-			lehneAb('Das Buch ist nicht im Stapel: Erst das Fenster schließen, dann scannen');
+			lehneScanAb('Das Buch ist nicht im Stapel: Erst das Fenster schließen, dann scannen');
 		},
 		/**
 		 * Nach einer Änderung stehen die gespeicherten Werte in den Zeilen, und die Haken dieser Bücher sind

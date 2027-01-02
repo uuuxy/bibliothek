@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent, waitFor } from '@testing-library/svelte';
+import { tippe } from '../../utils/scanTippen.js';
 import BestaetigungsDialog from './BestaetigungsDialog.svelte';
 import {
 	bestaetigen,
@@ -105,8 +106,8 @@ describe('BestaetigungsDialog mit eigener Frage', () => {
 });
 
 // M3, Dialogs, Accessibility: „When a dialog appears, focus should automatically land on the first
-// interactive element within the dialog“; links steht „Abbrechen“. Enter und das Enter eines Scans
-// lösen so nichts aus, auch wo die Aktion nichts zerstört und in der Hauptfarbe steht.
+// interactive element within the dialog“; links steht „Abbrechen“. Enter löst so nichts aus, auch wo die
+// Aktion nichts zerstört und in der Hauptfarbe steht.
 describe('BestaetigungsDialog: Fokus beim Öffnen', () => {
 	it('steht auf Abbrechen, auch vor einer Aktion in der Hauptfarbe', async () => {
 		const screen = render(BestaetigungsDialog, {
@@ -120,7 +121,18 @@ describe('BestaetigungsDialog: Fokus beim Öffnen', () => {
 		expect(oeffnen.className).toMatch(/bg-primary/);
 	});
 
-	// Zwei Antworten und kein „Abbrechen“: Das Enter eines Scans soll weder öffnen noch anlegen.
+	// Wer weiterscannt, sieht nicht hin: Die Frage steht danach noch da.
+	it('ein Scan beantwortet die Frage nicht', async () => {
+		const { screen, antwort } = await oeffne(bestaetigen);
+		const abbrechen = screen.getByRole('button', { name: FRAGE.abbruch });
+		await waitFor(() => expect(document.activeElement).toBe(abbrechen));
+		expect(tippe(abbrechen, '9783060130764').defaultPrevented).toBe(true);
+		expect(screen.getByRole('dialog', { name: FRAGE.titel })).toBeTruthy();
+		bestaetigungStore.antworten(null);
+		await antwort;
+	});
+
+	// Zwei Antworten und kein „Abbrechen“: Enter soll weder öffnen noch anlegen.
 	it('steht bei zwei Antworten auf der Überschrift, auf keinem Knopf', async () => {
 		const { screen } = await oeffne(fragen);
 		const ueberschrift = screen.getByRole('heading', { name: FRAGE.titel });

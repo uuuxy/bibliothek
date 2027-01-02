@@ -9,6 +9,7 @@ vi.mock('../../../../lib/stores/bestaetigung.svelte.js', () => ({ bestaetigen: v
 vi.mock('$lib/store.svelte.js', () => ({ appState: { bookToEdit: null }, melde: vi.fn() }));
 
 import { apiFetch } from '../../../../lib/apiFetch.js';
+import { snackbars } from '../../../../lib/stores/snackbars.svelte.js';
 import { tippe } from '../../../../lib/utils/scanTippen.js';
 import BuchFormular from './BuchFormular.svelte';
 import { leeresBuchFormular } from './buchFormularRegeln.js';
@@ -19,8 +20,8 @@ const ISBN = '9783060130764';
 const antwort = (status, koerper) =>
 	/** @type {any} */ ({ ok: status < 400, status, json: async () => koerper });
 
-/** @param {any} formular */
-function maske(formular) {
+/** @param {any} formular @param {Record<string, any>} [weitere] */
+function maske(formular, weitere = {}) {
 	const onSave = vi.fn();
 	const screen = render(BuchFormular, {
 		formular,
@@ -28,7 +29,8 @@ function maske(formular) {
 		onSave,
 		onCoverUpload: () => {},
 		onCoverNeuHolen: () => {},
-		onAssignClass: () => {}
+		onAssignClass: () => {},
+		...weitere
 	});
 	return { screen, onSave };
 }
@@ -83,13 +85,59 @@ describe('BuchFormular: Enter speichert', () => {
 		expect(formular.schlagworte).toEqual(['Sorben']);
 		expect(onSave).not.toHaveBeenCalled();
 	});
+});
 
-	it('das Enter am Ende eines Scans in den Titel speichert nicht', async () => {
-		const formular = $state({ ...leeresBuchFormular(), title: 'Krabat', signatur: 'Pre' });
+// Gescannt wird in der Buchmaske die ISBN. In jedem anderen Feld hing die Nummer danach am Text, im Titel
+// stand „KrabatB-00123“, und auf „Speichern“ drückte das Enter den Knopf.
+describe('BuchFormular: Scan', () => {
+	const krabat = () => ({ ...leeresBuchFormular(), title: 'Krabat', signatur: 'Pre', isbn: ISBN });
+	const meldungen = () => snackbars.toasts.map((t) => t.message);
+	const INS_ISBN_FELD = 'Der Scan zählt nicht: Erst in das Feld „ISBN“ klicken, dann scannen';
+	beforeEach(() => void (snackbars.toasts = []));
+
+	/** Der Scanner tippt in das Element mit dem Fokus. @param {HTMLElement} ziel @param {string} nummer */
+	function scanne(ziel, nummer) {
+		ziel.focus();
+		return tippe(ziel, nummer);
+	}
+
+	it('der Titel bleibt, gespeichert wird nichts, und eine Meldung nennt das Feld', async () => {
+		const formular = $state(krabat());
 		const { screen, onSave } = maske(formular);
-		const titel = screen.getByLabelText('Titel*');
-		tippe(titel, 'B-00123');
+		scanne(screen.getByLabelText('Titel*'), 'B-00123');
 		await kurz();
+		expect(formular.title).toBe('Krabat');
 		expect(onSave).not.toHaveBeenCalled();
+		expect(meldungen()).toEqual([INS_ISBN_FELD]);
+	});
+
+	it('auf „Speichern“ drückt er den Knopf nicht', () => {
+		const formular = $state(krabat());
+		const { screen } = maske(formular);
+		const enter = scanne(screen.getByRole('button', { name: 'Speichern' }), 'B-00123');
+		expect(enter.defaultPrevented).toBe(true);
+		expect(meldungen()).toEqual([INS_ISBN_FELD]);
+	});
+
+	it('im ISBN-Feld ersetzt er die Nummer und fragt nach ihr', async () => {
+		const formular = $state(krabat());
+		const { screen, onSave } = maske(formular);
+		scanne(screen.getByLabelText('ISBN'), '9783161484100');
+		await kurz();
+		expect(formular.isbn).toBe('9783161484100');
+		expect(vi.mocked(apiFetch).mock.calls.some(([u]) => String(u).includes('9783161484100'))).toBe(
+			true
+		);
+		expect(onSave).not.toHaveBeenCalled();
+		expect(meldungen()).toEqual([]);
+	});
+
+	it('ein Fenster über der Maske regelt seine Scans selbst', async () => {
+		const formular = $state({ ...krabat(), id: 't-1' });
+		const { screen } = maske(formular, { onZusammengefuehrt: () => {} });
+		await fireEvent.click(screen.getByRole('button', { name: /Zusammenführen/ }));
+		scanne(screen.getByRole('button', { name: 'Abbrechen' }), 'B-00123');
+		expect(meldungen()).toHaveLength(1);
+		expect(meldungen()[0]).not.toBe(INS_ISBN_FELD);
 	});
 });

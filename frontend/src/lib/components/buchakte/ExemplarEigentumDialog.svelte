@@ -117,6 +117,7 @@
 			id="eigentum-grund"
 			etikett="Grund der Änderung"
 			bind:value={grund}
+			data-nimmt-scan="text"
 			placeholder="z. B. Klassensatz aus LMF-Mitteln gekauft"
 			aria-required="true"
 			ungueltig={grundFehlt}

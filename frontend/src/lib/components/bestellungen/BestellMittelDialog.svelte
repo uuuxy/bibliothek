@@ -153,6 +153,7 @@
 			id="mittel-grund"
 			etikett="Grund der Korrektur"
 			bind:value={grund}
+			data-nimmt-scan="text"
 			placeholder="z. B. Titel war falsch als Lernmittel gekennzeichnet"
 			aria-required="true"
 			ungueltig={grundFehlt}

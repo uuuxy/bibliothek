@@ -6,7 +6,6 @@
 	import { meldeFormular } from '../../stores/verlassenSchutz.svelte.js';
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import { nurGeaendertes } from '../../utils/geaendert.js';
-	import { scanSchutz } from '../../utils/scanErkennung.js';
 	import { istProzent, PROZENT_FEHLT } from '../../utils/prozent.js';
 	import { erzeugeDialogAnfrage } from '../ui/dialogAnfrage.svelte.js';
 	import { leererLieferant, lieferantStand } from './lieferantFormular.js';
@@ -95,15 +94,8 @@
 			{lieferant ? 'Lieferant bearbeiten' : 'Lieferant anlegen'}
 		</h3>
 	{/snippet}
-	<!-- novalidate: Was fehlt, steht an den Feldern statt in einer Blase des Browsers. Mit gefüllten
-	     Pflichtfeldern legte das Enter eines Scans den Lieferanten an. -->
-	<form
-		bind:this={maske}
-		onsubmit={speichere}
-		novalidate
-		{@attach scanSchutz()}
-		class="space-y-4 p-6"
-	>
+	<!-- novalidate: Was fehlt, steht an den Feldern statt in einer Blase des Browsers. -->
+	<form bind:this={maske} onsubmit={speichere} novalidate class="space-y-4 p-6">
 		<Pflichthinweis />
 		<Feld
 			etikett="Name"

@@ -12,7 +12,7 @@ vi.mock('../../utils/audio.js', () => ({ spieleErfolgston: vi.fn(), spieleFehler
 import { apiFetch, apiClient } from '../../apiFetch.js';
 import { serverAntwort } from '../../serverAntwort.js';
 import { spieleFehlerton } from '../../utils/audio.js';
-import { tippe } from '../../utils/scanTippen.js';
+import { tippe, tippeText } from '../../utils/scanTippen.js';
 import { omniboxStore } from '../../stores/omnibox.svelte.js';
 import Omnibox from './Omnibox.svelte';
 
@@ -60,6 +60,19 @@ async function musterGesucht() {
 	// Ein Scan, der vor dem Ende dieses Auftrags käme, stünde als nicht gebucht da.
 	await new Promise((fertig) => setTimeout(fertig));
 }
+
+// Jemand beginnt einen Namen zu tippen, da liegt die Karte schon da: Gesendet wurde „MülB-4711“.
+describe('Scanfeld: Scan hinter angefangenem Text', () => {
+	it('bucht genau die gescannte Nummer', async () => {
+		render(Omnibox, { props: { onSelectBook: vi.fn() } });
+		await waitFor(() => expect(document.activeElement).toBe(feld()));
+		tippeText(feld(), 'Mül', MENSCH);
+		tippe(feld(), 'B-4711');
+		await waitFor(() => expect(gesendet()).toEqual(['B-4711']));
+		await waitFor(() => expect(feld().value).toBe(''));
+		expect(spieleFehlerton).not.toHaveBeenCalled();
+	});
+});
 
 describe('Scanfeld: Enter nach einem getippten Namen', () => {
 	it('lässt die Liste offen und den Namen stehen; der nächste Scan ersetzt ihn und bucht', async () => {

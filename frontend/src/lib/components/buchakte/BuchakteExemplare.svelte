@@ -16,7 +16,7 @@
 	import { fehlertext } from '../../utils/fehlertext.js';
 	import ExemplarKarte from './ExemplarKarte.svelte';
 	import { mehrfachauswahl } from '../../actions/mehrfachauswahl.js';
-	import { scanSchutz } from '../../utils/scanErkennung.js';
+	import { lehneScanAb, scanSchutz } from '../../utils/scanSchutz.js';
 	import { escapeIstBelegt } from '../ui/escapeSchliesst.js';
 	import ExemplarAuswahlLeiste from './ExemplarAuswahlLeiste.svelte';
 	import SuchZustand from '../ui/SuchZustand.svelte';
@@ -124,11 +124,14 @@
 {:else}
 	<!-- scanSchutz: Schließt der Scan das Fenster einer Karte, steht der Fokus wieder auf ihrem Stift.
 	     Das Enter des nächsten Scans öffnete es noch einmal, und der übernächste gäbe dem Exemplar die
-	     Nummer eines anderen Buchs. Was ein Scan im Fenster tut, regelt das Fenster. -->
+	     Nummer eines anderen Buchs. Was ein Scan im Fenster tut, regelt das Fenster (ui/Dialog). -->
 	<div
 		class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
 		{@attach mehrfachauswahl}
-		{@attach scanSchutz(undefined, () => !escapeIstBelegt())}
+		{@attach scanSchutz(
+			() => lehneScanAb('Der Scan zählt nicht: Erst am Exemplar den Barcode wählen, dann scannen'),
+			() => !escapeIstBelegt()
+		)}
 	>
 		{#each exemplare as ex (ex.id)}
 			<ExemplarKarte

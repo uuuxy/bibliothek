@@ -2,6 +2,7 @@
 	import { escapeSchliesst } from './escapeSchliesst.js';
 	import { fokusFalle } from './fokusFalle.js';
 	import { schleierSchliesst } from './schleierSchliesst.js';
+	import { scanSchutz } from '../../utils/scanSchutz.js';
 	import Icon from './Icon.svelte';
 	/**
 	 * Dialog — generic overlay container that accepts snippet render-props.
@@ -19,6 +20,8 @@
 	 *   kreuz    — nur für ein Fenster ohne „Abbrechen“ oder „Schließen“ (Kamera, Meldungsliste):
 	 *              Googles einfacher Dialog hat kein Kreuz, er schließt mit seinem Textknopf.
 	 *   size     — "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "voll" (default: "md")
+	 *   onscan   — nur wo der Scan die Eingabe ist (Barcode ändern, neue Auflage): bekommt die Nummer.
+	 *              Sonst nimmt ihn allein ein Feld mit `data-nimmt-scan` an (utils/scanSchutz.js).
 	 *   header   — optional snippet: rendered inside the top bar (title area)
 	 *   children — required snippet: the modal body content
 	 *
@@ -36,10 +39,11 @@
 	 *                      docs/sweeps.md, Dialogs).
 	 */
 
-	/** @type {{ open: boolean, onclose?: () => void, size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | 'voll', ebene?: 'basis' | 'darueber' | 'oberst', beschriftung?: string, beschriftetDurch?: string, kreuz?: boolean, header?: import('svelte').Snippet, children: import('svelte').Snippet }} */
+	/** @type {{ open: boolean, onclose?: () => void, onscan?: (nummer: string) => void, size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | 'voll', ebene?: 'basis' | 'darueber' | 'oberst', beschriftung?: string, beschriftetDurch?: string, kreuz?: boolean, header?: import('svelte').Snippet, children: import('svelte').Snippet }} */
 	let {
 		open,
 		onclose,
+		onscan,
 		size = 'md',
 		ebene = 'basis',
 		beschriftung,
@@ -102,6 +106,7 @@
 			tabindex="-1"
 			{@attach escapeSchliesst(() => onclose?.())}
 			{@attach fokusFalle}
+			{@attach scanSchutz(onscan)}
 		>
 			{#if header}
 				<!-- Ohne Linie und eigene Fläche: Der einfache Dialog von Material 3 hat keine

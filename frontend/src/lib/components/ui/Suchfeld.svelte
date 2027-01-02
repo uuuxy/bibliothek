@@ -2,6 +2,7 @@
 	import Icon from './Icon.svelte';
 	import { fokussiereSuche } from './suchfokus.js';
 	import { tick } from 'svelte';
+	import { scanErsetzt } from '../../utils/scanSchutz.js';
 
 	/**
 	 * Das Suchfeld IN einer Werkzeugleiste — die kleine Schwester der Suchpille.
@@ -84,6 +85,8 @@
 		bind:this={feld}
 		bind:value={wert}
 		{oninput}
+		data-nimmt-scan
+		{@attach scanErsetzt}
 		aria-label={etikett}
 		placeholder={platzhalter}
 		class="h-9 w-full rounded-sm border border-outline bg-surface-container-lowest hover:border-on-surface pl-9 {nachlaufend ||

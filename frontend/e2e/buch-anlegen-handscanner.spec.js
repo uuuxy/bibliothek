@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uiLogin, seedSQL, querySQL, uniqueSuffix } from './helpers.js';
+import { uiLogin, seedSQL, querySQL, uniqueSuffix, scanneWieScanner } from './helpers.js';
 
 // Ein Handscanner tippt blind in das Feld mit dem Fokus und schließt mit der Eingabetaste. In
 // der Maske „Titel anlegen" steht der Fokus deshalb im ISBN-Feld, und die Eingabetaste fragt wie
@@ -97,7 +97,7 @@ test.describe.serial('Buch anlegen mit dem Handscanner', () => {
 		).toEqual([ISBN_ZUERST, ISBN_NEU]);
 	});
 
-	test('eine vergebene ISBN: die Frage kommt mit dem Scan, der nächste schließt sie', async ({
+	test('eine vergebene ISBN: die Frage kommt mit dem Scan und bleibt beim nächsten stehen', async ({
 		page
 	}) => {
 		await oeffneNeuesBuch(page);
@@ -107,11 +107,15 @@ test.describe.serial('Buch anlegen mit dem Handscanner', () => {
 		const frage = page.getByRole('dialog').filter({ hasText: 'Vorhandenen Titel öffnen?' });
 		await expect(frage).toContainText(TITEL_DA);
 
-		// Der zweite Scan trifft die Frage: Seine Eingabetaste drückt „Abbrechen“, das den Fokus hat.
-		// Nichts geht auf, und die Maske behält die erste ISBN.
-		await scanne(page, ISBN_FREMD);
-		await expect(frage).toBeHidden();
+		// Der zweite Scan trifft die Frage: Er drückt keinen ihrer Knöpfe, und die Meldung sagt, dass
+		// er nicht zählt.
+		await scanneWieScanner(page, ISBN_FREMD);
+		await expect(
+			page.getByText('Der Scan zählt nicht: Erst das Fenster schließen, dann scannen')
+		).toBeVisible();
+		await expect(frage).toBeVisible();
 		await expect(page.locator('#buch-isbn')).toHaveValue(ISBN_DA);
+		await frage.getByRole('button', { name: 'Abbrechen' }).click();
 		await expect(page.getByRole('heading', { name: 'Titel bearbeiten' })).toBeHidden();
 		expect(querySQL(`SELECT count(*) FROM buecher_titel WHERE isbn = '${ISBN_FREMD}'`)).toBe('0');
 	});

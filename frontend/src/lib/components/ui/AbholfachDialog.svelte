@@ -21,7 +21,7 @@
 	import { uiStore } from '../../stores/uiStore.svelte.js';
 	import { anzahlText } from '../../utils/format.js';
 	import { aufgedruckteNummer } from '../../utils/altsoftwareEtikett.js';
-	import { erzeugeScanSchutz } from '../../utils/scanErkennung.js';
+	import { erzeugeScanSchutz } from '../../utils/scanSchutz.js';
 
 	const exemplare = $derived(abholfachStore.exemplare);
 	// Ihre Rückfrage zeigt die Theke nur selbst: Endet ein Scan erst nach dem Wechsel der Ansicht mit

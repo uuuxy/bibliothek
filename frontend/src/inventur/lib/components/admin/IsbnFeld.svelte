@@ -10,6 +10,7 @@
 	import { melde } from '$lib/store.svelte.js';
 	import Icon from '../../../../lib/components/ui/Icon.svelte';
 	import Feld from '../../../../lib/components/ui/Feld.svelte';
+	import { scanErsetzt } from '../../../../lib/utils/scanSchutz.js';
 	/** abfrage: die ISBN-Abfrage der Maske (erzeugeIsbnAbfrage); die Maske wartet vor dem
 	 *  Speichern auf sie. */
 	let { formular = $bindable(), wirdGescannt = $bindable(), abfrage } = $props();
@@ -79,6 +80,8 @@
 	onblur={beiVerlassen}
 	onkeydown={beiTaste}
 	oninput={abfrage.vergissAusgang}
+	data-nimmt-scan
+	{@attach scanErsetzt}
 	hint={abfrage.ausgang?.text ?? ''}
 	ungueltig={!!abfrage.ausgang?.fehler}
 	feld="pr-26"

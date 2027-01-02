@@ -7,7 +7,7 @@
 	import { apiFetch, leseApiFehler } from '../../apiFetch.js';
 	import { normalisiereScan } from '../../utils/scanEinordnen.js';
 	import { gescannteNummer } from '../../utils/altsoftwareEtikett.js';
-	import { scanSchutz } from '../../utils/scanErkennung.js';
+	import { scanSchutz } from '../../utils/scanSchutz.js';
 	import Tabelle from '../ui/Tabelle.svelte';
 	import Feld from '../ui/Feld.svelte';
 	import Button from '../ui/Button.svelte';

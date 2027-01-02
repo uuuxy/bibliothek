@@ -11,6 +11,7 @@
 	import Feld from '../ui/Feld.svelte';
 	import Select from '../ui/Select.svelte';
 	import { normalisiereScan } from '../../utils/scanEinordnen.js';
+	import { scanErsetzt } from '../../utils/scanSchutz.js';
 
 	/** @type {{ id: string, bezeichnung: string }[]} */
 	let faecher = $state([]);
@@ -90,6 +91,7 @@
 			bind:value={von}
 			aria-label="Erste Nummer"
 			feld="w-36"
+			{@attach scanErsetzt}
 			onkeydown={(/** @type {KeyboardEvent} */ e) => {
 				if (e.key === 'Enter') bisFeld?.focus();
 			}}
@@ -100,6 +102,7 @@
 			bind:element={bisFeld}
 			aria-label="Letzte Nummer"
 			feld="w-36"
+			{@attach scanErsetzt}
 			onkeydown={(/** @type {KeyboardEvent} */ e) => {
 				if (e.key === 'Enter') uebernimmBereich();
 			}}

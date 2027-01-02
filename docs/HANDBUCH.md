@@ -62,9 +62,11 @@ Scanners; sonst hilft der Hersteller. Die Schritte für einen Datalogic-Scanner 
 unter _Wenn etwas nicht geht_. Die Hilfe sagt es ganz oben in den Kapiteln _Erste Schritte_ und
 _Ausleihe (Theke)_.
 
-- **Der Scan landet immer im Scanfeld,** auch nach einem Klick in der Akte. Nur ein offenes Fenster
-  und ein Feld, in dem gerade getippt wird, behalten die Tastatur; ein Scan in ein Feld von
-  _Stammdaten bearbeiten_ landet in diesem Feld.
+- **Der Scan landet immer im Scanfeld,** auch nach einem Klick in der Akte, und ersetzt dort, was schon
+  getippt ist. Nur ein offenes Fenster und ein Feld, in dem gerade getippt wird, behalten die Tastatur.
+- **In einem Fenster oder einer Maske** drückt ein Scan keinen Knopf und hängt sich an keinen Text. Ist das
+  Feld für eine Nummer oder eine Bemerkung gedacht, nimmt es ihn an; sonst sagen Ton und Meldung, dass er
+  nicht zählt und was zu tun ist.
 - Steht in _Stammdaten bearbeiten_ etwas Ungespeichertes, bucht die Theke keinen Scan („Nicht
   gebucht: Erst die Eingaben in der Maske speichern oder verwerfen, dann erneut scannen.“), und
   Escape fragt vorher (_Verwerfen und weiter_).
@@ -523,8 +525,8 @@ an die Stelle zurück, von der er kam. In Listen öffnet der **Name** (Schüler)
 Betriebssystem „Bewegung reduzieren“ eingestellt hat, sieht keine Ein- und Ausblendungen. Meldungen
 am unteren Rand bleiben auch stehen, solange der Fokus darauf liegt. An der Theke hält das Scanfeld
 den Fokus — das ist gewollt, der Scanner tippt blind. Steht der Sperr-Dialog („Ausleihe
-blockiert“), liegt der Fokus auf „Abbrechen“: Ein weiterer Scan bricht dort ab, statt eine Sperre
-aufzuheben oder zu übergehen. Ein Durchgang mit einem Screenreader hat nicht stattgefunden.
+blockiert“), bleibt er bei einem weiteren Scan stehen; gebucht wird nichts, und der Fehlerton kommt. Ein
+Durchgang mit einem Screenreader hat nicht stattgefunden.
 
 ---
 

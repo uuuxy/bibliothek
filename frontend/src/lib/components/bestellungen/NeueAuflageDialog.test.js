@@ -80,20 +80,31 @@ describe('NeueAuflageDialog', () => {
 		expect(onschliessen).toHaveBeenCalledTimes(1);
 	});
 
-	it('sucht nach dem falschen Buch das nächste, das jemand scannt', async () => {
-		const { screen } = await bisZumVorschlag();
-		vi.mocked(apiClient.post).mockResolvedValueOnce(
-			/** @type {any} */ (antwort({ ...neu, titel: 'Das richtige Buch' }))
-		);
-		tippe(
-			/** @type {HTMLInputElement} */ (screen.getByLabelText('ISBN der neuen Auflage')),
-			'9783120000033'
-		);
-		expect(apiClient.post).toHaveBeenLastCalledWith('/api/buecher/aus-isbn', {
-			isbn: '9783120000033'
-		});
-		expect(await screen.findByText('Das richtige Buch')).toBeTruthy();
-	});
+	// Nach dem Klick auf „Suchen“ steht der Fokus nicht mehr im Feld.
+	it.each([
+		['im Feld', 'textbox'],
+		['auf einem Knopf', 'button']
+	])(
+		'sucht nach dem falschen Buch das nächste, das jemand scannt: Fokus %s',
+		async (_wo, rolle) => {
+			const { screen } = await bisZumVorschlag();
+			vi.mocked(apiClient.post).mockResolvedValueOnce(
+				/** @type {any} */ (antwort({ ...neu, titel: 'Das richtige Buch' }))
+			);
+			const feld = /** @type {HTMLInputElement} */ (
+				screen.getByLabelText('ISBN der neuen Auflage')
+			);
+			tippe(
+				rolle === 'button' ? screen.getByRole('button', { name: 'Abbrechen' }) : feld,
+				'9783120000033'
+			);
+			await vi.waitFor(() => expect(feld.value).toBe('9783120000033'));
+			expect(apiClient.post).toHaveBeenLastCalledWith('/api/buecher/aus-isbn', {
+				isbn: '9783120000033'
+			});
+			expect(await screen.findByText('Das richtige Buch')).toBeTruthy();
+		}
+	);
 
 	// „Zuordnen und bestellen“ gilt der Nummer im Feld, nicht der zuletzt gesuchten.
 	it.each(['', '9783120000033'])(
