@@ -423,8 +423,10 @@ veraltet ist. Die Bugklassen dazu stehen in [sweeps.md](sweeps.md).
   (Theke, Bücherstapel, Inventur), holt sich das Scanfeld das Zeichen auch dann, wenn der Fokus daneben
   steht, sonst ginge der Scan still verloren (`frontend/e2e/kiosk-scannerfokus.spec.js`,
   `frontend/src/lib/components/inventur/Inventur.scan.test.js`). „Anfragen“ hat kein Scanfeld und zählt
-  ihn, wo der Fokus auch steht (`frontend/src/lib/components/anfragen/Anfragen.test.js`). Das Enter eines
-  Scans drückt in den Rückfragen der Theke keinen Knopf (`frontend/src/lib/components/omnibox/scanOhneFokus.js`,
+  ihn, wo der Fokus auch steht (`frontend/src/lib/components/anfragen/Anfragen.test.js`), ebenso die
+  Titelsuche beim Bestellen. Auf jeder anderen Seite sagen Ton und Meldung, dass er nicht zählt, und sein
+  Enter drückt den zuletzt geklickten Knopf nicht noch einmal (`frontend/e2e/scan-ohne-feld.spec.js`).
+  In den Rückfragen der Theke drückt es keinen Knopf (`frontend/src/lib/components/omnibox/scanOhneFokus.js`,
   `frontend/e2e/theke-scan-reihe.spec.js`) und schließt den Hinweis „Ins Abholfach legen“ in keiner
   Ansicht (`frontend/src/lib/components/ui/AbholfachDialog.theke.test.js`), und im Passwortfeld gilt
   ein Scan nicht als Passwort (`frontend/src/lib/utils/scanErkennung.js`,

@@ -1,5 +1,6 @@
 <script>
 	import Suchfeld from '../ui/Suchfeld.svelte';
+	import { nimmScansAn } from '../omnibox/scanOhneFokus.js';
 	import { scanUebernehmen } from './scanTreffer.js';
 	import Ladekreis from '../ui/Ladekreis.svelte';
 	import { apiPost } from '../../apiFetch.js';
@@ -46,6 +47,15 @@
 		gewaehlterTitel = book;
 		if (bestellStore.searchQuery === suche) bestellStore.resetSearch();
 	}
+
+	// Hier scannt man Buch um Buch: Die Nummer gilt der Suche, auch wenn der Fokus noch auf „+“ im
+	// Warenkorb steht oder der Cursor in der Menge. Der Fokus holt das Feld ins Bild.
+	$effect(() =>
+		nimmScansAn((isbn) => {
+			document.getElementById('book')?.focus();
+			void bestellStore.sucheSofort(isbn);
+		})
+	);
 </script>
 
 <!-- Der Lieferant steht in der Zusammenfassung, neben dem Knopf, der an ihn bestellt. -->

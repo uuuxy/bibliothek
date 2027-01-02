@@ -68,6 +68,10 @@ _Ausleihe (Theke)_.
   Feld für eine Nummer oder eine Bemerkung gedacht, nimmt es ihn an; sonst sagen Ton und Meldung, dass er
   nicht zählt und was zu tun ist. Im Bücherstapel und unter _Anfragen_ gilt jeder Scan einem Buch: Dort
   zählt er bei offenem Fenster auch in einer Bemerkung nicht.
+- **Auf den übrigen Seiten** zählt ein Scan nur mit dem Cursor in einem Feld; sonst sagen Ton und
+  Meldung, dass er nicht zählt. Das gilt auch für die Akte in der Leserdatei: Gebucht wird unter
+  _Ausleihe_. Beim Zusammenstellen einer Bestellung geht er in die Titelsuche, wo auch immer der Cursor
+  steht.
 - Steht in _Stammdaten bearbeiten_ etwas Ungespeichertes, bucht die Theke keinen Scan („Nicht
   gebucht: Erst die Eingaben in der Maske speichern oder verwerfen, dann erneut scannen.“), und
   Escape fragt vorher (_Verwerfen und weiter_).

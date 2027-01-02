@@ -9,6 +9,7 @@
 <script>
 	import { authStore } from '../../stores/authStore.svelte.js';
 	import { hatRecht } from '../../menue.js';
+	import { meldeUebrigeScans } from '../omnibox/scanOhneFokus.js';
 	import Router from '../../Router.svelte';
 	import BackupHinweis from '../system/BackupHinweis.svelte';
 	import Hauptbereich from './Hauptbereich.svelte';
@@ -18,6 +19,8 @@
 
 	/** @type {{ verdeckt: boolean }} */
 	let { verdeckt } = $props();
+
+	$effect(() => meldeUebrigeScans());
 </script>
 
 <div

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
 	istTippzeichen,
+	meldeUebrigeScans,
 	nimmScansAn,
 	nimmtTastenAn,
 	tasteInsScanfeld,
@@ -8,8 +9,13 @@ import {
 } from './scanOhneFokus.js';
 import { bestaetigen, bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { leerlaufSperre } from '../../stores/leerlaufSperre.svelte.js';
+import { snackbars } from '../../stores/snackbars.svelte.js';
+import { spieleFehlerton } from '../../utils/audio.js';
+import { scanSchutz } from '../../utils/scanSchutz.js';
 import { tippe as tippeMitEnter } from '../../utils/scanTippen.js';
 import { escapeSchliesst } from '../ui/escapeSchliesst.js';
+
+vi.mock('../../utils/audio.js', () => ({ spieleFehlerton: vi.fn() }));
 
 // Die Theke lenkt ein getipptes Zeichen ins Scanfeld, wenn es sonst ins Leere fiele. Wo die
 // Tastatur einem anderen gehört — Feld, Dialog, offenes Menü, laufende Buchung —, bleibt sie
@@ -302,7 +308,7 @@ describe('thekenTasten: ein Scan bei offener Rückfrage', () => {
 });
 
 // „Anfragen“ hat kein Scanfeld. Den Weg im Browser prüft e2e/zuruecklegen.spec.js.
-describe('nimmScansAn: eine Seite ohne Scanfeld', () => {
+describe('nimmScansAn: ein Scan zählt, wo auch immer der Cursor steht', () => {
 	const beiScan = vi.fn();
 	const scanInsFenster = vi.fn();
 	/** @type {(() => void)[]} */
@@ -376,5 +382,96 @@ describe('nimmScansAn: eine Seite ohne Scanfeld', () => {
 		danach.pop()?.();
 		expect(tippeMitEnter(element('knopf'), 'B-10001').defaultPrevented).toBe(false);
 		expect(beiScan).not.toHaveBeenCalled();
+	});
+
+	// Auf „Bestellen“ geht ein Fenster auf, in das man scannt („Auflage zuordnen“).
+	it('ohne scanInsFenster bleibt der Scan dem Fenster, das offen steht', () => {
+		danach.pop()?.();
+		danach.push(nimmScansAn(beiScan));
+		expect(tippeMitEnter(element('knopf'), 'B-10001').defaultPrevented).toBe(true);
+		expect(beiScan.mock.calls).toEqual([['B-10001']]);
+
+		oeffneFenster();
+		element('notiz').focus();
+		expect(tippeMitEnter(element('notiz'), 'B-10002').defaultPrevented).toBe(false);
+		expect(element('notiz').value).toBe('B-10002');
+		expect(beiScan).toHaveBeenCalledTimes(1);
+	});
+});
+
+// Den Weg im Browser prüft e2e/scan-ohne-feld.spec.js.
+describe('meldeUebrigeScans: Ton und Meldung auf jeder Seite ohne eigenen Scan', () => {
+	const SATZ = 'Der Scan zählt nicht: Erst in ein Feld klicken oder zur „Ausleihe“ gehen';
+	/** @type {(() => void)[]} */
+	let danach = [];
+	/** @param {string} id */
+	const element = (id) => /** @type {HTMLInputElement} */ (document.getElementById(id));
+	const meldungen = () => snackbars.toasts.map((t) => t.message);
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		snackbars.toasts = [];
+		document.body.innerHTML = '<button id="knopf">Menge erhöhen</button><input id="suche" />';
+		danach = [meldeUebrigeScans()];
+	});
+	afterEach(() => {
+		for (const raeumeAuf of danach) raeumeAuf();
+		leerlaufSperre.gesperrt = false;
+		document.body.innerHTML = '';
+	});
+
+	it('drückt den Knopf mit dem Fokus nicht und sagt, dass der Scan nicht zählt', () => {
+		element('knopf').focus();
+		expect(tippeMitEnter(element('knopf'), 'B-10001').defaultPrevented).toBe(true);
+		expect(meldungen()).toEqual([SATZ]);
+		expect(spieleFehlerton).toHaveBeenCalledTimes(1);
+	});
+
+	it('sagt es auch, wenn nichts den Fokus hat', () => {
+		tippeMitEnter(document.body, '9783161484100');
+		expect(meldungen()).toEqual([SATZ]);
+	});
+
+	it('schweigt, wenn jemand tippt oder der Cursor in einem Feld steht', () => {
+		element('knopf').focus();
+		expect(tippeMitEnter(element('knopf'), '').defaultPrevented).toBe(false);
+		expect(tippeMitEnter(element('knopf'), 'B-10001', 120).defaultPrevented).toBe(false);
+		element('suche').focus();
+		expect(tippeMitEnter(element('suche'), 'B-10001').defaultPrevented).toBe(false);
+		expect(meldungen()).toEqual([]);
+		expect(spieleFehlerton).not.toHaveBeenCalled();
+	});
+
+	it('kommt nach der Seite, die den Scan annimmt, auch wenn die später dazukommt', () => {
+		const beiScan = vi.fn();
+		danach.push(nimmScansAn(beiScan));
+		tippeMitEnter(element('knopf'), 'B-10001');
+		expect(beiScan).toHaveBeenCalledTimes(1);
+		expect(meldungen()).toEqual([]);
+	});
+
+	it('kommt nach dem Fenster, das ihn selbst abweist', () => {
+		document.body.innerHTML = '<div id="fenster"><button id="knopf">Löschen</button></div>';
+		danach.push(scanSchutz()(element('fenster')));
+		tippeMitEnter(element('knopf'), 'B-10001');
+		expect(meldungen()).toEqual(['Der Scan zählt nicht: Erst das Fenster schließen, dann scannen']);
+	});
+
+	it('kommt nach der Zeile, die mit Enter aufgeht', () => {
+		element('knopf').addEventListener('keydown', (e) => e.key === 'Enter' && e.preventDefault());
+		tippeMitEnter(element('knopf'), 'B-10001');
+		expect(meldungen()).toEqual([]);
+	});
+
+	it('überlässt den Scan am Sperrbildschirm der Sperre', () => {
+		leerlaufSperre.gesperrt = true;
+		expect(tippeMitEnter(element('knopf'), 'B-10001').defaultPrevented).toBe(false);
+		expect(meldungen()).toEqual([]);
+	});
+
+	it('hört nach dem Abmelden nicht mehr zu', () => {
+		danach.pop()?.();
+		expect(tippeMitEnter(element('knopf'), 'B-10001').defaultPrevented).toBe(false);
+		expect(meldungen()).toEqual([]);
 	});
 });

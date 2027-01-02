@@ -2,12 +2,13 @@
 // nach einem Klick auf einem Reiter, einem Knopf oder nirgends, bekommt das Scanfeld das Zeichen
 // — eine Regel für die ganze Seite statt eines Rückrufs je Knopf. Steht er in einer Rückfrage,
 // drückt das Enter des Scans dort keinen Knopf. Bücherstapel und Inventur nehmen dieselbe Regel für
-// ihr Feld (holeScansInsFeld), „Anfragen“ hat keins und bekommt die Nummer (nimmScansAn).
+// ihr Feld (holeScansInsFeld), „Anfragen“ und „Bestellen“ bekommen die Nummer (nimmScansAn). Auf jeder
+// anderen Seite sagt eine Meldung, dass der Scan nicht zählt (meldeUebrigeScans).
 
 import { bestaetigungStore } from '../../stores/bestaetigung.svelte.js';
 import { leerlaufSperre } from '../../stores/leerlaufSperre.svelte.js';
 import { erzeugeScanErkennung } from '../../utils/scanErkennung.js';
-import { erzeugeScanSchutz } from '../../utils/scanSchutz.js';
+import { erzeugeScanSchutz, lehneScanAb } from '../../utils/scanSchutz.js';
 import { escapeIstBelegt } from '../ui/escapeSchliesst.js';
 
 // Menüs und Auswahllisten springen beim Tippen zum passenden Eintrag. Die Trefferliste der Theke gehört
@@ -125,21 +126,51 @@ export function holeScansInsFeld(scanfeld, scanInsFenster, eigenesFenster = () =
 }
 
 /**
- * Für eine Seite, auf der man scannt, ohne dass ein Scanfeld dasteht, als Inhalt eines $effect: Der
- * Scan geht als Nummer an beiScan, wo auch immer der Fokus steht. Sein Enter drückt keinen Knopf, und
- * ein Feld, in das er getippt wurde, steht danach wieder wie davor. Am Sperrbildschirm zählt keiner.
+ * Für eine Seite, auf der ein Scan zählt, wo auch immer der Cursor steht, als Inhalt eines $effect: Er geht
+ * als Nummer an beiScan. Sein Enter drückt keinen Knopf, und ein Feld, in das er getippt wurde, steht danach
+ * wieder wie davor. Am Sperrbildschirm zählt keiner.
  * @param {(nummer: string) => void} beiScan
- * @param {() => void} scanInsFenster sagt, dass der Scan nicht zählt, weil ein Fenster offen steht
+ * @param {() => void} [scanInsFenster] sagt, dass der Scan nicht zählt, weil ein Fenster offen steht; ohne
+ *   Angabe antwortet das Fenster selbst (scanSchutz an ui/Dialog)
  * @returns {() => void} beendet das Zuhören
  */
 export function nimmScansAn(beiScan, scanInsFenster) {
+	const imFenster = () => !!bestaetigungStore.anfrage || escapeIstBelegt();
 	const beiTaste = erzeugeScanSchutz(
-		() => !leerlaufSperre.gesperrt,
+		() => !leerlaufSperre.gesperrt && (!!scanInsFenster || !imFenster()),
 		(nummer) => {
-			if (bestaetigungStore.anfrage || escapeIstBelegt()) scanInsFenster();
+			if (imFenster()) scanInsFenster?.();
 			else beiScan(nummer);
 		}
 	);
 	window.addEventListener('keydown', beiTaste, true);
 	return () => window.removeEventListener('keydown', beiTaste, true);
+}
+
+/**
+ * Für alle übrigen Seiten, als Inhalt eines $effect im Rahmen der Anwendung: Steht der Cursor in keinem
+ * Feld, drückt das Enter eines Scans den zuletzt geklickten Knopf nicht noch einmal, und eine Meldung sagt,
+ * dass er nicht zählt. Gehört wird nach allen anderen (Bubble-Phase): Seiten, Fenster und Masken mit
+ * eigener Regel haben das Enter dann schon angehalten.
+ * @returns {() => void} beendet das Zuhören
+ */
+export function meldeUebrigeScans() {
+	const erkennung = erzeugeScanErkennung();
+	let scan = false;
+	/** @param {KeyboardEvent} e */
+	const zaehle = (e) => {
+		scan = erkennung.taste(e);
+	};
+	/** @param {KeyboardEvent} e */
+	const beiTaste = (e) => {
+		if (!scan || e.defaultPrevented || nimmtTastenAn(document.activeElement)) return;
+		e.preventDefault();
+		lehneScanAb('Der Scan zählt nicht: Erst in ein Feld klicken oder zur „Ausleihe“ gehen');
+	};
+	window.addEventListener('keydown', zaehle, true);
+	window.addEventListener('keydown', beiTaste);
+	return () => {
+		window.removeEventListener('keydown', zaehle, true);
+		window.removeEventListener('keydown', beiTaste);
+	};
 }

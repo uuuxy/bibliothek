@@ -738,10 +738,11 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   den Fokus. Dann erscheint das Fehlersymbol im Feld (`frontend/e2e/feld-fehlersymbol.spec.js`).
 - Enter speichert eine Maske ohne `<form>` über `enterSpeichert` (`scanErkennung.js`); ein Feld,
   das Enter selbst braucht, ruft `preventDefault`, und das Enter eines Scans speichert nie.
-- Ein Scan hängt sich an keinen Text und drückt keinen Knopf (`utils/scanSchutz.js`; ob es einer war, sagt
-  `scanErkennung.js`). `scanSchutz` liegt an jedem Fenster (`ui/Dialog`) und an den Masken ohne Fenster
-  (Leser, Buch): Das Enter ist angehalten, das Feld steht wie davor, und Fehlerton und Meldung sagen, in
-  welches Feld der Scan gehört oder dass erst das Fenster zu muss.
+- In Fenstern, Masken und Suchfeldern hängt sich ein Scan an keinen Text, und einen Knopf drückt er auf
+  keiner Seite der angemeldeten Anwendung (`utils/scanSchutz.js`; ob es einer war, sagt `scanErkennung.js`).
+  `scanSchutz` liegt an jedem Fenster (`ui/Dialog`) und an den Masken ohne Fenster (Leser, Buch): Das Enter
+  ist angehalten, das Feld steht wie davor, und Fehlerton und Meldung sagen, in welches Feld der Scan gehört
+  oder dass erst das Fenster zu muss.
 - Ein Feld für eine Nummer trägt nach dem Scan genau die gescannte, auch wenn schon eine dastand und der
   Cursor mitten darin: `data-nimmt-scan` am Feld oder an seinem Formular (Ausweisnummer, ISBN, Barcode und
   Seriennummer eines Geräts, Theken-Auskunft, jedes Suchfeld). In freiem Text (Bemerkung, Grund, Notiz,
@@ -750,11 +751,17 @@ gegen den ganzen Code gehalten ist, steht in [sweeps.md](sweeps.md) (Abdeckung d
   und die Seite meldet bei offenem Fenster jeden Scan als nicht gezählt, auch den in einen Grund
   (`omnibox/scanOhneFokus.js`). Den Barcode eines Exemplars nimmt `onscan` an `ui/EingabeDialog` und speichert
   gleich.
+- Steht der Cursor in keinem Feld, holen sich Theke, Inventur und Bücherstapel den Scan in ihr Feld
+  (`thekenTasten`, `holeScansInsFeld`). „Anfragen“ und die Titelsuche beim Bestellen bekommen die Nummer
+  (`nimmScansAn`), auch aus einem fremden Feld. Auf jeder anderen Seite sagt `meldeUebrigeScans` am Rahmen der
+  Anwendung, dass der Scan nicht zählt. Eine neue Seite, auf der man scannt, nimmt `holeScansInsFeld` oder
+  `nimmScansAn`.
 - Ein Feld, das mit Enter sucht oder bucht, trägt `scanErsetzt`: Die Nummer ersetzt, was dasteht, und das
   Enter geht weiter (Theke, `ui/Suchpille`, `ui/Suchfeld`, ISBN, Nummern im Druck-Center). Theke, Inventur
   und Bücherstapel leeren ihr Feld nach jedem Scan, die ISBN der Buchmaske ist danach markiert.
 - Menüs, Auswahllisten, `ui/Kalender` und die Design-Vorlagen klappen an ihrem Feld oder Knopf auf und
-  haben keinen Schutz: Ein Scan wählt dort höchstens einen Eintrag.
+  haben keinen Schutz: Ein Scan wählt dort höchstens einen Eintrag. Eine Zeile, die mit Enter aufgeht,
+  öffnet er.
 - Schließt ein Scan sein Fenster, steht der Fokus wieder auf dem Knopf, der es geöffnet hat, und das Enter
   des nächsten Scans drückte ihn: Der Schutz steht deshalb auch um diese Knöpfe (`BuchakteExemplare`).
   Container-Lauscher hängen mit `on` aus `svelte/events`.
