@@ -145,8 +145,8 @@ func (t tabelle) zeilenhoehe(linien int) float64 {
 }
 
 // zeichneZeile setzt eine Zeile. Passt sie nicht mehr auf die Seite, beginnt sie auf der nächsten
-// unter den Spaltenköpfen. Ist sie höher als eine ganze Seite, etwa im Zugangsbuch mit hunderten
-// Barcodes, wird sie geteilt, und jedes Stück trägt die übrigen Zellen noch einmal.
+// unter den Spaltenköpfen. Ist sie höher als eine Seite unter einer Überschrift (hoechstensUngeteilt), etwa
+// im Zugangsbuch mit hunderten Barcodes, wird sie geteilt, und jedes Stück trägt die übrigen Zellen noch einmal.
 func (t tabelle) zeichneZeile(p *gofpdf.Fpdf, tr func(string) string, zellen ...tabellenZelle) {
 	linien := t.linien(p, tr, zellen)
 	if t.hatStrichcode() {
@@ -162,7 +162,7 @@ func (t tabelle) zeichneZeile(p *gofpdf.Fpdf, tr func(string) string, zellen ...
 	for slices.Contains(rest.gedruckt, false) {
 		hoechste := rest.fuelleAuf()
 		frei := t.passendeLinien(p.GetY())
-		if frei < 1 || (frei < hoechste && hoechste <= aufNeuerSeite) {
+		if frei < 1 || (frei < hoechste && hoechste <= t.hoechstensUngeteilt(p)) {
 			t.beginneSeite(p, tr)
 			frei = aufNeuerSeite
 		}
@@ -277,8 +277,8 @@ func (t tabelle) zeichneStueck(p *gofpdf.Fpdf, tr func(string) string, zellen []
 // zeichneGruppe setzt eine Zwischenüberschrift zwischen zwei Zeilen. Sie steht nie allein am Fuß einer
 // Seite: Die Zeile danach passt mit darauf.
 func (t tabelle) zeichneGruppe(p *gofpdf.Fpdf, tr func(string) string, text string, danach []tabellenZelle) {
-	const luft, hoehe = 3.0, 7.0
-	if p.GetY()+luft+hoehe+t.platzFuer(p, tr, luft+hoehe, danach) > tabellenEnde-t.darunter {
+	const luft, hoehe = 3.0, abschnittKopfHoehe - 3.0
+	if p.GetY()+luft+hoehe+t.platzFuer(p, tr, danach) > tabellenEnde-t.darunter {
 		t.beginneSeite(p, tr)
 	}
 	_, breite := satzspiegel(p)
@@ -291,7 +291,7 @@ func (t tabelle) zeichneGruppe(p *gofpdf.Fpdf, tr func(string) string, text stri
 // zeichneAbschnitt setzt eine Überschrift und darunter die Tabelle mit ihren Zeilen. Überschrift und
 // Spaltenköpfe stehen nie allein am Fuß einer Seite: Die erste Zeile passt mit darauf.
 func (t tabelle) zeichneAbschnitt(p *gofpdf.Fpdf, tr func(string) string, titel string, zeilen [][]tabellenZelle) {
-	platz := tabellenKopf + t.platzFuer(p, tr, abschnittKopfHoehe, zeilen[0])
+	platz := tabellenKopf + t.platzFuer(p, tr, zeilen[0])
 	zeichneAbschnittKopf(p, tr, titel, max(4*tabellenZeile, platz))
 	t.beginne(p, tr)
 	for _, z := range zeilen {
@@ -299,14 +299,19 @@ func (t tabelle) zeichneAbschnitt(p *gofpdf.Fpdf, tr func(string) string, titel 
 	}
 }
 
-// platzFuer ist die Höhe, die unter einer Überschrift frei sein muss, damit die Zeile danach auf
-// derselben Seite steht. Für eine Zeile, die auf keine Seite passt, genügt ihr Anfang: zeichneZeile teilt sie.
-func (t tabelle) platzFuer(p *gofpdf.Fpdf, tr func(string) string, ueberschrift float64, zeile []tabellenZelle) float64 {
+// hoechstensUngeteilt zählt die Linien einer Zeile, die mit einer Überschrift darüber noch auf eine Seite
+// passt. Eine höhere teilt zeichneZeile; auf die nächste Seite geschoben, ließe sie die Überschrift allein.
+func (t tabelle) hoechstensUngeteilt(p *gofpdf.Fpdf) int {
 	_, oben, _, _ := p.GetMargins()
-	aufNeuerSeite := t.passendeLinien(oben + ueberschrift + tabellenKopf)
+	return t.passendeLinien(oben + abschnittKopfHoehe + tabellenKopf)
+}
+
+// platzFuer ist die Höhe, die unter einer Überschrift frei sein muss, damit die Zeile danach auf
+// derselben Seite steht. Für eine Zeile, die zeichneZeile teilt, genügt ihr Anfang.
+func (t tabelle) platzFuer(p *gofpdf.Fpdf, tr func(string) string, zeile []tabellenZelle) float64 {
 	platz := 2 * t.mindesthoehe()
 	for _, linien := range t.linien(p, tr, zeile) {
-		if len(linien) <= aufNeuerSeite {
+		if len(linien) <= t.hoechstensUngeteilt(p) {
 			platz = max(platz, t.zeilenhoehe(len(linien)))
 		}
 	}

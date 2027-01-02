@@ -81,3 +81,35 @@ func TestBlaetter_UeberschriftStehtBeiIhrerErstenZeile(t *testing.T) {
 		})
 	}
 }
+
+// Über hundert einzelne Nummern eines Titels, etwa ein ausgesonderter Jahrgangssatz, füllen eine Seite fast
+// ganz: Ohne Überschrift passt ihre Zeile darauf, mit ihr nicht mehr. Dann beginnt sie unter der Überschrift
+// und geht auf der nächsten Seite weiter.
+func TestZugangsbuch_UeberschriftStehtBeiEinerSeitenhohenZeile(t *testing.T) {
+	const kopf, zeile = "Zweiter Abschnitt", "Erste Zeile"
+	tag := time.Date(2027, time.March, 15, 9, 0, 0, 0, time.UTC)
+	geteilt := 0
+	for linien := 50; linien <= 64; linien++ {
+		barcodes := strings.Repeat("B-1\n", linien-1) + "B-1"
+		erster := ZugangsAbschnitt{Titel: "Erster Abschnitt", Zeilen: slices.Repeat([]ZugangsZeile{{Datum: tag, Titel: "davor"}}, 10)}
+		zweiter := ZugangsAbschnitt{Titel: kopf, Zeilen: []ZugangsZeile{{Datum: tag, Titel: zeile, Barcodes: barcodes}}}
+		seiten := leseBlatt(t, mussDrucken(t)(ErzeugeZugangsbuch(Zugangsbuch{Abschnitte: []ZugangsAbschnitt{erster, zweiter}}, SchuleInfo{})))
+		mitZeile := 0
+		for _, seite := range seiten {
+			_, daKopf := seite.finde(kopf)
+			_, daZeile := seite.finde(zeile)
+			if daKopf && !daZeile {
+				t.Errorf("%d Linien: Die Überschrift steht ohne ihre Zeile auf einer Seite", linien)
+			}
+			if daZeile {
+				mitZeile++
+			}
+		}
+		if mitZeile > 1 {
+			geteilt++
+		}
+	}
+	if geteilt == 0 || geteilt == 15 {
+		t.Errorf("%d von 15 Zeilen sind geteilt: Die Probe trifft die Grenze nicht", geteilt)
+	}
+}
